@@ -18,32 +18,42 @@ import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined'
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined'
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
 
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+
 const drawerWidth = 240
 
 const navigationItems = [
   {
     text: 'Dashboard',
+    path: '/dashboard',
     icon: <DashboardOutlinedIcon />,
   },
   {
     text: 'Artifacts',
+    path: '/artifacts',
     icon: <FolderOutlinedIcon />,
   },
   {
     text: 'Assessments',
+    path: '/assessments',
     icon: <AssignmentOutlinedIcon />,
   },
   {
     text: 'Reports',
+    path: '/reports',
     icon: <AssessmentOutlinedIcon />,
   },
   {
     text: 'Settings',
+    path: '/settings',
     icon: <SettingsOutlinedIcon />,
   },
 ]
 
 export default function AppLayout() {
+  const navigate = useNavigate()
+  const location = useLocation()
+
   return (
     <Box sx={{ display: 'flex' }}>
       <CssBaseline />
@@ -73,7 +83,7 @@ export default function AppLayout() {
         sx={{
           width: drawerWidth,
           flexShrink: 0,
-          [`& .MuiDrawer-paper`]: {
+          '& .MuiDrawer-paper': {
             width: drawerWidth,
             boxSizing: 'border-box',
           },
@@ -84,7 +94,11 @@ export default function AppLayout() {
         <Box sx={{ overflow: 'auto' }}>
           <List>
             {navigationItems.map((item) => (
-              <ListItemButton key={item.text}>
+              <ListItemButton
+                key={item.text}
+                selected={location.pathname === item.path}
+                onClick={() => navigate(item.path)}
+              >
                 <ListItemIcon>
                   {item.icon}
                 </ListItemIcon>
@@ -109,13 +123,7 @@ export default function AppLayout() {
       >
         <Toolbar />
 
-        <Typography variant="h4" gutterBottom>
-          Dashboard
-        </Typography>
-
-        <Typography variant="body1" color="text.secondary">
-          Welcome to your ArtyCompliance workspace.
-        </Typography>
+        <Outlet />
       </Box>
     </Box>
   )
