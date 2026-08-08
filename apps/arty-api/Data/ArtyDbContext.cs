@@ -7,7 +7,7 @@ namespace Arty.Api.Data;
 
 public class ArtyDbContext : IdentityDbContext<User>
 {
-    public ArtyDbContext(DbContextOptions<ArtyDbContext> options)
+    public ArtyDbContext(DbContextOptions options)
         : base(options)
     {
     }
@@ -41,6 +41,11 @@ public class ArtyDbContext : IdentityDbContext<User>
         ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+
+        modelBuilder.Entity<User>()
+            .ToTable("AspNetUsers");
+
 
 
         modelBuilder.Entity<Organization>(entity =>
@@ -104,7 +109,8 @@ public class ArtyDbContext : IdentityDbContext<User>
 
             entity.HasOne(x => x.Organization)
                 .WithOne(x => x.TenantDatabase)
-                .HasForeignKey<TenantDatabase>(x => x.OrganizationId)
+                .HasForeignKey<TenantDatabase>(
+                    x => x.OrganizationId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
@@ -123,11 +129,6 @@ public class ArtyDbContext : IdentityDbContext<User>
                 .IsRequired();
 
 
-            entity.Property(x => x.Role)
-                .HasMaxLength(100)
-                .IsRequired();
-
-
             entity.HasOne(x => x.User)
                 .WithMany()
                 .HasForeignKey(x => x.UserId)
@@ -140,10 +141,98 @@ public class ArtyDbContext : IdentityDbContext<User>
                 .OnDelete(DeleteBehavior.Cascade);
 
 
+            entity.HasOne(x => x.Role)
+                .WithMany()
+                .HasForeignKey(x => x.RoleId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
             entity.HasIndex(x => new
             {
                 x.UserId,
                 x.OrganizationId
+            })
+            .IsUnique();
+        });
+
+
+
+        modelBuilder.Entity<ArtyRole>(entity =>
+        {
+            entity.ToTable("arty_roles");
+
+            entity.HasKey(x => x.Id);
+
+
+            entity.Property(x => x.Name)
+                .HasMaxLength(100)
+                .IsRequired();
+
+
+            entity.Property(x => x.Description)
+                .HasMaxLength(500);
+
+
+            entity.Property(x => x.Scope)
+                .HasMaxLength(100);
+
+
+            entity.HasIndex(x => x.Name)
+                .IsUnique();
+        });
+
+
+
+        modelBuilder.Entity<Permission>(entity =>
+        {
+            entity.ToTable("permissions");
+
+            entity.HasKey(x => x.Id);
+
+
+            entity.Property(x => x.Name)
+                .HasMaxLength(150)
+                .IsRequired();
+
+
+            entity.Property(x => x.Module)
+                .HasMaxLength(100)
+                .IsRequired();
+
+
+            entity.Property(x => x.Description)
+                .HasMaxLength(500);
+
+
+            entity.HasIndex(x => x.Name)
+                .IsUnique();
+        });
+
+
+
+        modelBuilder.Entity<RolePermission>(entity =>
+        {
+            entity.ToTable("role_permissions");
+
+            entity.HasKey(x => x.Id);
+
+
+            entity.HasOne(x => x.Role)
+                .WithMany(x => x.RolePermissions)
+                .HasForeignKey(x => x.RoleId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+
+            entity.HasOne(x => x.Permission)
+                .WithMany(x => x.RolePermissions)
+                .HasForeignKey(x => x.PermissionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+
+            entity.HasIndex(x => new
+            {
+                x.RoleId,
+                x.PermissionId
             })
             .IsUnique();
         });

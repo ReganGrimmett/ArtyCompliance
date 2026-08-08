@@ -13,7 +13,7 @@ public class OrganizationMembership
     public Guid OrganizationId { get; set; }
 
 
-    public string Role { get; set; } = "Owner";
+    public Guid RoleId { get; set; }
 
 
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
@@ -23,4 +23,7 @@ public class OrganizationMembership
 
 
     public Organization Organization { get; set; } = null!;
+
+
+    public ArtyRole Role { get; set; } = null!;
 }

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Services;
 
-public class OrganizationProvisioningService 
+public class OrganizationProvisioningService
     : IOrganizationProvisioningService
 {
     private readonly ArtyDbContext _context;
@@ -37,6 +37,21 @@ public class OrganizationProvisioningService
         }
 
 
+        var ownerRole =
+            await _context.ArtyRoles
+                .FirstAsync(
+                    x => x.Id == Guid.Parse(
+                        "11111111-1111-1111-1111-111111111111"),
+                    cancellationToken);
+
+
+        if (ownerRole == null)
+        {
+            throw new Exception(
+                "Owner role has not been configured.");
+        }
+
+
         var organization = new Organization
         {
             Name = request.Name,
@@ -53,7 +68,7 @@ public class OrganizationProvisioningService
         {
             UserId = userId,
             OrganizationId = organization.Id,
-            Role = "Owner",
+            RoleId = ownerRole.Id,
             CreatedAtUtc = DateTime.UtcNow
         };
 
@@ -70,7 +85,7 @@ public class OrganizationProvisioningService
             Id = organization.Id,
             Name = organization.Name,
             Slug = organization.Slug,
-            Role = membership.Role
+            Role = ownerRole.Name
         };
     }
 }
