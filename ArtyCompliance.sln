@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Arty.Application", "shared\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Arty.Infrastructure", "shared\Arty.Infrastructure\Arty.Infrastructure.csproj", "{E2EE21F7-868F-41D6-8F3F-529F1EF29574}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Arty.Contracts", "shared\Arty.Contracts\Arty.Contracts.csproj", "{432866DF-1F58-46ED-BA36-2B1225FD056E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -75,6 +77,18 @@ Global
 		{E2EE21F7-868F-41D6-8F3F-529F1EF29574}.Release|x64.Build.0 = Release|Any CPU
 		{E2EE21F7-868F-41D6-8F3F-529F1EF29574}.Release|x86.ActiveCfg = Release|Any CPU
 		{E2EE21F7-868F-41D6-8F3F-529F1EF29574}.Release|x86.Build.0 = Release|Any CPU
+		{432866DF-1F58-46ED-BA36-2B1225FD056E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{432866DF-1F58-46ED-BA36-2B1225FD056E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{432866DF-1F58-46ED-BA36-2B1225FD056E}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{432866DF-1F58-46ED-BA36-2B1225FD056E}.Debug|x64.Build.0 = Debug|Any CPU
+		{432866DF-1F58-46ED-BA36-2B1225FD056E}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{432866DF-1F58-46ED-BA36-2B1225FD056E}.Debug|x86.Build.0 = Debug|Any CPU
+		{432866DF-1F58-46ED-BA36-2B1225FD056E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{432866DF-1F58-46ED-BA36-2B1225FD056E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{432866DF-1F58-46ED-BA36-2B1225FD056E}.Release|x64.ActiveCfg = Release|Any CPU
+		{432866DF-1F58-46ED-BA36-2B1225FD056E}.Release|x64.Build.0 = Release|Any CPU
+		{432866DF-1F58-46ED-BA36-2B1225FD056E}.Release|x86.ActiveCfg = Release|Any CPU
+		{432866DF-1F58-46ED-BA36-2B1225FD056E}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -85,5 +99,6 @@ Global
 		{1807A510-B32C-4734-A47A-326DC967A2B9} = {4F52FD11-658E-A102-6CD3-7D7C16FFA15B}
 		{77B9B582-101A-48FC-87C1-A8AF479EF3B9} = {4F52FD11-658E-A102-6CD3-7D7C16FFA15B}
 		{E2EE21F7-868F-41D6-8F3F-529F1EF29574} = {4F52FD11-658E-A102-6CD3-7D7C16FFA15B}
+		{432866DF-1F58-46ED-BA36-2B1225FD056E} = {4F52FD11-658E-A102-6CD3-7D7C16FFA15B}
 	EndGlobalSection
 EndGlobal

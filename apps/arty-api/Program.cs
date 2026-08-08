@@ -1,9 +1,17 @@
 using Arty.Api.Data;
+using Arty.Api.Data.Identity.Entities;
 using Arty.Api.Endpoints;
-using Microsoft.EntityFrameworkCore;
 using Arty.Api.Services;
+using Arty.Api.Services.Authentication;
+using Arty.Api.Services.Identity;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
+
 
 builder.Services.AddCors(options =>
 {
@@ -16,27 +24,106 @@ builder.Services.AddCors(options =>
     });
 });
 
+
 builder.Services.AddOpenApi();
 
+
+// Control Plane Database
 builder.Services.AddDbContext<ArtyDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddScoped<TenantProvisioningService>();
 
+// ASP.NET Identity
+builder.Services
+    .AddIdentity<User, IdentityRole>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+
+        options.Password.RequireDigit = true;
+        options.Password.RequiredLength = 8;
+        options.Password.RequireNonAlphanumeric = false;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireLowercase = true;
+    })
+    .AddEntityFrameworkStores<ArtyDbContext>()
+    .AddDefaultTokenProviders();
+
+
+// Existing Services
 builder.Services.AddScoped<TenantDbContextResolver>();
 
 builder.Services.AddScoped<TenantMigrationService>();
 
+builder.Services.AddScoped<TenantProvisioningService>();
+
+
+// Identity Services
+builder.Services.AddScoped<IIdentityService, IdentityService>();
+
+
+// JWT Service
+builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
+
+
+// Authentication
+builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+
+        options.DefaultChallengeScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters =
+            new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+
+                ValidateAudience = true,
+
+                ValidateLifetime = true,
+
+                ValidateIssuerSigningKey = true,
+
+                ValidIssuer =
+                    builder.Configuration["Jwt:Issuer"],
+
+                ValidAudience =
+                    builder.Configuration["Jwt:Audience"],
+
+                IssuerSigningKey =
+                    new SymmetricSecurityKey(
+                        Encoding.UTF8.GetBytes(
+                            builder.Configuration["Jwt:Key"]!))
+            };
+    });
+
+
+builder.Services.AddAuthorization();
+
+
 var app = builder.Build();
+
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
+
+// Middleware
 app.UseCors("ArtyPortalDevelopment");
 
+app.UseAuthentication();
+
+app.UseAuthorization();
+
+
+// Health Check
 app.MapGet("/api/health", () =>
 {
     return Results.Ok(new
@@ -48,9 +135,12 @@ app.MapGet("/api/health", () =>
 })
 .WithName("HealthCheck");
 
+
+// Database Health
 app.MapGet("/api/db-health", async (ArtyDbContext db) =>
 {
-    var canConnect = await db.Database.CanConnectAsync();
+    var canConnect =
+        await db.Database.CanConnectAsync();
 
     return canConnect
         ? Results.Ok(new
@@ -58,11 +148,20 @@ app.MapGet("/api/db-health", async (ArtyDbContext db) =>
             status = "healthy",
             database = "PostgreSQL"
         })
-        : Results.Problem("Unable to connect to PostgreSQL.");
+        : Results.Problem(
+            "Unable to connect to PostgreSQL.");
 });
 
+
+// Organization endpoints
 app.MapOrganizationsEndpoints();
 
+
+// Authentication endpoints
+app.MapAuthEndpoints();
+
+
+// Tenant Health
 app.MapGet(
     "/api/organizations/{organizationId:guid}/tenant-health",
     async (
@@ -75,29 +174,36 @@ app.MapGet(
                 organizationId,
                 cancellationToken);
 
+
         var canConnect =
             await tenantDb.Database.CanConnectAsync(
                 cancellationToken);
+
 
         return canConnect
             ? Results.Ok(new
             {
                 status = "healthy",
                 organizationId,
-                database = tenantDb.Database.GetDbConnection().Database
+                database =
+                    tenantDb.Database.GetDbConnection().Database
             })
             : Results.Problem(
                 "Unable to connect to the tenant database.");
     });
 
-    app.MapPost(
+
+// Tenant migrations
+app.MapPost(
     "/api/admin/tenant-migrations",
     async (
         TenantMigrationService migrationService,
         CancellationToken cancellationToken) =>
     {
         var migratedCount =
-            await migrationService.MigrateAllAsync(cancellationToken);
+            await migrationService.MigrateAllAsync(
+                cancellationToken);
+
 
         return Results.Ok(new
         {
@@ -105,11 +211,16 @@ app.MapGet(
             tenantDatabasesProcessed = migratedCount
         });
     });
-    
+
+
+// Assessment endpoints
 app.MapAssessmentsEndpoints();
 
+
+// Artifact endpoints
 app.MapArtifactsEndpoints();
 
 app.MapArtifactVersionsEndpoints();
+
 
 app.Run();
