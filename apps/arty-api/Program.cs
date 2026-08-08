@@ -108,4 +108,8 @@ app.MapGet(
     
 app.MapAssessmentsEndpoints();
 
+app.MapArtifactsEndpoints();
+
+app.MapArtifactVersionsEndpoints();
+
 app.Run();
