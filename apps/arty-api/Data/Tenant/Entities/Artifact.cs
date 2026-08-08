@@ -1,0 +1,20 @@
+namespace Arty.Api.Data.Tenant.Entities;
+
+public class Artifact
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid AssessmentId { get; set; }
+
+    public string Name { get; set; } = string.Empty;
+
+    public string? Description { get; set; }
+
+    public string Status { get; set; } = "Pending";
+
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+
+    public DateTime? UpdatedAtUtc { get; set; }
+
+    public Assessment Assessment { get; set; } = null!;
+}

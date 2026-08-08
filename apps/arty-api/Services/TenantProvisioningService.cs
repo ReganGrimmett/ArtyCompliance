@@ -1,5 +1,6 @@
 using Arty.Api.Data;
 using Arty.Api.Data.Entities;
+using Arty.Api.Data.Tenant;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -40,14 +41,44 @@ public class TenantProvisioningService
             ?? throw new InvalidOperationException(
                 "DefaultConnection is not configured.");
 
-        var builder =
+        var adminBuilder =
             new NpgsqlConnectionStringBuilder(controlPlaneConnection)
             {
                 Database = "postgres"
             };
 
+        await CreateTenantDatabaseAsync(
+            adminBuilder.ConnectionString,
+            databaseName,
+            cancellationToken);
+
+        await ApplyTenantMigrationsAsync(
+            controlPlaneConnection,
+            databaseName,
+            cancellationToken);
+
+        var tenantDatabase = new TenantDatabase
+        {
+            OrganizationId = organization.Id,
+            DatabaseName = databaseName,
+            ServerHost = adminBuilder.Host ?? "localhost",
+            ProvisioningStatus = "Provisioned"
+        };
+
+        _db.TenantDatabases.Add(tenantDatabase);
+
+        await _db.SaveChangesAsync(cancellationToken);
+
+        return tenantDatabase;
+    }
+
+    private static async Task CreateTenantDatabaseAsync(
+        string adminConnectionString,
+        string databaseName,
+        CancellationToken cancellationToken)
+    {
         await using var connection =
-            new NpgsqlConnection(builder.ConnectionString);
+            new NpgsqlConnection(adminConnectionString);
 
         await connection.OpenAsync(cancellationToken);
 
@@ -60,19 +91,27 @@ public class TenantProvisioningService
                 connection);
 
         await command.ExecuteNonQueryAsync(cancellationToken);
+    }
 
-        var tenantDatabase = new TenantDatabase
-        {
-            OrganizationId = organization.Id,
-            DatabaseName = databaseName,
-            ServerHost = builder.Host ?? "localhost",
-            ProvisioningStatus = "Provisioned"
-        };
+    private static async Task ApplyTenantMigrationsAsync(
+        string controlPlaneConnection,
+        string databaseName,
+        CancellationToken cancellationToken)
+    {
+        var tenantBuilder =
+            new NpgsqlConnectionStringBuilder(controlPlaneConnection)
+            {
+                Database = databaseName
+            };
 
-        _db.TenantDatabases.Add(tenantDatabase);
+        var options =
+            new DbContextOptionsBuilder<TenantDbContext>()
+                .UseNpgsql(tenantBuilder.ConnectionString)
+                .Options;
 
-        await _db.SaveChangesAsync(cancellationToken);
+        await using var tenantDb =
+            new TenantDbContext(options);
 
-        return tenantDatabase;
+        await tenantDb.Database.MigrateAsync(cancellationToken);
     }
 }
