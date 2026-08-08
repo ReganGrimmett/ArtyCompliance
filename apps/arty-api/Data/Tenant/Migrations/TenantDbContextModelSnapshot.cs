@@ -64,6 +64,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("AssessmentDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("AssessmentType")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -77,10 +80,20 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(250)
                         .HasColumnType("character varying(250)");
+
+                    b.Property<string>("Revision")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<string>("Status")
                         .IsRequired()

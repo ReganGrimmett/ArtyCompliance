@@ -17,4 +17,10 @@ public class Assessment
     public DateTime? UpdatedAtUtc { get; set; }
 
     public ICollection<Artifact> Artifacts { get; set; } = new List<Artifact>();
+
+    public string Level { get; set; } = string.Empty;
+
+    public string Revision { get; set; } = string.Empty;
+
+    public DateTime? AssessmentDate { get; set; }
 }

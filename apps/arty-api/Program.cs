@@ -24,6 +24,10 @@ builder.Services.AddDbContext<ArtyDbContext>(options =>
 
 builder.Services.AddScoped<TenantProvisioningService>();
 
+builder.Services.AddScoped<TenantDbContextResolver>();
+
+builder.Services.AddScoped<TenantMigrationService>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -58,5 +62,50 @@ app.MapGet("/api/db-health", async (ArtyDbContext db) =>
 });
 
 app.MapOrganizationsEndpoints();
+
+app.MapGet(
+    "/api/organizations/{organizationId:guid}/tenant-health",
+    async (
+        Guid organizationId,
+        TenantDbContextResolver resolver,
+        CancellationToken cancellationToken) =>
+    {
+        await using var tenantDb =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var canConnect =
+            await tenantDb.Database.CanConnectAsync(
+                cancellationToken);
+
+        return canConnect
+            ? Results.Ok(new
+            {
+                status = "healthy",
+                organizationId,
+                database = tenantDb.Database.GetDbConnection().Database
+            })
+            : Results.Problem(
+                "Unable to connect to the tenant database.");
+    });
+
+    app.MapPost(
+    "/api/admin/tenant-migrations",
+    async (
+        TenantMigrationService migrationService,
+        CancellationToken cancellationToken) =>
+    {
+        var migratedCount =
+            await migrationService.MigrateAllAsync(cancellationToken);
+
+        return Results.Ok(new
+        {
+            status = "completed",
+            tenantDatabasesProcessed = migratedCount
+        });
+    });
+    
+app.MapAssessmentsEndpoints();
 
 app.Run();

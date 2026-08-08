@@ -36,6 +36,14 @@ public class TenantDbContext : DbContext
             entity.Property(x => x.Status)
                 .HasMaxLength(50)
                 .IsRequired();
+
+            entity.Property(x => x.Level)
+                .HasMaxLength(50)
+                .IsRequired();
+
+            entity.Property(x => x.Revision)
+                .HasMaxLength(50)
+                .IsRequired();
         });
 
         modelBuilder.Entity<Artifact>(entity =>
