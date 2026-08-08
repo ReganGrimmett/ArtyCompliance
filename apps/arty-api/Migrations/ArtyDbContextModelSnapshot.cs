@@ -54,6 +54,63 @@ namespace Arty.Api.Migrations
 
                     b.ToTable("organizations", (string)null);
                 });
+
+            modelBuilder.Entity("Arty.Api.Data.Entities.TenantDatabase", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DatabaseName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProvisioningStatus")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("ServerHost")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DatabaseName")
+                        .IsUnique();
+
+                    b.HasIndex("OrganizationId")
+                        .IsUnique();
+
+                    b.ToTable("tenant_databases", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Entities.TenantDatabase", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Entities.Organization", "Organization")
+                        .WithOne("TenantDatabase")
+                        .HasForeignKey("Arty.Api.Data.Entities.TenantDatabase", "OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Entities.Organization", b =>
+                {
+                    b.Navigation("TenantDatabase");
+                });
 #pragma warning restore 612, 618
         }
     }
