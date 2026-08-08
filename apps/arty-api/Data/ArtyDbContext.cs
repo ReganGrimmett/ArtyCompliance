@@ -12,25 +12,36 @@ public class ArtyDbContext : IdentityDbContext<User>
     {
     }
 
-    public DbSet<Organization> Organizations => Set<Organization>();
 
-    public DbSet<TenantDatabase> TenantDatabases => Set<TenantDatabase>();
+    public DbSet<Organization> Organizations =>
+        Set<Organization>();
 
-    public DbSet<OrganizationMembership> OrganizationMemberships => Set<OrganizationMembership>();
 
-    public DbSet<ArtyRole> ArtyRoles => Set<ArtyRole>();
+    public DbSet<TenantDatabase> TenantDatabases =>
+        Set<TenantDatabase>();
 
-    public DbSet<Permission> Permissions => Set<Permission>();
 
-    public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
+    public DbSet<OrganizationMembership> OrganizationMemberships =>
+        Set<OrganizationMembership>();
 
-    public DbSet<ExternalIdentity> ExternalIdentities => Set<ExternalIdentity>();
 
-    public DbSet<OrganizationIdentitySettings> OrganizationIdentitySettings => Set<OrganizationIdentitySettings>();
+    public DbSet<ArtyRole> ArtyRoles =>
+        Set<ArtyRole>();
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+
+    public DbSet<Permission> Permissions =>
+        Set<Permission>();
+
+
+    public DbSet<RolePermission> RolePermissions =>
+        Set<RolePermission>();
+
+
+    protected override void OnModelCreating(
+        ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
 
         modelBuilder.Entity<Organization>(entity =>
         {
@@ -38,17 +49,27 @@ public class ArtyDbContext : IdentityDbContext<User>
 
             entity.HasKey(x => x.Id);
 
+
             entity.Property(x => x.Name)
                 .HasMaxLength(200)
                 .IsRequired();
+
 
             entity.Property(x => x.Slug)
                 .HasMaxLength(100)
                 .IsRequired();
 
+
             entity.HasIndex(x => x.Slug)
                 .IsUnique();
+
+
+            entity.HasMany(x => x.Memberships)
+                .WithOne(x => x.Organization)
+                .HasForeignKey(x => x.OrganizationId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
+
 
 
         modelBuilder.Entity<TenantDatabase>(entity =>
@@ -57,23 +78,29 @@ public class ArtyDbContext : IdentityDbContext<User>
 
             entity.HasKey(x => x.Id);
 
+
             entity.Property(x => x.DatabaseName)
                 .HasMaxLength(200)
                 .IsRequired();
+
 
             entity.Property(x => x.ServerHost)
                 .HasMaxLength(500)
                 .IsRequired();
 
+
             entity.Property(x => x.ProvisioningStatus)
                 .HasMaxLength(50)
                 .IsRequired();
 
+
             entity.HasIndex(x => x.OrganizationId)
                 .IsUnique();
 
+
             entity.HasIndex(x => x.DatabaseName)
                 .IsUnique();
+
 
             entity.HasOne(x => x.Organization)
                 .WithOne(x => x.TenantDatabase)
@@ -82,151 +109,43 @@ public class ArtyDbContext : IdentityDbContext<User>
         });
 
 
+
         modelBuilder.Entity<OrganizationMembership>(entity =>
         {
             entity.ToTable("organization_memberships");
 
+
             entity.HasKey(x => x.Id);
+
 
             entity.Property(x => x.UserId)
                 .HasMaxLength(450)
                 .IsRequired();
 
-            entity.HasOne<User>()
+
+            entity.Property(x => x.Role)
+                .HasMaxLength(100)
+                .IsRequired();
+
+
+            entity.HasOne(x => x.User)
                 .WithMany()
                 .HasForeignKey(x => x.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
+
+
+            entity.HasOne(x => x.Organization)
+                .WithMany(x => x.Memberships)
+                .HasForeignKey(x => x.OrganizationId)
+                .OnDelete(DeleteBehavior.Cascade);
+
 
             entity.HasIndex(x => new
             {
                 x.UserId,
-                x.OrganizationId,
-                x.RoleId
+                x.OrganizationId
             })
             .IsUnique();
-        });
-
-
-        modelBuilder.Entity<ArtyRole>(entity =>
-        {
-            entity.ToTable("arty_roles");
-
-            entity.HasKey(x => x.Id);
-
-            entity.Property(x => x.Name)
-                .HasMaxLength(100)
-                .IsRequired();
-
-            entity.Property(x => x.Description)
-                .HasMaxLength(500);
-
-            entity.Property(x => x.Scope)
-                .HasMaxLength(50)
-                .IsRequired();
-        });
-
-
-        modelBuilder.Entity<Permission>(entity =>
-        {
-            entity.ToTable("permissions");
-
-            entity.HasKey(x => x.Id);
-
-            entity.Property(x => x.Name)
-                .HasMaxLength(200)
-                .IsRequired();
-
-            entity.Property(x => x.Module)
-                .HasMaxLength(100)
-                .IsRequired();
-
-            entity.Property(x => x.Description)
-                .HasMaxLength(500);
-        });
-
-
-        modelBuilder.Entity<RolePermission>(entity =>
-        {
-            entity.ToTable("role_permissions");
-
-            entity.HasKey(x => x.Id);
-
-            entity.HasOne<ArtyRole>()
-                .WithMany()
-                .HasForeignKey(x => x.RoleId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            entity.HasOne<Permission>()
-                .WithMany()
-                .HasForeignKey(x => x.PermissionId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            entity.HasIndex(x => new
-            {
-                x.RoleId,
-                x.PermissionId
-            })
-            .IsUnique();
-        });
-
-
-        modelBuilder.Entity<ExternalIdentity>(entity =>
-        {
-            entity.ToTable("external_identities");
-
-            entity.HasKey(x => x.Id);
-
-            entity.Property(x => x.UserId)
-                .HasMaxLength(450)
-                .IsRequired();
-
-            entity.Property(x => x.Provider)
-                .HasMaxLength(100)
-                .IsRequired();
-
-            entity.Property(x => x.ExternalUserId)
-                .HasMaxLength(500)
-                .IsRequired();
-
-            entity.Property(x => x.Email)
-                .HasMaxLength(320)
-                .IsRequired();
-
-            entity.Property(x => x.ExternalTenantId)
-                .HasMaxLength(100);
-
-            entity.HasOne<User>()
-                .WithMany()
-                .HasForeignKey(x => x.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            entity.HasIndex(x => new
-            {
-                x.Provider,
-                x.ExternalUserId
-            })
-            .IsUnique();
-        });
-
-
-        modelBuilder.Entity<OrganizationIdentitySettings>(entity =>
-        {
-            entity.ToTable("organization_identity_settings");
-
-            entity.HasKey(x => x.Id);
-
-            entity.Property(x => x.AuthenticationMode)
-                .HasMaxLength(50)
-                .IsRequired();
-
-            entity.Property(x => x.EntraTenantId)
-                .HasMaxLength(100);
-
-            entity.Property(x => x.EntraClientId)
-                .HasMaxLength(100);
-
-            entity.HasIndex(x => x.OrganizationId)
-                .IsUnique();
         });
     }
 }

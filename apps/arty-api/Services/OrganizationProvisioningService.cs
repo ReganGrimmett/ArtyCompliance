@@ -1,0 +1,76 @@
+using Arty.Api.Data;
+using Arty.Api.Data.Entities;
+using Arty.Contracts.Organizations;
+using Microsoft.EntityFrameworkCore;
+
+namespace Arty.Api.Services;
+
+public class OrganizationProvisioningService 
+    : IOrganizationProvisioningService
+{
+    private readonly ArtyDbContext _context;
+
+
+    public OrganizationProvisioningService(
+        ArtyDbContext context)
+    {
+        _context = context;
+    }
+
+
+    public async Task<OrganizationResponse> CreateAsync(
+        string userId,
+        CreateOrganizationRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var existingOrganization =
+            await _context.Organizations
+                .AnyAsync(
+                    x => x.Slug == request.Slug,
+                    cancellationToken);
+
+
+        if (existingOrganization)
+        {
+            throw new Exception(
+                "Organization slug already exists.");
+        }
+
+
+        var organization = new Organization
+        {
+            Name = request.Name,
+            Slug = request.Slug,
+            IsActive = true,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+
+        _context.Organizations.Add(organization);
+
+
+        var membership = new OrganizationMembership
+        {
+            UserId = userId,
+            OrganizationId = organization.Id,
+            Role = "Owner",
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+
+        _context.OrganizationMemberships.Add(membership);
+
+
+        await _context.SaveChangesAsync(
+            cancellationToken);
+
+
+        return new OrganizationResponse
+        {
+            Id = organization.Id,
+            Name = organization.Name,
+            Slug = organization.Slug,
+            Role = membership.Role
+        };
+    }
+}

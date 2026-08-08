@@ -105,6 +105,7 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+builder.Services.AddScoped<IOrganizationProvisioningService, OrganizationProvisioningService>();
 
 var app = builder.Build();
 
