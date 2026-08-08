@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: arty-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: artyadmin
+      POSTGRES_PASSWORD: ArtyDevPassword123!
+      POSTGRES_DB: arty_controlplane
+    ports:
+      - "5432:5432"
+    volumes:
+      - arty_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  arty_postgres_data:

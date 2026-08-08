@@ -1,3 +1,7 @@
+
+using Arty.Api.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors(options =>
 {
@@ -11,6 +15,10 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddOpenApi();
+
+builder.Services.AddDbContext<ArtyDbContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
 
 var app = builder.Build();
 
@@ -33,5 +41,15 @@ app.MapGet("/api/health", () =>
     });
 })
 .WithName("HealthCheck");
+
+
+app.MapGet("/api/db-health", async (ArtyDbContext db) =>
+{
+    var canConnect = await db.Database.CanConnectAsync();
+
+    return canConnect
+        ? Results.Ok(new { status = "healthy", database = "PostgreSQL" })
+        : Results.Problem("Unable to connect to PostgreSQL.");
+});
 
 app.Run();
