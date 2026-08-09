@@ -2,5 +2,6 @@ namespace Arty.Application.Security;
 
 public interface ICurrentSecurityContext
 {
-    ActiveSecurityContext? Current { get; }
+    Task<ActiveSecurityContext?> GetCurrentAsync(
+        CancellationToken cancellationToken = default);
 }

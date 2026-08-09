@@ -14,17 +14,16 @@ public sealed class PermissionAuthorizationHandler
         _securityContext = securityContext;
     }
 
-    protected override Task HandleRequirementAsync(
+    protected override async Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
         PermissionRequirement requirement)
     {
-        var current = _securityContext.Current;
+        var current =
+            await _securityContext.GetCurrentAsync();
 
         if (current?.HasPermission(requirement.Permission) == true)
         {
             context.Succeed(requirement);
         }
-
-        return Task.CompletedTask;
     }
 }
