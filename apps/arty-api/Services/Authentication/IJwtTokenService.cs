@@ -6,6 +6,5 @@ public interface IJwtTokenService
 {
     string GenerateToken(
         User user,
-        Guid? organizationId,
-        IEnumerable<string> permissions);
+        Guid? organizationId);
 }

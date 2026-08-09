@@ -69,17 +69,7 @@ public class IdentityService : IIdentityService
 
 
         var token =
-            _jwtTokenService.GenerateToken(
-                user,
-                user.OrganizationMemberships
-                    .Select(x => x.OrganizationId)
-                    .FirstOrDefault(),
-
-                user.OrganizationMemberships
-                    .SelectMany(x => x.Role.RolePermissions)
-                    .Select(x => x.Permission.Name)
-                    .Distinct()
-                    .ToList());
+            _jwtTokenService.GenerateToken(user, null);
 
 
         return new AuthResponse
@@ -126,22 +116,8 @@ public class IdentityService : IIdentityService
             return null;
         }
 
-
-        var permissions =
-            user.OrganizationMemberships
-                .SelectMany(x => x.Role.RolePermissions)
-                .Select(x => x.Permission.Name)
-                .Distinct()
-                .OrderBy(x => x)
-                .ToList();
-
         var token =
-            _jwtTokenService.GenerateToken(
-                user,
-                user.OrganizationMemberships
-                    .Select(x => x.OrganizationId)
-                    .FirstOrDefault(),
-                permissions);
+            _jwtTokenService.GenerateToken(user, null);
 
 
         return new AuthResponse
@@ -159,14 +135,9 @@ public class IdentityService : IIdentityService
                     Slug = x.Organization.Slug,
                     Role = x.Role.Name
                 })
-                .ToList(),
-
-            Permissions = user.OrganizationMemberships
-                .SelectMany(x => x.Role.RolePermissions)
-                .Select(x => x.Permission.Name)
-                .Distinct()
-                .OrderBy(x => x)
                 .ToList()
         };
     }
 }
+
+

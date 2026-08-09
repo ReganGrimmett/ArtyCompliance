@@ -12,9 +12,6 @@ public class AuthResponse
 
 
     public List<UserOrganizationResponse> Organizations { get; set; } = new();
-
-
-    public List<string> Permissions { get; set; } = new();
 }
 
 
@@ -28,3 +25,4 @@ public class UserOrganizationResponse
 
     public string Role { get; set; } = string.Empty;
 }
+

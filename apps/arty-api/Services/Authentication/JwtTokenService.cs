@@ -20,8 +20,7 @@ public class JwtTokenService : IJwtTokenService
 
     public string GenerateToken(
         User user,
-        Guid? organizationId,
-        IEnumerable<string> permissions)
+        Guid? organizationId)
     {
         var claims = new List<Claim>
         {
@@ -45,15 +44,6 @@ public class JwtTokenService : IJwtTokenService
                 new Claim(
                     "organizationId",
                     organizationId.Value.ToString()));
-        }
-
-
-        foreach (var permission in permissions)
-        {
-            claims.Add(
-                new Claim(
-                    "permission",
-                    permission));
         }
 
 

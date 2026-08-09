@@ -72,6 +72,7 @@ builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<ICurrentSecurityContext, HttpCurrentSecurityContext>();
+builder.Services.AddScoped<ISecurityContextSelectionService, SecurityContextSelectionService>();
 
 // Authentication
 builder.Services
@@ -272,5 +273,6 @@ app.MapArtifactVersionsEndpoints();
 
 
 app.Run();
+
 
 

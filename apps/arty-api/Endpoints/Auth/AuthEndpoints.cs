@@ -1,5 +1,7 @@
-using Arty.Contracts.Identity;
+using System.Security.Claims;
 using Arty.Api.Services.Identity;
+using Arty.Api.Services.Security;
+using Arty.Contracts.Identity;
 
 namespace Arty.Api.Endpoints;
 
@@ -19,7 +21,6 @@ public static class AuthEndpoints
                 return Results.Ok(response);
             });
 
-
         app.MapPost(
             "/api/auth/login",
             async (
@@ -33,5 +34,34 @@ public static class AuthEndpoints
                     ? Results.Unauthorized()
                     : Results.Ok(response);
             });
+
+        app.MapPost(
+            "/api/auth/context/organization",
+            async (
+                SelectOrganizationRequest request,
+                ClaimsPrincipal user,
+                ISecurityContextSelectionService selectionService,
+                CancellationToken cancellationToken) =>
+            {
+                var userId =
+                    user.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                    ?? user.FindFirst("sub")?.Value;
+
+                if (string.IsNullOrWhiteSpace(userId))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var response =
+                    await selectionService.SelectOrganizationAsync(
+                        userId,
+                        request.OrganizationId,
+                        cancellationToken);
+
+                return response == null
+                    ? Results.Forbid()
+                    : Results.Ok(response);
+            })
+            .RequireAuthorization();
     }
 }
