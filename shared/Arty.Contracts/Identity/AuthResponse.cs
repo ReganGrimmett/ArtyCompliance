@@ -10,15 +10,18 @@ public class AuthResponse
 
     public string Token { get; set; } = string.Empty;
 
-    public List<OrganizationClaim> Organizations { get; set; } = new();
+
+    public List<UserOrganizationResponse> Organizations { get; set; } = new();
 }
 
 
-public class OrganizationClaim
+public class UserOrganizationResponse
 {
     public Guid OrganizationId { get; set; }
 
-    public string OrganizationName { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+
+    public string Slug { get; set; } = string.Empty;
 
     public string Role { get; set; } = string.Empty;
 }

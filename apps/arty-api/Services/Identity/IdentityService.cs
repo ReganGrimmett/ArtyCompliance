@@ -3,6 +3,7 @@ using Arty.Api.Data.Identity.Entities;
 using Arty.Api.Services.Authentication;
 using Arty.Contracts.Identity;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Services.Identity;
 
@@ -81,12 +82,18 @@ public class IdentityService : IIdentityService
     }
 
 
+
     public async Task<AuthResponse?> LoginAsync(
         LoginRequest request)
     {
         var user =
-            await _userManager.FindByEmailAsync(
-                request.Email);
+            await _context.Users
+                .Include(x => x.OrganizationMemberships)
+                    .ThenInclude(x => x.Organization)
+                .Include(x => x.OrganizationMemberships)
+                    .ThenInclude(x => x.Role)
+                .FirstOrDefaultAsync(
+                    x => x.Email == request.Email);
 
 
         if (user == null)
@@ -117,7 +124,17 @@ public class IdentityService : IIdentityService
             UserId = user.Id,
             Email = user.Email ?? string.Empty,
             DisplayName = user.DisplayName,
-            Token = token
+            Token = token,
+
+            Organizations = user.OrganizationMemberships
+                .Select(x => new UserOrganizationResponse
+                {
+                    OrganizationId = x.OrganizationId,
+                    Name = x.Organization.Name,
+                    Slug = x.Organization.Slug,
+                    Role = x.Role.Name
+                })
+                .ToList()
         };
     }
 }

@@ -130,7 +130,7 @@ public class ArtyDbContext : IdentityDbContext<User>
 
 
             entity.HasOne(x => x.User)
-                .WithMany()
+                .WithMany(x => x.OrganizationMemberships)
                 .HasForeignKey(x => x.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
