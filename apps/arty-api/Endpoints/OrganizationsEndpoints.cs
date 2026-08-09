@@ -1,7 +1,7 @@
+using Arty.Api.Authorization;
 using Arty.Api.Data;
 using Arty.Api.Services;
 using Arty.Contracts.Organizations;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
@@ -25,7 +25,8 @@ public static class OrganizationsEndpoints
                     .ToListAsync();
 
             return Results.Ok(organizations);
-        });
+        })
+        .RequirePermission("organization.view");
 
 
 
@@ -43,12 +44,12 @@ public static class OrganizationsEndpoints
             return organization is null
                 ? Results.NotFound()
                 : Results.Ok(organization);
-        });
+        })
+        .RequirePermission("organization.view");
 
 
 
         group.MapPost("",
-            [Authorize]
             async (
                 CreateOrganizationRequest request,
                 HttpContext httpContext,
@@ -76,6 +77,7 @@ public static class OrganizationsEndpoints
                 return Results.Created(
                     $"/api/organizations/{organization.Id}",
                     organization);
-            });
+            })
+        .RequirePermission("organization.manage");
     }
 }

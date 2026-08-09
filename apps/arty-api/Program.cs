@@ -109,14 +109,26 @@ builder.Services
     });
 
 
-builder.Services.AddAuthorization();builder.Services.AddAuthorization(options =>
+builder.Services.AddAuthorization(options =>
 {
     foreach (var permission in new[]
     {
+        "organization.view",
         "organization.manage",
+
+        "users.view",
         "users.manage",
+
+        "assessment.view",
+        "assessment.create",
         "assessment.manage",
+
+        "artifact.view",
+        "artifact.upload",
+        "artifact.review",
         "artifact.approve",
+
+        "report.view",
         "report.export"
     })
     {
@@ -125,6 +137,7 @@ builder.Services.AddAuthorization();builder.Services.AddAuthorization(options =>
             policy =>
             {
                 policy.RequireAuthenticatedUser();
+
                 policy.RequireClaim(
                     "permission",
                     permission);

@@ -127,18 +127,21 @@ public class IdentityService : IIdentityService
         }
 
 
+        var permissions =
+            user.OrganizationMemberships
+                .SelectMany(x => x.Role.RolePermissions)
+                .Select(x => x.Permission.Name)
+                .Distinct()
+                .OrderBy(x => x)
+                .ToList();
+
         var token =
             _jwtTokenService.GenerateToken(
                 user,
                 user.OrganizationMemberships
                     .Select(x => x.OrganizationId)
                     .FirstOrDefault(),
-
-                user.OrganizationMemberships
-                    .SelectMany(x => x.Role.RolePermissions)
-                    .Select(x => x.Permission.Name)
-                    .Distinct()
-                    .ToList());
+                permissions);
 
 
         return new AuthResponse
