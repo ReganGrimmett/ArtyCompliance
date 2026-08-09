@@ -92,6 +92,8 @@ public class IdentityService : IIdentityService
                     .ThenInclude(x => x.Organization)
                 .Include(x => x.OrganizationMemberships)
                     .ThenInclude(x => x.Role)
+                        .ThenInclude(x => x.RolePermissions)
+                            .ThenInclude(x => x.Permission)
                 .FirstOrDefaultAsync(
                     x => x.Email == request.Email);
 
@@ -134,6 +136,13 @@ public class IdentityService : IIdentityService
                     Slug = x.Organization.Slug,
                     Role = x.Role.Name
                 })
+                .ToList(),
+
+            Permissions = user.OrganizationMemberships
+                .SelectMany(x => x.Role.RolePermissions)
+                .Select(x => x.Permission.Name)
+                .Distinct()
+                .OrderBy(x => x)
                 .ToList()
         };
     }
