@@ -1,5 +1,6 @@
 using Arty.Api.Data;
 using Arty.Api.Data.Tenant;
+using Arty.Application.Security;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -9,19 +10,37 @@ public class TenantDbContextResolver
 {
     private readonly ArtyDbContext _controlPlaneDb;
     private readonly IConfiguration _configuration;
+    private readonly ICurrentSecurityContext _securityContext;
 
     public TenantDbContextResolver(
         ArtyDbContext controlPlaneDb,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        ICurrentSecurityContext securityContext)
     {
         _controlPlaneDb = controlPlaneDb;
         _configuration = configuration;
+        _securityContext = securityContext;
     }
 
     public async Task<TenantDbContext> CreateAsync(
         Guid organizationId,
         CancellationToken cancellationToken = default)
     {
+        var current =
+            await _securityContext.GetCurrentAsync(cancellationToken);
+
+        if (current is null)
+        {
+            throw new UnauthorizedAccessException(
+                "An active security context is required.");
+        }
+
+        if (current.TargetOrganizationId != organizationId)
+        {
+            throw new UnauthorizedAccessException(
+                "The requested organization does not match the active security context.");
+        }
+
         var tenantDatabase = await _controlPlaneDb.TenantDatabases
             .AsNoTracking()
             .FirstOrDefaultAsync(
