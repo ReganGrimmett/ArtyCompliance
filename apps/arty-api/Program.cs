@@ -147,7 +147,7 @@ builder.Services.AddAuthorization(options =>
 });
 
 
-builder.Services.AddSingleton<
+builder.Services.AddScoped<
     IAuthorizationHandler,
     PermissionAuthorizationHandler>();
 
@@ -272,4 +272,5 @@ app.MapArtifactVersionsEndpoints();
 
 
 app.Run();
+
 
