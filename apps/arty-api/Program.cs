@@ -9,8 +9,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using Arty.Api.Services.Tenant;
 using Arty.Api.Authorization;
+using Arty.Application.Security;
+using Arty.Api.Services.Security;
 using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -70,7 +71,7 @@ builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 
 builder.Services.AddHttpContextAccessor();
 
-builder.Services.AddScoped<IOrganizationContext, OrganizationContext>();
+builder.Services.AddScoped<ICurrentSecurityContext, HttpCurrentSecurityContext>();
 
 // Authentication
 builder.Services
@@ -271,3 +272,4 @@ app.MapArtifactVersionsEndpoints();
 
 
 app.Run();
+
