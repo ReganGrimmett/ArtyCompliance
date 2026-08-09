@@ -10,6 +10,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Arty.Api.Services.Tenant;
+using Arty.Api.Authorization;
+using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -107,7 +109,33 @@ builder.Services
     });
 
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization();builder.Services.AddAuthorization(options =>
+{
+    foreach (var permission in new[]
+    {
+        "organization.manage",
+        "users.manage",
+        "assessment.manage",
+        "artifact.approve",
+        "report.export"
+    })
+    {
+        options.AddPolicy(
+            permission,
+            policy =>
+            {
+                policy.RequireAuthenticatedUser();
+                policy.RequireClaim(
+                    "permission",
+                    permission);
+            });
+    }
+});
+
+
+builder.Services.AddSingleton<
+    IAuthorizationHandler,
+    PermissionAuthorizationHandler>();
 
 builder.Services.AddScoped<IOrganizationProvisioningService, OrganizationProvisioningService>();
 
@@ -126,6 +154,7 @@ app.UseCors("ArtyPortalDevelopment");
 app.UseAuthentication();
 
 app.UseAuthorization();
+
 
 
 // Health Check
