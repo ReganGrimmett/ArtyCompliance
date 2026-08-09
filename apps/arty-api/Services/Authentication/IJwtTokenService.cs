@@ -4,5 +4,8 @@ namespace Arty.Api.Services.Authentication;
 
 public interface IJwtTokenService
 {
-    string GenerateToken(User user);
+    string GenerateToken(
+        User user,
+        Guid? organizationId,
+        IEnumerable<string> permissions);
 }

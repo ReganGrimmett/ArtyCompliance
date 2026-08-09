@@ -10,13 +10,18 @@ public class JwtTokenService : IJwtTokenService
 {
     private readonly IConfiguration _configuration;
 
-    public JwtTokenService(IConfiguration configuration)
+
+    public JwtTokenService(
+        IConfiguration configuration)
     {
         _configuration = configuration;
     }
 
 
-    public string GenerateToken(User user)
+    public string GenerateToken(
+        User user,
+        Guid? organizationId,
+        IEnumerable<string> permissions)
     {
         var claims = new List<Claim>
         {
@@ -32,6 +37,24 @@ public class JwtTokenService : IJwtTokenService
                 "displayName",
                 user.DisplayName)
         };
+
+
+        if (organizationId.HasValue)
+        {
+            claims.Add(
+                new Claim(
+                    "organizationId",
+                    organizationId.Value.ToString()));
+        }
+
+
+        foreach (var permission in permissions)
+        {
+            claims.Add(
+                new Claim(
+                    "permission",
+                    permission));
+        }
 
 
         var key = new SymmetricSecurityKey(

@@ -69,7 +69,17 @@ public class IdentityService : IIdentityService
 
 
         var token =
-            _jwtTokenService.GenerateToken(user);
+            _jwtTokenService.GenerateToken(
+                user,
+                user.OrganizationMemberships
+                    .Select(x => x.OrganizationId)
+                    .FirstOrDefault(),
+
+                user.OrganizationMemberships
+                    .SelectMany(x => x.Role.RolePermissions)
+                    .Select(x => x.Permission.Name)
+                    .Distinct()
+                    .ToList());
 
 
         return new AuthResponse
@@ -118,7 +128,17 @@ public class IdentityService : IIdentityService
 
 
         var token =
-            _jwtTokenService.GenerateToken(user);
+            _jwtTokenService.GenerateToken(
+                user,
+                user.OrganizationMemberships
+                    .Select(x => x.OrganizationId)
+                    .FirstOrDefault(),
+
+                user.OrganizationMemberships
+                    .SelectMany(x => x.Role.RolePermissions)
+                    .Select(x => x.Permission.Name)
+                    .Distinct()
+                    .ToList());
 
 
         return new AuthResponse

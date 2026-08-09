@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Arty.Api.Services.Tenant;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -65,6 +66,9 @@ builder.Services.AddScoped<IIdentityService, IdentityService>();
 // JWT Service
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddScoped<IOrganizationContext, OrganizationContext>();
 
 // Authentication
 builder.Services
