@@ -223,43 +223,20 @@ app.MapGet(
                 organizationId,
                 cancellationToken);
 
-
         var canConnect =
             await tenantDb.Database.CanConnectAsync(
                 cancellationToken);
-
 
         return canConnect
             ? Results.Ok(new
             {
                 status = "healthy",
-                organizationId,
-                database =
-                    tenantDb.Database.GetDbConnection().Database
+                organizationId
             })
             : Results.Problem(
                 "Unable to connect to the tenant database.");
-    });
-
-
-// Tenant migrations
-app.MapPost(
-    "/api/admin/tenant-migrations",
-    async (
-        TenantMigrationService migrationService,
-        CancellationToken cancellationToken) =>
-    {
-        var migratedCount =
-            await migrationService.MigrateAllAsync(
-                cancellationToken);
-
-
-        return Results.Ok(new
-        {
-            status = "completed",
-            tenantDatabasesProcessed = migratedCount
-        });
-    });
+    })
+    .RequirePermission("organization.manage");
 
 
 // Assessment endpoints
@@ -273,6 +250,4 @@ app.MapArtifactVersionsEndpoints();
 
 
 app.Run();
-
-
 
