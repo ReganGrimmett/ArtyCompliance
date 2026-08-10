@@ -5,6 +5,7 @@ using Arty.Api.Services.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.Identity.Web;
 using System.Text;
 using Arty.Api.Authorization;
 using Arty.Application.Security;
@@ -56,42 +57,45 @@ builder.Services.AddScoped<ICurrentSecurityContext, HttpCurrentSecurityContext>(
 builder.Services.AddScoped<ISecurityContextSelectionService, SecurityContextSelectionService>();
 
 // Authentication
+const string ArtyContextBearer = "ArtyContextBearer";
+const string EntraBearer = "EntraBearer";
+
 builder.Services
     .AddAuthentication(options =>
     {
         options.DefaultAuthenticateScheme =
-            JwtBearerDefaults.AuthenticationScheme;
+            ArtyContextBearer;
 
         options.DefaultChallengeScheme =
-            JwtBearerDefaults.AuthenticationScheme;
+            ArtyContextBearer;
     })
-    .AddJwtBearer(options =>
-    {
-        options.TokenValidationParameters =
-            new TokenValidationParameters
-            {
-                ValidateIssuer = true,
+    .AddJwtBearer(
+        ArtyContextBearer,
+        options =>
+        {
+            options.TokenValidationParameters =
+                new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
 
-                ValidateAudience = true,
+                    ValidIssuer =
+                        builder.Configuration["Jwt:Issuer"],
 
-                ValidateLifetime = true,
+                    ValidAudience =
+                        builder.Configuration["Jwt:Audience"],
 
-                ValidateIssuerSigningKey = true,
-
-                ValidIssuer =
-                    builder.Configuration["Jwt:Issuer"],
-
-                ValidAudience =
-                    builder.Configuration["Jwt:Audience"],
-
-                IssuerSigningKey =
-                    new SymmetricSecurityKey(
-                        Encoding.UTF8.GetBytes(
-                            builder.Configuration["Jwt:Key"]!))
-            };
-    });
-
-
+                    IssuerSigningKey =
+                        new SymmetricSecurityKey(
+                            Encoding.UTF8.GetBytes(
+                                builder.Configuration["Jwt:Key"]!))
+                };
+        })
+    .AddMicrosoftIdentityWebApi(
+        builder.Configuration.GetSection("Entra"),
+        EntraBearer);
 builder.Services.AddAuthorization(options =>
 {
     foreach (var permission in new[]
