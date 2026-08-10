@@ -1,3 +1,4 @@
+using Arty.Api.Authorization;
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Api.Services;
 using Microsoft.EntityFrameworkCore;
@@ -27,7 +28,7 @@ public static class AssessmentsEndpoints
                 .ToListAsync(cancellationToken);
 
             return Results.Ok(assessments);
-        });
+        }).RequirePermission("assessment.view");
 
         group.MapGet("/{assessmentId:guid}", async (
             Guid organizationId,
@@ -49,7 +50,7 @@ public static class AssessmentsEndpoints
             return assessment is null
                 ? Results.NotFound()
                 : Results.Ok(assessment);
-        });
+        }).RequirePermission("assessment.view");
 
         group.MapPost("", async (
             Guid organizationId,
@@ -124,7 +125,7 @@ public static class AssessmentsEndpoints
             return Results.Created(
                 $"/api/organizations/{organizationId}/assessments/{assessment.Id}",
                 assessment);
-        });
+        }).RequirePermission("assessment.create");
     }
 }
 

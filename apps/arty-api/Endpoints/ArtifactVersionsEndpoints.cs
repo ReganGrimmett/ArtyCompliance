@@ -1,3 +1,4 @@
+using Arty.Api.Authorization;
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Api.Services;
 using Microsoft.EntityFrameworkCore;
@@ -61,7 +62,7 @@ public static class ArtifactVersionsEndpoints
                 .ToListAsync(cancellationToken);
 
             return Results.Ok(versions);
-        });
+        }).RequirePermission("artifact.view");
 
         group.MapPost("", async (
             Guid organizationId,
@@ -173,7 +174,7 @@ public static class ArtifactVersionsEndpoints
                     version.CreatedBy,
                     version.CreatedAtUtc
                 });
-        });
+        }).RequirePermission("artifact.upload");
     }
 }
 
