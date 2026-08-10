@@ -16,6 +16,9 @@ public class ArtyDbContext : DbContext
         Set<User>();
 
 
+    public DbSet<UserExternalIdentity> UserExternalIdentities =>
+        Set<UserExternalIdentity>();
+
     public DbSet<Organization> Organizations =>
         Set<Organization>();
 
@@ -75,7 +78,67 @@ public class ArtyDbContext : DbContext
 
 
 
-        modelBuilder.Entity<Organization>(entity =>
+        modelBuilder.Entity<UserExternalIdentity>(entity =>
+    {
+        entity.ToTable("user_external_identities");
+
+        entity.HasKey(x => x.Id);
+
+        entity.Property(x => x.UserId)
+            .HasMaxLength(450)
+            .IsRequired();
+
+        entity.Property(x => x.ProviderType)
+            .HasConversion<string>()
+            .HasMaxLength(50)
+            .IsRequired();
+
+        entity.Property(x => x.Issuer)
+            .HasMaxLength(500)
+            .IsRequired();
+
+        entity.Property(x => x.Subject)
+            .HasMaxLength(500)
+            .IsRequired();
+
+        entity.Property(x => x.ExternalTenantId)
+            .HasMaxLength(200);
+
+        entity.Property(x => x.ExternalObjectId)
+            .HasMaxLength(500);
+
+        entity.Property(x => x.CreatedAtUtc)
+            .IsRequired();
+
+        entity.HasOne(x => x.User)
+            .WithMany(x => x.ExternalIdentities)
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        entity.HasIndex(x => x.UserId)
+            .HasDatabaseName("IX_user_ext_identity_user");
+
+        entity.HasIndex(x => new
+        {
+            x.ProviderType,
+            x.Issuer,
+            x.Subject
+        })
+        .IsUnique()
+        .HasDatabaseName("UX_user_ext_identity_provider_issuer_subject");
+
+        entity.HasIndex(x => new
+        {
+            x.ProviderType,
+            x.ExternalTenantId,
+            x.ExternalObjectId
+        })
+        .IsUnique()
+        .HasDatabaseName("UX_user_ext_identity_provider_tenant_object");
+    });
+
+
+    modelBuilder.Entity<Organization>(entity =>
         {
             entity.ToTable("organizations");
 

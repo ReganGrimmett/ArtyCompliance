@@ -16,4 +16,7 @@ public class User
 
     public ICollection<OrganizationMembership> OrganizationMemberships { get; set; }
         = new List<OrganizationMembership>();
+
+    public ICollection<UserExternalIdentity> ExternalIdentities { get; set; }
+        = new List<UserExternalIdentity>();
 }

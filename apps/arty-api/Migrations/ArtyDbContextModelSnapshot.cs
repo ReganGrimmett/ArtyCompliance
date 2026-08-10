@@ -284,6 +284,62 @@ namespace Arty.Api.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Identity.Entities.UserExternalIdentity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ExternalObjectId")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ExternalTenantId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Issuer")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ProviderType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("IX_user_ext_identity_user");
+
+                    b.HasIndex("ProviderType", "ExternalTenantId", "ExternalObjectId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_user_ext_identity_provider_tenant_object");
+
+                    b.HasIndex("ProviderType", "Issuer", "Subject")
+                        .IsUnique()
+                        .HasDatabaseName("UX_user_ext_identity_provider_issuer_subject");
+
+                    b.ToTable("user_external_identities", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Entities.OrganizationIdentityProvider", b =>
                 {
                     b.HasOne("Arty.Api.Data.Entities.Organization", "Organization")
@@ -352,6 +408,17 @@ namespace Arty.Api.Migrations
                     b.Navigation("Role");
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Identity.Entities.UserExternalIdentity", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Identity.Entities.User", "User")
+                        .WithMany("ExternalIdentities")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Entities.Organization", b =>
                 {
                     b.Navigation("IdentityProviders");
@@ -373,6 +440,8 @@ namespace Arty.Api.Migrations
 
             modelBuilder.Entity("Arty.Api.Data.Identity.Entities.User", b =>
                 {
+                    b.Navigation("ExternalIdentities");
+
                     b.Navigation("OrganizationMemberships");
                 });
 #pragma warning restore 612, 618
