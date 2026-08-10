@@ -1,10 +1,8 @@
 using Arty.Api.Data;
-using Arty.Api.Data.Identity.Entities;
 using Arty.Api.Endpoints;
 using Arty.Api.Services;
 using Arty.Api.Services.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
@@ -35,22 +33,6 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<ArtyDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection")));
-
-
-// ASP.NET Identity
-builder.Services
-    .AddIdentity<User, IdentityRole>(options =>
-    {
-        options.User.RequireUniqueEmail = true;
-
-        options.Password.RequireDigit = true;
-        options.Password.RequiredLength = 8;
-        options.Password.RequireNonAlphanumeric = false;
-        options.Password.RequireUppercase = true;
-        options.Password.RequireLowercase = true;
-    })
-    .AddEntityFrameworkStores<ArtyDbContext>()
-    .AddDefaultTokenProviders();
 
 
 // Existing Services
@@ -247,4 +229,5 @@ app.MapArtifactVersionsEndpoints();
 
 
 app.Run();
+
 
