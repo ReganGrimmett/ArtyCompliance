@@ -6,8 +6,13 @@ import ArtifactsPage from '../features/artifacts/ArtifactsPage'
 import AssessmentsPage from '../features/assessments/AssessmentsPage'
 import ReportsPage from '../features/reports/ReportsPage'
 import SettingsPage from '../features/settings/SettingsPage'
+import AuthTestPage from '../features/auth/AuthTestPage'
 
 export const router = createBrowserRouter([
+  {
+    path: '/auth-test',
+    element: <AuthTestPage />,
+  },
   {
     path: '/',
     element: <AppLayout />,
