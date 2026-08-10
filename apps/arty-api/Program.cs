@@ -50,6 +50,7 @@ builder.Services.AddScoped<TenantProvisioningService>();
 // JWT Service
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IExternalIdentityResolver, ExternalIdentityResolver>();
+builder.Services.AddScoped<IEntraPrincipalResolver, EntraPrincipalResolver>();
 builder.Services.AddScoped<IEntraTenantValidator, EntraTenantValidator>();
 
 builder.Services.AddHttpContextAccessor();
@@ -102,6 +103,8 @@ builder.Services.PostConfigure<JwtBearerOptions>(
     EntraBearer,
     options =>
     {
+        options.MapInboundClaims = false;
+
         var existingOnTokenValidated =
             options.Events.OnTokenValidated;
 
@@ -118,37 +121,69 @@ builder.Services.PostConfigure<JwtBearerOptions>(
                     return;
                 }
 
+                var principal =
+                    context.Principal;
+
                 var tenantId =
-                    context.Principal?
+                    principal?
                         .FindFirst("tid")?
                         .Value;
 
                 var issuer =
                     context.SecurityToken.Issuer;
 
-                if (string.IsNullOrWhiteSpace(tenantId) ||
+                if (principal is null ||
+                    string.IsNullOrWhiteSpace(tenantId) ||
                     string.IsNullOrWhiteSpace(issuer))
                 {
                     context.Fail(
-                        "The Entra token is missing required tenant identity.");
+                        "The Entra token is missing required identity claims.");
 
                     return;
                 }
 
-                var validator =
+                var tenantValidator =
                     context.HttpContext.RequestServices
                         .GetRequiredService<IEntraTenantValidator>();
 
-                var allowed =
-                    await validator.IsAllowedAsync(
+                var tenantAllowed =
+                    await tenantValidator.IsAllowedAsync(
                         tenantId,
                         issuer,
                         context.HttpContext.RequestAborted);
 
-                if (!allowed)
+                if (!tenantAllowed)
                 {
                     context.Fail(
                         "The Entra tenant is not enrolled or enabled.");
+
+                    return;
+                }
+
+                var principalResolver =
+                    context.HttpContext.RequestServices
+                        .GetRequiredService<IEntraPrincipalResolver>();
+
+                var artyUser =
+                    await principalResolver.ResolveUserAsync(
+                        principal,
+                        issuer,
+                        context.HttpContext.RequestAborted);
+
+                if (artyUser is null)
+                {
+                    context.Fail(
+                        "The Entra identity is not mapped to an active Arty user.");
+
+                    return;
+                }
+
+                if (!EntraPrincipalBinding.TryBindCanonicalUser(
+                        principal,
+                        artyUser))
+                {
+                    context.Fail(
+                        "The canonical Arty user identity could not be established.");
                 }
             };
     });
