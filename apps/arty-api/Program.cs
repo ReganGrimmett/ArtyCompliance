@@ -48,6 +48,7 @@ builder.Services.AddScoped<TenantProvisioningService>();
 
 // JWT Service
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
+builder.Services.AddScoped<IExternalIdentityResolver, ExternalIdentityResolver>();
 
 builder.Services.AddHttpContextAccessor();
 
