@@ -50,6 +50,7 @@ builder.Services.AddScoped<TenantProvisioningService>();
 // JWT Service
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IExternalIdentityResolver, ExternalIdentityResolver>();
+builder.Services.AddScoped<IEntraTenantValidator, EntraTenantValidator>();
 
 builder.Services.AddHttpContextAccessor();
 
@@ -96,6 +97,61 @@ builder.Services
     .AddMicrosoftIdentityWebApi(
         builder.Configuration.GetSection("Entra"),
         EntraBearer);
+
+builder.Services.PostConfigure<JwtBearerOptions>(
+    EntraBearer,
+    options =>
+    {
+        var existingOnTokenValidated =
+            options.Events.OnTokenValidated;
+
+        options.Events.OnTokenValidated =
+            async context =>
+            {
+                if (existingOnTokenValidated is not null)
+                {
+                    await existingOnTokenValidated(context);
+                }
+
+                if (context.Result?.Failure is not null)
+                {
+                    return;
+                }
+
+                var tenantId =
+                    context.Principal?
+                        .FindFirst("tid")?
+                        .Value;
+
+                var issuer =
+                    context.SecurityToken.Issuer;
+
+                if (string.IsNullOrWhiteSpace(tenantId) ||
+                    string.IsNullOrWhiteSpace(issuer))
+                {
+                    context.Fail(
+                        "The Entra token is missing required tenant identity.");
+
+                    return;
+                }
+
+                var validator =
+                    context.HttpContext.RequestServices
+                        .GetRequiredService<IEntraTenantValidator>();
+
+                var allowed =
+                    await validator.IsAllowedAsync(
+                        tenantId,
+                        issuer,
+                        context.HttpContext.RequestAborted);
+
+                if (!allowed)
+                {
+                    context.Fail(
+                        "The Entra tenant is not enrolled or enabled.");
+                }
+            };
+    });
 builder.Services.AddAuthorization(options =>
 {
     foreach (var permission in new[]
