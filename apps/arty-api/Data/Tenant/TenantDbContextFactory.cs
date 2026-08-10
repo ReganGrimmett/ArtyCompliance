@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.Extensions.Configuration;
 
 namespace Arty.Api.Data.Tenant;
 
@@ -8,12 +9,29 @@ public class TenantDbContextFactory
 {
     public TenantDbContext CreateDbContext(string[] args)
     {
+        var configuration =
+            new ConfigurationBuilder()
+                .AddUserSecrets<TenantDbContextFactory>(
+                    optional: true)
+                .AddEnvironmentVariables()
+                .Build();
+
+        var connectionString =
+            configuration.GetConnectionString(
+                "TenantMigrationConnection");
+
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                "Tenant migration connection string is not configured.");
+        }
+
         var optionsBuilder =
             new DbContextOptionsBuilder<TenantDbContext>();
 
-        optionsBuilder.UseNpgsql(
-            "Host=localhost;Port=5432;Database=arty_tenant_migrations;Username=artyadmin;Password=ArtyDevPassword123!");
+        optionsBuilder.UseNpgsql(connectionString);
 
-        return new TenantDbContext(optionsBuilder.Options);
+        return new TenantDbContext(
+            optionsBuilder.Options);
     }
 }
