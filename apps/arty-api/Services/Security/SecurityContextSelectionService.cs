@@ -1,4 +1,5 @@
 using Arty.Api.Data;
+using Arty.Api.Data.Entities;
 using Arty.Api.Services.Authentication;
 using Arty.Contracts.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -37,6 +38,48 @@ public sealed class SecurityContextSelectionService
                     x.OrganizationId == organizationId,
                 cancellationToken);
 
+        return CreateResponse(membership);
+    }
+
+    public async Task<SecurityContextResponse?> SelectEntraOrganizationAsync(
+        string userId,
+        string tenantId,
+        Guid organizationId,
+        CancellationToken cancellationToken = default)
+    {
+        if (!Guid.TryParse(tenantId, out var parsedTenantId))
+        {
+            return null;
+        }
+
+        var normalizedTenantId =
+            parsedTenantId.ToString("D");
+
+        var membership = await _dbContext.OrganizationMemberships
+            .AsNoTracking()
+            .Include(x => x.User)
+            .Include(x => x.Organization)
+            .Include(x => x.Role)
+                .ThenInclude(x => x.RolePermissions)
+                    .ThenInclude(x => x.Permission)
+            .SingleOrDefaultAsync(
+                x =>
+                    x.UserId == userId &&
+                    x.OrganizationId == organizationId &&
+                    x.Organization.IdentityProviders.Any(provider =>
+                        provider.ProviderType ==
+                            IdentityProviderType.MicrosoftEntra &&
+                        provider.ExternalTenantId ==
+                            normalizedTenantId &&
+                        provider.IsEnabled),
+                cancellationToken);
+
+        return CreateResponse(membership);
+    }
+
+    private SecurityContextResponse? CreateResponse(
+        OrganizationMembership? membership)
+    {
         if (membership is null ||
             !membership.User.IsActive ||
             !membership.Organization.IsActive)
@@ -50,7 +93,10 @@ public sealed class SecurityContextSelectionService
             .OrderBy(x => x)
             .ToList();
 
-        var token = _jwtTokenService.GenerateToken(membership.User, membership.OrganizationId);
+        var token =
+            _jwtTokenService.GenerateToken(
+                membership.User,
+                membership.OrganizationId);
 
         return new SecurityContextResponse
         {
@@ -62,5 +108,3 @@ public sealed class SecurityContextSelectionService
         };
     }
 }
-
-

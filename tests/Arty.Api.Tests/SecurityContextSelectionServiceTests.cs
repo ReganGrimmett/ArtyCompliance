@@ -146,6 +146,216 @@ public sealed class SecurityContextSelectionServiceTests
             jwt.LastOrganizationId);
     }
 
+    [Fact]
+    public async Task SelectEntraOrganizationAsync_MatchingTenantReturnsContext()
+    {
+        await using var db = CreateDb();
+
+        var tenantId =
+            "14d853e3-82a8-4532-b1e9-e2d68e88f0de";
+
+        var user = new User
+        {
+            Id = Guid.NewGuid().ToString(),
+            IsActive = true
+        };
+
+        var organization = new Organization
+        {
+            Name = "Organization A",
+            Slug = "organization-a",
+            IsActive = true
+        };
+
+        var role = new ArtyRole
+        {
+            Name = "Role A",
+            Scope = "Organization"
+        };
+
+        db.AddRange(
+            user,
+            organization,
+            role,
+            new OrganizationIdentityProvider
+            {
+                OrganizationId = organization.Id,
+                Organization = organization,
+                ProviderType =
+                    IdentityProviderType.MicrosoftEntra,
+                Issuer =
+                    $"https://login.microsoftonline.com/{tenantId}/v2.0",
+                ExternalTenantId = tenantId,
+                IsEnabled = true,
+                RequireSso = true
+            },
+            new OrganizationMembership
+            {
+                UserId = user.Id,
+                User = user,
+                OrganizationId = organization.Id,
+                Organization = organization,
+                RoleId = role.Id,
+                Role = role
+            });
+
+        await db.SaveChangesAsync();
+
+        var jwt = new TestJwtTokenService();
+        var service =
+            new SecurityContextSelectionService(db, jwt);
+
+        var result =
+            await service.SelectEntraOrganizationAsync(
+                user.Id,
+                tenantId,
+                organization.Id);
+
+        Assert.NotNull(result);
+        Assert.Equal(organization.Id, result.OrganizationId);
+        Assert.Equal(1, jwt.GenerateTokenCallCount);
+    }
+
+    [Fact]
+    public async Task SelectEntraOrganizationAsync_DifferentTenantReturnsNull()
+    {
+        await using var db = CreateDb();
+
+        var enrolledTenantId =
+            "14d853e3-82a8-4532-b1e9-e2d68e88f0de";
+
+        var authenticatedTenantId =
+            "11111111-1111-1111-1111-111111111111";
+
+        var user = new User
+        {
+            Id = Guid.NewGuid().ToString(),
+            IsActive = true
+        };
+
+        var organization = new Organization
+        {
+            Name = "Organization A",
+            Slug = "organization-a",
+            IsActive = true
+        };
+
+        var role = new ArtyRole
+        {
+            Name = "Role A",
+            Scope = "Organization"
+        };
+
+        db.AddRange(
+            user,
+            organization,
+            role,
+            new OrganizationIdentityProvider
+            {
+                OrganizationId = organization.Id,
+                Organization = organization,
+                ProviderType =
+                    IdentityProviderType.MicrosoftEntra,
+                Issuer =
+                    $"https://login.microsoftonline.com/{enrolledTenantId}/v2.0",
+                ExternalTenantId = enrolledTenantId,
+                IsEnabled = true,
+                RequireSso = true
+            },
+            new OrganizationMembership
+            {
+                UserId = user.Id,
+                User = user,
+                OrganizationId = organization.Id,
+                Organization = organization,
+                RoleId = role.Id,
+                Role = role
+            });
+
+        await db.SaveChangesAsync();
+
+        var jwt = new TestJwtTokenService();
+        var service =
+            new SecurityContextSelectionService(db, jwt);
+
+        var result =
+            await service.SelectEntraOrganizationAsync(
+                user.Id,
+                authenticatedTenantId,
+                organization.Id);
+
+        Assert.Null(result);
+        Assert.Equal(0, jwt.GenerateTokenCallCount);
+    }
+
+    [Fact]
+    public async Task SelectEntraOrganizationAsync_DisabledProviderReturnsNull()
+    {
+        await using var db = CreateDb();
+
+        var tenantId =
+            "14d853e3-82a8-4532-b1e9-e2d68e88f0de";
+
+        var user = new User
+        {
+            Id = Guid.NewGuid().ToString(),
+            IsActive = true
+        };
+
+        var organization = new Organization
+        {
+            Name = "Organization A",
+            Slug = "organization-a",
+            IsActive = true
+        };
+
+        var role = new ArtyRole
+        {
+            Name = "Role A",
+            Scope = "Organization"
+        };
+
+        db.AddRange(
+            user,
+            organization,
+            role,
+            new OrganizationIdentityProvider
+            {
+                OrganizationId = organization.Id,
+                Organization = organization,
+                ProviderType =
+                    IdentityProviderType.MicrosoftEntra,
+                Issuer =
+                    $"https://login.microsoftonline.com/{tenantId}/v2.0",
+                ExternalTenantId = tenantId,
+                IsEnabled = false,
+                RequireSso = true
+            },
+            new OrganizationMembership
+            {
+                UserId = user.Id,
+                User = user,
+                OrganizationId = organization.Id,
+                Organization = organization,
+                RoleId = role.Id,
+                Role = role
+            });
+
+        await db.SaveChangesAsync();
+
+        var jwt = new TestJwtTokenService();
+        var service =
+            new SecurityContextSelectionService(db, jwt);
+
+        var result =
+            await service.SelectEntraOrganizationAsync(
+                user.Id,
+                tenantId,
+                organization.Id);
+
+        Assert.Null(result);
+        Assert.Equal(0, jwt.GenerateTokenCallCount);
+    }
     private static ArtyDbContext CreateDb()
     {
         var options =

@@ -8,4 +8,10 @@ public interface ISecurityContextSelectionService
         string userId,
         Guid organizationId,
         CancellationToken cancellationToken = default);
+
+    Task<SecurityContextResponse?> SelectEntraOrganizationAsync(
+        string userId,
+        string tenantId,
+        Guid organizationId,
+        CancellationToken cancellationToken = default);
 }

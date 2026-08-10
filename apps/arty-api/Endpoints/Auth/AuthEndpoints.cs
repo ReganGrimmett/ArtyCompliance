@@ -42,6 +42,43 @@ public static class AuthEndpoints
             .RequireAuthorization();
 
         app.MapPost(
+        "/api/auth/entra/context/organization",
+        async (
+            SelectOrganizationRequest request,
+            ClaimsPrincipal user,
+            ISecurityContextSelectionService selectionService,
+            CancellationToken cancellationToken) =>
+        {
+            var userId =
+                user.FindFirst(
+                    ClaimTypes.NameIdentifier)?.Value;
+
+            var tenantId =
+                user.FindFirst("tid")?.Value;
+
+            if (string.IsNullOrWhiteSpace(userId) ||
+                string.IsNullOrWhiteSpace(tenantId))
+            {
+                return Results.Unauthorized();
+            }
+
+            var response =
+                await selectionService.SelectEntraOrganizationAsync(
+                    userId,
+                    tenantId,
+                    request.OrganizationId,
+                    cancellationToken);
+
+            return response is null
+                ? Results.Forbid()
+                : Results.Ok(response);
+        })
+        .RequireAuthorization(
+            new AuthorizeAttribute
+            {
+                AuthenticationSchemes = "EntraBearer"
+            });
+    app.MapPost(
             "/api/auth/context/organization",
             async (
                 SelectOrganizationRequest request,
