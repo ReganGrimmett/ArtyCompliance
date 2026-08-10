@@ -3,7 +3,6 @@ using Arty.Api.Data.Identity.Entities;
 using Arty.Api.Endpoints;
 using Arty.Api.Services;
 using Arty.Api.Services.Authentication;
-using Arty.Api.Services.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -63,7 +62,6 @@ builder.Services.AddScoped<TenantProvisioningService>();
 
 
 // Identity Services
-builder.Services.AddScoped<IIdentityService, IdentityService>();
 
 
 // JWT Service
@@ -249,3 +247,4 @@ app.MapArtifactVersionsEndpoints();
 
 
 app.Run();
+
