@@ -1,16 +1,19 @@
 using Arty.Api.Data.Entities;
 using Arty.Api.Data.Identity.Entities;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data;
 
-public class ArtyDbContext : IdentityDbContext<User>
+public class ArtyDbContext : DbContext
 {
     public ArtyDbContext(DbContextOptions options)
         : base(options)
     {
     }
+
+
+    public DbSet<User> Users =>
+        Set<User>();
 
 
     public DbSet<Organization> Organizations =>
@@ -43,8 +46,29 @@ public class ArtyDbContext : IdentityDbContext<User>
         base.OnModelCreating(modelBuilder);
 
 
-        modelBuilder.Entity<User>()
-            .ToTable("AspNetUsers");
+        modelBuilder.Entity<User>(entity =>
+        {
+            // Preserve the existing table during the Identity-removal migration.
+            entity.ToTable("AspNetUsers");
+
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.Id)
+                .IsRequired();
+
+            entity.Property(x => x.Email)
+                .HasMaxLength(256);
+
+            entity.Property(x => x.DisplayName)
+                .HasMaxLength(200)
+                .IsRequired();
+
+            entity.Property(x => x.IsActive)
+                .IsRequired();
+
+            entity.Property(x => x.CreatedAtUtc)
+                .IsRequired();
+        });
 
 
 

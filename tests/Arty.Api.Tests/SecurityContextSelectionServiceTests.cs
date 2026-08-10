@@ -33,7 +33,6 @@ public sealed class SecurityContextSelectionServiceTests
         var user = new User
         {
             Id = Guid.NewGuid().ToString(),
-            UserName = "test-user",
             IsActive = true
         };
 

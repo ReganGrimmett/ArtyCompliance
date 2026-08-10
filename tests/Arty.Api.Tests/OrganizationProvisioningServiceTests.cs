@@ -60,7 +60,6 @@ public sealed class OrganizationProvisioningServiceTests
         var user = new User
         {
             Id = Guid.NewGuid().ToString(),
-            UserName = "test-user",
             IsActive = true
         };
 

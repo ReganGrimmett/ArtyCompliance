@@ -22,7 +22,6 @@ public sealed class HttpCurrentSecurityContextTests
         var user = new User
         {
             Id = userId.ToString(),
-            UserName = "test-user",
             IsActive = true
         };
 
@@ -138,7 +137,6 @@ public sealed class HttpCurrentSecurityContextTests
         var user = new User
         {
             Id = userId.ToString(),
-            UserName = "test-user",
             IsActive = true
         };
 
