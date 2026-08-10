@@ -1,7 +1,9 @@
 using System.Security.Claims;
+using Arty.Api.Services;
 using Arty.Api.Services.Identity;
 using Arty.Api.Services.Security;
 using Arty.Contracts.Identity;
+using Arty.Contracts.Organizations;
 
 namespace Arty.Api.Endpoints;
 
@@ -34,6 +36,35 @@ public static class AuthEndpoints
                     ? Results.Unauthorized()
                     : Results.Ok(response);
             });
+
+        app.MapPost(
+            "/api/auth/bootstrap/organization",
+            async (
+                CreateOrganizationRequest request,
+                ClaimsPrincipal user,
+                IOrganizationProvisioningService provisioningService,
+                CancellationToken cancellationToken) =>
+            {
+                var userId =
+                    user.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                    ?? user.FindFirst("sub")?.Value;
+
+                if (string.IsNullOrWhiteSpace(userId))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var organization =
+                    await provisioningService.CreateAsync(
+                        userId,
+                        request,
+                        cancellationToken);
+
+                return Results.Created(
+                    $"/api/organizations/{organization.Id}",
+                    organization);
+            })
+            .RequireAuthorization();
 
         app.MapPost(
             "/api/auth/context/organization",
