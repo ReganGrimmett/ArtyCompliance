@@ -55,6 +55,54 @@ namespace Arty.Api.Migrations
                     b.ToTable("organizations", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Entities.OrganizationIdentityProvider", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ExternalTenantId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Issuer")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProviderType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<bool>("RequireSso")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId", "ProviderType", "ExternalTenantId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_org_idp_org_provider_tenant");
+
+                    b.HasIndex("OrganizationId", "ProviderType", "Issuer")
+                        .IsUnique()
+                        .HasDatabaseName("UX_org_idp_org_provider_issuer");
+
+                    b.ToTable("organization_identity_providers", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Entities.OrganizationMembership", b =>
                 {
                     b.Property<Guid>("Id")
@@ -236,6 +284,17 @@ namespace Arty.Api.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Entities.OrganizationIdentityProvider", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Entities.Organization", "Organization")
+                        .WithMany("IdentityProviders")
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Entities.OrganizationMembership", b =>
                 {
                     b.HasOne("Arty.Api.Data.Entities.Organization", "Organization")
@@ -295,6 +354,8 @@ namespace Arty.Api.Migrations
 
             modelBuilder.Entity("Arty.Api.Data.Entities.Organization", b =>
                 {
+                    b.Navigation("IdentityProviders");
+
                     b.Navigation("Memberships");
 
                     b.Navigation("TenantDatabase");

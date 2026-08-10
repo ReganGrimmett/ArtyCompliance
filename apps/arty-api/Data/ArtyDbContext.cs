@@ -20,6 +20,9 @@ public class ArtyDbContext : DbContext
         Set<Organization>();
 
 
+    public DbSet<OrganizationIdentityProvider> OrganizationIdentityProviders =>
+        Set<OrganizationIdentityProvider>();
+
     public DbSet<TenantDatabase> TenantDatabases =>
         Set<TenantDatabase>();
 
@@ -101,7 +104,59 @@ public class ArtyDbContext : DbContext
 
 
 
-        modelBuilder.Entity<TenantDatabase>(entity =>
+        modelBuilder.Entity<OrganizationIdentityProvider>(entity =>
+    {
+        entity.ToTable("organization_identity_providers");
+
+        entity.HasKey(x => x.Id);
+
+        entity.Property(x => x.ProviderType)
+            .HasConversion<string>()
+            .HasMaxLength(50)
+            .IsRequired();
+
+        entity.Property(x => x.Issuer)
+            .HasMaxLength(500)
+            .IsRequired();
+
+        entity.Property(x => x.ExternalTenantId)
+            .HasMaxLength(200);
+
+        entity.Property(x => x.IsEnabled)
+            .IsRequired();
+
+        entity.Property(x => x.RequireSso)
+            .IsRequired();
+
+        entity.Property(x => x.CreatedAtUtc)
+            .IsRequired();
+
+        entity.HasOne(x => x.Organization)
+            .WithMany(x => x.IdentityProviders)
+            .HasForeignKey(x => x.OrganizationId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        entity.HasIndex(x => new
+        {
+            x.OrganizationId,
+            x.ProviderType,
+            x.Issuer
+        })
+        .IsUnique()
+        .HasDatabaseName("UX_org_idp_org_provider_issuer");
+
+        entity.HasIndex(x => new
+        {
+            x.OrganizationId,
+            x.ProviderType,
+            x.ExternalTenantId
+        })
+        .IsUnique()
+        .HasDatabaseName("UX_org_idp_org_provider_tenant");
+    });
+
+
+    modelBuilder.Entity<TenantDatabase>(entity =>
         {
             entity.ToTable("tenant_databases");
 
