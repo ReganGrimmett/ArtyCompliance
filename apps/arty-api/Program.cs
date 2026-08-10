@@ -240,6 +240,38 @@ if (app.Environment.IsDevelopment())
 
 
 // Middleware
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        var exception =
+            context.Features
+                .Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()?
+                .Error;
+
+        if (exception is UnauthorizedAccessException)
+        {
+            context.Response.StatusCode =
+                StatusCodes.Status403Forbidden;
+
+            await context.Response.WriteAsJsonAsync(new
+            {
+                error = "Access to the requested organization is forbidden."
+            });
+
+            return;
+        }
+
+        context.Response.StatusCode =
+            StatusCodes.Status500InternalServerError;
+
+        await context.Response.WriteAsJsonAsync(new
+        {
+            error = "An unexpected server error occurred."
+        });
+    });
+});
+
 app.UseCors("ArtyPortalDevelopment");
 
 app.UseAuthentication();
@@ -327,4 +359,7 @@ app.MapArtifactVersionsEndpoints();
 
 app.Run();
 
+
+
+public partial class Program { }
 
