@@ -23,7 +23,21 @@ public class OrganizationProvisioningService
         CreateOrganizationRequest request,
         CancellationToken cancellationToken = default)
     {
-        var existingOrganization =
+        var existingMembership =
+        await _context.OrganizationMemberships
+            .AsNoTracking()
+            .AnyAsync(
+                x => x.UserId == userId,
+                cancellationToken);
+
+    if (existingMembership)
+    {
+        throw new InvalidOperationException(
+            "Organization bootstrap is only available to users without an organization membership.");
+    }
+
+
+    var existingOrganization =
             await _context.Organizations
                 .AnyAsync(
                     x => x.Slug == request.Slug,
