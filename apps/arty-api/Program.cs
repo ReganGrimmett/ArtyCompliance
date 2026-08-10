@@ -140,9 +140,8 @@ builder.Services.AddAuthorization(options =>
             {
                 policy.RequireAuthenticatedUser();
 
-                policy.RequireClaim(
-                    "permission",
-                    permission);
+                policy.Requirements.Add(
+                    new PermissionRequirement(permission));
             });
     }
 });
@@ -250,4 +249,3 @@ app.MapArtifactVersionsEndpoints();
 
 
 app.Run();
-
