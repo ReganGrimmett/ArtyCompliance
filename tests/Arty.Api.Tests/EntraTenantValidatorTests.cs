@@ -8,10 +8,10 @@ namespace Arty.Api.Tests;
 public class EntraTenantValidatorTests
 {
     private const string TenantId =
-        "f8cdef31-a31e-4b4a-93e4-5f571e91255a";
+        "14d853e3-82a8-4532-b1e9-e2d68e88f0de";
 
     private const string Issuer =
-        "https://login.microsoftonline.com/f8cdef31-a31e-4b4a-93e4-5f571e91255a/v2.0";
+        "https://login.microsoftonline.com/14d853e3-82a8-4532-b1e9-e2d68e88f0de/v2.0";
 
     [Fact]
     public async Task IsAllowedAsync_EnabledEnrolledTenantReturnsTrue()
