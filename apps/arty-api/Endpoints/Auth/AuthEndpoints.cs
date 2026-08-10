@@ -1,8 +1,10 @@
 using System.Security.Claims;
 using Arty.Api.Services;
+using Arty.Api.Services.Authentication;
 using Arty.Api.Services.Security;
 using Arty.Contracts.Identity;
 using Arty.Contracts.Organizations;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Arty.Api.Endpoints;
 

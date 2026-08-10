@@ -51,6 +51,7 @@ builder.Services.AddScoped<TenantProvisioningService>();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IExternalIdentityResolver, ExternalIdentityResolver>();
 builder.Services.AddScoped<IEntraPrincipalResolver, EntraPrincipalResolver>();
+builder.Services.AddScoped<IEntraOrganizationResolver, EntraOrganizationResolver>();
 builder.Services.AddScoped<IEntraTenantValidator, EntraTenantValidator>();
 
 builder.Services.AddHttpContextAccessor();
