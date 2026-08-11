@@ -1,129 +1,542 @@
+import { useState } from 'react'
 import {
   AppBar,
+  Avatar,
   Box,
-  CssBaseline,
+  Chip,
   Divider,
   Drawer,
+  IconButton,
   List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  Menu,
+  MenuItem,
+  Stack,
   Toolbar,
+  Tooltip,
   Typography,
+  useMediaQuery,
 } from '@mui/material'
+import { useTheme } from '@mui/material/styles'
 
-import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
-import FolderOutlinedIcon from '@mui/icons-material/FolderOutlined'
-import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined'
-import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined'
-import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
+import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded'
+import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded'
+import AssignmentRoundedIcon from '@mui/icons-material/AssignmentRounded'
+import Inventory2RoundedIcon from '@mui/icons-material/Inventory2Rounded'
+import AnalyticsRoundedIcon from '@mui/icons-material/AnalyticsRounded'
+import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded'
+import MenuRoundedIcon from '@mui/icons-material/MenuRounded'
+import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded'
+import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined'
+import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined'
+import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
+import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded'
 
-import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import {
+  Outlet,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom'
 
-const drawerWidth = 240
+import { useArtyTheme } from '../../app/ThemeModeContext'
+import { useArtySession } from '../../auth/ArtySessionContext'
 
-const navigationItems = [
+const expandedWidth = 272
+const collapsedWidth = 86
+
+const navigation = [
   {
-    text: 'Dashboard',
+    label: 'Dashboard',
     path: '/dashboard',
-    icon: <DashboardOutlinedIcon />,
+    icon: <DashboardRoundedIcon />,
   },
   {
-    text: 'Artifacts',
-    path: '/artifacts',
-    icon: <FolderOutlinedIcon />,
-  },
-  {
-    text: 'Assessments',
+    label: 'Assessments',
     path: '/assessments',
-    icon: <AssignmentOutlinedIcon />,
+    icon: <AssignmentRoundedIcon />,
   },
   {
-    text: 'Reports',
+    label: 'Artifacts',
+    path: '/artifacts',
+    icon: <Inventory2RoundedIcon />,
+  },
+  {
+    label: 'Reports',
     path: '/reports',
-    icon: <AssessmentOutlinedIcon />,
-  },
-  {
-    text: 'Settings',
-    path: '/settings',
-    icon: <SettingsOutlinedIcon />,
+    icon: <AnalyticsRoundedIcon />,
   },
 ]
 
 export default function AppLayout() {
   const navigate = useNavigate()
   const location = useLocation()
+  const theme = useTheme()
 
-  return (
-    <Box sx={{ display: 'flex' }}>
-      <CssBaseline />
+  const mobile =
+    useMediaQuery(
+      theme.breakpoints.down('md'),
+    )
 
-      <AppBar
-        position="fixed"
-        elevation={0}
+  const [collapsed, setCollapsed] =
+    useState(false)
+
+  const [mobileOpen, setMobileOpen] =
+    useState(false)
+
+  const [menuAnchor, setMenuAnchor] =
+    useState<null | HTMLElement>(null)
+
+  const {
+    mode,
+    toggleMode,
+  } = useArtyTheme()
+
+  const {
+    account,
+    context,
+    signOut,
+  } = useArtySession()
+
+  const width =
+    collapsed
+      ? collapsedWidth
+      : expandedWidth
+
+  const drawerContent = (
+    <Box
+      sx={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        p: 1.5,
+      }}
+    >
+      <Stack
+        direction="row"
+        style={{ alignItems: 'center' }}
+        spacing={1.4}
         sx={{
-          zIndex: (theme) => theme.zIndex.drawer + 1,
+          height: 64,
+          px: 1,
         }}
       >
-        <Toolbar>
-          <Typography variant="h6" noWrap component="div">
+        <Box
+          sx={{
+            width: 40,
+            height: 40,
+            flexShrink: 0,
+            display: 'grid',
+            placeItems: 'center',
+            borderRadius: 2.5,
+            color: '#fff',
+            background:
+              'linear-gradient(135deg, #5367F8, #735CF6)',
+            boxShadow:
+              '0 8px 24px rgba(83,103,248,0.25)',
+          }}
+        >
+          <AutoAwesomeRoundedIcon />
+        </Box>
+
+        {!collapsed && (
+          <Typography
+            sx={{ fontWeight: 800, fontSize: 18, letterSpacing: '-0.025em' }}
+          >
             ArtyCompliance
           </Typography>
+        )}
+      </Stack>
 
-          <Box sx={{ flexGrow: 1 }} />
-
-          <Typography variant="body2">
-            Development Environment
+      {!collapsed && context && (
+        <Box
+          sx={{
+            mx: 0.7,
+            mt: 1,
+            mb: 2,
+            p: 1.5,
+            borderRadius: 2.5,
+            bgcolor: 'action.hover',
+          }}
+        >
+          <Typography
+            variant="caption"
+            color="text.secondary"
+          >
+            WORKSPACE
           </Typography>
-        </Toolbar>
-      </AppBar>
 
-      <Drawer
-        variant="permanent"
-        sx={{
-          width: drawerWidth,
-          flexShrink: 0,
-          '& .MuiDrawer-paper': {
-            width: drawerWidth,
-            boxSizing: 'border-box',
-          },
-        }}
-      >
-        <Toolbar />
+          <Typography
+            variant="body2"
+            noWrap sx={{ mt: 0.4, fontWeight: 700 }}
+          >
+            {context.organizationName}
+          </Typography>
 
-        <Box sx={{ overflow: 'auto' }}>
-          <List>
-            {navigationItems.map((item) => (
+          <Chip
+            size="small"
+            label={context.role}
+            sx={{
+              mt: 1,
+              height: 24,
+              fontSize: 11,
+            }}
+          />
+        </Box>
+      )}
+
+      <List sx={{ px: 0.25 }}>
+        {navigation.map(item => {
+          const selected =
+            location.pathname === item.path
+            || location.pathname.startsWith(
+              `${item.path}/`,
+            )
+
+          return (
+            <Tooltip
+              key={item.path}
+              title={
+                collapsed
+                  ? item.label
+                  : ''
+              }
+              placement="right"
+            >
               <ListItemButton
-                key={item.text}
-                selected={location.pathname === item.path}
-                onClick={() => navigate(item.path)}
+                selected={selected}
+                onClick={() => {
+                  navigate(item.path)
+                  setMobileOpen(false)
+                }}
+                sx={{
+                  minHeight: 46,
+                  px: collapsed
+                    ? 1.35
+                    : 1.5,
+                }}
               >
-                <ListItemIcon>
+                <ListItemIcon
+                  sx={{
+                    minWidth: collapsed
+                      ? 0
+                      : 40,
+                    justifyContent:
+                      'center',
+                    color: selected
+                      ? 'primary.main'
+                      : 'text.secondary',
+                  }}
+                >
                   {item.icon}
                 </ListItemIcon>
 
-                <ListItemText primary={item.text} />
+                {!collapsed && (
+                  <ListItemText
+                    primary={item.label}
+                    slotProps={{ primary: { sx: { fontSize: 14, fontWeight: selected ? 700 : 550 } } }}
+                  />
+                )}
               </ListItemButton>
-            ))}
-          </List>
+            </Tooltip>
+          )
+        })}
+      </List>
 
-          <Divider />
-        </Box>
-      </Drawer>
+      <Box sx={{ flex: 1 }} />
+
+      <Divider sx={{ my: 1 }} />
+
+      <Tooltip
+        title={
+          collapsed
+            ? 'Settings'
+            : ''
+        }
+        placement="right"
+      >
+        <ListItemButton
+          selected={
+            location.pathname ===
+            '/settings'
+          }
+          onClick={() =>
+            navigate('/settings')
+          }
+        >
+          <ListItemIcon
+            sx={{
+              minWidth: collapsed
+                ? 0
+                : 40,
+              justifyContent: 'center',
+            }}
+          >
+            <SettingsRoundedIcon />
+          </ListItemIcon>
+
+          {!collapsed && (
+            <ListItemText
+              primary="Settings"
+            />
+          )}
+        </ListItemButton>
+      </Tooltip>
+
+      {!mobile && (
+        <IconButton
+          onClick={() =>
+            setCollapsed(value => !value)
+          }
+          sx={{
+            alignSelf: collapsed
+              ? 'center'
+              : 'flex-end',
+            mt: 1,
+          }}
+        >
+          {collapsed
+            ? <MenuRoundedIcon />
+            : <ChevronLeftRoundedIcon />}
+        </IconButton>
+      )}
+    </Box>
+  )
+
+  return (
+    <Box
+      sx={{
+        minHeight: '100vh',
+        display: 'flex',
+      }}
+    >
+      {mobile ? (
+        <Drawer
+          open={mobileOpen}
+          onClose={() =>
+            setMobileOpen(false)
+          }
+          ModalProps={{
+            keepMounted: true,
+          }}
+          sx={{
+            '& .MuiDrawer-paper': {
+              width: expandedWidth,
+            },
+          }}
+        >
+          {drawerContent}
+        </Drawer>
+      ) : (
+        <Drawer
+          variant="permanent"
+          sx={{
+            width,
+            flexShrink: 0,
+            '& .MuiDrawer-paper': {
+              width,
+              boxSizing: 'border-box',
+              transition:
+                theme.transitions.create(
+                  'width',
+                ),
+            },
+          }}
+        >
+          {drawerContent}
+        </Drawer>
+      )}
+
+      <AppBar
+        elevation={0}
+        color="transparent"
+        sx={{
+          borderBottom: '1px solid',
+          borderColor: 'divider',
+          ml: mobile ? 0 : `${width}px`,
+          width: mobile
+            ? '100%'
+            : `calc(100% - ${width}px)`,
+          transition:
+            theme.transitions.create([
+              'margin',
+              'width',
+            ]),
+        }}
+      >
+        <Toolbar
+          sx={{
+            minHeight: '68px !important',
+            px: {
+              xs: 2,
+              md: 3,
+            },
+          }}
+        >
+          {mobile && (
+            <IconButton
+              edge="start"
+              onClick={() =>
+                setMobileOpen(true)
+              }
+              sx={{ mr: 1 }}
+            >
+              <MenuRoundedIcon />
+            </IconButton>
+          )}
+
+          <Box sx={{ flex: 1 }}>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+            >
+              {context?.organizationName}
+            </Typography>
+          </Box>
+
+          <Stack
+            direction="row"
+            style={{ alignItems: 'center' }}
+            spacing={1}
+          >
+            <Tooltip
+              title={
+                mode === 'dark'
+                  ? 'Use light theme'
+                  : 'Use dark theme'
+              }
+            >
+              <IconButton
+                onClick={toggleMode}
+              >
+                {mode === 'dark'
+                  ? <LightModeOutlinedIcon />
+                  : <DarkModeOutlinedIcon />}
+              </IconButton>
+            </Tooltip>
+
+            <Box
+              onClick={event =>
+                setMenuAnchor(
+                  event.currentTarget,
+                )
+              }
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1.2,
+                pl: 0.8,
+                cursor: 'pointer',
+              }}
+            >
+              <Avatar
+                sx={{
+                  width: 36,
+                  height: 36,
+                  bgcolor: 'primary.main',
+                  fontSize: 14,
+                  fontWeight: 700,
+                }}
+              >
+                {(account?.name ?? 'A')
+                  .charAt(0)
+                  .toUpperCase()}
+              </Avatar>
+
+              <Box
+                sx={{
+                  display: {
+                    xs: 'none',
+                    sm: 'block',
+                  },
+                }}
+              >
+                <Typography
+                  variant="body2"
+                  sx={{ fontWeight: 700, lineHeight: 1.2 }}
+                >
+                  {account?.name
+                    ?? 'Arty User'}
+                </Typography>
+
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                >
+                  {context?.role}
+                </Typography>
+              </Box>
+
+              <KeyboardArrowDownRoundedIcon
+                fontSize="small"
+              />
+            </Box>
+          </Stack>
+        </Toolbar>
+      </AppBar>
+
+      <Menu
+        anchorEl={menuAnchor}
+        open={Boolean(menuAnchor)}
+        onClose={() =>
+          setMenuAnchor(null)
+        }
+        slotProps={{ paper: { sx: { mt: 1, minWidth: 220 } } }}
+      >
+        <MenuItem
+          onClick={() => {
+            toggleMode()
+            setMenuAnchor(null)
+          }}
+        >
+          <ListItemIcon>
+            {mode === 'dark'
+              ? <LightModeOutlinedIcon />
+              : <DarkModeOutlinedIcon />}
+          </ListItemIcon>
+
+          {mode === 'dark'
+            ? 'Light theme'
+            : 'Dark theme'}
+        </MenuItem>
+
+        <Divider />
+
+        <MenuItem
+          onClick={() =>
+            void signOut()
+          }
+        >
+          <ListItemIcon>
+            <LogoutRoundedIcon />
+          </ListItemIcon>
+          Sign out
+        </MenuItem>
+      </Menu>
 
       <Box
         component="main"
         sx={{
-          flexGrow: 1,
-          bgcolor: 'background.default',
-          minHeight: '100vh',
-          p: 3,
+          flex: 1,
+          minWidth: 0,
+          pt: '68px',
         }}
       >
-        <Toolbar />
-
-        <Outlet />
+        <Box
+          sx={{
+            width: '100%',
+            maxWidth: 1600,
+            mx: 'auto',
+            p: {
+              xs: 2,
+              sm: 3,
+              xl: 4,
+            },
+          }}
+        >
+          <Outlet />
+        </Box>
       </Box>
     </Box>
   )

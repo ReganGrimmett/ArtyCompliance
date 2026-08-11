@@ -1,12 +1,19 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { ThemeProvider } from '@mui/material/styles'
-import CssBaseline from '@mui/material/CssBaseline'
-import { RouterProvider } from 'react-router-dom'
-import { MsalProvider } from '@azure/msal-react'
+import {
+  createRoot,
+} from 'react-dom/client'
+import {
+  RouterProvider,
+} from 'react-router-dom'
+import {
+  MsalProvider,
+} from '@azure/msal-react'
 
-import { theme } from './app/theme'
+import './index.css'
+
 import { router } from './app/router'
+import { ArtyThemeProvider } from './app/ThemeModeProvider'
+import { ArtySessionProvider } from './auth/ArtySessionProvider'
 import { msalInstance } from './auth/msal'
 
 async function bootstrap() {
@@ -17,10 +24,13 @@ async function bootstrap() {
   ).render(
     <StrictMode>
       <MsalProvider instance={msalInstance}>
-        <ThemeProvider theme={theme}>
-          <CssBaseline />
-          <RouterProvider router={router} />
-        </ThemeProvider>
+        <ArtyThemeProvider>
+          <ArtySessionProvider>
+            <RouterProvider
+              router={router}
+            />
+          </ArtySessionProvider>
+        </ArtyThemeProvider>
       </MsalProvider>
     </StrictMode>,
   )

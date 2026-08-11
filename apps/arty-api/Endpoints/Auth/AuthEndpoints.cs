@@ -41,44 +41,77 @@ public static class AuthEndpoints
             })
             .RequireAuthorization();
 
+        app.MapGet(
+            "/api/auth/entra/organizations",
+            async (
+                ClaimsPrincipal user,
+                IEntraOrganizationResolver organizationResolver,
+                CancellationToken cancellationToken) =>
+            {
+                var userId =
+                    user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                var tenantId =
+                    user.FindFirst("tid")?.Value;
+
+                if (string.IsNullOrWhiteSpace(userId) ||
+                    string.IsNullOrWhiteSpace(tenantId))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var organizations =
+                    await organizationResolver.GetOrganizationsAsync(
+                        userId,
+                        tenantId,
+                        cancellationToken);
+
+                return Results.Ok(organizations);
+            })
+            .RequireAuthorization(
+                new AuthorizeAttribute
+                {
+                    AuthenticationSchemes = "EntraBearer"
+                });
+
         app.MapPost(
-        "/api/auth/entra/context/organization",
-        async (
-            SelectOrganizationRequest request,
-            ClaimsPrincipal user,
-            ISecurityContextSelectionService selectionService,
-            CancellationToken cancellationToken) =>
-        {
-            var userId =
-                user.FindFirst(
-                    ClaimTypes.NameIdentifier)?.Value;
-
-            var tenantId =
-                user.FindFirst("tid")?.Value;
-
-            if (string.IsNullOrWhiteSpace(userId) ||
-                string.IsNullOrWhiteSpace(tenantId))
+            "/api/auth/entra/context/organization",
+            async (
+                SelectOrganizationRequest request,
+                ClaimsPrincipal user,
+                ISecurityContextSelectionService selectionService,
+                CancellationToken cancellationToken) =>
             {
-                return Results.Unauthorized();
-            }
+                var userId =
+                    user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            var response =
-                await selectionService.SelectEntraOrganizationAsync(
-                    userId,
-                    tenantId,
-                    request.OrganizationId,
-                    cancellationToken);
+                var tenantId =
+                    user.FindFirst("tid")?.Value;
 
-            return response is null
-                ? Results.Forbid()
-                : Results.Ok(response);
-        })
-        .RequireAuthorization(
-            new AuthorizeAttribute
-            {
-                AuthenticationSchemes = "EntraBearer"
-            });
-    app.MapPost(
+                if (string.IsNullOrWhiteSpace(userId) ||
+                    string.IsNullOrWhiteSpace(tenantId))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var response =
+                    await selectionService.SelectEntraOrganizationAsync(
+                        userId,
+                        tenantId,
+                        request.OrganizationId,
+                        cancellationToken);
+
+                return response is null
+                    ? Results.Forbid()
+                    : Results.Ok(response);
+            })
+            .RequireAuthorization(
+                new AuthorizeAttribute
+                {
+                    AuthenticationSchemes = "EntraBearer"
+                });
+
+        app.MapPost(
             "/api/auth/context/organization",
             async (
                 SelectOrganizationRequest request,
@@ -101,7 +134,7 @@ public static class AuthEndpoints
                         request.OrganizationId,
                         cancellationToken);
 
-                return response == null
+                return response is null
                     ? Results.Forbid()
                     : Results.Ok(response);
             })
