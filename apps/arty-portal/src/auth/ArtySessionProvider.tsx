@@ -1,4 +1,4 @@
-import {
+﻿import {
   useEffect,
   useRef,
   useState,
@@ -22,8 +22,8 @@ import {
 
 import {
   ArtySessionContext,
-  type ArtyOrganization,
   type ArtySecurityContext,
+  type ArtyWorkspace,
 } from './ArtySessionContext'
 
 const securityContextKey =
@@ -32,7 +32,16 @@ const securityContextKey =
 const securityContextAccountKey =
   'arty.securityContext.account'
 
-const pendingOrganizationKey =
+const securityContextVersionKey =
+  'arty.securityContext.version'
+
+const currentSecurityContextVersion =
+  '2'
+
+const pendingWorkspaceKey =
+  'arty.pendingWorkspace'
+
+const legacyPendingOrganizationKey =
   'arty.pendingOrganizationId'
 
 function clearStoredSecurityContext() {
@@ -43,6 +52,20 @@ function clearStoredSecurityContext() {
   sessionStorage.removeItem(
     securityContextAccountKey,
   )
+
+  sessionStorage.removeItem(
+    securityContextVersionKey,
+  )
+}
+
+function workspaceKey(
+  workspace: ArtyWorkspace,
+) {
+  return [
+    workspace.targetOrganizationId,
+    workspace.accessPath,
+    workspace.accessGrantId ?? '',
+  ].join('|')
 }
 
 function readStoredContext(
@@ -57,15 +80,24 @@ function readStoredContext(
     return null
   }
 
+  const storedVersion =
+    sessionStorage.getItem(
+      securityContextVersionKey,
+    )
+
+  if (
+    storedVersion !==
+    currentSecurityContextVersion
+  ) {
+    clearStoredSecurityContext()
+    return null
+  }
+
   const storedAccountId =
     sessionStorage.getItem(
       securityContextAccountKey,
     )
 
-  /*
-   * Contexts created before account binding
-   * are intentionally discarded once.
-   */
   if (
     !storedAccountId ||
     storedAccountId !==
@@ -76,62 +108,86 @@ function readStoredContext(
   }
 
   try {
-    return JSON.parse(
-      stored,
-    ) as ArtySecurityContext
+    const parsed =
+      JSON.parse(
+        stored,
+      ) as ArtySecurityContext
+
+    if (
+      !parsed.targetOrganizationId ||
+      !parsed.targetOrganizationName ||
+      !parsed.accessPath
+    ) {
+      clearStoredSecurityContext()
+      return null
+    }
+
+    return parsed
   } catch {
     clearStoredSecurityContext()
     return null
   }
 }
 
-async function loadOrganizations(
+async function loadWorkspaces(
   accessToken: string,
 ) {
-  const response = await fetch(
-    '/api/auth/entra/organizations',
-    {
-      headers: {
-        Authorization:
-          `Bearer ${accessToken}`,
+  const response =
+    await fetch(
+      '/api/auth/entra/workspaces',
+      {
+        headers: {
+          Authorization:
+            `Bearer ${accessToken}`,
+        },
       },
-    },
-  )
+    )
 
   if (!response.ok) {
     throw new Error(
-      `Unable to load Arty organizations (${response.status}).`,
+      `Unable to load Arty workspaces (${response.status}).`,
     )
   }
 
   return (
     await response.json()
-  ) as ArtyOrganization[]
+  ) as ArtyWorkspace[]
 }
 
 async function requestSecurityContext(
-  organizationId: string,
+  workspace: ArtyWorkspace,
   accessToken: string,
 ) {
-  const response = await fetch(
-    '/api/auth/entra/context/organization',
-    {
-      method: 'POST',
-      headers: {
-        Authorization:
-          `Bearer ${accessToken}`,
-        'Content-Type':
-          'application/json',
+  const response =
+    await fetch(
+      '/api/auth/entra/context/workspace',
+      {
+        method: 'POST',
+
+        headers: {
+          Authorization:
+            `Bearer ${accessToken}`,
+
+          'Content-Type':
+            'application/json',
+        },
+
+        body: JSON.stringify({
+          targetOrganizationId:
+            workspace.targetOrganizationId,
+
+          accessPath:
+            workspace.accessPath,
+
+          accessGrantId:
+            workspace.accessGrantId,
+        }),
       },
-      body: JSON.stringify({
-        organizationId,
-      }),
-    },
-  )
+    )
 
   if (!response.ok) {
     throw new Error(
-      `Unable to establish organization context (${response.status}).`,
+      `Unable to establish workspace context (${response.status}).`,
     )
   }
 
@@ -153,6 +209,11 @@ function storeSecurityContext(
     securityContextAccountKey,
     account.homeAccountId,
   )
+
+  sessionStorage.setItem(
+    securityContextVersionKey,
+    currentSecurityContextVersion,
+  )
 }
 
 export function ArtySessionProvider({
@@ -167,7 +228,7 @@ export function ArtySessionProvider({
   } = useMsal()
 
   /*
-   * Never arbitrarily use accounts[0]
+   * Never arbitrarily select accounts[0]
    * when multiple Microsoft identities
    * exist in the MSAL cache.
    */
@@ -195,8 +256,8 @@ export function ArtySessionProvider({
         ),
     )
 
-  const [organizations, setOrganizations] =
-    useState<ArtyOrganization[]>([])
+  const [workspaces, setWorkspaces] =
+    useState<ArtyWorkspace[]>([])
 
   const [busy, setBusy] =
     useState(false)
@@ -221,9 +282,9 @@ export function ArtySessionProvider({
       ? context
       : null
 
-  const activeOrganizations =
+  const activeWorkspaces =
     contextMatchesAccount
-      ? organizations
+      ? workspaces
       : []
 
   useEffect(() => {
@@ -243,7 +304,7 @@ export function ArtySessionProvider({
       inProgress !== InteractionStatus.None ||
       !account ||
       activeContext ||
-      activeOrganizations.length > 0 ||
+      activeWorkspaces.length > 0 ||
       error ||
       busy ||
       automaticBootstrap.current
@@ -276,49 +337,50 @@ export function ArtySessionProvider({
           throw caught
         }
 
-        const availableOrganizations =
-          await loadOrganizations(
+        const availableWorkspaces =
+          await loadWorkspaces(
             tokenResult.accessToken,
           )
 
         if (
-          availableOrganizations.length === 0
+          availableWorkspaces.length === 0
         ) {
-          setOrganizations([])
+          setWorkspaces([])
 
           setError(
-            'Your Microsoft account is not assigned to an Arty organization.',
+            'Your Microsoft account does not currently have access to an Arty workspace.',
           )
 
           return
         }
 
-        const pendingOrganizationId =
+        const pendingKey =
           sessionStorage.getItem(
-            pendingOrganizationKey,
+            pendingWorkspaceKey,
           )
 
-        const pendingOrganization =
-          pendingOrganizationId
-            ? availableOrganizations.find(
-                organization =>
-                  organization.id ===
-                  pendingOrganizationId,
+        const pendingWorkspace =
+          pendingKey
+            ? availableWorkspaces.find(
+                workspace =>
+                  workspaceKey(
+                    workspace,
+                  ) === pendingKey,
               )
             : undefined
 
-        const automaticOrganization =
-          pendingOrganization
+        const automaticWorkspace =
+          pendingWorkspace
           ?? (
-            availableOrganizations.length === 1
-              ? availableOrganizations[0]
+            availableWorkspaces.length === 1
+              ? availableWorkspaces[0]
               : null
           )
 
-        if (automaticOrganization) {
+        if (automaticWorkspace) {
           const securityContext =
             await requestSecurityContext(
-              automaticOrganization.id,
+              automaticWorkspace,
               tokenResult.accessToken,
             )
 
@@ -328,7 +390,11 @@ export function ArtySessionProvider({
           )
 
           sessionStorage.removeItem(
-            pendingOrganizationKey,
+            pendingWorkspaceKey,
+          )
+
+          sessionStorage.removeItem(
+            legacyPendingOrganizationKey,
           )
 
           setContext(
@@ -336,8 +402,8 @@ export function ArtySessionProvider({
           )
         }
 
-        setOrganizations(
-          availableOrganizations,
+        setWorkspaces(
+          availableWorkspaces,
         )
 
         setError(null)
@@ -350,7 +416,8 @@ export function ArtySessionProvider({
       }
     }
 
-    const operation = bootstrap()
+    const operation =
+      bootstrap()
 
     automaticBootstrap.current =
       operation
@@ -360,14 +427,15 @@ export function ArtySessionProvider({
         automaticBootstrap.current ===
         operation
       ) {
-        automaticBootstrap.current = null
+        automaticBootstrap.current =
+          null
       }
     })
   }, [
     account,
     busy,
     activeContext,
-    activeOrganizations.length,
+    activeWorkspaces.length,
     error,
     inProgress,
     instance,
@@ -380,15 +448,20 @@ export function ArtySessionProvider({
     clearStoredSecurityContext()
 
     sessionStorage.removeItem(
-      pendingOrganizationKey,
+      pendingWorkspaceKey,
+    )
+
+    sessionStorage.removeItem(
+      legacyPendingOrganizationKey,
     )
 
     setContext(null)
-    setOrganizations([])
+    setWorkspaces([])
 
     try {
       await instance.loginRedirect({
         ...loginRequest,
+
         redirectStartPage:
           `${window.location.origin}/login`,
       })
@@ -403,8 +476,8 @@ export function ArtySessionProvider({
     }
   }
 
-  async function selectOrganization(
-    organizationId: string,
+  async function selectWorkspace(
+    workspace: ArtyWorkspace,
   ) {
     if (
       !account ||
@@ -417,8 +490,10 @@ export function ArtySessionProvider({
     setError(null)
 
     sessionStorage.setItem(
-      pendingOrganizationKey,
-      organizationId,
+      pendingWorkspaceKey,
+      workspaceKey(
+        workspace,
+      ),
     )
 
     try {
@@ -438,6 +513,7 @@ export function ArtySessionProvider({
           await instance.acquireTokenRedirect({
             account,
             scopes: [artyApiScope],
+
             redirectStartPage:
               `${window.location.origin}/login`,
           })
@@ -450,7 +526,7 @@ export function ArtySessionProvider({
 
       const securityContext =
         await requestSecurityContext(
-          organizationId,
+          workspace,
           tokenResult.accessToken,
         )
 
@@ -460,7 +536,11 @@ export function ArtySessionProvider({
       )
 
       sessionStorage.removeItem(
-        pendingOrganizationKey,
+        pendingWorkspaceKey,
+      )
+
+      sessionStorage.removeItem(
+        legacyPendingOrganizationKey,
       )
 
       setContext(
@@ -470,25 +550,53 @@ export function ArtySessionProvider({
       setError(
         caught instanceof Error
           ? caught.message
-          : 'Organization selection failed.',
+          : 'Workspace selection failed.',
       )
     } finally {
       setBusy(false)
     }
   }
 
+  function chooseWorkspace() {
+    clearStoredSecurityContext()
+
+    sessionStorage.removeItem(
+      pendingWorkspaceKey,
+    )
+
+    sessionStorage.removeItem(
+      legacyPendingOrganizationKey,
+    )
+
+    /*
+     * Force a fresh discovery rather than
+     * trusting the previously loaded list.
+     * Revoked or newly granted access is
+     * therefore reflected when switching.
+     */
+    setContext(null)
+    setWorkspaces([])
+    setError(null)
+  }
+
   async function signOut() {
     clearStoredSecurityContext()
 
     sessionStorage.removeItem(
-      pendingOrganizationKey,
+      pendingWorkspaceKey,
+    )
+
+    sessionStorage.removeItem(
+      legacyPendingOrganizationKey,
     )
 
     setContext(null)
-    setOrganizations([])
+    setWorkspaces([])
 
     await instance.logoutRedirect({
-      account: account ?? undefined,
+      account:
+        account ?? undefined,
+
       postLogoutRedirectUri:
         `${window.location.origin}/login`,
     })
@@ -499,7 +607,7 @@ export function ArtySessionProvider({
     Boolean(
       account &&
       !activeContext &&
-      activeOrganizations.length === 0 &&
+      activeWorkspaces.length === 0 &&
       !error,
     )
 
@@ -508,12 +616,13 @@ export function ArtySessionProvider({
       value={{
         account,
         context: activeContext,
-        organizations: activeOrganizations,
+        workspaces: activeWorkspaces,
         initializing,
         busy,
         error,
         signIn,
-        selectOrganization,
+        selectWorkspace,
+        chooseWorkspace,
         signOut,
         clearError: () =>
           setError(null),

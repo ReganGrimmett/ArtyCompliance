@@ -74,6 +74,76 @@ public static class AuthEndpoints
                     AuthenticationSchemes = "EntraBearer"
                 });
 
+        app.MapGet(
+            "/api/auth/entra/workspaces",
+            async (
+                ClaimsPrincipal user,
+                IEntraOrganizationResolver organizationResolver,
+                CancellationToken cancellationToken) =>
+            {
+                var userId =
+                    user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                var tenantId =
+                    user.FindFirst("tid")?.Value;
+
+                if (string.IsNullOrWhiteSpace(userId) ||
+                    string.IsNullOrWhiteSpace(tenantId))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var workspaces =
+                    await organizationResolver.GetWorkspacesAsync(
+                        userId,
+                        tenantId,
+                        cancellationToken);
+
+                return Results.Ok(workspaces);
+            })
+            .RequireAuthorization(
+                new AuthorizeAttribute
+                {
+                    AuthenticationSchemes = "EntraBearer"
+                });
+
+        app.MapPost(
+            "/api/auth/entra/context/workspace",
+            async (
+                SelectWorkspaceContextRequest request,
+                ClaimsPrincipal user,
+                ISecurityContextSelectionService selectionService,
+                CancellationToken cancellationToken) =>
+            {
+                var userId =
+                    user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                var tenantId =
+                    user.FindFirst("tid")?.Value;
+
+                if (string.IsNullOrWhiteSpace(userId) ||
+                    string.IsNullOrWhiteSpace(tenantId))
+                {
+                    return Results.Unauthorized();
+                }
+
+                var response =
+                    await selectionService.SelectEntraWorkspaceAsync(
+                        userId,
+                        tenantId,
+                        request,
+                        cancellationToken);
+
+                return response is null
+                    ? Results.Forbid()
+                    : Results.Ok(response);
+            })
+            .RequireAuthorization(
+                new AuthorizeAttribute
+                {
+                    AuthenticationSchemes = "EntraBearer"
+                });
+
         app.MapPost(
             "/api/auth/entra/context/organization",
             async (

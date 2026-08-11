@@ -14,4 +14,15 @@ public interface ISecurityContextSelectionService
         string tenantId,
         Guid organizationId,
         CancellationToken cancellationToken = default);
+
+    Task<SecurityContextResponse?> SelectWorkspaceAsync(
+        string userId,
+        SelectWorkspaceContextRequest request,
+        CancellationToken cancellationToken = default);
+
+    Task<SecurityContextResponse?> SelectEntraWorkspaceAsync(
+        string userId,
+        string tenantId,
+        SelectWorkspaceContextRequest request,
+        CancellationToken cancellationToken = default);
 }

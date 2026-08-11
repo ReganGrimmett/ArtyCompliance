@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import {
   Alert,
   Box,
@@ -8,13 +8,19 @@ import {
   Stack,
   Typography,
 } from '@mui/material'
-import { InteractionRequiredAuthError } from '@azure/msal-browser'
+import {
+  InteractionRequiredAuthError,
+} from '@azure/msal-browser'
 import { useMsal } from '@azure/msal-react'
 
 import {
   artyApiScope,
   loginRequest,
 } from '../../auth/msal'
+
+import type {
+  ArtyWorkspace,
+} from '../../auth/ArtySessionContext'
 
 type TokenClaims = {
   tid?: string
@@ -25,43 +31,83 @@ type TokenClaims = {
   iss?: string
 }
 
-function decodeJwtPayload(token: string): TokenClaims {
-  const parts = token.split('.')
+function decodeJwtPayload(
+  token: string,
+): TokenClaims {
+  const parts =
+    token.split('.')
 
   if (parts.length !== 3) {
-    throw new Error('The API access token is not a JWT.')
+    throw new Error(
+      'The API access token is not a JWT.',
+    )
   }
 
-  const base64Url = parts[1]
-  const base64 = base64Url
-    .replace(/-/g, '+')
-    .replace(/_/g, '/')
+  const base64Url =
+    parts[1]
 
-  const padded = base64.padEnd(
-    Math.ceil(base64.length / 4) * 4,
-    '=',
-  )
+  const base64 =
+    base64Url
+      .replace(/-/g, '+')
+      .replace(/_/g, '/')
 
-  const json = decodeURIComponent(
-    Array.from(atob(padded))
-      .map(
-        character =>
-          `%${character.charCodeAt(0).toString(16).padStart(2, '0')}`,
+  const padded =
+    base64.padEnd(
+      Math.ceil(
+        base64.length / 4,
+      ) * 4,
+      '=',
+    )
+
+  const json =
+    decodeURIComponent(
+      Array.from(
+        atob(padded),
       )
-      .join(''),
-  )
+        .map(
+          character =>
+            `%${character
+              .charCodeAt(0)
+              .toString(16)
+              .padStart(2, '0')}`,
+        )
+        .join(''),
+    )
 
-  return JSON.parse(json) as TokenClaims
+  return JSON.parse(
+    json,
+  ) as TokenClaims
 }
 
 export default function AuthTestPage() {
-  const { instance } = useMsal()
+  const { instance } =
+    useMsal()
 
-  const [claims, setClaims] = useState<TokenClaims | null>(null)
-  const [contextResult, setContextResult] = useState<string | null>(null)
-  const [protectedResult, setProtectedResult] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [claims, setClaims] =
+    useState<TokenClaims | null>(null)
+
+  const [
+    contextResult,
+    setContextResult,
+  ] = useState<string | null>(null)
+
+  const [
+    protectedResult,
+    setProtectedResult,
+  ] = useState<string | null>(null)
+
+  const [
+    selectedWorkspace,
+    setSelectedWorkspace,
+  ] = useState<ArtyWorkspace | null>(
+    null,
+  )
+
+  const [error, setError] =
+    useState<string | null>(null)
+
+  const [loading, setLoading] =
+    useState(false)
 
   async function authenticate() {
     setLoading(true)
@@ -69,50 +115,129 @@ export default function AuthTestPage() {
     setClaims(null)
     setContextResult(null)
     setProtectedResult(null)
+    setSelectedWorkspace(null)
 
     try {
-      let account = instance.getActiveAccount()
+      const allAccounts =
+        instance.getAllAccounts()
+
+      const account =
+        instance.getActiveAccount()
+        ?? (
+          allAccounts.length === 1
+            ? allAccounts[0]
+            : null
+        )
 
       if (!account) {
-        const loginResult = await instance.loginPopup(loginRequest)
-        account = loginResult.account
-        instance.setActiveAccount(account)
+        await instance.loginRedirect({
+          ...loginRequest,
+
+          redirectStartPage:
+            `${window.location.origin}/auth-test`,
+        })
+
+        return
       }
 
       let tokenResult
 
       try {
-        tokenResult = await instance.acquireTokenSilent({
-          account,
-          scopes: [artyApiScope],
-        })
-      } catch (tokenError) {
-        if (tokenError instanceof InteractionRequiredAuthError) {
-          tokenResult = await instance.acquireTokenPopup({
+        tokenResult =
+          await instance.acquireTokenSilent({
             account,
             scopes: [artyApiScope],
           })
-        } else {
-          throw tokenError
+      } catch (tokenError) {
+        if (
+          tokenError instanceof
+          InteractionRequiredAuthError
+        ) {
+          await instance.acquireTokenRedirect({
+            account,
+            scopes: [artyApiScope],
+
+            redirectStartPage:
+              `${window.location.origin}/auth-test`,
+          })
+
+          return
         }
+
+        throw tokenError
       }
 
-      setClaims(decodeJwtPayload(tokenResult.accessToken))
-
-      const response = await fetch(
-        '/api/auth/entra/context/organization',
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${tokenResult.accessToken}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            organizationId:
-              'b3b012b0-2d69-4093-8862-cce1cd6744c2',
-          }),
-        },
+      setClaims(
+        decodeJwtPayload(
+          tokenResult.accessToken,
+        ),
       )
+
+      const workspaceResponse =
+        await fetch(
+          '/api/auth/entra/workspaces',
+          {
+            headers: {
+              Authorization:
+                `Bearer ${tokenResult.accessToken}`,
+            },
+          },
+        )
+
+      if (!workspaceResponse.ok) {
+        throw new Error(
+          `Workspace discovery returned ${workspaceResponse.status} ${workspaceResponse.statusText}`,
+        )
+      }
+
+      const workspaces =
+        await workspaceResponse.json() as ArtyWorkspace[]
+
+      if (workspaces.length === 0) {
+        throw new Error(
+          'No Arty workspaces are available for this identity.',
+        )
+      }
+
+      /*
+       * The diagnostic page intentionally
+       * selects the first authorized context.
+       * Production selection is handled by
+       * ArtySessionProvider.
+       */
+      const workspace =
+        workspaces[0]
+
+      setSelectedWorkspace(
+        workspace,
+      )
+
+      const response =
+        await fetch(
+          '/api/auth/entra/context/workspace',
+          {
+            method: 'POST',
+
+            headers: {
+              Authorization:
+                `Bearer ${tokenResult.accessToken}`,
+
+              'Content-Type':
+                'application/json',
+            },
+
+            body: JSON.stringify({
+              targetOrganizationId:
+                workspace.targetOrganizationId,
+
+              accessPath:
+                workspace.accessPath,
+
+              accessGrantId:
+                workspace.accessGrantId,
+            }),
+          },
+        )
 
       if (!response.ok) {
         throw new Error(
@@ -120,20 +245,27 @@ export default function AuthTestPage() {
         )
       }
 
-      const securityContext = await response.json()
+      const securityContext =
+        await response.json()
 
       setContextResult(
-        JSON.stringify(securityContext, null, 2),
+        JSON.stringify(
+          securityContext,
+          null,
+          2,
+        ),
       )
 
-      const protectedResponse = await fetch(
-        '/api/organizations',
-        {
-          headers: {
-            Authorization: `Bearer ${securityContext.token}`,
+      const protectedResponse =
+        await fetch(
+          '/api/organizations',
+          {
+            headers: {
+              Authorization:
+                `Bearer ${securityContext.token}`,
+            },
           },
-        },
-      )
+        )
 
       if (!protectedResponse.ok) {
         throw new Error(
@@ -179,7 +311,9 @@ export default function AuthTestPage() {
               color="text.secondary"
               sx={{ mt: 1 }}
             >
-              Validates the complete Entra to Arty identity flow.
+              Validates the complete
+              Entra to Arty workspace
+              identity flow.
             </Typography>
           </Box>
 
@@ -190,10 +324,14 @@ export default function AuthTestPage() {
           >
             {loading
               ? 'Authenticating...'
-              : 'Sign in with Microsoft'}
+              : 'Validate Microsoft sign-in'}
           </Button>
 
-          {loading && <CircularProgress size={28} />}
+          {loading && (
+            <CircularProgress
+              size={28}
+            />
+          )}
 
           {error && (
             <Alert severity="error">
@@ -207,25 +345,57 @@ export default function AuthTestPage() {
                 API Access Token Claims
               </Typography>
 
-              <Typography>tid: {claims.tid ?? '(missing)'}</Typography>
-              <Typography>oid: {claims.oid ?? '(missing)'}</Typography>
-              <Typography>sub: {claims.sub ?? '(missing)'}</Typography>
-              <Typography>aud: {claims.aud ?? '(missing)'}</Typography>
-              <Typography>scp: {claims.scp ?? '(missing)'}</Typography>
-              <Typography>iss: {claims.iss ?? '(missing)'}</Typography>
+              <Typography>
+                tid: {claims.tid ?? '(missing)'}
+              </Typography>
+
+              <Typography>
+                oid: {claims.oid ?? '(missing)'}
+              </Typography>
+
+              <Typography>
+                sub: {claims.sub ?? '(missing)'}
+              </Typography>
+
+              <Typography>
+                aud: {claims.aud ?? '(missing)'}
+              </Typography>
+
+              <Typography>
+                scp: {claims.scp ?? '(missing)'}
+              </Typography>
+
+              <Typography>
+                iss: {claims.iss ?? '(missing)'}
+              </Typography>
             </Stack>
+          )}
+
+          {selectedWorkspace && (
+            <Alert severity="info">
+              Selected diagnostic workspace:{' '}
+              {
+                selectedWorkspace
+                  .targetOrganizationName
+              }{' '}
+              ({selectedWorkspace.accessPath})
+            </Alert>
           )}
 
           {protectedResult && (
             <Alert severity="success">
-              Protected Arty API access validated successfully.
-              <pre>{protectedResult}</pre>
+              Protected Arty API access
+              validated successfully.
+              <pre>
+                {protectedResult}
+              </pre>
             </Alert>
           )}
 
           {contextResult && (
             <Alert severity="success">
-              Arty organization context established successfully.
+              Arty workspace context
+              established successfully.
               <pre>
                 {contextResult}
               </pre>

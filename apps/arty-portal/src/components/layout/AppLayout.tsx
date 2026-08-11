@@ -103,6 +103,7 @@ export default function AppLayout() {
   const {
     account,
     context,
+    chooseWorkspace,
     signOut,
   } = useArtySession()
 
@@ -186,6 +187,8 @@ export default function AppLayout() {
 
       {!collapsed && context && (
         <Box
+          onClick={chooseWorkspace}
+          title="Switch workspace"
           sx={{
             mx: 0.7,
             mt: 1,
@@ -193,28 +196,82 @@ export default function AppLayout() {
             p: 1.5,
             borderRadius: 2.5,
             bgcolor: 'action.hover',
+            cursor: 'pointer',
+            transition:
+              'background-color 160ms ease, transform 160ms ease',
+            '&:hover': {
+              bgcolor: 'action.selected',
+              transform:
+                'translateY(-1px)',
+            },
           }}
         >
-          <Typography
-            variant="caption"
-            color="text.secondary"
+          <Stack
+            direction="row"
+            style={{
+              justifyContent:
+                'space-between',
+              alignItems:
+                'center',
+            }}
           >
-            WORKSPACE
-          </Typography>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+            >
+              WORKSPACE
+            </Typography>
+
+            <Typography
+              variant="caption"
+              color="primary.main"
+              sx={{ fontWeight: 700 }}
+            >
+              SWITCH
+            </Typography>
+          </Stack>
 
           <Typography
             variant="body2"
-            noWrap sx={{ mt: 0.4, fontWeight: 700 }}
+            noWrap
+            sx={{
+              mt: 0.4,
+              fontWeight: 700,
+            }}
           >
-            {context.organizationName}
+            {context.targetOrganizationName}
           </Typography>
+
+          {context.actorOrganizationId &&
+            context.actorOrganizationId !==
+              context.targetOrganizationId && (
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                noWrap
+                sx={{
+                  display: 'block',
+                  mt: 0.35,
+                }}
+              >
+                via {
+                  context.actorOrganizationName
+                    ?? 'provider'
+                }
+              </Typography>
+            )}
 
           <Chip
             size="small"
-            label={context.role}
+            label={
+              context.designation
+                ? `${context.role} / ${context.designation}`
+                : context.role
+            }
             sx={{
               mt: 1,
               height: 24,
+              maxWidth: '100%',
               fontSize: 11,
             }}
           />
@@ -433,7 +490,7 @@ export default function AppLayout() {
               variant="body2"
               color="text.secondary"
             >
-              {context?.organizationName}
+              {context?.targetOrganizationName}
             </Typography>
           </Box>
 

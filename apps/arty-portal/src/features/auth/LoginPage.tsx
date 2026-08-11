@@ -20,16 +20,72 @@ import {
 } from 'react-router-dom'
 
 import { useArtyTheme } from '../../app/ThemeModeContext'
-import { useArtySession } from '../../auth/ArtySessionContext'
+import {
+  useArtySession,
+  type ArtyWorkspace,
+} from '../../auth/ArtySessionContext'
+
+function workspaceKey(
+  workspace: ArtyWorkspace,
+) {
+  return [
+    workspace.targetOrganizationId,
+    workspace.accessPath,
+    workspace.accessGrantId ?? '',
+  ].join('|')
+}
+
+function accessLabel(
+  workspace: ArtyWorkspace,
+) {
+  switch (workspace.accessPath) {
+    case 'DirectMember':
+      return 'Direct member'
+
+    case 'ProviderDelegated':
+      return workspace.designation
+        ? `Provider access / ${workspace.designation}`
+        : 'Provider access'
+
+    case 'ExternalGrant':
+      return workspace.designation
+        ? `External access / ${workspace.designation}`
+        : 'External access'
+
+    default:
+      return workspace.accessPath
+  }
+}
+
+function workspaceSource(
+  workspace: ArtyWorkspace,
+) {
+  if (
+    workspace.accessPath ===
+      'ProviderDelegated' &&
+    workspace.actorOrganizationName
+  ) {
+    return `via ${workspace.actorOrganizationName}`
+  }
+
+  if (
+    workspace.accessPath ===
+      'ExternalGrant'
+  ) {
+    return 'Independent external access'
+  }
+
+  return workspace.role
+}
 
 export default function LoginPage() {
   const {
     context,
-    organizations,
+    workspaces,
     busy,
     error,
     signIn,
-    selectOrganization,
+    selectWorkspace,
   } = useArtySession()
 
   const {
@@ -219,7 +275,7 @@ export default function LoginPage() {
         <Box
           sx={{
             width: '100%',
-            maxWidth: 470,
+            maxWidth: 500,
           }}
         >
           <Stack
@@ -254,7 +310,9 @@ export default function LoginPage() {
             variant="h4"
             sx={{ mb: 1.2 }}
           >
-            Welcome to Arty
+            {workspaces.length > 0
+              ? 'Choose your workspace'
+              : 'Welcome to Arty'}
           </Typography>
 
           <Typography
@@ -264,9 +322,9 @@ export default function LoginPage() {
               lineHeight: 1.65,
             }}
           >
-            Sign in securely with your
-            Microsoft account to continue
-            to your compliance workspace.
+            {workspaces.length > 0
+              ? 'Select the organization and access context you want to use.'
+              : 'Sign in securely with your Microsoft account to continue to your compliance workspace.'}
           </Typography>
 
           {error && (
@@ -278,7 +336,7 @@ export default function LoginPage() {
             </Alert>
           )}
 
-          {organizations.length === 0 ? (
+          {workspaces.length === 0 ? (
             <Button
               fullWidth
               size="large"
@@ -297,41 +355,52 @@ export default function LoginPage() {
             </Button>
           ) : (
             <Stack spacing={1.5}>
-              <Typography
-                variant="subtitle2"
-                color="text.secondary"
-              >
-                Choose your workspace
-              </Typography>
-
-              {organizations.map(
-                organization => (
+              {workspaces.map(
+                workspace => (
                   <Paper
-                    key={organization.id}
+                    key={workspaceKey(workspace)}
                     variant="outlined"
-                    onClick={() =>
-                      void selectOrganization(
-                        organization.id,
-                      )
-                    }
+                    onClick={() => {
+                      if (!busy) {
+                        void selectWorkspace(
+                          workspace,
+                        )
+                      }
+                    }}
                     sx={{
                       p: 2,
-                      cursor: 'pointer',
+                      cursor:
+                        busy
+                          ? 'default'
+                          : 'pointer',
+                      opacity:
+                        busy
+                          ? 0.7
+                          : 1,
                       transition:
                         'transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease',
                       '&:hover': {
                         transform:
-                          'translateY(-2px)',
+                          busy
+                            ? 'none'
+                            : 'translateY(-2px)',
                         borderColor:
-                          'primary.main',
+                          busy
+                            ? 'divider'
+                            : 'primary.main',
                         boxShadow:
-                          '0 12px 35px rgba(83,103,248,0.10)',
+                          busy
+                            ? 'none'
+                            : '0 12px 35px rgba(83,103,248,0.10)',
                       },
                     }}
                   >
                     <Stack
                       direction="row"
-                      style={{ alignItems: 'center' }}
+                      style={{
+                        alignItems:
+                          'center',
+                      }}
                       spacing={2}
                     >
                       <Avatar
@@ -340,24 +409,62 @@ export default function LoginPage() {
                             'primary.main',
                         }}
                       >
-                        {organization.name
+                        {workspace
+                          .targetOrganizationName
                           .charAt(0)
                           .toUpperCase()}
                       </Avatar>
 
-                      <Box sx={{ flex: 1 }}>
+                      <Box
+                        sx={{
+                          flex: 1,
+                          minWidth: 0,
+                        }}
+                      >
                         <Typography
-                          sx={{ fontWeight: 700 }}
+                          noWrap
+                          sx={{
+                            fontWeight: 700,
+                          }}
                         >
-                          {organization.name}
+                          {
+                            workspace
+                              .targetOrganizationName
+                          }
                         </Typography>
 
                         <Typography
                           variant="body2"
                           color="text.secondary"
+                          noWrap
+                          sx={{ mt: 0.3 }}
                         >
-                          {organization.role}
+                          {workspaceSource(
+                            workspace,
+                          )}
                         </Typography>
+
+                        <Stack
+                          direction="row"
+                          spacing={1}
+                          sx={{
+                            mt: 1,
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          <Chip
+                            size="small"
+                            label={workspace.role}
+                          />
+
+                          <Chip
+                            size="small"
+                            variant="outlined"
+                            label={accessLabel(
+                              workspace,
+                            )}
+                          />
+                        </Stack>
                       </Box>
 
                       {busy
@@ -394,7 +501,3 @@ export default function LoginPage() {
     </Box>
   )
 }
-
-
-
-
