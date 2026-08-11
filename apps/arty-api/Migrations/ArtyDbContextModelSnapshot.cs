@@ -135,6 +135,54 @@ namespace Arty.Api.Migrations
                     b.ToTable("organization_memberships", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Entities.OrganizationRelationship", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("EffectiveFromUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("RelationshipType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime?>("RevokedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("SourceOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsActive")
+                        .HasDatabaseName("IX_org_relationship_active");
+
+                    b.HasIndex("TargetOrganizationId");
+
+                    b.HasIndex("SourceOrganizationId", "TargetOrganizationId", "RelationshipType")
+                        .HasDatabaseName("IX_org_relationship_source_target_type");
+
+                    b.ToTable("organization_relationships", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Entities.TenantDatabase", b =>
                 {
                     b.Property<Guid>("Id")
@@ -174,6 +222,77 @@ namespace Arty.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("tenant_databases", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Entities.ThirdPartyAccessGrant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("EffectiveFromUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("OrganizationRelationshipId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("RevokedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorOrganizationId")
+                        .HasDatabaseName("IX_access_grant_actor_org");
+
+                    b.HasIndex("IsActive")
+                        .HasDatabaseName("IX_access_grant_active");
+
+                    b.HasIndex("OrganizationRelationshipId")
+                        .HasDatabaseName("IX_access_grant_relationship");
+
+                    b.HasIndex("RoleId");
+
+                    b.HasIndex("TargetOrganizationId");
+
+                    b.HasIndex("UserId", "TargetOrganizationId")
+                        .HasDatabaseName("IX_access_grant_user_target");
+
+                    b.ToTable("third_party_access_grants", (string)null);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Identity.Entities.ArtyRole", b =>
@@ -378,6 +497,25 @@ namespace Arty.Api.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Entities.OrganizationRelationship", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Entities.Organization", "SourceOrganization")
+                        .WithMany()
+                        .HasForeignKey("SourceOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Entities.Organization", "TargetOrganization")
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SourceOrganization");
+
+                    b.Navigation("TargetOrganization");
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Entities.TenantDatabase", b =>
                 {
                     b.HasOne("Arty.Api.Data.Entities.Organization", "Organization")
@@ -387,6 +525,47 @@ namespace Arty.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Organization");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Entities.ThirdPartyAccessGrant", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Entities.Organization", "ActorOrganization")
+                        .WithMany()
+                        .HasForeignKey("ActorOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Entities.OrganizationRelationship", "OrganizationRelationship")
+                        .WithMany()
+                        .HasForeignKey("OrganizationRelationshipId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Identity.Entities.ArtyRole", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Entities.Organization", "TargetOrganization")
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Identity.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ActorOrganization");
+
+                    b.Navigation("OrganizationRelationship");
+
+                    b.Navigation("Role");
+
+                    b.Navigation("TargetOrganization");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Identity.Entities.RolePermission", b =>

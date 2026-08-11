@@ -408,5 +408,14 @@ public sealed class EntraIdentityIsolationTests
 
             return "test-token";
         }
+
+        public string GenerateToken(
+            User user,
+            Arty.Api.Services.Authentication.JwtSecurityContext securityContext)
+        {
+            return GenerateToken(
+                user,
+                securityContext.TargetOrganizationId);
+        }
     }
 }

@@ -34,6 +34,14 @@ public class ArtyDbContext : DbContext
         Set<OrganizationMembership>();
 
 
+    public DbSet<OrganizationRelationship> OrganizationRelationships =>
+        Set<OrganizationRelationship>();
+
+
+    public DbSet<ThirdPartyAccessGrant> ThirdPartyAccessGrants =>
+        Set<ThirdPartyAccessGrant>();
+
+
     public DbSet<ArtyRole> ArtyRoles =>
         Set<ArtyRole>();
 
@@ -298,6 +306,125 @@ public class ArtyDbContext : DbContext
         });
 
 
+
+                modelBuilder.Entity<OrganizationRelationship>(entity =>
+        {
+            entity.ToTable("organization_relationships");
+
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.RelationshipType)
+                .HasConversion<string>()
+                .HasMaxLength(50)
+                .IsRequired();
+
+            entity.Property(x => x.IsActive)
+                .IsRequired();
+
+            entity.Property(x => x.EffectiveFromUtc)
+                .IsRequired();
+
+            entity.Property(x => x.CreatedAtUtc)
+                .IsRequired();
+
+            entity.HasOne(x => x.SourceOrganization)
+                .WithMany()
+                .HasForeignKey(x => x.SourceOrganizationId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(x => x.TargetOrganization)
+                .WithMany()
+                .HasForeignKey(x => x.TargetOrganizationId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(x => new
+            {
+                x.SourceOrganizationId,
+                x.TargetOrganizationId,
+                x.RelationshipType
+            })
+            .HasDatabaseName(
+                "IX_org_relationship_source_target_type");
+
+            entity.HasIndex(x => x.IsActive)
+                .HasDatabaseName(
+                    "IX_org_relationship_active");
+        });
+
+
+        modelBuilder.Entity<ThirdPartyAccessGrant>(entity =>
+        {
+            entity.ToTable("third_party_access_grants");
+
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.UserId)
+                .HasMaxLength(450)
+                .IsRequired();
+
+            entity.Property(x => x.AccessPath)
+                .HasConversion<string>()
+                .HasMaxLength(50)
+                .IsRequired();
+
+            entity.Property(x => x.Designation)
+                .HasConversion<string>()
+                .HasMaxLength(50);
+
+            entity.Property(x => x.IsActive)
+                .IsRequired();
+
+            entity.Property(x => x.EffectiveFromUtc)
+                .IsRequired();
+
+            entity.Property(x => x.CreatedAtUtc)
+                .IsRequired();
+
+            entity.HasOne(x => x.User)
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(x => x.TargetOrganization)
+                .WithMany()
+                .HasForeignKey(x => x.TargetOrganizationId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(x => x.ActorOrganization)
+                .WithMany()
+                .HasForeignKey(x => x.ActorOrganizationId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(x => x.OrganizationRelationship)
+                .WithMany()
+                .HasForeignKey(x => x.OrganizationRelationshipId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(x => x.Role)
+                .WithMany()
+                .HasForeignKey(x => x.RoleId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(x => new
+            {
+                x.UserId,
+                x.TargetOrganizationId
+            })
+            .HasDatabaseName(
+                "IX_access_grant_user_target");
+
+            entity.HasIndex(x => x.ActorOrganizationId)
+                .HasDatabaseName(
+                    "IX_access_grant_actor_org");
+
+            entity.HasIndex(x => x.OrganizationRelationshipId)
+                .HasDatabaseName(
+                    "IX_access_grant_relationship");
+
+            entity.HasIndex(x => x.IsActive)
+                .HasDatabaseName(
+                    "IX_access_grant_active");
+        });
 
         modelBuilder.Entity<ArtyRole>(entity =>
         {
