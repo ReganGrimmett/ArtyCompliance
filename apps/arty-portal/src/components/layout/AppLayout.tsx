@@ -43,8 +43,10 @@ import {
 import { useArtyTheme } from '../../app/ThemeModeContext'
 import { useArtySession } from '../../auth/ArtySessionContext'
 
-const expandedWidth = 272
-const collapsedWidth = 86
+const expandedWidth = 286
+const largeExpandedWidth = 312
+const collapsedWidth = 90
+const largeCollapsedWidth = 100
 
 const navigation = [
   {
@@ -76,7 +78,12 @@ export default function AppLayout() {
 
   const mobile =
     useMediaQuery(
-      theme.breakpoints.down('md'),
+      theme.breakpoints.down('sm'),
+    )
+
+  const largeDisplay =
+    useMediaQuery(
+      theme.breakpoints.up('xl'),
     )
 
   const [collapsed, setCollapsed] =
@@ -101,8 +108,16 @@ export default function AppLayout() {
 
   const width =
     collapsed
-      ? collapsedWidth
-      : expandedWidth
+      ? (
+          largeDisplay
+            ? largeCollapsedWidth
+            : collapsedWidth
+        )
+      : (
+          largeDisplay
+            ? largeExpandedWidth
+            : expandedWidth
+        )
 
   const drawerContent = (
     <Box
@@ -118,14 +133,24 @@ export default function AppLayout() {
         style={{ alignItems: 'center' }}
         spacing={1.4}
         sx={{
-          height: 64,
+          height: {
+            xs: 68,
+            xl: 76,
+          },
           px: 1,
         }}
       >
         <Box
           sx={{
-            width: 40,
-            height: 40,
+            width: {
+              xs: 42,
+              xl: 48,
+            },
+
+            height: {
+              xs: 42,
+              xl: 48,
+            },
             flexShrink: 0,
             display: 'grid',
             placeItems: 'center',
@@ -142,7 +167,17 @@ export default function AppLayout() {
 
         {!collapsed && (
           <Typography
-            sx={{ fontWeight: 800, fontSize: 18, letterSpacing: '-0.025em' }}
+            sx={{
+              fontWeight: 800,
+
+              fontSize: {
+                md: 18,
+                xl: 20,
+              },
+
+              letterSpacing:
+                '-0.025em',
+            }}
           >
             ArtyCompliance
           </Typography>
@@ -211,7 +246,10 @@ export default function AppLayout() {
                   setMobileOpen(false)
                 }}
                 sx={{
-                  minHeight: 46,
+                  minHeight: {
+                    md: 50,
+                    xl: 54,
+                  },
                   px: collapsed
                     ? 1.35
                     : 1.5,
@@ -367,7 +405,11 @@ export default function AppLayout() {
       >
         <Toolbar
           sx={{
-            minHeight: '68px !important',
+            minHeight: {
+              xs: '68px !important',
+              md: '72px !important',
+              xl: '78px !important',
+            },
             px: {
               xs: 2,
               md: 3,
@@ -520,18 +562,24 @@ export default function AppLayout() {
         sx={{
           flex: 1,
           minWidth: 0,
-          pt: '68px',
+          pt: {
+            xs: '68px',
+            md: '72px',
+            xl: '78px',
+          },
         }}
       >
         <Box
           sx={{
             width: '100%',
-            maxWidth: 1600,
+            maxWidth:
+              'var(--arty-content-max)',
             mx: 'auto',
             p: {
-              xs: 2,
-              sm: 3,
-              xl: 4,
+              xs: 2.5,
+              sm: 3.5,
+              lg: 4,
+              xl: 5,
             },
           }}
         >

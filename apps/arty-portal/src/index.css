@@ -1,3 +1,17 @@
+:root {
+  --arty-page-padding:
+    clamp(20px, 2.2vw, 52px);
+
+  --arty-section-gap:
+    clamp(22px, 1.8vw, 38px);
+
+  --arty-card-padding:
+    clamp(22px, 1.7vw, 34px);
+
+  --arty-content-max:
+    1920px;
+}
+
 html {
   min-width: 320px;
   min-height: 100%;
@@ -9,18 +23,18 @@ body {
   min-height: 100vh;
 }
 
+html,
+body,
+#root {
+  width: 100%;
+}
+
 #root {
   min-height: 100vh;
 }
 
 * {
   box-sizing: border-box;
-}
-
-html,
-body,
-#root {
-  width: 100%;
 }
 
 body {
@@ -35,7 +49,8 @@ select {
 }
 
 ::selection {
-  background: rgba(83, 103, 248, 0.22);
+  background:
+    rgba(83, 103, 248, 0.22);
 }
 
 ::-webkit-scrollbar {
@@ -44,14 +59,35 @@ select {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(120, 130, 155, 0.28);
+  background:
+    rgba(120, 130, 155, 0.28);
+
   border-radius: 999px;
-  border: 3px solid transparent;
-  background-clip: padding-box;
+
+  border:
+    3px solid transparent;
+
+  background-clip:
+    padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(120, 130, 155, 0.45);
-  border: 3px solid transparent;
-  background-clip: padding-box;
+  background:
+    rgba(120, 130, 155, 0.45);
+
+  border:
+    3px solid transparent;
+
+  background-clip:
+    padding-box;
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --arty-page-padding:
+      clamp(40px, 2.8vw, 64px);
+
+    --arty-section-gap:
+      clamp(30px, 2vw, 44px);
+  }
 }

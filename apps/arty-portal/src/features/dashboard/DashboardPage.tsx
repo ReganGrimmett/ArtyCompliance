@@ -40,7 +40,7 @@ const metrics = [
   },
   {
     label: 'Readiness',
-    value: '—',
+    value: '\u2014',
     helper: 'Assessment readiness',
     icon: <TrendingUpRoundedIcon />,
   },
@@ -212,12 +212,33 @@ export default function DashboardPage() {
             sm: 'repeat(2, 1fr)',
             xl: 'repeat(4, 1fr)',
           },
-          gap: 2,
+          gap: {
+            xs: 2,
+            md: 2.5,
+            xl: 3,
+          },
         }}
       >
         {metrics.map(metric => (
-          <Card key={metric.label}>
-            <CardContent sx={{ p: 2.5 }}>
+          <Card
+            key={metric.label}
+            sx={{
+              minHeight: {
+                xs: 150,
+                md: 165,
+                xl: 185,
+              },
+            }}
+          >
+            <CardContent
+              sx={{
+                p: {
+                  xs: 2.5,
+                  md: 3,
+                  xl: 3.5,
+                },
+              }}
+            >
               <Stack
                 direction="row"
                 style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}
@@ -275,7 +296,11 @@ export default function DashboardPage() {
             xs: '1fr',
             lg: '1.35fr 0.65fr',
           },
-          gap: 2,
+          gap: {
+            xs: 2,
+            md: 2.5,
+            xl: 3,
+          },
         }}
       >
         <Card>

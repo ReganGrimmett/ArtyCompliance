@@ -8,6 +8,10 @@ import {
 import {
   MsalProvider,
 } from '@azure/msal-react'
+import {
+  EventType,
+  type AuthenticationResult,
+} from '@azure/msal-browser'
 
 import './index.css'
 
@@ -18,6 +22,37 @@ import { msalInstance } from './auth/msal'
 
 async function bootstrap() {
   await msalInstance.initialize()
+
+  const cachedAccounts =
+    msalInstance.getAllAccounts()
+
+  if (
+    !msalInstance.getActiveAccount() &&
+    cachedAccounts.length === 1
+  ) {
+    msalInstance.setActiveAccount(
+      cachedAccounts[0],
+    )
+  }
+
+  msalInstance.addEventCallback(
+    event => {
+      if (
+        event.eventType !==
+        EventType.LOGIN_SUCCESS
+      ) {
+        return
+      }
+
+      const result = event.payload as AuthenticationResult
+
+      if (result.account) {
+        msalInstance.setActiveAccount(
+          result.account,
+        )
+      }
+    },
+  )
 
   createRoot(
     document.getElementById('root')!,

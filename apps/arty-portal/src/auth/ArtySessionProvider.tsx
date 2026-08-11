@@ -1,10 +1,13 @@
 import {
+  useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
 
 import {
   InteractionRequiredAuthError,
+  InteractionStatus,
   type AccountInfo,
 } from '@azure/msal-browser'
 
@@ -23,14 +26,52 @@ import {
   type ArtySecurityContext,
 } from './ArtySessionContext'
 
-function readStoredContext():
-  ArtySecurityContext | null {
+const securityContextKey =
+  'arty.securityContext'
+
+const securityContextAccountKey =
+  'arty.securityContext.account'
+
+const pendingOrganizationKey =
+  'arty.pendingOrganizationId'
+
+function clearStoredSecurityContext() {
+  sessionStorage.removeItem(
+    securityContextKey,
+  )
+
+  sessionStorage.removeItem(
+    securityContextAccountKey,
+  )
+}
+
+function readStoredContext(
+  account: AccountInfo | null,
+): ArtySecurityContext | null {
   const stored =
     sessionStorage.getItem(
-      'arty.securityContext',
+      securityContextKey,
     )
 
-  if (!stored) {
+  if (!stored || !account) {
+    return null
+  }
+
+  const storedAccountId =
+    sessionStorage.getItem(
+      securityContextAccountKey,
+    )
+
+  /*
+   * Contexts created before account binding
+   * are intentionally discarded once.
+   */
+  if (
+    !storedAccountId ||
+    storedAccountId !==
+      account.homeAccountId
+  ) {
+    clearStoredSecurityContext()
     return null
   }
 
@@ -39,12 +80,79 @@ function readStoredContext():
       stored,
     ) as ArtySecurityContext
   } catch {
-    sessionStorage.removeItem(
-      'arty.securityContext',
-    )
-
+    clearStoredSecurityContext()
     return null
   }
+}
+
+async function loadOrganizations(
+  accessToken: string,
+) {
+  const response = await fetch(
+    '/api/auth/entra/organizations',
+    {
+      headers: {
+        Authorization:
+          `Bearer ${accessToken}`,
+      },
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      `Unable to load Arty organizations (${response.status}).`,
+    )
+  }
+
+  return (
+    await response.json()
+  ) as ArtyOrganization[]
+}
+
+async function requestSecurityContext(
+  organizationId: string,
+  accessToken: string,
+) {
+  const response = await fetch(
+    '/api/auth/entra/context/organization',
+    {
+      method: 'POST',
+      headers: {
+        Authorization:
+          `Bearer ${accessToken}`,
+        'Content-Type':
+          'application/json',
+      },
+      body: JSON.stringify({
+        organizationId,
+      }),
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      `Unable to establish organization context (${response.status}).`,
+    )
+  }
+
+  return (
+    await response.json()
+  ) as ArtySecurityContext
+}
+
+function storeSecurityContext(
+  context: ArtySecurityContext,
+  account: AccountInfo,
+) {
+  sessionStorage.setItem(
+    securityContextKey,
+    JSON.stringify(context),
+  )
+
+  sessionStorage.setItem(
+    securityContextAccountKey,
+    account.homeAccountId,
+  )
 }
 
 export function ArtySessionProvider({
@@ -52,18 +160,39 @@ export function ArtySessionProvider({
 }: {
   children: ReactNode
 }) {
-  const { instance } = useMsal()
+  const {
+    instance,
+    accounts,
+    inProgress,
+  } = useMsal()
 
-  const [account, setAccount] =
-    useState<AccountInfo | null>(() =>
-      instance.getActiveAccount()
-      ?? instance.getAllAccounts()[0]
-      ?? null,
+  /*
+   * Never arbitrarily use accounts[0]
+   * when multiple Microsoft identities
+   * exist in the MSAL cache.
+   */
+  const account =
+    instance.getActiveAccount()
+    ?? (
+      accounts.length === 1
+        ? accounts[0]
+        : null
     )
 
   const [context, setContext] =
     useState<ArtySecurityContext | null>(
-      readStoredContext,
+      () =>
+        readStoredContext(
+          instance.getActiveAccount()
+          ?? (
+            instance
+              .getAllAccounts()
+              .length === 1
+              ? instance
+                  .getAllAccounts()[0]
+              : null
+          ),
+        ),
     )
 
   const [organizations, setOrganizations] =
@@ -75,160 +204,201 @@ export function ArtySessionProvider({
   const [error, setError] =
     useState<string | null>(null)
 
-  async function acquireApiToken(
-    selectedAccount: AccountInfo,
-  ) {
-    try {
-      return await instance.acquireTokenSilent({
-        account: selectedAccount,
-        scopes: [artyApiScope],
-      })
-    } catch (caught) {
-      if (
-        caught instanceof
-        InteractionRequiredAuthError
-      ) {
-        return await instance.acquireTokenPopup({
-          account: selectedAccount,
-          scopes: [artyApiScope],
-        })
+  const automaticBootstrap =
+    useRef<Promise<void> | null>(null)
+
+  const contextMatchesAccount =
+    !context ||
+    (
+      account !== null &&
+      sessionStorage.getItem(
+        securityContextAccountKey,
+      ) === account.homeAccountId
+    )
+
+  const activeContext =
+    contextMatchesAccount
+      ? context
+      : null
+
+  const activeOrganizations =
+    contextMatchesAccount
+      ? organizations
+      : []
+
+  useEffect(() => {
+    if (
+      context &&
+      !contextMatchesAccount
+    ) {
+      clearStoredSecurityContext()
+    }
+  }, [
+    context,
+    contextMatchesAccount,
+  ])
+
+  useEffect(() => {
+    if (
+      inProgress !== InteractionStatus.None ||
+      !account ||
+      activeContext ||
+      activeOrganizations.length > 0 ||
+      error ||
+      busy ||
+      automaticBootstrap.current
+    ) {
+      return
+    }
+
+    const bootstrap = async () => {
+      try {
+        let tokenResult
+
+        try {
+          tokenResult =
+            await instance.acquireTokenSilent({
+              account,
+              scopes: [artyApiScope],
+            })
+        } catch (caught) {
+          if (
+            caught instanceof
+            InteractionRequiredAuthError
+          ) {
+            setError(
+              'Your Microsoft session needs to be refreshed. Select Continue with Microsoft to finish signing in.',
+            )
+
+            return
+          }
+
+          throw caught
+        }
+
+        const availableOrganizations =
+          await loadOrganizations(
+            tokenResult.accessToken,
+          )
+
+        if (
+          availableOrganizations.length === 0
+        ) {
+          setOrganizations([])
+
+          setError(
+            'Your Microsoft account is not assigned to an Arty organization.',
+          )
+
+          return
+        }
+
+        const pendingOrganizationId =
+          sessionStorage.getItem(
+            pendingOrganizationKey,
+          )
+
+        const pendingOrganization =
+          pendingOrganizationId
+            ? availableOrganizations.find(
+                organization =>
+                  organization.id ===
+                  pendingOrganizationId,
+              )
+            : undefined
+
+        const automaticOrganization =
+          pendingOrganization
+          ?? (
+            availableOrganizations.length === 1
+              ? availableOrganizations[0]
+              : null
+          )
+
+        if (automaticOrganization) {
+          const securityContext =
+            await requestSecurityContext(
+              automaticOrganization.id,
+              tokenResult.accessToken,
+            )
+
+          storeSecurityContext(
+            securityContext,
+            account,
+          )
+
+          sessionStorage.removeItem(
+            pendingOrganizationKey,
+          )
+
+          setContext(
+            securityContext,
+          )
+        }
+
+        setOrganizations(
+          availableOrganizations,
+        )
+
+        setError(null)
+      } catch (caught) {
+        setError(
+          caught instanceof Error
+            ? caught.message
+            : 'Authentication initialization failed.',
+        )
       }
-
-      throw caught
-    }
-  }
-
-  async function loadOrganizations(
-    accessToken: string,
-  ) {
-    const response = await fetch(
-      '/api/auth/entra/organizations',
-      {
-        headers: {
-          Authorization:
-            `Bearer ${accessToken}`,
-        },
-      },
-    )
-
-    if (!response.ok) {
-      throw new Error(
-        `Unable to load Arty organizations (${response.status}).`,
-      )
     }
 
-    return (
-      await response.json()
-    ) as ArtyOrganization[]
-  }
+    const operation = bootstrap()
 
-  async function establishContext(
-    organizationId: string,
-    accessToken: string,
-  ) {
-    const response = await fetch(
-      '/api/auth/entra/context/organization',
-      {
-        method: 'POST',
-        headers: {
-          Authorization:
-            `Bearer ${accessToken}`,
-          'Content-Type':
-            'application/json',
-        },
-        body: JSON.stringify({
-          organizationId,
-        }),
-      },
-    )
+    automaticBootstrap.current =
+      operation
 
-    if (!response.ok) {
-      throw new Error(
-        `Unable to establish organization context (${response.status}).`,
-      )
-    }
-
-    const result = (
-      await response.json()
-    ) as ArtySecurityContext
-
-    sessionStorage.setItem(
-      'arty.securityContext',
-      JSON.stringify(result),
-    )
-
-    setContext(result)
-  }
+    void operation.finally(() => {
+      if (
+        automaticBootstrap.current ===
+        operation
+      ) {
+        automaticBootstrap.current = null
+      }
+    })
+  }, [
+    account,
+    busy,
+    activeContext,
+    activeOrganizations.length,
+    error,
+    inProgress,
+    instance,
+  ])
 
   async function signIn() {
     setBusy(true)
     setError(null)
 
+    clearStoredSecurityContext()
+
+    sessionStorage.removeItem(
+      pendingOrganizationKey,
+    )
+
+    setContext(null)
+    setOrganizations([])
+
     try {
-      let selectedAccount =
-        account
-        ?? instance.getActiveAccount()
-        ?? instance.getAllAccounts()[0]
-        ?? null
-
-      if (!selectedAccount) {
-        const login =
-          await instance.loginPopup(
-            loginRequest,
-          )
-
-        selectedAccount = login.account
-      }
-
-      if (!selectedAccount) {
-        throw new Error(
-          'Microsoft sign in did not return an account.',
-        )
-      }
-
-      instance.setActiveAccount(
-        selectedAccount,
-      )
-
-      setAccount(selectedAccount)
-
-      const token =
-        await acquireApiToken(
-          selectedAccount,
-        )
-
-      const availableOrganizations =
-        await loadOrganizations(
-          token.accessToken,
-        )
-
-      setOrganizations(
-        availableOrganizations,
-      )
-
-      if (
-        availableOrganizations.length === 0
-      ) {
-        throw new Error(
-          'Your Microsoft account is not assigned to an Arty organization.',
-        )
-      }
-
-      if (
-        availableOrganizations.length === 1
-      ) {
-        await establishContext(
-          availableOrganizations[0].id,
-          token.accessToken,
-        )
-      }
+      await instance.loginRedirect({
+        ...loginRequest,
+        redirectStartPage:
+          `${window.location.origin}/login`,
+      })
     } catch (caught) {
       setError(
         caught instanceof Error
           ? caught.message
           : 'Sign in failed.',
       )
-    } finally {
+
       setBusy(false)
     }
   }
@@ -236,20 +406,65 @@ export function ArtySessionProvider({
   async function selectOrganization(
     organizationId: string,
   ) {
-    if (!account) {
+    if (
+      !account ||
+      inProgress !== InteractionStatus.None
+    ) {
       return
     }
 
     setBusy(true)
     setError(null)
 
-    try {
-      const token =
-        await acquireApiToken(account)
+    sessionStorage.setItem(
+      pendingOrganizationKey,
+      organizationId,
+    )
 
-      await establishContext(
-        organizationId,
-        token.accessToken,
+    try {
+      let tokenResult
+
+      try {
+        tokenResult =
+          await instance.acquireTokenSilent({
+            account,
+            scopes: [artyApiScope],
+          })
+      } catch (caught) {
+        if (
+          caught instanceof
+          InteractionRequiredAuthError
+        ) {
+          await instance.acquireTokenRedirect({
+            account,
+            scopes: [artyApiScope],
+            redirectStartPage:
+              `${window.location.origin}/login`,
+          })
+
+          return
+        }
+
+        throw caught
+      }
+
+      const securityContext =
+        await requestSecurityContext(
+          organizationId,
+          tokenResult.accessToken,
+        )
+
+      storeSecurityContext(
+        securityContext,
+        account,
+      )
+
+      sessionStorage.removeItem(
+        pendingOrganizationKey,
+      )
+
+      setContext(
+        securityContext,
       )
     } catch (caught) {
       setError(
@@ -263,8 +478,10 @@ export function ArtySessionProvider({
   }
 
   async function signOut() {
+    clearStoredSecurityContext()
+
     sessionStorage.removeItem(
-      'arty.securityContext',
+      pendingOrganizationKey,
     )
 
     setContext(null)
@@ -277,13 +494,22 @@ export function ArtySessionProvider({
     })
   }
 
+  const initializing =
+    inProgress !== InteractionStatus.None ||
+    Boolean(
+      account &&
+      !activeContext &&
+      activeOrganizations.length === 0 &&
+      !error,
+    )
+
   return (
     <ArtySessionContext.Provider
       value={{
         account,
-        context,
-        organizations,
-        initializing: false,
+        context: activeContext,
+        organizations: activeOrganizations,
+        initializing,
         busy,
         error,
         signIn,
