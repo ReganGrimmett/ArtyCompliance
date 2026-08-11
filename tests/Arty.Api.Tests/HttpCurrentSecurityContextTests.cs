@@ -1,7 +1,5 @@
 using System.Security.Claims;
 using Arty.Api.Data;
-using Arty.Api.Data.Entities;
-using Arty.Api.Data.Identity.Entities;
 using Arty.Api.Services.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
@@ -11,208 +9,98 @@ namespace Arty.Api.Tests.Security;
 public sealed class HttpCurrentSecurityContextTests
 {
     [Fact]
-    public async Task GetCurrentAsync_UsesOnlySelectedOrganizationPermissions()
+    public async Task GetCurrentAsync_LegacyOrganizationIdWithoutTargetOrganizationId_ReturnsNull()
     {
         await using var db = CreateDb();
 
-        var userId = Guid.NewGuid();
-        var organizationAId = Guid.NewGuid();
-        var organizationBId = Guid.NewGuid();
+        var principal =
+            CreatePrincipal(
+                new Claim(
+                    ClaimTypes.NameIdentifier,
+                    Guid.NewGuid().ToString()),
+                new Claim(
+                    "organizationId",
+                    Guid.NewGuid().ToString()),
+                new Claim(
+                    "accessPath",
+                    "DirectMember"));
 
-        var user = new User
-        {
-            Id = userId.ToString(),
-            IsActive = true
-        };
+        var service =
+            CreateService(
+                db,
+                principal);
 
-        var organizationA = new Organization
-        {
-            Id = organizationAId,
-            Name = "Organization A",
-            Slug = "organization-a",
-            IsActive = true
-        };
+        var context =
+            await service.GetCurrentAsync();
 
-        var organizationB = new Organization
-        {
-            Id = organizationBId,
-            Name = "Organization B",
-            Slug = "organization-b",
-            IsActive = true
-        };
-
-        var permissionA = new Permission
-        {
-            Name = "artifact.view",
-            Module = "artifact"
-        };
-
-        var permissionB = new Permission
-        {
-            Name = "organization.manage",
-            Module = "organization"
-        };
-
-        var roleA = new ArtyRole
-        {
-            Name = "Role A",
-            Scope = "Organization"
-        };
-
-        var roleB = new ArtyRole
-        {
-            Name = "Role B",
-            Scope = "Organization"
-        };
-
-        roleA.RolePermissions.Add(new RolePermission
-        {
-            Role = roleA,
-            RoleId = roleA.Id,
-            Permission = permissionA,
-            PermissionId = permissionA.Id
-        });
-
-        roleB.RolePermissions.Add(new RolePermission
-        {
-            Role = roleB,
-            RoleId = roleB.Id,
-            Permission = permissionB,
-            PermissionId = permissionB.Id
-        });
-
-        db.AddRange(
-            user,
-            organizationA,
-            organizationB,
-            permissionA,
-            permissionB,
-            roleA,
-            roleB);
-
-        db.OrganizationMemberships.AddRange(
-            new OrganizationMembership
-            {
-                UserId = user.Id,
-                User = user,
-                OrganizationId = organizationA.Id,
-                Organization = organizationA,
-                RoleId = roleA.Id,
-                Role = roleA
-            },
-            new OrganizationMembership
-            {
-                UserId = user.Id,
-                User = user,
-                OrganizationId = organizationB.Id,
-                Organization = organizationB,
-                RoleId = roleB.Id,
-                Role = roleB
-            });
-
-        await db.SaveChangesAsync();
-
-        var service = new HttpCurrentSecurityContext(
-            CreateHttpContextAccessor(
-                userId,
-                organizationAId),
-            db);
-
-        var current = await service.GetCurrentAsync();
-
-        Assert.NotNull(current);
-        Assert.Equal(organizationAId, current.TargetOrganizationId);
-        Assert.Contains("artifact.view", current.Permissions);
-        Assert.DoesNotContain("organization.manage", current.Permissions);
+        Assert.Null(context);
     }
 
     [Fact]
-    public async Task GetCurrentAsync_WhenSelectedMembershipIsRemoved_ReturnsNull()
+    public async Task GetCurrentAsync_TargetOrganizationWithoutAccessPath_ReturnsNull()
     {
         await using var db = CreateDb();
 
-        var userId = Guid.NewGuid();
-        var organizationId = Guid.NewGuid();
+        var principal =
+            CreatePrincipal(
+                new Claim(
+                    ClaimTypes.NameIdentifier,
+                    Guid.NewGuid().ToString()),
+                new Claim(
+                    "targetOrganizationId",
+                    Guid.NewGuid().ToString()));
 
-        var user = new User
-        {
-            Id = userId.ToString(),
-            IsActive = true
-        };
+        var service =
+            CreateService(
+                db,
+                principal);
 
-        var organization = new Organization
-        {
-            Id = organizationId,
-            Name = "Organization",
-            Slug = "organization",
-            IsActive = true
-        };
+        var context =
+            await service.GetCurrentAsync();
 
-        var role = new ArtyRole
-        {
-            Name = "Role",
-            Scope = "Organization"
-        };
+        Assert.Null(context);
+    }
 
-        var membership = new OrganizationMembership
-        {
-            UserId = user.Id,
-            User = user,
-            OrganizationId = organization.Id,
-            Organization = organization,
-            RoleId = role.Id,
-            Role = role
-        };
+    private static HttpCurrentSecurityContext CreateService(
+        ArtyDbContext db,
+        ClaimsPrincipal principal)
+    {
+        var httpContext =
+            new DefaultHttpContext
+            {
+                User = principal
+            };
 
-        db.AddRange(user, organization, role, membership);
-        await db.SaveChangesAsync();
+        var accessor =
+            new HttpContextAccessor
+            {
+                HttpContext = httpContext
+            };
 
-        var service = new HttpCurrentSecurityContext(
-            CreateHttpContextAccessor(
-                userId,
-                organizationId),
+        return new HttpCurrentSecurityContext(
+            accessor,
             db);
+    }
 
-        db.OrganizationMemberships.Remove(membership);
-        await db.SaveChangesAsync();
+    private static ClaimsPrincipal CreatePrincipal(
+        params Claim[] claims)
+    {
+        var identity =
+            new ClaimsIdentity(
+                claims,
+                authenticationType: "Test");
 
-        var current = await service.GetCurrentAsync();
-
-        Assert.Null(current);
+        return new ClaimsPrincipal(identity);
     }
 
     private static ArtyDbContext CreateDb()
     {
         var options =
             new DbContextOptionsBuilder<ArtyDbContext>()
-                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .UseInMemoryDatabase(
+                    Guid.NewGuid().ToString())
                 .Options;
 
         return new ArtyDbContext(options);
-    }
-
-    private static IHttpContextAccessor CreateHttpContextAccessor(
-        Guid userId,
-        Guid organizationId)
-    {
-        var identity = new ClaimsIdentity(
-            new[]
-            {
-                new Claim(
-                    ClaimTypes.NameIdentifier,
-                    userId.ToString()),
-                new Claim(
-                    "organizationId",
-                    organizationId.ToString())
-            },
-            "Test");
-
-        return new HttpContextAccessor
-        {
-            HttpContext = new DefaultHttpContext
-            {
-                User = new ClaimsPrincipal(identity)
-            }
-        };
     }
 }

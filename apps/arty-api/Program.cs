@@ -244,24 +244,6 @@ app.UseExceptionHandler(errorApp =>
 {
     errorApp.Run(async context =>
     {
-        var exception =
-            context.Features
-                .Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()?
-                .Error;
-
-        if (exception is UnauthorizedAccessException)
-        {
-            context.Response.StatusCode =
-                StatusCodes.Status403Forbidden;
-
-            await context.Response.WriteAsJsonAsync(new
-            {
-                error = "Access to the requested organization is forbidden."
-            });
-
-            return;
-        }
-
         context.Response.StatusCode =
             StatusCodes.Status500InternalServerError;
 
@@ -270,6 +252,31 @@ app.UseExceptionHandler(errorApp =>
             error = "An unexpected server error occurred."
         });
     });
+});
+
+app.Use(async (context, next) =>
+{
+    try
+    {
+        await next();
+    }
+    catch (UnauthorizedAccessException)
+    {
+        if (context.Response.HasStarted)
+        {
+            throw;
+        }
+
+        context.Response.Clear();
+
+        context.Response.StatusCode =
+            StatusCodes.Status403Forbidden;
+
+        await context.Response.WriteAsJsonAsync(new
+        {
+            error = "Access to the requested organization is forbidden."
+        });
+    }
 });
 
 app.UseCors("ArtyPortalDevelopment");
@@ -362,4 +369,3 @@ app.Run();
 
 
 public partial class Program { }
-

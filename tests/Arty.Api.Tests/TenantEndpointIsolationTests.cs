@@ -120,6 +120,13 @@ public sealed class TenantEndpointIsolationTests
         Assert.Equal(
             HttpStatusCode.Forbidden,
             response.StatusCode);
+
+        var body =
+            await response.Content.ReadAsStringAsync();
+
+        Assert.Contains(
+            "Access to the requested organization is forbidden.",
+            body);
     }
 
     [Fact]
@@ -712,8 +719,3 @@ public sealed class TenantEndpointIsolationTests
         }
     }
 }
-
-
-
-
-

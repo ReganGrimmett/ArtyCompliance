@@ -71,11 +71,6 @@ public class JwtTokenService : IJwtTokenService
             var targetOrganizationId =
                 securityContext.TargetOrganizationId.ToString();
 
-            // Retained for backward-compatible tenant routing.
-            claims.Add(
-                new Claim(
-                    "organizationId",
-                    targetOrganizationId));
 
             claims.Add(
                 new Claim(

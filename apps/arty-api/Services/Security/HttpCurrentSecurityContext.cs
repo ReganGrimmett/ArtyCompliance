@@ -35,8 +35,7 @@ public sealed class HttpCurrentSecurityContext : ICurrentSecurityContext
             ?? principal.FindFirst("sub")?.Value;
 
         var targetOrganizationIdValue =
-            principal.FindFirst("targetOrganizationId")?.Value
-            ?? principal.FindFirst("organizationId")?.Value;
+            principal.FindFirst("targetOrganizationId")?.Value;
 
         if (string.IsNullOrWhiteSpace(userIdValue) ||
             !Guid.TryParse(userIdValue, out var userId) ||
@@ -50,18 +49,11 @@ public sealed class HttpCurrentSecurityContext : ICurrentSecurityContext
         var accessPathValue =
             principal.FindFirst("accessPath")?.Value;
 
-        AccessPath accessPath;
-
-        if (string.IsNullOrWhiteSpace(accessPathValue))
-        {
-            // Tokens created before delegated context support
-            // remain valid as direct-member contexts.
-            accessPath = AccessPath.DirectMember;
-        }
-        else if (!Enum.TryParse<AccessPath>(
-                     accessPathValue,
-                     ignoreCase: true,
-                     out accessPath))
+        if (string.IsNullOrWhiteSpace(accessPathValue) ||
+            !Enum.TryParse<AccessPath>(
+                accessPathValue,
+                ignoreCase: true,
+                out var accessPath))
         {
             return null;
         }

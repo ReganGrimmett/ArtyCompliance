@@ -312,7 +312,7 @@ public sealed class DelegatedSecurityContextTests
     }
 
     [Fact]
-    public async Task LegacyDirectMemberToken_RemainsSupported()
+    public async Task LegacyDirectMemberToken_IsRejected()
     {
         await using var db = CreateDb();
 
@@ -381,26 +381,7 @@ public sealed class DelegatedSecurityContextTests
         var current =
             await service.GetCurrentAsync();
 
-        Assert.NotNull(current);
-
-        Assert.Equal(
-            AccessPath.DirectMember,
-            current.AccessPath);
-
-        Assert.Equal(
-            organization.Id,
-            current.TargetOrganizationId);
-
-        Assert.Equal(
-            organization.Id,
-            current.ActorOrganizationId);
-
-        Assert.Null(
-            current.AccessGrantId);
-
-        Assert.Contains(
-            "organization.view",
-            current.Permissions);
+        Assert.Null(current);
     }
 
     private static async Task<ProviderScenario>

@@ -98,6 +98,93 @@ public sealed class WorkspaceSelectionTests
     }
 
     [Fact]
+    public async Task SelectEntraWorkspaceAsync_DirectMember_JwtContainsExplicitContextClaims()
+    {
+        await using var db = CreateDb();
+
+        var tenantId =
+            Guid.NewGuid().ToString("D");
+
+        var user =
+            CreateUser();
+
+        var organization =
+            CreateOrganization(
+                "Direct JWT Organization",
+                "direct-jwt-organization");
+
+        AddEntraProvider(
+            organization,
+            tenantId);
+
+        var role =
+            CreateRole("Owner");
+
+        var membership =
+            CreateMembership(
+                user,
+                organization,
+                role);
+
+        db.AddRange(
+            user,
+            organization,
+            role,
+            membership);
+
+        await db.SaveChangesAsync();
+
+        var service =
+            CreateService(db);
+
+        var response =
+            await service.SelectEntraWorkspaceAsync(
+                user.Id,
+                tenantId,
+                new SelectWorkspaceContextRequest
+                {
+                    TargetOrganizationId =
+                        organization.Id,
+
+                    AccessPath =
+                        AccessPath.DirectMember.ToString()
+                });
+
+        Assert.NotNull(response);
+
+        var token =
+            new JwtSecurityTokenHandler()
+                .ReadJwtToken(
+                    response.Token);
+
+        Assert.DoesNotContain(
+            token.Claims,
+            x => x.Type == "organizationId");
+
+        Assert.Equal(
+            organization.Id.ToString(),
+            token.Claims.Single(x =>
+                x.Type == "targetOrganizationId").Value);
+
+        Assert.Equal(
+            organization.Id.ToString(),
+            token.Claims.Single(x =>
+                x.Type == "actorOrganizationId").Value);
+
+        Assert.Equal(
+            AccessPath.DirectMember.ToString(),
+            token.Claims.Single(x =>
+                x.Type == "accessPath").Value);
+
+        Assert.DoesNotContain(
+            token.Claims,
+            x => x.Type == "designation");
+
+        Assert.DoesNotContain(
+            token.Claims,
+            x => x.Type == "accessGrantId");
+    }
+    [Fact]
     public async Task SelectEntraWorkspaceAsync_ProviderDelegated_ReturnsDelegatedContext()
     {
         await using var db = CreateDb();
@@ -185,10 +272,9 @@ public sealed class WorkspaceSelectionTests
                 .ReadJwtToken(
                     response.Token);
 
-        Assert.Equal(
-            scenario.Client.Id.ToString(),
-            token.Claims.Single(x =>
-                x.Type == "organizationId").Value);
+        Assert.DoesNotContain(
+            token.Claims,
+            x => x.Type == "organizationId");
 
         Assert.Equal(
             scenario.Client.Id.ToString(),
