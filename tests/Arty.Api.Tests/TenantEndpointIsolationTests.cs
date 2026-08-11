@@ -5,6 +5,9 @@ using Arty.Api.Data;
 using Arty.Api.Data.Entities;
 using Arty.Api.Data.Identity.Entities;
 using Arty.Api.Services.Authentication;
+using Arty.Api.Services.Security;
+using Arty.Contracts.Identity;
+using Arty.Domain.Security;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -669,6 +672,475 @@ public sealed class TenantEndpointIsolationTests
             HttpStatusCode.Forbidden,
             response.StatusCode);
     }
+    [Fact]
+    public async Task ProviderDelegatedContext_UsingDifferentOrganization_ReturnsForbidden()
+    {
+        await using var factory =
+            new ArtyApiFactory();
+
+        string token;
+        Guid differentOrganizationId;
+
+        using (var scope =
+            factory.Services.CreateScope())
+        {
+            var scenario =
+                await CreateProviderDelegatedTokenAsync(
+                    scope);
+
+            token =
+                scenario.Token;
+
+            differentOrganizationId =
+                scenario.OtherOrganizationId;
+        }
+
+        var client =
+            factory.CreateClient();
+
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue(
+                "Bearer",
+                token);
+
+        var response =
+            await client.GetAsync(
+                $"/api/organizations/{differentOrganizationId}/assessments");
+
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ExternalGrantContext_UsingDifferentOrganization_ReturnsForbidden()
+    {
+        await using var factory =
+            new ArtyApiFactory();
+
+        string token;
+        Guid differentOrganizationId;
+
+        using (var scope =
+            factory.Services.CreateScope())
+        {
+            var scenario =
+                await CreateExternalGrantTokenAsync(
+                    scope);
+
+            token =
+                scenario.Token;
+
+            differentOrganizationId =
+                scenario.OtherOrganizationId;
+        }
+
+        var client =
+            factory.CreateClient();
+
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue(
+                "Bearer",
+                token);
+
+        var response =
+            await client.GetAsync(
+                $"/api/organizations/{differentOrganizationId}/assessments");
+
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            response.StatusCode);
+    }
+
+    private static async Task<ScopedContextScenario>
+        CreateProviderDelegatedTokenAsync(
+            IServiceScope scope)
+    {
+        var db =
+            scope.ServiceProvider
+                .GetRequiredService<ArtyDbContext>();
+
+        var user =
+            new User
+            {
+                Id =
+                    Guid.NewGuid().ToString(),
+
+                Email =
+                    $"{Guid.NewGuid():N}@example.test",
+
+                DisplayName =
+                    "Cross Tenant Provider User",
+
+                IsActive =
+                    true
+            };
+
+        var provider =
+            CreateOrganizationForContext(
+                "Cross Tenant Provider");
+
+        var client =
+            CreateOrganizationForContext(
+                "Cross Tenant Client");
+
+        var other =
+            CreateOrganizationForContext(
+                "Cross Tenant Other");
+
+        var permission =
+            new Permission
+            {
+                Id =
+                    Guid.NewGuid(),
+
+                Name =
+                    "assessment.view",
+
+                Module =
+                    "assessment"
+            };
+
+        var providerRole =
+            CreateRoleForContext(
+                "Provider Member");
+
+        var delegatedRole =
+            CreateRoleForContext(
+                "Delegated Assessment Viewer");
+
+        AddPermissionForContext(
+            delegatedRole,
+            permission);
+
+        var membership =
+            new OrganizationMembership
+            {
+                UserId =
+                    user.Id,
+
+                User =
+                    user,
+
+                OrganizationId =
+                    provider.Id,
+
+                Organization =
+                    provider,
+
+                RoleId =
+                    providerRole.Id,
+
+                Role =
+                    providerRole
+            };
+
+        var relationship =
+            new OrganizationRelationship
+            {
+                SourceOrganizationId =
+                    provider.Id,
+
+                SourceOrganization =
+                    provider,
+
+                TargetOrganizationId =
+                    client.Id,
+
+                TargetOrganization =
+                    client,
+
+                RelationshipType =
+                    OrganizationRelationshipType.ProviderClient,
+
+                IsActive =
+                    true,
+
+                EffectiveFromUtc =
+                    DateTime.UtcNow.AddMinutes(-5)
+            };
+
+        var grant =
+            new ThirdPartyAccessGrant
+            {
+                UserId =
+                    user.Id,
+
+                User =
+                    user,
+
+                TargetOrganizationId =
+                    client.Id,
+
+                TargetOrganization =
+                    client,
+
+                ActorOrganizationId =
+                    provider.Id,
+
+                ActorOrganization =
+                    provider,
+
+                OrganizationRelationshipId =
+                    relationship.Id,
+
+                OrganizationRelationship =
+                    relationship,
+
+                RoleId =
+                    delegatedRole.Id,
+
+                Role =
+                    delegatedRole,
+
+                AccessPath =
+                    AccessPath.ProviderDelegated,
+
+                Designation =
+                    AccessDesignation.Consultant,
+
+                IsActive =
+                    true,
+
+                EffectiveFromUtc =
+                    DateTime.UtcNow.AddMinutes(-5)
+            };
+
+        db.AddRange(
+            user,
+            provider,
+            client,
+            other,
+            permission,
+            providerRole,
+            delegatedRole,
+            membership,
+            relationship,
+            grant);
+
+        await db.SaveChangesAsync();
+
+        var selector =
+            scope.ServiceProvider
+                .GetRequiredService<
+                    ISecurityContextSelectionService>();
+
+        var selected =
+            await selector.SelectWorkspaceAsync(
+                user.Id,
+                new SelectWorkspaceContextRequest
+                {
+                    TargetOrganizationId =
+                        client.Id,
+
+                    AccessPath =
+                        AccessPath.ProviderDelegated.ToString(),
+
+                    AccessGrantId =
+                        grant.Id
+                });
+
+        Assert.NotNull(selected);
+
+        return new ScopedContextScenario(
+            selected.Token,
+            client.Id,
+            other.Id);
+    }
+
+    private static async Task<ScopedContextScenario>
+        CreateExternalGrantTokenAsync(
+            IServiceScope scope)
+    {
+        var db =
+            scope.ServiceProvider
+                .GetRequiredService<ArtyDbContext>();
+
+        var user =
+            new User
+            {
+                Id =
+                    Guid.NewGuid().ToString(),
+
+                Email =
+                    $"{Guid.NewGuid():N}@example.test",
+
+                DisplayName =
+                    "Cross Tenant External User",
+
+                IsActive =
+                    true
+            };
+
+        var customer =
+            CreateOrganizationForContext(
+                "External Customer");
+
+        var other =
+            CreateOrganizationForContext(
+                "External Other");
+
+        var permission =
+            new Permission
+            {
+                Id =
+                    Guid.NewGuid(),
+
+                Name =
+                    "assessment.view",
+
+                Module =
+                    "assessment"
+            };
+
+        var role =
+            CreateRoleForContext(
+                "External Assessment Viewer");
+
+        AddPermissionForContext(
+            role,
+            permission);
+
+        var grant =
+            new ThirdPartyAccessGrant
+            {
+                UserId =
+                    user.Id,
+
+                User =
+                    user,
+
+                TargetOrganizationId =
+                    customer.Id,
+
+                TargetOrganization =
+                    customer,
+
+                ActorOrganizationId =
+                    null,
+
+                OrganizationRelationshipId =
+                    null,
+
+                RoleId =
+                    role.Id,
+
+                Role =
+                    role,
+
+                AccessPath =
+                    AccessPath.ExternalGrant,
+
+                Designation =
+                    AccessDesignation.Assessor,
+
+                IsActive =
+                    true,
+
+                EffectiveFromUtc =
+                    DateTime.UtcNow.AddMinutes(-5)
+            };
+
+        db.AddRange(
+            user,
+            customer,
+            other,
+            permission,
+            role,
+            grant);
+
+        await db.SaveChangesAsync();
+
+        var selector =
+            scope.ServiceProvider
+                .GetRequiredService<
+                    ISecurityContextSelectionService>();
+
+        var selected =
+            await selector.SelectWorkspaceAsync(
+                user.Id,
+                new SelectWorkspaceContextRequest
+                {
+                    TargetOrganizationId =
+                        customer.Id,
+
+                    AccessPath =
+                        AccessPath.ExternalGrant.ToString(),
+
+                    AccessGrantId =
+                        grant.Id
+                });
+
+        Assert.NotNull(selected);
+
+        return new ScopedContextScenario(
+            selected.Token,
+            customer.Id,
+            other.Id);
+    }
+
+    private static Organization
+        CreateOrganizationForContext(
+            string name)
+    {
+        return new Organization
+        {
+            Id =
+                Guid.NewGuid(),
+
+            Name =
+                name,
+
+            Slug =
+                $"context-{Guid.NewGuid():N}",
+
+            IsActive =
+                true
+        };
+    }
+
+    private static ArtyRole
+        CreateRoleForContext(
+            string name)
+    {
+        return new ArtyRole
+        {
+            Id =
+                Guid.NewGuid(),
+
+            Name =
+                name,
+
+            Scope =
+                "Organization"
+        };
+    }
+
+    private static void AddPermissionForContext(
+        ArtyRole role,
+        Permission permission)
+    {
+        role.RolePermissions.Add(
+            new RolePermission
+            {
+                Role =
+                    role,
+
+                RoleId =
+                    role.Id,
+
+                Permission =
+                    permission,
+
+                PermissionId =
+                    permission.Id
+            });
+    }
+
+    private sealed record ScopedContextScenario(
+        string Token,
+        Guid TargetOrganizationId,
+        Guid OtherOrganizationId);
     private sealed class ArtyApiFactory
         : WebApplicationFactory<Program>
     {

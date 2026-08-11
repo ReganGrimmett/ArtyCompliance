@@ -39,6 +39,15 @@ export type ArtySecurityContext = {
   permissions: string[]
 }
 
+export type ArtyCurrentSecurityContext = {
+  userId: string
+  targetOrganizationId: string
+  actorOrganizationId: string | null
+  accessPath: string
+  designation: string | null
+  accessGrantId: string | null
+  permissions: string[]
+}
 export type ArtySessionValue = {
   account: AccountInfo | null
   context: ArtySecurityContext | null

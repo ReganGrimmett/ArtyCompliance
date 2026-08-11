@@ -6,6 +6,7 @@ using Arty.Api.Data.Entities;
 using Arty.Api.Data.Identity.Entities;
 using Arty.Api.Services.Authentication;
 using Arty.Api.Services.Security;
+using Arty.Domain.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -220,6 +221,321 @@ public sealed class SecurityContextIntegrationTests
         Assert.Contains(
             "organization.manage",
             current.Permissions);
+    }
+    [Fact]
+    public async Task ContextToken_ReflectsPermissionRemovalAfterTokenIssuance()
+    {
+        await using var db = CreateDb();
+
+        var user = CreateUser();
+
+        var organization = CreateOrganization(
+            "Organization",
+            "permission-removal");
+
+        var permission = new Permission
+        {
+            Name = "artifact.view",
+            Module = "artifact"
+        };
+
+        var role = CreateRole(
+            "Artifact Viewer");
+
+        var rolePermission =
+            AddPermission(
+                role,
+                permission);
+
+        db.AddRange(
+            user,
+            organization,
+            permission,
+            role);
+
+        AddMembership(
+            db,
+            user,
+            organization,
+            role);
+
+        await db.SaveChangesAsync();
+
+        var selector =
+            new SecurityContextSelectionService(
+                db,
+                new JwtTokenService(
+                    CreateConfiguration()));
+
+        var selected =
+            await selector.SelectOrganizationAsync(
+                user.Id,
+                organization.Id);
+
+        Assert.NotNull(selected);
+
+        var principal =
+            ValidateToken(
+                selected.Token);
+
+        role.RolePermissions.Remove(
+            rolePermission);
+
+        db.Remove(
+            rolePermission);
+
+        await db.SaveChangesAsync();
+
+        var securityContext =
+            new HttpCurrentSecurityContext(
+                CreateAccessor(principal),
+                db);
+
+        var current =
+            await securityContext.GetCurrentAsync();
+
+        Assert.NotNull(current);
+
+        Assert.DoesNotContain(
+            "artifact.view",
+            current.Permissions);
+    }
+
+    [Fact]
+    public async Task DelegatedContext_ReflectsRolePermissionChangesImmediately()
+    {
+        await using var db = CreateDb();
+
+        var user = CreateUser();
+
+        var customer = CreateOrganization(
+            "Delegated Customer",
+            "delegated-customer");
+
+        var artifactView = new Permission
+        {
+            Name = "artifact.view",
+            Module = "artifact"
+        };
+
+        var assessmentView = new Permission
+        {
+            Name = "assessment.view",
+            Module = "assessment"
+        };
+
+        var originalRole =
+            CreateRole(
+                "Original External Role");
+
+        var replacementRole =
+            CreateRole(
+                "Replacement External Role");
+
+        AddPermission(
+            originalRole,
+            artifactView);
+
+        AddPermission(
+            replacementRole,
+            assessmentView);
+
+        var grant =
+            new ThirdPartyAccessGrant
+            {
+                UserId =
+                    user.Id,
+
+                User =
+                    user,
+
+                TargetOrganizationId =
+                    customer.Id,
+
+                TargetOrganization =
+                    customer,
+
+                RoleId =
+                    originalRole.Id,
+
+                Role =
+                    originalRole,
+
+                AccessPath =
+                    AccessPath.ExternalGrant,
+
+                Designation =
+                    AccessDesignation.Reviewer,
+
+                IsActive =
+                    true,
+
+                EffectiveFromUtc =
+                    DateTime.UtcNow.AddMinutes(-5)
+            };
+
+        db.AddRange(
+            user,
+            customer,
+            artifactView,
+            assessmentView,
+            originalRole,
+            replacementRole,
+            grant);
+
+        await db.SaveChangesAsync();
+
+        var selector =
+            new SecurityContextSelectionService(
+                db,
+                new JwtTokenService(
+                    CreateConfiguration()));
+
+        var selected =
+            await selector.SelectWorkspaceAsync(
+                user.Id,
+                new Arty.Contracts.Identity.SelectWorkspaceContextRequest
+                {
+                    TargetOrganizationId =
+                        customer.Id,
+
+                    AccessPath =
+                        AccessPath.ExternalGrant.ToString(),
+
+                    AccessGrantId =
+                        grant.Id
+                });
+
+        Assert.NotNull(selected);
+
+        var principal =
+            ValidateToken(
+                selected.Token);
+
+        grant.RoleId =
+            replacementRole.Id;
+
+        grant.Role =
+            replacementRole;
+
+        await db.SaveChangesAsync();
+
+        var securityContext =
+            new HttpCurrentSecurityContext(
+                CreateAccessor(principal),
+                db);
+
+        var current =
+            await securityContext.GetCurrentAsync();
+
+        Assert.NotNull(current);
+
+        Assert.DoesNotContain(
+            "artifact.view",
+            current.Permissions);
+
+        Assert.Contains(
+            "assessment.view",
+            current.Permissions);
+    }
+
+    [Fact]
+    public async Task DelegatedContext_DisabledGrantBecomesInvalidImmediately()
+    {
+        await using var db = CreateDb();
+
+        var user = CreateUser();
+
+        var customer = CreateOrganization(
+            "Disabled Grant Customer",
+            "disabled-grant-customer");
+
+        var role =
+            CreateRole(
+                "External Reviewer");
+
+        var grant =
+            new ThirdPartyAccessGrant
+            {
+                UserId =
+                    user.Id,
+
+                User =
+                    user,
+
+                TargetOrganizationId =
+                    customer.Id,
+
+                TargetOrganization =
+                    customer,
+
+                RoleId =
+                    role.Id,
+
+                Role =
+                    role,
+
+                AccessPath =
+                    AccessPath.ExternalGrant,
+
+                Designation =
+                    AccessDesignation.Reviewer,
+
+                IsActive =
+                    true,
+
+                EffectiveFromUtc =
+                    DateTime.UtcNow.AddMinutes(-5)
+            };
+
+        db.AddRange(
+            user,
+            customer,
+            role,
+            grant);
+
+        await db.SaveChangesAsync();
+
+        var selector =
+            new SecurityContextSelectionService(
+                db,
+                new JwtTokenService(
+                    CreateConfiguration()));
+
+        var selected =
+            await selector.SelectWorkspaceAsync(
+                user.Id,
+                new Arty.Contracts.Identity.SelectWorkspaceContextRequest
+                {
+                    TargetOrganizationId =
+                        customer.Id,
+
+                    AccessPath =
+                        AccessPath.ExternalGrant.ToString(),
+
+                    AccessGrantId =
+                        grant.Id
+                });
+
+        Assert.NotNull(selected);
+
+        var principal =
+            ValidateToken(
+                selected.Token);
+
+        grant.IsActive = false;
+
+        await db.SaveChangesAsync();
+
+        var securityContext =
+            new HttpCurrentSecurityContext(
+                CreateAccessor(principal),
+                db);
+
+        var current =
+            await securityContext.GetCurrentAsync();
+
+        Assert.Null(current);
     }
     [Fact]
     public async Task ContextToken_BecomesInvalidWhenMembershipIsRemoved()

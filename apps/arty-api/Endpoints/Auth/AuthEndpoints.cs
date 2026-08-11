@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Arty.Api.Services;
 using Arty.Api.Services.Authentication;
 using Arty.Api.Services.Security;
+using Arty.Application.Security;
 using Arty.Contracts.Identity;
 using Arty.Contracts.Organizations;
 using Microsoft.AspNetCore.Authorization;
@@ -181,6 +182,49 @@ public static class AuthEndpoints
                     AuthenticationSchemes = "EntraBearer"
                 });
 
+        app.MapGet(
+            "/api/auth/context/current",
+            async (
+                ICurrentSecurityContext securityContext,
+                CancellationToken cancellationToken) =>
+            {
+                var current =
+                    await securityContext.GetCurrentAsync(
+                        cancellationToken);
+
+                if (current is null)
+                {
+                    return Results.Forbid();
+                }
+
+                return Results.Ok(
+                    new CurrentSecurityContextResponse
+                    {
+                        UserId =
+                            current.UserId,
+
+                        TargetOrganizationId =
+                            current.TargetOrganizationId,
+
+                        ActorOrganizationId =
+                            current.ActorOrganizationId,
+
+                        AccessPath =
+                            current.AccessPath.ToString(),
+
+                        Designation =
+                            current.Designation?.ToString(),
+
+                        AccessGrantId =
+                            current.AccessGrantId,
+
+                        Permissions =
+                            current.Permissions
+                                .OrderBy(x => x)
+                                .ToList()
+                    });
+            })
+            .RequireAuthorization();
         app.MapPost(
             "/api/auth/context/organization",
             async (

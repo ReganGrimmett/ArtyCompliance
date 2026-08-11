@@ -384,6 +384,54 @@ public sealed class WorkspaceEndpointIntegrationTests
     }
 
     [Fact]
+    public async Task SelectWorkspace_ExternalGrantWithWrongGrantId_ReturnsForbidden()
+    {
+        await using var factory =
+            new ArtyApiFactory();
+
+        var tenantId =
+            Guid.NewGuid().ToString("D");
+
+        ExternalScenario scenario;
+
+        using (var scope =
+            factory.Services.CreateScope())
+        {
+            var db =
+                scope.ServiceProvider
+                    .GetRequiredService<ArtyDbContext>();
+
+            scenario =
+                await CreateExternalScenarioAsync(
+                    db);
+        }
+
+        var client =
+            CreateEntraClient(
+                factory,
+                scenario.User.Id,
+                tenantId);
+
+        var response =
+            await client.PostAsJsonAsync(
+                "/api/auth/entra/context/workspace",
+                new SelectWorkspaceContextRequest
+                {
+                    TargetOrganizationId =
+                        scenario.Customer.Id,
+
+                    AccessPath =
+                        AccessPath.ExternalGrant.ToString(),
+
+                    AccessGrantId =
+                        Guid.NewGuid()
+                });
+
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            response.StatusCode);
+    }
+    [Fact]
     public async Task SelectWorkspace_RevokedProviderGrant_ReturnsForbidden()
     {
         await using var factory =

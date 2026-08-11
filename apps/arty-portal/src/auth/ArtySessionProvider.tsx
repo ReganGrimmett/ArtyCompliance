@@ -1,4 +1,4 @@
-﻿import {
+import {
   useEffect,
   useRef,
   useState,
@@ -22,6 +22,7 @@ import {
 
 import {
   ArtySessionContext,
+  type ArtyCurrentSecurityContext,
   type ArtySecurityContext,
   type ArtyWorkspace,
 } from './ArtySessionContext'
@@ -36,7 +37,7 @@ const securityContextVersionKey =
   'arty.securityContext.version'
 
 const currentSecurityContextVersion =
-  '2'
+  '3'
 
 const pendingWorkspaceKey =
   'arty.pendingWorkspace'
@@ -196,6 +197,55 @@ async function requestSecurityContext(
   ) as ArtySecurityContext
 }
 
+async function requestCurrentSecurityContext(
+  context: ArtySecurityContext,
+): Promise<ArtyCurrentSecurityContext | null> {
+  const response =
+    await fetch(
+      '/api/auth/context/current',
+      {
+        headers: {
+          Authorization:
+            `Bearer ${context.token}`,
+        },
+      },
+    )
+
+  if (
+    response.status === 401 ||
+    response.status === 403
+  ) {
+    return null
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `Unable to validate the active Arty workspace (${response.status}).`,
+    )
+  }
+
+  return (
+    await response.json()
+  ) as ArtyCurrentSecurityContext
+}
+
+function currentContextMatchesStored(
+  stored: ArtySecurityContext,
+  current: ArtyCurrentSecurityContext,
+) {
+  return (
+    stored.targetOrganizationId ===
+      current.targetOrganizationId &&
+    stored.actorOrganizationId ===
+      current.actorOrganizationId &&
+    stored.accessPath ===
+      current.accessPath &&
+    stored.designation ===
+      current.designation &&
+    stored.accessGrantId ===
+      current.accessGrantId
+  )
+}
 function storeSecurityContext(
   context: ArtySecurityContext,
   account: AccountInfo,
@@ -256,6 +306,9 @@ export function ArtySessionProvider({
         ),
     )
 
+  const [contextValidated, setContextValidated] =
+    useState(false)
+
   const [workspaces, setWorkspaces] =
     useState<ArtyWorkspace[]>([])
 
@@ -278,7 +331,8 @@ export function ArtySessionProvider({
     )
 
   const activeContext =
-    contextMatchesAccount
+    contextMatchesAccount &&
+    contextValidated
       ? context
       : null
 
@@ -286,6 +340,14 @@ export function ArtySessionProvider({
     contextMatchesAccount
       ? workspaces
       : []
+
+  const storedContextPendingValidation =
+    Boolean(
+      account &&
+      context &&
+      contextMatchesAccount &&
+      !contextValidated,
+    )
 
   useEffect(() => {
     if (
@@ -303,6 +365,89 @@ export function ArtySessionProvider({
     if (
       inProgress !== InteractionStatus.None ||
       !account ||
+      !context ||
+      !contextMatchesAccount ||
+      contextValidated
+    ) {
+      return
+    }
+
+    let cancelled = false
+
+    const validateStoredContext = async () => {
+      try {
+        const current =
+          await requestCurrentSecurityContext(
+            context,
+          )
+
+        if (cancelled) {
+          return
+        }
+
+        if (
+          !current ||
+          !currentContextMatchesStored(
+            context,
+            current,
+          )
+        ) {
+          clearStoredSecurityContext()
+
+          setContext(null)
+          setContextValidated(false)
+          setWorkspaces([])
+
+          return
+        }
+
+        const refreshedContext = {
+          ...context,
+          permissions:
+            current.permissions,
+        }
+
+        storeSecurityContext(
+          refreshedContext,
+          account,
+        )
+
+        setContext(
+          refreshedContext,
+        )
+        setContextValidated(true)
+
+        setContextValidated(true)
+      } catch (caught) {
+        if (cancelled) {
+          return
+        }
+
+        setError(
+          caught instanceof Error
+            ? caught.message
+            : 'Workspace validation failed.',
+        )
+      }
+    }
+
+    void validateStoredContext()
+
+    return () => {
+      cancelled = true
+    }
+  }, [
+    account,
+    context,
+    contextMatchesAccount,
+    contextValidated,
+    inProgress,
+  ])
+  useEffect(() => {
+    if (
+      inProgress !== InteractionStatus.None ||
+      !account ||
+      storedContextPendingValidation ||
       activeContext ||
       activeWorkspaces.length > 0 ||
       error ||
@@ -400,6 +545,7 @@ export function ArtySessionProvider({
           setContext(
             securityContext,
           )
+          setContextValidated(true)
         }
 
         setWorkspaces(
@@ -436,6 +582,7 @@ export function ArtySessionProvider({
     busy,
     activeContext,
     activeWorkspaces.length,
+    storedContextPendingValidation,
     error,
     inProgress,
     instance,
@@ -456,6 +603,7 @@ export function ArtySessionProvider({
     )
 
     setContext(null)
+    setContextValidated(false)
     setWorkspaces([])
 
     try {
@@ -546,6 +694,7 @@ export function ArtySessionProvider({
       setContext(
         securityContext,
       )
+      setContextValidated(true)
     } catch (caught) {
       setError(
         caught instanceof Error
@@ -575,6 +724,7 @@ export function ArtySessionProvider({
      * therefore reflected when switching.
      */
     setContext(null)
+    setContextValidated(false)
     setWorkspaces([])
     setError(null)
   }
@@ -591,6 +741,7 @@ export function ArtySessionProvider({
     )
 
     setContext(null)
+    setContextValidated(false)
     setWorkspaces([])
 
     await instance.logoutRedirect({
