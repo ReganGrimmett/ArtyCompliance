@@ -1,37 +1,31 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
-using Microsoft.Extensions.Configuration;
 
 namespace Arty.Api.Data.Tenant;
 
-public class TenantDbContextFactory
+public sealed class TenantDbContextFactory
     : IDesignTimeDbContextFactory<TenantDbContext>
 {
-    public TenantDbContext CreateDbContext(string[] args)
+    public TenantDbContext CreateDbContext(
+        string[] args)
     {
-        var configuration =
-            new ConfigurationBuilder()
-                .AddUserSecrets<TenantDbContextFactory>(
-                    optional: true)
-                .AddEnvironmentVariables()
-                .Build();
-
+        /*
+         * Scaffolding does not connect to the
+         * database. The environment override is
+         * available for commands that do require
+         * a live design-time connection.
+         */
         var connectionString =
-            configuration.GetConnectionString(
-                "TenantMigrationConnection");
+            Environment.GetEnvironmentVariable(
+                "ARTY_TENANT_DESIGNTIME_CONNECTION")
+            ??
+            "Host=localhost;Database=arty_design_time;Username=arty_design_time";
 
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            throw new InvalidOperationException(
-                "Tenant migration connection string is not configured.");
-        }
+        var options =
+            new DbContextOptionsBuilder<TenantDbContext>()
+                .UseNpgsql(connectionString)
+                .Options;
 
-        var optionsBuilder =
-            new DbContextOptionsBuilder<TenantDbContext>();
-
-        optionsBuilder.UseNpgsql(connectionString);
-
-        return new TenantDbContext(
-            optionsBuilder.Options);
+        return new TenantDbContext(options);
     }
 }

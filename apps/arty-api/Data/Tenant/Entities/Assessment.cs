@@ -2,25 +2,112 @@ namespace Arty.Api.Data.Tenant.Entities;
 
 public class Assessment
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } =
+        Guid.NewGuid();
 
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; set; } =
+        string.Empty;
 
-    public string Framework { get; set; } = string.Empty;
+    public string? Description { get; set; }
 
-    public string AssessmentType { get; set; } = string.Empty;
+    /*
+     * Framework domain objects are created
+     * in a later roadmap step. These IDs are
+     * deliberately not foreign keys yet.
+     *
+     * New assessments require both IDs.
+     * Nullable storage preserves compatibility
+     * with tenant rows created before Step 156.
+     */
+    public Guid? FrameworkId { get; set; }
 
-    public string Status { get; set; } = "In Progress";
+    public Guid? FrameworkVersionId { get; set; }
 
-    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    /*
+     * Immutable display snapshots preserve
+     * historical meaning even when the source
+     * framework metadata later changes.
+     */
+    public string Framework { get; set; } =
+        string.Empty;
+
+    public string Level { get; set; } =
+        string.Empty;
+
+    public string Revision { get; set; } =
+        string.Empty;
+
+    public string AssessmentType { get; set; } =
+        string.Empty;
+
+    public string Status { get; set; } =
+        "In Progress";
+
+    public string? Outcome { get; set; }
+
+    public string? Determination { get; set; }
+
+    public decimal ProgressPercent { get; set; }
+
+    public decimal? ReadinessPercent { get; set; }
+
+    /*
+     * null means inherit the organization or
+     * artifact-level policy.
+     */
+    public bool? RequireArtifactQaApproval { get; set; }
+
+    public string CreationMode { get; set; } =
+        "StartClean";
+
+    public Guid? SourceTemplateId { get; set; }
+
+    public Guid? SourceTemplateVersionId { get; set; }
+
+    public Guid? SourceAssessmentId { get; set; }
+
+    public DateTime? AssessmentDate { get; set; }
+
+    public bool IsFinalized { get; set; }
+
+    public DateTime? FinalizedAtUtc { get; set; }
+
+    public Guid? FinalizedByUserId { get; set; }
+
+    public DateTime? ReopenedAtUtc { get; set; }
+
+    public Guid? ReopenedByUserId { get; set; }
+
+    public int VersionNumber { get; set; } = 1;
+
+    public Guid ConcurrencyToken { get; set; } =
+        Guid.NewGuid();
+
+    public Guid? CreatedByUserId { get; set; }
+
+    public Guid? UpdatedByUserId { get; set; }
+
+    public DateTime CreatedAtUtc { get; set; } =
+        DateTime.UtcNow;
 
     public DateTime? UpdatedAtUtc { get; set; }
 
-    public ICollection<Artifact> Artifacts { get; set; } = new List<Artifact>();
+    public ICollection<Artifact> Artifacts { get; set; } =
+        new List<Artifact>();
 
-    public string Level { get; set; } = string.Empty;
+    public ICollection<AssessmentTeamMember>
+        TeamMembers { get; set; } =
+            new List<AssessmentTeamMember>();
 
-    public string Revision { get; set; } = string.Empty;
+    public ICollection<AssessmentCustomField>
+        CustomFields { get; set; } =
+            new List<AssessmentCustomField>();
 
-    public DateTime? AssessmentDate { get; set; }
+    public ICollection<AssessmentRevision>
+        Revisions { get; set; } =
+            new List<AssessmentRevision>();
+
+    public ICollection<AssessmentLineage>
+        LineageEntries { get; set; } =
+            new List<AssessmentLineage>();
 }
