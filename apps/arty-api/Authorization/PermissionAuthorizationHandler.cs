@@ -6,24 +6,40 @@ namespace Arty.Api.Authorization;
 public sealed class PermissionAuthorizationHandler
     : AuthorizationHandler<PermissionRequirement>
 {
-    private readonly ICurrentSecurityContext _securityContext;
+    private readonly ICurrentSecurityContext
+        _securityContext;
 
     public PermissionAuthorizationHandler(
         ICurrentSecurityContext securityContext)
     {
-        _securityContext = securityContext;
+        _securityContext =
+            securityContext;
     }
 
     protected override async Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
         PermissionRequirement requirement)
     {
-        var current =
-            await _securityContext.GetCurrentAsync();
-
-        if (current?.HasPermission(requirement.Permission) == true)
+        if (
+            !ArtyPermissions.IsDefined(
+                requirement.Permission)
+        )
         {
-            context.Succeed(requirement);
+            return;
+        }
+
+        var current =
+            await _securityContext
+                .GetCurrentAsync();
+
+        if (
+            current?.HasPermission(
+                requirement.Permission) ==
+            true
+        )
+        {
+            context.Succeed(
+                requirement);
         }
     }
 }

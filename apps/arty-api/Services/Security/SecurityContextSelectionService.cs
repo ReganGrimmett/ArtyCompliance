@@ -1,3 +1,4 @@
+using Arty.Application.Security;
 using Arty.Api.Data;
 using Arty.Api.Data.Entities;
 using Arty.Api.Services.Authentication;
@@ -235,6 +236,16 @@ public sealed class SecurityContextSelectionService
 
         if (accessPath == AccessPath.ExternalGrant)
         {
+            if (
+                !AccessPermissionPolicy
+                    .IsValidExternalGrantShape(
+                        grant.Designation,
+                        grant.ActorOrganizationId,
+                        grant.OrganizationRelationshipId))
+            {
+                return null;
+            }
+
             return grant;
         }
 
@@ -313,9 +324,11 @@ public sealed class SecurityContextSelectionService
         }
 
         var permissions =
-            membership.Role.RolePermissions
-                .Select(x => x.Permission.Name)
-                .Distinct()
+            AccessPermissionPolicy.Apply(
+                    AccessPath.DirectMember,
+                    designation: null,
+                    membership.Role.RolePermissions
+                        .Select(x => x.Permission.Name))
                 .OrderBy(x => x)
                 .ToList();
 
@@ -373,9 +386,11 @@ public sealed class SecurityContextSelectionService
         }
 
         var permissions =
-            grant.Role.RolePermissions
-                .Select(x => x.Permission.Name)
-                .Distinct()
+            AccessPermissionPolicy.Apply(
+                    grant.AccessPath,
+                    grant.Designation,
+                    grant.Role.RolePermissions
+                        .Select(x => x.Permission.Name))
                 .OrderBy(x => x)
                 .ToList();
 

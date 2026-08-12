@@ -34,7 +34,7 @@ public static class OrganizationsEndpoints
 
             return Results.Ok(organizations);
         })
-        .RequirePermission("organization.view");
+        .RequirePermission(ArtyPermissions.Organization.View);
 
         group.MapGet("/{id:guid}", async (
             Guid id,
@@ -66,6 +66,6 @@ public static class OrganizationsEndpoints
                 ? Results.NotFound()
                 : Results.Ok(organization);
         })
-        .RequirePermission("organization.view");
+        .RequirePermission(ArtyPermissions.Organization.View);
     }
 }

@@ -190,26 +190,9 @@ builder.Services.PostConfigure<JwtBearerOptions>(
     });
 builder.Services.AddAuthorization(options =>
 {
-    foreach (var permission in new[]
-    {
-        "organization.view",
-        "organization.manage",
-
-        "users.view",
-        "users.manage",
-
-        "assessment.view",
-        "assessment.create",
-        "assessment.manage",
-
-        "artifact.view",
-        "artifact.upload",
-        "artifact.review",
-        "artifact.approve",
-
-        "report.view",
-        "report.export"
-    })
+    foreach (
+        var permission
+        in Arty.Application.Security.ArtyPermissions.All)
     {
         options.AddPolicy(
             permission,

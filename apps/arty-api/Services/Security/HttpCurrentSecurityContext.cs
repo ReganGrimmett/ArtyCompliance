@@ -115,9 +115,11 @@ public sealed class HttpCurrentSecurityContext : ICurrentSecurityContext
         }
 
         var permissions =
-            membership.Role.RolePermissions
-                .Select(x => x.Permission.Name)
-                .ToHashSet(StringComparer.Ordinal);
+            AccessPermissionPolicy.Apply(
+                AccessPath.DirectMember,
+                designation: null,
+                membership.Role.RolePermissions
+                    .Select(x => x.Permission.Name));
 
         return new ActiveSecurityContext(
             UserId: userId,
@@ -226,15 +228,29 @@ public sealed class HttpCurrentSecurityContext : ICurrentSecurityContext
                 return null;
             }
         }
-        else if (accessPath != AccessPath.ExternalGrant)
+        else if (accessPath == AccessPath.ExternalGrant)
+        {
+            if (
+                !AccessPermissionPolicy
+                    .IsValidExternalGrantShape(
+                        grant.Designation,
+                        grant.ActorOrganizationId,
+                        grant.OrganizationRelationshipId))
+            {
+                return null;
+            }
+        }
+        else
         {
             return null;
         }
 
         var permissions =
-            grant.Role.RolePermissions
-                .Select(x => x.Permission.Name)
-                .ToHashSet(StringComparer.Ordinal);
+            AccessPermissionPolicy.Apply(
+                grant.AccessPath,
+                grant.Designation,
+                grant.Role.RolePermissions
+                    .Select(x => x.Permission.Name));
 
         return new ActiveSecurityContext(
             UserId: userId,

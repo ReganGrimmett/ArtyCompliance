@@ -1,0 +1,115 @@
+using Arty.Domain.Security;
+
+namespace Arty.Application.Security;
+
+public static class AccessPermissionPolicy
+{
+    private static readonly IReadOnlySet<string>
+        ExternalReadOnlyPermissions =
+            new HashSet<string>(
+                new[]
+                {
+                    ArtyPermissions.Organization.View,
+                    ArtyPermissions.Assessment.View,
+                    ArtyPermissions.Artifact.View,
+                    ArtyPermissions.Report.View
+                },
+                StringComparer.Ordinal);
+
+    private static readonly IReadOnlySet<string>
+        ExternalConsultantPermissions =
+            new HashSet<string>(
+                new[]
+                {
+                    ArtyPermissions.Organization.View,
+
+                    ArtyPermissions.Assessment.View,
+                    ArtyPermissions.Assessment.Create,
+                    ArtyPermissions.Assessment.Manage,
+
+                    ArtyPermissions.Artifact.View,
+                    ArtyPermissions.Artifact.Upload,
+
+                    ArtyPermissions.Report.View,
+                    ArtyPermissions.Report.Export
+                },
+                StringComparer.Ordinal);
+
+    private static readonly IReadOnlySet<string>
+        ExternalReviewerPermissions =
+            new HashSet<string>(
+                new[]
+                {
+                    ArtyPermissions.Organization.View,
+
+                    ArtyPermissions.Assessment.View,
+
+                    ArtyPermissions.Artifact.View,
+                    ArtyPermissions.Artifact.Review,
+
+                    ArtyPermissions.Report.View
+                },
+                StringComparer.Ordinal);
+
+    public static IReadOnlySet<string> Apply(
+        AccessPath accessPath,
+        AccessDesignation? designation,
+        IEnumerable<string> rolePermissions)
+    {
+        var effectivePermissions =
+            rolePermissions
+                .Where(ArtyPermissions.IsDefined)
+                .ToHashSet(StringComparer.Ordinal);
+
+        if (
+            accessPath == AccessPath.DirectMember ||
+            accessPath == AccessPath.ProviderDelegated)
+        {
+            return effectivePermissions;
+        }
+
+        if (
+            accessPath != AccessPath.ExternalGrant ||
+            !designation.HasValue)
+        {
+            return new HashSet<string>(
+                StringComparer.Ordinal);
+        }
+
+        var ceiling =
+            designation.Value switch
+            {
+                AccessDesignation.Assessor =>
+                    ExternalReadOnlyPermissions,
+
+                AccessDesignation.Consultant =>
+                    ExternalConsultantPermissions,
+
+                AccessDesignation.Reviewer =>
+                    ExternalReviewerPermissions,
+
+                AccessDesignation.Other =>
+                    ExternalReadOnlyPermissions,
+
+                _ =>
+                    new HashSet<string>(
+                        StringComparer.Ordinal)
+            };
+
+        effectivePermissions.IntersectWith(
+            ceiling);
+
+        return effectivePermissions;
+    }
+
+    public static bool IsValidExternalGrantShape(
+        AccessDesignation? designation,
+        Guid? actorOrganizationId,
+        Guid? organizationRelationshipId)
+    {
+        return
+            designation.HasValue &&
+            !actorOrganizationId.HasValue &&
+            !organizationRelationshipId.HasValue;
+    }
+}
