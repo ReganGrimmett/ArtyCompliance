@@ -10,7 +10,7 @@ public class TenantDatabase
 
     public string ServerHost { get; set; } = string.Empty;
 
-    public string ProvisioningStatus { get; set; } = "Pending";
+    public string ProvisioningStatus { get; set; } = TenantProvisioningStatuses.Pending;
 
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 

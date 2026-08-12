@@ -130,8 +130,13 @@ public sealed class EntraOrganizationResolver
                         x.ExpiresAtUtc > now
                     ) &&
                     (
-                        x.AccessPath ==
-                            AccessPath.ExternalGrant
+                        (
+                            x.AccessPath ==
+                                AccessPath.ExternalGrant &&
+                            x.Designation != null &&
+                            x.ActorOrganizationId == null &&
+                            x.OrganizationRelationshipId == null
+                        )
                         ||
                         (
                             x.AccessPath ==

@@ -1,4 +1,5 @@
 using Arty.Api.Data;
+using Arty.Api.Data.Entities;
 using Arty.Api.Data.Tenant;
 using Arty.Application.Security;
 using Microsoft.EntityFrameworkCore;
@@ -60,6 +61,17 @@ public class TenantDbContextResolver
         {
             throw new InvalidOperationException(
                 $"Tenant database is not provisioned. Current status: {tenantDatabase.ProvisioningStatus}");
+        }
+
+        if (!TenantDatabaseConventions
+                .IsExpectedDatabaseName(
+                    organizationId,
+                    tenantDatabase.DatabaseName) ||
+            string.IsNullOrWhiteSpace(
+                tenantDatabase.ServerHost))
+        {
+            throw new InvalidOperationException(
+                "Tenant database metadata failed organization boundary validation.");
         }
 
         var controlPlaneConnection =

@@ -14,6 +14,10 @@ using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
+IdentityConfigurationValidator.Validate(
+    builder.Configuration,
+    builder.Environment.IsDevelopment());
+
 
 builder.Services.AddCors(options =>
 {
@@ -39,7 +43,15 @@ builder.Services.AddDbContext<ArtyDbContext>(options =>
 // Existing Services
 builder.Services.AddScoped<TenantDbContextResolver>();
 
+builder.Services.AddScoped<
+    ITenantDatabaseMigrationOperations,
+    PostgresTenantDatabaseMigrationOperations>();
+
 builder.Services.AddScoped<TenantMigrationService>();
+
+builder.Services.AddScoped<
+    ITenantDatabaseProvisioningOperations,
+    PostgresTenantDatabaseProvisioningOperations>();
 
 builder.Services.AddScoped<TenantProvisioningService>();
 
@@ -157,6 +169,21 @@ builder.Services.PostConfigure<JwtBearerOptions>(
                 {
                     context.Fail(
                         "The Entra tenant is not enrolled or enabled.");
+
+                    return;
+                }
+
+                var requiredAuthenticationContext =
+                    builder.Configuration[
+                        "Entra:RequiredAuthenticationContext"];
+
+                if (!EntraAuthenticationContextValidator
+                        .IsSatisfied(
+                            principal,
+                            requiredAuthenticationContext))
+                {
+                    context.Fail(
+                        "The Entra authentication context does not satisfy the required authentication strength.");
 
                     return;
                 }
@@ -337,7 +364,7 @@ app.MapGet(
             : Results.Problem(
                 "Unable to connect to the tenant database.");
     })
-    .RequirePermission("organization.manage");
+    .RequirePermission(ArtyPermissions.Organization.Manage);
 
 
 // Assessment endpoints

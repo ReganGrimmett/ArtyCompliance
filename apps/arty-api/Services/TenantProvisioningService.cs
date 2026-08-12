@@ -1,117 +1,254 @@
 using Arty.Api.Data;
 using Arty.Api.Data.Entities;
-using Arty.Api.Data.Tenant;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 namespace Arty.Api.Services;
 
-public class TenantProvisioningService
+public sealed class TenantProvisioningService
 {
     private readonly ArtyDbContext _db;
     private readonly IConfiguration _configuration;
 
+    private readonly ITenantDatabaseProvisioningOperations
+        _operations;
+
     public TenantProvisioningService(
         ArtyDbContext db,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        ITenantDatabaseProvisioningOperations operations)
     {
-        _db = db;
-        _configuration = configuration;
+        _db =
+            db;
+
+        _configuration =
+            configuration;
+
+        _operations =
+            operations;
     }
 
     public async Task<TenantDatabase> ProvisionAsync(
         Organization organization,
         CancellationToken cancellationToken = default)
     {
-        var existing = await _db.TenantDatabases
-            .FirstOrDefaultAsync(
-                x => x.OrganizationId == organization.Id,
+        ArgumentNullException.ThrowIfNull(
+            organization);
+
+        if (organization.Id == Guid.Empty)
+        {
+            throw new InvalidOperationException(
+                "A valid organization ID is required for tenant provisioning.");
+        }
+
+        if (!organization.IsActive)
+        {
+            throw new InvalidOperationException(
+                "Tenant databases cannot be provisioned for inactive organizations.");
+        }
+
+        var expectedDatabaseName =
+            TenantDatabaseConventions.GetDatabaseName(
+                organization.Id);
+
+        var serverHost =
+            GetConfiguredServerHost();
+
+        var tenantDatabase =
+            await GetOrCreateTenantDatabaseAsync(
+                organization.Id,
+                expectedDatabaseName,
+                serverHost,
                 cancellationToken);
+
+        ValidateTenantDatabaseMetadata(
+            tenantDatabase,
+            expectedDatabaseName);
+
+        if (string.Equals(
+                tenantDatabase.ProvisioningStatus,
+                TenantProvisioningStatuses.Provisioned,
+                StringComparison.Ordinal))
+        {
+            return tenantDatabase;
+        }
+
+        if (!TenantProvisioningStatuses.CanRetry(
+                tenantDatabase.ProvisioningStatus))
+        {
+            throw new InvalidOperationException(
+                $"Tenant database has an unsupported provisioning state: {tenantDatabase.ProvisioningStatus}.");
+        }
+
+        tenantDatabase.ProvisioningStatus =
+            TenantProvisioningStatuses.Provisioning;
+
+        tenantDatabase.UpdatedAtUtc =
+            DateTime.UtcNow;
+
+        await _db.SaveChangesAsync(
+            cancellationToken);
+
+        try
+        {
+            await _operations.ProvisionAsync(
+                tenantDatabase.ServerHost,
+                tenantDatabase.DatabaseName,
+                cancellationToken);
+
+            tenantDatabase.ProvisioningStatus =
+                TenantProvisioningStatuses.Provisioned;
+
+            tenantDatabase.UpdatedAtUtc =
+                DateTime.UtcNow;
+
+            await _db.SaveChangesAsync(
+                cancellationToken);
+
+            return tenantDatabase;
+        }
+        catch
+        {
+            tenantDatabase.ProvisioningStatus =
+                TenantProvisioningStatuses.Failed;
+
+            tenantDatabase.UpdatedAtUtc =
+                DateTime.UtcNow;
+
+            try
+            {
+                await _db.SaveChangesAsync(
+                    CancellationToken.None);
+            }
+            catch
+            {
+                // Preserve the original provisioning exception.
+            }
+
+            throw;
+        }
+    }
+
+    private async Task<TenantDatabase>
+        GetOrCreateTenantDatabaseAsync(
+            Guid organizationId,
+            string databaseName,
+            string serverHost,
+            CancellationToken cancellationToken)
+    {
+        var existing =
+            await _db.TenantDatabases
+                .SingleOrDefaultAsync(
+                    x =>
+                        x.OrganizationId ==
+                            organizationId,
+                    cancellationToken);
 
         if (existing is not null)
         {
             return existing;
         }
 
-        var databaseName =
-            $"arty_tenant_{organization.Id:N}";
+        var tenantDatabase =
+            new TenantDatabase
+            {
+                OrganizationId =
+                    organizationId,
 
-        var controlPlaneConnection =
-            _configuration.GetConnectionString("DefaultConnection")
+                DatabaseName =
+                    databaseName,
+
+                ServerHost =
+                    serverHost,
+
+                ProvisioningStatus =
+                    TenantProvisioningStatuses.Pending,
+
+                CreatedAtUtc =
+                    DateTime.UtcNow
+            };
+
+        _db.TenantDatabases.Add(
+            tenantDatabase);
+
+        try
+        {
+            await _db.SaveChangesAsync(
+                cancellationToken);
+
+            return tenantDatabase;
+        }
+        catch (DbUpdateException)
+        {
+            _db.Entry(
+                    tenantDatabase)
+                .State =
+                    EntityState.Detached;
+
+            var concurrentRecord =
+                await _db.TenantDatabases
+                    .SingleOrDefaultAsync(
+                        x =>
+                            x.OrganizationId ==
+                                organizationId,
+                        cancellationToken);
+
+            if (concurrentRecord is null)
+            {
+                throw;
+            }
+
+            return concurrentRecord;
+        }
+    }
+
+    private string GetConfiguredServerHost()
+    {
+        var connectionString =
+            _configuration.GetConnectionString(
+                "DefaultConnection")
             ?? throw new InvalidOperationException(
                 "DefaultConnection is not configured.");
 
-        var adminBuilder =
-            new NpgsqlConnectionStringBuilder(controlPlaneConnection)
-            {
-                Database = "postgres"
-            };
+        var builder =
+            new NpgsqlConnectionStringBuilder(
+                connectionString);
 
-        await CreateTenantDatabaseAsync(
-            adminBuilder.ConnectionString,
-            databaseName,
-            cancellationToken);
-
-        await ApplyTenantMigrationsAsync(
-            controlPlaneConnection,
-            databaseName,
-            cancellationToken);
-
-        var tenantDatabase = new TenantDatabase
+        if (string.IsNullOrWhiteSpace(
+                builder.Host))
         {
-            OrganizationId = organization.Id,
-            DatabaseName = databaseName,
-            ServerHost = adminBuilder.Host ?? "localhost",
-            ProvisioningStatus = "Provisioned"
-        };
+            throw new InvalidOperationException(
+                "DefaultConnection does not define a PostgreSQL host.");
+        }
 
-        _db.TenantDatabases.Add(tenantDatabase);
-
-        await _db.SaveChangesAsync(cancellationToken);
-
-        return tenantDatabase;
+        return builder.Host;
     }
 
-    private static async Task CreateTenantDatabaseAsync(
-        string adminConnectionString,
-        string databaseName,
-        CancellationToken cancellationToken)
+    private static void ValidateTenantDatabaseMetadata(
+        TenantDatabase tenantDatabase,
+        string expectedDatabaseName)
     {
-        await using var connection =
-            new NpgsqlConnection(adminConnectionString);
+        if (!TenantProvisioningStatuses.IsKnown(
+                tenantDatabase.ProvisioningStatus))
+        {
+            throw new InvalidOperationException(
+                $"Unknown tenant provisioning status: {tenantDatabase.ProvisioningStatus}.");
+        }
 
-        await connection.OpenAsync(cancellationToken);
+        if (!string.Equals(
+                tenantDatabase.DatabaseName,
+                expectedDatabaseName,
+                StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "Tenant database metadata does not match the organization boundary.");
+        }
 
-        var escapedDatabaseName =
-            databaseName.Replace("\"", "\"\"");
-
-        await using var command =
-            new NpgsqlCommand(
-                $"CREATE DATABASE \"{escapedDatabaseName}\"",
-                connection);
-
-        await command.ExecuteNonQueryAsync(cancellationToken);
-    }
-
-    private static async Task ApplyTenantMigrationsAsync(
-        string controlPlaneConnection,
-        string databaseName,
-        CancellationToken cancellationToken)
-    {
-        var tenantBuilder =
-            new NpgsqlConnectionStringBuilder(controlPlaneConnection)
-            {
-                Database = databaseName
-            };
-
-        var options =
-            new DbContextOptionsBuilder<TenantDbContext>()
-                .UseNpgsql(tenantBuilder.ConnectionString)
-                .Options;
-
-        await using var tenantDb =
-            new TenantDbContext(options);
-
-        await tenantDb.Database.MigrateAsync(cancellationToken);
+        if (string.IsNullOrWhiteSpace(
+                tenantDatabase.ServerHost))
+        {
+            throw new InvalidOperationException(
+                "Tenant database server metadata is invalid.");
+        }
     }
 }
