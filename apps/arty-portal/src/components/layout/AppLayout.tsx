@@ -49,33 +49,45 @@ import {
   workspaceAccessLabel,
   workspaceAccessSource,
 } from '../../auth/workspacePresentation'
+
+import {
+  navigationForPermissions,
+  primaryNavigation,
+  settingsNavigation,
+} from '../../app/navigation'
 const expandedWidth = 286
 const largeExpandedWidth = 312
 const collapsedWidth = 90
 const largeCollapsedWidth = 100
 
-const navigation = [
-  {
-    label: 'Dashboard',
-    path: '/dashboard',
-    icon: <DashboardRoundedIcon />,
-  },
-  {
-    label: 'Assessments',
-    path: '/assessments',
-    icon: <AssignmentRoundedIcon />,
-  },
-  {
-    label: 'Artifacts',
-    path: '/artifacts',
-    icon: <Inventory2RoundedIcon />,
-  },
-  {
-    label: 'Reports',
-    path: '/reports',
-    icon: <AnalyticsRoundedIcon />,
-  },
-]
+function navigationIcon(
+  path: string,
+) {
+  switch (path) {
+    case '/dashboard':
+      return (
+        <DashboardRoundedIcon />
+      )
+
+    case '/assessments':
+      return (
+        <AssignmentRoundedIcon />
+      )
+
+    case '/artifacts':
+      return (
+        <Inventory2RoundedIcon />
+      )
+
+    case '/reports':
+      return (
+        <AnalyticsRoundedIcon />
+      )
+
+    default:
+      return null
+  }
+}
 
 export default function AppLayout() {
   const navigate = useNavigate()
@@ -113,6 +125,18 @@ export default function AppLayout() {
     chooseWorkspace,
     signOut,
   } = useArtySession()
+
+  const visibleNavigation =
+    navigationForPermissions(
+      primaryNavigation,
+      context?.permissions,
+    )
+
+  const settingsVisible =
+    navigationForPermissions(
+      settingsNavigation,
+      context?.permissions,
+    ).length > 0
 
   const width =
     collapsed
@@ -299,7 +323,7 @@ export default function AppLayout() {
       )}
 
       <List sx={{ px: 0.25 }}>
-        {navigation.map(item => {
+        {visibleNavigation.map(item => {
           const selected =
             location.pathname === item.path
             || location.pathname.startsWith(
@@ -344,7 +368,9 @@ export default function AppLayout() {
                       : 'text.secondary',
                   }}
                 >
-                  {item.icon}
+                  {navigationIcon(
+                    item.path,
+                  )}
                 </ListItemIcon>
 
                 {!collapsed && (
@@ -363,41 +389,44 @@ export default function AppLayout() {
 
       <Divider sx={{ my: 1 }} />
 
-      <Tooltip
-        title={
-          collapsed
-            ? 'Settings'
-            : ''
-        }
-        placement="right"
-      >
-        <ListItemButton
-          selected={
-            location.pathname ===
-            '/settings'
+      {settingsVisible && (
+        <Tooltip
+          title={
+            collapsed
+              ? 'Settings'
+              : ''
           }
-          onClick={() =>
-            navigate('/settings')
-          }
+          placement="right"
         >
-          <ListItemIcon
-            sx={{
-              minWidth: collapsed
-                ? 0
-                : 40,
-              justifyContent: 'center',
-            }}
+          <ListItemButton
+            selected={
+              location.pathname ===
+              '/settings'
+            }
+            onClick={() =>
+              navigate('/settings')
+            }
           >
-            <SettingsRoundedIcon />
-          </ListItemIcon>
+            <ListItemIcon
+              sx={{
+                minWidth: collapsed
+                  ? 0
+                  : 40,
+                justifyContent:
+                  'center',
+              }}
+            >
+              <SettingsRoundedIcon />
+            </ListItemIcon>
 
-          {!collapsed && (
-            <ListItemText
-              primary="Settings"
-            />
-          )}
-        </ListItemButton>
-      </Tooltip>
+            {!collapsed && (
+              <ListItemText
+                primary="Settings"
+              />
+            )}
+          </ListItemButton>
+        </Tooltip>
+      )}
 
       {!mobile && (
         <IconButton
@@ -534,6 +563,10 @@ export default function AppLayout() {
                 }}
               >
                 {workspaceAccessLabel(
+                  context,
+                )}
+                {' | '}
+                {workspaceAccessSource(
                   context,
                 )}
               </Typography>

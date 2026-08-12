@@ -47,7 +47,7 @@ const securityContextVersionKey =
   'arty.securityContext.version'
 
 const currentSecurityContextVersion =
-  '3'
+  '4'
 
 const pendingWorkspaceKey =
   'arty.pendingWorkspace'
@@ -121,7 +121,16 @@ function readStoredContext(
     if (
       !parsed.targetOrganizationId ||
       !parsed.targetOrganizationName ||
-      !parsed.accessPath
+      !parsed.accessPath ||
+      !Array.isArray(
+        parsed.permissions,
+      ) ||
+      !parsed.permissions.every(
+        permission =>
+          typeof permission ===
+            'string' &&
+          permission.length > 0,
+      )
     ) {
       clearStoredSecurityContext()
       return null

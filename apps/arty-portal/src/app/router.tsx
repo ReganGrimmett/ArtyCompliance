@@ -4,7 +4,13 @@ import {
 } from 'react-router-dom'
 
 import AppLayout from '../components/layout/AppLayout'
+
 import ProtectedRoute from '../auth/ProtectedRoute'
+import PermissionRoute from '../auth/PermissionRoute'
+
+import {
+  artyPermissions,
+} from '../auth/permissions'
 
 import DashboardPage from '../features/dashboard/DashboardPage'
 import ArtifactsPage from '../features/artifacts/ArtifactsPage'
@@ -13,6 +19,8 @@ import ReportsPage from '../features/reports/ReportsPage'
 import SettingsPage from '../features/settings/SettingsPage'
 import LoginPage from '../features/auth/LoginPage'
 import AuthTestPage from '../features/auth/AuthTestPage'
+import AccessDeniedPage from '../features/errors/AccessDeniedPage'
+import NotFoundPage from '../features/errors/NotFoundPage'
 
 export const router =
   createBrowserRouter([
@@ -43,33 +51,71 @@ export const router =
         },
         {
           path: 'dashboard',
-          element: <DashboardPage />,
+          element:
+            <DashboardPage />,
         },
         {
           path: 'assessments',
-          element: <AssessmentsPage />,
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions
+                  .assessmentView
+              }
+            >
+              <AssessmentsPage />
+            </PermissionRoute>
+          ),
         },
         {
           path: 'artifacts',
-          element: <ArtifactsPage />,
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions
+                  .artifactView
+              }
+            >
+              <ArtifactsPage />
+            </PermissionRoute>
+          ),
         },
         {
           path: 'reports',
-          element: <ReportsPage />,
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions
+                  .reportView
+              }
+            >
+              <ReportsPage />
+            </PermissionRoute>
+          ),
         },
         {
           path: 'settings',
-          element: <SettingsPage />,
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions
+                  .organizationManage
+              }
+            >
+              <SettingsPage />
+            </PermissionRoute>
+          ),
+        },
+        {
+          path: 'access-denied',
+          element:
+            <AccessDeniedPage />,
+        },
+        {
+          path: '*',
+          element:
+            <NotFoundPage />,
         },
       ],
-    },
-    {
-      path: '*',
-      element: (
-        <Navigate
-          to="/dashboard"
-          replace
-        />
-      ),
     },
   ])

@@ -90,7 +90,8 @@ export default function DashboardPage() {
 
         <Typography color="text.secondary">
           Here is what is happening in{' '}
-          {context?.organizationName
+          {context
+            ?.targetOrganizationName
             ?? 'your workspace'}.
         </Typography>
       </Box>

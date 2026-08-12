@@ -1,21 +1,56 @@
 import axios from 'axios'
 
+let activeApiSecurityToken:
+  string | null = null
+
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL:
+    import.meta.env
+      .VITE_API_BASE_URL,
+
   headers: {
-    'Content-Type': 'application/json',
+    'Content-Type':
+      'application/json',
   },
 })
+
+apiClient.interceptors.request.use(
+  config => {
+    if (activeApiSecurityToken) {
+      config.headers.Authorization =
+        `Bearer ${activeApiSecurityToken}`
+
+      return config
+    }
+
+    delete config
+      .headers
+      .Authorization
+
+    return config
+  },
+)
 
 export function setApiSecurityToken(
   token: string | null,
 ) {
+  activeApiSecurityToken =
+    token
+
   if (token) {
-    apiClient.defaults.headers.common.Authorization =
-      `Bearer ${token}`
+    apiClient
+      .defaults
+      .headers
+      .common
+      .Authorization =
+        `Bearer ${token}`
 
     return
   }
 
-  delete apiClient.defaults.headers.common.Authorization
+  delete apiClient
+    .defaults
+    .headers
+    .common
+    .Authorization
 }
