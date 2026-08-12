@@ -32,6 +32,7 @@ import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded'
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined'
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined'
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
+import SwapHorizRoundedIcon from '@mui/icons-material/SwapHorizRounded'
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded'
 
 import {
@@ -43,6 +44,11 @@ import {
 import { useArtyTheme } from '../../app/ThemeModeContext'
 import { useArtySession } from '../../auth/ArtySessionContext'
 
+import {
+  workspaceAccessKind,
+  workspaceAccessLabel,
+  workspaceAccessSource,
+} from '../../auth/workspacePresentation'
 const expandedWidth = 286
 const largeExpandedWidth = 312
 const collapsedWidth = 90
@@ -103,6 +109,7 @@ export default function AppLayout() {
   const {
     account,
     context,
+    workspaceSessionKey,
     chooseWorkspace,
     signOut,
   } = useArtySession()
@@ -242,39 +249,52 @@ export default function AppLayout() {
             {context.targetOrganizationName}
           </Typography>
 
-          {context.actorOrganizationId &&
-            context.actorOrganizationId !==
-              context.targetOrganizationId && (
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                noWrap
-                sx={{
-                  display: 'block',
-                  mt: 0.35,
-                }}
-              >
-                via {
-                  context.actorOrganizationName
-                    ?? 'provider'
-                }
-              </Typography>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            noWrap
+            sx={{
+              display: 'block',
+              mt: 0.35,
+            }}
+          >
+            {workspaceAccessSource(
+              context,
             )}
+          </Typography>
 
-          <Chip
-            size="small"
-            label={
-              context.designation
-                ? `${context.role} / ${context.designation}`
-                : context.role
-            }
+          <Stack
+            direction="row"
+            spacing={0.75}
             sx={{
               mt: 1,
-              height: 24,
-              maxWidth: '100%',
-              fontSize: 11,
+              flexWrap: 'wrap',
             }}
-          />
+          >
+            <Chip
+              size="small"
+              label={workspaceAccessKind(
+                context,
+              )}
+              sx={{
+                height: 24,
+                fontSize: 11,
+              }}
+            />
+
+            <Chip
+              size="small"
+              variant="outlined"
+              label={workspaceAccessLabel(
+                context,
+              )}
+              sx={{
+                height: 24,
+                maxWidth: '100%',
+                fontSize: 11,
+              }}
+            />
+          </Stack>
         </Box>
       )}
 
@@ -485,13 +505,39 @@ export default function AppLayout() {
             </IconButton>
           )}
 
-          <Box sx={{ flex: 1 }}>
+          <Box
+            sx={{
+              flex: 1,
+              minWidth: 0,
+            }}
+          >
             <Typography
               variant="body2"
-              color="text.secondary"
+              noWrap
+              sx={{
+                fontWeight: 700,
+              }}
             >
               {context?.targetOrganizationName}
             </Typography>
+
+            {context && (
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                noWrap
+                sx={{
+                  display: {
+                    xs: 'none',
+                    sm: 'block',
+                  },
+                }}
+              >
+                {workspaceAccessLabel(
+                  context,
+                )}
+              </Typography>
+            )}
           </Box>
 
           <Stack
@@ -600,6 +646,19 @@ export default function AppLayout() {
             : 'Dark theme'}
         </MenuItem>
 
+        <MenuItem
+          onClick={() => {
+            setMenuAnchor(null)
+            chooseWorkspace()
+          }}
+        >
+          <ListItemIcon>
+            <SwapHorizRoundedIcon />
+          </ListItemIcon>
+
+          <span>Switch workspace</span>
+        </MenuItem>
+
         <Divider />
 
         <MenuItem
@@ -640,7 +699,9 @@ export default function AppLayout() {
             },
           }}
         >
-          <Outlet />
+          <Outlet
+            key={workspaceSessionKey ?? 'no-workspace'}
+          />
         </Box>
       </Box>
     </Box>

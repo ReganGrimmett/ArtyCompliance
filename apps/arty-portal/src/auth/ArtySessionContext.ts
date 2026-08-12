@@ -52,6 +52,8 @@ export type ArtySessionValue = {
   account: AccountInfo | null
   context: ArtySecurityContext | null
   workspaces: ArtyWorkspace[]
+  workspaceSessionKey: string | null
+  preferredWorkspaceKey: string | null
   initializing: boolean
   busy: boolean
   error: string | null

@@ -1,4 +1,9 @@
 import {
+  useMemo,
+  useState,
+} from 'react'
+
+import {
   Alert,
   Avatar,
   Box,
@@ -8,6 +13,7 @@ import {
   IconButton,
   Paper,
   Stack,
+  TextField,
   Typography,
 } from '@mui/material'
 import MicrosoftIcon from '@mui/icons-material/Microsoft'
@@ -15,6 +21,7 @@ import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded'
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined'
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined'
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
 import {
   Navigate,
 } from 'react-router-dom'
@@ -22,66 +29,21 @@ import {
 import { useArtyTheme } from '../../app/ThemeModeContext'
 import {
   useArtySession,
-  type ArtyWorkspace,
 } from '../../auth/ArtySessionContext'
 
-function workspaceKey(
-  workspace: ArtyWorkspace,
-) {
-  return [
-    workspace.targetOrganizationId,
-    workspace.accessPath,
-    workspace.accessGrantId ?? '',
-  ].join('|')
-}
+import {
+  workspaceKey,
+} from '../../auth/workspacePreferences'
 
-function accessLabel(
-  workspace: ArtyWorkspace,
-) {
-  switch (workspace.accessPath) {
-    case 'DirectMember':
-      return 'Direct member'
-
-    case 'ProviderDelegated':
-      return workspace.designation
-        ? `Provider access / ${workspace.designation}`
-        : 'Provider access'
-
-    case 'ExternalGrant':
-      return workspace.designation
-        ? `External access / ${workspace.designation}`
-        : 'External access'
-
-    default:
-      return workspace.accessPath
-  }
-}
-
-function workspaceSource(
-  workspace: ArtyWorkspace,
-) {
-  if (
-    workspace.accessPath ===
-      'ProviderDelegated' &&
-    workspace.actorOrganizationName
-  ) {
-    return `via ${workspace.actorOrganizationName}`
-  }
-
-  if (
-    workspace.accessPath ===
-      'ExternalGrant'
-  ) {
-    return 'Independent external access'
-  }
-
-  return workspace.role
-}
-
+import {
+  workspaceAccessLabel,
+  workspaceAccessSource,
+} from '../../auth/workspacePresentation'
 export default function LoginPage() {
   const {
     context,
     workspaces,
+    preferredWorkspaceKey,
     busy,
     error,
     signIn,
@@ -92,6 +54,45 @@ export default function LoginPage() {
     mode,
     toggleMode,
   } = useArtyTheme()
+
+  const [
+    workspaceSearch,
+    setWorkspaceSearch,
+  ] = useState('')
+
+  const visibleWorkspaces =
+    useMemo(() => {
+      const search =
+        workspaceSearch
+          .trim()
+          .toLocaleLowerCase()
+
+      if (!search) {
+        return workspaces
+      }
+
+      return workspaces.filter(
+        workspace => {
+          const searchable = [
+            workspace.targetOrganizationName,
+            workspace.actorOrganizationName,
+            workspace.role,
+            workspace.designation,
+            workspaceAccessLabel(workspace),
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .toLocaleLowerCase()
+
+          return searchable.includes(
+            search,
+          )
+        },
+      )
+    }, [
+      workspaceSearch,
+      workspaces,
+    ])
 
   if (context) {
     return (
@@ -355,7 +356,35 @@ export default function LoginPage() {
             </Button>
           ) : (
             <Stack spacing={1.5}>
-              {workspaces.map(
+              {workspaces.length > 1 && (
+                <TextField
+                  fullWidth
+                  size="small"
+                  value={workspaceSearch}
+                  onChange={event =>
+                    setWorkspaceSearch(
+                      event.target.value,
+                    )
+                  }
+                  placeholder="Search workspaces"
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <SearchRoundedIcon
+                          fontSize="small"
+                          sx={{
+                            mr: 1,
+                            color:
+                              'text.secondary',
+                          }}
+                        />
+                      ),
+                    },
+                  }}
+                />
+              )}
+
+              {visibleWorkspaces.map(
                 workspace => (
                   <Paper
                     key={workspaceKey(workspace)}
@@ -439,7 +468,7 @@ export default function LoginPage() {
                           noWrap
                           sx={{ mt: 0.3 }}
                         >
-                          {workspaceSource(
+                          {workspaceAccessSource(
                             workspace,
                           )}
                         </Typography>
@@ -452,6 +481,17 @@ export default function LoginPage() {
                             flexWrap: 'wrap',
                           }}
                         >
+                          {workspaceKey(
+                            workspace,
+                          ) ===
+                            preferredWorkspaceKey && (
+                            <Chip
+                              size="small"
+                              color="primary"
+                              label="Recent"
+                            />
+                          )}
+
                           <Chip
                             size="small"
                             label={workspace.role}
@@ -460,7 +500,7 @@ export default function LoginPage() {
                           <Chip
                             size="small"
                             variant="outlined"
-                            label={accessLabel(
+                            label={workspaceAccessLabel(
                               workspace,
                             )}
                           />

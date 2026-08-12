@@ -27,6 +27,16 @@ import {
   type ArtyWorkspace,
 } from './ArtySessionContext'
 
+import {
+  orderWorkspacesByPreference,
+  readPreferredWorkspaceKey,
+  rememberWorkspace,
+  workspaceKey,
+} from './workspacePreferences'
+import {
+  setApiSecurityToken,
+} from '../services/api/client'
+
 const securityContextKey =
   'arty.securityContext'
 
@@ -42,6 +52,8 @@ const currentSecurityContextVersion =
 const pendingWorkspaceKey =
   'arty.pendingWorkspace'
 
+const forceWorkspaceChoiceKey =
+  'arty.forceWorkspaceChoice'
 const legacyPendingOrganizationKey =
   'arty.pendingOrganizationId'
 
@@ -57,16 +69,8 @@ function clearStoredSecurityContext() {
   sessionStorage.removeItem(
     securityContextVersionKey,
   )
-}
 
-function workspaceKey(
-  workspace: ArtyWorkspace,
-) {
-  return [
-    workspace.targetOrganizationId,
-    workspace.accessPath,
-    workspace.accessGrantId ?? '',
-  ].join('|')
+  setApiSecurityToken(null)
 }
 
 function readStoredContext(
@@ -264,6 +268,10 @@ function storeSecurityContext(
     securityContextVersionKey,
     currentSecurityContextVersion,
   )
+
+  setApiSecurityToken(
+    context.token,
+  )
 }
 
 export function ArtySessionProvider({
@@ -341,6 +349,18 @@ export function ArtySessionProvider({
       ? workspaces
       : []
 
+  const workspaceSessionKey =
+    activeContext
+      ? workspaceKey(activeContext)
+      : null
+
+  const preferredWorkspaceKey =
+    account
+      ? readPreferredWorkspaceKey(
+          account.homeAccountId,
+        )
+      : null
+
   const storedContextPendingValidation =
     Boolean(
       account &&
@@ -416,8 +436,6 @@ export function ArtySessionProvider({
           refreshedContext,
         )
         setContextValidated(true)
-
-        setContextValidated(true)
       } catch (caught) {
         if (cancelled) {
           return
@@ -482,9 +500,15 @@ export function ArtySessionProvider({
           throw caught
         }
 
-        const availableWorkspaces =
+        const discoveredWorkspaces =
           await loadWorkspaces(
             tokenResult.accessToken,
+          )
+
+        const availableWorkspaces =
+          orderWorkspacesByPreference(
+            account.homeAccountId,
+            discoveredWorkspaces,
           )
 
         if (
@@ -514,9 +538,32 @@ export function ArtySessionProvider({
               )
             : undefined
 
+        const forceWorkspaceChoice =
+          sessionStorage.getItem(
+            forceWorkspaceChoiceKey,
+          ) === '1'
+
+        const preferredKey =
+          readPreferredWorkspaceKey(
+            account.homeAccountId,
+          )
+
+        const preferredWorkspace =
+          !forceWorkspaceChoice &&
+          preferredKey
+            ? availableWorkspaces.find(
+                workspace =>
+                  workspaceKey(
+                    workspace,
+                  ) === preferredKey,
+              )
+            : undefined
+
         const automaticWorkspace =
           pendingWorkspace
+          ?? preferredWorkspace
           ?? (
+            !forceWorkspaceChoice &&
             availableWorkspaces.length === 1
               ? availableWorkspaces[0]
               : null
@@ -534,8 +581,17 @@ export function ArtySessionProvider({
             account,
           )
 
+          rememberWorkspace(
+            account.homeAccountId,
+            automaticWorkspace,
+          )
+
           sessionStorage.removeItem(
             pendingWorkspaceKey,
+          )
+
+          sessionStorage.removeItem(
+            forceWorkspaceChoiceKey,
           )
 
           sessionStorage.removeItem(
@@ -599,6 +655,10 @@ export function ArtySessionProvider({
     )
 
     sessionStorage.removeItem(
+      forceWorkspaceChoiceKey,
+    )
+
+    sessionStorage.removeItem(
       legacyPendingOrganizationKey,
     )
 
@@ -636,6 +696,17 @@ export function ArtySessionProvider({
 
     setBusy(true)
     setError(null)
+
+    /*
+     * Fail closed during a workspace
+     * transition. The previous Arty token
+     * must not remain usable while the new
+     * context is being established.
+     */
+    clearStoredSecurityContext()
+
+    setContext(null)
+    setContextValidated(false)
 
     sessionStorage.setItem(
       pendingWorkspaceKey,
@@ -683,8 +754,17 @@ export function ArtySessionProvider({
         account,
       )
 
+      rememberWorkspace(
+        account.homeAccountId,
+        workspace,
+      )
+
       sessionStorage.removeItem(
         pendingWorkspaceKey,
+      )
+
+      sessionStorage.removeItem(
+        forceWorkspaceChoiceKey,
       )
 
       sessionStorage.removeItem(
@@ -707,6 +787,11 @@ export function ArtySessionProvider({
   }
 
   function chooseWorkspace() {
+    sessionStorage.setItem(
+      forceWorkspaceChoiceKey,
+      '1',
+    )
+
     clearStoredSecurityContext()
 
     sessionStorage.removeItem(
@@ -734,6 +819,10 @@ export function ArtySessionProvider({
 
     sessionStorage.removeItem(
       pendingWorkspaceKey,
+    )
+
+    sessionStorage.removeItem(
+      forceWorkspaceChoiceKey,
     )
 
     sessionStorage.removeItem(
@@ -768,6 +857,8 @@ export function ArtySessionProvider({
         account,
         context: activeContext,
         workspaces: activeWorkspaces,
+        workspaceSessionKey,
+        preferredWorkspaceKey,
         initializing,
         busy,
         error,
