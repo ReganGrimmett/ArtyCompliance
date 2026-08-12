@@ -183,6 +183,89 @@ namespace Arty.Api.Migrations
                     b.ToTable("organization_relationships", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Entities.SecurityAuditEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CorrelationId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Permission")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("RequestMethod")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("RequestPath")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<Guid?>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccessGrantId")
+                        .HasDatabaseName("IX_security_audit_access_grant");
+
+                    b.HasIndex("CorrelationId")
+                        .HasDatabaseName("IX_security_audit_correlation");
+
+                    b.HasIndex("OccurredAtUtc")
+                        .HasDatabaseName("IX_security_audit_event_occurred");
+
+                    b.HasIndex("TargetOrganizationId", "OccurredAtUtc")
+                        .HasDatabaseName("IX_security_audit_target_occurred");
+
+                    b.HasIndex("UserId", "OccurredAtUtc")
+                        .HasDatabaseName("IX_security_audit_user_occurred");
+
+                    b.HasIndex("EventType", "Outcome", "OccurredAtUtc")
+                        .HasDatabaseName("IX_security_audit_type_outcome_occurred");
+
+                    b.ToTable("security_audit_events", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Entities.TenantDatabase", b =>
                 {
                     b.Property<Guid>("Id")

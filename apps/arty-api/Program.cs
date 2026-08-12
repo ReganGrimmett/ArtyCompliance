@@ -213,6 +213,9 @@ builder.Services.AddScoped<
 
 builder.Services.AddScoped<IOrganizationProvisioningService, OrganizationProvisioningService>();
 
+builder.Services.AddScoped<
+    Arty.Application.Auditing.ISecurityAuditWriter,
+    Arty.Api.Services.Auditing.SecurityAuditWriter>();
 var app = builder.Build();
 
 

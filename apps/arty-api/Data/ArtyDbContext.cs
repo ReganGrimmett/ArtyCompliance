@@ -54,6 +54,10 @@ public class ArtyDbContext : DbContext
         Set<RolePermission>();
 
 
+    public DbSet<SecurityAuditEvent> SecurityAuditEvents =>
+        Set<SecurityAuditEvent>();
+
+
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)
     {
@@ -425,6 +429,90 @@ public class ArtyDbContext : DbContext
                 .HasDatabaseName(
                     "IX_access_grant_active");
         });
+
+        modelBuilder.Entity<SecurityAuditEvent>(entity =>
+        {
+            entity.ToTable(
+                "security_audit_events");
+
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.EventType)
+                .HasMaxLength(150)
+                .IsRequired();
+
+            entity.Property(x => x.Outcome)
+                .HasMaxLength(50)
+                .IsRequired();
+
+            entity.Property(x => x.UserId)
+                .HasMaxLength(450);
+
+            entity.Property(x => x.AccessPath)
+                .HasMaxLength(50);
+
+            entity.Property(x => x.Designation)
+                .HasMaxLength(50);
+
+            entity.Property(x => x.Permission)
+                .HasMaxLength(150);
+
+            entity.Property(x => x.Reason)
+                .HasMaxLength(500);
+
+            entity.Property(x => x.CorrelationId)
+                .HasMaxLength(100);
+
+            entity.Property(x => x.RequestMethod)
+                .HasMaxLength(20);
+
+            entity.Property(x => x.RequestPath)
+                .HasMaxLength(1000);
+
+            entity.Property(x => x.OccurredAtUtc)
+                .IsRequired();
+
+            entity.HasIndex(x =>
+                    x.OccurredAtUtc)
+                .HasDatabaseName(
+                    "IX_security_audit_event_occurred");
+
+            entity.HasIndex(x => new
+                {
+                    x.TargetOrganizationId,
+                    x.OccurredAtUtc
+                })
+                .HasDatabaseName(
+                    "IX_security_audit_target_occurred");
+
+            entity.HasIndex(x => new
+                {
+                    x.UserId,
+                    x.OccurredAtUtc
+                })
+                .HasDatabaseName(
+                    "IX_security_audit_user_occurred");
+
+            entity.HasIndex(x => new
+                {
+                    x.EventType,
+                    x.Outcome,
+                    x.OccurredAtUtc
+                })
+                .HasDatabaseName(
+                    "IX_security_audit_type_outcome_occurred");
+
+            entity.HasIndex(x =>
+                    x.AccessGrantId)
+                .HasDatabaseName(
+                    "IX_security_audit_access_grant");
+
+            entity.HasIndex(x =>
+                    x.CorrelationId)
+                .HasDatabaseName(
+                    "IX_security_audit_correlation");
+        });
+
 
         modelBuilder.Entity<ArtyRole>(entity =>
         {
