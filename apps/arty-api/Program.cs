@@ -401,6 +401,7 @@ app.MapAssessmentsEndpoints();
 // Framework / scoring endpoints
 app.MapFrameworksEndpoints();
 app.MapDefinitionSchemasEndpoints();
+app.MapArtifactDefinitionsEndpoints();
 app.MapAssessmentFrameworkEndpoints();
 
 

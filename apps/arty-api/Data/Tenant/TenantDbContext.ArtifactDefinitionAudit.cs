@@ -1,0 +1,11 @@
+using Arty.Api.Data.Tenant.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Arty.Api.Data.Tenant;
+
+public partial class TenantDbContext
+{
+    public DbSet<ArtifactDefinitionAuditEvent>
+        ArtifactDefinitionAuditEvents =>
+            Set<ArtifactDefinitionAuditEvent>();
+}

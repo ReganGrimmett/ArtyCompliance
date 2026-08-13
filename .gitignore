@@ -427,3 +427,9 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Arty source-code Artifact domain directories
+!apps/arty-api/Data/Tenant/Artifacts/
+!apps/arty-api/Data/Tenant/Artifacts/**
+!shared/Arty.Application/Artifacts/
+!shared/Arty.Application/Artifacts/**

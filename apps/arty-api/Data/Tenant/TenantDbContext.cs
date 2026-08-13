@@ -82,6 +82,9 @@ public partial class TenantDbContext : DbContext
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)
     {
+        modelBuilder.ConfigureArtifactDefinitionPersistence();
+        modelBuilder.ConfigureArtifactDefinitionAuditPersistence();
+
         modelBuilder.ConfigureDefinitionSchemaPersistence();
 
         modelBuilder.Entity<Assessment>(entity =>
