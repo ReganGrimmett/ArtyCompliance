@@ -246,6 +246,33 @@ builder.Services.AddScoped<
 var app = builder.Build();
 
 
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--migrate-tenants",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var scope =
+        app.Services.CreateScope();
+
+    var tenantMigrationService =
+        scope.ServiceProvider
+            .GetRequiredService<
+                TenantMigrationService>();
+
+    var migratedCount =
+        await tenantMigrationService
+            .MigrateAllAsync();
+
+    app.Logger.LogInformation(
+        "Tenant migration completed for {TenantCount} provisioned tenant database(s).",
+        migratedCount);
+
+    return;
+}
+
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

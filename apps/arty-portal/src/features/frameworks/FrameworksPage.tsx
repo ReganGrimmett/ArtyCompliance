@@ -1764,7 +1764,7 @@ export default function FrameworksPage() {
                                   />
 
                                   <Typography
-                                    style={{ fontWeight: 
+                                    style={{ fontWeight:
                                       700
                                      }}
                                     noWrap
@@ -2643,7 +2643,7 @@ export default function FrameworksPage() {
                               sx={{ p: 2 }}
                             >
                               <Typography
-                                style={{ fontWeight: 
+                                style={{ fontWeight:
                                   700
                                  }}
                                 sx={{
@@ -2918,7 +2918,7 @@ export default function FrameworksPage() {
                           }
                         >
                           <Typography
-                            style={{ fontWeight: 
+                            style={{ fontWeight:
                               700
                              }}
                           >
@@ -2962,7 +2962,7 @@ export default function FrameworksPage() {
                         >
                           <Typography
                             variant="subtitle1"
-                            style={{ fontWeight: 
+                            style={{ fontWeight:
                               700
                              }}
                           >
@@ -3062,7 +3062,7 @@ export default function FrameworksPage() {
                               >
                                 <Box>
                                   <Typography
-                                    style={{ fontWeight: 
+                                    style={{ fontWeight:
                                       700
                                      }}
                                   >
