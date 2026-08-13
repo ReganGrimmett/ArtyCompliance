@@ -15,6 +15,7 @@ import {
 import DashboardPage from '../features/dashboard/DashboardPage'
 import ArtifactsPage from '../features/artifacts/ArtifactsPage'
 import AssessmentsPage from '../features/assessments/AssessmentsPage'
+import FrameworksPage from '../features/frameworks/FrameworksPage'
 import ReportsPage from '../features/reports/ReportsPage'
 import SettingsPage from '../features/settings/SettingsPage'
 import LoginPage from '../features/auth/LoginPage'
@@ -64,6 +65,14 @@ export const router =
               }
             >
               <AssessmentsPage />
+            </PermissionRoute>
+          ),
+        },
+        {
+          path: 'frameworks',
+          element: (
+            <PermissionRoute permission="framework.view">
+              <FrameworksPage />
             </PermissionRoute>
           ),
         },

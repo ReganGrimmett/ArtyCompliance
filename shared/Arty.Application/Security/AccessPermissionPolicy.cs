@@ -11,6 +11,7 @@ public static class AccessPermissionPolicy
                 {
                     ArtyPermissions.Organization.View,
                     ArtyPermissions.Assessment.View,
+                    ArtyPermissions.Framework.View,
                     ArtyPermissions.Artifact.View,
                     ArtyPermissions.Report.View
                 },
@@ -26,6 +27,8 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Assessment.View,
                     ArtyPermissions.Assessment.Create,
                     ArtyPermissions.Assessment.Manage,
+
+                    ArtyPermissions.Framework.View,
 
                     ArtyPermissions.Artifact.View,
                     ArtyPermissions.Artifact.Upload,
@@ -43,6 +46,8 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Organization.View,
 
                     ArtyPermissions.Assessment.View,
+
+                    ArtyPermissions.Framework.View,
 
                     ArtyPermissions.Artifact.View,
                     ArtyPermissions.Artifact.Review,

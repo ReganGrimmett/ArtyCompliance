@@ -156,6 +156,10 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<decimal?>("CurrentScore")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
                     b.Property<string>("Description")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
@@ -189,6 +193,10 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<decimal?>("MaximumScore")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(250)
@@ -219,6 +227,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("ScoringComplete")
+                        .HasColumnType("boolean");
 
                     b.Property<Guid?>("SourceAssessmentId")
                         .HasColumnType("uuid");
@@ -301,6 +312,121 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsUnique();
 
                     b.ToTable("assessment_custom_fields", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentFrameworkNode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("AllowNotApplicable")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CanonicalType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Determination")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("DisplayType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("FrameworkNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FrameworkVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("InheritanceAllowed")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("InheritedFromOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsAssessable")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsScoreBearing")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("LogicalNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("NodeKey")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<Guid?>("ParentAssessmentNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ResponsibilityType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<bool>("RollupFromChildren")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("ScoreContribution")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<string>("SharedResponsibilityNotes")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("WorkflowState")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FrameworkNodeId");
+
+                    b.HasIndex("FrameworkVersionId");
+
+                    b.HasIndex("ParentAssessmentNodeId");
+
+                    b.HasIndex("AssessmentId", "FrameworkNodeId")
+                        .IsUnique();
+
+                    b.HasIndex("AssessmentId", "LogicalNodeId")
+                        .IsUnique();
+
+                    b.ToTable("assessment_framework_nodes", (string)null);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentLineage", b =>
@@ -457,6 +583,358 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("assessment_team_members", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkAuditEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("DetailsJson")
+                        .HasColumnType("text");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("FrameworkId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("FrameworkVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FrameworkId");
+
+                    b.HasIndex("FrameworkVersionId");
+
+                    b.HasIndex("OccurredAtUtc");
+
+                    b.ToTable("framework_audit_events", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CurrentPublishedVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Layer")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<Guid>("OriginOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("CurrentPublishedVersionId");
+
+                    b.HasIndex("IsArchived");
+
+                    b.ToTable("frameworks", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkNode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("AllowNotApplicable")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("CanonicalType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)");
+
+                    b.Property<string>("DisplayType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("FrameworkVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Guidance")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("InheritanceAllowed")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsAssessable")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsScoreBearing")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSupplemental")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<Guid>("LogicalNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ParentNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("RollupFromChildren")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParentNodeId");
+
+                    b.HasIndex("FrameworkVersionId", "Key")
+                        .IsUnique();
+
+                    b.HasIndex("FrameworkVersionId", "LogicalNodeId")
+                        .IsUnique();
+
+                    b.ToTable("framework_nodes", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkScoringProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("AllowNegativeScores")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("FrameworkVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("InitialScore")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<decimal?>("MaximumScore")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<decimal?>("MinimumScore")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<string>("PresetKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FrameworkVersionId")
+                        .IsUnique();
+
+                    b.ToTable("framework_scoring_profiles", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkScoringRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FrameworkNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FrameworkScoringProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsRequiredForCompletion")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("MetDelta")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<decimal>("NeedsEvidenceDelta")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<decimal>("NotApplicableDelta")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<decimal>("NotMetDelta")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FrameworkNodeId");
+
+                    b.HasIndex("FrameworkScoringProfileId", "FrameworkNodeId")
+                        .IsUnique();
+
+                    b.ToTable("framework_scoring_rules", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FrameworkId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Level")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Profile")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<DateTime?>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("PublishedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Revision")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("TerminologyJson")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("VersionLabel")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("FrameworkId", "VersionLabel")
+                        .IsUnique();
+
+                    b.ToTable("framework_versions", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.Artifact", b =>
                 {
                     b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", "Assessment")
@@ -488,6 +966,32 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired();
 
                     b.Navigation("Assessment");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentFrameworkNode", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", "Assessment")
+                        .WithMany("FrameworkNodes")
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.FrameworkNode", "FrameworkNode")
+                        .WithMany()
+                        .HasForeignKey("FrameworkNodeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.AssessmentFrameworkNode", "ParentAssessmentNode")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentAssessmentNodeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Assessment");
+
+                    b.Navigation("FrameworkNode");
+
+                    b.Navigation("ParentAssessmentNode");
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentLineage", b =>
@@ -523,6 +1027,65 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Navigation("Assessment");
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkNode", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.FrameworkVersion", "FrameworkVersion")
+                        .WithMany("Nodes")
+                        .HasForeignKey("FrameworkVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.FrameworkNode", "ParentNode")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentNodeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("FrameworkVersion");
+
+                    b.Navigation("ParentNode");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkScoringProfile", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.FrameworkVersion", "FrameworkVersion")
+                        .WithOne("ScoringProfile")
+                        .HasForeignKey("Arty.Api.Data.Tenant.Entities.FrameworkScoringProfile", "FrameworkVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FrameworkVersion");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkScoringRule", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.FrameworkNode", "FrameworkNode")
+                        .WithMany()
+                        .HasForeignKey("FrameworkNodeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.FrameworkScoringProfile", "FrameworkScoringProfile")
+                        .WithMany("Rules")
+                        .HasForeignKey("FrameworkScoringProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FrameworkNode");
+
+                    b.Navigation("FrameworkScoringProfile");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkVersion", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.FrameworkDefinition", "Framework")
+                        .WithMany("Versions")
+                        .HasForeignKey("FrameworkId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Framework");
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.Artifact", b =>
                 {
                     b.Navigation("Versions");
@@ -534,11 +1097,40 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.Navigation("CustomFields");
 
+                    b.Navigation("FrameworkNodes");
+
                     b.Navigation("LineageEntries");
 
                     b.Navigation("Revisions");
 
                     b.Navigation("TeamMembers");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentFrameworkNode", b =>
+                {
+                    b.Navigation("Children");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkDefinition", b =>
+                {
+                    b.Navigation("Versions");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkNode", b =>
+                {
+                    b.Navigation("Children");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkScoringProfile", b =>
+                {
+                    b.Navigation("Rules");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkVersion", b =>
+                {
+                    b.Navigation("Nodes");
+
+                    b.Navigation("ScoringProfile");
                 });
 #pragma warning restore 612, 618
         }

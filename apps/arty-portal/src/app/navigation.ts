@@ -24,6 +24,12 @@ export const primaryNavigation:
         artyPermissions.assessmentView,
     },
     {
+      label: 'Frameworks',
+      path: '/frameworks',
+      permission:
+        artyPermissions.frameworkView,
+    },
+    {
       label: 'Artifacts',
       path: '/artifacts',
       permission:

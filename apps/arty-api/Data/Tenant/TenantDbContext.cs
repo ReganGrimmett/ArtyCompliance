@@ -30,6 +30,34 @@ public class TenantDbContext : DbContext
         AssessmentLineageEntries =>
             Set<AssessmentLineage>();
 
+    public DbSet<FrameworkDefinition>
+        Frameworks =>
+            Set<FrameworkDefinition>();
+
+    public DbSet<FrameworkVersion>
+        FrameworkVersions =>
+            Set<FrameworkVersion>();
+
+    public DbSet<FrameworkNode>
+        FrameworkNodes =>
+            Set<FrameworkNode>();
+
+    public DbSet<FrameworkScoringProfile>
+        FrameworkScoringProfiles =>
+            Set<FrameworkScoringProfile>();
+
+    public DbSet<FrameworkScoringRule>
+        FrameworkScoringRules =>
+            Set<FrameworkScoringRule>();
+
+    public DbSet<AssessmentFrameworkNode>
+        AssessmentFrameworkNodes =>
+            Set<AssessmentFrameworkNode>();
+
+    public DbSet<FrameworkAuditEvent>
+        FrameworkAuditEvents =>
+            Set<FrameworkAuditEvent>();
+
     public DbSet<Artifact> Artifacts =>
         Set<Artifact>();
 
@@ -84,6 +112,12 @@ public class TenantDbContext : DbContext
             entity.Property(x => x.ReadinessPercent)
                 .HasPrecision(5, 2);
 
+            entity.Property(x => x.CurrentScore)
+                .HasPrecision(12, 2);
+
+            entity.Property(x => x.MaximumScore)
+                .HasPrecision(12, 2);
+
             entity.Property(x => x.CreationMode)
                 .HasMaxLength(50)
                 .IsRequired();
@@ -96,13 +130,9 @@ public class TenantDbContext : DbContext
                 .IsRequired();
 
             entity.HasIndex(x => x.FrameworkId);
-
             entity.HasIndex(x => x.FrameworkVersionId);
-
             entity.HasIndex(x => x.Status);
-
             entity.HasIndex(x => x.AssessmentType);
-
             entity.HasIndex(x => x.SourceAssessmentId);
         });
 
@@ -233,13 +263,351 @@ public class TenantDbContext : DbContext
                     .HasMaxLength(4000);
 
                 entity.HasIndex(x => x.AssessmentId);
-
                 entity.HasIndex(x => x.SourceAssessmentId);
 
                 entity.HasOne(x => x.Assessment)
                     .WithMany(x => x.LineageEntries)
                     .HasForeignKey(x => x.AssessmentId)
                     .OnDelete(DeleteBehavior.Restrict);
+            });
+
+        modelBuilder.Entity<FrameworkDefinition>(
+            entity =>
+            {
+                entity.ToTable("frameworks");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.Code)
+                    .HasMaxLength(100)
+                    .IsRequired();
+
+                entity.Property(x => x.Name)
+                    .HasMaxLength(250)
+                    .IsRequired();
+
+                entity.Property(x => x.Description)
+                    .HasMaxLength(4000);
+
+                entity.Property(x => x.Layer)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(x => x.ConcurrencyToken)
+                    .IsConcurrencyToken()
+                    .IsRequired();
+
+                entity.HasIndex(x => x.Code)
+                    .IsUnique();
+
+                entity.HasIndex(
+                    x => x.CurrentPublishedVersionId);
+
+                entity.HasIndex(x => x.IsArchived);
+            });
+
+        modelBuilder.Entity<FrameworkVersion>(
+            entity =>
+            {
+                entity.ToTable(
+                    "framework_versions");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.VersionLabel)
+                    .HasMaxLength(100)
+                    .IsRequired();
+
+                entity.Property(x => x.Revision)
+                    .HasMaxLength(100)
+                    .IsRequired();
+
+                entity.Property(x => x.Level)
+                    .HasMaxLength(100);
+
+                entity.Property(x => x.Profile)
+                    .HasMaxLength(150);
+
+                entity.Property(x => x.Status)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(x => x.TerminologyJson)
+                    .HasColumnType("text");
+
+                entity.Property(x => x.ConcurrencyToken)
+                    .IsConcurrencyToken()
+                    .IsRequired();
+
+                entity.HasIndex(
+                        x => new
+                        {
+                            x.FrameworkId,
+                            x.VersionLabel
+                        })
+                    .IsUnique();
+
+                entity.HasIndex(x => x.Status);
+
+                entity.HasOne(x => x.Framework)
+                    .WithMany(x => x.Versions)
+                    .HasForeignKey(x => x.FrameworkId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+        modelBuilder.Entity<FrameworkNode>(
+            entity =>
+            {
+                entity.ToTable(
+                    "framework_nodes");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.Key)
+                    .HasMaxLength(150)
+                    .IsRequired();
+
+                entity.Property(x => x.CanonicalType)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(x => x.DisplayType)
+                    .HasMaxLength(100)
+                    .IsRequired();
+
+                entity.Property(x => x.Code)
+                    .HasMaxLength(150)
+                    .IsRequired();
+
+                entity.Property(x => x.Title)
+                    .HasMaxLength(500)
+                    .IsRequired();
+
+                entity.Property(x => x.Description)
+                    .HasMaxLength(8000);
+
+                entity.Property(x => x.Guidance)
+                    .HasColumnType("text");
+
+                entity.HasIndex(
+                        x => new
+                        {
+                            x.FrameworkVersionId,
+                            x.Key
+                        })
+                    .IsUnique();
+
+                entity.HasIndex(
+                        x => new
+                        {
+                            x.FrameworkVersionId,
+                            x.LogicalNodeId
+                        })
+                    .IsUnique();
+
+                entity.HasIndex(x => x.ParentNodeId);
+
+                entity.HasOne(x => x.FrameworkVersion)
+                    .WithMany(x => x.Nodes)
+                    .HasForeignKey(
+                        x => x.FrameworkVersionId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(x => x.ParentNode)
+                    .WithMany(x => x.Children)
+                    .HasForeignKey(x => x.ParentNodeId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+        modelBuilder.Entity<FrameworkScoringProfile>(
+            entity =>
+            {
+                entity.ToTable(
+                    "framework_scoring_profiles");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.Name)
+                    .HasMaxLength(250)
+                    .IsRequired();
+
+                entity.Property(x => x.Method)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(x => x.PresetKey)
+                    .HasMaxLength(100);
+
+                entity.Property(x => x.InitialScore)
+                    .HasPrecision(12, 2);
+
+                entity.Property(x => x.MinimumScore)
+                    .HasPrecision(12, 2);
+
+                entity.Property(x => x.MaximumScore)
+                    .HasPrecision(12, 2);
+
+                entity.HasIndex(x => x.FrameworkVersionId)
+                    .IsUnique();
+
+                entity.HasOne(x => x.FrameworkVersion)
+                    .WithOne(x => x.ScoringProfile)
+                    .HasForeignKey<FrameworkScoringProfile>(
+                        x => x.FrameworkVersionId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+        modelBuilder.Entity<FrameworkScoringRule>(
+            entity =>
+            {
+                entity.ToTable(
+                    "framework_scoring_rules");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.MetDelta)
+                    .HasPrecision(12, 2);
+
+                entity.Property(x => x.NotMetDelta)
+                    .HasPrecision(12, 2);
+
+                entity.Property(x => x.NeedsEvidenceDelta)
+                    .HasPrecision(12, 2);
+
+                entity.Property(x => x.NotApplicableDelta)
+                    .HasPrecision(12, 2);
+
+                entity.HasIndex(
+                        x => new
+                        {
+                            x.FrameworkScoringProfileId,
+                            x.FrameworkNodeId
+                        })
+                    .IsUnique();
+
+                entity.HasOne(
+                        x => x.FrameworkScoringProfile)
+                    .WithMany(x => x.Rules)
+                    .HasForeignKey(
+                        x =>
+                            x.FrameworkScoringProfileId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(x => x.FrameworkNode)
+                    .WithMany()
+                    .HasForeignKey(x => x.FrameworkNodeId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+        modelBuilder.Entity<AssessmentFrameworkNode>(
+            entity =>
+            {
+                entity.ToTable(
+                    "assessment_framework_nodes");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.NodeKey)
+                    .HasMaxLength(150)
+                    .IsRequired();
+
+                entity.Property(x => x.CanonicalType)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(x => x.DisplayType)
+                    .HasMaxLength(100)
+                    .IsRequired();
+
+                entity.Property(x => x.Code)
+                    .HasMaxLength(150)
+                    .IsRequired();
+
+                entity.Property(x => x.Title)
+                    .HasMaxLength(500)
+                    .IsRequired();
+
+                entity.Property(x => x.Determination)
+                    .HasMaxLength(50);
+
+                entity.Property(x => x.WorkflowState)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(x => x.ResponsibilityType)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(
+                        x => x.SharedResponsibilityNotes)
+                    .HasMaxLength(4000);
+
+                entity.Property(x => x.ScoreContribution)
+                    .HasPrecision(12, 2);
+
+                entity.HasIndex(
+                        x => new
+                        {
+                            x.AssessmentId,
+                            x.FrameworkNodeId
+                        })
+                    .IsUnique();
+
+                entity.HasIndex(
+                        x => new
+                        {
+                            x.AssessmentId,
+                            x.LogicalNodeId
+                        })
+                    .IsUnique();
+
+                entity.HasIndex(
+                    x => x.ParentAssessmentNodeId);
+
+                entity.HasIndex(x => x.FrameworkVersionId);
+
+                entity.HasOne(x => x.Assessment)
+                    .WithMany(x => x.FrameworkNodes)
+                    .HasForeignKey(x => x.AssessmentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(x => x.FrameworkNode)
+                    .WithMany()
+                    .HasForeignKey(x => x.FrameworkNodeId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(x => x.ParentAssessmentNode)
+                    .WithMany(x => x.Children)
+                    .HasForeignKey(
+                        x => x.ParentAssessmentNodeId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+        modelBuilder.Entity<FrameworkAuditEvent>(
+            entity =>
+            {
+                entity.ToTable(
+                    "framework_audit_events");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.EventType)
+                    .HasMaxLength(100)
+                    .IsRequired();
+
+                entity.Property(x => x.AccessPath)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(x => x.Designation)
+                    .HasMaxLength(50);
+
+                entity.Property(x => x.DetailsJson)
+                    .HasColumnType("text");
+
+                entity.HasIndex(x => x.FrameworkId);
+                entity.HasIndex(x => x.FrameworkVersionId);
+                entity.HasIndex(x => x.OccurredAtUtc);
             });
 
         modelBuilder.Entity<Artifact>(entity =>
@@ -260,9 +628,7 @@ public class TenantDbContext : DbContext
                 .IsRequired();
 
             entity.HasIndex(x => x.AssessmentId);
-
             entity.HasIndex(x => x.CurrentVersionId);
-
             entity.HasIndex(x => x.IsDeleted);
 
             entity.HasOne(x => x.Assessment)

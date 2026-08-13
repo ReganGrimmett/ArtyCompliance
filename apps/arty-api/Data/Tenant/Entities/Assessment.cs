@@ -51,6 +51,12 @@ public class Assessment
 
     public decimal? ReadinessPercent { get; set; }
 
+    public decimal? CurrentScore { get; set; }
+
+    public decimal? MaximumScore { get; set; }
+
+    public bool ScoringComplete { get; set; }
+
     /*
      * null means inherit the organization or
      * artifact-level policy.
@@ -110,4 +116,8 @@ public class Assessment
     public ICollection<AssessmentLineage>
         LineageEntries { get; set; } =
             new List<AssessmentLineage>();
+
+    public ICollection<AssessmentFrameworkNode>
+        FrameworkNodes { get; set; } =
+            new List<AssessmentFrameworkNode>();
 }

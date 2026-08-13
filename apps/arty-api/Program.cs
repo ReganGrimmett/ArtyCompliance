@@ -371,6 +371,12 @@ app.MapGet(
 app.MapAssessmentsEndpoints();
 
 
+// Framework / scoring endpoints
+app.MapFrameworksEndpoints();
+
+app.MapAssessmentFrameworkEndpoints();
+
+
 // Artifact endpoints
 app.MapArtifactsEndpoints();
 

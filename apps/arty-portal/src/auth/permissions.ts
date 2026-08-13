@@ -14,6 +14,7 @@ export const artyPermissions = {
   assessmentView:
     'assessment.view',
 
+  frameworkView: 'framework.view',
   assessmentCreate:
     'assessment.create',
 

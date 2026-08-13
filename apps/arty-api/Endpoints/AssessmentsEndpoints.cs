@@ -5,6 +5,7 @@ using Arty.Api.Data.Tenant;
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Api.Services;
 using Arty.Application.Assessments;
+using Arty.Application.Frameworks;
 using Arty.Application.Security;
 using Arty.Contracts.Assessments;
 using Microsoft.EntityFrameworkCore;
@@ -209,6 +210,29 @@ public static class AssessmentsEndpoints
                 "A valid reconciliation mode is required.");
         }
 
+        var targetVersionExists =
+            await tenantDb.FrameworkVersions
+                .AsNoTracking()
+                .AnyAsync(
+                    x =>
+                        x.FrameworkId ==
+                            request.TargetFrameworkId &&
+                        x.Id ==
+                            request.TargetFrameworkVersionId &&
+                        x.Status ==
+                            FrameworkVersionStatuses
+                                .Published,
+                    cancellationToken);
+
+        if (!targetVersionExists)
+        {
+            return Results.Conflict(
+                new
+                {
+                    error =
+                        "The target framework version is not published or does not exist in the target organization workspace."
+                });
+        }
         var source =
             await LoadAssessmentAsync(
                 tenantDb,
@@ -313,7 +337,33 @@ public static class AssessmentsEndpoints
         {
             return BadRequest(validationError);
         }
+        var selectedFrameworkVersion =
+            await tenantDb.FrameworkVersions
+                .AsNoTracking()
+                .Include(x => x.Framework)
+                .Include(x => x.Nodes)
+                .Include(x => x.ScoringProfile)
+                    .ThenInclude(x => x!.Rules)
+                .SingleOrDefaultAsync(
+                    x =>
+                        x.FrameworkId ==
+                            request.FrameworkId &&
+                        x.Id ==
+                            request.FrameworkVersionId &&
+                        x.Status ==
+                            FrameworkVersionStatuses
+                                .Published,
+                    cancellationToken);
 
+        if (selectedFrameworkVersion is null)
+        {
+            return Results.Conflict(
+                new
+                {
+                    error =
+                        "The selected framework version is not published or does not exist in the target organization workspace."
+                });
+        }
         Assessment? sourceAssessment =
             null;
 
@@ -384,13 +434,15 @@ public static class AssessmentsEndpoints
                     request.FrameworkVersionId,
 
                 Framework =
-                    request.Framework.Trim(),
+                    selectedFrameworkVersion
+                        .Framework.Name,
 
                 Level =
-                    request.Level.Trim(),
+                    selectedFrameworkVersion.Level ??
+                    string.Empty,
 
                 Revision =
-                    request.Revision.Trim(),
+                    selectedFrameworkVersion.Revision,
 
                 AssessmentType =
                     request.AssessmentType.Trim(),
@@ -535,6 +587,11 @@ public static class AssessmentsEndpoints
 
         tenantDb.Assessments.Add(
             assessment);
+
+        AssessmentFrameworkMaterializer.Materialize(
+            assessment,
+            selectedFrameworkVersion,
+            assessment.CreatedAtUtc);
 
         await tenantDb.SaveChangesAsync(
             cancellationToken);

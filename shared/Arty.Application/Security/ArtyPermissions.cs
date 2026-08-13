@@ -32,6 +32,18 @@ public static class ArtyPermissions
             "assessment.manage";
     }
 
+    public static class Framework
+    {
+        public const string View =
+            "framework.view";
+
+        public const string Manage =
+            "framework.manage";
+
+        public const string Publish =
+            "framework.publish";
+    }
+
     public static class Artifact
     {
         public const string View =
@@ -68,6 +80,10 @@ public static class ArtyPermissions
             Assessment.View,
             Assessment.Create,
             Assessment.Manage,
+
+            Framework.View,
+            Framework.Manage,
+            Framework.Publish,
 
             Artifact.View,
             Artifact.Upload,
