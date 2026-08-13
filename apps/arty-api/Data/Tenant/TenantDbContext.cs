@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data.Tenant;
 
-public class TenantDbContext : DbContext
+public partial class TenantDbContext : DbContext
 {
     public TenantDbContext(
         DbContextOptions<TenantDbContext> options)
@@ -64,9 +64,26 @@ public class TenantDbContext : DbContext
     public DbSet<ArtifactVersion> ArtifactVersions =>
         Set<ArtifactVersion>();
 
+    public DbSet<DefinitionSchemaRegistry>
+        DefinitionSchemaRegistries =>
+            Set<DefinitionSchemaRegistry>();
+
+    public DbSet<DefinitionSchemaVersion>
+        DefinitionSchemaVersions =>
+            Set<DefinitionSchemaVersion>();
+
+    public DbSet<CustomFieldValueSet>
+        CustomFieldValueSets =>
+            Set<CustomFieldValueSet>();
+
+    public DbSet<CustomFieldValueRevision>
+        CustomFieldValueRevisions =>
+            Set<CustomFieldValueRevision>();
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)
     {
+        modelBuilder.ConfigureDefinitionSchemaPersistence();
+
         modelBuilder.Entity<Assessment>(entity =>
         {
             entity.ToTable("assessments");

@@ -583,6 +583,236 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("assessment_team_members", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.CustomFieldValueRevision", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ChangeReason")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<Guid?>("ChangedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("ContainsSensitiveValues")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CustomFieldValueSetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DefinitionSchemaRegistryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DefinitionSchemaVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("RevisionNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ValuesHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("ValuesJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedByUserId");
+
+                    b.HasIndex("CreatedAtUtc");
+
+                    b.HasIndex("DefinitionSchemaVersionId");
+
+                    b.HasIndex("CustomFieldValueSetId", "DefinitionSchemaRegistryId");
+
+                    b.HasIndex("CustomFieldValueSetId", "RevisionNumber")
+                        .IsUnique();
+
+                    b.HasIndex("DefinitionSchemaVersionId", "DefinitionSchemaRegistryId");
+
+                    b.ToTable("custom_field_value_revisions", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.CustomFieldValueSet", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CurrentRevisionNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("DefinitionSchemaRegistryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TargetType", "TargetId");
+
+                    b.HasIndex("DefinitionSchemaRegistryId", "TargetType", "TargetId")
+                        .IsUnique();
+
+                    b.ToTable("custom_field_value_sets", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.DefinitionSchemaRegistry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("CurrentPublishedVersionNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int?>("DraftBaseVersionNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DraftSchemaJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TargetType");
+
+                    b.ToTable("definition_schema_registries", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.DefinitionSchemaVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DefinitionSchemaRegistryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("PublishedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SchemaJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DefinitionSchemaRegistryId", "Fingerprint")
+                        .IsUnique();
+
+                    b.HasIndex("DefinitionSchemaRegistryId", "VersionNumber")
+                        .IsUnique();
+
+                    b.ToTable("definition_schema_versions", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkAuditEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1027,6 +1257,49 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Navigation("Assessment");
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.CustomFieldValueRevision", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.CustomFieldValueSet", "ValueSet")
+                        .WithMany("Revisions")
+                        .HasForeignKey("CustomFieldValueSetId", "DefinitionSchemaRegistryId")
+                        .HasPrincipalKey("Id", "DefinitionSchemaRegistryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.DefinitionSchemaVersion", "SchemaVersion")
+                        .WithMany("ValueRevisions")
+                        .HasForeignKey("DefinitionSchemaVersionId", "DefinitionSchemaRegistryId")
+                        .HasPrincipalKey("Id", "DefinitionSchemaRegistryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SchemaVersion");
+
+                    b.Navigation("ValueSet");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.CustomFieldValueSet", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.DefinitionSchemaRegistry", "Registry")
+                        .WithMany("ValueSets")
+                        .HasForeignKey("DefinitionSchemaRegistryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Registry");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.DefinitionSchemaVersion", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.DefinitionSchemaRegistry", "Registry")
+                        .WithMany("Versions")
+                        .HasForeignKey("DefinitionSchemaRegistryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Registry");
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkNode", b =>
                 {
                     b.HasOne("Arty.Api.Data.Tenant.Entities.FrameworkVersion", "FrameworkVersion")
@@ -1109,6 +1382,23 @@ namespace Arty.Api.Data.Tenant.Migrations
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentFrameworkNode", b =>
                 {
                     b.Navigation("Children");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.CustomFieldValueSet", b =>
+                {
+                    b.Navigation("Revisions");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.DefinitionSchemaRegistry", b =>
+                {
+                    b.Navigation("ValueSets");
+
+                    b.Navigation("Versions");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.DefinitionSchemaVersion", b =>
+                {
+                    b.Navigation("ValueRevisions");
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkDefinition", b =>
