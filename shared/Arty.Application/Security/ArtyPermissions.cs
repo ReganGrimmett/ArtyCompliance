@@ -59,6 +59,14 @@ public static class ArtyPermissions
             "artifact.approve";
     }
 
+    public static class Technology
+    {
+        public const string View =
+            "technology.view";
+
+        public const string Manage =
+            "technology.manage";
+    }
     public static class Report
     {
         public const string View =
@@ -89,6 +97,9 @@ public static class ArtyPermissions
             Artifact.Upload,
             Artifact.Review,
             Artifact.Approve,
+
+            Technology.View,
+            Technology.Manage,
 
             Report.View,
             Report.Export

@@ -89,6 +89,7 @@ public partial class TenantDbContext : DbContext
         modelBuilder.ConfigureArtifactUploadPersistence();
         modelBuilder.ConfigureAssessmentWorkflowPersistence();
         modelBuilder.ConfigureArtifactQuarantinePersistence();
+        modelBuilder.ConfigureTechnologyRegistryPersistence();
 
         modelBuilder.ConfigureDefinitionSchemaPersistence();
 

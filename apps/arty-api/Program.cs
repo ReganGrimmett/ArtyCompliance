@@ -412,6 +412,7 @@ app.MapArtifactLifecycleEndpoints();
 app.MapArtifactUploadEndpoints();
 app.MapAssessmentWorkflowEndpoints();
 app.MapArtifactQuarantineEndpoints();
+app.MapTechnologyRegistryEndpoints();
 app.MapAssessmentFrameworkEndpoints();
 
 
