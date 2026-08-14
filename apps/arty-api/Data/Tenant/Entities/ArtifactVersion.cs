@@ -50,4 +50,11 @@ public class ArtifactVersion
     public Guid? ReplacesVersionId { get; set; }
 
     public string? ReplacementReason { get; set; }
+
+    /*
+     * Legacy evidence migrates as Released. All uploads
+     * created through Step 162 begin as Quarantined.
+     */
+    public string StorageState { get; set; } =
+        "Released";
 }

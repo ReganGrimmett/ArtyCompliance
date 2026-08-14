@@ -16,6 +16,7 @@ public partial class TenantDbContext
         RejectAssessmentRequirementRetargeting();        RejectArtifactDefinitionAuditMutation();
         RejectArtifactRelationshipHistoryMutation();
         RejectArtifactLifecycleHistoryMutation();
+        RejectArtifactUploadHistoryMutation();
 
     }
 
@@ -290,6 +291,82 @@ public partial class TenantDbContext
             {
                 throw new InvalidOperationException(
                     "Artifact version evidence identity is immutable after creation.");
+            }
+        }
+    }
+    private void RejectArtifactUploadHistoryMutation()
+    {
+        if (ChangeTracker
+            .Entries<ArtifactUploadPart>()
+            .Any(
+                x =>
+                    x.State ==
+                        EntityState.Modified ||
+                    x.State ==
+                        EntityState.Deleted))
+        {
+            throw new InvalidOperationException(
+                "Completed Artifact upload part receipts are immutable.");
+        }
+
+        if (ChangeTracker
+            .Entries<ArtifactUploadSession>()
+            .Any(
+                x =>
+                    x.State ==
+                        EntityState.Deleted))
+        {
+            throw new InvalidOperationException(
+                "Artifact upload sessions cannot be deleted.");
+        }
+
+        foreach (
+            var entry
+            in ChangeTracker
+                .Entries<ArtifactUploadSession>()
+                .Where(
+                    x =>
+                        x.State ==
+                            EntityState.Modified))
+        {
+            var originalStatus =
+                entry.Property(x => x.Status)
+                    .OriginalValue;
+
+            if (
+                string.Equals(
+                    originalStatus,
+                    "Quarantined",
+                    StringComparison.Ordinal) ||
+                string.Equals(
+                    originalStatus,
+                    "Aborted",
+                    StringComparison.Ordinal) ||
+                string.Equals(
+                    originalStatus,
+                    "Expired",
+                    StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    "Terminal Artifact upload sessions are immutable.");
+            }
+
+            if (
+                entry.Property(x => x.OrganizationId)
+                    .IsModified ||
+                entry.Property(x => x.AssessmentId)
+                    .IsModified ||
+                entry.Property(x => x.ArtifactId)
+                    .IsModified ||
+                entry.Property(x => x.StorageObjectKey)
+                    .IsModified ||
+                entry.Property(x => x.ExpectedBytes)
+                    .IsModified ||
+                entry.Property(x => x.ExpectedSha256)
+                    .IsModified)
+            {
+                throw new InvalidOperationException(
+                    "Artifact upload session identity and integrity fields are immutable.");
             }
         }
     }}

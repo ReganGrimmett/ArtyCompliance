@@ -410,6 +410,16 @@ public sealed class ArtifactLifecycleTenantService
                     "Only the current Artifact version can be finalized.");
             }
 
+            if (!string.Equals(
+                    version.StorageState,
+                    ArtifactStorageStates.Released,
+                    StringComparison.Ordinal))
+            {
+                throw Validation(
+                    "artifact.lifecycle.storage_release_required",
+                    "Artifact evidence must pass the storage quarantine boundary before finalization.");
+            }
+
             var freshness =
                 ArtifactFreshnessEvaluator.Evaluate(
                     Window(

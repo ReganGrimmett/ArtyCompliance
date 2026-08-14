@@ -243,6 +243,9 @@ builder.Services.AddScoped<IOrganizationProvisioningService, OrganizationProvisi
 builder.Services.AddScoped<
     Arty.Application.Auditing.ISecurityAuditWriter,
     Arty.Api.Services.Auditing.SecurityAuditWriter>();
+builder.Services.AddSingleton<
+    Arty.Application.Artifacts.IArtifactObjectStorage,
+    Arty.Api.Data.Tenant.Artifacts.DisabledArtifactObjectStorage>();
 var app = builder.Build();
 
 
@@ -403,6 +406,7 @@ app.MapFrameworksEndpoints();
 app.MapDefinitionSchemasEndpoints();
 app.MapArtifactDefinitionsEndpoints();
 app.MapArtifactLifecycleEndpoints();
+app.MapArtifactUploadEndpoints();
 app.MapAssessmentFrameworkEndpoints();
 
 
