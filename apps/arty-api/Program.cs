@@ -246,6 +246,9 @@ builder.Services.AddScoped<
 builder.Services.AddSingleton<
     Arty.Application.Artifacts.IArtifactObjectStorage,
     Arty.Api.Data.Tenant.Artifacts.DisabledArtifactObjectStorage>();
+builder.Services.AddSingleton<
+    Arty.Application.Artifacts.IArtifactMalwareScanner,
+    Arty.Api.Data.Tenant.Artifacts.DisabledArtifactMalwareScanner>();
 var app = builder.Build();
 
 
@@ -408,6 +411,7 @@ app.MapArtifactDefinitionsEndpoints();
 app.MapArtifactLifecycleEndpoints();
 app.MapArtifactUploadEndpoints();
 app.MapAssessmentWorkflowEndpoints();
+app.MapArtifactQuarantineEndpoints();
 app.MapAssessmentFrameworkEndpoints();
 
 

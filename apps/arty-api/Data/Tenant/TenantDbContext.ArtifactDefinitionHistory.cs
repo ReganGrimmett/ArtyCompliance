@@ -18,6 +18,7 @@ public partial class TenantDbContext
         RejectArtifactLifecycleHistoryMutation();
         RejectArtifactUploadHistoryMutation();
         EnforceAssessmentWorkflowInvariants();
+        EnforceArtifactQuarantineInvariants();
 
     }
 

@@ -665,6 +665,49 @@ public sealed class ArtifactUploadTenantService
         session.ConcurrencyToken =
             Guid.NewGuid();
 
+        _db.ArtifactMalwareScans.Add(
+            new ArtifactMalwareScan
+            {
+                OrganizationId =
+                    command.OrganizationId,
+
+                AssessmentId =
+                    command.AssessmentId,
+
+                ArtifactId =
+                    artifact.Id,
+
+                ArtifactVersionId =
+                    version.Id,
+
+                AttemptNumber =
+                    1,
+
+                Status =
+                    ArtifactMalwareScanStates.Pending,
+
+                RequestedByUserId =
+                    command.Actor.UserId,
+
+                ActorOrganizationId =
+                    command.Actor.ActorOrganizationId,
+
+                AccessPath =
+                    command.Actor.AccessPath,
+
+                Designation =
+                    command.Actor.Designation,
+
+                AccessGrantId =
+                    command.Actor.AccessGrantId,
+
+                RequestedAtUtc =
+                    DateTime.UtcNow,
+
+                ConcurrencyToken =
+                    Guid.NewGuid()
+            });
+
         AddEvent(
             artifact,
             version.Id,
