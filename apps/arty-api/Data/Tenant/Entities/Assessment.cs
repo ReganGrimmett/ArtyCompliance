@@ -120,4 +120,22 @@ public class Assessment
     public ICollection<AssessmentFrameworkNode>
         FrameworkNodes { get; set; } =
             new List<AssessmentFrameworkNode>();
+
+
+    /*
+     * Explicit approval/review lifecycle.
+     * Legacy Status remains a separate operational field.
+     */
+    public string WorkflowState { get; set; } =
+        "InProgress";
+
+    public int WorkflowSequenceNumber { get; set; }
+
+    public DateTime? WorkflowStateChangedAtUtc { get; set; }
+
+    /*
+     * Archive is reversible without rewriting historical
+     * approval/finalization provenance.
+     */
+    public string? ArchivedFromWorkflowState { get; set; }
 }

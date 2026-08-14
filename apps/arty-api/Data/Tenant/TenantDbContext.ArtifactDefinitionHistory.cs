@@ -17,6 +17,7 @@ public partial class TenantDbContext
         RejectArtifactRelationshipHistoryMutation();
         RejectArtifactLifecycleHistoryMutation();
         RejectArtifactUploadHistoryMutation();
+        EnforceAssessmentWorkflowInvariants();
 
     }
 
@@ -368,5 +369,206 @@ public partial class TenantDbContext
                 throw new InvalidOperationException(
                     "Artifact upload session identity and integrity fields are immutable.");
             }
+        }
+    }
+    private void EnforceAssessmentWorkflowInvariants()
+    {
+        SynchronizeLegacyAssessmentFinalization();
+
+        if (ChangeTracker
+            .Entries<AssessmentWorkflowTransition>()
+            .Any(
+                x =>
+                    x.State ==
+                        EntityState.Modified ||
+                    x.State ==
+                        EntityState.Deleted))
+        {
+            throw new InvalidOperationException(
+                "Assessment workflow transition history is immutable.");
+        }
+
+        foreach (
+            var entry
+            in ChangeTracker
+                .Entries<Assessment>()
+                .Where(
+                    x =>
+                        x.State ==
+                            EntityState.Modified))
+        {
+            var workflowChanged =
+                entry.Property(x => x.WorkflowState)
+                    .IsModified ||
+                entry.Property(x => x.WorkflowSequenceNumber)
+                    .IsModified ||
+                entry.Property(x => x.WorkflowStateChangedAtUtc)
+                    .IsModified ||
+                entry.Property(x => x.ArchivedFromWorkflowState)
+                    .IsModified ||
+                entry.Property(x => x.IsFinalized)
+                    .IsModified ||
+                entry.Property(x => x.FinalizedAtUtc)
+                    .IsModified ||
+                entry.Property(x => x.FinalizedByUserId)
+                    .IsModified ||
+                entry.Property(x => x.ReopenedAtUtc)
+                    .IsModified ||
+                entry.Property(x => x.ReopenedByUserId)
+                    .IsModified;
+
+            if (!workflowChanged)
+            {
+                continue;
+            }
+
+            var hasTransition =
+                ChangeTracker
+                    .Entries<AssessmentWorkflowTransition>()
+                    .Any(
+                        x =>
+                            x.State ==
+                                EntityState.Added &&
+                            x.Entity.AssessmentId ==
+                                entry.Entity.Id);
+
+            if (!hasTransition)
+            {
+                throw new InvalidOperationException(
+                    "Assessment workflow/finalization state cannot change without an attributed workflow transition.");
+            }
+        }
+    }
+
+    private void SynchronizeLegacyAssessmentFinalization()
+    {
+        foreach (
+            var entry
+            in ChangeTracker
+                .Entries<Assessment>()
+                .Where(
+                    x =>
+                        x.State ==
+                            EntityState.Modified))
+        {
+            if (!entry.Property(x => x.IsFinalized)
+                .IsModified)
+            {
+                continue;
+            }
+
+            if (entry.Property(x => x.WorkflowState)
+                .IsModified)
+            {
+                continue;
+            }
+
+            var alreadyAdded =
+                ChangeTracker
+                    .Entries<AssessmentWorkflowTransition>()
+                    .Any(
+                        x =>
+                            x.State ==
+                                EntityState.Added &&
+                            x.Entity.AssessmentId ==
+                                entry.Entity.Id);
+
+            if (alreadyAdded)
+            {
+                continue;
+            }
+
+            var revision =
+                ChangeTracker
+                    .Entries<AssessmentRevision>()
+                    .Where(
+                        x =>
+                            x.State ==
+                                EntityState.Added &&
+                            x.Entity.AssessmentId ==
+                                entry.Entity.Id)
+                    .Select(x => x.Entity)
+                    .OrderByDescending(
+                        x => x.OccurredAtUtc)
+                    .FirstOrDefault();
+
+            if (revision is null)
+            {
+                throw new InvalidOperationException(
+                    "Legacy assessment finalization/reopen requires an attributed AssessmentRevision before workflow synchronization.");
+            }
+
+            var fromState =
+                entry.Property(x => x.WorkflowState)
+                    .OriginalValue;
+
+            var toState =
+                entry.Entity.IsFinalized
+                    ? "Approved"
+                    : "InProgress";
+
+            entry.Entity.WorkflowSequenceNumber =
+                checked(
+                    entry.Entity.WorkflowSequenceNumber +
+                    1);
+
+            entry.Entity.WorkflowState =
+                toState;
+
+            entry.Entity.WorkflowStateChangedAtUtc =
+                revision.OccurredAtUtc;
+
+            entry.Entity.ArchivedFromWorkflowState =
+                null;
+
+            ChangeTracker.Context
+                .Set<AssessmentWorkflowTransition>()
+                .Add(
+                    new AssessmentWorkflowTransition
+                    {
+                        AssessmentId =
+                            entry.Entity.Id,
+
+                        SequenceNumber =
+                            entry.Entity.WorkflowSequenceNumber,
+
+                        FromState =
+                            string.IsNullOrWhiteSpace(
+                                fromState)
+                                ? "InProgress"
+                                : fromState,
+
+                        ToState =
+                            toState,
+
+                        TransitionType =
+                            entry.Entity.IsFinalized
+                                ? "LegacyFinalize"
+                                : "LegacyReopen",
+
+                        Reason =
+                            revision.Reason,
+
+                        UserId =
+                            revision.ChangedByUserId,
+
+                        TargetOrganizationId =
+                            revision.TargetOrganizationId,
+
+                        ActorOrganizationId =
+                            revision.ActorOrganizationId,
+
+                        AccessPath =
+                            revision.AccessPath,
+
+                        Designation =
+                            revision.Designation,
+
+                        AccessGrantId =
+                            revision.AccessGrantId,
+
+                        OccurredAtUtc =
+                            revision.OccurredAtUtc
+                    });
         }
     }}
