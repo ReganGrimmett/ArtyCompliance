@@ -51,6 +51,10 @@ public sealed class ArtifactDefinitionEndpointContractTests
         "/api/organizations/{organizationId:guid}/assessments/{assessmentId:guid}/artifact-requirements",
         ArtifactDefinitionPermissions.View)]
     [InlineData(
+        "GET",
+        "/api/organizations/{organizationId:guid}/assessments/{assessmentId:guid}/artifact-requirements/relationships",
+        ArtifactDefinitionPermissions.View)]
+    [InlineData(
         "POST",
         "/api/organizations/{organizationId:guid}/assessments/{assessmentId:guid}/artifact-requirements/materialize",
         ArtifactDefinitionPermissions.Manage)]

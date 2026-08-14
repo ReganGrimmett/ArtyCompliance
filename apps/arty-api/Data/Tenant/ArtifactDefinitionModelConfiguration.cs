@@ -202,14 +202,6 @@ internal static class ArtifactDefinitionModelConfiguration
                     .HasMaxLength(30)
                     .IsRequired();
 
-                entity.HasIndex(
-                        x => new
-                        {
-                            x.ArtifactDefinitionVersionId,
-                            x.RelationshipType,
-                            x.TargetId
-                        })
-                    .IsUnique();
 
                 entity.HasIndex(
                     x => new

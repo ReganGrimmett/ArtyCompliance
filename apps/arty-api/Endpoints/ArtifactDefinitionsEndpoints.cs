@@ -90,6 +90,12 @@ public static class ArtifactDefinitionsEndpoints
             .RequirePermission(
                 ArtifactDefinitionPermissions.View);
 
+        requirements.MapGet(
+            "/relationships",
+            GetRelationshipsAsync)
+            .RequirePermission(
+                ArtifactDefinitionPermissions.View);
+
         requirements.MapPost(
             "/materialize",
             MaterializeAsync)
@@ -307,6 +313,54 @@ public static class ArtifactDefinitionsEndpoints
             items);
     }
 
+    private static async Task<IResult>
+        GetRelationshipsAsync(
+            Guid organizationId,
+            Guid assessmentId,
+            TenantDbContextResolver resolver,
+            CancellationToken cancellationToken)
+    {
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var items =
+            await db.AssessmentArtifactRelationships
+                .AsNoTracking()
+                .Where(
+                    x =>
+                        x.AssessmentId ==
+                            assessmentId)
+                .OrderBy(
+                    x => x.RelationshipType)
+                .ThenBy(
+                    x => x.ResolvedTargetId)
+                .Select(
+                    x =>
+                        new
+                        {
+                            x.Id,
+                            x.AssessmentArtifactRequirementId,
+                            x.ArtifactDefinitionVersionId,
+                            x.SourceDefinitionRelationshipId,
+                            x.RelationshipType,
+                            x.ReferenceMode,
+                            x.TargetId,
+                            x.TargetVersionId,
+                            x.LogicalNodeId,
+                            x.ResolvedTargetId,
+                            x.ResolvedTargetVersionId,
+                            x.WasReplacementResolved,
+                            x.ResolvedAtUtc,
+                            x.CreatedAtUtc
+                        })
+                .ToListAsync(
+                    cancellationToken);
+
+        return Results.Ok(
+            items);
+    }
     private static async Task<IResult>
         CreateAsync(
             Guid organizationId,

@@ -137,9 +137,22 @@ public sealed class ArtifactDefinitionTenantModelTests
 
                             nameof(
                                 ArtifactDefinitionRelationship
-                                    .TargetId)
+                                    .TargetId),
+
+                            nameof(
+                                ArtifactDefinitionRelationship
+                                    .ReferenceMode),
+
+                            nameof(
+                                ArtifactDefinitionRelationship
+                                    .TargetVersionId),
+
+                            nameof(
+                                ArtifactDefinitionRelationship
+                                    .LogicalNodeId)
                         }));
     }
+
 
     [Fact]
     public void PublishedVersion_CannotBeModified()

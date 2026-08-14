@@ -87,22 +87,90 @@ public static class ArtifactDefinitionMappingScopes
 
 public static class ArtifactDefinitionRelationshipTypes
 {
+    public const string Control =
+        "Control";
+
+    public const string Objective =
+        "Objective";
+
+    public const string SubObjective =
+        "SubObjective";
+
     public const string Technology =
         "Technology";
 
     public const string Document =
         "Document";
 
+    public const string Policy =
+        "Policy";
+
+    public const string Procedure =
+        "Procedure";
+
+    public const string Finding =
+        "Finding";
+
+    public const string Poam =
+        "POAM";
+
+    public const string Crm =
+        "CRM";
+
+    public const string Srm =
+        "SRM";
+
+    public const string Inheritance =
+        "Inheritance";
+
     public static IReadOnlySet<string> All { get; } =
         new HashSet<string>(
             new[]
             {
+                Control,
+                Objective,
+                SubObjective,
                 Technology,
-                Document
+                Document,
+                Policy,
+                Procedure,
+                Finding,
+                Poam,
+                Crm,
+                Srm,
+                Inheritance
+            },
+            StringComparer.Ordinal);
+
+    public static IReadOnlySet<string>
+        FrameworkNodeTypes { get; } =
+            new HashSet<string>(
+                new[]
+                {
+                    Control,
+                    Objective,
+                    SubObjective
+                },
+                StringComparer.Ordinal);
+}
+
+public static class ArtifactReferenceModes
+{
+    public const string Live =
+        "Live";
+
+    public const string Pinned =
+        "Pinned";
+
+    public static IReadOnlySet<string> All { get; } =
+        new HashSet<string>(
+            new[]
+            {
+                Live,
+                Pinned
             },
             StringComparer.Ordinal);
 }
-
 public static class AssessmentArtifactRequirementStatuses
 {
     public const string Pending =
@@ -129,7 +197,13 @@ public sealed record ArtifactDefinitionFrameworkMappingInput(
 
 public sealed record ArtifactDefinitionRelationshipInput(
     string RelationshipType,
-    Guid TargetId);
+    Guid TargetId,
+    string ReferenceMode =
+        ArtifactReferenceModes.Live,
+    Guid? TargetVersionId =
+        null,
+    Guid? LogicalNodeId =
+        null);
 
 public sealed record ArtifactDefinitionDraft(
     string Name,
@@ -600,7 +674,7 @@ public static class ArtifactDefinitionValidator
                     Error(
                         "artifact_definition.relationship.type_invalid",
                         $"{path}.relationshipType",
-                        "Relationship type must be Technology or Document."));
+                        "Relationship type is not supported."));
             }
 
             if (relationship.TargetId ==
@@ -613,8 +687,80 @@ public static class ArtifactDefinitionValidator
                         "Relationship target ID is required."));
             }
 
+            if (!ArtifactReferenceModes.All.Contains(
+                    relationship.ReferenceMode))
+            {
+                errors.Add(
+                    Error(
+                        "artifact_definition.relationship.reference_mode_invalid",
+                        $"{path}.referenceMode",
+                        "Reference mode must be Live or Pinned."));
+            }
+
+            if (
+                relationship.ReferenceMode ==
+                    ArtifactReferenceModes.Pinned &&
+                !relationship.TargetVersionId.HasValue)
+            {
+                errors.Add(
+                    Error(
+                        "artifact_definition.relationship.pinned_version_required",
+                        $"{path}.targetVersionId",
+                        "Pinned references require an exact target version."));
+            }
+
+            if (
+                relationship.ReferenceMode ==
+                    ArtifactReferenceModes.Live &&
+                relationship.TargetVersionId.HasValue)
+            {
+                errors.Add(
+                    Error(
+                        "artifact_definition.relationship.live_version_forbidden",
+                        $"{path}.targetVersionId",
+                        "Live references cannot pin a target version."));
+            }
+
+            var isFrameworkNode =
+                ArtifactDefinitionRelationshipTypes
+                    .FrameworkNodeTypes
+                    .Contains(
+                        relationship.RelationshipType);
+
+            if (
+                isFrameworkNode &&
+                (
+                    !relationship.LogicalNodeId.HasValue ||
+                    relationship.LogicalNodeId.Value ==
+                        Guid.Empty
+                ))
+            {
+                errors.Add(
+                    Error(
+                        "artifact_definition.relationship.logical_node_required",
+                        $"{path}.logicalNodeId",
+                        "Control, Objective, and Sub-objective references require a stable logical node ID."));
+            }
+
+            if (
+                !isFrameworkNode &&
+                relationship.LogicalNodeId.HasValue)
+            {
+                errors.Add(
+                    Error(
+                        "artifact_definition.relationship.logical_node_forbidden",
+                        $"{path}.logicalNodeId",
+                        "Logical node IDs are reserved for framework node references."));
+            }
+
             var identity =
-                $"{relationship.RelationshipType}|{relationship.TargetId}";
+                string.Join(
+                    "|",
+                    relationship.RelationshipType,
+                    relationship.TargetId,
+                    relationship.ReferenceMode,
+                    relationship.TargetVersionId,
+                    relationship.LogicalNodeId);
 
             if (!identities.Add(
                     identity))
@@ -627,7 +773,6 @@ public static class ArtifactDefinitionValidator
             }
         }
     }
-
     private static ArtifactDefinitionValidationError Error(
         string code,
         string path,
@@ -724,6 +869,13 @@ public static class ArtifactDefinitionFingerprint
                             StringComparer.Ordinal)
                         .ThenBy(
                             x => x.TargetId)
+                        .ThenBy(
+                            x => x.ReferenceMode,
+                            StringComparer.Ordinal)
+                        .ThenBy(
+                            x => x.TargetVersionId)
+                        .ThenBy(
+                            x => x.LogicalNodeId)
                         .ToArray()
             };
 

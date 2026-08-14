@@ -396,7 +396,16 @@ public sealed class ArtifactDefinitionTenantService
                             relationship.RelationshipType,
 
                         TargetId =
-                            relationship.TargetId
+                            relationship.TargetId,
+
+                        ReferenceMode =
+                            relationship.ReferenceMode,
+
+                        TargetVersionId =
+                            relationship.TargetVersionId,
+
+                        LogicalNodeId =
+                            relationship.LogicalNodeId
                     });
             }
 
@@ -595,6 +604,8 @@ public sealed class ArtifactDefinitionTenantService
                     .ArtifactDefinitionVersions
                     .Include(
                         x => x.Definition)
+                    .Include(
+                        x => x.Relationships)
                     .Where(
                         x =>
                             eligibleVersionIds.Contains(
@@ -709,6 +720,70 @@ public sealed class ArtifactDefinitionTenantService
 
                 _db.AssessmentArtifactRequirements.Add(
                     requirement);
+
+                var relationshipResolver =
+                    new ArtifactRelationshipResolver(
+                        _db);
+
+                foreach (
+                    var templateRelationship
+                    in version.Relationships)
+                {
+                    var resolution =
+                        await relationshipResolver.ResolveAsync(
+                            templateRelationship.RelationshipType,
+                            templateRelationship.TargetId,
+                            templateRelationship.ReferenceMode,
+                            templateRelationship.TargetVersionId,
+                            command.EffectiveAtUtc,
+                            cancellationToken);
+
+                    _db.AssessmentArtifactRelationships.Add(
+                        new AssessmentArtifactRelationship
+                        {
+                            AssessmentId =
+                                command.AssessmentId,
+
+                            AssessmentArtifactRequirementId =
+                                requirement.Id,
+
+                            ArtifactDefinitionVersionId =
+                                version.Id,
+
+                            SourceDefinitionRelationshipId =
+                                templateRelationship.Id,
+
+                            RelationshipType =
+                                templateRelationship.RelationshipType,
+
+                            ReferenceMode =
+                                templateRelationship.ReferenceMode,
+
+                            TargetId =
+                                templateRelationship.TargetId,
+
+                            TargetVersionId =
+                                templateRelationship.TargetVersionId,
+
+                            LogicalNodeId =
+                                templateRelationship.LogicalNodeId,
+
+                            ResolvedTargetId =
+                                resolution.ResolvedTargetId,
+
+                            ResolvedTargetVersionId =
+                                resolution.ResolvedTargetVersionId,
+
+                            WasReplacementResolved =
+                                resolution.WasReplacementResolved,
+
+                            ResolvedAtUtc =
+                                DateTime.UtcNow,
+
+                            CreatedAtUtc =
+                                DateTime.UtcNow
+                        });
+                }
 
                 requirementIds.Add(
                     requirement.Id);

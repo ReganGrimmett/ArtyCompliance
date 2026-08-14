@@ -237,6 +237,14 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<Guid>("ArtifactDefinitionVersionId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("LogicalNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ReferenceMode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<string>("RelationshipType")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -245,11 +253,18 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<Guid>("TargetId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("TargetVersionId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("LogicalNodeId");
+
+                    b.HasIndex("TargetVersionId");
 
                     b.HasIndex("RelationshipType", "TargetId");
 
-                    b.HasIndex("ArtifactDefinitionVersionId", "RelationshipType", "TargetId")
+                    b.HasIndex("ArtifactDefinitionVersionId", "RelationshipType", "TargetId", "ReferenceMode", "TargetVersionId", "LogicalNodeId")
                         .IsUnique();
 
                     b.ToTable("artifact_definition_relationships", (string)null);
@@ -350,6 +365,47 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasIndex("EffectiveFromUtc", "EffectiveToUtc");
 
                     b.ToTable("artifact_definition_versions", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactRelationshipReplacement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("EffectiveFromUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("RelationshipType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid>("ReplacedTargetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ReplacementTargetId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RelationshipType", "ReplacementTargetId");
+
+                    b.HasIndex("RelationshipType", "ReplacedTargetId", "EffectiveFromUtc")
+                        .IsUnique()
+                        .HasDatabaseName("IX_artifact_relationship_replacements_RelationshipType_Replac~1");
+
+                    b.ToTable("artifact_relationship_replacements", (string)null);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactVersion", b =>
@@ -548,6 +604,78 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasIndex("Status");
 
                     b.ToTable("assessments", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentArtifactRelationship", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtifactDefinitionVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentArtifactRequirementId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("LogicalNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ReferenceMode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("RelationshipType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<DateTime>("ResolvedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ResolvedTargetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ResolvedTargetVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SourceDefinitionRelationshipId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TargetVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("WasReplacementResolved")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArtifactDefinitionVersionId");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("LogicalNodeId");
+
+                    b.HasIndex("RelationshipType");
+
+                    b.HasIndex("ResolvedTargetId");
+
+                    b.HasIndex("TargetId");
+
+                    b.HasIndex("AssessmentArtifactRequirementId", "SourceDefinitionRelationshipId")
+                        .IsUnique();
+
+                    b.ToTable("assessment_artifact_relationships", (string)null);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentArtifactRequirement", b =>
@@ -1598,6 +1726,17 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired();
 
                     b.Navigation("Artifact");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentArtifactRelationship", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.AssessmentArtifactRequirement", "Requirement")
+                        .WithMany()
+                        .HasForeignKey("AssessmentArtifactRequirementId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Requirement");
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentArtifactRequirement", b =>

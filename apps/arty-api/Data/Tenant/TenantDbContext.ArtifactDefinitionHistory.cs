@@ -14,6 +14,7 @@ public partial class TenantDbContext
         RejectPublishedArtifactDefinitionIdentityMutation();
         RejectRetiredArtifactDefinitionReactivation();
         RejectAssessmentRequirementRetargeting();        RejectArtifactDefinitionAuditMutation();
+        RejectArtifactRelationshipHistoryMutation();
 
     }
 
@@ -185,5 +186,33 @@ public partial class TenantDbContext
         {
             throw new InvalidOperationException(
                 "Artifact Definition audit events are immutable.");
+        }
+    }
+    private void RejectArtifactRelationshipHistoryMutation()
+    {
+        if (ChangeTracker
+            .Entries<AssessmentArtifactRelationship>()
+            .Any(
+                x =>
+                    x.State ==
+                        EntityState.Modified ||
+                    x.State ==
+                        EntityState.Deleted))
+        {
+            throw new InvalidOperationException(
+                "Assessment Artifact relationships are immutable provenance snapshots.");
+        }
+
+        if (ChangeTracker
+            .Entries<ArtifactRelationshipReplacement>()
+            .Any(
+                x =>
+                    x.State ==
+                        EntityState.Modified ||
+                    x.State ==
+                        EntityState.Deleted))
+        {
+            throw new InvalidOperationException(
+                "Artifact relationship replacement history is append only.");
         }
     }}
