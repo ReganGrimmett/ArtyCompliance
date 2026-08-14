@@ -15,6 +15,7 @@ public partial class TenantDbContext
         RejectRetiredArtifactDefinitionReactivation();
         RejectAssessmentRequirementRetargeting();        RejectArtifactDefinitionAuditMutation();
         RejectArtifactRelationshipHistoryMutation();
+        RejectArtifactLifecycleHistoryMutation();
 
     }
 
@@ -214,5 +215,81 @@ public partial class TenantDbContext
         {
             throw new InvalidOperationException(
                 "Artifact relationship replacement history is append only.");
+        }
+    }
+    private void RejectArtifactLifecycleHistoryMutation()
+    {
+        if (ChangeTracker
+            .Entries<ArtifactLifecycleEvent>()
+            .Any(
+                x =>
+                    x.State ==
+                        EntityState.Modified ||
+                    x.State ==
+                        EntityState.Deleted))
+        {
+            throw new InvalidOperationException(
+                "Artifact lifecycle history is immutable.");
+        }
+
+        if (ChangeTracker
+            .Entries<AssessmentArtifactVersionBinding>()
+            .Any(
+                x =>
+                    x.State ==
+                        EntityState.Modified ||
+                    x.State ==
+                        EntityState.Deleted))
+        {
+            throw new InvalidOperationException(
+                "Assessment Artifact version bindings are immutable.");
+        }
+
+        if (ChangeTracker
+            .Entries<ArtifactVersion>()
+            .Any(
+                x =>
+                    x.State ==
+                        EntityState.Deleted))
+        {
+            throw new InvalidOperationException(
+                "Artifact versions cannot be deleted.");
+        }
+
+        foreach (
+            var entry
+            in ChangeTracker
+                .Entries<ArtifactVersion>()
+                .Where(
+                    x =>
+                        x.State ==
+                            EntityState.Modified))
+        {
+            var finalizedAtUtc =
+                entry.Property(
+                        x => x.FinalizedAtUtc)
+                    .OriginalValue;
+
+            if (finalizedAtUtc.HasValue)
+            {
+                throw new InvalidOperationException(
+                    "Finalized Artifact versions are immutable.");
+            }
+
+            if (
+                entry.Property(x => x.ArtifactId)
+                    .IsModified ||
+                entry.Property(x => x.VersionNumber)
+                    .IsModified ||
+                entry.Property(x => x.StorageObjectKey)
+                    .IsModified ||
+                entry.Property(x => x.FileSizeBytes)
+                    .IsModified ||
+                entry.Property(x => x.Sha256Hash)
+                    .IsModified)
+            {
+                throw new InvalidOperationException(
+                    "Artifact version evidence identity is immutable after creation.");
+            }
         }
     }}

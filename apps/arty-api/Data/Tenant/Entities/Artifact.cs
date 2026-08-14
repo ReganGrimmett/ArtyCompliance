@@ -26,4 +26,20 @@ public class Artifact
 
     public ICollection<ArtifactVersion> Versions { get; set; } =
         new List<ArtifactVersion>();
+
+
+    /*
+     * Exact immutable evidence version currently accepted
+     * for assessment use.
+     */
+    public Guid? CurrentFinalizedVersionId { get; set; }
+
+    public string? ArchivedFromStatus { get; set; }
+
+    public string? ArchiveReason { get; set; }
+
+    public DateTime? RestoredAtUtc { get; set; }
+
+    public Guid ConcurrencyToken { get; set; } =
+        Guid.NewGuid();
 }

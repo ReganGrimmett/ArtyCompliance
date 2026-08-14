@@ -25,4 +25,29 @@ public class ArtifactVersion
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
     public Artifact Artifact { get; set; } = null!;
+
+
+    public string LifecycleState { get; set; } =
+        "Draft";
+
+    /*
+     * Evidence freshness is evaluated dynamically.
+     */
+    public DateTime? EvidenceObservedAtUtc { get; set; }
+
+    public DateTime? FreshUntilUtc { get; set; }
+
+    public DateTime? ExpiresAtUtc { get; set; }
+
+    public DateTime? FinalizedAtUtc { get; set; }
+
+    public Guid? FinalizedByUserId { get; set; }
+
+    /*
+     * Forward replacement provenance. The superseded
+     * historical version itself remains unchanged.
+     */
+    public Guid? ReplacesVersionId { get; set; }
+
+    public string? ReplacementReason { get; set; }
 }

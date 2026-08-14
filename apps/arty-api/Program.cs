@@ -402,6 +402,7 @@ app.MapAssessmentsEndpoints();
 app.MapFrameworksEndpoints();
 app.MapDefinitionSchemasEndpoints();
 app.MapArtifactDefinitionsEndpoints();
+app.MapArtifactLifecycleEndpoints();
 app.MapAssessmentFrameworkEndpoints();
 
 
