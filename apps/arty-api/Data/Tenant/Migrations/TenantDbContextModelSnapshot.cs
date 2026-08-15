@@ -4481,6 +4481,158 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("assessment_poam_plans", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Readiness.AssessmentReadinessHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("ReadinessSnapshotId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SnapshotJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("ReadinessSnapshotId");
+
+                    b.HasIndex("TargetOrganizationId", "CreatedAtUtc");
+
+                    b.ToTable("assessment_readiness_history", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Readiness.AssessmentReadinessSnapshot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ActivePoamItems")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CalculatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CalculatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CalculationSnapshotJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("ClosedFindings")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("CompletionPercent")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)");
+
+                    b.Property<decimal>("DeterminationHealthPercent")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)");
+
+                    b.Property<int>("DeterminedAssessmentNodes")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("FindingHealthPercent")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)");
+
+                    b.Property<int>("MetAssessmentNodes")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("NaAssessmentNodes")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("NotMetAssessmentNodes")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("OpenFindings")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("OverallPercent")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)");
+
+                    b.Property<int>("OverduePoamItems")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("PoamHealthPercent")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)");
+
+                    b.Property<string>("PolicyProfile")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("ResolvedFindings")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("StatusKey")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("TotalAssessmentNodes")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UnderReviewFindings")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId", "CalculatedAtUtc");
+
+                    b.HasIndex("AssessmentId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("UX_assessment_readiness_sequence");
+
+                    b.ToTable("assessment_readiness_snapshots", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.WorkManagement.AssessmentResourceAssignment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5523,6 +5675,30 @@ namespace Arty.Api.Data.Tenant.Migrations
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Poam.AssessmentPoamPlan", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Readiness.AssessmentReadinessHistory", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Readiness.AssessmentReadinessSnapshot", null)
+                        .WithMany()
+                        .HasForeignKey("ReadinessSnapshotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Readiness.AssessmentReadinessSnapshot", b =>
                 {
                     b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
                         .WithMany()

@@ -167,6 +167,15 @@ public static class ArtyPermissions
             "work.assign";
     }
 
+    public static class Readiness
+    {
+        public const string View =
+            "readiness.view";
+
+        public const string Recalculate =
+            "readiness.recalculate";
+    }
+
 public static IReadOnlyList<string> All { get; } =
         new[]
         {
@@ -225,6 +234,9 @@ public static IReadOnlyList<string> All { get; } =
             Work.Create,
             Work.Manage,
             Work.Assign,
+
+            Readiness.View,
+            Readiness.Recalculate,
         };
 
     private static readonly HashSet<string>

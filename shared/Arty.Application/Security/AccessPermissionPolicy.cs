@@ -19,6 +19,7 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Poam.View,
                     ArtyPermissions.Calendar.View,
                     ArtyPermissions.Work.View,
+                    ArtyPermissions.Readiness.View,
 },
                 StringComparer.Ordinal);
 
@@ -58,6 +59,8 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Work.Create,
                     ArtyPermissions.Work.Manage,
                     ArtyPermissions.Work.Assign,
+                    ArtyPermissions.Readiness.View,
+                    ArtyPermissions.Readiness.Recalculate,
 },
                 StringComparer.Ordinal);
 
@@ -84,6 +87,7 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Poam.Validate,
                     ArtyPermissions.Calendar.View,
                     ArtyPermissions.Work.View,
+                    ArtyPermissions.Readiness.View,
 },
                 StringComparer.Ordinal);
 

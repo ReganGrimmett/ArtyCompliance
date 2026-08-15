@@ -262,6 +262,9 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.WorkManagement.WorkManagementTenantService>();
 
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Readiness.ReadinessTenantService>();
+
 var app = builder.Build();
 
 
@@ -448,6 +451,9 @@ Arty.Api.Endpoints.CalendarEndpoints
     .MapCalendarEndpoints(app);
 Arty.Api.Endpoints.WorkManagementEndpoints
     .MapWorkManagementEndpoints(app);
+
+Arty.Api.Endpoints.ReadinessEndpoints
+    .MapReadinessEndpoints(app);
 
 app.Run();
 
