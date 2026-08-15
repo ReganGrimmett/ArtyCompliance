@@ -76,6 +76,35 @@ public static class ArtyPermissions
             "report.export";
     }
 
+    public static class Document
+    {
+        public const string View =
+            "document.view";
+
+        public const string Create =
+            "document.create";
+
+        public const string Manage =
+            "document.manage";
+
+        public const string Upload =
+            "document.upload";
+
+        public const string Review =
+            "document.review";
+
+        public const string Approve =
+            "document.approve";
+
+        public const string Finalize =
+            "document.finalize";
+
+        public const string Export =
+            "document.export";
+
+        public const string ManageTemplates =
+            "document.templates.manage";
+    }
     public static IReadOnlyList<string> All { get; } =
         new[]
         {
@@ -102,8 +131,17 @@ public static class ArtyPermissions
             Technology.Manage,
 
             Report.View,
-            Report.Export
-        };
+            Report.Export,
+
+            Document.View,
+            Document.Create,
+            Document.Manage,
+            Document.Upload,
+            Document.Review,
+            Document.Approve,
+            Document.Finalize,
+            Document.Export,
+            Document.ManageTemplates,};
 
     private static readonly HashSet<string>
         KnownPermissions =

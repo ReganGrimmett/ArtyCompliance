@@ -22,6 +22,697 @@ namespace Arty.Api.Data.Tenant.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.DocumentationStackTemplate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CurrentPublishedVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("NextVersionNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("OwnerOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("StableKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurrentPublishedVersionId");
+
+                    b.HasIndex("TargetOrganizationId", "Scope", "OwnerOrganizationId", "StableKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_document_stack_scope_owner_key");
+
+                    b.ToTable("documentation_stack_templates", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.DocumentationStackTemplateItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DisplayNameOverride")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<Guid>("DocumentationStackTemplateVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("ManagedDocumentDefinitionVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ManagedDocumentDefinitionVersionId");
+
+                    b.HasIndex("DocumentationStackTemplateVersionId", "SortOrder")
+                        .IsUnique();
+
+                    b.ToTable("documentation_stack_template_items", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.DocumentationStackTemplateVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("DocumentationStackTemplateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<DateTime?>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("PublishedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentationStackTemplateId", "VersionNumber")
+                        .IsUnique();
+
+                    b.ToTable("documentation_stack_template_versions", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.FrameworkSourceDocumentLink", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("FrameworkNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FrameworkVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("ManagedDocumentVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("PageEnd")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PageStart")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SectionAnchor")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("SourceRole")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FrameworkNodeId");
+
+                    b.HasIndex("FrameworkVersionId");
+
+                    b.HasIndex("ManagedDocumentVersionId");
+
+                    b.HasIndex("FrameworkVersionId", "SourceRole", "FrameworkNodeId");
+
+                    b.ToTable("framework_source_document_links", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.ManagedDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ArchivedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ArchivedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BindingMode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("CarryForwardFromDocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CategoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CurrentVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("FinalizedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("FinalizedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsFinalized")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("ManagedDocumentDefinitionVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("NextVersionNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("PinnedSourceDocumentVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("SourceManagedDocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("WorkflowState")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("CarryForwardFromDocumentId");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("CurrentVersionId");
+
+                    b.HasIndex("IsArchived");
+
+                    b.HasIndex("ManagedDocumentDefinitionVersionId");
+
+                    b.HasIndex("PinnedSourceDocumentVersionId");
+
+                    b.HasIndex("SourceManagedDocumentId");
+
+                    b.HasIndex("WorkflowState");
+
+                    b.ToTable("managed_documents", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.ManagedDocumentCategory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSystemBaseline")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<Guid?>("OwnerOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ParentCategoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("StableKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParentCategoryId");
+
+                    b.HasIndex("TargetOrganizationId", "Scope", "OwnerOrganizationId", "StableKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_managed_doc_category_scope_owner_key");
+
+                    b.ToTable("managed_document_categories", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.ManagedDocumentDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ArchivedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ArchivedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CurrentPublishedVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSystemBaseline")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("NextVersionNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("OwnerOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("StableKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurrentPublishedVersionId");
+
+                    b.HasIndex("IsArchived");
+
+                    b.HasIndex("TargetOrganizationId", "Scope", "OwnerOrganizationId", "StableKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_managed_doc_def_scope_owner_key");
+
+                    b.ToTable("managed_document_definitions", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.ManagedDocumentDefinitionVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CategoryKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("DocumentTypeKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("ManagedDocumentDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("MetadataSchemaJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<DateTime?>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("PublishedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("TemplateContentType")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<long?>("TemplateFileSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TemplateSha256Hash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("TemplateStorageObjectKey")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("State");
+
+                    b.HasIndex("ManagedDocumentDefinitionId", "VersionNumber")
+                        .IsUnique();
+
+                    b.ToTable("managed_document_definition_versions", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.ManagedDocumentMapping", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ManagedDocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ManagedDocumentVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int?>("PageEnd")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PageStart")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RelationshipType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("SectionAnchor")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TargetStableKey")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ManagedDocumentId");
+
+                    b.HasIndex("ManagedDocumentVersionId");
+
+                    b.HasIndex("TargetType", "TargetId");
+
+                    b.ToTable("managed_document_mappings", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.ManagedDocumentRegistryAuditEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DetailJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("EntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("FromState")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("ManagedDocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ManagedDocumentVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ToState")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorUserId");
+
+                    b.HasIndex("CreatedAtUtc");
+
+                    b.HasIndex("ManagedDocumentId");
+
+                    b.HasIndex("ManagedDocumentVersionId");
+
+                    b.HasIndex("EntityType", "EntityId");
+
+                    b.ToTable("managed_document_registry_audit_events", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.ManagedDocumentVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("ManagedDocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("MetadataJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTime?>("ScanCompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ScanResultByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SecurityState")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Sha256Hash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("StorageObjectKey")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SecurityState");
+
+                    b.HasIndex("StorageObjectKey")
+                        .IsUnique();
+
+                    b.HasIndex("ManagedDocumentId", "VersionNumber")
+                        .IsUnique();
+
+                    b.ToTable("managed_document_versions", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.Artifact", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2817,6 +3508,98 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsUnique();
 
                     b.ToTable("technology_taxonomy_values", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.DocumentationStackTemplateItem", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Documents.DocumentationStackTemplateVersion", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentationStackTemplateVersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Documents.ManagedDocumentDefinitionVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ManagedDocumentDefinitionVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.DocumentationStackTemplateVersion", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Documents.DocumentationStackTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentationStackTemplateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.FrameworkSourceDocumentLink", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Documents.ManagedDocumentVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ManagedDocumentVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.ManagedDocument", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.Documents.ManagedDocumentCategory", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.Documents.ManagedDocumentDefinitionVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ManagedDocumentDefinitionVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.ManagedDocumentCategory", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Documents.ManagedDocumentCategory", null)
+                        .WithMany()
+                        .HasForeignKey("ParentCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.ManagedDocumentDefinitionVersion", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Documents.ManagedDocumentDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("ManagedDocumentDefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.ManagedDocumentMapping", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Documents.ManagedDocument", null)
+                        .WithMany()
+                        .HasForeignKey("ManagedDocumentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Documents.ManagedDocumentVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ManagedDocumentVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Documents.ManagedDocumentVersion", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Documents.ManagedDocument", null)
+                        .WithMany()
+                        .HasForeignKey("ManagedDocumentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.Artifact", b =>

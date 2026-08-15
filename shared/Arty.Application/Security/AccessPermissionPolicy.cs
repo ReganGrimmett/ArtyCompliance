@@ -13,8 +13,9 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Assessment.View,
                     ArtyPermissions.Framework.View,
                     ArtyPermissions.Artifact.View,
-                    ArtyPermissions.Report.View
-                },
+                    ArtyPermissions.Report.View,
+                                    ArtyPermissions.Document.View,
+},
                 StringComparer.Ordinal);
 
     private static readonly IReadOnlySet<string>
@@ -34,8 +35,13 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Artifact.Upload,
 
                     ArtyPermissions.Report.View,
-                    ArtyPermissions.Report.Export
-                },
+                    ArtyPermissions.Report.Export,
+                                    ArtyPermissions.Document.View,
+                    ArtyPermissions.Document.Create,
+                    ArtyPermissions.Document.Manage,
+                    ArtyPermissions.Document.Upload,
+                    ArtyPermissions.Document.Export,
+},
                 StringComparer.Ordinal);
 
     private static readonly IReadOnlySet<string>
@@ -52,8 +58,10 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Artifact.View,
                     ArtyPermissions.Artifact.Review,
 
-                    ArtyPermissions.Report.View
-                },
+                    ArtyPermissions.Report.View,
+                                    ArtyPermissions.Document.View,
+                    ArtyPermissions.Document.Review,
+},
                 StringComparer.Ordinal);
 
     public static IReadOnlySet<string> Apply(

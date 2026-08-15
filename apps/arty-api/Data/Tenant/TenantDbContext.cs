@@ -1,4 +1,5 @@
 using Arty.Api.Data.Tenant.Entities;
+using Arty.Api.Data.Tenant.Documents;
 using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data.Tenant;
@@ -79,9 +80,54 @@ public partial class TenantDbContext : DbContext
     public DbSet<CustomFieldValueRevision>
         CustomFieldValueRevisions =>
             Set<CustomFieldValueRevision>();
+    public DbSet<ManagedDocumentDefinition>
+        ManagedDocumentDefinitions =>
+            Set<ManagedDocumentDefinition>();
+
+    public DbSet<ManagedDocumentDefinitionVersion>
+        ManagedDocumentDefinitionVersions =>
+            Set<ManagedDocumentDefinitionVersion>();
+
+    public DbSet<ManagedDocumentCategory>
+        ManagedDocumentCategories =>
+            Set<ManagedDocumentCategory>();
+
+    public DbSet<DocumentationStackTemplate>
+        DocumentationStackTemplates =>
+            Set<DocumentationStackTemplate>();
+
+    public DbSet<DocumentationStackTemplateVersion>
+        DocumentationStackTemplateVersions =>
+            Set<DocumentationStackTemplateVersion>();
+
+    public DbSet<DocumentationStackTemplateItem>
+        DocumentationStackTemplateItems =>
+            Set<DocumentationStackTemplateItem>();
+
+    public DbSet<ManagedDocument>
+        ManagedDocuments =>
+            Set<ManagedDocument>();
+
+    public DbSet<ManagedDocumentVersion>
+        ManagedDocumentVersions =>
+            Set<ManagedDocumentVersion>();
+
+    public DbSet<ManagedDocumentMapping>
+        ManagedDocumentMappings =>
+            Set<ManagedDocumentMapping>();
+
+    public DbSet<FrameworkSourceDocumentLink>
+        FrameworkSourceDocumentLinks =>
+            Set<FrameworkSourceDocumentLink>();
+
+    public DbSet<ManagedDocumentRegistryAuditEvent>
+        ManagedDocumentRegistryAuditEvents =>
+            Set<ManagedDocumentRegistryAuditEvent>();
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)
     {
+        ManagedDocumentModelConfiguration.Configure(modelBuilder);
+
         modelBuilder.ConfigureArtifactDefinitionPersistence();
         modelBuilder.ConfigureArtifactDefinitionAuditPersistence();
         modelBuilder.ConfigureArtifactRelationshipPersistence();

@@ -249,6 +249,9 @@ builder.Services.AddSingleton<
 builder.Services.AddSingleton<
     Arty.Application.Artifacts.IArtifactMalwareScanner,
     Arty.Api.Data.Tenant.Artifacts.DisabledArtifactMalwareScanner>();
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Documents.ManagedDocumentRegistryTenantService>();
+
 var app = builder.Build();
 
 
@@ -422,6 +425,8 @@ app.MapArtifactsEndpoints();
 app.MapArtifactVersionsEndpoints();
 
 
+Arty.Api.Endpoints.ManagedDocumentRegistryEndpoints
+    .MapManagedDocumentRegistryEndpoints(app);
 app.Run();
 
 
