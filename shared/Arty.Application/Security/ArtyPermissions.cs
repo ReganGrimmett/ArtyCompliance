@@ -140,6 +140,18 @@ public static class ArtyPermissions
         public const string Close =
             "finding.close";
     }
+    public static class Calendar
+    {
+        public const string View =
+            "calendar.view";
+
+        public const string Create =
+            "calendar.create";
+
+        public const string Manage =
+            "calendar.manage";
+    }
+
 public static IReadOnlyList<string> All { get; } =
         new[]
         {
@@ -189,6 +201,10 @@ public static IReadOnlyList<string> All { get; } =
             Poam.Manage,
             Poam.Validate,
             Poam.Close,
+
+            Calendar.View,
+            Calendar.Create,
+            Calendar.Manage,
         };
 
     private static readonly HashSet<string>

@@ -256,6 +256,8 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Poam.PoamTenantService>();builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Poam.PoamCloseoutTenantService>();
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.OperatingCalendar.CalendarTenantService>();
 
 var app = builder.Build();
 
@@ -438,6 +440,9 @@ Arty.Api.Endpoints.FindingEndpoints
 
 Arty.Api.Endpoints.PoamEndpoints
     .MapPoamEndpoints(app);
+
+Arty.Api.Endpoints.CalendarEndpoints
+    .MapCalendarEndpoints(app);
 app.Run();
 
 
