@@ -33,11 +33,24 @@ public static class AssessmentFrameworkEndpoints
 
         group.MapPut(
                 "/nodes/{assessmentNodeId:guid}",
-                UpdateDeterminationAsync)
+                RetiredLegacyDetermination)
             .RequirePermission(
-                ArtyPermissions.Assessment.Manage);
+                ArtyPermissions
+                    .AssessmentExecution
+                    .Determine);
     }
 
+    private static IResult
+        RetiredLegacyDetermination()
+    {
+        return Results.Problem(
+            title:
+                "Legacy assessment determination endpoint retired",
+            detail:
+                "Use the assessment execution workspace determination endpoint so concurrency, execution history, actor/target attribution, scoring, and readiness invalidation are enforced.",
+            statusCode:
+                StatusCodes.Status410Gone);
+    }
     private static async Task<IResult>
         GetAssessmentFrameworkAsync(
             Guid organizationId,

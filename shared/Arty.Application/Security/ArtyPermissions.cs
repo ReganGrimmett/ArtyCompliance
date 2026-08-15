@@ -167,6 +167,17 @@ public static class ArtyPermissions
             "work.assign";
     }
 
+    public static class AssessmentExecution
+    {
+        public const string View =
+            "assessment.execution.view";
+
+        public const string Edit =
+            "assessment.execution.edit";
+
+        public const string Determine =
+            "assessment.execution.determine";
+    }
     public static class Readiness
     {
         public const string View =
@@ -235,6 +246,9 @@ public static IReadOnlyList<string> All { get; } =
             Work.Manage,
             Work.Assign,
 
+            AssessmentExecution.View,
+            AssessmentExecution.Edit,
+            AssessmentExecution.Determine,
             Readiness.View,
             Readiness.Recalculate,
         };

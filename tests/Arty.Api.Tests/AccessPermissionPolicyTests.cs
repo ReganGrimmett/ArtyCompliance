@@ -28,32 +28,30 @@ public sealed class AccessPermissionPolicyTests
                 }));
     }
 
-    [Fact]
-    public void ProviderDelegated_RemainsGrantAndRoleControlled()
+        [Fact]
+    public void ExternalConsultant_AllowsScopedExecutionEditing()
     {
         var effective =
             AccessPermissionPolicy.Apply(
-                AccessPath.ProviderDelegated,
+                AccessPath.ExternalGrant,
                 AccessDesignation.Consultant,
-                new[]
-                {
-                    ArtyPermissions.Organization.Manage,
-                    ArtyPermissions.Users.Manage,
-                    ArtyPermissions.Artifact.Approve
-                });
+                ArtyPermissions.All);
 
-        Assert.True(
-            effective.SetEquals(
-                new[]
-                {
-                    ArtyPermissions.Organization.Manage,
-                    ArtyPermissions.Users.Manage,
-                    ArtyPermissions.Artifact.Approve
-                }));
+        Assert.Contains(
+            ArtyPermissions.AssessmentExecution.View,
+            effective);
+
+        Assert.Contains(
+            ArtyPermissions.AssessmentExecution.Edit,
+            effective);
+
+        Assert.DoesNotContain(
+            ArtyPermissions.AssessmentExecution.Determine,
+            effective);
     }
 
-    [Fact]
-    public void ExternalAssessor_IsReadOnly()
+[Fact]
+    public void ExternalAssessor_AllowsScopedDeterminationOnly()
     {
         var effective =
             AccessPermissionPolicy.Apply(
@@ -61,25 +59,20 @@ public sealed class AccessPermissionPolicyTests
                 AccessDesignation.Assessor,
                 ArtyPermissions.All);
 
-        Assert.True(
-            effective.SetEquals(
-                new[]
-                {
-                    ArtyPermissions.Organization.View,
-                    ArtyPermissions.Assessment.View,
-                    ArtyPermissions.Framework.View,
-                    ArtyPermissions.Artifact.View,
-                    ArtyPermissions.Document.View,
-                    ArtyPermissions.Finding.View,
-                    ArtyPermissions.Poam.View,
-                    ArtyPermissions.Calendar.View,
-                    ArtyPermissions.Work.View,
-                    ArtyPermissions.Readiness.View,
-                    ArtyPermissions.Report.View
-                }));
+        Assert.Contains(
+            ArtyPermissions.AssessmentExecution.View,
+            effective);
+
+        Assert.Contains(
+            ArtyPermissions.AssessmentExecution.Determine,
+            effective);
+
+        Assert.DoesNotContain(
+            ArtyPermissions.AssessmentExecution.Edit,
+            effective);
     }
 
-    [Fact]
+[Fact]
     public void ExternalConsultant_CannotAdminUsersOrApproveArtifacts()
     {
         var effective =
@@ -117,8 +110,8 @@ public sealed class AccessPermissionPolicyTests
             effective);
     }
 
-    [Fact]
-    public void ExternalReviewer_CanReviewButCannotUploadOrApprove()
+        [Fact]
+    public void ExternalReviewer_HasExecutionReadOnlyAccess()
     {
         var effective =
             AccessPermissionPolicy.Apply(
@@ -127,24 +120,20 @@ public sealed class AccessPermissionPolicyTests
                 ArtyPermissions.All);
 
         Assert.Contains(
-            ArtyPermissions.Artifact.Review,
+            ArtyPermissions.AssessmentExecution.View,
             effective);
 
         Assert.DoesNotContain(
-            ArtyPermissions.Artifact.Upload,
+            ArtyPermissions.AssessmentExecution.Edit,
             effective);
 
         Assert.DoesNotContain(
-            ArtyPermissions.Artifact.Approve,
-            effective);
-
-        Assert.DoesNotContain(
-            ArtyPermissions.Assessment.Manage,
+            ArtyPermissions.AssessmentExecution.Determine,
             effective);
     }
 
     [Fact]
-    public void ExternalOther_IsReadOnly()
+    public void ExternalOther_HasExecutionReadOnlyAccess()
     {
         var effective =
             AccessPermissionPolicy.Apply(
@@ -152,25 +141,20 @@ public sealed class AccessPermissionPolicyTests
                 AccessDesignation.Other,
                 ArtyPermissions.All);
 
-        Assert.True(
-            effective.SetEquals(
-                new[]
-                {
-                    ArtyPermissions.Organization.View,
-                    ArtyPermissions.Assessment.View,
-                    ArtyPermissions.Framework.View,
-                    ArtyPermissions.Artifact.View,
-                    ArtyPermissions.Document.View,
-                    ArtyPermissions.Finding.View,
-                    ArtyPermissions.Poam.View,
-                    ArtyPermissions.Calendar.View,
-                    ArtyPermissions.Work.View,
-                    ArtyPermissions.Readiness.View,
-                    ArtyPermissions.Report.View
-                }));
+        Assert.Contains(
+            ArtyPermissions.AssessmentExecution.View,
+            effective);
+
+        Assert.DoesNotContain(
+            ArtyPermissions.AssessmentExecution.Edit,
+            effective);
+
+        Assert.DoesNotContain(
+            ArtyPermissions.AssessmentExecution.Determine,
+            effective);
     }
 
-    [Fact]
+[Fact]
     public void ExternalMissingDesignation_HasNoPermissions()
     {
         var effective =

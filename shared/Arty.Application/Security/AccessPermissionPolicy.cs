@@ -20,9 +20,22 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Calendar.View,
                     ArtyPermissions.Work.View,
                     ArtyPermissions.Readiness.View,
+                    ArtyPermissions.AssessmentExecution.View,
 },
                 StringComparer.Ordinal);
 
+    private static readonly IReadOnlySet<string>
+        ExternalAssessorPermissions =
+            new HashSet<string>(
+                ExternalReadOnlyPermissions
+                    .Concat(
+                        new[]
+                        {
+                            ArtyPermissions
+                                .AssessmentExecution
+                                .Determine
+                        }),
+                StringComparer.Ordinal);
     private static readonly IReadOnlySet<string>
         ExternalConsultantPermissions =
             new HashSet<string>(
@@ -61,6 +74,8 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Work.Assign,
                     ArtyPermissions.Readiness.View,
                     ArtyPermissions.Readiness.Recalculate,
+                    ArtyPermissions.AssessmentExecution.View,
+                    ArtyPermissions.AssessmentExecution.Edit,
 },
                 StringComparer.Ordinal);
 
@@ -88,6 +103,7 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Calendar.View,
                     ArtyPermissions.Work.View,
                     ArtyPermissions.Readiness.View,
+                    ArtyPermissions.AssessmentExecution.View,
 },
                 StringComparer.Ordinal);
 
@@ -120,7 +136,7 @@ public static class AccessPermissionPolicy
             designation.Value switch
             {
                 AccessDesignation.Assessor =>
-                    ExternalReadOnlyPermissions,
+                    ExternalAssessorPermissions,
 
                 AccessDesignation.Consultant =>
                     ExternalConsultantPermissions,

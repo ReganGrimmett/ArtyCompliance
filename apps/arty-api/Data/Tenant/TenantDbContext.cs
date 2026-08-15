@@ -5,6 +5,7 @@ using Arty.Api.Data.Tenant.Poam;
 using Arty.Api.Data.Tenant.OperatingCalendar;
 using Arty.Api.Data.Tenant.WorkManagement;
 using Arty.Api.Data.Tenant.Readiness;
+using Arty.Api.Data.Tenant.Execution;
 using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data.Tenant;
@@ -146,6 +147,9 @@ public partial class TenantDbContext : DbContext
             modelBuilder);
 
         ReadinessModelConfiguration.Configure(
+            modelBuilder);
+
+        AssessmentExecutionModelConfiguration.Configure(
             modelBuilder);
 
         modelBuilder.ConfigureArtifactDefinitionPersistence();
