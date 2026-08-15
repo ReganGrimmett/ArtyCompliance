@@ -105,7 +105,24 @@ public static class ArtyPermissions
         public const string ManageTemplates =
             "document.templates.manage";
     }
-    public static IReadOnlyList<string> All { get; } =
+    public static class Finding
+    {
+        public const string View =
+            "finding.view";
+
+        public const string Create =
+            "finding.create";
+
+        public const string Manage =
+            "finding.manage";
+
+        public const string Review =
+            "finding.review";
+
+        public const string Close =
+            "finding.close";
+    }
+public static IReadOnlyList<string> All { get; } =
         new[]
         {
             Organization.View,
@@ -141,7 +158,14 @@ public static class ArtyPermissions
             Document.Approve,
             Document.Finalize,
             Document.Export,
-            Document.ManageTemplates,};
+            Document.ManageTemplates,
+
+            Finding.View,
+            Finding.Create,
+            Finding.Manage,
+            Finding.Review,
+            Finding.Close,
+        };
 
     private static readonly HashSet<string>
         KnownPermissions =

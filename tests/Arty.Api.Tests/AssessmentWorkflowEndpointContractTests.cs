@@ -89,8 +89,8 @@ public sealed class AssessmentWorkflowEndpointContractTests
                 .Where(
                     x =>
                         x.RoutePattern.RawText?
-                            .Contains(
-                                "/workflow",
+                            .StartsWith(
+                                "/api/organizations/{organizationId:guid}/assessments/{assessmentId:guid}/workflow",
                                 StringComparison.Ordinal) ==
                             true)
                 .ToArray();
