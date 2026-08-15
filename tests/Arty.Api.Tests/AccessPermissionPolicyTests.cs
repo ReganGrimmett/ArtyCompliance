@@ -71,6 +71,7 @@ public sealed class AccessPermissionPolicyTests
                     ArtyPermissions.Artifact.View,
                     ArtyPermissions.Document.View,
                     ArtyPermissions.Finding.View,
+                    ArtyPermissions.Poam.View,
                     ArtyPermissions.Report.View
                 }));
     }
@@ -158,6 +159,7 @@ public sealed class AccessPermissionPolicyTests
                     ArtyPermissions.Artifact.View,
                     ArtyPermissions.Document.View,
                     ArtyPermissions.Finding.View,
+                    ArtyPermissions.Poam.View,
                     ArtyPermissions.Report.View
                 }));
     }

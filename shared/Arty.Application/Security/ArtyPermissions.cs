@@ -105,6 +105,24 @@ public static class ArtyPermissions
         public const string ManageTemplates =
             "document.templates.manage";
     }
+    public static class Poam
+    {
+        public const string View =
+            "poam.view";
+
+        public const string Create =
+            "poam.create";
+
+        public const string Manage =
+            "poam.manage";
+
+        public const string Validate =
+            "poam.validate";
+
+        public const string Close =
+            "poam.close";
+    }
+
     public static class Finding
     {
         public const string View =
@@ -165,6 +183,12 @@ public static IReadOnlyList<string> All { get; } =
             Finding.Manage,
             Finding.Review,
             Finding.Close,
+
+            Poam.View,
+            Poam.Create,
+            Poam.Manage,
+            Poam.Validate,
+            Poam.Close,
         };
 
     private static readonly HashSet<string>

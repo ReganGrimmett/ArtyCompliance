@@ -1,6 +1,7 @@
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Api.Data.Tenant.Documents;
 using Arty.Api.Data.Tenant.Findings;
+using Arty.Api.Data.Tenant.Poam;
 using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data.Tenant;
@@ -130,6 +131,9 @@ public partial class TenantDbContext : DbContext
         ManagedDocumentModelConfiguration.Configure(modelBuilder);
 
         FindingModelConfiguration.Configure(
+            modelBuilder);
+
+        PoamModelConfiguration.Configure(
             modelBuilder);
 
         modelBuilder.ConfigureArtifactDefinitionPersistence();

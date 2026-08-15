@@ -16,6 +16,7 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Report.View,
                                     ArtyPermissions.Document.View,
                     ArtyPermissions.Finding.View,
+                    ArtyPermissions.Poam.View,
 },
                 StringComparer.Ordinal);
 
@@ -45,6 +46,9 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Finding.View,
                     ArtyPermissions.Finding.Create,
                     ArtyPermissions.Finding.Manage,
+                    ArtyPermissions.Poam.View,
+                    ArtyPermissions.Poam.Create,
+                    ArtyPermissions.Poam.Manage,
 },
                 StringComparer.Ordinal);
 
@@ -67,6 +71,8 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Document.Review,
                     ArtyPermissions.Finding.View,
                     ArtyPermissions.Finding.Review,
+                    ArtyPermissions.Poam.View,
+                    ArtyPermissions.Poam.Validate,
 },
                 StringComparer.Ordinal);
 

@@ -253,6 +253,8 @@ builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Documents.ManagedDocumentRegistryTenantService>();
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Findings.FindingTenantService>();
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Poam.PoamTenantService>();
 
 var app = builder.Build();
 
@@ -432,6 +434,9 @@ Arty.Api.Endpoints.ManagedDocumentRegistryEndpoints
 
 Arty.Api.Endpoints.FindingEndpoints
     .MapFindingEndpoints(app);
+
+Arty.Api.Endpoints.PoamEndpoints
+    .MapPoamEndpoints(app);
 app.Run();
 
 
