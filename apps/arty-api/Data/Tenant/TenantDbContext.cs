@@ -3,6 +3,7 @@ using Arty.Api.Data.Tenant.Documents;
 using Arty.Api.Data.Tenant.Findings;
 using Arty.Api.Data.Tenant.Poam;
 using Arty.Api.Data.Tenant.OperatingCalendar;
+using Arty.Api.Data.Tenant.WorkManagement;
 using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data.Tenant;
@@ -138,6 +139,9 @@ public partial class TenantDbContext : DbContext
             modelBuilder);
 
         CalendarModelConfiguration.Configure(
+            modelBuilder);
+
+        WorkManagementModelConfiguration.Configure(
             modelBuilder);
 
         modelBuilder.ConfigureArtifactDefinitionPersistence();

@@ -152,6 +152,21 @@ public static class ArtyPermissions
             "calendar.manage";
     }
 
+    public static class Work
+    {
+        public const string View =
+            "work.view";
+
+        public const string Create =
+            "work.create";
+
+        public const string Manage =
+            "work.manage";
+
+        public const string Assign =
+            "work.assign";
+    }
+
 public static IReadOnlyList<string> All { get; } =
         new[]
         {
@@ -205,6 +220,11 @@ public static IReadOnlyList<string> All { get; } =
             Calendar.View,
             Calendar.Create,
             Calendar.Manage,
+
+            Work.View,
+            Work.Create,
+            Work.Manage,
+            Work.Assign,
         };
 
     private static readonly HashSet<string>

@@ -73,6 +73,7 @@ public sealed class AccessPermissionPolicyTests
                     ArtyPermissions.Finding.View,
                     ArtyPermissions.Poam.View,
                     ArtyPermissions.Calendar.View,
+                    ArtyPermissions.Work.View,
                     ArtyPermissions.Report.View
                 }));
     }
@@ -162,6 +163,7 @@ public sealed class AccessPermissionPolicyTests
                     ArtyPermissions.Finding.View,
                     ArtyPermissions.Poam.View,
                     ArtyPermissions.Calendar.View,
+                    ArtyPermissions.Work.View,
                     ArtyPermissions.Report.View
                 }));
     }
