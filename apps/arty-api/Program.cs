@@ -254,7 +254,8 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Findings.FindingTenantService>();
 builder.Services.AddScoped<
-    Arty.Api.Data.Tenant.Poam.PoamTenantService>();
+    Arty.Api.Data.Tenant.Poam.PoamTenantService>();builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Poam.PoamCloseoutTenantService>();
 
 var app = builder.Build();
 

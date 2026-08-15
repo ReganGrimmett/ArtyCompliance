@@ -3745,6 +3745,175 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("assessment_finding_links", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Poam.AssessmentPoamCloseoutAssessment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AssessmentTrackKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("AttemptNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("AuthorityKind")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("AuthorityOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("PerformedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PlanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("RecordedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RecordedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SnapshotJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlanId", "AttemptNumber")
+                        .IsUnique()
+                        .HasDatabaseName("UX_assessment_poam_closeout_attempt");
+
+                    b.HasIndex("PlanId", "PerformedAtUtc");
+
+                    b.ToTable("assessment_poam_closeout_assessments", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Poam.AssessmentPoamCloseoutItemResult", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentFrameworkNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CloseoutAssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DeterminationSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<bool>("IsRemediated")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("PoamItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RequirementStableKeySnapshot")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentFrameworkNodeId");
+
+                    b.HasIndex("PoamItemId");
+
+                    b.HasIndex("CloseoutAssessmentId", "PoamItemId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_assessment_poam_closeout_item");
+
+                    b.ToTable("assessment_poam_closeout_item_results", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Poam.AssessmentPoamEvidenceLink", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsRevoked")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("LinkType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("MilestoneId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("PlanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("PoamItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RevocationReason")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime?>("RevokedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("RevokedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TargetStableKey")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<Guid?>("TargetVersionId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MilestoneId");
+
+                    b.HasIndex("PlanId");
+
+                    b.HasIndex("PoamItemId");
+
+                    b.HasIndex("PlanId", "IsRevoked");
+
+                    b.HasIndex("LinkType", "TargetId", "TargetVersionId");
+
+                    b.ToTable("assessment_poam_evidence_links", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Poam.AssessmentPoamHistory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3996,6 +4165,10 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.Property<Guid>("AssessmentId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("AssessmentTrackKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<DateTime?>("ClosedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -4644,6 +4817,55 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasForeignKey("FindingId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Poam.AssessmentPoamCloseoutAssessment", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Poam.AssessmentPoamPlan", null)
+                        .WithMany()
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Poam.AssessmentPoamCloseoutItemResult", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.AssessmentFrameworkNode", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentFrameworkNodeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Poam.AssessmentPoamCloseoutAssessment", null)
+                        .WithMany()
+                        .HasForeignKey("CloseoutAssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Poam.AssessmentPoamItem", null)
+                        .WithMany()
+                        .HasForeignKey("PoamItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Poam.AssessmentPoamEvidenceLink", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Poam.AssessmentPoamMilestone", null)
+                        .WithMany()
+                        .HasForeignKey("MilestoneId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.Poam.AssessmentPoamPlan", null)
+                        .WithMany()
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Poam.AssessmentPoamItem", null)
+                        .WithMany()
+                        .HasForeignKey("PoamItemId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Poam.AssessmentPoamHistory", b =>

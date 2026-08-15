@@ -108,6 +108,121 @@ public static class CmmcPoamPolicyProfiles
         "CMMC-32CFR170-V1";
 }
 
+public static class CmmcAssessmentTrackKeys
+{
+    public const string Level2Self =
+        "CMMC-L2-Self";
+
+    public const string Level2Certification =
+        "CMMC-L2-Certification";
+
+    public const string Level3Certification =
+        "CMMC-L3-Certification";
+}
+
+public static class CmmcCloseoutAuthorityKinds
+{
+    public const string OrganizationSelfAssessment =
+        "OrganizationSelfAssessment";
+
+    public const string C3Pao =
+        "C3PAO";
+
+    public const string DcmaDibcac =
+        "DCMA-DIBCAC";
+}
+
+public static class CmmcCloseoutOutcomes
+{
+    public const string Successful =
+        "Successful";
+
+    public const string Failed =
+        "Failed";
+}
+
+public sealed record CmmcCloseoutAuthorityResult(
+    bool IsValid,
+    string ReasonCode,
+    string Reason);
+
+public static class CmmcCloseoutRules
+{
+    public static CmmcCloseoutAuthorityResult
+        ValidateAuthority(
+            string? assessmentTrackKey,
+            string? authorityKind)
+    {
+        var expected =
+            assessmentTrackKey switch
+            {
+                CmmcAssessmentTrackKeys.Level2Self =>
+                    CmmcCloseoutAuthorityKinds
+                        .OrganizationSelfAssessment,
+
+                CmmcAssessmentTrackKeys.Level2Certification =>
+                    CmmcCloseoutAuthorityKinds
+                        .C3Pao,
+
+                CmmcAssessmentTrackKeys.Level3Certification =>
+                    CmmcCloseoutAuthorityKinds
+                        .DcmaDibcac,
+
+                _ => null
+            };
+
+        if (expected is null)
+        {
+            return new(
+                false,
+                "UnsupportedAssessmentTrack",
+                "The CMMC assessment track does not define a POA&M closeout authority.");
+        }
+
+        if (!string.Equals(
+                expected,
+                authorityKind,
+                StringComparison.Ordinal))
+        {
+            return new(
+                false,
+                "IncorrectCloseoutAuthority",
+                $"The required closeout authority for '{assessmentTrackKey}' is '{expected}'.");
+        }
+
+        return new(
+            true,
+            "ValidCloseoutAuthority",
+            "The closeout authority matches the CMMC assessment track.");
+    }
+}
+
+public static class PoamEvidenceLinkTypes
+{
+    public const string AssessmentNode =
+        "AssessmentNode";
+
+    public const string Finding =
+        "Finding";
+
+    public const string ArtifactVersion =
+        "ArtifactVersion";
+
+    public const string ManagedDocumentVersion =
+        "ManagedDocumentVersion";
+
+    public static IReadOnlySet<string> All { get; } =
+        new HashSet<string>(
+            new[]
+            {
+                AssessmentNode,
+                Finding,
+                ArtifactVersion,
+                ManagedDocumentVersion
+            },
+            StringComparer.Ordinal);
+}
+
 public static class CmmcPoamLevels
 {
     public const string Level1 =

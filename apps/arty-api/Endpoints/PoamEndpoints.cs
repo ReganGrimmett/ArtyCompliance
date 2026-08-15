@@ -247,6 +247,7 @@ public static class PoamEndpoints
                 TransitionPoamPlanRequest request,
                 TenantDbContextResolver resolver,
                 PoamTenantService service,
+                PoamCloseoutTenantService closeoutService,
                 CancellationToken cancellationToken) =>
             {
                 if (request.ToState is not (
@@ -268,6 +269,20 @@ public static class PoamEndpoints
                             await resolver.CreateAsync(
                                 organizationId,
                                 cancellationToken);
+
+                        if (request.ToState ==
+                            PoamPlanStates.Closed)
+                        {
+                            return Results.Ok(
+                                await closeoutService.ClosePlanAsync(
+                                    tenantDb,
+                                    organizationId,
+                                    planId,
+                                    new ClosePoamPlanRequest(
+                                        request.ExpectedConcurrencyToken,
+                                        request.Comment),
+                                    cancellationToken));
+                        }
 
                         return Results.Ok(
                             await service.TransitionPlanAsync(
@@ -523,6 +538,154 @@ public static class PoamEndpoints
             .RequirePermission(
                 ArtyPermissions.Poam.Manage);
 
+        planGroup.MapGet(
+            "/{planId:guid}/evidence",
+            async (
+                Guid organizationId,
+                Guid planId,
+                bool includeRevoked,
+                TenantDbContextResolver resolver,
+                PoamCloseoutTenantService service,
+                CancellationToken cancellationToken) =>
+            {
+                return await ExecuteAsync(
+                    async () =>
+                    {
+                        await using var tenantDb =
+                            await resolver.CreateAsync(
+                                organizationId,
+                                cancellationToken);
+
+                        return Results.Ok(
+                            await service.ListEvidenceAsync(
+                                tenantDb,
+                                organizationId,
+                                planId,
+                                includeRevoked,
+                                cancellationToken));
+                    });
+            })
+            .RequirePermission(
+                ArtyPermissions.Poam.View);
+
+        planGroup.MapPost(
+            "/{planId:guid}/evidence",
+            async (
+                Guid organizationId,
+                Guid planId,
+                CreatePoamEvidenceLinkRequest request,
+                TenantDbContextResolver resolver,
+                PoamCloseoutTenantService service,
+                CancellationToken cancellationToken) =>
+            {
+                return await ExecuteAsync(
+                    async () =>
+                    {
+                        await using var tenantDb =
+                            await resolver.CreateAsync(
+                                organizationId,
+                                cancellationToken);
+
+                        return Results.Ok(
+                            await service.AddEvidenceAsync(
+                                tenantDb,
+                                organizationId,
+                                planId,
+                                request,
+                                cancellationToken));
+                    });
+            })
+            .RequirePermission(
+                ArtyPermissions.Poam.Manage);
+
+        planGroup.MapPost(
+            "/evidence/{evidenceLinkId:guid}/revoke",
+            async (
+                Guid organizationId,
+                Guid evidenceLinkId,
+                RevokePoamEvidenceLinkRequest request,
+                TenantDbContextResolver resolver,
+                PoamCloseoutTenantService service,
+                CancellationToken cancellationToken) =>
+            {
+                return await ExecuteAsync(
+                    async () =>
+                    {
+                        await using var tenantDb =
+                            await resolver.CreateAsync(
+                                organizationId,
+                                cancellationToken);
+
+                        await service.RevokeEvidenceAsync(
+                            tenantDb,
+                            organizationId,
+                            evidenceLinkId,
+                            request,
+                            cancellationToken);
+
+                        return Results.NoContent();
+                    });
+            })
+            .RequirePermission(
+                ArtyPermissions.Poam.Manage);
+
+        planGroup.MapGet(
+            "/{planId:guid}/closeout-assessments",
+            async (
+                Guid organizationId,
+                Guid planId,
+                TenantDbContextResolver resolver,
+                PoamCloseoutTenantService service,
+                CancellationToken cancellationToken) =>
+            {
+                return await ExecuteAsync(
+                    async () =>
+                    {
+                        await using var tenantDb =
+                            await resolver.CreateAsync(
+                                organizationId,
+                                cancellationToken);
+
+                        return Results.Ok(
+                            await service.ListCloseoutAssessmentsAsync(
+                                tenantDb,
+                                organizationId,
+                                planId,
+                                cancellationToken));
+                    });
+            })
+            .RequirePermission(
+                ArtyPermissions.Poam.View);
+
+        planGroup.MapPost(
+            "/{planId:guid}/closeout-assessments",
+            async (
+                Guid organizationId,
+                Guid planId,
+                RecordPoamCloseoutAssessmentRequest request,
+                TenantDbContextResolver resolver,
+                PoamCloseoutTenantService service,
+                CancellationToken cancellationToken) =>
+            {
+                return await ExecuteAsync(
+                    async () =>
+                    {
+                        await using var tenantDb =
+                            await resolver.CreateAsync(
+                                organizationId,
+                                cancellationToken);
+
+                        return Results.Ok(
+                            await service.RecordCloseoutAssessmentAsync(
+                                tenantDb,
+                                organizationId,
+                                planId,
+                                request,
+                                cancellationToken));
+                    });
+            })
+            .RequirePermission(
+                ArtyPermissions.Poam.Validate);
         planGroup.MapGet(
             "/{planId:guid}/history",
             async (

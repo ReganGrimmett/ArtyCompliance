@@ -95,7 +95,8 @@ public sealed class PoamTenantServiceTests
                     PoamPurposeKeys.CmmcConditional,
                     "Conditional POA&M",
                     CmmcPoamLevels.Level2,
-                    conditionalDate));
+                    conditionalDate,
+                    CmmcAssessmentTrackKeys.Level2Certification));
 
         Assert.Equal(
             conditionalDate.AddDays(180),

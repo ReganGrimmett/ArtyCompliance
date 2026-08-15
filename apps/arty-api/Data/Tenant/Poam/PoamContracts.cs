@@ -6,7 +6,8 @@ public sealed record CreatePoamPlanRequest(
     string PurposeKey,
     string Title,
     string? ComplianceLevelKey = null,
-    DateTime? ConditionalStatusDateUtc = null);
+    DateTime? ConditionalStatusDateUtc = null,
+    string? AssessmentTrackKey = null);
 
 public sealed record UpdatePoamPlanRequest(
     Guid ExpectedConcurrencyToken,
@@ -75,6 +76,7 @@ public sealed record PoamPlanResult(
     string PurposeKey,
     string Status,
     string? ComplianceLevelKey,
+    string? AssessmentTrackKey,
     string? PolicyProfile,
     DateTime? ConditionalStatusDateUtc,
     DateTime? CloseoutDueAtUtc,
@@ -93,3 +95,36 @@ public sealed record PoamItemResult(
     DateTime? TargetCompletionDateUtc,
     bool IsArchived,
     Guid ConcurrencyToken);
+public sealed record CreatePoamEvidenceLinkRequest(
+    Guid ExpectedPlanConcurrencyToken,
+    Guid? PoamItemId,
+    Guid? MilestoneId,
+    string LinkType,
+    Guid TargetId,
+    Guid? TargetVersionId,
+    string? TargetStableKey,
+    string? Notes);
+
+public sealed record RevokePoamEvidenceLinkRequest(
+    Guid ExpectedPlanConcurrencyToken,
+    string Reason);
+
+public sealed record RecordPoamCloseoutAssessmentRequest(
+    Guid ExpectedPlanConcurrencyToken,
+    string AuthorityKind,
+    DateTime PerformedAtUtc,
+    Guid? AuthorityOrganizationId = null,
+    string? Notes = null);
+
+public sealed record ClosePoamPlanRequest(
+    Guid ExpectedConcurrencyToken,
+    string? Comment = null);
+
+public sealed record PoamCloseoutAssessmentResult(
+    Guid CloseoutAssessmentId,
+    Guid PlanId,
+    int AttemptNumber,
+    string AssessmentTrackKey,
+    string AuthorityKind,
+    string Outcome,
+    DateTime PerformedAtUtc);

@@ -75,6 +75,31 @@ public sealed class PoamEndpointContractTests
             },
             {
                 "GET",
+                "/api/organizations/{organizationId:guid}/poam/{planId:guid}/evidence",
+                "poam.view"
+            },
+            {
+                "POST",
+                "/api/organizations/{organizationId:guid}/poam/{planId:guid}/evidence",
+                "poam.manage"
+            },
+            {
+                "POST",
+                "/api/organizations/{organizationId:guid}/poam/evidence/{evidenceLinkId:guid}/revoke",
+                "poam.manage"
+            },
+            {
+                "GET",
+                "/api/organizations/{organizationId:guid}/poam/{planId:guid}/closeout-assessments",
+                "poam.view"
+            },
+            {
+                "POST",
+                "/api/organizations/{organizationId:guid}/poam/{planId:guid}/closeout-assessments",
+                "poam.validate"
+            },
+            {
+                "GET",
                 "/api/organizations/{organizationId:guid}/poam/{planId:guid}/history",
                 "poam.view"
             }

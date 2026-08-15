@@ -23,6 +23,8 @@ public sealed class AssessmentPoamPlan
 
     public string? ComplianceLevelKey { get; set; }
 
+    public string? AssessmentTrackKey { get; set; }
+
     public string? PolicyProfile { get; set; }
 
     /*
@@ -204,6 +206,110 @@ public sealed class AssessmentPoamHistory
     public string? Designation { get; set; }
 
     public Guid? AccessGrantId { get; set; }
+
+    public DateTime CreatedAtUtc { get; set; } =
+        DateTime.UtcNow;
+}
+public sealed class AssessmentPoamEvidenceLink
+{
+    public Guid Id { get; set; } =
+        Guid.NewGuid();
+
+    public Guid PlanId { get; set; }
+
+    public Guid? PoamItemId { get; set; }
+
+    public Guid? MilestoneId { get; set; }
+
+    public string LinkType { get; set; } =
+        string.Empty;
+
+    /*
+     * TargetId identifies the durable logical object.
+     * TargetVersionId pins the exact immutable version
+     * when the target is versioned evidence.
+     */
+    public Guid TargetId { get; set; }
+
+    public Guid? TargetVersionId { get; set; }
+
+    public string? TargetStableKey { get; set; }
+
+    public string? Notes { get; set; }
+
+    public bool IsRevoked { get; set; }
+
+    public Guid? RevokedByUserId { get; set; }
+
+    public DateTime? RevokedAtUtc { get; set; }
+
+    public string? RevocationReason { get; set; }
+
+    public Guid CreatedByUserId { get; set; }
+
+    public DateTime CreatedAtUtc { get; set; } =
+        DateTime.UtcNow;
+}
+
+public sealed class AssessmentPoamCloseoutAssessment
+{
+    public Guid Id { get; set; } =
+        Guid.NewGuid();
+
+    public Guid PlanId { get; set; }
+
+    public int AttemptNumber { get; set; }
+
+    public string AssessmentTrackKey { get; set; } =
+        string.Empty;
+
+    public string AuthorityKind { get; set; } =
+        string.Empty;
+
+    public string Outcome { get; set; } =
+        string.Empty;
+
+    public DateTime PerformedAtUtc { get; set; }
+
+    public DateTime RecordedAtUtc { get; set; } =
+        DateTime.UtcNow;
+
+    public Guid RecordedByUserId { get; set; }
+
+    public Guid? AuthorityOrganizationId { get; set; }
+
+    public string? Notes { get; set; }
+
+    /*
+     * Immutable snapshot of the plan, authority rule,
+     * current requirement determinations, and closeout
+     * decision at the time this attempt was recorded.
+     */
+    public string SnapshotJson { get; set; } =
+        "{}";
+}
+
+public sealed class AssessmentPoamCloseoutItemResult
+{
+    public Guid Id { get; set; } =
+        Guid.NewGuid();
+
+    public Guid CloseoutAssessmentId { get; set; }
+
+    public Guid PoamItemId { get; set; }
+
+    public Guid AssessmentFrameworkNodeId { get; set; }
+
+    public string? RequirementStableKeySnapshot
+    {
+        get;
+        set;
+    }
+
+    public string DeterminationSnapshot { get; set; } =
+        string.Empty;
+
+    public bool IsRemediated { get; set; }
 
     public DateTime CreatedAtUtc { get; set; } =
         DateTime.UtcNow;

@@ -122,6 +122,43 @@ public sealed class PoamTenantService
             throw Validation(
                 "A CMMC Conditional-status POA&M requires ComplianceLevelKey.");
         }
+        var assessmentTrackKey =
+            OptionalText(
+                request.AssessmentTrackKey,
+                100);
+
+        if (purposeKey ==
+                PoamPurposeKeys.CmmcConditional &&
+            assessmentTrackKey is null)
+        {
+            throw Validation(
+                "A CMMC Conditional-status POA&M requires AssessmentTrackKey.");
+        }
+
+        if (purposeKey ==
+                PoamPurposeKeys.CmmcConditional)
+        {
+            var validTrack =
+                complianceLevelKey switch
+                {
+                    CmmcPoamLevels.Level2 =>
+                        assessmentTrackKey is
+                            CmmcAssessmentTrackKeys.Level2Self or
+                            CmmcAssessmentTrackKeys.Level2Certification,
+
+                    CmmcPoamLevels.Level3 =>
+                        assessmentTrackKey ==
+                            CmmcAssessmentTrackKeys.Level3Certification,
+
+                    _ => false
+                };
+
+            if (!validTrack)
+            {
+                throw Validation(
+                    "AssessmentTrackKey is not valid for the selected CMMC level.");
+            }
+        }
 
         var planKey =
             OptionalText(
@@ -187,6 +224,9 @@ public sealed class PoamTenantService
 
                 ComplianceLevelKey =
                     complianceLevelKey,
+
+                AssessmentTrackKey =
+                    assessmentTrackKey,
 
                 PolicyProfile =
                     purposeKey ==
@@ -370,6 +410,13 @@ public sealed class PoamTenantService
                 request.ToState,
                 nameof(request.ToState),
                 50);
+
+        if (toState ==
+            PoamPlanStates.Closed)
+        {
+            throw Conflict(
+                "POA&M closure must be performed through closeout validation.");
+        }
 
         var fromState =
             plan.Status;
@@ -1676,6 +1723,7 @@ public sealed class PoamTenantService
             plan.Title,
             plan.Status,
             plan.ComplianceLevelKey,
+            plan.AssessmentTrackKey,
             plan.PolicyProfile,
             plan.ConditionalStatusDateUtc,
             plan.CloseoutDueAtUtc,
@@ -1726,6 +1774,7 @@ public sealed class PoamTenantService
             plan.PurposeKey,
             plan.Status,
             plan.ComplianceLevelKey,
+            plan.AssessmentTrackKey,
             plan.PolicyProfile,
             plan.ConditionalStatusDateUtc,
             plan.CloseoutDueAtUtc,
