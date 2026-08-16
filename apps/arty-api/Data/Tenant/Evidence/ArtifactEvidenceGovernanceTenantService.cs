@@ -1030,7 +1030,7 @@ var hasReuseReferences =
             directScanClean ||
             reusedScanClean;
 
-        
+
         var effectiveStorageState =
             await ArtifactEvidenceStorageStateResolver
                 .ResolveAsync(
