@@ -407,6 +407,11 @@ public static class FrameworksEndpoints
             return Results.NotFound();
         }
 
+        if (IsAuthoritative(framework))
+        {
+            return AuthoritativeFrameworkConflict();
+        }
+
         if (framework.ConcurrencyToken !=
             request.ExpectedConcurrencyToken)
         {
@@ -485,6 +490,11 @@ public static class FrameworksEndpoints
         if (framework is null)
         {
             return Results.NotFound();
+        }
+
+        if (IsAuthoritative(framework))
+        {
+            return AuthoritativeFrameworkConflict();
         }
 
         if (framework.ConcurrencyToken !=
@@ -569,6 +579,11 @@ public static class FrameworksEndpoints
             framework.IsArchived)
         {
             return Results.NotFound();
+        }
+
+        if (IsAuthoritative(framework))
+        {
+            return AuthoritativeFrameworkConflict();
         }
 
         var versionLabel =
@@ -742,6 +757,14 @@ public static class FrameworksEndpoints
         if (version is null)
         {
             return Results.NotFound();
+        }
+
+        if (await IsAuthoritativeFrameworkAsync(
+                tenantDb,
+                frameworkId,
+                cancellationToken))
+        {
+            return AuthoritativeFrameworkConflict();
         }
 
         if (!FrameworkRules.IsDraft(
@@ -1033,6 +1056,14 @@ public static class FrameworksEndpoints
             return Results.NotFound();
         }
 
+        if (await IsAuthoritativeFrameworkAsync(
+                tenantDb,
+                frameworkId,
+                cancellationToken))
+        {
+            return AuthoritativeFrameworkConflict();
+        }
+
         if (!FrameworkRules.IsDraft(
                 version.Status))
         {
@@ -1166,6 +1197,14 @@ public static class FrameworksEndpoints
         if (version is null)
         {
             return Results.NotFound();
+        }
+
+        if (await IsAuthoritativeFrameworkAsync(
+                tenantDb,
+                frameworkId,
+                cancellationToken))
+        {
+            return AuthoritativeFrameworkConflict();
         }
 
         if (version.ConcurrencyToken !=
@@ -2280,6 +2319,45 @@ public static class FrameworksEndpoints
                     occurredAtUtc
             });
     }
+
+    private static bool IsAuthoritative(
+        FrameworkDefinition framework) =>
+        string.Equals(
+            framework.Layer,
+            FrameworkLayers.Authoritative,
+            StringComparison.Ordinal);
+
+    private static async Task<bool>
+        IsAuthoritativeFrameworkAsync(
+            TenantDbContext tenantDb,
+            Guid frameworkId,
+            CancellationToken cancellationToken)
+    {
+        var layer =
+            await tenantDb.Frameworks
+                .AsNoTracking()
+                .Where(
+                    x =>
+                        x.Id ==
+                        frameworkId)
+                .Select(x => x.Layer)
+                .SingleOrDefaultAsync(
+                    cancellationToken);
+
+        return string.Equals(
+            layer,
+            FrameworkLayers.Authoritative,
+            StringComparison.Ordinal);
+    }
+
+    private static IResult
+        AuthoritativeFrameworkConflict() =>
+        Results.Conflict(
+            new
+            {
+                error =
+                    "Arty authoritative framework baselines are immutable. Create an organization framework instead of modifying a built-in regulatory baseline."
+            });
 
     private static IResult BadRequest(
         string error) =>

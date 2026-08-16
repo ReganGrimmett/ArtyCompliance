@@ -191,6 +191,9 @@ public static class FrameworkScoringPresets
 {
     public const string CmmcLevel2_110 =
         "CMMC-L2-110";
+
+    public const string CmmcLevel3_24 =
+        "CMMC-L3-24";
 }
 
 public sealed record FrameworkEvaluationPersistence(
@@ -366,5 +369,26 @@ public static class FrameworkRules
         }
 
         return FrameworkDeterminations.Met;
+    }
+
+    public static string NormalizeRolledUpDetermination(
+        string rolledUpDetermination,
+        bool notApplicableEquivalentToMet)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(
+            rolledUpDetermination);
+
+        if (
+            notApplicableEquivalentToMet &&
+            string.Equals(
+                rolledUpDetermination,
+                FrameworkDeterminations.NotApplicable,
+                StringComparison.Ordinal)
+        )
+        {
+            return FrameworkDeterminations.Met;
+        }
+
+        return rolledUpDetermination;
     }
 }

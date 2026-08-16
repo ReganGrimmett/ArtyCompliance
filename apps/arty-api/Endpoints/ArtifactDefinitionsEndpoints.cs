@@ -51,6 +51,11 @@ public static class ArtifactDefinitionsEndpoints
                 ArtifactDefinitionPermissions.View);
 
         definitions.MapGet(
+            "/{definitionId:guid}/versions/{versionId:guid}",
+            GetVersionAsync)
+            .RequirePermission(
+                ArtifactDefinitionPermissions.View);
+        definitions.MapGet(
             "/{definitionId:guid}/audit",
             GetAuditAsync)
             .RequirePermission(
@@ -258,6 +263,95 @@ public static class ArtifactDefinitionsEndpoints
             versions);
     }
 
+    private static async Task<IResult>
+        GetVersionAsync(
+            Guid organizationId,
+            Guid definitionId,
+            Guid versionId,
+            TenantDbContextResolver resolver,
+            CancellationToken cancellationToken)
+    {
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var version =
+            await db.ArtifactDefinitionVersions
+                .AsNoTracking()
+                .Include(
+                    x => x.FrameworkMappings)
+                .Include(
+                    x => x.Relationships)
+                .SingleOrDefaultAsync(
+                    x =>
+                        x.Id == versionId &&
+                        x.ArtifactDefinitionId ==
+                            definitionId,
+                    cancellationToken);
+
+        if (version is null)
+        {
+            return Results.NotFound();
+        }
+
+        var draft =
+            new ArtifactDefinitionDraft(
+                version.Name,
+                version.Description,
+                version.ArtifactType,
+                version.RequirementLevel,
+                version.CollectionMethod,
+                version.CollectionInstructions,
+                version.ExpectedEvidenceMetadataJson,
+                version.CustomFieldSchemaRegistryId,
+                version.CustomFieldSchemaVersionNumber,
+                version.ArtimationDefinitionId,
+                version.ArtimationVersionId,
+                version.EffectiveFromUtc,
+                version.EffectiveToUtc,
+                version.FrameworkMappings
+                    .OrderBy(
+                        x => x.FrameworkId)
+                    .ThenBy(
+                        x => x.FrameworkVersionId)
+                    .ThenBy(
+                        x => x.LogicalNodeId)
+                    .Select(
+                        x =>
+                            new ArtifactDefinitionFrameworkMappingInput(
+                                x.FrameworkId,
+                                x.FrameworkVersionId,
+                                x.LogicalNodeId,
+                                x.MappingScope))
+                    .ToList(),
+                version.Relationships
+                    .OrderBy(
+                        x => x.RelationshipType)
+                    .ThenBy(
+                        x => x.TargetId)
+                    .Select(
+                        x =>
+                            new ArtifactDefinitionRelationshipInput(
+                                x.RelationshipType,
+                                x.TargetId,
+                                x.ReferenceMode,
+                                x.TargetVersionId,
+                                x.LogicalNodeId))
+                    .ToList());
+
+        return Results.Ok(
+            new
+            {
+                version.Id,
+                version.ArtifactDefinitionId,
+                version.VersionNumber,
+                version.Fingerprint,
+                version.PublishedByUserId,
+                version.PublishedAtUtc,
+                Draft = draft
+            });
+    }
     private static async Task<IResult>
         GetAuditAsync(
             Guid organizationId,

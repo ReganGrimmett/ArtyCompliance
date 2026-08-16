@@ -1,4 +1,6 @@
+using Arty.Api.Data.Entities;
 using Arty.Api.Data.Tenant;
+using Arty.Api.Data.Tenant.Frameworks;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -18,10 +20,25 @@ public sealed class PostgresTenantDatabaseMigrationOperations
     }
 
     public async Task MigrateAsync(
+        Guid organizationId,
         string serverHost,
         string databaseName,
         CancellationToken cancellationToken = default)
     {
+        if (organizationId == Guid.Empty)
+        {
+            throw new InvalidOperationException(
+                "A valid organization ID is required for tenant migration.");
+        }
+
+        if (!TenantDatabaseConventions
+                .IsExpectedDatabaseName(
+                    organizationId,
+                    databaseName))
+        {
+            throw new InvalidOperationException(
+                "Tenant database metadata failed organization boundary validation.");
+        }
         if (string.IsNullOrWhiteSpace(
                 serverHost))
         {
@@ -65,5 +82,11 @@ public sealed class PostgresTenantDatabaseMigrationOperations
 
         await tenantDb.Database.MigrateAsync(
             cancellationToken);
+
+        await BuiltInCmmcFrameworkSynchronizer
+            .SynchronizeAsync(
+                tenantDb,
+                organizationId,
+                cancellationToken);
     }
 }

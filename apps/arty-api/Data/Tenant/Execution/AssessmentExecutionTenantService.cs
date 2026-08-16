@@ -9,6 +9,7 @@ using Arty.Application.Security;
 using Arty.Application.WorkManagement;
 using Microsoft.EntityFrameworkCore;
 
+using Arty.Api.Data.Tenant.Frameworks;
 namespace Arty.Api.Data.Tenant.Execution;
 
 public sealed class AssessmentExecutionTenantService
@@ -573,8 +574,39 @@ public sealed class AssessmentExecutionTenantService
         node.UpdatedAtUtc =
             now;
 
+        string? pinnedFrameworkProfile =
+            null;
+
+        if (assessment.FrameworkVersionId.HasValue)
+        {
+            pinnedFrameworkProfile =
+                await db.FrameworkVersions
+                    .AsNoTracking()
+                    .Where(
+                        x =>
+                            x.Id ==
+                            assessment.FrameworkVersionId.Value)
+                    .Select(
+                        x => x.Profile)
+                    .SingleOrDefaultAsync(
+                        cancellationToken);
+
+            if (pinnedFrameworkProfile is null)
+            {
+                throw Conflict(
+                    "The assessment's pinned framework version could not be resolved.");
+            }
+        }
+
+        var notApplicableEquivalentToMet =
+            string.Equals(
+                pinnedFrameworkProfile,
+                BuiltInCmmcFrameworkCatalog.PolicyProfile,
+                StringComparison.Ordinal);
+
         RollUpParents(
-            assessment.FrameworkNodes);
+            assessment.FrameworkNodes,
+            notApplicableEquivalentToMet);
 
         foreach (
             var parent
@@ -929,7 +961,8 @@ public sealed class AssessmentExecutionTenantService
 
     private static void RollUpParents(
         ICollection<AssessmentFrameworkNode>
-            nodes)
+            nodes,
+        bool notApplicableEquivalentToMet)
     {
         var byId =
             nodes.ToDictionary(
@@ -1000,6 +1033,17 @@ public sealed class AssessmentExecutionTenantService
                                         .GetEvaluationState(
                                             child.Determination,
                                             child.WorkflowState)));
+
+
+            rolledUp =
+                FrameworkRules
+                    .NormalizeRolledUpDetermination(
+                        rolledUp,
+                        notApplicableEquivalentToMet &&
+                        string.Equals(
+                            parent.CanonicalType,
+                            FrameworkNodeTypes.Requirement,
+                            StringComparison.Ordinal));
 
             var persistence =
                 FrameworkRules.ToPersistence(

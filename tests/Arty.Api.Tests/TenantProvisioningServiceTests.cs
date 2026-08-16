@@ -353,6 +353,7 @@ public sealed class TenantProvisioningServiceTests
         }
 
         public Task ProvisionAsync(
+            Guid organizationId,
             string serverHost,
             string databaseName,
             CancellationToken cancellationToken = default)

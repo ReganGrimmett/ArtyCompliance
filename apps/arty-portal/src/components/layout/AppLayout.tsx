@@ -55,10 +55,10 @@ import {
   primaryNavigation,
   settingsNavigation,
 } from '../../app/navigation'
-const expandedWidth = 286
-const largeExpandedWidth = 312
-const collapsedWidth = 90
-const largeCollapsedWidth = 100
+const expandedWidth = 248
+const largeExpandedWidth = 272
+const collapsedWidth = 74
+const largeCollapsedWidth = 80
 
 function navigationIcon(
   path: string,
@@ -166,8 +166,8 @@ export default function AppLayout() {
         spacing={1.4}
         sx={{
           height: {
-            xs: 68,
-            xl: 76,
+            xs: 56,
+            xl: 62,
           },
           px: 1,
         }}
@@ -175,13 +175,13 @@ export default function AppLayout() {
         <Box
           sx={{
             width: {
-              xs: 42,
-              xl: 48,
+              xs: 36,
+              xl: 40,
             },
 
             height: {
-              xs: 42,
-              xl: 48,
+              xs: 36,
+              xl: 40,
             },
             flexShrink: 0,
             display: 'grid',
@@ -203,8 +203,8 @@ export default function AppLayout() {
               fontWeight: 800,
 
               fontSize: {
-                md: 18,
-                xl: 20,
+                md: 15,
+                xl: 17,
               },
 
               letterSpacing:
@@ -301,8 +301,8 @@ export default function AppLayout() {
                 context,
               )}
               sx={{
-                height: 24,
-                fontSize: 11,
+                height: 22,
+                fontSize: 10.5,
               }}
             />
 
@@ -313,9 +313,9 @@ export default function AppLayout() {
                 context,
               )}
               sx={{
-                height: 24,
+                height: 22,
                 maxWidth: '100%',
-                fontSize: 11,
+                fontSize: 10.5,
               }}
             />
           </Stack>
@@ -348,8 +348,8 @@ export default function AppLayout() {
                 }}
                 sx={{
                   minHeight: {
-                    md: 50,
-                    xl: 54,
+                    md: 42,
+                    xl: 46,
                   },
                   px: collapsed
                     ? 1.35
@@ -360,7 +360,7 @@ export default function AppLayout() {
                   sx={{
                     minWidth: collapsed
                       ? 0
-                      : 40,
+                      : 34,
                     justifyContent:
                       'center',
                     color: selected
@@ -376,7 +376,7 @@ export default function AppLayout() {
                 {!collapsed && (
                   <ListItemText
                     primary={item.label}
-                    slotProps={{ primary: { sx: { fontSize: 14, fontWeight: selected ? 700 : 550 } } }}
+                    slotProps={{ primary: { sx: { fontSize: 13, fontWeight: selected ? 700 : 550 } } }}
                   />
                 )}
               </ListItemButton>
@@ -512,9 +512,9 @@ export default function AppLayout() {
         <Toolbar
           sx={{
             minHeight: {
-              xs: '68px !important',
-              md: '72px !important',
-              xl: '78px !important',
+              xs: '56px !important',
+              md: '60px !important',
+              xl: '64px !important',
             },
             px: {
               xs: 2,
@@ -610,10 +610,10 @@ export default function AppLayout() {
             >
               <Avatar
                 sx={{
-                  width: 36,
-                  height: 36,
+                  width: 32,
+                  height: 32,
                   bgcolor: 'primary.main',
-                  fontSize: 14,
+                  fontSize: 13,
                   fontWeight: 700,
                 }}
               >
@@ -660,7 +660,7 @@ export default function AppLayout() {
         onClose={() =>
           setMenuAnchor(null)
         }
-        slotProps={{ paper: { sx: { mt: 1, minWidth: 220 } } }}
+        slotProps={{ paper: { sx: { mt: 1, minWidth: 190 } } }}
       >
         <MenuItem
           onClick={() => {

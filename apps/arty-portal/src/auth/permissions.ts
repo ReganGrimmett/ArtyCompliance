@@ -15,11 +15,22 @@ export const artyPermissions = {
     'assessment.view',
 
   frameworkView: 'framework.view',
+  frameworkManage: 'framework.manage',
+  frameworkPublish: 'framework.publish',
   assessmentCreate:
     'assessment.create',
 
   assessmentManage:
     'assessment.manage',
+
+  assessmentExecutionView:
+    'assessment.execution.view',
+
+  assessmentExecutionEdit:
+    'assessment.execution.edit',
+
+  assessmentExecutionDetermine:
+    'assessment.execution.determine',
 
   artifactView:
     'artifact.view',

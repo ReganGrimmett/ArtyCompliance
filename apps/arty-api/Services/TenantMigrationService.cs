@@ -48,6 +48,7 @@ public sealed class TenantMigrationService
             try
             {
                 await _operations.MigrateAsync(
+                    tenantDatabase.OrganizationId,
                     tenantDatabase.ServerHost,
                     tenantDatabase.DatabaseName,
                     cancellationToken);

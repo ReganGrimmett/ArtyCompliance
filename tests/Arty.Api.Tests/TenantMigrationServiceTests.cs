@@ -286,6 +286,7 @@ public sealed class TenantMigrationServiceTests
         }
 
         public Task MigrateAsync(
+            Guid organizationId,
             string serverHost,
             string databaseName,
             CancellationToken cancellationToken = default)

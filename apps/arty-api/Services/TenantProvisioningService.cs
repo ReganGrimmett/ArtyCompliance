@@ -92,6 +92,7 @@ public sealed class TenantProvisioningService
         try
         {
             await _operations.ProvisionAsync(
+                organization.Id,
                 tenantDatabase.ServerHost,
                 tenantDatabase.DatabaseName,
                 cancellationToken);

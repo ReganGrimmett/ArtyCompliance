@@ -1,7 +1,9 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
+using Arty.Api.Data.Entities;
 using Arty.Api.Data.Tenant;
+using Arty.Api.Data.Tenant.Frameworks;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -20,10 +22,25 @@ public sealed class PostgresTenantDatabaseProvisioningOperations
     }
 
     public async Task ProvisionAsync(
+        Guid organizationId,
         string serverHost,
         string databaseName,
         CancellationToken cancellationToken = default)
     {
+        if (organizationId == Guid.Empty)
+        {
+            throw new InvalidOperationException(
+                "A valid organization ID is required for tenant provisioning.");
+        }
+
+        if (!TenantDatabaseConventions
+                .IsExpectedDatabaseName(
+                    organizationId,
+                    databaseName))
+        {
+            throw new InvalidOperationException(
+                "Tenant database metadata failed organization boundary validation.");
+        }
         if (string.IsNullOrWhiteSpace(serverHost))
         {
             throw new InvalidOperationException(
@@ -77,6 +94,7 @@ public sealed class PostgresTenantDatabaseProvisioningOperations
                 cancellationToken);
 
             await ApplyTenantMigrationsAsync(
+                organizationId,
                 controlPlaneConnection,
                 serverHost,
                 databaseName,
@@ -187,6 +205,7 @@ public sealed class PostgresTenantDatabaseProvisioningOperations
     }
 
     private static async Task ApplyTenantMigrationsAsync(
+        Guid organizationId,
         string controlPlaneConnection,
         string serverHost,
         string databaseName,
@@ -215,6 +234,12 @@ public sealed class PostgresTenantDatabaseProvisioningOperations
 
         await tenantDb.Database.MigrateAsync(
             cancellationToken);
+
+        await BuiltInCmmcFrameworkSynchronizer
+            .SynchronizeAsync(
+                tenantDb,
+                organizationId,
+                cancellationToken);
     }
 
     private static long GetProvisioningLockKey(

@@ -77,6 +77,18 @@ public sealed class AssessmentExecutionEndpointContractTests
         Assert.Contains(
             "Reopen it before changing execution state",
             source);
+
+        Assert.Contains(
+            "BuiltInCmmcFrameworkCatalog.PolicyProfile",
+            source);
+
+        Assert.Contains(
+            "NormalizeRolledUpDetermination",
+            source);
+
+        Assert.Contains(
+            "FrameworkNodeTypes.Requirement",
+            source);
     }
 
     [Fact]

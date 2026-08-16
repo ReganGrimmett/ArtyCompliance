@@ -220,8 +220,8 @@ export default function LoginPage() {
           <Typography
             sx={{
               fontSize: {
-                lg: 52,
-                xl: 62,
+                lg: 42,
+                xl: 50,
               },
               fontWeight: 800,
               lineHeight: 1.03,
@@ -236,7 +236,7 @@ export default function LoginPage() {
             sx={{
               mt: 3,
               maxWidth: 520,
-              fontSize: 18,
+              fontSize: 15,
               color:
                 'rgba(255,255,255,0.72)',
               lineHeight: 1.7,
@@ -346,8 +346,8 @@ export default function LoginPage() {
               disabled={busy}
               onClick={() => void signIn()}
               sx={{
-                minHeight: 52,
-                fontSize: 15.5,
+                minHeight: 44,
+                fontSize: 14,
               }}
             >
               {busy

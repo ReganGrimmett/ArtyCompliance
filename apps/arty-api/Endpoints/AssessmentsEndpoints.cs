@@ -210,10 +210,11 @@ public static class AssessmentsEndpoints
                 "A valid reconciliation mode is required.");
         }
 
-        var targetVersionExists =
+        var targetFrameworkVersion =
             await tenantDb.FrameworkVersions
                 .AsNoTracking()
-                .AnyAsync(
+                .Include(x => x.Framework)
+                .SingleOrDefaultAsync(
                     x =>
                         x.FrameworkId ==
                             request.TargetFrameworkId &&
@@ -224,7 +225,7 @@ public static class AssessmentsEndpoints
                                 .Published,
                     cancellationToken);
 
-        if (!targetVersionExists)
+        if (targetFrameworkVersion is null)
         {
             return Results.Conflict(
                 new
@@ -233,6 +234,25 @@ public static class AssessmentsEndpoints
                         "The target framework version is not published or does not exist in the target organization workspace."
                 });
         }
+
+        if (!CmmcAssessmentVersionRules
+                .CanCreateAgainstVersion(
+                    targetFrameworkVersion
+                        .Framework.Layer,
+                    targetFrameworkVersion.Profile,
+                    targetFrameworkVersion
+                        .Framework
+                        .CurrentPublishedVersionId,
+                    targetFrameworkVersion.Id))
+        {
+            return Results.Conflict(
+                new
+                {
+                    error =
+                        "New CMMC assessments must use the current authoritative framework version."
+                });
+        }
+
         var source =
             await LoadAssessmentAsync(
                 tenantDb,
@@ -362,6 +382,24 @@ public static class AssessmentsEndpoints
                 {
                     error =
                         "The selected framework version is not published or does not exist in the target organization workspace."
+                });
+        }
+
+        if (!CmmcAssessmentVersionRules
+                .CanCreateAgainstVersion(
+                    selectedFrameworkVersion
+                        .Framework.Layer,
+                    selectedFrameworkVersion.Profile,
+                    selectedFrameworkVersion
+                        .Framework
+                        .CurrentPublishedVersionId,
+                    selectedFrameworkVersion.Id))
+        {
+            return Results.Conflict(
+                new
+                {
+                    error =
+                        "New CMMC assessments must use the current authoritative framework version."
                 });
         }
         Assessment? sourceAssessment =

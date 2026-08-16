@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
@@ -29,4 +29,10 @@
     <ProjectReference Include="..\..\shared\Arty.Contracts\Arty.Contracts.csproj" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <EmbeddedResource Include="Data\Tenant\Frameworks\Baselines\cmmc-baselines.json">
+      <LogicalName>Arty.Cmmc.Baselines.json</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
 </Project>
