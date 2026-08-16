@@ -1,3 +1,4 @@
+import TuneRoundedIcon from '@mui/icons-material/TuneRounded'
 import { useState } from 'react'
 import {
   AppBar,
@@ -79,6 +80,10 @@ function navigationIcon(
         <Inventory2RoundedIcon />
       )
 
+    case '/applicability':
+      return (
+        <TuneRoundedIcon />
+      )
     case '/reports':
       return (
         <AnalyticsRoundedIcon />

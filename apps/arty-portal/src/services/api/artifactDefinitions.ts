@@ -13,8 +13,22 @@ export const artifactCollectionMethods =
   ["Manual","Automatic"] as const
 
 export const artifactMappingScopes =
-  ["Framework","Node"] as const
+  ["Node"] as const
 
+export type ArtifactApplicabilityMode =
+  | 'Unrestricted'
+  | 'Restricted'
+
+export type ArtifactApplicabilityDraft = {
+  technologyMode:
+    ArtifactApplicabilityMode
+  technologyDefinitionIds:
+    string[]
+  serviceAgreementMode:
+    ArtifactApplicabilityMode
+  serviceAgreementDefinitionIds:
+    string[]
+}
 export type ArtifactDefinitionFrameworkMapping = {
   frameworkId: string
   frameworkVersionId: string
@@ -48,6 +62,8 @@ export type ArtifactDefinitionDraft = {
     ArtifactDefinitionFrameworkMapping[]
   relationships:
     ArtifactDefinitionRelationship[]
+  applicability?:
+    ArtifactApplicabilityDraft | null
 }
 
 export type ArtifactDefinitionRegistryState = {

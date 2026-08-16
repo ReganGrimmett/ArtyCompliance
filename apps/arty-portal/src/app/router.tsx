@@ -14,6 +14,7 @@ import {
 
 import DashboardPage from '../features/dashboard/DashboardPage'
 import ArtifactsPage from '../features/artifacts/ArtifactsPage'
+import ApplicabilityPage from '../features/applicability/ApplicabilityPage'
 import AssessmentsPage from '../features/assessments/AssessmentsPage'
 import AssessmentWorkspacePage from '../features/assessments/AssessmentWorkspacePage'
 import FrameworksPage from '../features/frameworks/FrameworksPage'
@@ -81,10 +82,16 @@ export const router =
               <AssessmentWorkspacePage />
             </PermissionRoute>
           ),
-        },        {
+        },
+        {
           path: 'frameworks',
           element: (
-            <PermissionRoute permission="framework.view">
+            <PermissionRoute
+              permission={
+                artyPermissions
+                  .frameworkView
+              }
+            >
               <FrameworksPage />
             </PermissionRoute>
           ),
@@ -99,6 +106,19 @@ export const router =
               }
             >
               <ArtifactsPage />
+            </PermissionRoute>
+          ),
+        },
+        {
+          path: 'applicability',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions
+                  .applicabilityView
+              }
+            >
+              <ApplicabilityPage />
             </PermissionRoute>
           ),
         },

@@ -433,3 +433,9 @@ FodyWeavers.xsd
 !apps/arty-api/Data/Tenant/Artifacts/**
 !shared/Arty.Application/Artifacts/
 !shared/Arty.Application/Artifacts/**
+# Production Arty portal Artifacts feature source is application code.
+!apps/arty-portal/src/features/artifacts/
+!apps/arty-portal/src/features/artifacts/**
+# Production Arty portal Assessments feature source is application code.
+!apps/arty-portal/src/features/assessments/
+!apps/arty-portal/src/features/assessments/**

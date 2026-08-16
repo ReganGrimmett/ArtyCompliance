@@ -14,9 +14,15 @@ export const artyPermissions = {
   assessmentView:
     'assessment.view',
 
-  frameworkView: 'framework.view',
-  frameworkManage: 'framework.manage',
-  frameworkPublish: 'framework.publish',
+  frameworkView:
+    'framework.view',
+
+  frameworkManage:
+    'framework.manage',
+
+  frameworkPublish:
+    'framework.publish',
+
   assessmentCreate:
     'assessment.create',
 
@@ -43,6 +49,18 @@ export const artyPermissions = {
 
   artifactApprove:
     'artifact.approve',
+
+  applicabilityView:
+    'applicability.view',
+
+  applicabilityCatalogManage:
+    'applicability.catalog.manage',
+
+  applicabilityScopeManage:
+    'applicability.scope.manage',
+
+  applicabilitySettingsManage:
+    'applicability.settings.manage',
 
   reportView:
     'report.view',

@@ -1,3 +1,5 @@
+import AssessmentApplicabilityPanel from './AssessmentApplicabilityPanel'
+
 import {
   useCallback,
   useEffect,
@@ -746,6 +748,33 @@ export default function AssessmentWorkspacePage() {
 
       {execution && (
         <>
+          <AssessmentApplicabilityPanel
+            organizationId={
+              organizationId
+            }
+            assessmentId={
+              assessmentId
+            }
+            assessmentConcurrencyToken={
+              execution
+                .assessmentConcurrencyToken
+            }
+            isFinalized={
+              execution.isFinalized
+            }
+            selectedNode={
+              selectedNode
+            }
+            onChanged={
+              async preferredNodeId => {
+                await load(
+                  preferredNodeId ??
+                    undefined,
+                )
+              }
+            }
+          />
+
           <Box
             sx={{
               display: 'grid',

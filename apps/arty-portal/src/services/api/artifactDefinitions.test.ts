@@ -42,21 +42,14 @@ describe(
         )
       },
     )
-
     it(
-      'includes framework and node mapping scopes',
+      'allows only direct node mappings for new publications',
       () => {
         expect(
           artifactMappingScopes,
-        ).toContain(
-          'Framework',
-        )
-
-        expect(
-          artifactMappingScopes,
-        ).toContain(
+        ).toEqual([
           'Node',
-        )
+        ])
       },
     )
 

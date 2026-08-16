@@ -36,6 +36,12 @@ export const primaryNavigation:
         artyPermissions.artifactView,
     },
     {
+      label: 'Applicability',
+      path: '/applicability',
+      permission:
+        artyPermissions.applicabilityView,
+    },
+    {
       label: 'Reports',
       path: '/reports',
       permission:
