@@ -34,7 +34,8 @@ public sealed class ArtifactRelationshipMaterializationTests
                 setup.FrameworkVersionId,
                 DateTime.UtcNow,
                 Actor(
-                    setup.OrganizationId)));
+                    setup.OrganizationId),
+                setup.OrganizationId));
 
         var relationship =
             await db.AssessmentArtifactRelationships
@@ -100,7 +101,8 @@ public sealed class ArtifactRelationshipMaterializationTests
                 setup.FrameworkVersionId,
                 DateTime.UtcNow,
                 Actor(
-                    setup.OrganizationId)));
+                    setup.OrganizationId),
+                setup.OrganizationId));
 
         var relationship =
             await db.AssessmentArtifactRelationships
@@ -141,7 +143,8 @@ public sealed class ArtifactRelationshipMaterializationTests
                 setup.FrameworkVersionId,
                 DateTime.UtcNow,
                 Actor(
-                    setup.OrganizationId));
+                    setup.OrganizationId),
+                setup.OrganizationId);
 
         await service.MaterializeAssessmentRequirementsAsync(
             command);
@@ -160,6 +163,20 @@ public sealed class ArtifactRelationshipMaterializationTests
     {
         var organizationId =
             Guid.NewGuid();
+
+        var service =
+            new ArtifactDefinitionTenantService(
+                db);
+
+        var created =
+            await service.CreateAsync(
+                new CreateArtifactDefinitionCommand(
+                    organizationId,
+                    $"step160.{Guid.NewGuid():N}",
+                    ArtifactDefinitionSourceTypes.Customer,
+                    organizationId,
+                    Actor(
+                        organizationId)));
 
         var assessment =
             new Assessment
@@ -186,24 +203,22 @@ public sealed class ArtifactRelationshipMaterializationTests
         db.Assessments.Add(
             assessment);
 
-        await db.SaveChangesAsync();
-
-        var service =
-            new ArtifactDefinitionTenantService(
-                db);
-
-        var created =
-            await service.CreateAsync(
-                new CreateArtifactDefinitionCommand(
-                    organizationId,
-                    $"step160.{Guid.NewGuid():N}",
-                    ArtifactDefinitionSourceTypes.Customer,
-                    organizationId,
-                    Actor(
-                        organizationId)));
+        var frameworkId =
+            Guid.NewGuid();
 
         var frameworkVersionId =
             Guid.NewGuid();
+
+        var logicalNodeId =
+            Guid.NewGuid();
+
+        await SeedPublishedRequirementAsync(
+            db,
+            organizationId,
+            frameworkId,
+            frameworkVersionId,
+            logicalNodeId,
+            assessment);
 
         var draft =
             new ArtifactDefinitionDraft(
@@ -250,10 +265,10 @@ public sealed class ArtifactRelationshipMaterializationTests
                     new[]
                     {
                         new ArtifactDefinitionFrameworkMappingInput(
-                            Guid.NewGuid(),
+                            frameworkId,
                             frameworkVersionId,
-                            null,
-                            ArtifactDefinitionMappingScopes.Framework)
+                            logicalNodeId,
+                            ArtifactDefinitionMappingScopes.Node)
                     },
 
                 Relationships:
@@ -276,15 +291,170 @@ public sealed class ArtifactRelationshipMaterializationTests
                 created.Id,
                 saved.ConcurrencyToken,
                 Actor(
-                    organizationId)));
+                    organizationId),
+                organizationId));
 
-        return
-            new SetupResult(
-                organizationId,
-                assessment.Id,
-                frameworkVersionId);
+        return new SetupResult(
+            organizationId,
+            assessment.Id,
+            frameworkVersionId);
     }
+    private static async Task
+        SeedPublishedRequirementAsync(
+            TenantDbContext db,
+            Guid organizationId,
+            Guid frameworkId,
+            Guid frameworkVersionId,
+            Guid logicalNodeId,
+            Assessment? assessment)
+    {
+        var now =
+            DateTime.UtcNow;
 
+        var userId =
+            Guid.NewGuid();
+
+        var framework =
+            new FrameworkDefinition
+            {
+                Id =
+                    frameworkId,
+
+                Code =
+                    $"TEST-{frameworkId:N}",
+
+                Name =
+                    "Artifact Definition Test Framework",
+
+                Layer =
+                    Arty.Application.Frameworks
+                        .FrameworkLayers
+                        .OrganizationConfiguration,
+
+                OriginOrganizationId =
+                    organizationId,
+
+                CurrentPublishedVersionId =
+                    frameworkVersionId,
+
+                CreatedByUserId =
+                    userId,
+
+                CreatedAtUtc =
+                    now
+            };
+
+        var version =
+            new FrameworkVersion
+            {
+                Id =
+                    frameworkVersionId,
+
+                FrameworkId =
+                    frameworkId,
+
+                VersionLabel =
+                    "1.0",
+
+                Revision =
+                    "1",
+
+                Status =
+                    Arty.Application.Frameworks
+                        .FrameworkVersionStatuses
+                        .Published,
+
+                CreatedByUserId =
+                    userId,
+
+                PublishedByUserId =
+                    userId,
+
+                CreatedAtUtc =
+                    now,
+
+                PublishedAtUtc =
+                    now
+            };
+
+        var node =
+            new FrameworkNode
+            {
+                Id =
+                    Guid.NewGuid(),
+
+                LogicalNodeId =
+                    logicalNodeId,
+
+                FrameworkVersionId =
+                    frameworkVersionId,
+
+                Key =
+                    $"requirement:{logicalNodeId:N}",
+
+                CanonicalType =
+                    Arty.Application.Frameworks
+                        .FrameworkNodeTypes
+                        .Requirement,
+
+                DisplayType =
+                    "Requirement",
+
+                Code =
+                    "TEST.1",
+
+                Title =
+                    "Test Requirement",
+
+                SortOrder =
+                    1,
+
+                IsAssessable =
+                    true,
+
+                IsScoreBearing =
+                    false,
+
+                AllowNotApplicable =
+                    true,
+
+                RollupFromChildren =
+                    false,
+
+                InheritanceAllowed =
+                    true,
+
+                IsSupplemental =
+                    false
+            };
+
+        version.Nodes.Add(
+            node);
+
+        framework.Versions.Add(
+            version);
+
+        db.Frameworks.Add(
+            framework);
+
+        if (assessment is not null)
+        {
+            assessment.FrameworkId =
+                frameworkId;
+
+            assessment.FrameworkVersionId =
+                frameworkVersionId;
+
+            Arty.Api.Services
+                .AssessmentFrameworkMaterializer
+                .Materialize(
+                    assessment,
+                    version,
+                    now);
+        }
+
+        await db.SaveChangesAsync();
+    }
     private static DefinitionActorContext Actor(
         Guid organizationId)
     {

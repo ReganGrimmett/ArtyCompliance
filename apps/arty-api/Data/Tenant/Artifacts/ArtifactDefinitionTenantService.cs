@@ -283,6 +283,34 @@ public sealed class ArtifactDefinitionTenantService
                 ArtifactDefinitionValidator.Validate(
                     draft));
 
+            var targetOrganizationId =
+                ResolveTargetOrganizationId(
+                    command.TargetOrganizationId,
+                    "$.targetOrganizationId");
+
+            ArtifactPublicationApplicabilityPlan
+                applicabilityPlan;
+
+            try
+            {
+                applicabilityPlan =
+                    await new ArtifactApplicabilityTenantService(
+                            _db)
+                        .ValidatePublicationDraftAsync(
+                            targetOrganizationId,
+                            draft,
+                            command.Actor,
+                            cancellationToken);
+            }
+            catch (
+                ArtifactApplicabilityValidationException
+                    exception)
+            {
+                throw ValidationFailure(
+                    exception.Code,
+                    "$.applicability",
+                    exception.Message);
+            }
             await ValidateCustomFieldSchemaAsync(
                 draft,
                 cancellationToken);
@@ -411,6 +439,90 @@ public sealed class ArtifactDefinitionTenantService
 
             _db.ArtifactDefinitionVersions.Add(
                 version);
+            _db.Set<
+                    ArtifactDefinitionApplicabilityRule>()
+                .Add(
+                    new ArtifactDefinitionApplicabilityRule
+                    {
+                        ArtifactDefinitionVersionId =
+                            version.Id,
+
+                        TechnologyMode =
+                            applicabilityPlan
+                                .Applicability
+                                .TechnologyMode,
+
+                        ServiceAgreementMode =
+                            applicabilityPlan
+                                .Applicability
+                                .ServiceAgreementMode
+                    });
+
+            foreach (
+                var technologyId
+                in applicabilityPlan
+                    .TechnologyDefinitionIds)
+            {
+                _db.Set<
+                        ArtifactDefinitionTechnologyApplicability>()
+                    .Add(
+                        new ArtifactDefinitionTechnologyApplicability
+                        {
+                            ArtifactDefinitionVersionId =
+                                version.Id,
+
+                            InScopeTechnologyDefinitionId =
+                                technologyId
+                        });
+            }
+
+            foreach (
+                var serviceAgreementId
+                in applicabilityPlan
+                    .ServiceAgreementDefinitionIds)
+            {
+                _db.Set<
+                        ArtifactDefinitionServiceAgreementApplicability>()
+                    .Add(
+                        new ArtifactDefinitionServiceAgreementApplicability
+                        {
+                            ArtifactDefinitionVersionId =
+                                version.Id,
+
+                            ServiceAgreementDefinitionId =
+                                serviceAgreementId
+                        });
+            }
+
+            AddAudit(
+                "artifact_definition.applicability_published",
+                definition.Id,
+                version.Id,
+                null,
+                command.Actor,
+                new
+                {
+                    TargetOrganizationId =
+                        targetOrganizationId,
+
+                    applicabilityPlan
+                        .Applicability
+                        .TechnologyMode,
+
+                    TechnologyAssociationCount =
+                        applicabilityPlan
+                            .TechnologyDefinitionIds
+                            .Count,
+
+                    applicabilityPlan
+                        .Applicability
+                        .ServiceAgreementMode,
+
+                    ServiceAgreementAssociationCount =
+                        applicabilityPlan
+                            .ServiceAgreementDefinitionIds
+                            .Count
+                });
 
             definition.CurrentPublishedVersionNumber =
                 versionNumber;
@@ -545,6 +657,10 @@ public sealed class ArtifactDefinitionTenantService
 
         ValidateActor(
             command.Actor);
+        var targetOrganizationId =
+            ResolveTargetOrganizationId(
+                command.TargetOrganizationId,
+                "$.targetOrganizationId");
 
         if (command.AssessmentId ==
                 Guid.Empty ||
@@ -557,18 +673,30 @@ public sealed class ArtifactDefinitionTenantService
                 "Assessment and framework version IDs are required.");
         }
 
-        var assessmentExists =
+        var assessment =
             await _db.Assessments
-                .AnyAsync(
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
                     x =>
                         x.Id ==
                             command.AssessmentId,
                     cancellationToken);
 
-        if (!assessmentExists)
+        if (assessment is null)
         {
             throw new InvalidOperationException(
                 "Assessment does not exist in the target tenant.");
+        }
+
+        if (
+            !assessment.FrameworkVersionId.HasValue ||
+            assessment.FrameworkVersionId.Value !=
+                command.FrameworkVersionId)
+        {
+            throw ValidationFailure(
+                "artifact_requirement.framework_version.mismatch",
+                "$.frameworkVersionId",
+                "Materialization must use the framework version pinned to the assessment.");
         }
 
         IDbContextTransaction? transaction =
@@ -643,6 +771,18 @@ public sealed class ArtifactDefinitionTenantService
                     .ToHashSetAsync(
                         cancellationToken);
 
+            var applicabilityService =
+                new ArtifactApplicabilityTenantService(
+                    _db);
+
+            var applicableControlsByVersion =
+                await applicabilityService
+                    .GetApplicableAssessmentControlsAsync(
+                        command.AssessmentId,
+                        versions
+                            .Select(x => x.Id)
+                            .ToArray(),
+                        cancellationToken);
             var requirementIds =
                 new List<Guid>();
 
@@ -663,6 +803,15 @@ public sealed class ArtifactDefinitionTenantService
                     continue;
                 }
 
+                if (
+                    !applicableControlsByVersion
+                        .TryGetValue(
+                            version.Id,
+                            out var applicableControls) ||
+                    applicableControls.Count == 0)
+                {
+                    continue;
+                }
                 var requirement =
                     new AssessmentArtifactRequirement
                     {
@@ -720,6 +869,47 @@ public sealed class ArtifactDefinitionTenantService
 
                 _db.AssessmentArtifactRequirements.Add(
                     requirement);
+                foreach (
+                    var control
+                    in applicableControls)
+                {
+                    _db.Set<
+                            AssessmentArtifactRequirementControlBinding>()
+                        .Add(
+                            new AssessmentArtifactRequirementControlBinding
+                            {
+                                AssessmentId =
+                                    command.AssessmentId,
+
+                                AssessmentArtifactRequirementId =
+                                    requirement.Id,
+
+                                AssessmentFrameworkNodeId =
+                                    control
+                                        .AssessmentFrameworkNodeId,
+
+                                ArtifactDefinitionVersionId =
+                                    version.Id,
+
+                                FrameworkVersionIdSnapshot =
+                                    control.FrameworkVersionId,
+
+                                LogicalNodeIdSnapshot =
+                                    control.LogicalNodeId,
+
+                                NodeKeySnapshot =
+                                    control.NodeKey,
+
+                                CodeSnapshot =
+                                    control.Code,
+
+                                TitleSnapshot =
+                                    control.Title,
+
+                                CreatedAtUtc =
+                                    DateTime.UtcNow
+                            });
+                }
 
                 var relationshipResolver =
                     new ArtifactRelationshipResolver(
@@ -998,6 +1188,20 @@ public sealed class ArtifactDefinitionTenantService
         }
     }
 
+    private static Guid ResolveTargetOrganizationId(
+        Guid requestedTargetOrganizationId,
+        string path)
+    {
+        if (requestedTargetOrganizationId != Guid.Empty)
+        {
+            return requestedTargetOrganizationId;
+        }
+
+        throw ValidationFailure(
+            "artifact_definition.target.required",
+            path,
+            "An explicit target organization is required for Artifact Definition publication and assessment materialization.");
+    }
     private static void ValidateActor(
         DefinitionActorContext actor)
     {

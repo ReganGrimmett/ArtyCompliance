@@ -146,7 +146,8 @@ public sealed class ArtifactDefinitionTenantServiceTests
     }
 
     [Fact]
-    public async Task Publish_CreatesVersionMappingsRelationshipsAndAudit()
+    public async Task
+        Publish_CreatesVersionMappingsRelationshipsAndAudit()
     {
         await using var db =
             CreateDb();
@@ -159,11 +160,25 @@ public sealed class ArtifactDefinitionTenantServiceTests
             await CreateCustomerAsync(
                 service);
 
+        var targetOrganizationId =
+            created.SourceOrganizationId!.Value;
+
         var frameworkId =
             Guid.NewGuid();
 
         var frameworkVersionId =
             Guid.NewGuid();
+
+        var logicalNodeId =
+            Guid.NewGuid();
+
+        await SeedPublishedRequirementAsync(
+            db,
+            targetOrganizationId,
+            frameworkId,
+            frameworkVersionId,
+            logicalNodeId,
+            null);
 
         var draft =
             Draft() with
@@ -174,8 +189,8 @@ public sealed class ArtifactDefinitionTenantServiceTests
                         new ArtifactDefinitionFrameworkMappingInput(
                             frameworkId,
                             frameworkVersionId,
-                            null,
-                            ArtifactDefinitionMappingScopes.Framework)
+                            logicalNodeId,
+                            ArtifactDefinitionMappingScopes.Node)
                     },
 
                 Relationships =
@@ -194,7 +209,7 @@ public sealed class ArtifactDefinitionTenantServiceTests
                     created.ConcurrencyToken,
                     draft,
                     DirectActor(
-                        created.SourceOrganizationId!.Value)));
+                        targetOrganizationId)));
 
         var published =
             await service.PublishAsync(
@@ -202,7 +217,8 @@ public sealed class ArtifactDefinitionTenantServiceTests
                     created.Id,
                     saved.ConcurrencyToken,
                     DirectActor(
-                        created.SourceOrganizationId!.Value)));
+                        targetOrganizationId),
+                    targetOrganizationId));
 
         Assert.Equal(
             1,
@@ -256,18 +272,11 @@ public sealed class ArtifactDefinitionTenantServiceTests
     }
 
     [Fact]
-    public async Task Materialization_UsesExactPublishedVersionSnapshot()
+    public async Task
+        Materialization_UsesExactPublishedVersionSnapshot()
     {
         await using var db =
             CreateDb();
-
-        var assessment =
-            CreateAssessment();
-
-        db.Assessments.Add(
-            assessment);
-
-        await db.SaveChangesAsync();
 
         var service =
             new ArtifactDefinitionTenantService(
@@ -277,8 +286,31 @@ public sealed class ArtifactDefinitionTenantServiceTests
             await CreateCustomerAsync(
                 service);
 
+        var targetOrganizationId =
+            created.SourceOrganizationId!.Value;
+
+        var assessment =
+            CreateAssessment();
+
+        db.Assessments.Add(
+            assessment);
+
+        var frameworkId =
+            Guid.NewGuid();
+
         var frameworkVersionId =
             Guid.NewGuid();
+
+        var logicalNodeId =
+            Guid.NewGuid();
+
+        await SeedPublishedRequirementAsync(
+            db,
+            targetOrganizationId,
+            frameworkId,
+            frameworkVersionId,
+            logicalNodeId,
+            assessment);
 
         var draft =
             Draft() with
@@ -287,10 +319,10 @@ public sealed class ArtifactDefinitionTenantServiceTests
                     new[]
                     {
                         new ArtifactDefinitionFrameworkMappingInput(
-                            Guid.NewGuid(),
+                            frameworkId,
                             frameworkVersionId,
-                            null,
-                            ArtifactDefinitionMappingScopes.Framework)
+                            logicalNodeId,
+                            ArtifactDefinitionMappingScopes.Node)
                     }
             };
 
@@ -301,7 +333,7 @@ public sealed class ArtifactDefinitionTenantServiceTests
                     created.ConcurrencyToken,
                     draft,
                     DirectActor(
-                        created.SourceOrganizationId!.Value)));
+                        targetOrganizationId)));
 
         var published =
             await service.PublishAsync(
@@ -309,7 +341,8 @@ public sealed class ArtifactDefinitionTenantServiceTests
                     created.Id,
                     saved.ConcurrencyToken,
                     DirectActor(
-                        created.SourceOrganizationId!.Value)));
+                        targetOrganizationId),
+                    targetOrganizationId));
 
         var materialized =
             await service.MaterializeAssessmentRequirementsAsync(
@@ -318,7 +351,8 @@ public sealed class ArtifactDefinitionTenantServiceTests
                     frameworkVersionId,
                     DateTime.UtcNow,
                     DirectActor(
-                        created.SourceOrganizationId!.Value)));
+                        targetOrganizationId),
+                    targetOrganizationId));
 
         Assert.Equal(
             1,
@@ -342,18 +376,11 @@ public sealed class ArtifactDefinitionTenantServiceTests
     }
 
     [Fact]
-    public async Task Materialization_IsIdempotent()
+    public async Task
+        Materialization_IsIdempotent()
     {
         await using var db =
             CreateDb();
-
-        var assessment =
-            CreateAssessment();
-
-        db.Assessments.Add(
-            assessment);
-
-        await db.SaveChangesAsync();
 
         var service =
             new ArtifactDefinitionTenantService(
@@ -363,8 +390,31 @@ public sealed class ArtifactDefinitionTenantServiceTests
             await CreateCustomerAsync(
                 service);
 
+        var targetOrganizationId =
+            created.SourceOrganizationId!.Value;
+
+        var assessment =
+            CreateAssessment();
+
+        db.Assessments.Add(
+            assessment);
+
+        var frameworkId =
+            Guid.NewGuid();
+
         var frameworkVersionId =
             Guid.NewGuid();
+
+        var logicalNodeId =
+            Guid.NewGuid();
+
+        await SeedPublishedRequirementAsync(
+            db,
+            targetOrganizationId,
+            frameworkId,
+            frameworkVersionId,
+            logicalNodeId,
+            assessment);
 
         var draft =
             Draft() with
@@ -373,10 +423,10 @@ public sealed class ArtifactDefinitionTenantServiceTests
                     new[]
                     {
                         new ArtifactDefinitionFrameworkMappingInput(
-                            Guid.NewGuid(),
+                            frameworkId,
                             frameworkVersionId,
-                            null,
-                            ArtifactDefinitionMappingScopes.Framework)
+                            logicalNodeId,
+                            ArtifactDefinitionMappingScopes.Node)
                     }
             };
 
@@ -387,14 +437,15 @@ public sealed class ArtifactDefinitionTenantServiceTests
                     created.ConcurrencyToken,
                     draft,
                     DirectActor(
-                        created.SourceOrganizationId!.Value)));
+                        targetOrganizationId)));
 
         await service.PublishAsync(
             new PublishArtifactDefinitionCommand(
                 created.Id,
                 saved.ConcurrencyToken,
                 DirectActor(
-                    created.SourceOrganizationId!.Value)));
+                    targetOrganizationId),
+                targetOrganizationId));
 
         var first =
             await service.MaterializeAssessmentRequirementsAsync(
@@ -403,7 +454,8 @@ public sealed class ArtifactDefinitionTenantServiceTests
                     frameworkVersionId,
                     DateTime.UtcNow,
                     DirectActor(
-                        created.SourceOrganizationId!.Value)));
+                        targetOrganizationId),
+                    targetOrganizationId));
 
         var second =
             await service.MaterializeAssessmentRequirementsAsync(
@@ -412,7 +464,8 @@ public sealed class ArtifactDefinitionTenantServiceTests
                     frameworkVersionId,
                     DateTime.UtcNow,
                     DirectActor(
-                        created.SourceOrganizationId!.Value)));
+                        targetOrganizationId),
+                    targetOrganizationId));
 
         Assert.Equal(
             1,
@@ -431,18 +484,11 @@ public sealed class ArtifactDefinitionTenantServiceTests
     }
 
     [Fact]
-    public async Task FutureDefinition_IsNotMaterializedEarly()
+    public async Task
+        FutureDefinition_IsNotMaterializedEarly()
     {
         await using var db =
             CreateDb();
-
-        var assessment =
-            CreateAssessment();
-
-        db.Assessments.Add(
-            assessment);
-
-        await db.SaveChangesAsync();
 
         var service =
             new ArtifactDefinitionTenantService(
@@ -452,8 +498,31 @@ public sealed class ArtifactDefinitionTenantServiceTests
             await CreateCustomerAsync(
                 service);
 
+        var targetOrganizationId =
+            created.SourceOrganizationId!.Value;
+
+        var assessment =
+            CreateAssessment();
+
+        db.Assessments.Add(
+            assessment);
+
+        var frameworkId =
+            Guid.NewGuid();
+
         var frameworkVersionId =
             Guid.NewGuid();
+
+        var logicalNodeId =
+            Guid.NewGuid();
+
+        await SeedPublishedRequirementAsync(
+            db,
+            targetOrganizationId,
+            frameworkId,
+            frameworkVersionId,
+            logicalNodeId,
+            assessment);
 
         var draft =
             Draft() with
@@ -465,10 +534,10 @@ public sealed class ArtifactDefinitionTenantServiceTests
                     new[]
                     {
                         new ArtifactDefinitionFrameworkMappingInput(
-                            Guid.NewGuid(),
+                            frameworkId,
                             frameworkVersionId,
-                            null,
-                            ArtifactDefinitionMappingScopes.Framework)
+                            logicalNodeId,
+                            ArtifactDefinitionMappingScopes.Node)
                     }
             };
 
@@ -479,14 +548,15 @@ public sealed class ArtifactDefinitionTenantServiceTests
                     created.ConcurrencyToken,
                     draft,
                     DirectActor(
-                        created.SourceOrganizationId!.Value)));
+                        targetOrganizationId)));
 
         await service.PublishAsync(
             new PublishArtifactDefinitionCommand(
                 created.Id,
                 saved.ConcurrencyToken,
                 DirectActor(
-                    created.SourceOrganizationId!.Value)));
+                    targetOrganizationId),
+                targetOrganizationId));
 
         var result =
             await service.MaterializeAssessmentRequirementsAsync(
@@ -495,7 +565,8 @@ public sealed class ArtifactDefinitionTenantServiceTests
                     frameworkVersionId,
                     DateTime.UtcNow,
                     DirectActor(
-                        created.SourceOrganizationId!.Value)));
+                        targetOrganizationId),
+                    targetOrganizationId));
 
         Assert.Equal(
             0,
@@ -604,6 +675,162 @@ public sealed class ArtifactDefinitionTenantServiceTests
                     ArtifactDefinitionRelationshipInput>());
     }
 
+    private static async Task
+        SeedPublishedRequirementAsync(
+            TenantDbContext db,
+            Guid organizationId,
+            Guid frameworkId,
+            Guid frameworkVersionId,
+            Guid logicalNodeId,
+            Assessment? assessment)
+    {
+        var now =
+            DateTime.UtcNow;
+
+        var userId =
+            Guid.NewGuid();
+
+        var framework =
+            new FrameworkDefinition
+            {
+                Id =
+                    frameworkId,
+
+                Code =
+                    $"TEST-{frameworkId:N}",
+
+                Name =
+                    "Artifact Definition Test Framework",
+
+                Layer =
+                    Arty.Application.Frameworks
+                        .FrameworkLayers
+                        .OrganizationConfiguration,
+
+                OriginOrganizationId =
+                    organizationId,
+
+                CurrentPublishedVersionId =
+                    frameworkVersionId,
+
+                CreatedByUserId =
+                    userId,
+
+                CreatedAtUtc =
+                    now
+            };
+
+        var version =
+            new FrameworkVersion
+            {
+                Id =
+                    frameworkVersionId,
+
+                FrameworkId =
+                    frameworkId,
+
+                VersionLabel =
+                    "1.0",
+
+                Revision =
+                    "1",
+
+                Status =
+                    Arty.Application.Frameworks
+                        .FrameworkVersionStatuses
+                        .Published,
+
+                CreatedByUserId =
+                    userId,
+
+                PublishedByUserId =
+                    userId,
+
+                CreatedAtUtc =
+                    now,
+
+                PublishedAtUtc =
+                    now
+            };
+
+        var node =
+            new FrameworkNode
+            {
+                Id =
+                    Guid.NewGuid(),
+
+                LogicalNodeId =
+                    logicalNodeId,
+
+                FrameworkVersionId =
+                    frameworkVersionId,
+
+                Key =
+                    $"requirement:{logicalNodeId:N}",
+
+                CanonicalType =
+                    Arty.Application.Frameworks
+                        .FrameworkNodeTypes
+                        .Requirement,
+
+                DisplayType =
+                    "Requirement",
+
+                Code =
+                    "TEST.1",
+
+                Title =
+                    "Test Requirement",
+
+                SortOrder =
+                    1,
+
+                IsAssessable =
+                    true,
+
+                IsScoreBearing =
+                    false,
+
+                AllowNotApplicable =
+                    true,
+
+                RollupFromChildren =
+                    false,
+
+                InheritanceAllowed =
+                    true,
+
+                IsSupplemental =
+                    false
+            };
+
+        version.Nodes.Add(
+            node);
+
+        framework.Versions.Add(
+            version);
+
+        db.Frameworks.Add(
+            framework);
+
+        if (assessment is not null)
+        {
+            assessment.FrameworkId =
+                frameworkId;
+
+            assessment.FrameworkVersionId =
+                frameworkVersionId;
+
+            Arty.Api.Services
+                .AssessmentFrameworkMaterializer
+                .Materialize(
+                    assessment,
+                    version,
+                    now);
+        }
+
+        await db.SaveChangesAsync();
+    }
     private static DefinitionActorContext
         DirectActor(
             Guid organizationId)

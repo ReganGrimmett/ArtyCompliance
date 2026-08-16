@@ -786,6 +786,38 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("artifacts", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactApplicabilitySettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("RequireServiceAgreementAssociations")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("RequireTechnologyAssociations")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TargetOrganizationId")
+                        .IsUnique();
+
+                    b.ToTable("artifact_applicability_settings", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactDefinition", b =>
                 {
                     b.Property<Guid>("Id")
@@ -845,6 +877,26 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasIndex("SourceType", "SourceOrganizationId");
 
                     b.ToTable("artifact_definitions", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactDefinitionApplicabilityRule", b =>
+                {
+                    b.Property<Guid>("ArtifactDefinitionVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ServiceAgreementMode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("TechnologyMode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("ArtifactDefinitionVersionId");
+
+                    b.ToTable("artifact_definition_applicability_rules", (string)null);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactDefinitionAuditEvent", b =>
@@ -983,6 +1035,50 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsUnique();
 
                     b.ToTable("artifact_definition_relationships", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactDefinitionServiceAgreementApplicability", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtifactDefinitionVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ServiceAgreementDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceAgreementDefinitionId");
+
+                    b.HasIndex("ArtifactDefinitionVersionId", "ServiceAgreementDefinitionId")
+                        .IsUnique();
+
+                    b.ToTable("artifact_definition_service_agreement_applicability", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactDefinitionTechnologyApplicability", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtifactDefinitionVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("InScopeTechnologyDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InScopeTechnologyDefinitionId");
+
+                    b.HasIndex("ArtifactDefinitionVersionId", "InScopeTechnologyDefinitionId")
+                        .IsUnique();
+
+                    b.ToTable("artifact_definition_technology_applicability", (string)null);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactDefinitionVersion", b =>
@@ -1975,6 +2071,64 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("assessment_artifact_requirements", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentArtifactRequirementControlBinding", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtifactDefinitionVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentArtifactRequirementId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentFrameworkNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CodeSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FrameworkVersionIdSnapshot")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("LogicalNodeIdSnapshot")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("NodeKeySnapshot")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("TitleSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArtifactDefinitionVersionId");
+
+                    b.HasIndex("AssessmentFrameworkNodeId");
+
+                    b.HasIndex("AssessmentArtifactRequirementId", "AssessmentFrameworkNodeId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_assessment_artifact_requirement_control_bindings_Assessmen~1");
+
+                    b.HasIndex("AssessmentId", "LogicalNodeIdSnapshot")
+                        .HasDatabaseName("IX_assessment_artifact_requirement_control_bindings_Assessmen~2");
+
+                    b.ToTable("assessment_artifact_requirement_control_bindings", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentArtifactVersionBinding", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2194,6 +2348,76 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("assessment_framework_nodes", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentInScopeTechnology", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AddedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("AddedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("InScopeTechnologyDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsInScope")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("NameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid?>("OwnerOrganizationIdSnapshot")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ScopeReason")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("SourceTypeSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("StableKeySnapshot")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InScopeTechnologyDefinitionId");
+
+                    b.HasIndex("AssessmentId", "InScopeTechnologyDefinitionId")
+                        .IsUnique();
+
+                    b.ToTable("assessment_in_scope_technologies", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentLineage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2253,6 +2477,129 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("assessment_lineage", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentRequirementTechnologyScope", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentFrameworkNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("InScopeTechnologyDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsInScope")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("LogicalNodeIdSnapshot")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("NameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ScopeReason")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("StableKeySnapshot")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentFrameworkNodeId");
+
+                    b.HasIndex("InScopeTechnologyDefinitionId");
+
+                    b.HasIndex("AssessmentId", "LogicalNodeIdSnapshot");
+
+                    b.HasIndex("AssessmentId", "AssessmentFrameworkNodeId", "InScopeTechnologyDefinitionId")
+                        .IsUnique();
+
+                    b.ToTable("assessment_requirement_technology_scope", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentRequirementTechnologyScopeRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentFrameworkNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("LogicalNodeIdSnapshot")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentFrameworkNodeId");
+
+                    b.HasIndex("AssessmentId", "AssessmentFrameworkNodeId")
+                        .IsUnique();
+
+                    b.HasIndex("AssessmentId", "LogicalNodeIdSnapshot")
+                        .HasDatabaseName("IX_assessment_requirement_technology_scope_rules_AssessmentId~1");
+
+                    b.ToTable("assessment_requirement_technology_scope_rules", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentRevision", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2310,6 +2657,73 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsUnique();
 
                     b.ToTable("assessment_revisions", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentServiceAgreement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AddedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("AddedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("NameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<Guid>("OwnerOrganizationIdSnapshot")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ScopeReason")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("ServiceAgreementDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SourceTypeSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("StableKeySnapshot")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceAgreementDefinitionId");
+
+                    b.HasIndex("AssessmentId", "ServiceAgreementDefinitionId")
+                        .IsUnique();
+
+                    b.ToTable("assessment_service_agreements", (string)null);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentTeamMember", b =>
@@ -3095,6 +3509,137 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsUnique();
 
                     b.ToTable("framework_versions", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.InScopeTechnologyDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsBuiltIn")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid?>("OwnerOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("StableKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerOrganizationId");
+
+                    b.HasIndex("TargetOrganizationId", "StableKey")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "IsEnabled", "IsArchived");
+
+                    b.ToTable("in_scope_technology_definitions", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ServiceAgreementDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<Guid>("OwnerOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("StableKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerOrganizationId");
+
+                    b.HasIndex("TargetOrganizationId", "StableKey")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "IsEnabled", "IsArchived");
+
+                    b.ToTable("service_agreement_definitions", (string)null);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.TechnologyConnectorCapability", b =>
@@ -5205,6 +5750,15 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Navigation("Assessment");
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactDefinitionApplicabilityRule", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactDefinitionVersion", null)
+                        .WithOne()
+                        .HasForeignKey("Arty.Api.Data.Tenant.Entities.ArtifactDefinitionApplicabilityRule", "ArtifactDefinitionVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactDefinitionFrameworkMapping", b =>
                 {
                     b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactDefinitionVersion", "Version")
@@ -5225,6 +5779,36 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired();
 
                     b.Navigation("Version");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactDefinitionServiceAgreementApplicability", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactDefinitionVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ArtifactDefinitionVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ServiceAgreementDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("ServiceAgreementDefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactDefinitionTechnologyApplicability", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactDefinitionVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ArtifactDefinitionVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.InScopeTechnologyDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("InScopeTechnologyDefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactDefinitionVersion", b =>
@@ -5373,6 +5957,35 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Navigation("DefinitionVersion");
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentArtifactRequirementControlBinding", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactDefinitionVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ArtifactDefinitionVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.AssessmentArtifactRequirement", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentArtifactRequirementId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.AssessmentFrameworkNode", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentFrameworkNodeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_assessment_artifact_requirement_control_bindings_assessmen~1");
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_assessment_artifact_requirement_control_bindings_assessmen~2");
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentArtifactVersionBinding", b =>
                 {
                     b.HasOne("Arty.Api.Data.Tenant.Entities.Artifact", null)
@@ -5436,6 +6049,21 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Navigation("ParentAssessmentNode");
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentInScopeTechnology", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.InScopeTechnologyDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("InScopeTechnologyDefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentLineage", b =>
                 {
                     b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", "Assessment")
@@ -5447,6 +6075,42 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Navigation("Assessment");
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentRequirementTechnologyScope", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.AssessmentFrameworkNode", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentFrameworkNodeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.InScopeTechnologyDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("InScopeTechnologyDefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentRequirementTechnologyScopeRule", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.AssessmentFrameworkNode", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentFrameworkNodeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentRevision", b =>
                 {
                     b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", "Assessment")
@@ -5456,6 +6120,21 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired();
 
                     b.Navigation("Assessment");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentServiceAgreement", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ServiceAgreementDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("ServiceAgreementDefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentTeamMember", b =>

@@ -88,5 +88,12 @@ public sealed class PostgresTenantDatabaseMigrationOperations
                 tenantDb,
                 organizationId,
                 cancellationToken);
+
+        await Arty.Api.Data.Tenant.Artifacts
+            .BuiltInInScopeTechnologySynchronizer
+            .SynchronizeAsync(
+                tenantDb,
+                organizationId,
+                cancellationToken);
     }
 }

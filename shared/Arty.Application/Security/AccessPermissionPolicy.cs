@@ -21,6 +21,7 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Work.View,
                     ArtyPermissions.Readiness.View,
                     ArtyPermissions.AssessmentExecution.View,
+                    ArtyPermissions.Applicability.View,
 },
                 StringComparer.Ordinal);
 
@@ -76,6 +77,8 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Readiness.Recalculate,
                     ArtyPermissions.AssessmentExecution.View,
                     ArtyPermissions.AssessmentExecution.Edit,
+                    ArtyPermissions.Applicability.View,
+                    ArtyPermissions.Applicability.ManageScope,
 },
                 StringComparer.Ordinal);
 
@@ -104,6 +107,7 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Work.View,
                     ArtyPermissions.Readiness.View,
                     ArtyPermissions.AssessmentExecution.View,
+                    ArtyPermissions.Applicability.View,
 },
                 StringComparer.Ordinal);
 

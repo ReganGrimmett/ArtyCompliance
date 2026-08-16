@@ -577,7 +577,8 @@ public static class ArtifactDefinitionsEndpoints
                     new PublishArtifactDefinitionCommand(
                         definitionId,
                         request.ExpectedConcurrencyToken,
-                        actor.Actor),
+                        actor.Actor,
+                        organizationId),
                     cancellationToken),
 
             Results.Ok);
@@ -661,7 +662,8 @@ public static class ArtifactDefinitionsEndpoints
                         request.FrameworkVersionId,
                         request.EffectiveAtUtc ??
                             DateTime.UtcNow,
-                        actor.Actor),
+                        actor.Actor,
+                        organizationId),
                     cancellationToken),
 
             Results.Ok);

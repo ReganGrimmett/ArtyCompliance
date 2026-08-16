@@ -19,7 +19,8 @@ public sealed record SaveArtifactDefinitionDraftCommand(
 public sealed record PublishArtifactDefinitionCommand(
     Guid ArtifactDefinitionId,
     Guid ExpectedConcurrencyToken,
-    DefinitionActorContext Actor);
+    DefinitionActorContext Actor,
+    Guid TargetOrganizationId = default);
 
 public sealed record RetireArtifactDefinitionCommand(
     Guid ArtifactDefinitionId,
@@ -30,7 +31,8 @@ public sealed record MaterializeArtifactRequirementsCommand(
     Guid AssessmentId,
     Guid FrameworkVersionId,
     DateTime EffectiveAtUtc,
-    DefinitionActorContext Actor);
+    DefinitionActorContext Actor,
+    Guid TargetOrganizationId = default);
 
 public sealed record ArtifactDefinitionRegistryState(
     Guid Id,

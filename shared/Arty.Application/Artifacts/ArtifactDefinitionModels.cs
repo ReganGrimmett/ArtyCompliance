@@ -222,7 +222,9 @@ public sealed record ArtifactDefinitionDraft(
     IReadOnlyList<ArtifactDefinitionFrameworkMappingInput>
         FrameworkMappings,
     IReadOnlyList<ArtifactDefinitionRelationshipInput>
-        Relationships);
+        Relationships,
+    ArtifactApplicabilityDraft? Applicability =
+        null);
 
 public sealed record ArtifactDefinitionValidationError(
     string Code,
@@ -579,14 +581,16 @@ public static class ArtifactDefinitionValidator
                         "Framework and framework version IDs are required."));
             }
 
-            if (!ArtifactDefinitionMappingScopes.All.Contains(
-                    mapping.MappingScope))
+            if (!string.Equals(
+                    mapping.MappingScope,
+                    ArtifactDefinitionMappingScopes.Node,
+                    StringComparison.Ordinal))
             {
                 errors.Add(
                     Error(
                         "artifact_definition.framework_mapping.scope_invalid",
                         $"{path}.mappingScope",
-                        "Framework mapping scope is invalid."));
+                        "Only direct control or requirement node mappings are allowed."));
             }
 
             if (
@@ -883,6 +887,53 @@ public static class ArtifactDefinitionFingerprint
             JsonSerializer.Serialize(
                 canonical,
                 SerializerOptions);
+        var normalizedApplicability =
+            draft.Applicability ??
+            new ArtifactApplicabilityDraft(
+                ArtifactApplicabilityModes.Unrestricted,
+                Array.Empty<Guid>(),
+                ArtifactApplicabilityModes.Unrestricted,
+                Array.Empty<Guid>());
+
+        normalizedApplicability.Deconstruct(
+            out var technologyMode,
+            out var technologyIds,
+            out var serviceAgreementMode,
+            out var serviceAgreementIds);
+
+        var normalizedTechnologyIds =
+            technologyIds ??
+            Array.Empty<Guid>();
+
+        var normalizedServiceAgreementIds =
+            serviceAgreementIds ??
+            Array.Empty<Guid>();
+
+        var applicabilityFingerprintInput =
+            string.Join(
+                "|",
+                technologyMode,
+                string.Join(
+                    ",",
+                    normalizedTechnologyIds
+                        .OrderBy(x => x)
+                        .Select(
+                            x =>
+                                x.ToString("D"))),
+                serviceAgreementMode,
+                string.Join(
+                    ",",
+                    normalizedServiceAgreementIds
+                        .OrderBy(x => x)
+                        .Select(
+                            x =>
+                                x.ToString("D"))));
+
+        json =
+            string.Concat(
+                json,
+                "|applicability|",
+                applicabilityFingerprintInput);
 
         return Convert
             .ToHexString(

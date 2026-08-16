@@ -167,6 +167,20 @@ public static class ArtyPermissions
             "work.assign";
     }
 
+    public static class Applicability
+    {
+        public const string View =
+            "applicability.view";
+
+        public const string ManageCatalog =
+            "applicability.catalog.manage";
+
+        public const string ManageScope =
+            "applicability.scope.manage";
+
+        public const string ManageSettings =
+            "applicability.settings.manage";
+    }
     public static class AssessmentExecution
     {
         public const string View =
@@ -246,6 +260,10 @@ public static IReadOnlyList<string> All { get; } =
             Work.Manage,
             Work.Assign,
 
+            Applicability.View,
+            Applicability.ManageCatalog,
+            Applicability.ManageScope,
+            Applicability.ManageSettings,
             AssessmentExecution.View,
             AssessmentExecution.Edit,
             AssessmentExecution.Determine,

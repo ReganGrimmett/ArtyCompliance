@@ -240,6 +240,13 @@ public sealed class PostgresTenantDatabaseProvisioningOperations
                 tenantDb,
                 organizationId,
                 cancellationToken);
+
+        await Arty.Api.Data.Tenant.Artifacts
+            .BuiltInInScopeTechnologySynchronizer
+            .SynchronizeAsync(
+                tenantDb,
+                organizationId,
+                cancellationToken);
     }
 
     private static long GetProvisioningLockKey(

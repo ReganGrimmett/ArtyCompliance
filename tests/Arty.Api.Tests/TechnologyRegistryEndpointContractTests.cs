@@ -91,9 +91,9 @@ public sealed class TechnologyRegistryEndpointContractTests
                 .Where(
                     x =>
                         x.RoutePattern.RawText?
-                            .Contains(
-                                "/technologies",
-                                StringComparison.Ordinal) ==
+                                .StartsWith(
+                                    "/api/organizations/{organizationId:guid}/technologies",
+                                    StringComparison.Ordinal) ==
                             true)
                 .ToArray();
 

@@ -426,6 +426,7 @@ app.MapAssessmentsEndpoints();
 app.MapFrameworksEndpoints();
 app.MapDefinitionSchemasEndpoints();
 app.MapArtifactDefinitionsEndpoints();
+app.MapArtifactApplicabilityEndpoints();
 app.MapArtifactLifecycleEndpoints();
 app.MapArtifactUploadEndpoints();
 app.MapAssessmentWorkflowEndpoints();
