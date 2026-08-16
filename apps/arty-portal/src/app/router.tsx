@@ -17,6 +17,7 @@ import ArtifactsPage from '../features/artifacts/ArtifactsPage'
 import ApplicabilityPage from '../features/applicability/ApplicabilityPage'
 import AssessmentsPage from '../features/assessments/AssessmentsPage'
 import AssessmentWorkspacePage from '../features/assessments/AssessmentWorkspacePage'
+import AssessmentEvidencePage from '../features/evidence/AssessmentEvidencePage'
 import FrameworksPage from '../features/frameworks/FrameworksPage'
 import ReportsPage from '../features/reports/ReportsPage'
 import SettingsPage from '../features/settings/SettingsPage'
@@ -80,6 +81,18 @@ export const router =
               }
             >
               <AssessmentWorkspacePage />
+            </PermissionRoute>
+          ),
+        },        {
+          path: 'assessments/:assessmentId/evidence',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions
+                  .artifactView
+              }
+            >
+              <AssessmentEvidencePage />
             </PermissionRoute>
           ),
         },

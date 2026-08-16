@@ -13,6 +13,7 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Assessment.View,
                     ArtyPermissions.Framework.View,
                     ArtyPermissions.Artifact.View,
+                    ArtyPermissions.Artifact.Download,
                     ArtyPermissions.Report.View,
                                     ArtyPermissions.Document.View,
                     ArtyPermissions.Finding.View,
@@ -51,7 +52,9 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Framework.View,
 
                     ArtyPermissions.Artifact.View,
+                    ArtyPermissions.Artifact.Download,
                     ArtyPermissions.Artifact.Upload,
+                    ArtyPermissions.Artifact.Reuse,
 
                     ArtyPermissions.Report.View,
                     ArtyPermissions.Report.Export,
@@ -94,6 +97,7 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Framework.View,
 
                     ArtyPermissions.Artifact.View,
+                    ArtyPermissions.Artifact.Download,
                     ArtyPermissions.Artifact.Review,
 
                     ArtyPermissions.Report.View,

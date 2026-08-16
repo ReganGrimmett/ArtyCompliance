@@ -1,4 +1,5 @@
 import AssessmentApplicabilityPanel from './AssessmentApplicabilityPanel'
+import { assessmentEvidencePath } from '../evidence/evidenceModel'
 
 import {
   useCallback,
@@ -701,7 +702,7 @@ export default function AssessmentWorkspacePage() {
           }
           onClick={() =>
             navigate(
-              `/artifacts?assessmentId=${assessment.id}`,
+              assessmentEvidencePath(assessment.id),
             )
           }
           sx={{

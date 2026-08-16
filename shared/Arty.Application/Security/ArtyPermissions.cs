@@ -57,6 +57,21 @@ public static class ArtyPermissions
 
         public const string Approve =
             "artifact.approve";
+
+        public const string Download =
+            "artifact.download";
+
+        public const string Reuse =
+            "artifact.reuse";
+
+        public const string GovernanceManage =
+            "artifact.governance.manage";
+
+        public const string RetentionManage =
+            "artifact.retention.manage";
+
+        public const string Finalize =
+            "artifact.finalize";
     }
 
     public static class Technology
@@ -222,6 +237,11 @@ public static IReadOnlyList<string> All { get; } =
             Artifact.Upload,
             Artifact.Review,
             Artifact.Approve,
+            Artifact.Download,
+            Artifact.Reuse,
+            Artifact.GovernanceManage,
+            Artifact.RetentionManage,
+            Artifact.Finalize,
 
             Technology.View,
             Technology.Manage,

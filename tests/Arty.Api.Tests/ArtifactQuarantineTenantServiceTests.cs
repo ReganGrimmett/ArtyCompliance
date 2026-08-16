@@ -31,6 +31,20 @@ public sealed class ArtifactQuarantineTenantServiceTests
     {
         await using var db = CreateDb();
         var setup = await SeedAsync(db);
+
+        db.Set<
+                ArtifactEvidenceGovernanceSettings>()
+            .Add(
+                new ArtifactEvidenceGovernanceSettings
+                {
+                    RequireArtifactQaApproval =
+                        true,
+
+                    DefaultRetentionDays =
+                        30
+                });
+
+        await db.SaveChangesAsync();
         var scanner = new FakeScanner();
         var service = new ArtifactQuarantineTenantService(db, scanner);
 
@@ -50,6 +64,46 @@ public sealed class ArtifactQuarantineTenantServiceTests
 
         Assert.Single(
             db.ArtifactStorageStateTransitions);
+        /*
+         * A terminal refresh must not create a second
+         * retention snapshot or recalculate the first.
+         */
+        var second =
+            await service.RefreshAsync(
+                Refresh(setup));
+
+        Assert.Equal(
+            ArtifactStorageStates.Released,
+            second.StorageState);
+
+        var retention =
+            Assert.Single(
+                db.Set<
+                    ArtifactEvidenceRetentionPolicy>());
+
+        Assert.Equal(
+            setup.Assessment.Id,
+            retention.AssessmentId);
+
+        Assert.Equal(
+            setup.Artifact.Id,
+            retention.ArtifactId);
+
+        Assert.Equal(
+            setup.Version.Id,
+            retention.ArtifactVersionId);
+
+        Assert.True(
+            retention.RetainUntilUtc.HasValue);
+
+        Assert.InRange(
+            retention.RetainUntilUtc!.Value,
+            DateTime.UtcNow.AddDays(29),
+            DateTime.UtcNow.AddDays(31));
+
+        Assert.Single(
+            db.Set<
+                ArtifactEvidenceRetentionPolicy>());
     }
 
     [Fact]

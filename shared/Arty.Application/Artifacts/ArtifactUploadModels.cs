@@ -54,7 +54,12 @@ public static class ArtifactStorageStates
 
     public const string Rejected =
         "Rejected";
-}
+
+    public const string PurgePending =
+        "PurgePending";
+
+    public const string Purged =
+        "Purged";}
 
 public sealed record ArtifactUploadLimits(
     long MaxFileBytes,
@@ -431,6 +436,28 @@ public sealed record ArtifactStoredObjectInfo(
     long Bytes,
     string Sha256);
 
+public sealed record ArtifactObjectStorageDownloadRequest(
+    Guid OrganizationId,
+    string StorageObjectKey,
+    string FileName,
+    string ContentType,
+    long ExpectedBytes,
+    string ExpectedSha256,
+    TimeSpan Lifetime);
+
+public sealed record ArtifactObjectStorageDownloadAuthorization(
+    string DownloadUri,
+    DateTime ExpiresAtUtc,
+    IReadOnlyDictionary<string, string> RequiredHeaders);
+public sealed record ArtifactObjectStorageDeleteRequest(
+    Guid OrganizationId,
+    string StorageObjectKey,
+    long ExpectedBytes,
+    string ExpectedSha256);
+
+public sealed record ArtifactObjectStorageDeleteResult(
+    string StorageObjectKey,
+    bool WasDeleted);
 public interface IArtifactObjectStorage
 {
     Task<ArtifactObjectStorageSession>
@@ -459,4 +486,28 @@ public interface IArtifactObjectStorage
         string providerSessionId,
         string storageObjectKey,
         CancellationToken cancellationToken = default);
-}
+
+    Task<ArtifactObjectStorageDownloadAuthorization>
+        AuthorizeDownloadAsync(
+            ArtifactObjectStorageDownloadRequest request,
+            CancellationToken cancellationToken = default)
+    {
+        return Task.FromException<
+            ArtifactObjectStorageDownloadAuthorization>(
+            new NotSupportedException(
+                "Artifact download authorization is not supported by this object storage provider."));
+    }
+    /*
+     * Delete must be idempotent. An already-absent exact
+     * object returns a successful result with WasDeleted=false.
+     */
+    Task<ArtifactObjectStorageDeleteResult>
+        DeleteAsync(
+            ArtifactObjectStorageDeleteRequest request,
+            CancellationToken cancellationToken = default)
+    {
+        return Task.FromException<
+            ArtifactObjectStorageDeleteResult>(
+            new NotSupportedException(
+                "Artifact object deletion is not supported by this object storage provider."));
+    }}

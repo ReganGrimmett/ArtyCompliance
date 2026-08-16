@@ -59,4 +59,19 @@ public sealed class DisabledArtifactObjectStorage
     {
         throw Unavailable();
     }
-}
+
+    public Task<
+        ArtifactObjectStorageDownloadAuthorization>
+        AuthorizeDownloadAsync(
+            ArtifactObjectStorageDownloadRequest request,
+            CancellationToken cancellationToken = default)
+    {
+        throw Unavailable();
+    }
+    public Task<ArtifactObjectStorageDeleteResult>
+        DeleteAsync(
+            ArtifactObjectStorageDeleteRequest request,
+            CancellationToken cancellationToken = default)
+    {
+        throw Unavailable();
+    }}

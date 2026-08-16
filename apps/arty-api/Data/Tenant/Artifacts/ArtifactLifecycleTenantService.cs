@@ -383,14 +383,36 @@ public sealed class ArtifactLifecycleTenantService
                 artifact,
                 command.ExpectedConcurrencyToken);
 
-            if (!string.Equals(
+            var requireQaApproval =
+                await ResolveRequireQaApprovalAsync(
+                    command.AssessmentId,
+                    cancellationToken);
+
+            if (requireQaApproval)
+            {
+                if (!string.Equals(
+                        artifact.Status,
+                        ArtifactLifecycleStates.Approved,
+                        StringComparison.Ordinal))
+                {
+                    throw Validation(
+                        "artifact.lifecycle.approval_required",
+                        "Artifact must be approved before its evidence version can be finalized because QA approval is required.");
+                }
+            }
+            else if (
+                !string.Equals(
+                    artifact.Status,
+                    ArtifactLifecycleStates.Pending,
+                    StringComparison.Ordinal) &&
+                !string.Equals(
                     artifact.Status,
                     ArtifactLifecycleStates.Approved,
                     StringComparison.Ordinal))
             {
                 throw Validation(
-                    "artifact.lifecycle.approval_required",
-                    "Artifact must be approved before its evidence version can be finalized.");
+                    "artifact.lifecycle.governed_state_required",
+                    "Evidence in an active or adverse review state cannot bypass that state during finalization.");
             }
 
             var version =
@@ -468,7 +490,15 @@ public sealed class ArtifactLifecycleTenantService
                     version.VersionNumber,
                     FreshnessState =
                         freshness,
-                    version.Sha256Hash
+                    version.Sha256Hash,
+                    RequireQaApproval =
+                        requireQaApproval,
+                    FinalizedWithoutQaApproval =
+                        !requireQaApproval &&
+                        !string.Equals(
+                            previousState,
+                            ArtifactLifecycleStates.Approved,
+                            StringComparison.Ordinal)
                 });
 
             await SaveAsync(
@@ -994,6 +1024,47 @@ public sealed class ArtifactLifecycleTenantService
         }
     }
 
+    private async Task<bool>
+        ResolveRequireQaApprovalAsync(
+            Guid assessmentId,
+            CancellationToken cancellationToken)
+    {
+        var assessmentOverride =
+            await _db.Assessments
+                .AsNoTracking()
+                .Where(
+                    x =>
+                        x.Id ==
+                            assessmentId)
+                .Select(
+                    x =>
+                        x.RequireArtifactQaApproval)
+                .SingleAsync(
+                    cancellationToken);
+
+        var organizationDefault =
+            await _db
+                .Set<
+                    Arty.Api.Data.Tenant.Entities.ArtifactEvidenceGovernanceSettings>()
+                .AsNoTracking()
+                .Where(
+                    x =>
+                        x.Id ==
+                        Arty.Api.Data.Tenant.Entities.ArtifactEvidenceGovernanceSettings
+                            .SingletonId)
+                .Select(
+                    x =>
+                        (bool?)
+                        x.RequireArtifactQaApproval)
+                .SingleOrDefaultAsync(
+                    cancellationToken);
+
+        return Arty.Application.Artifacts
+            .ArtifactEvidenceQaPolicy
+            .ResolveRequireQaApproval(
+                assessmentOverride,
+                organizationDefault);
+    }
     private static void ValidateActor(
         DefinitionActorContext actor)
     {

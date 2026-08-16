@@ -49,6 +49,20 @@ export const artyPermissions = {
 
   artifactApprove:
     'artifact.approve',
+  artifactDownload:
+    'artifact.download',
+
+  artifactReuse:
+    'artifact.reuse',
+
+  artifactGovernanceManage:
+    'artifact.governance.manage',
+
+  artifactRetentionManage:
+    'artifact.retention.manage',
+
+  artifactFinalize:
+    'artifact.finalize',
 
   applicabilityView:
     'applicability.view',

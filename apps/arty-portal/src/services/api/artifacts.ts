@@ -19,7 +19,6 @@ export type ArtifactVersion = {
   artifactId: string
   versionNumber: number
   fileName: string
-  storageObjectKey: string
   contentType: string
   fileSizeBytes: number
   sha256Hash: string

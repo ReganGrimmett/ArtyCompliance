@@ -475,6 +475,19 @@ public sealed class ArtifactQuarantineTenantService
             scan.ConcurrencyToken =
                 Guid.NewGuid();
 
+            /*
+             * Retention is snapshotted at the trusted
+             * server-side release boundary. Subsequent
+             * changes to the organization default do not
+             * rewrite this evidence version.
+             */
+            var retentionInitialization =
+                await InitializeRetentionSnapshotAsync(
+                    command,
+                    version,
+                    DateTime.UtcNow,
+                    cancellationToken);
+
             AddLifecycleEvent(
                 command.AssessmentId,
                 command.ArtifactId,
@@ -485,7 +498,13 @@ public sealed class ArtifactQuarantineTenantService
                 {
                     ScanId = scan.Id,
                     scan.EngineName,
-                    scan.SignatureVersion
+                    scan.SignatureVersion,
+                    RetentionPolicyInitialized =
+                        retentionInitialization.Initialized,
+                    retentionInitialization
+                        .DefaultRetentionDays,
+                    retentionInitialization
+                        .RetainUntilUtc
                 });
 
             await SaveAsync(cancellationToken);
@@ -569,6 +588,124 @@ public sealed class ArtifactQuarantineTenantService
             "Scanner returned an unsupported terminal status.");
     }
 
+    private async Task<RetentionInitializationResult>
+        InitializeRetentionSnapshotAsync(
+            RefreshArtifactMalwareScanCommand command,
+            ArtifactVersion version,
+            DateTime releasedAtUtc,
+            CancellationToken cancellationToken)
+    {
+        var existing =
+            await _db
+                .Set<
+                    ArtifactEvidenceRetentionPolicy>()
+                .SingleOrDefaultAsync(
+                    x =>
+                        x.ArtifactVersionId ==
+                            version.Id,
+                    cancellationToken);
+
+        if (existing is not null)
+        {
+            /*
+             * Terminal malware results are idempotent.
+             * If a retained snapshot already exists,
+             * never recalculate it from today's tenant
+             * settings.
+             */
+            return new(
+                Initialized:
+                    false,
+                DefaultRetentionDays:
+                    null,
+                existing.RetainUntilUtc);
+        }
+
+        var settings =
+            await _db
+                .Set<
+                    ArtifactEvidenceGovernanceSettings>()
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    x =>
+                        x.Id ==
+                        ArtifactEvidenceGovernanceSettings
+                            .SingletonId,
+                    cancellationToken);
+
+        var defaultRetentionDays =
+            settings?
+                .DefaultRetentionDays;
+
+        if (
+            defaultRetentionDays.HasValue &&
+            (
+                defaultRetentionDays.Value <= 0 ||
+                defaultRetentionDays.Value > 36500
+            )
+        )
+        {
+            /*
+             * Corrupt persisted governance must not
+             * allow evidence release with an ambiguous
+             * retention result.
+             */
+            throw Validation(
+                "artifact.evidence.retention_default_invalid",
+                "Persisted evidence retention defaults are invalid.");
+        }
+
+        DateTime? retainUntilUtc =
+            defaultRetentionDays.HasValue
+                ? releasedAtUtc.AddDays(
+                    defaultRetentionDays.Value)
+                : null;
+
+        _db.Set<
+                ArtifactEvidenceRetentionPolicy>()
+            .Add(
+                new ArtifactEvidenceRetentionPolicy
+                {
+                    AssessmentId =
+                        command.AssessmentId,
+
+                    ArtifactId =
+                        command.ArtifactId,
+
+                    ArtifactVersionId =
+                        version.Id,
+
+                    RetainUntilUtc =
+                        retainUntilUtc,
+
+                    LegalHold =
+                        false,
+
+                    LegalHoldReason =
+                        null,
+
+                    LegalHoldByUserId =
+                        null,
+
+                    LegalHoldAtUtc =
+                        null,
+
+                    UpdatedByUserId =
+                        command.Actor.UserId,
+
+                    UpdatedAtUtc =
+                        releasedAtUtc,
+
+                    ConcurrencyToken =
+                        Guid.NewGuid()
+                });
+
+        return new(
+            Initialized:
+                true,
+            defaultRetentionDays,
+            retainUntilUtc);
+    }
     private void ApplyStorageTransition(
         RefreshArtifactMalwareScanCommand command,
         ArtifactVersion version,
@@ -809,4 +946,8 @@ public sealed class ArtifactQuarantineTenantService
             scan?.StartedAtUtc,
             scan?.CompletedAtUtc);
     }
+    private sealed record RetentionInitializationResult(
+        bool Initialized,
+        int? DefaultRetentionDays,
+        DateTime? RetainUntilUtc);
 }

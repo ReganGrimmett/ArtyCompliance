@@ -58,14 +58,7 @@ public static class ArtifactLifecycleEndpoints
             ApproveAsync)
             .RequirePermission(
                 "artifact.approve");
-
-        group.MapPost(
-            "/versions/replace",
-            ReplaceVersionAsync)
-            .RequirePermission(
-                "artifact.upload");
-
-        group.MapPost(
+group.MapPost(
             "/versions/{versionId:guid}/freshness",
             SetFreshnessAsync)
             .RequirePermission(
@@ -75,7 +68,7 @@ public static class ArtifactLifecycleEndpoints
             "/versions/{versionId:guid}/finalize",
             FinalizeVersionAsync)
             .RequirePermission(
-                "artifact.approve");
+                "artifact.finalize");
 
         group.MapPost(
             "/versions/{versionId:guid}/bind",
@@ -355,59 +348,6 @@ public static class ArtifactLifecycleEndpoints
                         request.ExpectedConcurrencyToken,
                         targetState,
                         request.Reason,
-                        actor.Actor),
-                    cancellationToken));
-    }
-
-    private static async Task<IResult>
-        ReplaceVersionAsync(
-            Guid organizationId,
-            Guid assessmentId,
-            Guid artifactId,
-            ReplaceArtifactVersionRequest request,
-            TenantDbContextResolver resolver,
-            ICurrentSecurityContext securityContext,
-            CancellationToken cancellationToken)
-    {
-        var actor =
-            await ResolveActorAsync(
-                organizationId,
-                securityContext,
-                cancellationToken);
-
-        if (actor.Actor is null)
-        {
-            return actor.Failure!;
-        }
-
-        await using var db =
-            await resolver.CreateAsync(
-                organizationId,
-                cancellationToken);
-
-        var service =
-            new ArtifactLifecycleTenantService(
-                db);
-
-        return await ExecuteAsync(
-            () =>
-                service.ReplaceVersionAsync(
-                    new ReplaceArtifactVersionCommand(
-                        assessmentId,
-                        artifactId,
-                        request.ExpectedConcurrencyToken,
-                        request.ExpectedCurrentVersionId,
-                        request.FileName,
-                        request.StorageObjectKey,
-                        request.ContentType,
-                        request.FileSizeBytes,
-                        request.Sha256Hash,
-                        request.Notes,
-                        request.CreatedBy,
-                        request.EvidenceObservedAtUtc,
-                        request.FreshUntilUtc,
-                        request.ExpiresAtUtc,
-                        request.ReplacementReason,
                         actor.Actor),
                     cancellationToken));
     }

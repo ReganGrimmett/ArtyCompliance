@@ -361,6 +361,104 @@ public sealed class ArtifactLifecycleTenantServiceTests
             db.AssessmentArtifactVersionBindings);
     }
 
+    [Fact]
+    public async Task
+        Finalization_QaDisabled_AllowsPendingReleasedVersion()
+    {
+        await using var db =
+            CreateDb();
+
+        var setup =
+            await SetupAsync(
+                db);
+
+        setup.Assessment
+            .RequireArtifactQaApproval =
+                false;
+
+        await db.SaveChangesAsync();
+
+        Assert.Equal(
+            ArtifactLifecycleStates.Pending,
+            setup.Artifact.Status);
+
+        Assert.Equal(
+            ArtifactStorageStates.Released,
+            setup.Version.StorageState);
+
+        var service =
+            new ArtifactLifecycleTenantService(
+                db);
+
+        var result =
+            await service.FinalizeVersionAsync(
+                new FinalizeArtifactVersionCommand(
+                    setup.Assessment.Id,
+                    setup.Artifact.Id,
+                    setup.Version.Id,
+                    setup.Artifact.ConcurrencyToken,
+                    Actor()));
+
+        Assert.Equal(
+            ArtifactVersionLifecycleStates.Finalized,
+            result.LifecycleState);
+
+        var artifact =
+            await db.Artifacts
+                .SingleAsync(
+                    x =>
+                        x.Id ==
+                        setup.Artifact.Id);
+
+        Assert.Equal(
+            ArtifactLifecycleStates.Finalized,
+            artifact.Status);
+
+        Assert.Equal(
+            setup.Version.Id,
+            artifact.CurrentFinalizedVersionId);
+    }
+
+    [Fact]
+    public async Task
+        Finalization_QaDisabled_DoesNotBypassRejectedState()
+    {
+        await using var db =
+            CreateDb();
+
+        var setup =
+            await SetupAsync(
+                db);
+
+        setup.Assessment
+            .RequireArtifactQaApproval =
+                false;
+
+        setup.Artifact.Status =
+            ArtifactLifecycleStates.Rejected;
+
+        await db.SaveChangesAsync();
+
+        var service =
+            new ArtifactLifecycleTenantService(
+                db);
+
+        var exception =
+            await Assert.ThrowsAsync<
+                ArtifactLifecycleValidationException>(
+                () =>
+                    service.FinalizeVersionAsync(
+                        new FinalizeArtifactVersionCommand(
+                            setup.Assessment.Id,
+                            setup.Artifact.Id,
+                            setup.Version.Id,
+                            setup.Artifact.ConcurrencyToken,
+                            Actor())));
+
+        Assert.Equal(
+            "artifact.lifecycle.governed_state_required",
+            exception.Code);
+    }
     private static async Task<Setup>
         SetupAsync(
             TenantDbContext db)
