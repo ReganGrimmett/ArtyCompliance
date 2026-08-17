@@ -47,7 +47,6 @@ import {
 
 import {
   artifactCollectionMethods,
-  artifactMappingScopes,
   artifactRequirementLevels,
   createArtifactDefinition,
   getArtifactDefinitionVersion,
@@ -75,6 +74,21 @@ import {
 
 import ArtifactDefinitionApplicabilityEditor from
   './ArtifactDefinitionApplicabilityEditor'
+
+import ArtifactDefinitionLibrary from
+  './ArtifactDefinitionLibrary'
+
+import ArtifactDefinitionAdvancedEvidenceMetadata from
+  './ArtifactDefinitionAdvancedEvidenceMetadata'
+
+import {
+  deriveArtifactDefinitionKey,
+} from './artifactDefinitionIdentityModel'
+
+import {
+  artifactDefinitionDirectMappingScope,
+  isDirectArtifactDefinitionMappingScope,
+} from './artifactDefinitionMappingModel'
 
 import {
   validateArtifactApplicability,
@@ -272,36 +286,6 @@ function definitionWritable(
   return false
 }
 
-function toDateTimeLocal(
-  value: string | null,
-) {
-  if (!value) {
-    return ''
-  }
-
-  const date =
-    new Date(value)
-
-  if (
-    Number.isNaN(
-      date.getTime(),
-    )
-  ) {
-    return value
-  }
-
-  const local =
-    new Date(
-      date.getTime() -
-      date.getTimezoneOffset() *
-        60_000,
-    )
-
-  return local
-    .toISOString()
-    .slice(0, 16)
-}
-
 function toUtc(
   value: string | null,
 ) {
@@ -468,15 +452,13 @@ function validateDraft(
             `${label} requires a framework and framework version.`,
           )
         }
-
         if (
-          !artifactMappingScopes
-            .includes(
-              mapping.mappingScope as never,
-            )
+          !isDirectArtifactDefinitionMappingScope(
+            mapping.mappingScope,
+          )
         ) {
           errors.push(
-            `${label} has an invalid mapping scope.`,
+            `${label} must map directly to a Control or Requirement.`,
           )
         }
 
@@ -658,8 +640,8 @@ export default function ArtifactsPage() {
     useState(false)
 
   const [
-    newKey,
-    setNewKey,
+    newDefinitionName,
+    setNewDefinitionName,
   ] =
     useState('')
 
@@ -1097,7 +1079,7 @@ export default function ArtifactsPage() {
       !organizationId ||
       !source ||
       !canManage ||
-      !newKey.trim()
+      !newDefinitionName.trim()
     ) {
       return
     }
@@ -1106,14 +1088,21 @@ export default function ArtifactsPage() {
     setError(null)
 
     try {
+      const definitionName =
+        newDefinitionName.trim()
+
       const created =
         await createArtifactDefinition(
           organizationId,
           {
             key:
-              newKey
-                .trim()
-                .toLowerCase(),
+              deriveArtifactDefinitionKey(
+                definitionName,
+                definitions.map(
+                  definition =>
+                    definition.key,
+                ),
+              ),
 
             sourceType:
               source.sourceType,
@@ -1124,16 +1113,28 @@ export default function ArtifactsPage() {
           },
         )
 
-      setNewKey('')
+      setNewDefinitionName('')
       setCreateOpen(false)
 
       setNotice(
-        'Artifact definition created. Complete and save its first draft.',
+        'Artifact Definition created. Complete the remaining definition details and save the draft.',
       )
 
       await load(
         created.id,
       )
+      setDraft(
+        current =>
+          current
+            ? {
+                ...current,
+                name:
+                  definitionName,
+              }
+            : current,
+      )
+
+      setDirty(true)
     } catch (caught) {
       setError(
         errorMessage(caught),
@@ -1407,8 +1408,7 @@ export default function ArtifactsPage() {
           version?.id ?? '',
         logicalNodeId: null,
         mappingScope:
-          artifactMappingScopes[0] ??
-          'Node',
+          artifactDefinitionDirectMappingScope,
       }
 
     if (version) {
@@ -1693,8 +1693,7 @@ export default function ArtifactsPage() {
           display: 'grid',
           gridTemplateColumns: {
             xs: '1fr',
-            lg:
-              'minmax(280px, 350px) minmax(0, 1fr)',
+            lg: '1fr',
           },
           gap: 2.5,
           alignItems: 'start',
@@ -1735,113 +1734,26 @@ export default function ArtifactsPage() {
               </Alert>
             )}
 
-            <Stack spacing={0.9}>
-              {definitions.map(
-                definition => (
-                  <Paper
-                    key={
-                      definition.id
-                    }
-                    variant="outlined"
-                    onClick={() =>
-                      void handleSelect(
-                        definition,
-                      )
-                    }
-                    sx={{
-                      p: 1.5,
-                      cursor:
-                        'pointer',
-                      borderColor:
-                        definition.id ===
-                        selectedDefinition
-                          ?.id
-                          ? 'primary.main'
-                          : 'divider',
-                      bgcolor:
-                        definition.id ===
-                        selectedDefinition
-                          ?.id
-                          ? 'action.selected'
-                          : 'transparent',
-                    }}
-                  >
-                    <Stack
-                      direction="row"
-                      spacing={1.2}
-                    >
-                      <Inventory2RoundedIcon
-                        color={
-                          definition.id ===
-                          selectedDefinition
-                            ?.id
-                            ? 'primary'
-                            : 'action'
-                        }
-                      />
-
-                      <Box
-                        sx={{
-                          minWidth: 0,
-                          flex: 1,
-                        }}
-                      >
-                        <Typography
-                          noWrap
-                          sx={{
-                            fontWeight:
-                              700,
-                          }}
-                        >
-                          {
-                            definition.key
-                          }
-                        </Typography>
-
-                        <Stack
-                          direction="row"
-                          spacing={0.6}
-                          sx={{
-                            mt: 0.6,
-                            flexWrap:
-                              'wrap',
-                            rowGap: 0.6,
-                          }}
-                        >
-                          <Chip
-                            size="small"
-                            label={
-                              sourceLabel(
-                                definition
-                                  .sourceType,
-                              )
-                            }
-                          />
-
-                          <Chip
-                            size="small"
-                            variant="outlined"
-                            label={
-                              definition
-                                .status
-                            }
-                          />
-
-                          {definition
-                            .currentPublishedVersionNumber && (
-                            <Chip
-                              size="small"
-                              variant="outlined"
-                              label={`v${definition.currentPublishedVersionNumber}`}
-                            />
-                          )}
-                        </Stack>
-                      </Box>
-                    </Stack>
-                  </Paper>
-                ),
-              )}
-            </Stack>
+            {definitions.length > 0 && (
+              <ArtifactDefinitionLibrary
+                definitions={
+                  definitions
+                }
+                selectedDefinitionId={
+                  selectedDefinition
+                    ?.id ??
+                  null
+                }
+                busy={busy}
+                onSelect={
+                  definition => {
+                    void handleSelect(
+                      definition,
+                    )
+                  }
+                }
+              />
+            )}
           </CardContent>
         </Card>
 
@@ -2201,51 +2113,6 @@ export default function ArtifactsPage() {
                     )}
                   </TextField>
 
-                  <TextField
-                    label="Effective from"
-                    type="datetime-local"
-                    value={
-                      toDateTimeLocal(
-                        draft
-                          .effectiveFromUtc,
-                      )
-                    }
-                    disabled={
-                      !editable
-                    }
-                    slotProps={{ inputLabel: { shrink: true } }}
-                    onChange={event =>
-                      updateDraft({
-                        effectiveFromUtc:
-                          event.target
-                            .value ||
-                          null,
-                      })
-                    }
-                  />
-
-                  <TextField
-                    label="Effective to"
-                    type="datetime-local"
-                    value={
-                      toDateTimeLocal(
-                        draft
-                          .effectiveToUtc,
-                      )
-                    }
-                    disabled={
-                      !editable
-                    }
-                    slotProps={{ inputLabel: { shrink: true } }}
-                    onChange={event =>
-                      updateDraft({
-                        effectiveToUtc:
-                          event.target
-                            .value ||
-                          null,
-                      })
-                    }
-                  />
                 </Box>
 
                 <TextField
@@ -2291,27 +2158,21 @@ export default function ArtifactsPage() {
                   }
                 />
 
-                <TextField
-                  fullWidth
-                  multiline
-                  minRows={4}
-                  label="Expected evidence metadata JSON"
+
+
+                <ArtifactDefinitionAdvancedEvidenceMetadata
                   value={
                     draft
-                      .expectedEvidenceMetadataJson
+                      .expectedEvidenceMetadataJson ??
+                    '{}'
                   }
                   disabled={!editable}
-                  sx={{
-                    mt: 2,
-                    fontFamily:
-                      'monospace',
-                  }}
-                  onChange={event =>
-                    updateDraft({
-                      expectedEvidenceMetadataJson:
-                        event.target
-                          .value,
-                    })
+                  onChange={
+                    value =>
+                      updateDraft({
+                        expectedEvidenceMetadataJson:
+                          value,
+                      })
                   }
                 />
 
@@ -2446,7 +2307,7 @@ export default function ArtifactsPage() {
                       color="text.secondary"
                       sx={{ mt: 0.5 }}
                     >
-                      Map this definition directly to one or more assessable controls or requirements. Domain, container, objective, and whole-framework mappings are not valid for new publications.
+                      Map this definition directly to one or more assessable Controls or Requirements. Domains, containers, objectives, and whole-framework mappings are not valid for new versions.
                     </Typography>
                   </Box>
 
@@ -2678,48 +2539,17 @@ export default function ArtifactsPage() {
                               )}
                             </TextField>
 
-                            <TextField
-                              select
-                              label="Mapping scope"
-                              value={
-                                mapping
-                                  .mappingScope
-                              }
-                              disabled={
-                                !editable
-                              }
-                              onChange={event =>
-                                patchMapping(
-                                  index,
-                                  {
-                                    mappingScope:
-                                      event
-                                        .target
-                                        .value,
-
-                                    logicalNodeId:
-                              mapping.logicalNodeId,
-                                  },
-                                )
-                              }
-                            >
-                              {artifactMappingScopes.map(
-                                scope => (
-                                  <MenuItem
-                                    key={
-                                      scope
-                                    }
-                                    value={
-                                      scope
-                                    }
-                                  >
-                                    {
-                                      scope
-                                    }
-                                  </MenuItem>
-                                ),
-                              )}
-                            </TextField>
+                            {mapping.mappingScope !==
+                              artifactDefinitionDirectMappingScope && (
+                              <Typography
+                                variant="body2"
+                                color="warning.main"
+                              >
+                                This historical mapping uses a legacy scope.
+                                Remove it and add a direct Control or Requirement
+                                mapping before publishing a new version.
+                              </Typography>
+                            )}
 
                             {mapping.mappingScope ===
                               'Node' && (
@@ -2727,7 +2557,7 @@ export default function ArtifactsPage() {
                                 select={
                                   canViewFrameworks
                                 }
-                                label="Control / requirement / objective"
+                                label="Control / requirement"
                                 value={
                                   mapping
                                     .logicalNodeId ??
@@ -2956,11 +2786,11 @@ export default function ArtifactsPage() {
           >
             <TextField
               autoFocus
-              label="Stable key"
-              value={newKey}
+              label="Definition name"
+              value={newDefinitionName}
               helperText="Use a durable lowercase key such as entra-access-review-export."
               onChange={event =>
-                setNewKey(
+                setNewDefinitionName(
                   event.target.value,
                 )
               }
@@ -2997,7 +2827,7 @@ export default function ArtifactsPage() {
             variant="contained"
             disabled={
               busy ||
-              !newKey.trim() ||
+              !newDefinitionName.trim() ||
               !source
             }
             onClick={() =>

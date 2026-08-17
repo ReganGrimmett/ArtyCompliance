@@ -79,23 +79,6 @@ public static class ArtifactApplicabilityEndpoints
             .RequirePermission(
                 ArtyPermissions.Applicability.ManageScope);
 
-        assessment.MapGet(
-                "/requirements/{assessmentFrameworkNodeId:guid}/technologies",
-                GetRequirementTechnologyOverrideAsync)
-            .RequirePermission(
-                ArtyPermissions.Applicability.View);
-
-        assessment.MapPut(
-                "/requirements/{assessmentFrameworkNodeId:guid}/technologies",
-                SetRequirementTechnologyOverrideAsync)
-            .RequirePermission(
-                ArtyPermissions.Applicability.ManageScope);
-
-        assessment.MapPost(
-                "/requirements/{assessmentFrameworkNodeId:guid}/technologies/clear",
-                ClearRequirementTechnologyOverrideAsync)
-            .RequirePermission(
-                ArtyPermissions.Applicability.ManageScope);
     }
 
     private static async Task<IResult>
@@ -415,116 +398,6 @@ public static class ArtifactApplicabilityEndpoints
                     cancellationToken));
     }
 
-    private static async Task<IResult>
-        GetRequirementTechnologyOverrideAsync(
-            Guid organizationId,
-            Guid assessmentId,
-            Guid assessmentFrameworkNodeId,
-            TenantDbContextResolver resolver,
-            CancellationToken cancellationToken)
-    {
-        await using var db =
-            await resolver.CreateAsync(
-                organizationId,
-                cancellationToken);
-
-        var service =
-            new ArtifactApplicabilityTenantService(
-                db);
-
-        return await ExecuteAsync(
-            () =>
-                service.GetRequirementTechnologyOverrideAsync(
-                    assessmentId,
-                    assessmentFrameworkNodeId,
-                    cancellationToken));
-    }
-
-    private static async Task<IResult>
-        SetRequirementTechnologyOverrideAsync(
-            Guid organizationId,
-            Guid assessmentId,
-            Guid assessmentFrameworkNodeId,
-            SetRequirementTechnologyScopeRequest request,
-            TenantDbContextResolver resolver,
-            ICurrentSecurityContext securityContext,
-            CancellationToken cancellationToken)
-    {
-        var actor =
-            await ResolveActorAsync(
-                organizationId,
-                securityContext,
-                cancellationToken);
-
-        if (actor.Actor is null)
-        {
-            return actor.Failure!;
-        }
-
-        await using var db =
-            await resolver.CreateAsync(
-                organizationId,
-                cancellationToken);
-
-        var service =
-            new ArtifactApplicabilityTenantService(
-                db);
-
-        return await ExecuteAsync(
-            () =>
-                service.SetRequirementTechnologyOverrideAsync(
-                    new SetRequirementTechnologyScopeOverrideCommand(
-                        organizationId,
-                        assessmentId,
-                        assessmentFrameworkNodeId,
-                        request.ExpectedAssessmentConcurrencyToken,
-                        request.Technologies,
-                        actor.Actor),
-                    cancellationToken));
-    }
-
-    private static async Task<IResult>
-        ClearRequirementTechnologyOverrideAsync(
-            Guid organizationId,
-            Guid assessmentId,
-            Guid assessmentFrameworkNodeId,
-            ClearRequirementTechnologyScopeRequest request,
-            TenantDbContextResolver resolver,
-            ICurrentSecurityContext securityContext,
-            CancellationToken cancellationToken)
-    {
-        var actor =
-            await ResolveActorAsync(
-                organizationId,
-                securityContext,
-                cancellationToken);
-
-        if (actor.Actor is null)
-        {
-            return actor.Failure!;
-        }
-
-        await using var db =
-            await resolver.CreateAsync(
-                organizationId,
-                cancellationToken);
-
-        var service =
-            new ArtifactApplicabilityTenantService(
-                db);
-
-        return await ExecuteAsync(
-            () =>
-                service.ClearRequirementTechnologyOverrideAsync(
-                    new ClearRequirementTechnologyScopeOverrideCommand(
-                        organizationId,
-                        assessmentId,
-                        assessmentFrameworkNodeId,
-                        request.ExpectedAssessmentConcurrencyToken,
-                        actor.Actor),
-                    cancellationToken));
-    }
-
     private static async Task<ActorResolution>
         ResolveActorAsync(
             Guid organizationId,
@@ -629,11 +502,3 @@ public sealed record ReplaceAssessmentServiceAgreementsRequest(
     IReadOnlyList<Guid>
         ServiceAgreementDefinitionIds,
     string? ScopeReason);
-
-public sealed record SetRequirementTechnologyScopeRequest(
-    Guid ExpectedAssessmentConcurrencyToken,
-    IReadOnlyList<RequirementTechnologyScopeSelection>
-        Technologies);
-
-public sealed record ClearRequirementTechnologyScopeRequest(
-    Guid ExpectedAssessmentConcurrencyToken);

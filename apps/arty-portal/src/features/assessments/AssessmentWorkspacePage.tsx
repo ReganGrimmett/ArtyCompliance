@@ -59,6 +59,10 @@ import {
   hasPermission,
 } from '../../auth/permissions'
 
+import {
+  flattenHierarchy,
+} from '../frameworks/frameworkHierarchyModel'
+
 function errorMessage(
   caught: unknown,
 ) {
@@ -763,9 +767,6 @@ export default function AssessmentWorkspacePage() {
             isFinalized={
               execution.isFinalized
             }
-            selectedNode={
-              selectedNode
-            }
             onChanged={
               async preferredNodeId => {
                 await load(
@@ -923,17 +924,15 @@ export default function AssessmentWorkspacePage() {
                 </Typography>
 
                 <Stack spacing={0.7}>
-                  {execution.nodes
-                    .slice()
-                    .sort(
-                      (a, b) =>
-                        a.sortOrder -
-                          b.sortOrder ||
-                        a.code.localeCompare(
-                          b.code,
-                        ),
-                    )
-                    .map(node => {
+                  {flattenHierarchy(
+                    execution.nodes,
+                    node =>
+                      node.assessmentFrameworkNodeId,
+                    node =>
+                      node.parentAssessmentNodeId,
+                    node => node.sortOrder,
+                    node => node.code,
+                  ).map(({ node }) => {
                       const selected =
                         node
                           .assessmentFrameworkNodeId ===
@@ -991,7 +990,6 @@ export default function AssessmentWorkspacePage() {
                             >
                               <Typography
                                 variant="body2"
-                                noWrap
                                 sx={{
                                   fontWeight:
                                     selected
@@ -1217,11 +1215,7 @@ export default function AssessmentWorkspacePage() {
                           color="text.secondary"
                           sx={{ mt: 0.5 }}
                         >
-                          Document how this
-                          requirement is
-                          implemented and any
-                          assessment working
-                          notes.
+                          Document implementation and assessment working notes for this framework item.
                         </Typography>
 
                         <Stack

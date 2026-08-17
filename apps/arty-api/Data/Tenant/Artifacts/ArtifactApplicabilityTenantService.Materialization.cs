@@ -242,68 +242,6 @@ public sealed partial class ArtifactApplicabilityTenantService
                 .ToListAsync(
                     cancellationToken);
 
-        var mappedAssessmentNodeIds =
-            assessmentNodes
-                .Select(x => x.Id)
-                .Distinct()
-                .ToArray();
-
-        var overrideRules =
-            mappedAssessmentNodeIds.Length == 0
-                ? new List<
-                    AssessmentRequirementTechnologyScopeRule>()
-                : await _db
-                    .Set<
-                        AssessmentRequirementTechnologyScopeRule>()
-                    .AsNoTracking()
-                    .Where(
-                        x =>
-                            x.AssessmentId ==
-                                assessmentId &&
-                            mappedAssessmentNodeIds.Contains(
-                                x.AssessmentFrameworkNodeId))
-                    .ToListAsync(
-                        cancellationToken);
-
-        var overriddenNodeIds =
-            overrideRules
-                .Select(
-                    x =>
-                        x.AssessmentFrameworkNodeId)
-                .ToHashSet();
-
-        var overrideRows =
-            overriddenNodeIds.Count == 0
-                ? new List<
-                    AssessmentRequirementTechnologyScope>()
-                : await _db
-                    .Set<
-                        AssessmentRequirementTechnologyScope>()
-                    .AsNoTracking()
-                    .Where(
-                        x =>
-                            x.AssessmentId ==
-                                assessmentId &&
-                            overriddenNodeIds.Contains(
-                                x.AssessmentFrameworkNodeId) &&
-                            x.IsInScope)
-                    .ToListAsync(
-                        cancellationToken);
-
-        var overrideTechnologiesByNode =
-            overrideRows
-                .GroupBy(
-                    x =>
-                        x.AssessmentFrameworkNodeId)
-                .ToDictionary(
-                    x => x.Key,
-                    x =>
-                        x.Select(
-                                y =>
-                                    y.InScopeTechnologyDefinitionId)
-                            .Distinct()
-                            .ToArray());
-
         foreach (var versionId in versionIds)
         {
             if (!rulesByVersion.TryGetValue(
@@ -372,32 +310,8 @@ public sealed partial class ArtifactApplicabilityTenantService
                     break;
                 }
 
-                var hasOverride =
-                    overriddenNodeIds.Contains(
-                        node.Id);
-
-                IReadOnlyCollection<Guid>
-                    requirementTechnologyIds =
-                        Array.Empty<Guid>();
-
-                if (
-                    hasOverride &&
-                    overrideTechnologiesByNode
-                        .TryGetValue(
-                            node.Id,
-                            out var overrideIds))
-                {
-                    requirementTechnologyIds =
-                        overrideIds;
-                }
-
                 var effectiveTechnologyIds =
-                    ArtifactApplicabilityRules
-                        .ResolveEffectiveTechnologyScope(
-                            baselineTechnologyIds,
-                            hasOverride,
-                            requirementTechnologyIds);
-
+                    baselineTechnologyIds;
                 var evaluation =
                     ArtifactApplicabilityRules.Evaluate(
                         new ArtifactApplicabilityEvaluationInput(

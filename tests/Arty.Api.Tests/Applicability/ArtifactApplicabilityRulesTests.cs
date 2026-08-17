@@ -98,53 +98,6 @@ public sealed class ArtifactApplicabilityRulesTests
     }
 
     [Fact]
-    public void RequirementOverride_ReplacesAssessmentScope()
-    {
-        var assessmentTechnology =
-            Guid.NewGuid();
-
-        var requirementTechnology =
-            Guid.NewGuid();
-
-        var effective =
-            ArtifactApplicabilityRules
-                .ResolveEffectiveTechnologyScope(
-                    new[]
-                    {
-                        assessmentTechnology
-                    },
-                    true,
-                    new[]
-                    {
-                        requirementTechnology
-                    });
-
-        Assert.DoesNotContain(
-            assessmentTechnology,
-            effective);
-
-        Assert.Contains(
-            requirementTechnology,
-            effective);
-    }
-
-    [Fact]
-    public void ExplicitEmptyRequirementOverride_RemainsEmpty()
-    {
-        var effective =
-            ArtifactApplicabilityRules
-                .ResolveEffectiveTechnologyScope(
-                    new[]
-                    {
-                        Guid.NewGuid()
-                    },
-                    true,
-                    Array.Empty<Guid>());
-
-        Assert.Empty(effective);
-    }
-
-    [Fact]
     public void RestrictedDimensionWithoutAssociations_FailsClosed()
     {
         var result =

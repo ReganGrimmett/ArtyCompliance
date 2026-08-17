@@ -170,28 +170,7 @@ public static class ArtifactApplicabilityRules
                 .Applicable);
     }
 
-    public static IReadOnlySet<Guid>
-        ResolveEffectiveTechnologyScope(
-            IReadOnlyCollection<Guid>
-                assessmentTechnologyDefinitionIds,
-            bool requirementOverrideExists,
-            IReadOnlyCollection<Guid>
-                requirementTechnologyDefinitionIds)
-    {
-        ArgumentNullException.ThrowIfNull(
-            assessmentTechnologyDefinitionIds);
-
-        ArgumentNullException.ThrowIfNull(
-            requirementTechnologyDefinitionIds);
-
-        return requirementOverrideExists
-            ? Distinct(
-                requirementTechnologyDefinitionIds)
-            : Distinct(
-                assessmentTechnologyDefinitionIds);
-    }
-
-    private static HashSet<Guid> Distinct(
+private static HashSet<Guid> Distinct(
         IEnumerable<Guid> values)
     {
         return values

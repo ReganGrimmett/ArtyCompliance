@@ -82,6 +82,10 @@ import {
   useArtySession,
 } from '../../auth/ArtySessionContext'
 
+import {
+  flattenHierarchy,
+} from './frameworkHierarchyModel'
+
 type BuilderTab =
   'structure' |
   'scoring' |
@@ -1707,17 +1711,13 @@ export default function FrameworksPage() {
                         </Alert>
                       )}
 
-                      {draft.nodes
-                        .slice()
-                        .sort(
-                          (a, b) =>
-                            a.sortOrder -
-                              b.sortOrder ||
-                            a.code.localeCompare(
-                              b.code,
-                            ),
-                        )
-                        .map(node => {
+                      {flattenHierarchy(
+                        draft.nodes,
+                        node => node.key,
+                        node => node.parentKey,
+                        node => node.sortOrder,
+                        node => node.code,
+                      ).map(({ node, depth }) => {
                           const index =
                             draft.nodes.indexOf(
                               node,
@@ -1740,6 +1740,18 @@ export default function FrameworksPage() {
                               }
                               variant="outlined"
                               disableGutters
+                              sx={{
+                                ml: {
+                                  xs: 0,
+                                  sm: depth * 2,
+                                },
+                                borderLeftWidth:
+                                  depth > 0 ? 3 : 1,
+                                borderLeftColor:
+                                  depth > 0
+                                    ? 'primary.main'
+                                    : 'divider',
+                              }}
                             >
                               <AccordionSummary
                                 expandIcon={
@@ -1767,7 +1779,6 @@ export default function FrameworksPage() {
                                     style={{ fontWeight:
                                       700
                                      }}
-                                    noWrap
                                   >
                                     {title}
                                   </Typography>

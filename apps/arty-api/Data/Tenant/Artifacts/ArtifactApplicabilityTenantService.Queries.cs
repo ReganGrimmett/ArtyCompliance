@@ -47,14 +47,6 @@ public sealed record AssessmentTechnologyScopeView(
     string? ScopeReason,
     Guid ConcurrencyToken);
 
-public sealed record RequirementTechnologyOverrideView(
-    Guid AssessmentId,
-    Guid AssessmentFrameworkNodeId,
-    Guid LogicalNodeId,
-    bool OverrideExists,
-    IReadOnlyList<
-        RequirementTechnologyScopeItemView> Technologies);
-
 public sealed record RequirementTechnologyScopeItemView(
     Guid Id,
     Guid InScopeTechnologyDefinitionId,
@@ -213,90 +205,7 @@ public sealed partial class ArtifactApplicabilityTenantService
                 cancellationToken);
     }
 
-    public async Task<
-        RequirementTechnologyOverrideView>
-        GetRequirementTechnologyOverrideAsync(
-            Guid assessmentId,
-            Guid assessmentFrameworkNodeId,
-            CancellationToken cancellationToken = default)
-    {
-        await RequireAssessmentAsync(
-            assessmentId,
-            cancellationToken);
-
-        var node =
-            await _db.AssessmentFrameworkNodes
-                .AsNoTracking()
-                .SingleOrDefaultAsync(
-                    x =>
-                        x.Id ==
-                            assessmentFrameworkNodeId &&
-                        x.AssessmentId ==
-                            assessmentId,
-                    cancellationToken)
-            ??
-            throw Validation(
-                "artifact_applicability.requirement_not_found",
-                "Assessment control or requirement was not found.");
-
-        var rule =
-            await _db
-                .Set<
-                    AssessmentRequirementTechnologyScopeRule>()
-                .AsNoTracking()
-                .SingleOrDefaultAsync(
-                    x =>
-                        x.AssessmentId ==
-                            assessmentId &&
-                        x.AssessmentFrameworkNodeId ==
-                            assessmentFrameworkNodeId,
-                    cancellationToken);
-
-        if (rule is null)
-        {
-            return new RequirementTechnologyOverrideView(
-                assessmentId,
-                assessmentFrameworkNodeId,
-                node.LogicalNodeId,
-                false,
-                Array.Empty<
-                    RequirementTechnologyScopeItemView>());
-        }
-
-        var values =
-            await _db
-                .Set<
-                    AssessmentRequirementTechnologyScope>()
-                .AsNoTracking()
-                .Where(
-                    x =>
-                        x.AssessmentId ==
-                            assessmentId &&
-                        x.AssessmentFrameworkNodeId ==
-                            assessmentFrameworkNodeId)
-                .OrderBy(x => x.NameSnapshot)
-                .Select(
-                    x =>
-                        new RequirementTechnologyScopeItemView(
-                            x.Id,
-                            x.InScopeTechnologyDefinitionId,
-                            x.StableKeySnapshot,
-                            x.NameSnapshot,
-                            x.IsInScope,
-                            x.ScopeReason,
-                            x.ConcurrencyToken))
-                .ToListAsync(
-                    cancellationToken);
-
-        return new RequirementTechnologyOverrideView(
-            assessmentId,
-            assessmentFrameworkNodeId,
-            rule.LogicalNodeIdSnapshot,
-            true,
-            values);
-    }
-
-    public async Task<
+public async Task<
         IReadOnlyList<AssessmentServiceAgreementView>>
         ListAssessmentServiceAgreementsAsync(
             Guid assessmentId,

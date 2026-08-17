@@ -1,42 +1,31 @@
 import {
   useCallback,
-  useEffect,
   useMemo,
   useState,
 } from 'react'
 
 import {
-  isAxiosError,
-} from 'axios'
-
-import {
   Alert,
   Box,
   Button,
-  Card,
-  CardContent,
   Checkbox,
   Chip,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Divider,
   FormControlLabel,
-  Radio,
-  RadioGroup,
+  Paper,
   Stack,
   TextField,
   Typography,
 } from '@mui/material'
 
-import DevicesRoundedIcon from
-  '@mui/icons-material/DevicesRounded'
-import HandshakeRoundedIcon from
-  '@mui/icons-material/HandshakeRounded'
-import TuneRoundedIcon from
-  '@mui/icons-material/TuneRounded'
-
-import {
-  useArtySession,
-} from '../../auth/ArtySessionContext'
+import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded'
+import DevicesRoundedIcon from '@mui/icons-material/DevicesRounded'
+import HandshakeRoundedIcon from '@mui/icons-material/HandshakeRounded'
 
 import {
   artyPermissions,
@@ -44,355 +33,95 @@ import {
 } from '../../auth/permissions'
 
 import {
-  clearRequirementTechnologyOverride,
-  getRequirementTechnologyOverride,
+  useArtySession,
+} from '../../auth/ArtySessionContext'
+
+import {
   listAssessmentServiceAgreementScope,
   listAssessmentTechnologyScope,
   listInScopeTechnologies,
   listServiceAgreements,
   replaceAssessmentServiceAgreementScope,
   replaceAssessmentTechnologyScope,
-  setRequirementTechnologyOverride,
   type ApplicabilityCatalogEntryView,
-  type AssessmentTechnologyScopeSelection,
-  type RequirementTechnologyScopeSelection,
 } from '../../services/api/applicability'
-
-import type {
-  AssessmentExecutionWorkspace,
-} from '../../services/api/assessmentExecution'
-
-import {
-  isApplicabilityNode,
-} from './assessmentApplicabilityModel'
-
-type AssessmentExecutionNode =
-  AssessmentExecutionWorkspace[
-    'nodes'
-  ][number]
-
-type ScopeDraft = {
-  isInScope: boolean
-  scopeReason: string
-}
 
 type Props = {
   organizationId: string
   assessmentId: string
   assessmentConcurrencyToken: string
   isFinalized: boolean
-  selectedNode:
-    AssessmentExecutionNode |
-    null
   onChanged: (
-    preferredNodeId?:
-      string |
-      null,
+    preferredNodeId?: string | null,
   ) => Promise<void>
 }
 
-function operationError(
-  caught: unknown,
-) {
-  if (isAxiosError(caught)) {
-    const data =
-      caught.response?.data
-
-    if (
-      data &&
-      typeof data === 'object' &&
-      'error' in data &&
-      typeof data.error === 'string'
-    ) {
-      return data.error
-    }
-
-    return caught.message
-  }
-
-  return caught instanceof Error
-    ? caught.message
-    : 'The applicability operation could not be completed.'
-}
-
-function scopeRecord(
-  selections:
-    readonly AssessmentTechnologyScopeSelection[],
-) {
-  const result:
-    Record<string, ScopeDraft> = {}
-
-  for (const selection of selections) {
-    result[
-      selection
-        .inScopeTechnologyDefinitionId
-    ] = {
-      isInScope:
-        selection.isInScope,
-      scopeReason:
-        selection.scopeReason ?? '',
-    }
-  }
-
-  return result
-}
-
-function requirementScopeRecord(
-  selections:
-    readonly RequirementTechnologyScopeSelection[],
-) {
-  const result:
-    Record<string, ScopeDraft> = {}
-
-  for (const selection of selections) {
-    result[
-      selection
-        .inScopeTechnologyDefinitionId
-    ] = {
-      isInScope:
-        selection.isInScope,
-      scopeReason:
-        selection.scopeReason ?? '',
-    }
-  }
-
-  return result
-}
-
-function selectedTechnologyIds(
-  catalog:
-    readonly ApplicabilityCatalogEntryView[],
-  scope:
-    Record<string, ScopeDraft>,
-) {
-  return catalog
-    .filter(
-      item =>
-        scope[item.id]
-          ?.isInScope === true,
-    )
-    .map(item => item.id)
+type TechnologyState = {
+  selected: boolean
+  reason: string
 }
 
 function sourceLabel(
-  item:
-    ApplicabilityCatalogEntryView,
+  item: ApplicabilityCatalogEntryView,
 ) {
-  if (
-    item.isBuiltIn ||
-    item.sourceType === 'Arty'
-  ) {
-    return 'Arty'
-  }
-
-  return item.sourceType
+  return item.isBuiltIn
+    ? 'Arty'
+    : item.sourceType
 }
 
-function ScopeTechnologyList({
-  catalog,
-  scope,
-  disabled,
-  onChange,
-}: {
-  catalog:
-    readonly ApplicabilityCatalogEntryView[]
-  scope:
-    Record<string, ScopeDraft>
-  disabled: boolean
-  onChange: (
-    id: string,
-    patch:
-      Partial<ScopeDraft>,
-  ) => void
-}) {
-  if (catalog.length === 0) {
-    return (
-      <Typography
-        variant="body2"
-        color="text.secondary"
-      >
-        No in-scope technology
-        definitions are available.
-      </Typography>
-    )
-  }
-
-  return (
-    <Stack spacing={1.25}>
-      {catalog.map(item => {
-        const current =
-          scope[item.id] ?? {
-            isInScope: false,
-            scopeReason: '',
-          }
-
-        return (
-          <Box
-            key={item.id}
-            sx={{
-              border: 1,
-              borderColor: 'divider',
-              borderRadius: 2,
-              p: 1.5,
-            }}
-          >
-            <Stack
-              direction={{
-                xs: 'column',
-                md: 'row',
-              }}
-              spacing={1.5}
-              sx={{
-                alignItems: {
-                  xs: 'stretch',
-                  md: 'center',
-                },
-              }}
-            >
-              <FormControlLabel
-                sx={{
-                  flex: 1,
-                  m: 0,
-                }}
-                control={
-                  <Checkbox
-                    checked={
-                      current.isInScope
-                    }
-                    disabled={disabled}
-                    onChange={event =>
-                      onChange(
-                        item.id,
-                        {
-                          isInScope:
-                            event.target
-                              .checked,
-                          scopeReason:
-                            event.target
-                              .checked
-                              ? current
-                                  .scopeReason
-                              : '',
-                        },
-                      )
-                    }
-                  />
-                }
-                label={
-                  <Stack
-                    direction="row"
-                    spacing={1}
-                    sx={{
-                      alignItems:
-                        'center',
-                      flexWrap: 'wrap',
-                    }}
-                  >
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        fontWeight: 700,
-                      }}
-                    >
-                      {item.name}
-                    </Typography>
-
-                    <Chip
-                      size="small"
-                      variant="outlined"
-                      label={
-                        sourceLabel(item)
-                      }
-                    />
-                  </Stack>
-                }
-              />
-
-              <TextField
-                size="small"
-                label="Scope reason"
-                value={
-                  current.scopeReason
-                }
-                disabled={
-                  disabled ||
-                  !current.isInScope
-                }
-                onChange={event =>
-                  onChange(
-                    item.id,
-                    {
-                      scopeReason:
-                        event.target.value,
-                    },
-                  )
-                }
-                sx={{
-                  width: {
-                    xs: '100%',
-                    md: 340,
-                  },
-                }}
-              />
-            </Stack>
-          </Box>
-        )
-      })}
-    </Stack>
-  )
-}
-
-export default function AssessmentApplicabilityPanel({
-  organizationId,
-  assessmentId,
-  assessmentConcurrencyToken,
-  isFinalized,
-  selectedNode,
-  onChanged,
-}: Props) {
-  const {
-    context,
-  } = useArtySession()
+export default function AssessmentApplicabilityPanel(
+  {
+    organizationId,
+    assessmentId,
+    assessmentConcurrencyToken,
+    isFinalized,
+    onChanged,
+  }: Props,
+) {
+  const { context } = useArtySession()
 
   const canView =
     hasPermission(
       context?.permissions,
-      artyPermissions
-        .applicabilityView,
+      artyPermissions.applicabilityView,
     )
 
   const canManage =
+    !isFinalized &&
     hasPermission(
       context?.permissions,
-      artyPermissions
-        .applicabilityScopeManage,
-    ) &&
-    !isFinalized
+      artyPermissions.applicabilityScopeManage,
+    )
 
+  const [open, setOpen] =
+    useState(false)
 
-  const [
-    technologies,
-    setTechnologies,
-  ] =
-    useState<
-      ApplicabilityCatalogEntryView[]
-    >([])
+  const [loading, setLoading] =
+    useState(false)
+
+  const [saving, setSaving] =
+    useState(false)
+
+  const [error, setError] =
+    useState<string | null>(null)
+
+  const [message, setMessage] =
+    useState<string | null>(null)
+
+  const [technologies, setTechnologies] =
+    useState<ApplicabilityCatalogEntryView[]>([])
 
   const [
     serviceAgreements,
     setServiceAgreements,
   ] =
-    useState<
-      ApplicabilityCatalogEntryView[]
-    >([])
+    useState<ApplicabilityCatalogEntryView[]>([])
 
   const [
-    technologyScope,
-    setTechnologyScope,
+    technologyState,
+    setTechnologyState,
   ] =
-    useState<
-      Record<string, ScopeDraft>
-    >({})
+    useState<Record<string, TechnologyState>>({})
 
   const [
     selectedServiceAgreements,
@@ -409,114 +138,26 @@ export default function AssessmentApplicabilityPanel({
     useState('')
 
   const [
-    requirementMode,
-    setRequirementMode,
+    workingConcurrencyToken,
+    setWorkingConcurrencyToken,
   ] =
-    useState<
-      'inherit' |
-      'override'
-    >('inherit')
+    useState(assessmentConcurrencyToken)
 
-  const [
-    serverRequirementMode,
-    setServerRequirementMode,
-  ] =
-    useState<
-      'inherit' |
-      'override'
-    >('inherit')
-
-  const [
-    requirementScope,
-    setRequirementScope,
-  ] =
-    useState<
-      Record<string, ScopeDraft>
-    >({})
-
-  const [
-    loading,
-    setLoading,
-  ] =
-    useState(true)
-
-  const [
-    requirementLoading,
-    setRequirementLoading,
-  ] =
-    useState(false)
-
-  const [
-    busy,
-    setBusy,
-  ] =
-    useState(false)
-
-  const [
-    error,
-    setError,
-  ] =
-    useState<string | null>(
-      null,
-    )
-
-  const [
-    notice,
-    setNotice,
-  ] =
-    useState<string | null>(
-      null,
-    )
-
-  const requirementEligible =
-    isApplicabilityNode(
-      selectedNode,
-    )
-
-  const activeTechnologyIds =
-    useMemo(
-      () =>
-        selectedTechnologyIds(
-          technologies,
-          technologyScope,
-        ),
-      [
-        technologies,
-        technologyScope,
-      ],
-    )
-
-  const requirementTechnologyIds =
-    useMemo(
-      () =>
-        selectedTechnologyIds(
-          technologies,
-          requirementScope,
-        ),
-      [
-        technologies,
-        requirementScope,
-      ],
-    )
-
-  const loadScope =
+const load =
     useCallback(
       async () => {
-        if (
-          !canView ||
-          !organizationId ||
-          !assessmentId
-        ) {
+        if (!canView) {
           return
         }
 
         setLoading(true)
         setError(null)
+        setMessage(null)
 
         try {
           const [
-            technologyCatalog,
-            agreementCatalog,
+            catalogTechnologies,
+            catalogServiceAgreements,
             assessmentTechnologies,
             assessmentAgreements,
           ] =
@@ -538,43 +179,65 @@ export default function AssessmentApplicabilityPanel({
             ])
 
           setTechnologies(
-            technologyCatalog,
+            catalogTechnologies,
           )
 
           setServiceAgreements(
-            agreementCatalog,
+            catalogServiceAgreements,
           )
 
-          setTechnologyScope(
-            scopeRecord(
-              assessmentTechnologies,
-            ),
+          const technologyById:
+            Record<string, TechnologyState> = {}
+
+          for (
+            const item of
+              catalogTechnologies
+          ) {
+            const existing =
+              assessmentTechnologies.find(
+                value =>
+                  value.inScopeTechnologyDefinitionId ===
+                  item.id,
+              )
+
+            technologyById[item.id] = {
+              selected:
+                existing?.isInScope ??
+                false,
+
+              reason:
+                existing?.scopeReason ??
+                '',
+            }
+          }
+
+          setTechnologyState(
+            technologyById,
           )
 
           setSelectedServiceAgreements(
             new Set(
               assessmentAgreements.map(
                 item =>
-                  item
-                    .serviceAgreementDefinitionId,
+                  item.serviceAgreementDefinitionId,
               ),
             ),
           )
 
           setServiceAgreementReason(
-            assessmentAgreements.find(
-              item =>
-                Boolean(
-                  item.scopeReason
-                    ?.trim(),
-                ),
-            )?.scopeReason ?? '',
+            assessmentAgreements[0]
+              ?.scopeReason ??
+              '',
           )
-        } catch (caught) {
+        }
+        catch (caught) {
           setError(
-            operationError(caught),
+            caught instanceof Error
+              ? caught.message
+              : 'Assessment configuration could not be loaded.',
           )
-        } finally {
+        }
+        finally {
           setLoading(false)
         }
       },
@@ -585,162 +248,67 @@ export default function AssessmentApplicabilityPanel({
       ],
     )
 
-  const loadRequirement =
-    useCallback(
-      async () => {
-        if (
-          !canView ||
-          !organizationId ||
-          !assessmentId ||
-          !selectedNode ||
-          !isApplicabilityNode(
-            selectedNode,
-          )
-        ) {
-          setRequirementMode(
-            'inherit',
-          )
-
-          setServerRequirementMode(
-            'inherit',
-          )
-
-          setRequirementScope({})
-
-          return
-        }
-
-        setRequirementLoading(true)
-
-        try {
-          const override =
-            await getRequirementTechnologyOverride(
-              organizationId,
-              assessmentId,
-              selectedNode
-                .assessmentFrameworkNodeId,
-            )
-
-          const mode =
-            override.hasOverride
-              ? 'override'
-              : 'inherit'
-
-          setRequirementMode(mode)
-
-          setServerRequirementMode(
-            mode,
-          )
-
-          setRequirementScope(
-            requirementScopeRecord(
-              override.technologies,
-            ),
-          )
-        } catch (caught) {
-          setError(
-            operationError(caught),
-          )
-        } finally {
-          setRequirementLoading(
-            false,
-          )
-        }
-      },
+const selectedTechnologyCount =
+    useMemo(
+      () =>
+        Object.values(
+          technologyState,
+        ).filter(
+          item =>
+            item.selected,
+        ).length,
       [
-        assessmentId,
-        canView,
-        organizationId,
-        selectedNode,
+        technologyState,
       ],
     )
 
-  useEffect(() => {
-    const timeoutId =
-      window.setTimeout(
-        () => {
-          void loadScope()
-        },
-        0,
-      )
-
-    return () => {
-      window.clearTimeout(
-        timeoutId,
-      )
-    }
-  }, [loadScope])
-
-  useEffect(() => {
-    const timeoutId =
-      window.setTimeout(
-        () => {
-          void loadRequirement()
-        },
-        0,
-      )
-
-    return () => {
-      window.clearTimeout(
-        timeoutId,
-      )
-    }
-  }, [loadRequirement])
-
-  function updateTechnology(
+  function toggleTechnology(
     id: string,
-    patch:
-      Partial<ScopeDraft>,
+    selected: boolean,
   ) {
-    setTechnologyScope(
+    setTechnologyState(
       current => ({
         ...current,
         [id]: {
-          isInScope:
-            current[id]
-              ?.isInScope ?? false,
-          scopeReason:
-            current[id]
-              ?.scopeReason ?? '',
-          ...patch,
+          selected,
+          reason:
+            current[id]?.reason ??
+            '',
         },
       }),
     )
   }
 
-  function updateRequirementTechnology(
+  function updateTechnologyReason(
     id: string,
-    patch:
-      Partial<ScopeDraft>,
+    reason: string,
   ) {
-    setRequirementScope(
+    setTechnologyState(
       current => ({
         ...current,
         [id]: {
-          isInScope:
-            current[id]
-              ?.isInScope ?? false,
-          scopeReason:
-            current[id]
-              ?.scopeReason ?? '',
-          ...patch,
+          selected:
+            current[id]?.selected ??
+            false,
+          reason,
         },
       }),
     )
   }
 
-  function toggleServiceAgreement(
+  function toggleAgreement(
     id: string,
-    checked: boolean,
+    selected: boolean,
   ) {
     setSelectedServiceAgreements(
       current => {
         const next =
           new Set(current)
 
-        if (checked) {
+        if (selected) {
           next.add(id)
-        } else {
+        }
+        else {
           next.delete(id)
         }
 
@@ -749,127 +317,73 @@ export default function AssessmentApplicabilityPanel({
     )
   }
 
-  async function refreshAfterMutation(
-    preferredNodeId?:
-      string |
-      null,
-  ) {
-
-    await onChanged(
-      preferredNodeId,
-    )
-
-    await loadScope()
-
-    if (
-      preferredNodeId &&
-      selectedNode &&
-      selectedNode
-        .assessmentFrameworkNodeId ===
-        preferredNodeId
-    ) {
-      await loadRequirement()
-    }
-  }
-
-  async function saveTechnologyScope() {
+  async function save() {
     if (!canManage) {
       return
     }
 
-    setBusy(true)
+    setSaving(true)
     setError(null)
-    setNotice(null)
+    setMessage(null)
 
     try {
-      await replaceAssessmentTechnologyScope(
+      const technologyResult =
+        await replaceAssessmentTechnologyScope(
           organizationId,
           assessmentId,
           {
             expectedAssessmentConcurrencyToken:
-              assessmentConcurrencyToken,
-            technologies:
-              technologies.map(
-                item => {
-                  const current =
-                    technologyScope[
-                      item.id
-                    ] ?? {
-                      isInScope:
-                        false,
-                      scopeReason:
-                        '',
-                    }
+              workingConcurrencyToken,
 
-                  return {
+            technologies:
+              technologies
+                .filter(
+                  item =>
+                    technologyState[
+                      item.id
+                    ]?.selected,
+                )
+                .map(
+                  item => ({
                     inScopeTechnologyDefinitionId:
                       item.id,
+
                     isInScope:
-                      current
-                        .isInScope,
+                      true,
+
                     scopeReason:
-                      current
-                        .isInScope
-                        ? current
-                            .scopeReason
-                            .trim() ||
-                          null
-                        : null,
-                  }
-                },
-              ),
+                      technologyState[
+                        item.id
+                      ]?.reason
+                        .trim() ||
+                      null,
+                  }),
+                ),
           },
         )
 
-      setNotice(
-        'Assessment technology scope saved.',
+      setWorkingConcurrencyToken(
+        technologyResult.concurrencyToken,
       )
 
-      await refreshAfterMutation(
-        selectedNode
-          ?.assessmentFrameworkNodeId ??
-          null,
-      )
-    } catch (caught) {
-      setError(
-        operationError(caught),
-      )
+      const agreementIds =
+        Array.from(
+          selectedServiceAgreements,
+        ).sort()
 
-      await onChanged(
-        selectedNode
-          ?.assessmentFrameworkNodeId ??
-          null,
-      )
-
-      await loadScope()
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function saveServiceAgreements() {
-    if (!canManage) {
-      return
-    }
-
-    setBusy(true)
-    setError(null)
-    setNotice(null)
-
-    try {
-      await replaceAssessmentServiceAgreementScope(
+      const agreementResult =
+        await replaceAssessmentServiceAgreementScope(
           organizationId,
           assessmentId,
           {
             expectedAssessmentConcurrencyToken:
-              assessmentConcurrencyToken,
+              technologyResult.concurrencyToken,
+
             serviceAgreementDefinitionIds:
-              Array.from(
-                selectedServiceAgreements,
-              ),
+              agreementIds,
+
             scopeReason:
-              selectedServiceAgreements
-                .size > 0
+              agreementIds.length > 0
                 ? serviceAgreementReason
                     .trim() ||
                   null
@@ -877,151 +391,25 @@ export default function AssessmentApplicabilityPanel({
           },
         )
 
-      setNotice(
-        'Assessment service agreement scope saved.',
+      setWorkingConcurrencyToken(
+        agreementResult.concurrencyToken,
       )
 
-      await refreshAfterMutation(
-        selectedNode
-          ?.assessmentFrameworkNodeId ??
-          null,
-      )
-    } catch (caught) {
-      setError(
-        operationError(caught),
+      setMessage(
+        'Assessment configuration saved.',
       )
 
-      await onChanged(
-        selectedNode
-          ?.assessmentFrameworkNodeId ??
-          null,
-      )
-
-      await loadScope()
-    } finally {
-      setBusy(false)
+      await onChanged()
     }
-  }
-
-  async function saveRequirementScope() {
-    if (
-      !canManage ||
-      !selectedNode ||
-      !requirementEligible
-    ) {
-      return
-    }
-
-    setBusy(true)
-    setError(null)
-    setNotice(null)
-
-    const nodeId =
-      selectedNode
-        .assessmentFrameworkNodeId
-
-    try {
-      if (
-        requirementMode ===
-          'inherit' &&
-        serverRequirementMode ===
-          'override'
-      ) {
-        await clearRequirementTechnologyOverride(
-            organizationId,
-            assessmentId,
-            nodeId,
-            {
-              expectedAssessmentConcurrencyToken:
-                assessmentConcurrencyToken,
-            },
-          )
-
-        setNotice(
-          'Requirement technology scope now inherits the assessment baseline.',
-        )
-
-        await refreshAfterMutation(
-        nodeId,
-      )
-
-        return
-      }
-
-      if (
-        requirementMode ===
-          'inherit'
-      ) {
-        setNotice(
-          'Requirement already inherits the assessment technology baseline.',
-        )
-
-        return
-      }
-
-      await setRequirementTechnologyOverride(
-          organizationId,
-          assessmentId,
-          nodeId,
-          {
-            expectedAssessmentConcurrencyToken:
-              assessmentConcurrencyToken,
-            technologies:
-              technologies.map(
-                item => {
-                  const current =
-                    requirementScope[
-                      item.id
-                    ] ?? {
-                      isInScope:
-                        false,
-                      scopeReason:
-                        '',
-                    }
-
-                  return {
-                    inScopeTechnologyDefinitionId:
-                      item.id,
-                    isInScope:
-                      current
-                        .isInScope,
-                    scopeReason:
-                      current
-                        .isInScope
-                        ? current
-                            .scopeReason
-                            .trim() ||
-                          null
-                        : null,
-                  }
-                },
-              ),
-          },
-        )
-
-      setNotice(
-        requirementTechnologyIds
-          .length === 0
-          ? 'Explicit empty requirement technology override saved.'
-          : 'Requirement technology override saved.',
-      )
-
-      await refreshAfterMutation(
-        nodeId,
-      )
-    } catch (caught) {
+    catch (caught) {
       setError(
-        operationError(caught),
+        caught instanceof Error
+          ? caught.message
+          : 'Assessment configuration could not be saved.',
       )
-
-      await onChanged(
-        nodeId,
-      )
-
-      await loadScope()
-      await loadRequirement()
-    } finally {
-      setBusy(false)
+    }
+    finally {
+      setSaving(false)
     }
   }
 
@@ -1030,591 +418,428 @@ export default function AssessmentApplicabilityPanel({
   }
 
   return (
-    <Card
-      variant="outlined"
-      sx={{
-        borderRadius: 3,
-      }}
-    >
-      <CardContent sx={{ p: 3 }}>
-        <Stack
-          direction={{
-            xs: 'column',
-            lg: 'row',
-          }}
-          spacing={2}
-          sx={{
-            alignItems: {
-              xs: 'stretch',
-              lg: 'center',
-            },
-          }}
-        >
-          <Box sx={{ flex: 1 }}>
-            <Stack
-              direction="row"
-              spacing={1}
-              sx={{
-                alignItems:
-                  'center',
-              }}
-            >
-              <TuneRoundedIcon
-                color="primary"
-              />
+    <>
+      <Button
+        variant="outlined"
+        startIcon={
+          <SettingsRoundedIcon />
+        }
+        onClick={() => {
+          setWorkingConcurrencyToken(
+            assessmentConcurrencyToken,
+          )
+          setOpen(true)
+          void load()
+        }}
+      >
+        Assessment configuration
+      </Button>
 
+      <Dialog
+        open={open}
+        onClose={
+          saving
+            ? undefined
+            : () =>
+                setOpen(false)
+        }
+        fullWidth
+        maxWidth="md"
+      >
+        <DialogTitle>
+          Assessment configuration
+        </DialogTitle>
+
+        <DialogContent dividers>
+          <Stack spacing={3}>
+            <Box>
               <Typography
                 variant="h6"
-                sx={{
-                  fontWeight: 750,
-                }}
-              >
-                Scope & applicability
-              </Typography>
-            </Stack>
-
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{
-                mt: 0.75,
-                maxWidth: 880,
-              }}
-            >
-              Define the assessment
-              technology baseline,
-              applicable service
-              agreements, and any explicit
-              requirement-level technology
-              exceptions.
-            </Typography>
-          </Box>
-
-          <Stack
-            direction="row"
-            spacing={1}
-            sx={{
-              flexWrap: 'wrap',
-              alignItems: 'center',
-            }}
-          >
-            <Chip
-              size="small"
-              variant="outlined"
-              label={
-                `${activeTechnologyIds.length} technologies`
-              }
-            />
-
-            <Chip
-              size="small"
-              variant="outlined"
-              label={
-                `${selectedServiceAgreements.size} service agreements`
-              }
-            />
-
-            {isFinalized && (
-              <Chip
-                size="small"
-                color="default"
-                label="Finalized - read only"
-              />
-            )}
-          </Stack>
-        </Stack>
-
-        {!canManage && (
-          <Alert
-            severity="info"
-            variant="outlined"
-            sx={{ mt: 2 }}
-          >
-            {isFinalized
-              ? 'Assessment applicability is read only because this assessment is finalized.'
-              : 'Assessment applicability is read only in the current security context.'}
-          </Alert>
-        )}
-        {error && (
-          <Alert
-            severity="error"
-            onClose={() =>
-              setError(null)
-            }
-            sx={{ mt: 2 }}
-          >
-            {error}
-          </Alert>
-        )}
-
-        {notice && (
-          <Alert
-            severity="success"
-            onClose={() =>
-              setNotice(null)
-            }
-            sx={{ mt: 2 }}
-          >
-            {notice}
-          </Alert>
-        )}
-
-        {loading ? (
-          <Box
-            sx={{
-              minHeight: 180,
-              display: 'grid',
-              placeItems: 'center',
-            }}
-          >
-            <CircularProgress
-              size={28}
-            />
-          </Box>
-        ) : (
-          <Stack
-            spacing={3}
-            sx={{ mt: 3 }}
-          >
-            <Box>
-              <Stack
-                direction="row"
-                spacing={1}
-                sx={{
-                  alignItems:
-                    'center',
-                  mb: 1,
-                }}
-              >
-                <DevicesRoundedIcon
-                  color="action"
-                />
-
-                <Typography
-                  variant="subtitle1"
-                  sx={{
-                    fontWeight: 700,
-                  }}
-                >
-                  Assessment technology
-                  baseline
-                </Typography>
-              </Stack>
-
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ mb: 2 }}
-              >
-                Artifact applicability
-                evaluates against these
-                assessment-level technology
-                selections unless an
-                assessable control or
-                requirement has an explicit
-                override.
-              </Typography>
-
-              <ScopeTechnologyList
-                catalog={technologies}
-                scope={technologyScope}
-                disabled={
-                  !canManage ||
-                  busy
-                }
-                onChange={
-                  updateTechnology
-                }
-              />
-
-              {canManage && (
-                <Button
-                  variant="contained"
-                  onClick={() =>
-                    void saveTechnologyScope()
-                  }
-                  disabled={busy}
-                  sx={{ mt: 2 }}
-                >
-                  Save technology scope
-                </Button>
-              )}
-            </Box>
-
-            <Divider />
-
-            <Box>
-              <Stack
-                direction="row"
-                spacing={1}
-                sx={{
-                  alignItems:
-                    'center',
-                  mb: 1,
-                }}
-              >
-                <HandshakeRoundedIcon
-                  color="action"
-                />
-
-                <Typography
-                  variant="subtitle1"
-                  sx={{
-                    fontWeight: 700,
-                  }}
-                >
-                  Assessment service
-                  agreements
-                </Typography>
-              </Stack>
-
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ mb: 2 }}
-              >
-                When an Artifact Definition
-                restricts applicability by
-                service agreement, at least
-                one selected assessment
-                agreement must match. A
-                technology match cannot
-                bypass this gate.
-              </Typography>
-
-              {serviceAgreements.length ===
-              0 ? (
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                >
-                  No service agreement
-                  definitions are available
-                  for this workspace.
-                </Typography>
-              ) : (
-                <Stack spacing={1}>
-                  {serviceAgreements.map(
-                    item => (
-                      <FormControlLabel
-                        key={item.id}
-                        sx={{ m: 0 }}
-                        control={
-                          <Checkbox
-                            checked={
-                              selectedServiceAgreements
-                                .has(
-                                  item.id,
-                                )
-                            }
-                            disabled={
-                              !canManage ||
-                              busy
-                            }
-                            onChange={
-                              event =>
-                                toggleServiceAgreement(
-                                  item.id,
-                                  event
-                                    .target
-                                    .checked,
-                                )
-                            }
-                          />
-                        }
-                        label={
-                          <Stack
-                            direction="row"
-                            spacing={1}
-                            sx={{
-                              alignItems:
-                                'center',
-                              flexWrap:
-                                'wrap',
-                            }}
-                          >
-                            <Typography
-                              variant="body2"
-                              sx={{
-                                fontWeight:
-                                  700,
-                              }}
-                            >
-                              {item.name}
-                            </Typography>
-
-                            <Chip
-                              size="small"
-                              variant="outlined"
-                              label={
-                                sourceLabel(
-                                  item,
-                                )
-                              }
-                            />
-                          </Stack>
-                        }
-                      />
-                    ),
-                  )}
-                </Stack>
-              )}
-
-              <TextField
-                label="Scope reason"
-                value={
-                  serviceAgreementReason
-                }
-                disabled={
-                  !canManage ||
-                  busy ||
-                  selectedServiceAgreements
-                    .size === 0
-                }
-                onChange={event =>
-                  setServiceAgreementReason(
-                    event.target.value,
-                  )
-                }
-                multiline
-                minRows={2}
-                fullWidth
-                sx={{
-                  mt: 2,
-                  maxWidth: 760,
-                }}
-              />
-
-              {canManage && (
-                <Button
-                  variant="contained"
-                  onClick={() =>
-                    void saveServiceAgreements()
-                  }
-                  disabled={busy}
-                  sx={{ mt: 2 }}
-                >
-                  Save service agreements
-                </Button>
-              )}
-            </Box>
-
-            <Divider />
-
-            <Box>
-              <Typography
-                variant="subtitle1"
                 sx={{
                   fontWeight: 700,
                 }}
               >
-                Requirement technology
-                override
+                Environment scope
               </Typography>
 
-              {!selectedNode && (
-                <Alert
-                  severity="info"
-                  sx={{ mt: 1.5 }}
-                >
-                  Select an assessable
-                  control or requirement
-                  from the framework
-                  hierarchy to manage its
-                  technology scope.
-                </Alert>
-              )}
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{
+                  mt: 0.5,
+                }}
+              >
+                Select the technologies and
+                service agreements that are
+                in scope for this assessment.
+                Artifact Definition
+                applicability is evaluated
+                against this assessment level
+                environment.
+              </Typography>
+            </Box>
 
-              {selectedNode &&
-                !requirementEligible && (
-                  <Alert
-                    severity="info"
-                    sx={{ mt: 1.5 }}
-                  >
-                    {
-                      selectedNode
-                        .displayType
-                    }{' '}
-                    nodes do not support
-                    requirement-level
-                    technology overrides.
-                    Select an assessable
-                    Control or Requirement.
-                  </Alert>
-                )}
+            {isFinalized && (
+              <Alert
+                severity="info"
+                variant="outlined"
+              >
+                Finalized assessments are
+                read only.
+              </Alert>
+            )}
 
-              {selectedNode &&
-                requirementEligible && (
+            {error && (
+              <Alert severity="error">
+                {error}
+              </Alert>
+            )}
+
+            {message && (
+              <Alert severity="success">
+                {message}
+              </Alert>
+            )}
+
+            {loading ? (
+              <Box
+                sx={{
+                  minHeight: 220,
+                  display: 'grid',
+                  placeItems: 'center',
+                }}
+              >
+                <CircularProgress />
+              </Box>
+            ) : (
+              <>
+                <Box>
                   <Stack
-                    spacing={2}
-                    sx={{ mt: 1.5 }}
-                  >
-                    <Box>
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          fontWeight: 700,
-                        }}
-                      >
-                        {selectedNode.code}
-                        {' - '}
-                        {selectedNode.title}
-                      </Typography>
-
-                      <Typography
-                        variant="caption"
-                        color="text.secondary"
-                      >
-                        {
-                          selectedNode
-                            .displayType
-                        }
-                      </Typography>
-                    </Box>
-
-                    {requirementLoading ? (
-                      <CircularProgress
-                        size={24}
-                      />
-                    ) : (
-                      <>
-                        <RadioGroup
-                          value={
-                            requirementMode
-                          }
-                          onChange={event =>
-                            setRequirementMode(
-                              event.target
-                                .value as
-                                | 'inherit'
-                                | 'override',
-                            )
-                          }
-                        >
-                          <FormControlLabel
-                            value="inherit"
-                            disabled={
-                              !canManage ||
-                              busy
-                            }
-                            control={
-                              <Radio />
-                            }
-                            label="Inherit assessment technology baseline"
-                          />
-
-                          <FormControlLabel
-                            value="override"
-                            disabled={
-                              !canManage ||
-                              busy
-                            }
-                            control={
-                              <Radio />
-                            }
-                            label="Use requirement-specific technology scope"
-                          />
-                        </RadioGroup>
-
-                        {requirementMode ===
-                          'inherit' && (
-                          <Alert
-                            severity="info"
-                            variant="outlined"
-                          >
-                            This node uses the
-                            assessment baseline
-                            of{' '}
-                            <strong>
-                              {
-                                activeTechnologyIds
-                                  .length
-                              }
-                            </strong>{' '}
-                            selected
-                            technologies.
-                          </Alert>
-                        )}
-
-                        {requirementMode ===
-                          'override' && (
-                          <>
-                            <Alert
-                              severity={
-                                requirementTechnologyIds
-                                  .length ===
-                                0
-                                  ? 'warning'
-                                  : 'info'
-                              }
-                              variant="outlined"
-                            >
-                              {requirementTechnologyIds
-                                .length ===
-                              0
-                                ? 'No technologies are selected. Saving this state creates an explicit empty override; this requirement will not inherit the assessment technology baseline.'
-                                : 'The selected technologies replace the assessment baseline for this requirement.'}
-                            </Alert>
-
-                            <ScopeTechnologyList
-                              catalog={
-                                technologies
-                              }
-                              scope={
-                                requirementScope
-                              }
-                              disabled={
-                                !canManage ||
-                                busy
-                              }
-                              onChange={
-                                updateRequirementTechnology
-                              }
-                            />
-                          </>
-                        )}
-
-                        {canManage && (
-                          <Button
-                            variant="contained"
-                            onClick={() =>
-                              void saveRequirementScope()
-                            }
-                            disabled={busy}
-                            sx={{
-                              alignSelf:
-                                'flex-start',
-                            }}
-                          >
-                            Save requirement
-                            scope
-                          </Button>
-                        )}
-                      </>
-                    )}
-                  </Stack>
-                )}
-
-              {!canManage &&
-                selectedNode &&
-                requirementEligible && (
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
+                    direction="row"
+                    spacing={1}
                     sx={{
-                      display: 'block',
-                      mt: 1.5,
+                      alignItems: 'center',
+                      mb: 1.5,
                     }}
                   >
-                    Your current workspace
-                    provides read-only
-                    applicability access.
-                  </Typography>
-                )}
-            </Box>
+                    <DevicesRoundedIcon
+                      color="action"
+                    />
+
+                    <Typography
+                      variant="subtitle1"
+                      sx={{
+                        fontWeight: 700,
+                      }}
+                    >
+                      Technologies
+                    </Typography>
+
+                    <Chip
+                      size="small"
+                      variant="outlined"
+                      label={
+                        `${selectedTechnologyCount} selected`
+                      }
+                    />
+                  </Stack>
+
+                  {technologies.length === 0 ? (
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                    >
+                      No technology definitions
+                      are available.
+                    </Typography>
+                  ) : (
+                    <Stack spacing={1}>
+                      {technologies.map(
+                        item => {
+                          const state =
+                            technologyState[
+                              item.id
+                            ] ?? {
+                              selected:
+                                false,
+                              reason: '',
+                            }
+
+                          return (
+                            <Paper
+                              key={item.id}
+                              variant="outlined"
+                              sx={{
+                                p: 1.5,
+                              }}
+                            >
+                              <FormControlLabel
+                                control={
+                                  <Checkbox
+                                    checked={
+                                      state.selected
+                                    }
+                                    disabled={
+                                      !canManage
+                                    }
+                                    onChange={
+                                      event =>
+                                        toggleTechnology(
+                                          item.id,
+                                          event.target.checked,
+                                        )
+                                    }
+                                  />
+                                }
+                                label={
+                                  <Stack
+                                    direction="row"
+                                    spacing={1}
+                                    sx={{
+                                      alignItems:
+                                        'center',
+                                      flexWrap:
+                                        'wrap',
+                                    }}
+                                  >
+                                    <Typography
+                                      variant="body2"
+                                      sx={{
+                                        fontWeight:
+                                          700,
+                                      }}
+                                    >
+                                      {item.name}
+                                    </Typography>
+
+                                    <Chip
+                                      size="small"
+                                      variant="outlined"
+                                      label={
+                                        sourceLabel(
+                                          item,
+                                        )
+                                      }
+                                    />
+                                  </Stack>
+                                }
+                              />
+
+                              {state.selected && (
+                                <TextField
+                                  label="Scope reason"
+                                  value={
+                                    state.reason
+                                  }
+                                  disabled={
+                                    !canManage
+                                  }
+                                  onChange={
+                                    event =>
+                                      updateTechnologyReason(
+                                        item.id,
+                                        event.target.value,
+                                      )
+                                  }
+                                  size="small"
+                                  fullWidth
+                                  multiline
+                                  minRows={2}
+                                  sx={{
+                                    mt: 1,
+                                  }}
+                                  slotProps={{
+                                    htmlInput: {
+                                      maxLength: 4000,
+                                    },
+                                  }}
+                                />
+                              )}
+                            </Paper>
+                          )
+                        },
+                      )}
+                    </Stack>
+                  )}
+                </Box>
+
+                <Divider />
+
+                <Box>
+                  <Stack
+                    direction="row"
+                    spacing={1}
+                    sx={{
+                      alignItems: 'center',
+                      mb: 1.5,
+                    }}
+                  >
+                    <HandshakeRoundedIcon
+                      color="action"
+                    />
+
+                    <Typography
+                      variant="subtitle1"
+                      sx={{
+                        fontWeight: 700,
+                      }}
+                    >
+                      Service agreements
+                    </Typography>
+
+                    <Chip
+                      size="small"
+                      variant="outlined"
+                      label={
+                        `${selectedServiceAgreements.size} selected`
+                      }
+                    />
+                  </Stack>
+
+                  {serviceAgreements.length ===
+                  0 ? (
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                    >
+                      No service agreement
+                      definitions are available.
+                    </Typography>
+                  ) : (
+                    <Stack spacing={1}>
+                      {serviceAgreements.map(
+                        item => (
+                          <Paper
+                            key={item.id}
+                            variant="outlined"
+                            sx={{
+                              px: 1.5,
+                              py: 0.75,
+                            }}
+                          >
+                            <FormControlLabel
+                              control={
+                                <Checkbox
+                                  checked={
+                                    selectedServiceAgreements
+                                      .has(
+                                        item.id,
+                                      )
+                                  }
+                                  disabled={
+                                    !canManage
+                                  }
+                                  onChange={
+                                    event =>
+                                      toggleAgreement(
+                                        item.id,
+                                        event.target.checked,
+                                      )
+                                  }
+                                />
+                              }
+                              label={
+                                <Stack
+                                  direction="row"
+                                  spacing={1}
+                                  sx={{
+                                    alignItems:
+                                      'center',
+                                    flexWrap:
+                                      'wrap',
+                                  }}
+                                >
+                                  <Typography
+                                    variant="body2"
+                                    sx={{
+                                      fontWeight:
+                                        700,
+                                    }}
+                                  >
+                                    {item.name}
+                                  </Typography>
+
+                                  <Chip
+                                    size="small"
+                                    variant="outlined"
+                                    label={
+                                      sourceLabel(
+                                        item,
+                                      )
+                                    }
+                                  />
+                                </Stack>
+                              }
+                            />
+                          </Paper>
+                        ),
+                      )}
+                    </Stack>
+                  )}
+
+                  {selectedServiceAgreements
+                    .size > 0 && (
+                    <TextField
+                      label="Service agreement scope reason"
+                      value={
+                        serviceAgreementReason
+                      }
+                      disabled={
+                        !canManage
+                      }
+                      onChange={
+                        event =>
+                          setServiceAgreementReason(
+                            event.target.value,
+                          )
+                      }
+                      multiline
+                      minRows={2}
+                      fullWidth
+                      sx={{
+                        mt: 2,
+                      }}
+                      slotProps={{
+                        htmlInput: {
+                          maxLength: 4000,
+                        },
+                      }}
+                    />
+                  )}
+                </Box>
+              </>
+            )}
           </Stack>
-        )}
-      </CardContent>
-    </Card>
+        </DialogContent>
+
+        <DialogActions>
+          <Button
+            onClick={() =>
+              setOpen(false)
+            }
+            disabled={saving}
+          >
+            Close
+          </Button>
+
+          {canManage && (
+            <Button
+              variant="contained"
+              onClick={() =>
+                void save()
+              }
+              disabled={
+                loading ||
+                saving
+              }
+            >
+              {saving
+                ? 'Saving...'
+                : 'Save configuration'}
+            </Button>
+          )}
+        </DialogActions>
+      </Dialog>
+    </>
   )
 }

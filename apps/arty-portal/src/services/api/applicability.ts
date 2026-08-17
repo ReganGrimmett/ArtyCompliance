@@ -62,21 +62,9 @@ export type AssessmentTechnologyScopeSelection = {
   scopeReason: string | null
 }
 
-export type RequirementTechnologyScopeSelection = {
-  inScopeTechnologyDefinitionId: string
-  isInScope: boolean
-  scopeReason: string | null
-}
-
 export type AssessmentServiceAgreementScopeView = {
   serviceAgreementDefinitionId: string
   scopeReason: string | null
-}
-
-export type RequirementTechnologyOverrideState = {
-  hasOverride: boolean
-  technologies:
-    RequirementTechnologyScopeSelection[]
 }
 
 export type AssessmentApplicabilityMutationResult = {
@@ -96,16 +84,6 @@ export type ReplaceAssessmentServiceAgreementsRequest = {
   serviceAgreementDefinitionIds:
     string[]
   scopeReason: string | null
-}
-
-export type SetRequirementTechnologyScopeRequest = {
-  expectedAssessmentConcurrencyToken: string
-  technologies:
-    RequirementTechnologyScopeSelection[]
-}
-
-export type ClearRequirementTechnologyScopeRequest = {
-  expectedAssessmentConcurrencyToken: string
 }
 
 type UnknownRecord =
@@ -276,20 +254,6 @@ function normalizeTechnologySelection(
   }
 }
 
-function normalizeRequirementTechnologySelection(
-  value: unknown,
-):
-  RequirementTechnologyScopeSelection {
-  const normalized =
-    normalizeTechnologySelection(
-      value,
-    )
-
-  return {
-    ...normalized,
-  }
-}
-
 function normalizeServiceAgreementSelection(
   value: unknown,
 ):
@@ -337,63 +301,6 @@ function normalizeServiceAgreementSelection(
           'ScopeReason',
         ],
       ),
-  }
-}
-
-function normalizeRequirementOverride(
-  value: unknown,
-):
-  RequirementTechnologyOverrideState {
-  const record =
-    asRecord(value)
-
-  if (!record) {
-    throw new Error(
-      'Requirement technology override response is invalid.',
-    )
-  }
-
-  const hasOverride =
-    booleanProperty(
-      record,
-      [
-        'hasOverride',
-        'HasOverride',
-        'overrideExists',
-        'OverrideExists',
-        'isOverrideDefined',
-        'IsOverrideDefined',
-        'isOverridden',
-        'IsOverridden',
-        'hasTechnologyOverride',
-        'HasTechnologyOverride',
-      ],
-    )
-
-  if (hasOverride === null) {
-    throw new Error(
-      'Requirement technology override response does not expose explicit override state.',
-    )
-  }
-
-  const technologies =
-    arrayValue(
-      value,
-      [
-        'technologies',
-        'Technologies',
-        'technologyScope',
-        'TechnologyScope',
-        'items',
-        'Items',
-      ],
-    ).map(
-      normalizeRequirementTechnologySelection,
-    )
-
-  return {
-    hasOverride,
-    technologies,
   }
 }
 
@@ -593,66 +500,6 @@ export async function replaceAssessmentServiceAgreementScope(
         organizationId,
         assessmentId,
       )}/service-agreements`,
-      request,
-    )
-
-  return response.data
-}
-
-export async function getRequirementTechnologyOverride(
-  organizationId: string,
-  assessmentId: string,
-  assessmentFrameworkNodeId: string,
-) {
-  const response =
-    await apiClient.get<unknown>(
-      `${assessmentApplicabilityBase(
-        organizationId,
-        assessmentId,
-      )}/requirements/${assessmentFrameworkNodeId}/technologies`,
-    )
-
-  return normalizeRequirementOverride(
-    response.data,
-  )
-}
-
-export async function setRequirementTechnologyOverride(
-  organizationId: string,
-  assessmentId: string,
-  assessmentFrameworkNodeId: string,
-  request:
-    SetRequirementTechnologyScopeRequest,
-) {
-  const response =
-    await apiClient.put<
-      AssessmentApplicabilityMutationResult
-    >(
-      `${assessmentApplicabilityBase(
-        organizationId,
-        assessmentId,
-      )}/requirements/${assessmentFrameworkNodeId}/technologies`,
-      request,
-    )
-
-  return response.data
-}
-
-export async function clearRequirementTechnologyOverride(
-  organizationId: string,
-  assessmentId: string,
-  assessmentFrameworkNodeId: string,
-  request:
-    ClearRequirementTechnologyScopeRequest,
-) {
-  const response =
-    await apiClient.post<
-      AssessmentApplicabilityMutationResult
-    >(
-      `${assessmentApplicabilityBase(
-        organizationId,
-        assessmentId,
-      )}/requirements/${assessmentFrameworkNodeId}/technologies/clear`,
       request,
     )
 

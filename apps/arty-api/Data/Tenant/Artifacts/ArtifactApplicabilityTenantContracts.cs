@@ -31,27 +31,6 @@ public sealed record ReplaceAssessmentTechnologyScopeCommand(
         Technologies,
     DefinitionActorContext Actor);
 
-public sealed record RequirementTechnologyScopeSelection(
-    Guid InScopeTechnologyDefinitionId,
-    bool IsInScope,
-    string? ScopeReason);
-
-public sealed record SetRequirementTechnologyScopeOverrideCommand(
-    Guid TargetOrganizationId,
-    Guid AssessmentId,
-    Guid AssessmentFrameworkNodeId,
-    Guid ExpectedAssessmentConcurrencyToken,
-    IReadOnlyList<RequirementTechnologyScopeSelection>
-        Technologies,
-    DefinitionActorContext Actor);
-
-public sealed record ClearRequirementTechnologyScopeOverrideCommand(
-    Guid TargetOrganizationId,
-    Guid AssessmentId,
-    Guid AssessmentFrameworkNodeId,
-    Guid ExpectedAssessmentConcurrencyToken,
-    DefinitionActorContext Actor);
-
 public sealed record ReplaceAssessmentServiceAgreementsCommand(
     Guid TargetOrganizationId,
     Guid AssessmentId,
