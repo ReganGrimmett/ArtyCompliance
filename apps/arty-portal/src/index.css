@@ -1,15 +1,15 @@
 :root {
   --arty-page-padding:
-    clamp(16px, 1.7vw, 42px);
+    clamp(16px, 1.6vw, 36px);
 
   --arty-section-gap:
-    clamp(18px, 1.4vw, 30px);
+    clamp(16px, 1.25vw, 28px);
 
   --arty-card-padding:
-    clamp(18px, 1.35vw, 28px);
+    clamp(18px, 1.25vw, 26px);
 
   --arty-content-max:
-    2200px;
+    1840px;
 }
 
 html {
@@ -54,18 +54,18 @@ select {
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
 }
 
 ::-webkit-scrollbar-thumb {
   background:
-    rgba(120, 130, 155, 0.28);
+    rgba(120, 130, 155, 0.3);
 
   border-radius: 999px;
 
   border:
-    3px solid transparent;
+    2px solid transparent;
 
   background-clip:
     padding-box;
@@ -73,10 +73,10 @@ select {
 
 ::-webkit-scrollbar-thumb:hover {
   background:
-    rgba(120, 130, 155, 0.45);
+    rgba(120, 130, 155, 0.46);
 
   border:
-    3px solid transparent;
+    2px solid transparent;
 
   background-clip:
     padding-box;
@@ -85,9 +85,9 @@ select {
 @media (min-width: 1920px) {
   :root {
     --arty-page-padding:
-      clamp(30px, 2.2vw, 50px);
+      clamp(28px, 2vw, 44px);
 
     --arty-section-gap:
-      clamp(24px, 1.55vw, 34px);
+      clamp(22px, 1.5vw, 32px);
   }
 }

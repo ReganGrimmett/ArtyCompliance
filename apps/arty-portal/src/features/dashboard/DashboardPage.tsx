@@ -1,293 +1,465 @@
 import {
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
+
+import {
   Alert,
   Box,
+  Button,
   Card,
   CardContent,
   Chip,
   CircularProgress,
   LinearProgress,
+  Paper,
   Stack,
   Typography,
 } from '@mui/material'
 
 import AssignmentRoundedIcon from '@mui/icons-material/AssignmentRounded'
-import Inventory2RoundedIcon from '@mui/icons-material/Inventory2Rounded'
+import BusinessRoundedIcon from '@mui/icons-material/BusinessRounded'
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import FactCheckRoundedIcon from '@mui/icons-material/FactCheckRounded'
 import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded'
-import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded'
-import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 
-import { useEffect, useState } from 'react'
+import {
+  useNavigate,
+} from 'react-router-dom'
+
+import {
+  listAssessments,
+  type AssessmentSummary,
+} from '../../services/api/assessments'
 
 import {
   getHealth,
   type HealthResponse,
 } from '../../services/api/health'
-import { useArtySession } from '../../auth/ArtySessionContext'
 
-const metrics = [
-  {
-    label: 'Assessments',
-    value: '0',
-    helper: 'Active assessments',
-    icon: <AssignmentRoundedIcon />,
-  },
-  {
-    label: 'Artifacts',
-    value: '0',
-    helper: 'Evidence items',
-    icon: <Inventory2RoundedIcon />,
-  },
-  {
-    label: 'Readiness',
-    value: '\u2014',
-    helper: 'Assessment readiness',
-    icon: <TrendingUpRoundedIcon />,
-  },
-  {
-    label: 'Open findings',
-    value: '0',
-    helper: 'Require attention',
-    icon: <FactCheckRoundedIcon />,
-  },
-]
+import {
+  useArtySession,
+} from '../../auth/ArtySessionContext'
+
+import {
+  artyPermissions,
+  hasPermission,
+} from '../../auth/permissions'
+
+import {
+  workspaceAccessLabel,
+  workspaceAccessSource,
+} from '../../auth/workspacePresentation'
+
+import {
+  providerClientWorkspaces,
+  recentAssessments,
+  summarizeAssessments,
+} from './dashboardModel'
 
 export default function DashboardPage() {
-  const { context } = useArtySession()
+  const navigate =
+    useNavigate()
 
-  const [health, setHealth] =
+  const {
+    context,
+    workspaces,
+    busy,
+    selectWorkspace,
+  } = useArtySession()
+
+  const [
+    assessments,
+    setAssessments,
+  ] =
+    useState<AssessmentSummary[]>([])
+
+  const [
+    health,
+    setHealth,
+  ] =
     useState<HealthResponse | null>(null)
 
-  const [healthError, setHealthError] =
-    useState(false)
-
-  const [loading, setLoading] =
+  const [
+    loading,
+    setLoading,
+  ] =
     useState(true)
 
+  const [
+    error,
+    setError,
+  ] =
+    useState<string | null>(null)
+
+  const organizationId =
+    context?.targetOrganizationId ??
+    null
+
+  const canViewAssessments =
+    hasPermission(
+      context?.permissions,
+      artyPermissions.assessmentView,
+    )
+
+  const canViewArtifacts =
+    hasPermission(
+      context?.permissions,
+      artyPermissions.artifactView,
+    )
+
+  const canViewReports =
+    hasPermission(
+      context?.permissions,
+      artyPermissions.reportView,
+    )
+
   useEffect(() => {
-    async function loadHealth() {
-      try {
-        setHealth(await getHealth())
-      } catch {
-        setHealthError(true)
-      } finally {
-        setLoading(false)
+    let cancelled = false
+
+    async function load() {
+      if (!organizationId) {
+        return
       }
+
+      setLoading(true)
+      setError(null)
+
+      const assessmentPromise =
+        canViewAssessments
+          ? listAssessments(
+              organizationId,
+            )
+          : Promise.resolve(
+              [] as AssessmentSummary[],
+            )
+
+      const [
+        assessmentResult,
+        healthResult,
+      ] =
+        await Promise.allSettled([
+          assessmentPromise,
+          getHealth(),
+        ])
+
+      if (cancelled) {
+        return
+      }
+
+      if (
+        assessmentResult.status ===
+          'fulfilled'
+      ) {
+        setAssessments(
+          assessmentResult.value,
+        )
+      }
+      else {
+        setAssessments([])
+        setError(
+          'Assessment summary data could not be loaded.',
+        )
+      }
+
+      if (
+        healthResult.status ===
+          'fulfilled'
+      ) {
+        setHealth(
+          healthResult.value,
+        )
+      }
+      else {
+        setHealth(null)
+      }
+
+      setLoading(false)
     }
 
-    void loadHealth()
-  }, [])
+    const timer =
+      window.setTimeout(
+        () => {
+          void load()
+        },
+        0,
+      )
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [
+    canViewAssessments,
+    organizationId,
+  ])
+
+  const metrics =
+    useMemo(
+      () =>
+        summarizeAssessments(
+          assessments,
+        ),
+      [assessments],
+    )
+
+  const latestAssessments =
+    useMemo(
+      () =>
+        recentAssessments(
+          assessments,
+          5,
+        ),
+      [assessments],
+    )
+
+  const providerClients =
+    useMemo(
+      () =>
+        providerClientWorkspaces(
+          workspaces,
+          context,
+        ),
+      [
+        context,
+        workspaces,
+      ],
+    )
+
+  const metricCards = [
+    {
+      label: 'Active assessments',
+      value:
+        canViewAssessments
+          ? String(metrics.active)
+          : '—',
+      helper:
+        canViewAssessments
+          ? `${metrics.total} total`
+          : 'No assessment access',
+      icon:
+        <AssignmentRoundedIcon />,
+    },
+    {
+      label: 'Readiness',
+      value:
+        canViewAssessments &&
+        metrics
+          .averageReadinessPercent !==
+          null
+          ? `${metrics.averageReadinessPercent}%`
+          : '—',
+      helper:
+        'Average measured readiness',
+      icon:
+        <TrendingUpRoundedIcon />,
+    },
+    {
+      label: 'Progress',
+      value:
+        canViewAssessments &&
+        metrics
+          .averageProgressPercent !==
+          null
+          ? `${metrics.averageProgressPercent}%`
+          : '—',
+      helper:
+        'Average assessment progress',
+      icon:
+        <FactCheckRoundedIcon />,
+    },
+    {
+      label: 'Finalized',
+      value:
+        canViewAssessments
+          ? String(
+              metrics.finalized,
+            )
+          : '—',
+      helper:
+        'Historical assessments',
+      icon:
+        <CheckCircleRoundedIcon />,
+    },
+  ]
 
   return (
-    <Stack spacing={3}>
-      <Box>
-        <Typography
-          variant="h4"
-          sx={{ mb: 0.7 }}
-        >
-          Good to see you.
-        </Typography>
-
-        <Typography color="text.secondary">
-          Here is what is happening in{' '}
-          {context
-            ?.targetOrganizationName
-            ?? 'your workspace'}.
-        </Typography>
-      </Box>
-
-      <Card
+    <Stack
+      spacing={{
+        xs: 2,
+        md: 2.5,
+      }}
+    >
+      <Stack
+        direction={{
+          xs: 'column',
+          md: 'row',
+        }}
+        spacing={1.5}
         sx={{
-          overflow: 'hidden',
-          position: 'relative',
-          color: '#fff',
-          background:
-            'linear-gradient(120deg, #202D77 0%, #4558E8 52%, #6758F5 100%)',
-          border: 'none',
-          '&::after': {
-            content: '""',
-            position: 'absolute',
-            width: 320,
-            height: 320,
-            right: -90,
-            top: -150,
-            borderRadius: '50%',
-            bgcolor:
-              'rgba(255,255,255,0.08)',
+          alignItems: {
+            xs: 'flex-start',
+            md: 'center',
           },
+          justifyContent:
+            'space-between',
         }}
       >
-        <CardContent
+        <Box>
+          <Typography variant="h4">
+            Dashboard
+          </Typography>
+
+          <Typography
+            color="text.secondary"
+            sx={{ mt: 0.5 }}
+          >
+            Operational view for{' '}
+            {context
+              ?.targetOrganizationName ??
+              'your workspace'}.
+          </Typography>
+        </Box>
+
+        <Stack
+          direction="row"
+          spacing={1}
           sx={{
-            p: {
-              xs: 3,
-              md: 4,
-            },
-            position: 'relative',
-            zIndex: 1,
+            flexWrap: 'wrap',
           }}
         >
-          <Stack
-            direction={{
-              xs: 'column',
-              md: 'row',
-            }}
-            style={{ justifyContent: 'space-between' }}
-            spacing={3}
-          >
-            <Box>
-              <Stack
-                direction="row"
-                spacing={1}
-                style={{ alignItems: 'center' }}
-                sx={{ mb: 2 }}
-              >
-                <AutoAwesomeRoundedIcon
-                  fontSize="small"
-                />
-
-                <Typography
-                  variant="overline"
-                  sx={{
-                    fontWeight: 700,
-                    opacity: 0.8,
-                  }}
-                >
-                  ARTY WORKSPACE
-                </Typography>
-              </Stack>
-
-              <Typography
-                variant="h5"
-                sx={{
-                  color: '#fff',
-                  maxWidth: 590,
-                }}
-              >
-                Your compliance workspace
-                is ready.
-              </Typography>
-
-              <Typography
-                sx={{
-                  mt: 1.4,
-                  color:
-                    'rgba(255,255,255,0.72)',
-                  maxWidth: 620,
-                }}
-              >
-                Assessments, evidence,
-                workflows, and automation
-                will come together here as
-                your environment grows.
-              </Typography>
-            </Box>
-
+          {context && (
             <Chip
-              icon={
-                <CheckCircleRoundedIcon />
-              }
-              label="Secure context active"
-              sx={{
-                alignSelf: {
-                  xs: 'flex-start',
-                  md: 'center',
-                },
-                color: '#fff',
-                bgcolor:
-                  'rgba(255,255,255,0.13)',
-                '& .MuiChip-icon': {
-                  color: '#82E6D6',
-                },
-              }}
+              label={context.role}
+              variant="outlined"
             />
-          </Stack>
-        </CardContent>
-      </Card>
+          )}
+
+          {context && (
+            <Chip
+              color="primary"
+              label={workspaceAccessLabel(
+                context,
+              )}
+            />
+          )}
+        </Stack>
+      </Stack>
+
+      {context?.actorOrganizationName && (
+        <Alert severity="info">
+          Acting as{' '}
+          <strong>
+            {
+              context
+                .actorOrganizationName
+            }
+          </strong>
+          {' '}for target organization{' '}
+          <strong>
+            {
+              context
+                .targetOrganizationName
+            }
+          </strong>
+          . All compliance data on this
+          page is resolved from the target
+          organization.
+        </Alert>
+      )}
+
+      {error && (
+        <Alert severity="warning">
+          {error}
+        </Alert>
+      )}
 
       <Box
         sx={{
           display: 'grid',
           gridTemplateColumns: {
-            xs: '1fr',
-            sm: 'repeat(2, 1fr)',
-            xl: 'repeat(4, 1fr)',
+            xs:
+              'repeat(2, minmax(0, 1fr))',
+            lg:
+              'repeat(4, minmax(0, 1fr))',
           },
           gap: {
-            xs: 2,
-            md: 2.5,
-            xl: 3,
+            xs: 1.5,
+            md: 2,
           },
         }}
       >
-        {metrics.map(metric => (
-          <Card
-            key={metric.label}
-            sx={{
-              minHeight: {
-                xs: 150,
-                md: 165,
-                xl: 185,
-              },
-            }}
-          >
-            <CardContent
-              sx={{
-                p: {
-                  xs: 2.5,
-                  md: 3,
-                  xl: 3.5,
-                },
-              }}
+        {metricCards.map(
+          metric => (
+            <Card
+              key={metric.label}
+              variant="outlined"
             >
-              <Stack
-                direction="row"
-                style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}
-              >
-                <Box>
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                  >
-                    {metric.label}
-                  </Typography>
-
-                  <Typography
-                    variant="h4"
-                    sx={{
-                      mt: 1,
-                      mb: 0.5,
-                    }}
-                  >
-                    {metric.value}
-                  </Typography>
-
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                  >
-                    {metric.helper}
-                  </Typography>
-                </Box>
-
-                <Box
+              <CardContent>
+                <Stack
+                  direction="row"
+                  spacing={1.25}
                   sx={{
-                    width: 42,
-                    height: 42,
-                    display: 'grid',
-                    placeItems: 'center',
-                    borderRadius: 2.5,
-                    color: 'primary.main',
-                    bgcolor:
-                      'action.hover',
+                    alignItems:
+                      'center',
                   }}
                 >
-                  {metric.icon}
-                </Box>
-              </Stack>
-            </CardContent>
-          </Card>
-        ))}
+                  <Box
+                    sx={{
+                      width: 38,
+                      height: 38,
+                      display: 'grid',
+                      placeItems:
+                        'center',
+                      borderRadius: 2,
+                      bgcolor:
+                        'action.selected',
+                      color:
+                        'primary.main',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {metric.icon}
+                  </Box>
+
+                  <Box
+                    sx={{
+                      minWidth: 0,
+                    }}
+                  >
+                    <Typography
+                      variant="h5"
+                    >
+                      {metric.value}
+                    </Typography>
+
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        fontWeight: 650,
+                      }}
+                    >
+                      {metric.label}
+                    </Typography>
+                  </Box>
+                </Stack>
+
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{
+                    display: 'block',
+                    mt: 1.25,
+                  }}
+                >
+                  {metric.helper}
+                </Typography>
+              </CardContent>
+            </Card>
+          ),
+        )}
       </Box>
 
       <Box
@@ -295,97 +467,549 @@ export default function DashboardPage() {
           display: 'grid',
           gridTemplateColumns: {
             xs: '1fr',
-            lg: '1.35fr 0.65fr',
+            xl:
+              'minmax(0, 1.55fr) minmax(320px, 0.85fr)',
           },
-          gap: {
-            xs: 2,
-            md: 2.5,
-            xl: 3,
-          },
+          gap: 2,
+          alignItems: 'start',
         }}
       >
-        <Card>
-          <CardContent sx={{ p: 3 }}>
-            <Typography variant="h6">
-              Assessment readiness
-            </Typography>
-
-            <Typography
-              color="text.secondary"
-              variant="body2"
-              sx={{ mt: 0.5 }}
+        <Card variant="outlined">
+          <CardContent>
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{
+                alignItems: 'center',
+                justifyContent:
+                  'space-between',
+                mb: 2,
+              }}
             >
-              Readiness scoring will appear
-              here as controls and evidence
-              are configured.
-            </Typography>
-
-            <Box sx={{ mt: 4 }}>
-              <Stack
-                direction="row"
-                style={{ justifyContent: 'space-between' }}
-                sx={{ mb: 1 }}
-              >
+              <Box>
                 <Typography
-                  variant="body2"
-                  sx={{ fontWeight: 650 }}
+                  variant="h6"
                 >
-                  Overall readiness
+                  Assessment activity
                 </Typography>
 
                 <Typography
                   variant="body2"
                   color="text.secondary"
+                  sx={{ mt: 0.25 }}
                 >
-                  Not calculated
+                  Recent work in the
+                  active target workspace.
                 </Typography>
-              </Stack>
+              </Box>
 
-              <LinearProgress
-                variant="determinate"
-                value={0}
+              {canViewAssessments && (
+                <Button
+                  size="small"
+                  onClick={() =>
+                    navigate(
+                      '/assessments',
+                    )
+                  }
+                >
+                  View all
+                </Button>
+              )}
+            </Stack>
+
+            {loading && (
+              <Box
                 sx={{
-                  height: 9,
-                  borderRadius: 5,
+                  minHeight: 130,
+                  display: 'grid',
+                  placeItems:
+                    'center',
                 }}
+              >
+                <CircularProgress
+                  size={26}
+                />
+              </Box>
+            )}
+
+            {!loading &&
+              !canViewAssessments && (
+                <Alert severity="info">
+                  Your current role does
+                  not include assessment
+                  viewing permission.
+                </Alert>
+              )}
+
+            {!loading &&
+              canViewAssessments &&
+              latestAssessments
+                .length === 0 && (
+                <Paper
+                  variant="outlined"
+                  sx={{
+                    p: 2.5,
+                    textAlign:
+                      'center',
+                  }}
+                >
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                  >
+                    No assessments exist
+                    in this workspace yet.
+                  </Typography>
+                </Paper>
+              )}
+
+            {!loading &&
+              canViewAssessments &&
+              latestAssessments
+                .length > 0 && (
+                <Stack spacing={1}>
+                  {latestAssessments.map(
+                    assessment => (
+                      <Paper
+                        key={
+                          assessment.id
+                        }
+                        variant="outlined"
+                        sx={{
+                          p: 1.5,
+                        }}
+                      >
+                        <Stack
+                          direction={{
+                            xs: 'column',
+                            sm: 'row',
+                          }}
+                          spacing={1.25}
+                          sx={{
+                            alignItems: {
+                              xs:
+                                'stretch',
+                              sm:
+                                'center',
+                            },
+                            justifyContent:
+                              'space-between',
+                          }}
+                        >
+                          <Box
+                            sx={{
+                              minWidth: 0,
+                              flex: 1,
+                            }}
+                          >
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                fontWeight:
+                                  700,
+                              }}
+                            >
+                              {
+                                assessment
+                                  .name
+                              }
+                            </Typography>
+
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                            >
+                              {
+                                assessment
+                                  .framework
+                              }
+                              {' · '}
+                              {
+                                assessment
+                                  .assessmentType
+                              }
+                              {' · '}
+                              {
+                                assessment
+                                  .status
+                              }
+                            </Typography>
+
+                            <Stack
+                              direction="row"
+                              spacing={1.5}
+                              sx={{
+                                mt: 1,
+                                alignItems:
+                                  'center',
+                              }}
+                            >
+                              <Box
+                                sx={{
+                                  flex: 1,
+                                }}
+                              >
+                                <LinearProgress
+                                  variant="determinate"
+                                  value={
+                                    assessment
+                                      .progressPercent
+                                  }
+                                />
+                              </Box>
+
+                              <Typography
+                                variant="caption"
+                                color="text.secondary"
+                              >
+                                {
+                                  assessment
+                                    .progressPercent
+                                }
+                                %
+                              </Typography>
+                            </Stack>
+                          </Box>
+
+                          <Button
+                            size="small"
+                            endIcon={
+                              <ArrowForwardRoundedIcon />
+                            }
+                            onClick={() =>
+                              navigate(
+                                `/assessments/${assessment.id}`,
+                              )
+                            }
+                          >
+                            Open
+                          </Button>
+                        </Stack>
+                      </Paper>
+                    ),
+                  )}
+                </Stack>
+              )}
+          </CardContent>
+        </Card>
+
+        <Stack spacing={2}>
+          <Card variant="outlined">
+            <CardContent>
+              <Typography
+                variant="h6"
+              >
+                Workspace context
+              </Typography>
+
+              <Stack
+                spacing={1.25}
+                sx={{ mt: 1.5 }}
+              >
+                <Box>
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                  >
+                    TARGET ORGANIZATION
+                  </Typography>
+
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      fontWeight: 700,
+                    }}
+                  >
+                    {context
+                      ?.targetOrganizationName ??
+                      'Unavailable'}
+                  </Typography>
+                </Box>
+
+                {context
+                  ?.actorOrganizationName && (
+                  <Box>
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                    >
+                      ACTOR ORGANIZATION
+                    </Typography>
+
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        fontWeight: 700,
+                      }}
+                    >
+                      {
+                        context
+                          .actorOrganizationName
+                      }
+                    </Typography>
+                  </Box>
+                )}
+
+                {context && (
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                  >
+                    {workspaceAccessSource(
+                      context,
+                    )}
+                  </Typography>
+                )}
+              </Stack>
+            </CardContent>
+          </Card>
+
+          <Card variant="outlined">
+            <CardContent>
+              <Typography
+                variant="h6"
+              >
+                Platform status
+              </Typography>
+
+              <Box sx={{ mt: 1.5 }}>
+                {health ? (
+                  <Alert severity="success">
+                    {health.service}{' '}
+                    is {health.status}.
+                  </Alert>
+                ) : (
+                  <Alert severity="warning">
+                    Platform health could
+                    not be confirmed.
+                  </Alert>
+                )}
+              </Box>
+            </CardContent>
+          </Card>
+
+          <Card variant="outlined">
+            <CardContent>
+              <Typography
+                variant="h6"
+              >
+                Quick access
+              </Typography>
+
+              <Stack
+                spacing={1}
+                sx={{ mt: 1.5 }}
+              >
+                {canViewAssessments && (
+                  <Button
+                    variant="outlined"
+                    onClick={() =>
+                      navigate(
+                        '/assessments',
+                      )
+                    }
+                  >
+                    Assessments
+                  </Button>
+                )}
+
+                {canViewArtifacts && (
+                  <Button
+                    variant="outlined"
+                    onClick={() =>
+                      navigate(
+                        '/artifacts',
+                      )
+                    }
+                  >
+                    Artifacts & evidence
+                  </Button>
+                )}
+
+                {canViewReports && (
+                  <Button
+                    variant="outlined"
+                    onClick={() =>
+                      navigate(
+                        '/reports',
+                      )
+                    }
+                  >
+                    Reports
+                  </Button>
+                )}
+              </Stack>
+            </CardContent>
+          </Card>
+        </Stack>
+      </Box>
+
+      {providerClients.length > 0 && (
+        <Card variant="outlined">
+          <CardContent>
+            <Stack
+              direction={{
+                xs: 'column',
+                sm: 'row',
+              }}
+              spacing={1}
+              sx={{
+                alignItems: {
+                  xs: 'flex-start',
+                  sm: 'center',
+                },
+                justifyContent:
+                  'space-between',
+                mb: 2,
+              }}
+            >
+              <Box>
+                <Typography
+                  variant="h6"
+                >
+                  Provider client portfolio
+                </Typography>
+
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ mt: 0.25 }}
+                >
+                  Authorized client
+                  workspaces available to
+                  the active Provider actor.
+                </Typography>
+              </Box>
+
+              <Chip
+                icon={
+                  <BusinessRoundedIcon />
+                }
+                label={
+                  `${providerClients.length} clients`
+                }
               />
+            </Stack>
+
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: {
+                  xs: '1fr',
+                  md:
+                    'repeat(2, minmax(0, 1fr))',
+                  xl:
+                    'repeat(3, minmax(0, 1fr))',
+                },
+                gap: 1.5,
+              }}
+            >
+              {providerClients.map(
+                workspace => {
+                  const current =
+                    workspace
+                      .targetOrganizationId ===
+                    context
+                      ?.targetOrganizationId
+
+                  return (
+                    <Paper
+                      key={
+                        workspace
+                          .targetOrganizationId
+                      }
+                      variant="outlined"
+                      sx={{
+                        p: 1.5,
+                      }}
+                    >
+                      <Stack
+                        direction="row"
+                        spacing={1.25}
+                        sx={{
+                          alignItems:
+                            'center',
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            width: 36,
+                            height: 36,
+                            display:
+                              'grid',
+                            placeItems:
+                              'center',
+                            borderRadius:
+                              '50%',
+                            bgcolor:
+                              'action.selected',
+                            color:
+                              'primary.main',
+                            fontWeight:
+                              800,
+                            flexShrink: 0,
+                          }}
+                        >
+                          {workspace
+                            .targetOrganizationName
+                            .charAt(0)
+                            .toUpperCase()}
+                        </Box>
+
+                        <Box
+                          sx={{
+                            flex: 1,
+                            minWidth: 0,
+                          }}
+                        >
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontWeight:
+                                700,
+                            }}
+                          >
+                            {
+                              workspace
+                                .targetOrganizationName
+                            }
+                          </Typography>
+
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                          >
+                            {workspaceAccessSource(
+                              workspace,
+                            )}
+                          </Typography>
+                        </Box>
+
+                        <Button
+                          size="small"
+                          disabled={
+                            busy ||
+                            current
+                          }
+                          onClick={() =>
+                            void selectWorkspace(
+                              workspace,
+                            )
+                          }
+                        >
+                          {current
+                            ? 'Current'
+                            : 'Open'}
+                        </Button>
+                      </Stack>
+                    </Paper>
+                  )
+                },
+              )}
             </Box>
           </CardContent>
         </Card>
-
-        <Card>
-          <CardContent sx={{ p: 3 }}>
-            <Typography variant="h6">
-              Platform status
-            </Typography>
-
-            <Typography
-              color="text.secondary"
-              variant="body2"
-              sx={{ mt: 0.5, mb: 3 }}
-            >
-              Arty service connectivity
-            </Typography>
-
-            {loading && (
-              <CircularProgress size={24} />
-            )}
-
-            {!loading && health && (
-              <Alert severity="success">
-                {health.service} is{' '}
-                {health.status}
-              </Alert>
-            )}
-
-            {!loading && healthError && (
-              <Alert severity="error">
-                Unable to connect to Arty.Api
-              </Alert>
-            )}
-          </CardContent>
-        </Card>
-      </Box>
+      )}
     </Stack>
   )
 }

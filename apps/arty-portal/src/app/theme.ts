@@ -11,7 +11,7 @@ export function createArtyTheme(
 ) {
   const dark = mode === 'dark'
 
-  return createTheme({    spacing: 6.5,
+  return createTheme({
     palette: {
       mode,
 
@@ -49,13 +49,25 @@ export function createArtyTheme(
           : '#172033',
 
         secondary: dark
-          ? '#A6AEC0'
-          : '#68738A',
+          ? '#BBC4D6'
+          : '#5D687E',
       },
 
       divider: dark
-        ? 'rgba(255,255,255,0.08)'
-        : 'rgba(18,32,58,0.08)',
+        ? 'rgba(255,255,255,0.12)'
+        : 'rgba(18,32,58,0.11)',
+
+      action: {
+        hover: dark
+          ? 'rgba(139,156,255,0.08)'
+          : 'rgba(83,103,248,0.055)',
+
+        selected: dark
+          ? 'rgba(139,156,255,0.14)'
+          : 'rgba(83,103,248,0.10)',
+
+        disabledOpacity: 0.48,
+      },
     },
 
     shape: {
@@ -71,69 +83,69 @@ export function createArtyTheme(
       h1: {
         fontWeight: 800,
         fontSize:
-          'clamp(2.1rem, 1.7rem + 1.5vw, 3.6rem)',
-        lineHeight: 1.04,
-        letterSpacing: '-0.045em',
+          'clamp(2.25rem, 1.9rem + 1.5vw, 3.5rem)',
+        lineHeight: 1.05,
+        letterSpacing: '-0.04em',
       },
 
       h4: {
         fontWeight: 780,
         fontSize:
-          'clamp(1.65rem, 1.45rem + 0.6vw, 2.25rem)',
-        lineHeight: 1.12,
-        letterSpacing: '-0.035em',
+          'clamp(1.65rem, 1.48rem + 0.55vw, 2.15rem)',
+        lineHeight: 1.15,
+        letterSpacing: '-0.03em',
       },
 
       h5: {
         fontWeight: 740,
         fontSize:
-          'clamp(1.2rem, 1.08rem + 0.32vw, 1.5rem)',
-        lineHeight: 1.2,
-        letterSpacing: '-0.025em',
+          'clamp(1.22rem, 1.13rem + 0.28vw, 1.52rem)',
+        lineHeight: 1.22,
+        letterSpacing: '-0.02em',
       },
 
       h6: {
         fontWeight: 720,
         fontSize:
-          'clamp(0.98rem, 0.94rem + 0.14vw, 1.12rem)',
-        lineHeight: 1.3,
-        letterSpacing: '-0.018em',
+          'clamp(1rem, 0.96rem + 0.13vw, 1.15rem)',
+        lineHeight: 1.32,
+        letterSpacing: '-0.015em',
       },
 
       body1: {
         fontSize:
-          'clamp(0.9rem, 0.88rem + 0.08vw, 1rem)',
-        lineHeight: 1.5,
+          'clamp(0.91rem, 0.89rem + 0.07vw, 0.99rem)',
+        lineHeight: 1.55,
       },
 
       body2: {
         fontSize:
-          'clamp(0.84rem, 0.82rem + 0.06vw, 0.92rem)',
-        lineHeight: 1.45,
+          'clamp(0.84rem, 0.82rem + 0.07vw, 0.92rem)',
+        lineHeight: 1.5,
       },
 
       subtitle1: {
         fontSize:
-          'clamp(0.9rem, 0.88rem + 0.08vw, 1rem)',
+          'clamp(0.93rem, 0.9rem + 0.08vw, 1rem)',
         fontWeight: 650,
       },
 
       subtitle2: {
         fontSize:
-          'clamp(0.82rem, 0.8rem + 0.06vw, 0.9rem)',
+          'clamp(0.84rem, 0.82rem + 0.06vw, 0.91rem)',
         fontWeight: 650,
       },
 
       button: {
         fontSize:
-          'clamp(0.84rem, 0.82rem + 0.05vw, 0.92rem)',
+          'clamp(0.82rem, 0.8rem + 0.05vw, 0.9rem)',
         fontWeight: 680,
         textTransform: 'none',
       },
 
       caption: {
         fontSize:
-          'clamp(0.74rem, 0.72rem + 0.05vw, 0.8rem)',
+          'clamp(0.72rem, 0.71rem + 0.04vw, 0.79rem)',
       },
     },
 
@@ -142,8 +154,8 @@ export function createArtyTheme(
         styleOverrides: {
           body: {
             backgroundImage: dark
-              ? 'radial-gradient(circle at 50% -20%, rgba(83,103,248,0.12), transparent 35%)'
-              : 'radial-gradient(circle at 50% -20%, rgba(83,103,248,0.08), transparent 35%)',
+              ? 'radial-gradient(circle at 50% -20%, rgba(83,103,248,0.11), transparent 35%)'
+              : 'radial-gradient(circle at 50% -20%, rgba(83,103,248,0.07), transparent 35%)',
 
             backgroundAttachment:
               'fixed',
@@ -159,8 +171,8 @@ export function createArtyTheme(
             border:
               `1px solid ${
                 dark
-                  ? 'rgba(255,255,255,0.07)'
-                  : 'rgba(18,32,58,0.07)'
+                  ? 'rgba(255,255,255,0.08)'
+                  : 'rgba(18,32,58,0.08)'
               }`,
           },
         },
@@ -169,11 +181,23 @@ export function createArtyTheme(
       MuiCard: {
         styleOverrides: {
           root: {
-            borderRadius: 14,
+            borderRadius: 16,
 
             boxShadow: dark
-              ? '0 18px 60px rgba(0,0,0,0.18)'
-              : '0 18px 60px rgba(32,47,84,0.065)',
+              ? '0 12px 36px rgba(0,0,0,0.16)'
+              : '0 12px 36px rgba(32,47,84,0.055)',
+          },
+        },
+      },
+
+      MuiCardContent: {
+        styleOverrides: {
+          root: {
+            padding: 20,
+
+            '&:last-child': {
+              paddingBottom: 20,
+            },
           },
         },
       },
@@ -188,7 +212,7 @@ export function createArtyTheme(
             borderRadius: 10,
 
             paddingInline:
-              'clamp(14px, 0.9vw, 20px)',
+              'clamp(14px, 1vw, 20px)',
 
             minHeight:
               'clamp(38px, 2.4vw, 42px)',
@@ -209,7 +233,7 @@ export function createArtyTheme(
         styleOverrides: {
           root: {
             borderRadius: 10,
-            marginBlock: 3,
+            marginBlock: 2,
           },
         },
       },
@@ -218,7 +242,7 @@ export function createArtyTheme(
         styleOverrides: {
           root: {
             borderRadius: 8,
-            minHeight: 24,
+            minHeight: 26,
             fontWeight: 650,
           },
         },
@@ -235,44 +259,17 @@ export function createArtyTheme(
       MuiTableCell: {
         styleOverrides: {
           root: {
-            fontSize: '0.875rem',
+            fontSize: '0.88rem',
             paddingBlock: 11,
           },
         },
       },
 
-      MuiTabs: {
-        styleOverrides: {
-          root: {
-            minHeight: 38,
-          },
-        },
-      },
-
-      MuiTab: {
-        styleOverrides: {
-          root: {
-            minHeight: 38,
-            padding: '7px 10px',
-            fontSize: '0.84rem',
-          },
-        },
-      },
-
-      MuiMenuItem: {
-        styleOverrides: {
-          root: {
-            minHeight: 34,
-            paddingTop: 5,
-            paddingBottom: 5,
-          },
-        },
-      },
       MuiTooltip: {
         styleOverrides: {
           tooltip: {
             borderRadius: 8,
-            fontSize: '0.76rem',
+            fontSize: '0.78rem',
           },
         },
       },
@@ -290,8 +287,15 @@ export function createArtyTheme(
                 dark
                   ? '#090D18'
                   : '#FFFFFF',
-                0.84,
+                0.9,
               ),
+
+            borderBottom:
+              `1px solid ${
+                dark
+                  ? 'rgba(255,255,255,0.08)'
+                  : 'rgba(18,32,58,0.08)'
+              }`,
           },
         },
       },

@@ -56,10 +56,10 @@ import {
   primaryNavigation,
   settingsNavigation,
 } from '../../app/navigation'
-const expandedWidth = 248
-const largeExpandedWidth = 272
-const collapsedWidth = 74
-const largeCollapsedWidth = 80
+const expandedWidth = 232
+const largeExpandedWidth = 248
+const collapsedWidth = 68
+const largeCollapsedWidth = 72
 
 function navigationIcon(
   path: string,
@@ -231,12 +231,25 @@ export default function AppLayout() {
             mb: 2,
             p: 1.5,
             borderRadius: 2.5,
-            bgcolor: 'action.hover',
+            bgcolor:
+              mode === 'dark'
+                ? 'rgba(139,156,255,0.10)'
+                : '#EEF1FF',
+            border: '1px solid',
+            borderColor:
+              mode === 'dark'
+                ? 'rgba(139,156,255,0.24)'
+                : 'rgba(83,103,248,0.20)',
+            color: 'text.primary',
             cursor: 'pointer',
             transition:
               'background-color 160ms ease, transform 160ms ease',
             '&:hover': {
-              bgcolor: 'action.selected',
+              bgcolor:
+                mode === 'dark'
+                  ? 'rgba(139,156,255,0.16)'
+                  : '#E3E8FF',
+              borderColor: 'primary.main',
               transform:
                 'translateY(-1px)',
             },
@@ -730,10 +743,10 @@ export default function AppLayout() {
               'var(--arty-content-max)',
             mx: 'auto',
             p: {
-              xs: 2.5,
-              sm: 3.5,
-              lg: 4,
-              xl: 5,
+              xs: 2,
+              sm: 2.5,
+              lg: 3,
+              xl: 3.5,
             },
           }}
         >
