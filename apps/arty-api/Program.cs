@@ -72,18 +72,32 @@ builder.Services.AddScoped<ICurrentSecurityContext, HttpCurrentSecurityContext>(
 builder.Services.AddScoped<ISecurityContextSelectionService, SecurityContextSelectionService>();
 
 // Authentication
-const string ArtyContextBearer = "ArtyContextBearer";
-const string EntraBearer = "EntraBearer";
+const string AuthenticationSelector =
+    AuthenticationSchemeRouting.SelectorScheme;
+
+const string ArtyContextBearer =
+    AuthenticationSchemeRouting.ArtyContextBearer;
+
+const string EntraBearer =
+    AuthenticationSchemeRouting.EntraBearer;
 
 builder.Services
     .AddAuthentication(options =>
     {
         options.DefaultAuthenticateScheme =
-            ArtyContextBearer;
+            AuthenticationSelector;
 
         options.DefaultChallengeScheme =
-            ArtyContextBearer;
+            AuthenticationSelector;
     })
+    .AddPolicyScheme(
+        AuthenticationSelector,
+        AuthenticationSelector,
+        options =>
+        {
+            options.ForwardDefaultSelector =
+                AuthenticationSchemeRouting.Select;
+        })
     .AddJwtBearer(
         ArtyContextBearer,
         options =>

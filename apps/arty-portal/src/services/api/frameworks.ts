@@ -354,6 +354,20 @@ export async function archiveFramework(
   )
 }
 
+export async function deleteUnusedFramework(
+  organizationId: string,
+  frameworkId: string,
+  expectedConcurrencyToken: string,
+) {
+  await apiClient.delete(
+    `${frameworkBase(organizationId)}/${frameworkId}`,
+    {
+      params: {
+        expectedConcurrencyToken,
+      },
+    },
+  )
+}
 export async function getFrameworkAudit(
   organizationId: string,
   frameworkId: string,

@@ -38,6 +38,7 @@ import AccountTreeRoundedIcon from '@mui/icons-material/AccountTreeRounded'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import ArchiveOutlinedIcon from '@mui/icons-material/ArchiveOutlined'
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded'
+import DeleteForeverRoundedIcon from '@mui/icons-material/DeleteForeverRounded'
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
 import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded'
 import PublishRoundedIcon from '@mui/icons-material/PublishRounded'
@@ -50,6 +51,7 @@ import {
   archiveFrameworkVersion,
   createFramework,
   createFrameworkVersion,
+  deleteUnusedFramework,
   getFramework,
   getFrameworkAudit,
   getFrameworkVersion,
@@ -86,6 +88,19 @@ import {
   flattenHierarchy,
 } from './frameworkHierarchyModel'
 
+import {
+  visibleHierarchyEntries,
+} from './frameworkVisibilityModel'
+
+import {
+  frameworkNodeLabel,
+  resolvePreferredFrameworkVersion,
+  summarizeFrameworkNodes,
+} from './frameworkCmmcPresentationModel'
+import {
+  frameworkNodePresentationType,
+  isCmmcFrameworkPresentation,
+} from './frameworkNodePresentationModel'
 type BuilderTab =
   'structure' |
   'scoring' |
@@ -283,6 +298,74 @@ export default function FrameworksPage() {
       cloneSelected: true,
     })
 
+  const [
+    expandedFrameworkNodeKeys,
+    setExpandedFrameworkNodeKeys,
+  ] =
+    useState<Set<string>>(
+      () => new Set(),
+    )
+
+  const frameworkHierarchy =
+    useMemo(
+      () => {
+        if (!draft) {
+          return []
+        }
+
+        return flattenHierarchy(
+          draft.nodes,
+          node => node.key,
+          node => node.parentKey,
+          node => node.sortOrder,
+          node => node.code,
+        )
+      },
+      [draft],
+    )
+
+  const visibleFrameworkHierarchy =
+    useMemo(
+      () =>
+        visibleHierarchyEntries(
+          frameworkHierarchy,
+          expandedFrameworkNodeKeys,
+          node => node.key,
+        ),
+      [
+        expandedFrameworkNodeKeys,
+        frameworkHierarchy,
+      ],
+    )
+
+  const frameworkNodeCounts =
+    useMemo(
+      () =>
+        summarizeFrameworkNodes(
+          draft?.nodes ?? [],
+        ),
+      [draft],
+    )
+  function setFrameworkNodeExpanded(
+    nodeKey: string,
+    expanded: boolean,
+  ) {
+    setExpandedFrameworkNodeKeys(
+      current => {
+        const next =
+          new Set(current)
+
+        if (expanded) {
+          next.add(nodeKey)
+        }
+        else {
+          next.delete(nodeKey)
+        }
+
+        return next
+      },
+    )
+  }
   const editable =
     Boolean(
       canManage &&
@@ -293,6 +376,37 @@ export default function FrameworksPage() {
       !selectedFramework?.isArchived,
     )
 
+  const activeAuthoringOrganizationId =
+    context?.actorOrganizationId ??
+    context?.targetOrganizationId ??
+    null
+
+  const cmmcPresentation =
+    Boolean(
+      selectedFramework &&
+        isCmmcFrameworkPresentation(
+          selectedFramework.code,
+        ),
+    )
+
+  const canDeleteUnusedFramework =
+    Boolean(
+      canManage &&
+        selectedFramework &&
+        activeAuthoringOrganizationId &&
+        selectedFramework.layer ===
+          'OrganizationConfiguration' &&
+        selectedFramework
+          .originOrganizationId ===
+          activeAuthoringOrganizationId &&
+        selectedFramework
+          .currentPublishedVersionId ===
+          null &&
+        selectedFramework.versions.every(
+          version =>
+            version.status === 'Draft',
+        ),
+    )
   const loadFrameworkList =
     useCallback(
       async (
@@ -344,22 +458,18 @@ export default function FrameworksPage() {
 
           setSelectedFramework(detail)
 
-          const preferredVersion =
-            detail.versions.find(
-              version =>
-                version.id ===
-                detail.currentPublishedVersionId,
-            ) ??
-            detail.versions[0]
+          const version =
+            await resolvePreferredFrameworkVersion(
+              detail,
+              versionId =>
+                getFrameworkVersion(
+                  organizationId,
+                  detail.id,
+                  versionId,
+                ),
+            )
 
-          if (preferredVersion) {
-            const version =
-              await getFrameworkVersion(
-                organizationId,
-                detail.id,
-                preferredVersion.id,
-              )
-
+          if (version) {
             setSelectedVersion(version)
             setDraft(
               versionToDraft(version),
@@ -431,19 +541,24 @@ export default function FrameworksPage() {
 
       setSelectedFramework(detail)
 
-      const versionSummary =
-        detail.versions.find(
-          version =>
-            version.id ===
-              detail.currentPublishedVersionId,
-        ) ??
-        detail.versions[0]
-
-      if (versionSummary) {
-        await selectVersion(
+      const version =
+        await resolvePreferredFrameworkVersion(
           detail,
-          versionSummary.id,
+          versionId =>
+            getFrameworkVersion(
+              organizationId,
+              detail.id,
+              versionId,
+            ),
         )
+
+      if (version) {
+        setSelectedVersion(version)
+        setDraft(
+          versionToDraft(version),
+        )
+        setValidation(null)
+        setScorePreview(null)
       } else {
         setSelectedVersion(null)
         setDraft(null)
@@ -1036,6 +1151,48 @@ export default function FrameworksPage() {
     }
   }
 
+  async function handleDeleteUnusedFramework() {
+    if (
+      !organizationId ||
+      !selectedFramework ||
+      !canDeleteUnusedFramework
+    ) {
+      return
+    }
+
+    const confirmed =
+      window.confirm(
+        `Delete "${selectedFramework.name}" permanently? This is only allowed for an unused, never-published framework draft.`,
+      )
+
+    if (!confirmed) {
+      return
+    }
+
+    setBusy(true)
+    setError(null)
+
+    try {
+      await deleteUnusedFramework(
+        organizationId,
+        selectedFramework.id,
+        selectedFramework
+          .concurrencyToken,
+      )
+
+      await loadFrameworkList()
+
+      setNotice(
+        'Unused framework deleted.',
+      )
+    } catch (caught) {
+      setError(
+        errorMessage(caught),
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
   const localValidation =
     useMemo(
       () =>
@@ -1556,6 +1713,21 @@ export default function FrameworksPage() {
 
                   <Box sx={{ flex: 1 }} />
 
+                  {canDeleteUnusedFramework && (
+                    <Button
+                      color="error"
+                      startIcon={
+                        <DeleteForeverRoundedIcon />
+                      }
+                      onClick={() =>
+                        void handleDeleteUnusedFramework()
+                      }
+                      disabled={busy}
+                    >
+                      Delete unused
+                    </Button>
+                  )}
+
                   {editable && (
                     <Button
                       variant="outlined"
@@ -1711,29 +1883,94 @@ export default function FrameworksPage() {
                         </Alert>
                       )}
 
-                      {flattenHierarchy(
-                        draft.nodes,
-                        node => node.key,
-                        node => node.parentKey,
-                        node => node.sortOrder,
-                        node => node.code,
-                      ).map(({ node, depth }) => {
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{
+                          flexWrap: 'wrap',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <Chip
+                          size="small"
+                          variant="outlined"
+                          label={
+                            `${frameworkNodeCounts.domains} domains / families`
+                          }
+                        />
+
+                        <Chip
+                          size="small"
+                          variant="outlined"
+                          label={
+                            `${frameworkNodeCounts.controls} controls / requirements`
+                          }
+                        />
+
+                        <Chip
+                          size="small"
+                          color={
+                            frameworkNodeCounts.objectives >
+                            0
+                              ? 'primary'
+                              : 'warning'
+                          }
+                          variant="outlined"
+                          label={
+                            `${frameworkNodeCounts.objectives} objectives`
+                          }
+                        />
+                      </Stack>
+
+                      {frameworkNodeCounts.controls >
+                        0 &&
+                        frameworkNodeCounts.objectives ===
+                          0 &&
+                        selectedFramework?.code
+                          .toUpperCase()
+                          .startsWith(
+                            'CMMC-',
+                          ) && (
+                          <Alert severity="error">
+                            This CMMC version contains
+                            controls but no assessment
+                            objectives. Arty will not
+                            silently treat this as a
+                            complete CMMC baseline.
+                          </Alert>
+                        )}
+                      {visibleFrameworkHierarchy.map(
+                        ({
+                          node,
+                          depth,
+                        }) => {
                           const index =
                             draft.nodes.indexOf(
                               node,
                             )
 
                           const title =
-                            [
-                              node.code,
-                              node.title,
-                            ]
-                              .filter(Boolean)
-                              .join(' - ') ||
-                            'New framework node'
+                            frameworkNodeLabel(
+                              node,
+                            )
 
                           return (
                             <Accordion
+
+                              expanded={
+                                expandedFrameworkNodeKeys.has(
+                                  node.key,
+                                )
+                              }
+                              onChange={(
+                                _,
+                                isExpanded,
+                              ) =>
+                                setFrameworkNodeExpanded(
+                                  node.key,
+                                  isExpanded,
+                                )
+                              }
                               key={
                                 node.logicalNodeId ??
                                 `${index}-${node.sortOrder}`
@@ -1770,8 +2007,10 @@ export default function FrameworksPage() {
                                   <Chip
                                     size="small"
                                     label={
-                                      node.displayType ||
-                                      node.canonicalType
+                                      frameworkNodePresentationType(
+                                        node,
+                                        cmmcPresentation,
+                                      )
                                     }
                                   />
 
@@ -1801,7 +2040,10 @@ export default function FrameworksPage() {
                                 </Stack>
                               </AccordionSummary>
 
-                              <AccordionDetails>
+                              {expandedFrameworkNodeKeys.has(
+                                node.key,
+                              ) && (
+                               <AccordionDetails>
                                 <Box
                                   sx={{
                                     display:
@@ -1905,11 +2147,14 @@ export default function FrameworksPage() {
                                   <TextField
                                     label="Display type"
                                     value={
-                                      node.displayType
+                                      editable
+                                        ? node.displayType
+                                        : frameworkNodePresentationType(
+                                            node,
+                                            cmmcPresentation,
+                                          )
                                     }
-                                    disabled={
-                                      !editable
-                                    }
+                                    disabled={!editable}
                                     onChange={
                                       event =>
                                         updateDraftNode(
@@ -2308,6 +2553,7 @@ export default function FrameworksPage() {
                                   </Stack>
                                 )}
                               </AccordionDetails>
+                              )}
                             </Accordion>
                           )
                         })}

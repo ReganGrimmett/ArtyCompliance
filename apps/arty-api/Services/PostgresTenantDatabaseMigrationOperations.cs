@@ -89,6 +89,12 @@ public sealed class PostgresTenantDatabaseMigrationOperations
                 organizationId,
                 cancellationToken);
 
+        await BuiltInCmmcFrameworkSynchronizationVerifier
+            .VerifyAsync(
+                tenantDb,
+                organizationId,
+                cancellationToken);
+
         await Arty.Api.Data.Tenant.Artifacts
             .BuiltInInScopeTechnologySynchronizer
             .SynchronizeAsync(

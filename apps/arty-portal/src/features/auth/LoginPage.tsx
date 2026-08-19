@@ -44,6 +44,7 @@ export default function LoginPage() {
     context,
     workspaces,
     preferredWorkspaceKey,
+    initializing,
     busy,
     error,
     signIn,
@@ -94,6 +95,66 @@ export default function LoginPage() {
       workspaces,
     ])
 
+  if (initializing) {
+    return (
+      <Box
+        sx={{
+          minHeight: '100vh',
+          display: 'grid',
+          placeItems: 'center',
+          bgcolor:
+            'background.default',
+          px: 3,
+        }}
+      >
+        <Stack
+          spacing={2}
+          sx={{
+            alignItems: 'center',
+            textAlign: 'center',
+          }}
+        >
+          <Avatar
+            sx={{
+              width: 48,
+              height: 48,
+              bgcolor:
+                'primary.main',
+            }}
+          >
+            <AutoAwesomeRoundedIcon />
+          </Avatar>
+
+          <CircularProgress
+            size={28}
+            thickness={4}
+          />
+
+          <Box>
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight: 750,
+              }}
+            >
+              Opening Arty
+            </Typography>
+
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{
+                mt: 0.5,
+              }}
+            >
+              Establishing your secure
+              workspace...
+            </Typography>
+          </Box>
+        </Stack>
+      </Box>
+    )
+  }
   if (context) {
     return (
       <Navigate

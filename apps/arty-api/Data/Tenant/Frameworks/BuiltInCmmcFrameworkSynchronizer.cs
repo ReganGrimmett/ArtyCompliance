@@ -180,7 +180,8 @@ public static class BuiltInCmmcFrameworkSynchronizer
                     BuildLegacyVersion(
                         specification,
                         actual.Id),
-                    specification.Code);
+                    specification.Code,
+                    validateGuidance: false);
             }
 
             if (currentVersion is not null)
@@ -191,7 +192,8 @@ public static class BuiltInCmmcFrameworkSynchronizer
                         specification,
                         actual.Id,
                         catalog.CatalogFingerprint),
-                    specification.Code);
+                    specification.Code,
+                    validateGuidance: true);
             }
 
             if (
@@ -1298,7 +1300,8 @@ public static class BuiltInCmmcFrameworkSynchronizer
     private static void ValidateVersion(
         FrameworkVersion actual,
         FrameworkVersion expected,
-        string frameworkCode)
+        string frameworkCode,
+        bool validateGuidance)
     {
         Require(
             actual.Id ==
@@ -1385,7 +1388,8 @@ public static class BuiltInCmmcFrameworkSynchronizer
             ValidateNode(
                 actualNode,
                 expectedNode,
-                frameworkCode);
+                frameworkCode,
+                validateGuidance);
         }
 
         Require(
@@ -1407,56 +1411,163 @@ public static class BuiltInCmmcFrameworkSynchronizer
     private static void ValidateNode(
         FrameworkNode actual,
         FrameworkNode expected,
-        string frameworkCode)
+        string frameworkCode,
+        bool validateGuidance)
     {
-        Require(
-            actual.Id ==
-                expected.Id &&
-            actual.LogicalNodeId ==
-                expected.LogicalNodeId &&
-            actual.FrameworkVersionId ==
-                expected.FrameworkVersionId &&
-            actual.ParentNodeId ==
-                expected.ParentNodeId &&
-            Equal(
-                actual.Key,
-                expected.Key) &&
-            Equal(
-                actual.CanonicalType,
-                expected.CanonicalType) &&
-            Equal(
-                actual.DisplayType,
-                expected.DisplayType) &&
-            Equal(
-                actual.Code,
-                expected.Code) &&
-            Equal(
-                actual.Title,
-                expected.Title) &&
-            Equal(
-                actual.Description,
-                expected.Description) &&
-            Equal(
-                actual.Guidance,
-                expected.Guidance) &&
-            actual.SortOrder ==
-                expected.SortOrder &&
-            actual.IsAssessable ==
-                expected.IsAssessable &&
-            actual.IsScoreBearing ==
-                expected.IsScoreBearing &&
-            actual.AllowNotApplicable ==
-                expected.AllowNotApplicable &&
-            actual.RollupFromChildren ==
-                expected.RollupFromChildren &&
-            actual.InheritanceAllowed ==
-                expected.InheritanceAllowed &&
-            actual.IsSupplemental ==
-                expected.IsSupplemental,
-            frameworkCode,
-            $"node '{expected.Code}'");
-    }
+        var differences =
+            new List<string>();
 
+        if (actual.Id != expected.Id)
+        {
+            differences.Add(
+                nameof(FrameworkNode.Id));
+        }
+
+        if (
+            actual.LogicalNodeId !=
+            expected.LogicalNodeId)
+        {
+            differences.Add(
+                nameof(FrameworkNode.LogicalNodeId));
+        }
+
+        if (
+            actual.FrameworkVersionId !=
+            expected.FrameworkVersionId)
+        {
+            differences.Add(
+                nameof(FrameworkNode.FrameworkVersionId));
+        }
+
+        if (
+            actual.ParentNodeId !=
+            expected.ParentNodeId)
+        {
+            differences.Add(
+                nameof(FrameworkNode.ParentNodeId));
+        }
+
+        if (!Equal(
+                actual.Key,
+                expected.Key))
+        {
+            differences.Add(
+                nameof(FrameworkNode.Key));
+        }
+
+        if (!Equal(
+                actual.CanonicalType,
+                expected.CanonicalType))
+        {
+            differences.Add(
+                nameof(FrameworkNode.CanonicalType));
+        }
+
+        if (!Equal(
+                actual.DisplayType,
+                expected.DisplayType))
+        {
+            differences.Add(
+                nameof(FrameworkNode.DisplayType));
+        }
+
+        if (!Equal(
+                actual.Code,
+                expected.Code))
+        {
+            differences.Add(
+                nameof(FrameworkNode.Code));
+        }
+
+        if (!Equal(
+                actual.Title,
+                expected.Title))
+        {
+            differences.Add(
+                nameof(FrameworkNode.Title));
+        }
+
+        if (!Equal(
+                actual.Description,
+                expected.Description))
+        {
+            differences.Add(
+                nameof(FrameworkNode.Description));
+        }
+
+        if (
+            validateGuidance &&
+            !Equal(
+                actual.Guidance,
+                expected.Guidance))
+        {
+            differences.Add(
+                nameof(FrameworkNode.Guidance));
+        }
+
+        if (
+            actual.SortOrder !=
+            expected.SortOrder)
+        {
+            differences.Add(
+                nameof(FrameworkNode.SortOrder));
+        }
+
+        if (
+            actual.IsAssessable !=
+            expected.IsAssessable)
+        {
+            differences.Add(
+                nameof(FrameworkNode.IsAssessable));
+        }
+
+        if (
+            actual.IsScoreBearing !=
+            expected.IsScoreBearing)
+        {
+            differences.Add(
+                nameof(FrameworkNode.IsScoreBearing));
+        }
+
+        if (
+            actual.AllowNotApplicable !=
+            expected.AllowNotApplicable)
+        {
+            differences.Add(
+                nameof(FrameworkNode.AllowNotApplicable));
+        }
+
+        if (
+            actual.RollupFromChildren !=
+            expected.RollupFromChildren)
+        {
+            differences.Add(
+                nameof(FrameworkNode.RollupFromChildren));
+        }
+
+        if (
+            actual.InheritanceAllowed !=
+            expected.InheritanceAllowed)
+        {
+            differences.Add(
+                nameof(FrameworkNode.InheritanceAllowed));
+        }
+
+        if (
+            actual.IsSupplemental !=
+            expected.IsSupplemental)
+        {
+            differences.Add(
+                nameof(FrameworkNode.IsSupplemental));
+        }
+
+        Require(
+            differences.Count == 0,
+            frameworkCode,
+            differences.Count == 0
+                ? $"node '{expected.Code}'"
+                : $"node '{expected.Code}' differs in field(s): {string.Join(", ", differences)}");
+    }
     private static void ValidateScoringProfile(
         FrameworkScoringProfile actual,
         FrameworkScoringProfile expected,

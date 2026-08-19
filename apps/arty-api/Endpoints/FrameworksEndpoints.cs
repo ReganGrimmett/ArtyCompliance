@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Arty.Api.Authorization;
 using Arty.Api.Data.Tenant;
 using Arty.Api.Data.Tenant.Entities;
+using Arty.Api.Data.Tenant.Frameworks;
 using Arty.Api.Services;
 using Arty.Application.Frameworks;
 using Arty.Application.Security;
@@ -71,6 +72,12 @@ public static class FrameworksEndpoints
         group.MapPost(
                 "/{frameworkId:guid}/archive",
                 ArchiveFrameworkAsync)
+            .RequirePermission(
+                ArtyPermissions.Framework.Manage);
+
+        group.MapDelete(
+                "/{frameworkId:guid}",
+                DeleteUnusedFrameworkAsync)
             .RequirePermission(
                 ArtyPermissions.Framework.Manage);
 
@@ -457,6 +464,284 @@ public static class FrameworksEndpoints
             ToDetail(framework));
     }
 
+    private static async Task<IResult>
+        DeleteUnusedFrameworkAsync(
+            Guid organizationId,
+            Guid frameworkId,
+            Guid expectedConcurrencyToken,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            CancellationToken cancellationToken)
+    {
+        var current =
+            await securityContext.GetCurrentAsync(
+                cancellationToken);
+
+        if (current is null)
+        {
+            return Results.Unauthorized();
+        }
+
+        if (current.TargetOrganizationId !=
+            organizationId)
+        {
+            return Results.NotFound();
+        }
+
+        await using var tenantDb =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var framework =
+            await tenantDb.Frameworks
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    x => x.Id == frameworkId,
+                    cancellationToken);
+
+        if (framework is null)
+        {
+            return Results.NotFound();
+        }
+
+        var versions =
+            await tenantDb.FrameworkVersions
+                .AsNoTracking()
+                .Where(
+                    x =>
+                        x.FrameworkId ==
+                        frameworkId)
+                .ToArrayAsync(
+                    cancellationToken);
+
+        var ownerOrganizationId =
+            current.ActorOrganizationId ??
+            current.TargetOrganizationId;
+
+        var policyError =
+            FrameworkDeletionPolicy.Validate(
+                framework,
+                versions,
+                ownerOrganizationId,
+                expectedConcurrencyToken);
+
+        if (policyError is not null)
+        {
+            return Results.Conflict(
+                new
+                {
+                    error = policyError
+                });
+        }
+
+        var versionIds =
+            versions
+                .Select(x => x.Id)
+                .ToArray();
+
+        var hasReferences =
+            await tenantDb.Assessments
+                .AsNoTracking()
+                .AnyAsync(
+                    x =>
+                        x.FrameworkId ==
+                            frameworkId ||
+                        (
+                            x.FrameworkVersionId
+                                .HasValue &&
+                            versionIds.Contains(
+                                x.FrameworkVersionId
+                                    .Value)
+                        ),
+                    cancellationToken) ||
+
+            await tenantDb.AssessmentLineageEntries
+                .AsNoTracking()
+                .AnyAsync(
+                    x =>
+                        x.SourceFrameworkId ==
+                            frameworkId ||
+                        (
+                            x.SourceFrameworkVersionId
+                                .HasValue &&
+                            versionIds.Contains(
+                                x.SourceFrameworkVersionId
+                                    .Value)
+                        ),
+                    cancellationToken) ||
+
+            await tenantDb.AssessmentFrameworkNodes
+                .AsNoTracking()
+                .AnyAsync(
+                    x =>
+                        versionIds.Contains(
+                            x.FrameworkVersionId),
+                    cancellationToken) ||
+
+            await tenantDb
+                .Set<ArtifactDefinitionFrameworkMapping>()
+                .AsNoTracking()
+                .AnyAsync(
+                    x =>
+                        x.FrameworkId ==
+                            frameworkId ||
+                        versionIds.Contains(
+                            x.FrameworkVersionId),
+                    cancellationToken) ||
+
+            await tenantDb
+                .Set<AssessmentArtifactRequirementControlBinding>()
+                .AsNoTracking()
+                .AnyAsync(
+                    x =>
+                        versionIds.Contains(
+                            x.FrameworkVersionIdSnapshot),
+                    cancellationToken) ||
+
+            await tenantDb.FrameworkSourceDocumentLinks
+                .AsNoTracking()
+                .AnyAsync(
+                    x =>
+                        versionIds.Contains(
+                            x.FrameworkVersionId),
+                    cancellationToken);
+
+        if (hasReferences)
+        {
+            return Results.Conflict(
+                new
+                {
+                    error =
+                        "This framework is referenced by " +
+                        "assessment, evidence, document, " +
+                        "or historical records and cannot " +
+                        "be permanently deleted. Archive " +
+                        "it instead."
+                });
+        }
+
+        var versionRows =
+            await tenantDb.FrameworkVersions
+                .Where(
+                    x =>
+                        x.FrameworkId ==
+                        frameworkId)
+                .ToArrayAsync(
+                    cancellationToken);
+
+        var nodeRows =
+            await tenantDb.FrameworkNodes
+                .Where(
+                    x =>
+                        versionIds.Contains(
+                            x.FrameworkVersionId))
+                .ToArrayAsync(
+                    cancellationToken);
+
+        var profileRows =
+            await tenantDb.FrameworkScoringProfiles
+                .Where(
+                    x =>
+                        versionIds.Contains(
+                            x.FrameworkVersionId))
+                .ToArrayAsync(
+                    cancellationToken);
+
+        var profileIds =
+            profileRows
+                .Select(x => x.Id)
+                .ToArray();
+
+        var ruleRows =
+            await tenantDb.FrameworkScoringRules
+                .Where(
+                    x =>
+                        profileIds.Contains(
+                            x.FrameworkScoringProfileId))
+                .ToArrayAsync(
+                    cancellationToken);
+
+        var frameworkRow =
+            await tenantDb.Frameworks
+                .SingleAsync(
+                    x => x.Id == frameworkId,
+                    cancellationToken);
+
+        var now =
+            DateTime.UtcNow;
+
+        await using var transaction =
+            await tenantDb.Database
+                .BeginTransactionAsync(
+                    cancellationToken);
+
+        try
+        {
+            foreach (var node in nodeRows)
+            {
+                node.ParentNodeId = null;
+            }
+
+            if (nodeRows.Length > 0)
+            {
+                await tenantDb.SaveChangesAsync(
+                    cancellationToken);
+            }
+
+            tenantDb.FrameworkScoringRules
+                .RemoveRange(ruleRows);
+
+            tenantDb.FrameworkNodes
+                .RemoveRange(nodeRows);
+
+            tenantDb.FrameworkScoringProfiles
+                .RemoveRange(profileRows);
+
+            tenantDb.FrameworkVersions
+                .RemoveRange(versionRows);
+
+            tenantDb.Frameworks
+                .Remove(frameworkRow);
+
+            AddAudit(
+                tenantDb,
+                framework.Id,
+                null,
+                "framework.deleted_unused",
+                current,
+                new
+                {
+                    framework.Code,
+                    framework.Name,
+                    VersionCount =
+                        versions.Length
+                },
+                now);
+
+            await tenantDb.SaveChangesAsync(
+                cancellationToken);
+
+            await transaction.CommitAsync(
+                cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            await transaction.RollbackAsync(
+                cancellationToken);
+
+            return Results.Conflict(
+                new
+                {
+                    error =
+                        "This framework has dependent " +
+                        "records and cannot be permanently " +
+                        "deleted. Archive it instead."
+                });
+        }
+
+        return Results.NoContent();
+    }
     private static async Task<IResult>
         ArchiveFrameworkAsync(
             Guid organizationId,

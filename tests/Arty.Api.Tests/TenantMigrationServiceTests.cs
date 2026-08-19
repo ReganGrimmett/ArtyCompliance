@@ -200,6 +200,142 @@ public sealed class TenantMigrationServiceTests
     }
 
     [Fact]
+    public async Task MigrateAll_ContinuesAfterOneTenantFailure()
+    {
+        await using var db =
+            CreateDb();
+
+        var failedTenant =
+            CreateTenantDatabase(
+                TenantProvisioningStatuses.Provisioned);
+
+        var successfulTenant =
+            CreateTenantDatabase(
+                TenantProvisioningStatuses.Provisioned);
+
+        db.TenantDatabases.AddRange(
+            failedTenant,
+            successfulTenant);
+
+        await db.SaveChangesAsync();
+
+        var originalException =
+            new InvalidOperationException(
+                "simulated isolated migration failure");
+
+        var operations =
+            new FakeMigrationOperations
+            {
+                ExceptionToThrow =
+                    originalException
+            };
+
+        operations.DatabaseNamesToFail.Add(
+            failedTenant.DatabaseName);
+
+        var service =
+            new TenantMigrationService(
+                db,
+                operations);
+
+        var exception =
+            await Assert.ThrowsAsync<
+                InvalidOperationException>(
+                () =>
+                    service.MigrateAllAsync());
+
+        Assert.Equal(
+            2,
+            operations.Calls.Count);
+
+        Assert.Contains(
+            operations.Calls,
+            x =>
+                x.DatabaseName ==
+                    failedTenant.DatabaseName);
+
+        Assert.Contains(
+            operations.Calls,
+            x =>
+                x.DatabaseName ==
+                    successfulTenant.DatabaseName);
+
+        Assert.Contains(
+            failedTenant.DatabaseName,
+            exception.Message,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "simulated isolated migration failure",
+            exception.Message,
+            StringComparison.Ordinal);
+
+        Assert.Same(
+            originalException,
+            exception.InnerException);
+    }
+
+    [Fact]
+    public async Task MigrateAll_AggregatesMultipleTenantFailuresAfterAttemptingAllTenants()
+    {
+        await using var db =
+            CreateDb();
+
+        var tenantOne =
+            CreateTenantDatabase(
+                TenantProvisioningStatuses.Provisioned);
+
+        var tenantTwo =
+            CreateTenantDatabase(
+                TenantProvisioningStatuses.Provisioned);
+
+        db.TenantDatabases.AddRange(
+            tenantOne,
+            tenantTwo);
+
+        await db.SaveChangesAsync();
+
+        var operations =
+            new FakeMigrationOperations
+            {
+                ExceptionToThrow =
+                    new InvalidOperationException(
+                        "simulated fleet migration failure")
+            };
+
+        var service =
+            new TenantMigrationService(
+                db,
+                operations);
+
+        var exception =
+            await Assert.ThrowsAsync<
+                AggregateException>(
+                () =>
+                    service.MigrateAllAsync());
+
+        Assert.Equal(
+            2,
+            operations.Calls.Count);
+
+        Assert.Equal(
+            2,
+            exception.InnerExceptions.Count);
+
+        Assert.Contains(
+            "2 failed tenant migration",
+            exception.Message,
+            StringComparison.OrdinalIgnoreCase);
+
+        Assert.All(
+            exception.InnerExceptions,
+            failure =>
+                Assert.Contains(
+                    "Root cause:",
+                    failure.Message,
+                    StringComparison.Ordinal));
+    }
+    [Fact]
     public async Task MigrateAll_WithNoProvisionedTenants_ReturnsZero()
     {
         await using var db =
@@ -285,6 +421,14 @@ public sealed class TenantMigrationServiceTests
             init;
         }
 
+        public HashSet<string>
+            DatabaseNamesToFail
+        {
+            get;
+        } =
+            new(
+                StringComparer.Ordinal);
+
         public Task MigrateAsync(
             Guid organizationId,
             string serverHost,
@@ -296,7 +440,14 @@ public sealed class TenantMigrationServiceTests
                     serverHost,
                     databaseName));
 
-            if (ExceptionToThrow is not null)
+            if (
+                ExceptionToThrow is not null &&
+                (
+                    DatabaseNamesToFail.Count == 0 ||
+                    DatabaseNamesToFail.Contains(
+                        databaseName)
+                )
+            )
             {
                 return Task.FromException(
                     ExceptionToThrow);

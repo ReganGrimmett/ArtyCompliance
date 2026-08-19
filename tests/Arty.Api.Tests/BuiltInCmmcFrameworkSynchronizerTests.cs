@@ -324,6 +324,152 @@ var legacyVersionsBefore =
     }
 
     [Fact]
+    public async Task Synchronize_AllowsLegacyGuidanceDifferenceWithoutRewritingHistory()
+    {
+        await using var db =
+            CreateDb();
+
+        var organizationId =
+            Guid.NewGuid();
+
+        var specification =
+            Assert.Single(
+                BuiltInCmmcFrameworkCatalog
+                    .Current
+                    .Frameworks,
+                x =>
+                    x.Code ==
+                    "CMMC-L2-R2");
+
+        var framework =
+            BuildLegacyFramework(
+                specification,
+                organizationId);
+
+        var legacyVersion =
+            Assert.Single(
+                framework.Versions);
+
+        var requirement =
+            Assert.Single(
+                legacyVersion.Nodes,
+                x =>
+                    x.Code ==
+                    "AC.L2-3.1.11");
+
+        requirement.Guidance =
+            "Historical legacy guidance retained exactly as stored.";
+
+        db.Frameworks.Add(
+            framework);
+
+        await db.SaveChangesAsync();
+
+        var legacyVersionId =
+            legacyVersion.Id;
+
+        var historicalGuidance =
+            requirement.Guidance;
+
+        Assert.Equal(
+            3,
+            await BuiltInCmmcFrameworkSynchronizer
+                .SynchronizeAsync(
+                    db,
+                    organizationId));
+
+        db.ChangeTracker.Clear();
+
+        var persistedLegacyRequirement =
+            await db.FrameworkNodes
+                .AsNoTracking()
+                .SingleAsync(
+                    x =>
+                        x.FrameworkVersionId ==
+                            legacyVersionId &&
+                        x.Code ==
+                            "AC.L2-3.1.11");
+
+        Assert.Equal(
+            historicalGuidance,
+            persistedLegacyRequirement.Guidance);
+
+        var persistedFramework =
+            await db.Frameworks
+                .AsNoTracking()
+                .SingleAsync(
+                    x =>
+                        x.Code ==
+                        "CMMC-L2-R2");
+
+        Assert.NotEqual(
+            legacyVersionId,
+            persistedFramework
+                .CurrentPublishedVersionId);
+    }
+
+    [Fact]
+    public async Task Synchronize_FailsClosedOnCurrentGuidanceDrift()
+    {
+        await using var db =
+            CreateDb();
+
+        var organizationId =
+            Guid.NewGuid();
+
+        await BuiltInCmmcFrameworkSynchronizer
+            .SynchronizeAsync(
+                db,
+                organizationId);
+
+        var level2 =
+            await db.Frameworks
+                .Include(x => x.Versions)
+                    .ThenInclude(x => x.Nodes)
+                .SingleAsync(
+                    x =>
+                        x.Code ==
+                        "CMMC-L2-R2");
+
+        var currentVersion =
+            Assert.Single(
+                level2.Versions,
+                x =>
+                    x.Id ==
+                    level2.CurrentPublishedVersionId);
+
+        var requirement =
+            Assert.Single(
+                currentVersion.Nodes,
+                x =>
+                    x.Code ==
+                    "AC.L2-3.1.11");
+
+        requirement.Guidance =
+            "Tampered current guidance";
+
+        await db.SaveChangesAsync();
+
+        var exception =
+            await Assert.ThrowsAsync<
+                InvalidOperationException>(
+                () =>
+                    BuiltInCmmcFrameworkSynchronizer
+                        .SynchronizeAsync(
+                            db,
+                            organizationId));
+
+        Assert.Contains(
+            "Guidance",
+            exception.Message,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "AC.L2-3.1.11",
+            exception.Message,
+            StringComparison.Ordinal);
+    }
+    [Fact]
     public async Task Synchronize_FailsClosedOnCurrentBaselineDrift()
     {
         await using var db =
@@ -430,6 +576,10 @@ var legacyVersionsBefore =
             "drift",
             exception.Message,
             StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(
+            "Title",
+            exception.Message,
+            StringComparison.Ordinal);
     }
 
     private static void AssertRollupRequirement(

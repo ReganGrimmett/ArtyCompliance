@@ -40,32 +40,54 @@ public sealed class TenantMigrationService
         var migratedCount =
             0;
 
+        var failures =
+            new List<InvalidOperationException>();
+
         foreach (var tenantDatabase in tenantDatabases)
         {
-            ValidateTenantDatabase(
-                tenantDatabase);
-
             try
             {
+                ValidateTenantDatabase(
+                    tenantDatabase);
+
                 await _operations.MigrateAsync(
                     tenantDatabase.OrganizationId,
                     tenantDatabase.ServerHost,
                     tenantDatabase.DatabaseName,
                     cancellationToken);
+
+                migratedCount++;
+            }
+            catch (OperationCanceledException)
+                when (
+                    cancellationToken
+                        .IsCancellationRequested)
+            {
+                throw;
             }
             catch (Exception exception)
             {
-                throw new InvalidOperationException(
-                    $"Tenant migration failed for organization {tenantDatabase.OrganizationId} and database '{tenantDatabase.DatabaseName}'.",
-                    exception);
+                failures.Add(
+                    new InvalidOperationException(
+                        $"Tenant migration failed for organization {tenantDatabase.OrganizationId} and database '{tenantDatabase.DatabaseName}'. Root cause: {exception.Message}",
+                        exception));
             }
+        }
 
-            migratedCount++;
+        if (failures.Count == 1)
+        {
+            throw failures[0];
+        }
+
+        if (failures.Count > 1)
+        {
+            throw new AggregateException(
+                $"Tenant migration completed with {migratedCount} successful tenant migration(s) and {failures.Count} failed tenant migration(s).",
+                failures);
         }
 
         return migratedCount;
     }
-
     private static void ValidateTenantDatabase(
         TenantDatabase tenantDatabase)
     {
