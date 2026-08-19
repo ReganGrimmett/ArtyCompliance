@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\apps\arty-api\Arty.Api.csproj" />
+    <ProjectReference Include="..\..\apps\arty-artimation-web-runner\Arty.Artimation.WebRunner.csproj" />
   </ItemGroup>
 
 </Project>
