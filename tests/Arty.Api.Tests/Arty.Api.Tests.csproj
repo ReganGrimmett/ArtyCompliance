@@ -23,6 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\apps\arty-api\Arty.Api.csproj" />
     <ProjectReference Include="..\..\apps\arty-artimation-web-runner\Arty.Artimation.WebRunner.csproj" />
+    <ProjectReference Include="..\..\apps\arty-artimation-windows-runner\Arty.Artimation.WindowsRunner.csproj" />
   </ItemGroup>
 
 </Project>
