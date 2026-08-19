@@ -281,6 +281,15 @@ builder.Services.AddScoped<
 
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Execution.AssessmentExecutionTenantService>();
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Artimation.ArtimationJobTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.Artimation.ArtimationRunnerRegistryService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Artimation.ArtimationDispatcherTenantService>();
+
 var app = builder.Build();
 
 
@@ -478,6 +487,9 @@ Arty.Api.Endpoints.ReadinessEndpoints
 
 Arty.Api.Endpoints.AssessmentExecutionEndpoints
     .MapAssessmentExecutionEndpoints(app);
+Arty.Api.Endpoints.ArtimationJobEndpoints
+    .MapArtimationJobEndpoints(app);
+
 app.Run();
 
 

@@ -207,6 +207,21 @@ public static class ArtyPermissions
         public const string Determine =
             "assessment.execution.determine";
     }
+    public static class Artimation
+    {
+        public const string View =
+            "artimation.view";
+
+        public const string Execute =
+            "artimation.execute";
+
+        public const string Manage =
+            "artimation.manage";
+
+        public const string Cancel =
+            "artimation.cancel";
+    }
+
     public static class Readiness
     {
         public const string View =
@@ -287,6 +302,11 @@ public static IReadOnlyList<string> All { get; } =
             AssessmentExecution.View,
             AssessmentExecution.Edit,
             AssessmentExecution.Determine,
+            Artimation.View,
+            Artimation.Execute,
+            Artimation.Manage,
+            Artimation.Cancel,
+
             Readiness.View,
             Readiness.Recalculate,
         };

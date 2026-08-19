@@ -1,0 +1,603 @@
+using Arty.Api.Data.Tenant.Entities;
+using Arty.Application.Artimation;
+using Arty.Application.Artimation.Orchestration;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+
+namespace Arty.Api.Data.Tenant.Artimation;
+
+public sealed class ArtimationJobTenantService
+{
+    public async Task<ArtimationJobState>
+        CreateAsync(
+            TenantDbContext db,
+            Guid targetOrganizationId,
+            CreateArtimationJobCommand command,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        ArgumentNullException.ThrowIfNull(command);
+
+        ArtimationGovernanceRules
+            .ValidateExecutionActor(
+                command.Actor,
+                targetOrganizationId);
+
+        var binding =
+            await db.ArtimationExecutionBindings
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    value =>
+                        value.Id ==
+                            command.ExecutionBindingId,
+                    cancellationToken);
+
+        if (binding is null)
+        {
+            throw new ArtimationJobTenantException(
+                StatusCodes.Status404NotFound,
+                "artimation.job.binding.not_found",
+                "Artimation execution binding was not found.");
+        }
+
+        ValidateBindingActor(
+            binding,
+            command.Actor,
+            targetOrganizationId);
+
+        var connectionVersion =
+            await db.ArtimationConnectionVersions
+                .AsNoTracking()
+                .Include(value => value.Connection)
+                .SingleOrDefaultAsync(
+                    value =>
+                        value.Id ==
+                            binding.ConnectionVersionId &&
+                        value.ArtimationConnectionId ==
+                            binding.ConnectionId,
+                    cancellationToken);
+
+        if (
+            connectionVersion is null ||
+            connectionVersion.Connection
+                .TargetOrganizationId !=
+                    targetOrganizationId ||
+            !string.Equals(
+                connectionVersion.Connection.Status,
+                ArtimationConnectionStatuses.Active,
+                StringComparison.Ordinal) ||
+            connectionVersion.Connection
+                .CurrentPublishedVersionNumber !=
+                    connectionVersion.VersionNumber ||
+            !string.Equals(
+                connectionVersion.Fingerprint,
+                binding.ConnectionFingerprint,
+                StringComparison.Ordinal))
+        {
+            throw new ArtimationJobTenantException(
+                StatusCodes.Status409Conflict,
+                "artimation.job.connection.stale",
+                "The bound Artimation Connection is no longer current and active.");
+        }
+
+        ArtimationJobPolicy policy;
+
+        string idempotencyKey;
+
+        try
+        {
+            idempotencyKey =
+                ArtimationOrchestrationRules
+                    .NormalizeIdempotencyKey(
+                        command.IdempotencyKey);
+
+            policy =
+                ArtimationOrchestrationRules
+                    .NormalizePolicy(
+                        binding.RunnerType,
+                        command.MaxAttempts,
+                        command.RetryBaseDelaySeconds,
+                        command.TimeoutSeconds);
+        }
+        catch (
+            ArgumentException exception)
+        {
+            throw new ArtimationJobTenantException(
+                StatusCodes.Status400BadRequest,
+                "artimation.job.request.invalid",
+                exception.Message);
+        }
+
+        var existingByKey =
+            await db.ArtimationJobs
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    value =>
+                        value.TargetOrganizationId ==
+                            targetOrganizationId &&
+                        value.IdempotencyKey ==
+                            idempotencyKey,
+                    cancellationToken);
+
+        if (existingByKey is not null)
+        {
+            if (
+                existingByKey.ExecutionBindingId ==
+                    binding.Id &&
+                existingByKey.MaxAttempts ==
+                    policy.MaxAttempts &&
+                existingByKey.RetryBaseDelaySeconds ==
+                    policy.RetryBaseDelaySeconds &&
+                existingByKey.TimeoutSeconds ==
+                    policy.TimeoutSeconds)
+            {
+                return State(existingByKey);
+            }
+
+            throw new ArtimationJobTenantException(
+                StatusCodes.Status409Conflict,
+                "artimation.job.idempotency.conflict",
+                "The Artimation idempotency key already identifies a different immutable job request.");
+        }
+
+        var existingForBinding =
+            await db.ArtimationJobs
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    value =>
+                        value.ExecutionBindingId ==
+                            binding.Id,
+                    cancellationToken);
+
+        if (existingForBinding is not null)
+        {
+            throw new ArtimationJobTenantException(
+                StatusCodes.Status409Conflict,
+                "artimation.job.binding.already_queued",
+                "The execution binding is already associated with an Artimation job.");
+        }
+
+        var now =
+            DateTime.UtcNow;
+
+        var job =
+            new ArtimationJob
+            {
+                ExecutionBindingId =
+                    binding.Id,
+                ExecutionId =
+                    binding.ExecutionId,
+                CorrelationId =
+                    binding.CorrelationId,
+                TargetOrganizationId =
+                    binding.TargetOrganizationId,
+                AssessmentId =
+                    binding.AssessmentId,
+                IdempotencyKey =
+                    idempotencyKey,
+                BindingFingerprint =
+                    binding.BindingFingerprint,
+                RunnerType =
+                    binding.RunnerType,
+                CloudEnvironment =
+                    binding.CloudEnvironment,
+                State =
+                    ArtimationJobStates.Queued,
+                MaxAttempts =
+                    policy.MaxAttempts,
+                AttemptCount =
+                    0,
+                RetryBaseDelaySeconds =
+                    policy.RetryBaseDelaySeconds,
+                TimeoutSeconds =
+                    policy.TimeoutSeconds,
+                NextAttemptAtUtc =
+                    now,
+                CreatedAtUtc =
+                    now,
+                QueuedAtUtc =
+                    now,
+                ConcurrencyToken =
+                    Guid.NewGuid()
+            };
+
+        db.ArtimationJobs.Add(job);
+
+        db.ArtimationJobTransitions.Add(
+            new ArtimationJobTransition
+            {
+                JobId =
+                    job.Id,
+                SequenceNumber =
+                    1,
+                FromState =
+                    null,
+                ToState =
+                    ArtimationJobStates.Queued,
+                ReasonCode =
+                    "job.queued",
+                UserId =
+                    command.Actor.UserId,
+                OccurredAtUtc =
+                    now
+            });
+
+        await SaveAsync(
+            db,
+            cancellationToken);
+
+        return State(job);
+    }
+
+    public async Task<IReadOnlyList<ArtimationJobState>>
+        ListAsync(
+            TenantDbContext db,
+            Guid targetOrganizationId,
+            ArtimationActorContext actor,
+            int take,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        ArgumentNullException.ThrowIfNull(actor);
+
+        ArtimationGovernanceRules
+            .ValidateExecutionActor(
+                actor,
+                targetOrganizationId);
+
+        var boundedTake =
+            Math.Clamp(
+                take <= 0
+                    ? 50
+                    : take,
+                1,
+                200);
+
+        return await db.ArtimationJobs
+            .AsNoTracking()
+            .Where(
+                value =>
+                    value.TargetOrganizationId ==
+                        targetOrganizationId)
+            .OrderByDescending(
+                value => value.CreatedAtUtc)
+            .Take(boundedTake)
+            .Select(
+                value =>
+                    new ArtimationJobState(
+                        value.Id,
+                        value.ExecutionBindingId,
+                        value.ExecutionId,
+                        value.CorrelationId,
+                        value.TargetOrganizationId,
+                        value.AssessmentId,
+                        value.IdempotencyKey,
+                        value.RunnerType,
+                        value.CloudEnvironment,
+                        value.State,
+                        value.MaxAttempts,
+                        value.AttemptCount,
+                        value.RetryBaseDelaySeconds,
+                        value.TimeoutSeconds,
+                        value.NextAttemptAtUtc,
+                        value.CancellationRequestedAtUtc
+                            .HasValue,
+                        value.CreatedAtUtc,
+                        value.QueuedAtUtc,
+                        value.StartedAtUtc,
+                        value.CompletedAtUtc,
+                        value.ConcurrencyToken))
+            .ToArrayAsync(
+                cancellationToken);
+    }
+
+    public async Task<ArtimationJobState>
+        GetAsync(
+            TenantDbContext db,
+            Guid targetOrganizationId,
+            Guid jobId,
+            ArtimationActorContext actor,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        ArgumentNullException.ThrowIfNull(actor);
+
+        ArtimationGovernanceRules
+            .ValidateExecutionActor(
+                actor,
+                targetOrganizationId);
+
+        var job =
+            await db.ArtimationJobs
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    value =>
+                        value.Id == jobId &&
+                        value.TargetOrganizationId ==
+                            targetOrganizationId,
+                    cancellationToken);
+
+        return
+            job is null
+                ? throw new ArtimationJobTenantException(
+                    StatusCodes.Status404NotFound,
+                    "artimation.job.not_found",
+                    "Artimation job was not found.")
+                : State(job);
+    }
+
+    public async Task<ArtimationJobState>
+        CancelAsync(
+            TenantDbContext db,
+            Guid targetOrganizationId,
+            CancelArtimationJobCommand command,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        ArgumentNullException.ThrowIfNull(command);
+
+        ArtimationGovernanceRules
+            .ValidateExecutionActor(
+                command.Actor,
+                targetOrganizationId);
+
+        var job =
+            await db.ArtimationJobs
+                .SingleOrDefaultAsync(
+                    value =>
+                        value.Id == command.JobId &&
+                        value.TargetOrganizationId ==
+                            targetOrganizationId,
+                    cancellationToken);
+
+        if (job is null)
+        {
+            throw new ArtimationJobTenantException(
+                StatusCodes.Status404NotFound,
+                "artimation.job.not_found",
+                "Artimation job was not found.");
+        }
+
+        if (
+            ArtimationJobStates.IsTerminal(
+                job.State))
+        {
+            return State(job);
+        }
+
+        if (
+            command.ExpectedConcurrencyToken ==
+                Guid.Empty ||
+            command.ExpectedConcurrencyToken !=
+                job.ConcurrencyToken)
+        {
+            throw new ArtimationJobTenantException(
+                StatusCodes.Status409Conflict,
+                "artimation.job.concurrency",
+                "Artimation job changed before the cancellation request was applied.");
+        }
+
+        if (
+            job.CancellationRequestedAtUtc
+                .HasValue)
+        {
+            return State(job);
+        }
+
+        var now =
+            DateTime.UtcNow;
+
+        job.CancellationRequestedAtUtc =
+            now;
+
+        job.CancellationRequestedByUserId =
+            command.Actor.UserId;
+
+        var previousState =
+            job.State;
+
+        if (
+            string.Equals(
+                job.State,
+                ArtimationJobStates.Queued,
+                StringComparison.Ordinal))
+        {
+            job.State =
+                ArtimationJobStates.Cancelled;
+
+            job.CompletedAtUtc =
+                now;
+
+            job.NextAttemptAtUtc =
+                null;
+        }
+
+        job.ConcurrencyToken =
+            Guid.NewGuid();
+
+        await AddTransitionAsync(
+            db,
+            job,
+            attemptId: null,
+            fromState:
+                previousState,
+            toState:
+                job.State,
+            reasonCode:
+                string.Equals(
+                    job.State,
+                    ArtimationJobStates.Cancelled,
+                    StringComparison.Ordinal)
+                    ? "job.cancelled.before_dispatch"
+                    : "job.cancellation.requested",
+            userId:
+                command.Actor.UserId,
+            runnerInstanceId:
+                null,
+            now,
+            cancellationToken);
+
+        await SaveAsync(
+            db,
+            cancellationToken);
+
+        return State(job);
+    }
+
+    internal static async Task AddTransitionAsync(
+        TenantDbContext db,
+        ArtimationJob job,
+        Guid? attemptId,
+        string? fromState,
+        string toState,
+        string reasonCode,
+        Guid? userId,
+        Guid? runnerInstanceId,
+        DateTime nowUtc,
+        CancellationToken cancellationToken)
+    {
+        var persistedSequence =
+            await db.ArtimationJobTransitions
+                .AsNoTracking()
+                .Where(
+                    value =>
+                        value.JobId ==
+                            job.Id)
+                .OrderByDescending(
+                    value =>
+                        value.SequenceNumber)
+                .Select(
+                    value =>
+                        (int?)
+                        value.SequenceNumber)
+                .FirstOrDefaultAsync(
+                    cancellationToken) ??
+            0;
+
+        var trackedSequence =
+            db.ChangeTracker
+                .Entries<ArtimationJobTransition>()
+                .Where(
+                    entry =>
+                        entry.State ==
+                            EntityState.Added &&
+                        entry.Entity.JobId ==
+                            job.Id)
+                .Select(
+                    entry =>
+                        entry.Entity.SequenceNumber)
+                .DefaultIfEmpty(0)
+                .Max();
+
+        var next =
+            Math.Max(
+                persistedSequence,
+                trackedSequence) +
+            1;
+
+        db.ArtimationJobTransitions.Add(
+            new ArtimationJobTransition
+            {
+                JobId =
+                    job.Id,
+                AttemptId =
+                    attemptId,
+                SequenceNumber =
+                    next,
+                FromState =
+                    fromState,
+                ToState =
+                    toState,
+                ReasonCode =
+                    reasonCode,
+                UserId =
+                    userId,
+                RunnerInstanceId =
+                    runnerInstanceId,
+                OccurredAtUtc =
+                    nowUtc
+            });
+    }
+
+    private static void ValidateBindingActor(
+        ArtimationExecutionBinding binding,
+        ArtimationActorContext actor,
+        Guid targetOrganizationId)
+    {
+        if (
+            binding.TargetOrganizationId !=
+                targetOrganizationId ||
+            binding.RequestedByUserId !=
+                actor.UserId ||
+            binding.ActorOrganizationId !=
+                actor.ActorOrganizationId ||
+            !string.Equals(
+                binding.AccessPath,
+                actor.AccessPath,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                binding.Designation,
+                actor.Designation,
+                StringComparison.Ordinal) ||
+            binding.AccessGrantId !=
+                actor.AccessGrantId)
+        {
+            throw new ArtimationJobTenantException(
+                StatusCodes.Status403Forbidden,
+                "artimation.job.binding_context_mismatch",
+                "The immutable execution binding does not belong to the active Actor/Target security context.");
+        }
+    }
+
+    private static async Task SaveAsync(
+        TenantDbContext db,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await db.SaveChangesAsync(
+                cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new ArtimationJobTenantException(
+                StatusCodes.Status409Conflict,
+                "artimation.job.concurrency",
+                "Artimation orchestration state changed concurrently.");
+        }
+        catch (DbUpdateException)
+        {
+            throw new ArtimationJobTenantException(
+                StatusCodes.Status409Conflict,
+                "artimation.job.persistence_conflict",
+                "Artimation orchestration state conflicts with an existing immutable job record.");
+        }
+    }
+
+    internal static ArtimationJobState State(
+        ArtimationJob job)
+    {
+        return new ArtimationJobState(
+            job.Id,
+            job.ExecutionBindingId,
+            job.ExecutionId,
+            job.CorrelationId,
+            job.TargetOrganizationId,
+            job.AssessmentId,
+            job.IdempotencyKey,
+            job.RunnerType,
+            job.CloudEnvironment,
+            job.State,
+            job.MaxAttempts,
+            job.AttemptCount,
+            job.RetryBaseDelaySeconds,
+            job.TimeoutSeconds,
+            job.NextAttemptAtUtc,
+            job.CancellationRequestedAtUtc.HasValue,
+            job.CreatedAtUtc,
+            job.QueuedAtUtc,
+            job.StartedAtUtc,
+            job.CompletedAtUtc,
+            job.ConcurrencyToken);
+    }
+}

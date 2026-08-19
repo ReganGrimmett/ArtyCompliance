@@ -58,10 +58,15 @@ public class ArtyDbContext : DbContext
         Set<SecurityAuditEvent>();
 
 
+    public DbSet<ArtimationRunnerRegistration>
+        ArtimationRunnerRegistrations =>
+            Set<ArtimationRunnerRegistration>();
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.ConfigureArtimationRunnerPersistence();
 
 
         modelBuilder.Entity<User>(entity =>

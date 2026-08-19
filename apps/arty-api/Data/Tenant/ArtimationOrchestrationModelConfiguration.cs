@@ -1,0 +1,175 @@
+using Arty.Api.Data.Tenant.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Arty.Api.Data.Tenant;
+
+internal static class ArtimationOrchestrationModelConfiguration
+{
+    public static void
+        ConfigureArtimationOrchestrationPersistence(
+            this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<ArtimationJob>(
+            entity =>
+            {
+                entity.ToTable(
+                    "artimation_jobs");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.IdempotencyKey)
+                    .HasMaxLength(128)
+                    .IsRequired();
+
+                entity.Property(x => x.BindingFingerprint)
+                    .HasMaxLength(64)
+                    .IsFixedLength()
+                    .IsRequired();
+
+                entity.Property(x => x.RunnerType)
+                    .HasMaxLength(30)
+                    .IsRequired();
+
+                entity.Property(x => x.CloudEnvironment)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(x => x.State)
+                    .HasMaxLength(30)
+                    .IsRequired();
+
+                entity.Property(x => x.ConcurrencyToken)
+                    .IsConcurrencyToken()
+                    .IsRequired();
+
+                entity.HasIndex(x => x.ExecutionBindingId)
+                    .IsUnique();
+
+                entity.HasIndex(x => x.ExecutionId)
+                    .IsUnique();
+
+                entity.HasIndex(
+                        x => new
+                        {
+                            x.TargetOrganizationId,
+                            x.IdempotencyKey
+                        })
+                    .IsUnique();
+
+                entity.HasIndex(
+                    x => x.AssessmentId);
+
+                entity.HasIndex(
+                    x => x.TargetOrganizationId);
+
+                entity.HasIndex(
+                    x => new
+                    {
+                        x.State,
+                        x.NextAttemptAtUtc
+                    });
+
+                entity.HasOne(x => x.ExecutionBinding)
+                    .WithMany()
+                    .HasForeignKey(
+                        x => x.ExecutionBindingId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasMany(x => x.Attempts)
+                    .WithOne(x => x.Job)
+                    .HasForeignKey(x => x.JobId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasMany(x => x.Transitions)
+                    .WithOne(x => x.Job)
+                    .HasForeignKey(x => x.JobId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+        modelBuilder.Entity<ArtimationJobAttempt>(
+            entity =>
+            {
+                entity.ToTable(
+                    "artimation_job_attempts");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(
+                        x =>
+                            x.RunnerApplicationVersion)
+                    .HasMaxLength(128)
+                    .IsRequired();
+
+                entity.Property(x => x.RunnerBuildSha256)
+                    .HasMaxLength(64)
+                    .IsFixedLength()
+                    .IsRequired();
+
+                entity.Property(x => x.State)
+                    .HasMaxLength(30)
+                    .IsRequired();
+
+                entity.Property(x => x.FailureCode)
+                    .HasMaxLength(128);
+
+                entity.Property(x => x.FailureMessage)
+                    .HasMaxLength(2000);
+
+                entity.Property(x => x.ConcurrencyToken)
+                    .IsConcurrencyToken()
+                    .IsRequired();
+
+                entity.HasIndex(
+                        x => new
+                        {
+                            x.JobId,
+                            x.AttemptNumber
+                        })
+                    .IsUnique();
+
+                entity.HasIndex(x => x.LeaseToken)
+                    .IsUnique();
+
+                entity.HasIndex(
+                    x => x.RunnerInstanceId);
+
+                entity.HasIndex(
+                    x => x.LeaseExpiresAtUtc);
+
+                entity.HasIndex(
+                    x => x.State);
+            });
+
+        modelBuilder.Entity<ArtimationJobTransition>(
+            entity =>
+            {
+                entity.ToTable(
+                    "artimation_job_transitions");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.FromState)
+                    .HasMaxLength(30);
+
+                entity.Property(x => x.ToState)
+                    .HasMaxLength(30)
+                    .IsRequired();
+
+                entity.Property(x => x.ReasonCode)
+                    .HasMaxLength(128)
+                    .IsRequired();
+
+                entity.HasIndex(
+                        x => new
+                        {
+                            x.JobId,
+                            x.SequenceNumber
+                        })
+                    .IsUnique();
+
+                entity.HasIndex(x => x.AttemptId);
+
+                entity.HasIndex(x => x.OccurredAtUtc);
+            });
+    }
+}

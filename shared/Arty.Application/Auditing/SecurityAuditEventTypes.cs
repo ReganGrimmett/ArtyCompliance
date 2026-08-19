@@ -13,6 +13,12 @@ public static class SecurityAuditEventTypes
 
     public const string PermissionDenied =
         "security.permission.denied";
+
+    public const string ArtimationJobQueued =
+        "artimation.job.queued";
+
+    public const string ArtimationJobCancellationRequested =
+        "artimation.job.cancellation.requested";
 }
 
 public static class SecurityAuditOutcomes

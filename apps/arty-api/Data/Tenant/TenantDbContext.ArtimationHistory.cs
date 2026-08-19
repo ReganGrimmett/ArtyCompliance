@@ -7,6 +7,8 @@ public partial class TenantDbContext
 {
     private void EnforceArtimationHistoryInvariants()
     {
+        EnforceArtimationOrchestrationHistoryInvariants();
+
         RejectArtimationVersionMutation();
         RejectArtimationConnectionVersionMutation();
         RejectArtimationExecutionBindingMutation();

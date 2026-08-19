@@ -1,0 +1,85 @@
+using Arty.Application.Artimation;
+
+namespace Arty.Api.Data.Tenant.Artimation;
+
+public sealed record CreateArtimationJobCommand(
+    Guid ExecutionBindingId,
+    string IdempotencyKey,
+    int? MaxAttempts,
+    int? RetryBaseDelaySeconds,
+    int? TimeoutSeconds,
+    ArtimationActorContext Actor);
+
+public sealed record CancelArtimationJobCommand(
+    Guid JobId,
+    Guid ExpectedConcurrencyToken,
+    ArtimationActorContext Actor);
+
+public sealed record ArtimationJobState(
+    Guid Id,
+    Guid ExecutionBindingId,
+    Guid ExecutionId,
+    Guid CorrelationId,
+    Guid TargetOrganizationId,
+    Guid? AssessmentId,
+    string IdempotencyKey,
+    string RunnerType,
+    string CloudEnvironment,
+    string State,
+    int MaxAttempts,
+    int AttemptCount,
+    int RetryBaseDelaySeconds,
+    int TimeoutSeconds,
+    DateTime? NextAttemptAtUtc,
+    bool CancellationRequested,
+    DateTime CreatedAtUtc,
+    DateTime QueuedAtUtc,
+    DateTime? StartedAtUtc,
+    DateTime? CompletedAtUtc,
+    Guid ConcurrencyToken);
+
+public sealed class ArtimationJobTenantException
+    : Exception
+{
+    public ArtimationJobTenantException(
+        int statusCode,
+        string code,
+        string message)
+        : base(message)
+    {
+        StatusCode = statusCode;
+        Code = code;
+    }
+
+    public int StatusCode { get; }
+
+    public string Code { get; }
+}
+
+public sealed class ArtimationDispatchException
+    : Exception
+{
+    public ArtimationDispatchException(
+        string code,
+        string message)
+        : base(message)
+    {
+        Code = code;
+    }
+
+    public string Code { get; }
+}
+
+public sealed class ArtimationRunnerRegistryException
+    : Exception
+{
+    public ArtimationRunnerRegistryException(
+        string code,
+        string message)
+        : base(message)
+    {
+        Code = code;
+    }
+
+    public string Code { get; }
+}
