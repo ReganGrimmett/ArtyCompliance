@@ -31,6 +31,7 @@ public partial class TenantDbContext
         ChangeTracker.DetectChanges();
 
         EnforceArtifactDefinitionHistoryInvariants();
+        EnforceArtimationHistoryInvariants();
 
         RejectPublishedVersionMutation();
         RejectValueRevisionMutation();

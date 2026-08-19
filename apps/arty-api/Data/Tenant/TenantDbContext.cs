@@ -161,6 +161,7 @@ public partial class TenantDbContext : DbContext
         modelBuilder.ConfigureArtifactQuarantinePersistence();
         ArtifactEvidenceGovernanceModelConfiguration.Configure(modelBuilder);
         modelBuilder.ConfigureTechnologyRegistryPersistence();
+        modelBuilder.ConfigureArtimationPersistence();
 
         ArtifactApplicabilityModelConfiguration.Configure(modelBuilder);
         ArtifactApplicabilityMaterializationModelConfiguration.Configure(
