@@ -490,8 +490,7 @@ Arty.Api.Endpoints.AssessmentExecutionEndpoints
 Arty.Api.Endpoints.ArtimationJobEndpoints
     .MapArtimationJobEndpoints(app);
 
+app.MapArtimationEvidenceEndpoints();
+
 app.Run();
-
-
-
 public partial class Program { }

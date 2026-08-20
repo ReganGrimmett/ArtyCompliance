@@ -1,0 +1,1552 @@
+using Arty.Api.Data.Tenant.Artifacts;
+using Arty.Api.Data.Tenant.Definitions;
+using Arty.Api.Data.Tenant.Entities;
+using Arty.Application.Artifacts;
+using Arty.Application.Artimation;
+using Arty.Application.Artimation.Evidence;
+using Arty.Application.Artimation.Orchestration;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+
+namespace Arty.Api.Data.Tenant.Artimation;
+
+public sealed class
+    ArtimationEvidenceMaterializationTenantService
+{
+    private readonly TenantDbContext _db;
+    private readonly IArtifactObjectStorage _storage;
+
+    public ArtimationEvidenceMaterializationTenantService(
+        TenantDbContext db,
+        IArtifactObjectStorage storage)
+    {
+        _db =
+            db ??
+            throw new ArgumentNullException(
+                nameof(db));
+
+        _storage =
+            storage ??
+            throw new ArgumentNullException(
+                nameof(storage));
+    }
+
+    public async Task<
+        ArtimationEvidenceMaterializationState>
+        PrepareAsync(
+            PrepareArtimationEvidenceCommand command,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        if (
+            command.TargetOrganizationId ==
+                Guid.Empty ||
+            command.JobId ==
+                Guid.Empty ||
+            command.AttemptId ==
+                Guid.Empty)
+        {
+            throw BadRequest(
+                "artimation.evidence.identity_invalid",
+                "Target Organization, job, and attempt identities are required.");
+        }
+
+        var outputs =
+            ArtimationEvidenceRules.NormalizeOutputs(
+                command.Outputs);
+
+        var manifestFingerprint =
+            ArtimationEvidenceRules
+                .ComputeManifestFingerprint(
+                    outputs);
+
+        var job =
+            await _db.ArtimationJobs
+                .Include(x => x.ExecutionBinding)
+                .Include(x => x.Attempts)
+                .SingleOrDefaultAsync(
+                    x =>
+                        x.Id ==
+                            command.JobId &&
+                        x.TargetOrganizationId ==
+                            command.TargetOrganizationId,
+                    cancellationToken) ??
+            throw NotFound(
+                "artimation.evidence.job_not_found",
+                "Artimation job was not found.");
+
+        if (!string.Equals(
+                job.State,
+                ArtimationJobStates.Succeeded,
+                StringComparison.Ordinal))
+        {
+            throw Conflict(
+                "artimation.evidence.job_not_succeeded",
+                "Only a successful terminal Artimation job can materialize evidence.");
+        }
+
+        var attempt =
+            job.Attempts.SingleOrDefault(
+                x =>
+                    x.Id ==
+                    command.AttemptId) ??
+            throw NotFound(
+                "artimation.evidence.attempt_not_found",
+                "Artimation job attempt was not found.");
+
+        if (!string.Equals(
+                attempt.State,
+                ArtimationAttemptStates.Succeeded,
+                StringComparison.Ordinal) ||
+            !attempt.CompletedAtUtc.HasValue ||
+            !job.CompletedAtUtc.HasValue)
+        {
+            throw Conflict(
+                "artimation.evidence.attempt_not_succeeded",
+                "Only the successful completed Artimation attempt can materialize evidence.");
+        }
+
+        var binding =
+            job.ExecutionBinding;
+
+        ValidateActor(
+            command.Actor,
+            binding);
+
+        if (
+            binding.TargetOrganizationId !=
+                command.TargetOrganizationId ||
+            job.ExecutionId !=
+                binding.ExecutionId ||
+            job.ExecutionBindingId !=
+                binding.Id)
+        {
+            throw Conflict(
+                "artimation.evidence.execution_binding_mismatch",
+                "Job execution identity no longer matches its immutable Artimation execution binding.");
+        }
+
+        if (!binding.AssessmentId.HasValue)
+        {
+            throw Conflict(
+                "artimation.evidence.assessment_required",
+                "The current Artifact evidence lifecycle requires an assessment-scoped Artimation execution.");
+        }
+
+        var assessmentId =
+            binding.AssessmentId.Value;
+
+        var existing =
+            await _db
+                .ArtimationEvidenceMaterializations
+                .SingleOrDefaultAsync(
+                    x =>
+                        x.JobId ==
+                            job.Id,
+                    cancellationToken);
+
+        if (existing is not null)
+        {
+            if (
+                existing.AttemptId !=
+                    attempt.Id ||
+                !string.Equals(
+                    existing.OutputManifestFingerprint,
+                    manifestFingerprint,
+                    StringComparison.Ordinal))
+            {
+                throw Conflict(
+                    "artimation.evidence.idempotency_conflict",
+                    "The Artimation job already has a different evidence materialization contract.");
+            }
+
+            await EnsureUploadSessionsAsync(
+                existing,
+                command.Actor,
+                cancellationToken);
+
+            return await StateAsync(
+                existing.Id,
+                cancellationToken);
+        }
+
+        var requirement =
+            await _db.AssessmentArtifactRequirements
+                .SingleOrDefaultAsync(
+                    x =>
+                        x.AssessmentId ==
+                            assessmentId &&
+                        x.ArtifactDefinitionId ==
+                            binding.ArtifactDefinitionId &&
+                        x.ArtifactDefinitionVersionId ==
+                            binding.ArtifactDefinitionVersionId &&
+                        x.ArtimationDefinitionId ==
+                            binding.ArtimationDefinitionId &&
+                        x.ArtimationVersionId ==
+                            binding.ArtimationVersionId,
+                    cancellationToken) ??
+            throw Conflict(
+                "artimation.evidence.requirement_not_materialized",
+                "The assessment does not contain the exact Artifact Definition and Artimation requirement bound to this execution.");
+
+        var definitionVersion =
+            await _db.ArtifactDefinitionVersions
+                .Include(x => x.FrameworkMappings)
+                .SingleOrDefaultAsync(
+                    x =>
+                        x.Id ==
+                            binding.ArtifactDefinitionVersionId &&
+                        x.ArtifactDefinitionId ==
+                            binding.ArtifactDefinitionId,
+                    cancellationToken) ??
+            throw Conflict(
+                "artimation.evidence.definition_version_not_found",
+                "The exact bound Artifact Definition version is unavailable.");
+
+        if (!string.Equals(
+                definitionVersion.Fingerprint,
+                binding.ArtifactDefinitionFingerprint,
+                StringComparison.Ordinal))
+        {
+            throw Conflict(
+                "artimation.evidence.definition_fingerprint_mismatch",
+                "Artifact Definition fingerprint no longer matches the immutable execution binding.");
+        }
+
+        var mappingFingerprint =
+            ComputeMappingFingerprint(
+                definitionVersion,
+                binding.FrameworkVersionId);
+
+        if (!string.Equals(
+                mappingFingerprint,
+                binding.ArtifactMappingFingerprint,
+                StringComparison.Ordinal))
+        {
+            throw Conflict(
+                "artimation.evidence.mapping_fingerprint_mismatch",
+                "Artifact mapping fingerprint no longer matches the immutable execution binding.");
+        }
+
+        var resolvedMappings =
+            await _db
+                .Set<
+                    AssessmentArtifactRequirementControlBinding>()
+                .AsNoTracking()
+                .Where(
+                    x =>
+                        x.AssessmentId ==
+                            assessmentId &&
+                        x.AssessmentArtifactRequirementId ==
+                            requirement.Id &&
+                        x.ArtifactDefinitionVersionId ==
+                            binding.ArtifactDefinitionVersionId)
+                .OrderBy(x => x.AssessmentFrameworkNodeId)
+                .ToListAsync(
+                    cancellationToken);
+
+        if (resolvedMappings.Count == 0)
+        {
+            throw Conflict(
+                "artimation.evidence.resolved_mapping_missing",
+                "The assessment requirement has no resolved control or requirement associations.");
+        }
+
+        var collectionVersionNumber =
+            checked(
+                (
+                    await _db
+                        .ArtimationEvidenceMaterializations
+                        .Where(
+                            x =>
+                                x.AssessmentArtifactRequirementId ==
+                                    requirement.Id)
+                        .Select(
+                            x =>
+                                (int?)
+                                x.CollectionVersionNumber)
+                        .MaxAsync(
+                            cancellationToken) ??
+                    0
+                ) +
+                1);
+
+        var materialization =
+            new ArtimationEvidenceMaterialization
+            {
+                JobId =
+                    job.Id,
+
+                AttemptId =
+                    attempt.Id,
+
+                ExecutionBindingId =
+                    binding.Id,
+
+                ExecutionId =
+                    binding.ExecutionId,
+
+                CorrelationId =
+                    binding.CorrelationId,
+
+                JobIdempotencyKey =
+                    job.IdempotencyKey,
+
+                AttemptNumber =
+                    attempt.AttemptNumber,
+
+                RequestedByUserId =
+                    binding.RequestedByUserId,
+
+                ActorOrganizationId =
+                    binding.ActorOrganizationId,
+
+                TargetOrganizationId =
+                    binding.TargetOrganizationId,
+
+                AccessPath =
+                    binding.AccessPath,
+
+                Designation =
+                    binding.Designation,
+
+                AccessGrantId =
+                    binding.AccessGrantId,
+
+                AssessmentId =
+                    assessmentId,
+
+                AssessmentArtifactRequirementId =
+                    requirement.Id,
+
+                FrameworkId =
+                    binding.FrameworkId,
+
+                FrameworkVersionId =
+                    binding.FrameworkVersionId,
+
+                ArtifactDefinitionId =
+                    binding.ArtifactDefinitionId,
+
+                ArtifactDefinitionVersionId =
+                    binding.ArtifactDefinitionVersionId,
+
+                ArtifactDefinitionFingerprint =
+                    binding.ArtifactDefinitionFingerprint,
+
+                ArtifactMappingFingerprint =
+                    binding.ArtifactMappingFingerprint,
+
+                ArtimationDefinitionId =
+                    binding.ArtimationDefinitionId,
+
+                ArtimationVersionId =
+                    binding.ArtimationVersionId,
+
+                RecipeFingerprint =
+                    binding.RecipeFingerprint,
+
+                RecipeSourceType =
+                    binding.RecipeSourceType,
+
+                RecipeOwnerOrganizationId =
+                    binding.RecipeOwnerOrganizationId,
+
+                ConnectionId =
+                    binding.ConnectionId,
+
+                ConnectionVersionId =
+                    binding.ConnectionVersionId,
+
+                ConnectionFingerprint =
+                    binding.ConnectionFingerprint,
+
+                DestinationProfileFingerprint =
+                    binding.DestinationProfileFingerprint,
+
+                CloudEnvironment =
+                    binding.CloudEnvironment,
+
+                RunnerType =
+                    binding.RunnerType,
+
+                RunnerInstanceId =
+                    attempt.RunnerInstanceId,
+
+                RunnerApplicationVersion =
+                    attempt.RunnerApplicationVersion,
+
+                RunnerBuildSha256 =
+                    attempt.RunnerBuildSha256,
+
+                CollectionVersionNumber =
+                    collectionVersionNumber,
+
+                OutputManifestFingerprint =
+                    manifestFingerprint,
+
+                State =
+                    ArtimationEvidenceMaterializationStates.Preparing,
+
+                OutputCount =
+                    outputs.Count,
+
+                CompletedOutputCount =
+                    0,
+
+                AuthorizedAtUtc =
+                    binding.AuthorizedAtUtc,
+
+                QueuedAtUtc =
+                    job.QueuedAtUtc,
+
+                ExecutionStartedAtUtc =
+                    attempt.StartedAtUtc ??
+                    job.StartedAtUtc,
+
+                ExecutionCompletedAtUtc =
+                    attempt.CompletedAtUtc.Value,
+
+                CreatedAtUtc =
+                    DateTime.UtcNow,
+
+                ConcurrencyToken =
+                    Guid.NewGuid()
+            };
+
+        _db.ArtimationEvidenceMaterializations.Add(
+            materialization);
+
+        foreach (var resolved in resolvedMappings)
+        {
+            _db.ArtimationEvidenceMappingSnapshots.Add(
+                new ArtimationEvidenceMappingSnapshot
+                {
+                    MaterializationId =
+                        materialization.Id,
+
+                    SourceRequirementControlBindingId =
+                        resolved.Id,
+
+                    AssessmentFrameworkNodeId =
+                        resolved.AssessmentFrameworkNodeId,
+
+                    FrameworkVersionIdSnapshot =
+                        resolved.FrameworkVersionIdSnapshot,
+
+                    LogicalNodeIdSnapshot =
+                        resolved.LogicalNodeIdSnapshot,
+
+                    NodeKeySnapshot =
+                        resolved.NodeKeySnapshot,
+
+                    CodeSnapshot =
+                        resolved.CodeSnapshot,
+
+                    TitleSnapshot =
+                        resolved.TitleSnapshot,
+
+                    CreatedAtUtc =
+                        DateTime.UtcNow
+                });
+        }
+
+        foreach (var descriptor in outputs)
+        {
+            var artifactId =
+                await ResolveArtifactIdAsync(
+                    requirement,
+                    descriptor,
+                    cancellationToken);
+
+            if (!artifactId.HasValue)
+            {
+                var artifact =
+                    new Artifact
+                    {
+                        AssessmentId =
+                            assessmentId,
+
+                        Name =
+                            BuildArtifactName(
+                                requirement.Name,
+                                descriptor),
+
+                        Description =
+                            "Artimation-generated evidence.",
+
+                        Status =
+                            ArtifactLifecycleStates.Pending,
+
+                        IsDeleted =
+                            false,
+
+                        CreatedAtUtc =
+                            DateTime.UtcNow,
+
+                        UpdatedAtUtc =
+                            DateTime.UtcNow,
+
+                        ConcurrencyToken =
+                            Guid.NewGuid()
+                    };
+
+                _db.Artifacts.Add(artifact);
+
+                artifactId =
+                    artifact.Id;
+            }
+
+            _db.ArtimationEvidenceOutputs.Add(
+                new ArtimationEvidenceOutput
+                {
+                    MaterializationId =
+                        materialization.Id,
+
+                    OutputKey =
+                        descriptor.OutputKey,
+
+                    Kind =
+                        descriptor.Kind,
+
+                    IsPrimary =
+                        descriptor.IsPrimary,
+
+                    ArtifactId =
+                        artifactId.Value,
+
+                    FileName =
+                        descriptor.FileName,
+
+                    ContentType =
+                        descriptor.ContentType,
+
+                    ExpectedBytes =
+                        descriptor.FileSizeBytes,
+
+                    ExpectedSha256 =
+                        descriptor.Sha256Hex,
+
+                    ObservedAtUtc =
+                        descriptor.ObservedAtUtc,
+
+                    SourceMetadataJson =
+                        descriptor.SourceMetadataJson,
+
+                    CreatedAtUtc =
+                        DateTime.UtcNow,
+
+                    ConcurrencyToken =
+                        Guid.NewGuid()
+                });
+        }
+
+        AddAudit(
+            binding,
+            "artimation.evidence.materialization_prepared",
+            new
+            {
+                MaterializationId =
+                    materialization.Id,
+                materialization.CollectionVersionNumber,
+                materialization.OutputCount,
+                materialization.OutputManifestFingerprint,
+                ResolvedMappingCount =
+                    resolvedMappings.Count
+            });
+
+        await SaveAsync(cancellationToken);
+
+        await EnsureUploadSessionsAsync(
+            materialization,
+            command.Actor,
+            cancellationToken);
+
+        return await StateAsync(
+            materialization.Id,
+            cancellationToken);
+    }
+
+    public async Task<
+        ArtifactObjectStoragePartDestination>
+        AuthorizePartAsync(
+            AuthorizeArtimationEvidencePartCommand command,
+            CancellationToken cancellationToken = default)
+    {
+        var resolved =
+            await ResolveOutputAsync(
+                command.TargetOrganizationId,
+                command.MaterializationId,
+                command.OutputId,
+                command.Actor,
+                cancellationToken);
+
+        if (!resolved.Output.UploadSessionId.HasValue)
+        {
+            throw Conflict(
+                "artimation.evidence.upload_not_prepared",
+                "Evidence output does not have a prepared upload session.");
+        }
+
+        var uploader =
+            new ArtifactUploadTenantService(
+                _db,
+                _storage);
+
+        return await uploader.AuthorizePartAsync(
+            new AuthorizeArtifactUploadPartCommand(
+                command.TargetOrganizationId,
+                resolved.Materialization.AssessmentId,
+                resolved.Output.ArtifactId,
+                resolved.Output.UploadSessionId.Value,
+                command.PartNumber,
+                command.Actor),
+            cancellationToken);
+    }
+
+    public async Task<ArtimationEvidenceOutputState>
+        RecordPartAsync(
+            RecordArtimationEvidencePartCommand command,
+            CancellationToken cancellationToken = default)
+    {
+        var resolved =
+            await ResolveOutputAsync(
+                command.TargetOrganizationId,
+                command.MaterializationId,
+                command.OutputId,
+                command.Actor,
+                cancellationToken);
+
+        if (!resolved.Output.UploadSessionId.HasValue)
+        {
+            throw Conflict(
+                "artimation.evidence.upload_not_prepared",
+                "Evidence output does not have a prepared upload session.");
+        }
+
+        if (resolved.Output.ArtifactVersionId.HasValue)
+        {
+            return await OutputStateAsync(
+                resolved.Output,
+                cancellationToken);
+        }
+
+        var uploader =
+            new ArtifactUploadTenantService(
+                _db,
+                _storage);
+
+        await uploader.RecordPartAsync(
+            new RecordArtifactUploadPartCommand(
+                command.TargetOrganizationId,
+                resolved.Materialization.AssessmentId,
+                resolved.Output.ArtifactId,
+                resolved.Output.UploadSessionId.Value,
+                command.PartNumber,
+                command.Bytes,
+                command.Sha256,
+                command.ProviderETag,
+                command.Actor),
+            cancellationToken);
+
+        return await OutputStateAsync(
+            resolved.Output,
+            cancellationToken);
+    }
+
+    public async Task<
+        ArtimationEvidenceMaterializationState>
+        CompleteOutputAsync(
+            CompleteArtimationEvidenceOutputCommand command,
+            CancellationToken cancellationToken = default)
+    {
+        var resolved =
+            await ResolveOutputAsync(
+                command.TargetOrganizationId,
+                command.MaterializationId,
+                command.OutputId,
+                command.Actor,
+                cancellationToken);
+
+        var materialization =
+            resolved.Materialization;
+
+        var output =
+            resolved.Output;
+
+        if (output.ArtifactVersionId.HasValue)
+        {
+            return await StateAsync(
+                materialization.Id,
+                cancellationToken);
+        }
+
+        if (!output.UploadSessionId.HasValue)
+        {
+            throw Conflict(
+                "artimation.evidence.upload_not_prepared",
+                "Evidence output does not have a prepared upload session.");
+        }
+
+        var uploader =
+            new ArtifactUploadTenantService(
+                _db,
+                _storage);
+
+        var completion =
+            await uploader.CompleteAsync(
+                new CompleteArtifactUploadCommand(
+                    command.TargetOrganizationId,
+                    materialization.AssessmentId,
+                    output.ArtifactId,
+                    output.UploadSessionId.Value,
+                    command.ExpectedUploadConcurrencyToken,
+                    command.Actor),
+                cancellationToken);
+
+        var version =
+            await _db.ArtifactVersions
+                .SingleAsync(
+                    x =>
+                        x.Id ==
+                            completion.ArtifactVersionId,
+                    cancellationToken);
+
+        if (
+            version.ArtifactId !=
+                output.ArtifactId ||
+            version.FileSizeBytes !=
+                output.ExpectedBytes ||
+            !string.Equals(
+                version.Sha256Hash,
+                output.ExpectedSha256,
+                StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(
+                version.StorageState,
+                ArtifactStorageStates.Quarantined,
+                StringComparison.Ordinal))
+        {
+            throw Conflict(
+                "artimation.evidence.completed_version_invalid",
+                "Materialized Artifact version does not match the exact Artimation evidence output contract.");
+        }
+
+        version.EvidenceObservedAtUtc =
+            output.ObservedAtUtc;
+
+        output.ArtifactVersionId =
+            version.Id;
+
+        output.CompletedAtUtc =
+            DateTime.UtcNow;
+
+        output.ConcurrencyToken =
+            Guid.NewGuid();
+
+        var completedOutputIds =
+            await _db.ArtimationEvidenceOutputs
+                .AsNoTracking()
+                .Where(
+                    x =>
+                        x.MaterializationId ==
+                            materialization.Id &&
+                        x.ArtifactVersionId !=
+                            null)
+                .Select(x => x.Id)
+                .ToListAsync(
+                    cancellationToken);
+
+        var completedCount =
+            completedOutputIds.Contains(
+                output.Id)
+                ? completedOutputIds.Count
+                : checked(
+                    completedOutputIds.Count + 1);
+
+        materialization.CompletedOutputCount =
+            Math.Min(
+                completedCount,
+                materialization.OutputCount);
+
+        materialization.UpdatedAtUtc =
+            DateTime.UtcNow;
+
+        materialization.ConcurrencyToken =
+            Guid.NewGuid();
+
+        if (
+            materialization.CompletedOutputCount ==
+            materialization.OutputCount)
+        {
+            var primary =
+                await _db.ArtimationEvidenceOutputs
+                    .SingleAsync(
+                        x =>
+                            x.MaterializationId ==
+                                materialization.Id &&
+                            x.IsPrimary,
+                        cancellationToken);
+
+            var requirement =
+                await _db.AssessmentArtifactRequirements
+                    .SingleAsync(
+                        x =>
+                            x.Id ==
+                                materialization
+                                    .AssessmentArtifactRequirementId,
+                        cancellationToken);
+
+            if (
+                requirement.ArtifactId.HasValue &&
+                requirement.ArtifactId.Value !=
+                    primary.ArtifactId)
+            {
+                throw Conflict(
+                    "artimation.evidence.primary_artifact_conflict",
+                    "The Assessment Artifact Requirement is already bound to a different canonical Artifact.");
+            }
+
+            requirement.ArtifactId =
+                primary.ArtifactId;
+
+            requirement.Status =
+                AssessmentArtifactRequirementStatuses.Pending;
+
+            requirement.SatisfiedAtUtc =
+                null;
+
+            requirement.UpdatedAtUtc =
+                DateTime.UtcNow;
+
+            requirement.ConcurrencyToken =
+                Guid.NewGuid();
+
+            materialization.State =
+                ArtimationEvidenceMaterializationStates.Quarantined;
+
+            materialization.CompletedAtUtc =
+                DateTime.UtcNow;
+
+            AddAudit(
+                materialization,
+                "artimation.evidence.materialized",
+                new
+                {
+                    MaterializationId =
+                        materialization.Id,
+                    materialization.CollectionVersionNumber,
+                    materialization.OutputCount,
+                    PrimaryArtifactId =
+                        primary.ArtifactId,
+                    PrimaryArtifactVersionId =
+                        output.IsPrimary
+                            ? version.Id
+                            : primary.ArtifactVersionId
+                });
+        }
+
+        await SaveAsync(cancellationToken);
+
+        return await StateAsync(
+            materialization.Id,
+            cancellationToken);
+    }
+
+    public async Task<
+        ArtimationEvidenceMaterializationState>
+        GetByJobAsync(
+            Guid targetOrganizationId,
+            Guid jobId,
+            CancellationToken cancellationToken = default)
+    {
+        var id =
+            await _db
+                .ArtimationEvidenceMaterializations
+                .AsNoTracking()
+                .Where(
+                    x =>
+                        x.TargetOrganizationId ==
+                            targetOrganizationId &&
+                        x.JobId ==
+                            jobId)
+                .Select(x => (Guid?)x.Id)
+                .SingleOrDefaultAsync(
+                    cancellationToken);
+
+        if (!id.HasValue)
+        {
+            throw NotFound(
+                "artimation.evidence.not_found",
+                "Artimation evidence materialization was not found.");
+        }
+
+        return await StateAsync(
+            id.Value,
+            cancellationToken);
+    }
+
+    private async Task EnsureUploadSessionsAsync(
+        ArtimationEvidenceMaterialization materialization,
+        DefinitionActorContext actor,
+        CancellationToken cancellationToken)
+    {
+        var outputs =
+            await _db.ArtimationEvidenceOutputs
+                .Where(
+                    x =>
+                        x.MaterializationId ==
+                            materialization.Id)
+                .OrderBy(x => x.OutputKey)
+                .ToListAsync(
+                    cancellationToken);
+
+        var uploader =
+            new ArtifactUploadTenantService(
+                _db,
+                _storage);
+
+        foreach (var output in outputs)
+        {
+            if (
+                output.UploadSessionId.HasValue ||
+                output.ArtifactVersionId.HasValue)
+            {
+                continue;
+            }
+
+            var recoverable =
+                await _db.ArtifactUploadSessions
+                    .Where(
+                        x =>
+                            x.OrganizationId ==
+                                materialization
+                                    .TargetOrganizationId &&
+                            x.AssessmentId ==
+                                materialization.AssessmentId &&
+                            x.ArtifactId ==
+                                output.ArtifactId &&
+                            x.BatchId ==
+                                materialization.Id &&
+                            x.OriginalFileName ==
+                                output.FileName &&
+                            x.ExpectedBytes ==
+                                output.ExpectedBytes &&
+                            x.ExpectedSha256 ==
+                                output.ExpectedSha256 &&
+                            (
+                                x.Status ==
+                                    ArtifactUploadSessionStates.Created ||
+                                x.Status ==
+                                    ArtifactUploadSessionStates.Uploading ||
+                                x.Status ==
+                                    ArtifactUploadSessionStates.Completing ||
+                                x.Status ==
+                                    ArtifactUploadSessionStates.Quarantined
+                            ))
+                    .OrderByDescending(
+                        x => x.CreatedAtUtc)
+                    .FirstOrDefaultAsync(
+                        cancellationToken);
+
+            if (recoverable is not null)
+            {
+                output.UploadSessionId =
+                    recoverable.Id;
+
+                output.ArtifactVersionId =
+                    recoverable.ArtifactVersionId;
+
+                output.CompletedAtUtc =
+                    recoverable.ArtifactVersionId
+                        .HasValue
+                            ? recoverable.CompletedAtUtc
+                            : null;
+
+                output.ConcurrencyToken =
+                    Guid.NewGuid();
+
+                continue;
+            }
+
+            var session =
+                await uploader.StartAsync(
+                    new StartArtifactUploadCommand(
+                        materialization
+                            .TargetOrganizationId,
+                        materialization.AssessmentId,
+                        output.ArtifactId,
+                        materialization.Id,
+                        output.FileName,
+                        output.ContentType,
+                        output.ExpectedBytes,
+                        output.ExpectedSha256,
+                        actor),
+                    cancellationToken);
+
+            output.UploadSessionId =
+                session.UploadSessionId;
+
+            output.ConcurrencyToken =
+                Guid.NewGuid();
+
+            await SaveAsync(
+                cancellationToken);
+        }
+
+        if (
+            materialization.State ==
+            ArtimationEvidenceMaterializationStates.Preparing &&
+            outputs.All(
+                x =>
+                    x.UploadSessionId.HasValue ||
+                    x.ArtifactVersionId.HasValue))
+        {
+            materialization.State =
+                ArtimationEvidenceMaterializationStates.Uploading;
+
+            materialization.UpdatedAtUtc =
+                DateTime.UtcNow;
+
+            materialization.ConcurrencyToken =
+                Guid.NewGuid();
+
+            await SaveAsync(
+                cancellationToken);
+        }
+    }
+
+    private async Task<Guid?> ResolveArtifactIdAsync(
+        AssessmentArtifactRequirement requirement,
+        ArtimationEvidenceOutputDescriptor descriptor,
+        CancellationToken cancellationToken)
+    {
+        if (
+            descriptor.IsPrimary &&
+            requirement.ArtifactId.HasValue)
+        {
+            var exists =
+                await _db.Artifacts.AnyAsync(
+                    x =>
+                        x.Id ==
+                            requirement.ArtifactId.Value &&
+                        x.AssessmentId ==
+                            requirement.AssessmentId &&
+                        !x.IsDeleted,
+                    cancellationToken);
+
+            if (!exists)
+            {
+                throw Conflict(
+                    "artimation.evidence.primary_artifact_missing",
+                    "The canonical requirement Artifact is unavailable.");
+            }
+
+            return requirement.ArtifactId.Value;
+        }
+
+        return
+            await (
+                from output
+                in _db.ArtimationEvidenceOutputs
+                join materialization
+                in _db.ArtimationEvidenceMaterializations
+                    on output.MaterializationId
+                    equals materialization.Id
+                where
+                    materialization
+                        .AssessmentArtifactRequirementId ==
+                            requirement.Id &&
+                    output.OutputKey ==
+                        descriptor.OutputKey &&
+                    output.ArtifactVersionId !=
+                        null
+                orderby
+                    materialization
+                        .CollectionVersionNumber
+                        descending
+                select (Guid?)output.ArtifactId
+            )
+            .FirstOrDefaultAsync(
+                cancellationToken);
+    }
+
+    private async Task<
+        (ArtimationEvidenceMaterialization Materialization,
+         ArtimationEvidenceOutput Output)>
+        ResolveOutputAsync(
+            Guid targetOrganizationId,
+            Guid materializationId,
+            Guid outputId,
+            DefinitionActorContext actor,
+            CancellationToken cancellationToken)
+    {
+        var materialization =
+            await _db
+                .ArtimationEvidenceMaterializations
+                .Include(x => x.ExecutionBinding)
+                .SingleOrDefaultAsync(
+                    x =>
+                        x.Id ==
+                            materializationId &&
+                        x.TargetOrganizationId ==
+                            targetOrganizationId,
+                    cancellationToken) ??
+            throw NotFound(
+                "artimation.evidence.not_found",
+                "Artimation evidence materialization was not found.");
+
+        ValidateActor(
+            actor,
+            materialization.ExecutionBinding);
+
+        var output =
+            await _db.ArtimationEvidenceOutputs
+                .SingleOrDefaultAsync(
+                    x =>
+                        x.Id ==
+                            outputId &&
+                        x.MaterializationId ==
+                            materialization.Id,
+                    cancellationToken) ??
+            throw NotFound(
+                "artimation.evidence.output_not_found",
+                "Artimation evidence output was not found.");
+
+        return (
+            materialization,
+            output);
+    }
+
+    private async Task<
+        ArtimationEvidenceMaterializationState>
+        StateAsync(
+            Guid materializationId,
+            CancellationToken cancellationToken)
+    {
+        var materialization =
+            await _db
+                .ArtimationEvidenceMaterializations
+                .AsNoTracking()
+                .SingleAsync(
+                    x =>
+                        x.Id ==
+                            materializationId,
+                    cancellationToken);
+
+        var outputs =
+            await _db.ArtimationEvidenceOutputs
+                .AsNoTracking()
+                .Where(
+                    x =>
+                        x.MaterializationId ==
+                            materializationId)
+                .OrderByDescending(x => x.IsPrimary)
+                .ThenBy(x => x.OutputKey)
+                .ToListAsync(
+                    cancellationToken);
+
+        var uploadIds =
+            outputs
+                .Where(
+                    x => x.UploadSessionId.HasValue)
+                .Select(
+                    x => x.UploadSessionId!.Value)
+                .ToArray();
+
+        var uploadSessions =
+            await _db.ArtifactUploadSessions
+                .Include(x => x.Parts)
+                .AsNoTracking()
+                .Where(
+                    x => uploadIds.Contains(x.Id))
+                .ToDictionaryAsync(
+                    x => x.Id,
+                    cancellationToken);
+
+        var mappings =
+            await _db
+                .ArtimationEvidenceMappingSnapshots
+                .AsNoTracking()
+                .Where(
+                    x =>
+                        x.MaterializationId ==
+                            materializationId)
+                .OrderBy(x => x.CodeSnapshot)
+                .ThenBy(x => x.NodeKeySnapshot)
+                .Select(
+                    x =>
+                        new ArtimationEvidenceMappingState(
+                            x.AssessmentFrameworkNodeId,
+                            x.FrameworkVersionIdSnapshot,
+                            x.LogicalNodeIdSnapshot,
+                            x.NodeKeySnapshot,
+                            x.CodeSnapshot,
+                            x.TitleSnapshot))
+                .ToListAsync(
+                    cancellationToken);
+
+        var outputStates =
+            outputs
+                .Select(
+                    output =>
+                    {
+                        ArtifactUploadSession?
+                            session =
+                                null;
+
+                        if (
+                            output.UploadSessionId
+                                .HasValue)
+                        {
+                            uploadSessions.TryGetValue(
+                                output.UploadSessionId
+                                    .Value,
+                                out session);
+                        }
+
+                        return
+                            new ArtimationEvidenceOutputState(
+                                output.Id,
+                                output.OutputKey,
+                                output.Kind,
+                                output.IsPrimary,
+                                output.ArtifactId,
+                                output.ArtifactVersionId,
+                                output.UploadSessionId,
+                                output.FileName,
+                                output.ContentType,
+                                output.ExpectedBytes,
+                                output.ExpectedSha256,
+                                output.ObservedAtUtc,
+                                session?.PartCount,
+                                session?.Parts.Count,
+                                session?.ExpiresAtUtc,
+                                session?.ConcurrencyToken,
+                                output.CompletedAtUtc);
+                    })
+                .ToArray();
+
+        return
+            new ArtimationEvidenceMaterializationState(
+                materialization.Id,
+                materialization.JobId,
+                materialization.AttemptId,
+                materialization.ExecutionId,
+                materialization.CorrelationId,
+                materialization.TargetOrganizationId,
+                materialization.AssessmentId,
+                materialization
+                    .AssessmentArtifactRequirementId,
+                materialization.ArtifactDefinitionId,
+                materialization
+                    .ArtifactDefinitionVersionId,
+                materialization.ArtimationDefinitionId,
+                materialization.ArtimationVersionId,
+                materialization.ConnectionId,
+                materialization.ConnectionVersionId,
+                materialization.RunnerInstanceId,
+                materialization.RunnerType,
+                materialization.RunnerApplicationVersion,
+                materialization.RunnerBuildSha256,
+                materialization.CollectionVersionNumber,
+                materialization.OutputManifestFingerprint,
+                materialization.ArtifactMappingFingerprint,
+                materialization.State,
+                materialization.OutputCount,
+                materialization.CompletedOutputCount,
+                materialization.AuthorizedAtUtc,
+                materialization.ExecutionStartedAtUtc,
+                materialization.ExecutionCompletedAtUtc,
+                materialization.CreatedAtUtc,
+                materialization.CompletedAtUtc,
+                materialization.ConcurrencyToken,
+                outputStates,
+                mappings);
+    }
+
+    private async Task<ArtimationEvidenceOutputState>
+        OutputStateAsync(
+            ArtimationEvidenceOutput output,
+            CancellationToken cancellationToken)
+    {
+        ArtifactUploadSession? session =
+            null;
+
+        if (output.UploadSessionId.HasValue)
+        {
+            session =
+                await _db.ArtifactUploadSessions
+                    .Include(x => x.Parts)
+                    .AsNoTracking()
+                    .SingleAsync(
+                        x =>
+                            x.Id ==
+                                output.UploadSessionId.Value,
+                        cancellationToken);
+        }
+
+        return
+            new ArtimationEvidenceOutputState(
+                output.Id,
+                output.OutputKey,
+                output.Kind,
+                output.IsPrimary,
+                output.ArtifactId,
+                output.ArtifactVersionId,
+                output.UploadSessionId,
+                output.FileName,
+                output.ContentType,
+                output.ExpectedBytes,
+                output.ExpectedSha256,
+                output.ObservedAtUtc,
+                session?.PartCount,
+                session?.Parts.Count,
+                session?.ExpiresAtUtc,
+                session?.ConcurrencyToken,
+                output.CompletedAtUtc);
+    }
+
+    private static string ComputeMappingFingerprint(
+        ArtifactDefinitionVersion artifactVersion,
+        Guid? frameworkVersionId)
+    {
+        var relevantMappings =
+            artifactVersion
+                .FrameworkMappings
+                .Where(
+                    mapping =>
+                        !frameworkVersionId.HasValue ||
+                        mapping.FrameworkVersionId ==
+                            frameworkVersionId.Value)
+                .OrderBy(mapping => mapping.Id)
+                .Select(
+                    mapping =>
+                        new
+                        {
+                            mapping.Id,
+                            mapping.FrameworkId,
+                            mapping.FrameworkVersionId,
+                            mapping.LogicalNodeId,
+                            mapping.MappingScope
+                        })
+                .ToArray();
+
+        return ArtimationFingerprint.ComputeObject(
+            relevantMappings);
+    }
+
+    private static string BuildArtifactName(
+        string requirementName,
+        ArtimationEvidenceOutputDescriptor descriptor)
+    {
+        var value =
+            descriptor.IsPrimary
+                ? requirementName
+                : $"{requirementName} - {descriptor.FileName}";
+
+        value =
+            value.Trim();
+
+        return value.Length <= 250
+            ? value
+            : value[..250];
+    }
+
+    private void AddAudit(
+        ArtimationExecutionBinding binding,
+        string eventType,
+        object metadata)
+    {
+        _db.ArtimationAuditEvents.Add(
+            new ArtimationAuditEvent
+            {
+                EventType =
+                    eventType,
+
+                ArtimationDefinitionId =
+                    binding.ArtimationDefinitionId,
+
+                ArtimationVersionId =
+                    binding.ArtimationVersionId,
+
+                ConnectionId =
+                    binding.ConnectionId,
+
+                ConnectionVersionId =
+                    binding.ConnectionVersionId,
+
+                ExecutionBindingId =
+                    binding.Id,
+
+                AssessmentId =
+                    binding.AssessmentId,
+
+                UserId =
+                    binding.RequestedByUserId,
+
+                ActorOrganizationId =
+                    binding.ActorOrganizationId,
+
+                TargetOrganizationId =
+                    binding.TargetOrganizationId,
+
+                AccessPath =
+                    binding.AccessPath,
+
+                Designation =
+                    binding.Designation,
+
+                AccessGrantId =
+                    binding.AccessGrantId,
+
+                MetadataJson =
+                    System.Text.Json.JsonSerializer
+                        .Serialize(metadata),
+
+                OccurredAtUtc =
+                    DateTime.UtcNow
+            });
+    }
+
+    private void AddAudit(
+        ArtimationEvidenceMaterialization materialization,
+        string eventType,
+        object metadata)
+    {
+        _db.ArtimationAuditEvents.Add(
+            new ArtimationAuditEvent
+            {
+                EventType =
+                    eventType,
+
+                ArtimationDefinitionId =
+                    materialization
+                        .ArtimationDefinitionId,
+
+                ArtimationVersionId =
+                    materialization
+                        .ArtimationVersionId,
+
+                ConnectionId =
+                    materialization.ConnectionId,
+
+                ConnectionVersionId =
+                    materialization.ConnectionVersionId,
+
+                ExecutionBindingId =
+                    materialization.ExecutionBindingId,
+
+                AssessmentId =
+                    materialization.AssessmentId,
+
+                UserId =
+                    materialization.RequestedByUserId,
+
+                ActorOrganizationId =
+                    materialization.ActorOrganizationId,
+
+                TargetOrganizationId =
+                    materialization.TargetOrganizationId,
+
+                AccessPath =
+                    materialization.AccessPath,
+
+                Designation =
+                    materialization.Designation,
+
+                AccessGrantId =
+                    materialization.AccessGrantId,
+
+                MetadataJson =
+                    System.Text.Json.JsonSerializer
+                        .Serialize(metadata),
+
+                OccurredAtUtc =
+                    DateTime.UtcNow
+            });
+    }
+
+    private static void ValidateActor(
+        DefinitionActorContext actor,
+        ArtimationExecutionBinding binding)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+
+        if (
+            !actor.UserId.HasValue ||
+            actor.UserId.Value !=
+                binding.RequestedByUserId ||
+            actor.ActorOrganizationId !=
+                binding.ActorOrganizationId ||
+            !string.Equals(
+                actor.AccessPath,
+                binding.AccessPath,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                actor.Designation,
+                binding.Designation,
+                StringComparison.Ordinal) ||
+            actor.AccessGrantId !=
+                binding.AccessGrantId)
+        {
+            throw new ArtimationEvidenceTenantException(
+                StatusCodes.Status403Forbidden,
+                "artimation.evidence.actor_mismatch",
+                "Current actor context does not match the immutable Artimation execution binding.");
+        }
+    }
+
+    private async Task SaveAsync(
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _db.SaveChangesAsync(
+                cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw new ArtimationEvidenceTenantException(
+                StatusCodes.Status409Conflict,
+                "artimation.evidence.concurrency_conflict",
+                "Artimation evidence materialization changed concurrently.",
+                exception);
+        }
+        catch (DbUpdateException exception)
+        {
+            throw new ArtimationEvidenceTenantException(
+                StatusCodes.Status409Conflict,
+                "artimation.evidence.persistence_conflict",
+                "Artimation evidence materialization violated a persistence constraint.",
+                exception);
+        }
+    }
+
+    private static ArtimationEvidenceTenantException
+        BadRequest(
+            string code,
+            string message) =>
+            new(
+                StatusCodes.Status400BadRequest,
+                code,
+                message);
+
+    private static ArtimationEvidenceTenantException
+        NotFound(
+            string code,
+            string message) =>
+            new(
+                StatusCodes.Status404NotFound,
+                code,
+                message);
+
+    private static ArtimationEvidenceTenantException
+        Conflict(
+            string code,
+            string message) =>
+            new(
+                StatusCodes.Status409Conflict,
+                code,
+                message);
+}

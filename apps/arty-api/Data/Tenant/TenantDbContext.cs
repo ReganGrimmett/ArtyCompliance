@@ -163,7 +163,7 @@ public partial class TenantDbContext : DbContext
         modelBuilder.ConfigureTechnologyRegistryPersistence();
         modelBuilder.ConfigureArtimationPersistence();
         modelBuilder.ConfigureArtimationOrchestrationPersistence();
-
+        modelBuilder.ConfigureArtimationEvidencePersistence();
         ArtifactApplicabilityModelConfiguration.Configure(modelBuilder);
         ArtifactApplicabilityMaterializationModelConfiguration.Configure(
             modelBuilder);

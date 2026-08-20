@@ -45,6 +45,14 @@ public sealed class ArtimationEndpointContractTests
             ArtyPermissions.Artimation.Cancel);
     }
 
+    [Fact]
+    public void Get_evidence_by_job_requires_artimation_view()
+    {
+        AssertProtected(
+            "GET",
+            "/api/organizations/{organizationId:guid}/artimation/evidence/jobs/{jobId:guid}",
+            ArtyPermissions.Artimation.View);
+    }
     private static void AssertProtected(
         string method,
         string route,
