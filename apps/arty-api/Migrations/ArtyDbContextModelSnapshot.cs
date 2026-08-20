@@ -22,6 +22,65 @@ namespace Arty.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Arty.Api.Data.Entities.ArtimationRunnerCapacityLease", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AcquiredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("AttemptId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("LastRenewedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("LeaseToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ReleaseReason")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("ReleasedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RunnerInstanceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RunnerRegistrationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeaseToken")
+                        .IsUnique();
+
+                    b.HasIndex("RunnerRegistrationId", "AttemptId")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "JobId");
+
+                    b.HasIndex("RunnerRegistrationId", "ReleasedAtUtc", "ExpiresAtUtc");
+
+                    b.ToTable("artimation_runner_capacity_leases", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Entities.ArtimationRunnerRegistration", b =>
                 {
                     b.Property<Guid>("Id")
@@ -611,6 +670,17 @@ namespace Arty.Api.Migrations
                         .HasDatabaseName("UX_user_ext_identity_provider_issuer_subject");
 
                     b.ToTable("user_external_identities", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Entities.ArtimationRunnerCapacityLease", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Entities.ArtimationRunnerRegistration", "RunnerRegistration")
+                        .WithMany()
+                        .HasForeignKey("RunnerRegistrationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RunnerRegistration");
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Entities.OrganizationIdentityProvider", b =>

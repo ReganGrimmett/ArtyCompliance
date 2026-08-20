@@ -61,5 +61,63 @@ internal static class ArtimationRunnerModelConfiguration
                         x.ScopeOrganizationId
                     });
             });
+
+        modelBuilder.Entity<ArtimationRunnerCapacityLease>(
+            entity =>
+            {
+                entity.ToTable(
+                    "artimation_runner_capacity_leases");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.ReleaseReason)
+                    .HasMaxLength(100);
+
+                entity.Property(x => x.ConcurrencyToken)
+                    .IsConcurrencyToken()
+                    .IsRequired();
+
+                entity.HasOne(
+                        x => x.RunnerRegistration)
+                    .WithMany()
+                    .HasForeignKey(
+                        x => x.RunnerRegistrationId)
+                    .OnDelete(
+                        DeleteBehavior.Restrict);
+
+                /*
+                 * An attempt may consume only one runner
+                 * capacity slot globally.
+                 */
+                entity.HasIndex(
+                        x => new
+                        {
+                            x.RunnerRegistrationId,
+                            x.AttemptId
+                        })
+                    .IsUnique();
+
+                entity.HasIndex(x => x.LeaseToken)
+                    .IsUnique();
+
+                /*
+                 * Hot capacity query:
+                 * active leases for one runner.
+                 */
+                entity.HasIndex(
+                    x => new
+                    {
+                        x.RunnerRegistrationId,
+                        x.ReleasedAtUtc,
+                        x.ExpiresAtUtc
+                    });
+
+                entity.HasIndex(
+                    x => new
+                    {
+                        x.TargetOrganizationId,
+                        x.JobId
+                    });
+            });
     }
 }

@@ -71,6 +71,11 @@ public static class ArtimationRunnerScopes
             StringComparer.Ordinal);
 }
 
+public static class ArtimationProtocol
+{
+    public const int CurrentVersion = 1;
+}
+
 public sealed record ArtimationJobPolicy(
     int MaxAttempts,
     int RetryBaseDelaySeconds,
@@ -482,6 +487,8 @@ public static class ArtimationOrchestrationRules
 
         if (
             !runner.IsEnabled ||
+            runner.ProtocolVersion !=
+                ArtimationProtocol.CurrentVersion ||
             runner.LastHeartbeatAtUtc <
                 nowUtc.AddMinutes(-2) ||
             !string.Equals(

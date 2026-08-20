@@ -61,6 +61,10 @@ public class ArtyDbContext : DbContext
     public DbSet<ArtimationRunnerRegistration>
         ArtimationRunnerRegistrations =>
             Set<ArtimationRunnerRegistration>();
+
+    public DbSet<ArtimationRunnerCapacityLease>
+        ArtimationRunnerCapacityLeases =>
+            Set<ArtimationRunnerCapacityLease>();
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)
     {

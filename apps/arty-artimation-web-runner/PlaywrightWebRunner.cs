@@ -119,10 +119,11 @@ public sealed class PlaywrightWebRunner
                     async route =>
                     {
                         if (
-                            _networkPolicy
-                                .IsHttpRequestAllowed(
+                            await _networkPolicy
+                                .IsHttpRequestAllowedAsync(
                                     route.Request.Url,
-                                    allowedHosts))
+                                    allowedHosts,
+                                    executionToken))
                         {
                             await route
                                 .ContinueAsync();
@@ -142,9 +143,10 @@ public sealed class PlaywrightWebRunner
                     {
                         if (
                             _networkPolicy
-                                .IsWebSocketAllowed(
+                                .IsWebSocketAllowedWithResolution(
                                     webSocket.Url,
-                                    allowedHosts))
+                                    allowedHosts,
+                                    executionToken))
                         {
                             webSocket.ConnectToServer();
                             return;

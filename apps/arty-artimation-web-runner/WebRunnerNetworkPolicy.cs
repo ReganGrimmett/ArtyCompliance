@@ -4,8 +4,40 @@ using Arty.Application.Artimation.Web;
 
 namespace Arty.Artimation.WebRunner;
 
+public interface IWebRunnerDnsResolver
+{
+    Task<IPAddress[]> ResolveAsync(
+        string host,
+        CancellationToken cancellationToken = default);
+}
+
+public sealed class SystemWebRunnerDnsResolver
+    : IWebRunnerDnsResolver
+{
+    public async Task<IPAddress[]> ResolveAsync(
+        string host,
+        CancellationToken cancellationToken = default)
+    {
+        return
+            await Dns
+                .GetHostAddressesAsync(host)
+                .WaitAsync(
+                    cancellationToken);
+    }
+}
 public sealed class WebRunnerNetworkPolicy
 {
+    private readonly IWebRunnerDnsResolver
+        _dnsResolver;
+
+    public WebRunnerNetworkPolicy(
+        IWebRunnerDnsResolver? dnsResolver = null)
+    {
+        _dnsResolver =
+            dnsResolver ??
+            new SystemWebRunnerDnsResolver();
+    }
+
     private static readonly IReadOnlySet<string>
         SafeNonNetworkSchemes =
             new HashSet<string>(
@@ -30,9 +62,10 @@ public sealed class WebRunnerNetworkPolicy
             try
             {
                 addresses =
-                    await Dns
-                        .GetHostAddressesAsync(host)
-                        .WaitAsync(cancellationToken);
+                    await _dnsResolver
+                        .ResolveAsync(
+                            host,
+                            cancellationToken);
             }
             catch (
                 Exception exception)
@@ -124,6 +157,135 @@ public sealed class WebRunnerNetworkPolicy
         return WebRunnerRules.HostIsAllowed(
             uri.DnsSafeHost,
             allowedHosts);
+    }
+
+    public async Task<bool>
+        IsHttpRequestAllowedAsync(
+            string value,
+            IReadOnlySet<string> allowedHosts,
+            CancellationToken cancellationToken = default)
+    {
+        if (
+            !IsHttpRequestAllowed(
+                value,
+                allowedHosts))
+        {
+            return false;
+        }
+
+        if (
+            !Uri.TryCreate(
+                value,
+                UriKind.Absolute,
+                out var uri))
+        {
+            return false;
+        }
+
+        if (
+            SafeNonNetworkSchemes.Contains(
+                uri.Scheme))
+        {
+            return true;
+        }
+
+        /*
+         * Runtime redirects/subresources must not introduce
+         * embedded credentials or non-standard HTTPS ports even
+         * when the DNS hostname remains allowlisted.
+         */
+        if (
+            !string.IsNullOrEmpty(
+                uri.UserInfo) ||
+            uri.Port != 443)
+        {
+            return false;
+        }
+
+        return
+            await ResolvesToPublicAddressesAsync(
+                uri.DnsSafeHost,
+                cancellationToken);
+    }
+
+    public bool IsWebSocketAllowedWithResolution(
+        string value,
+        IReadOnlySet<string> allowedHosts,
+        CancellationToken cancellationToken = default)
+    {
+        if (
+            !IsWebSocketAllowed(
+                value,
+                allowedHosts))
+        {
+            return false;
+        }
+
+        if (
+            !Uri.TryCreate(
+                value,
+                UriKind.Absolute,
+                out var uri) ||
+            !string.IsNullOrEmpty(
+                uri.UserInfo) ||
+            uri.Port != 443)
+        {
+            return false;
+        }
+
+        try
+        {
+            var addresses =
+                _dnsResolver
+                    .ResolveAsync(
+                        uri.DnsSafeHost,
+                        cancellationToken)
+                    .GetAwaiter()
+                    .GetResult();
+
+            return
+                addresses.Length > 0 &&
+                addresses.All(
+                    IsPublicAddress);
+        }
+        catch (
+            Exception exception)
+            when (
+                exception is SocketException ||
+                exception is ArgumentException ||
+                exception is OperationCanceledException)
+        {
+            return false;
+        }
+    }
+
+    private async Task<bool>
+        ResolvesToPublicAddressesAsync(
+            string host,
+            CancellationToken cancellationToken)
+    {
+        try
+        {
+            var addresses =
+                await _dnsResolver
+                    .ResolveAsync(
+                        host,
+                        cancellationToken);
+
+            return
+                addresses.Length > 0 &&
+                addresses.All(
+                    IsPublicAddress);
+        }
+        catch (
+            Exception exception)
+            when (
+                exception is SocketException ||
+                exception is ArgumentException ||
+                exception is OperationCanceledException)
+        {
+            return false;
+        }
     }
 
     public static bool IsPublicAddress(

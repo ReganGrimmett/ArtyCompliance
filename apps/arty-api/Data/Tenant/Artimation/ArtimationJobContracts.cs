@@ -67,6 +67,17 @@ public sealed class ArtimationDispatchException
         Code = code;
     }
 
+    public ArtimationDispatchException(
+        string code,
+        string message,
+        Exception innerException)
+        : base(
+            message,
+            innerException)
+    {
+        Code = code;
+    }
+
     public string Code { get; }
 }
 

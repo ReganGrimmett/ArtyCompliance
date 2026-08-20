@@ -23,6 +23,8 @@ public sealed class ArtimationRunnerRegistryService
             throw new ArgumentNullException(
                 nameof(db));
     }
+    internal ArtyDbContext ControlPlaneDb =>
+        _db;
 
     public async Task<ArtimationRunnerDescriptor>
         RegisterOrUpdateAsync(

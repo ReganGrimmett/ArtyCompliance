@@ -15,13 +15,35 @@ public sealed class ArtimationDispatcherTenantService
     private readonly ArtimationRunnerRegistryService
         _runnerRegistry;
 
+    private readonly
+        ArtimationRunnerCapacityLeaseService
+        _capacityLeases;
+
     public ArtimationDispatcherTenantService(
         ArtimationRunnerRegistryService runnerRegistry)
+        : this(
+            runnerRegistry,
+            new ArtimationRunnerCapacityLeaseService(
+                runnerRegistry?.ControlPlaneDb ??
+                throw new ArgumentNullException(
+                    nameof(runnerRegistry))))
+    {
+    }
+
+    public ArtimationDispatcherTenantService(
+        ArtimationRunnerRegistryService runnerRegistry,
+        ArtimationRunnerCapacityLeaseService
+            capacityLeases)
     {
         _runnerRegistry =
             runnerRegistry ??
             throw new ArgumentNullException(
                 nameof(runnerRegistry));
+
+        _capacityLeases =
+            capacityLeases ??
+            throw new ArgumentNullException(
+                nameof(capacityLeases));
     }
 
     public async Task<ArtimationDispatchLease?>
@@ -176,6 +198,22 @@ public sealed class ArtimationDispatcherTenantService
                     ConcurrencyToken =
                         Guid.NewGuid()
                 };
+            var capacityLease =
+                await _capacityLeases
+                    .TryAcquireAsync(
+                        eligibleRunner.RunnerInstanceId,
+                        eligibleRunner.ConcurrencyToken,
+                        targetOrganizationId,
+                        job.Id,
+                        attempt.Id,
+                        attempt.LeaseToken,
+                        attempt.LeaseExpiresAtUtc,
+                        cancellationToken);
+
+            if (capacityLease is null)
+            {
+                return null;
+            }
 
             db.ArtimationJobAttempts.Add(
                 attempt);
@@ -213,12 +251,28 @@ public sealed class ArtimationDispatcherTenantService
             }
             catch (DbUpdateConcurrencyException)
             {
+                await ReleaseCapacityBestEffortAsync(
+                    attempt,
+                    targetOrganizationId,
+                    job.Id,
+                    "dispatch.tenant_concurrency_conflict",
+                    cancellationToken);
+
                 db.ChangeTracker.Clear();
+
                 return null;
             }
             catch (DbUpdateException)
             {
+                await ReleaseCapacityBestEffortAsync(
+                    attempt,
+                    targetOrganizationId,
+                    job.Id,
+                    "dispatch.tenant_persistence_conflict",
+                    cancellationToken);
+
                 db.ChangeTracker.Clear();
+
                 return null;
             }
 
@@ -263,6 +317,25 @@ public sealed class ArtimationDispatcherTenantService
             attempt,
             now);
 
+
+        var capacityRenewed =
+            await _capacityLeases.RenewAsync(
+                runnerInstanceId,
+                job.TargetOrganizationId,
+                job.Id,
+                attempt.Id,
+                leaseToken,
+                now.Add(
+                    LeaseDuration),
+                cancellationToken);
+
+        if (!capacityRenewed)
+        {
+            throw new ArtimationDispatchException(
+                "artimation.dispatch.capacity_lease_lost",
+                "The runner no longer owns a valid global capacity reservation.");
+        }
+
         if (
             job.CancellationRequestedAtUtc
                 .HasValue)
@@ -273,6 +346,14 @@ public sealed class ArtimationDispatcherTenantService
                 attempt,
                 now,
                 "dispatch.cancelled.before_start",
+                cancellationToken);
+
+
+            await ReleaseCapacityBestEffortAsync(
+                attempt,
+                job.TargetOrganizationId,
+                job.Id,
+                "dispatch.cancelled.before_start.capacity_released",
                 cancellationToken);
 
             return Control(
@@ -376,6 +457,25 @@ public sealed class ArtimationDispatcherTenantService
             attempt,
             now);
 
+
+        var capacityRenewed =
+            await _capacityLeases.RenewAsync(
+                runnerInstanceId,
+                job.TargetOrganizationId,
+                job.Id,
+                attempt.Id,
+                leaseToken,
+                now.Add(
+                    LeaseDuration),
+                cancellationToken);
+
+        if (!capacityRenewed)
+        {
+            throw new ArtimationDispatchException(
+                "artimation.dispatch.capacity_lease_lost",
+                "The runner no longer owns a valid global capacity reservation.");
+        }
+
         if (
             ArtimationJobStates.IsTerminal(
                 job.State) ||
@@ -461,6 +561,14 @@ public sealed class ArtimationDispatcherTenantService
                 attempt,
                 now,
                 "dispatch.cancelled",
+                cancellationToken);
+
+
+            await ReleaseCapacityBestEffortAsync(
+                attempt,
+                job.TargetOrganizationId,
+                job.Id,
+                "dispatch.cancelled.capacity_released",
                 cancellationToken);
 
             return ArtimationJobTenantService
@@ -570,6 +678,14 @@ public sealed class ArtimationDispatcherTenantService
             db,
             cancellationToken);
 
+
+        await ReleaseCapacityBestEffortAsync(
+            attempt,
+            job.TargetOrganizationId,
+            job.Id,
+            "dispatch.attempt_terminal.capacity_released",
+            cancellationToken);
+
         return ArtimationJobTenantService
             .State(job);
     }
@@ -608,6 +724,9 @@ public sealed class ArtimationDispatcherTenantService
 
         var recovered =
             0;
+
+        var recoveredCapacityAttempts =
+            new List<ArtimationJobAttempt>();
 
         foreach (
             var attempt
@@ -749,6 +868,8 @@ public sealed class ArtimationDispatcherTenantService
                     attempt.RunnerInstanceId,
                     now,
                     cancellationToken);
+            recoveredCapacityAttempts.Add(
+                attempt);
 
             recovered++;
         }
@@ -757,6 +878,19 @@ public sealed class ArtimationDispatcherTenantService
         {
             await SaveDispatchAsync(
                 db,
+                cancellationToken);
+        }
+
+        foreach (
+            var recoveredAttempt
+            in recoveredCapacityAttempts)
+        {
+            await ReleaseCapacityBestEffortAsync(
+                recoveredAttempt,
+                recoveredAttempt.Job
+                    .TargetOrganizationId,
+                recoveredAttempt.JobId,
+                "recovery.capacity_released",
                 cancellationToken);
         }
 
@@ -971,6 +1105,35 @@ public sealed class ArtimationDispatcherTenantService
                 "Artimation dispatch state conflicts with an existing immutable orchestration record.");
         }
     }
+    private async Task ReleaseCapacityBestEffortAsync(
+        ArtimationJobAttempt attempt,
+        Guid targetOrganizationId,
+        Guid jobId,
+        string reason,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _capacityLeases.ReleaseAsync(
+                attempt.RunnerInstanceId,
+                targetOrganizationId,
+                jobId,
+                attempt.Id,
+                attempt.LeaseToken,
+                reason,
+                cancellationToken);
+        }
+        catch (ArtimationDispatchException)
+        {
+            /*
+             * Terminal tenant state is authoritative.
+             * Capacity leases expire and are reclaimed
+             * centrally if immediate release fails.
+             */
+        }
+    }
+
+
 
     private static ArtimationDispatchControl Control(
         ArtimationJob job,

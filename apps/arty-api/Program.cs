@@ -288,6 +288,9 @@ builder.Services.AddScoped<
     Arty.Api.Services.Artimation.ArtimationRunnerRegistryService>();
 
 builder.Services.AddScoped<
+    Arty.Api.Services.Artimation.ArtimationRunnerCapacityLeaseService>();
+
+builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Artimation.ArtimationDispatcherTenantService>();
 
 var app = builder.Build();
