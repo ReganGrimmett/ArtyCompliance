@@ -47,6 +47,8 @@ public partial class ArtyDbContext
 
     private void EnforceStep181ImmutableHistory()
     {
+        EnforceStep182ImmutableHistory();
+
         if (
             ChangeTracker
                 .Entries<

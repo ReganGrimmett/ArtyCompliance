@@ -316,6 +316,9 @@ public static IReadOnlyList<string> All { get; } =
             Authority.Transfer,
             Replica.Manage,
             Replica.Reconcile,
+            Deployment.View,
+            Deployment.Manage,
+            Storage.Manage,
 
             Document.View,
             Document.Create,

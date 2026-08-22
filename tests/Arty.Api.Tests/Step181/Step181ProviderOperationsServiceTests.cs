@@ -435,7 +435,8 @@ public sealed class Step181ProviderOperationsServiceTests
             "arty_replica_" +
                 Guid.NewGuid().ToString("N"),
             "default",
-            null);
+            null,
+            "secretref:env:ARTY_STEP181_TEST_DB");
     }
 
     private static async Task<Organization>

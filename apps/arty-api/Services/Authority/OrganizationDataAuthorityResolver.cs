@@ -28,6 +28,7 @@ public sealed record ResolvedOrganizationDataAuthority(
     string HostingModel,
     string ServerHost,
     string DatabaseName,
+    string? DatabaseCredentialReference,
     string StorageBindingKey);
 
 public sealed class OrganizationDataAuthorityResolver
@@ -291,6 +292,7 @@ public sealed class OrganizationDataAuthorityResolver
             instance.HostingModel,
             instance.ServerHost,
             instance.DatabaseName,
+            instance.DatabaseCredentialReference,
             instance.StorageBindingKey);
     }
 

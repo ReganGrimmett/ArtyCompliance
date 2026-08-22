@@ -101,7 +101,8 @@ public sealed record RegisterOrganizationReplicaRequest(
     string ServerHost,
     string DatabaseName,
     string StorageBindingKey,
-    Guid? ProviderOrganizationId);
+    Guid? ProviderOrganizationId,
+    string? DatabaseCredentialReference = null);
 
 public sealed record ReportOrganizationReplicaCheckpointRequest(
     Guid IdempotencyKey,

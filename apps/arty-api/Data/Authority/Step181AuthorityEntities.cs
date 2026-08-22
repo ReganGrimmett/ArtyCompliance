@@ -45,6 +45,17 @@ public sealed class OrganizationDataInstance
         string.Empty;
 
     /*
+     * Secret values are never stored here. For externally
+     * hosted databases this contains only a secretref:
+     * indirection to the deployment secret infrastructure.
+     */
+    public string? DatabaseCredentialReference
+    {
+        get;
+        set;
+    }
+
+    /*
      * Non-secret logical storage-boundary identifier.
      * Step 181 does not perform storage-authority transitions.
      */

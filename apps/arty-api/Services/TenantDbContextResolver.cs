@@ -1,6 +1,8 @@
 using Arty.Api.Data;
 using Arty.Api.Data.Tenant;
 using Arty.Api.Services.Authority;
+using Arty.Api.Services.Secrets;
+using Arty.Application.ProviderOperations;
 using Arty.Application.Security;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -18,10 +20,14 @@ public class TenantDbContextResolver
     private readonly OrganizationDataAuthorityResolver
         _authorityResolver;
 
+    private readonly ISecretReferenceResolver
+        _secretResolver;
+
     public TenantDbContextResolver(
         ArtyDbContext controlPlaneDb,
         IConfiguration configuration,
-        ICurrentSecurityContext securityContext)
+        ICurrentSecurityContext securityContext,
+        ISecretReferenceResolver? secretResolver = null)
     {
         _configuration =
             configuration;
@@ -32,6 +38,10 @@ public class TenantDbContextResolver
         _authorityResolver =
             new OrganizationDataAuthorityResolver(
                 controlPlaneDb);
+
+        _secretResolver =
+            secretResolver ??
+            new EnvironmentSecretReferenceResolver();
     }
 
     public async Task<TenantDbContext> CreateAsync(
@@ -56,43 +66,116 @@ public class TenantDbContextResolver
                 "The requested organization does not match the active security context.");
         }
 
-        /*
-         * No caller, runner, Provider, or request parameter
-         * chooses the physical tenant database.
-         *
-         * During authority transition or unresolved divergence,
-         * resolution fails closed.
-         */
         var authority =
             await _authorityResolver.ResolveAsync(
                 organizationId,
                 cancellationToken);
 
-        var controlPlaneConnection =
-            _configuration.GetConnectionString(
-                "DefaultConnection")
-            ?? throw new InvalidOperationException(
-                "DefaultConnection is not configured.");
-
-        var connectionBuilder =
-            new NpgsqlConnectionStringBuilder(
-                controlPlaneConnection)
-            {
-                Host =
-                    authority.ServerHost,
-
-                Database =
-                    authority.DatabaseName
-            };
+        var connectionString =
+            await ResolveConnectionStringAsync(
+                authority,
+                cancellationToken);
 
         var options =
             new DbContextOptionsBuilder<
                     TenantDbContext>()
                 .UseNpgsql(
-                    connectionBuilder.ConnectionString)
+                    connectionString)
                 .Options;
 
         return new TenantDbContext(
             options);
+    }
+
+    private async Task<string>
+        ResolveConnectionStringAsync(
+            ResolvedOrganizationDataAuthority authority,
+            CancellationToken cancellationToken)
+    {
+        if (
+            string.Equals(
+                authority.HostingModel,
+                OrganizationDataHostingModels.Hosted,
+                StringComparison.Ordinal) &&
+            string.IsNullOrWhiteSpace(
+                authority.DatabaseCredentialReference))
+        {
+            var controlPlaneConnection =
+                _configuration.GetConnectionString(
+                    "DefaultConnection")
+                ?? throw new InvalidOperationException(
+                    "DefaultConnection is not configured.");
+
+            var hostedBuilder =
+                new NpgsqlConnectionStringBuilder(
+                    controlPlaneConnection)
+                {
+                    Host =
+                        authority.ServerHost,
+
+                    Database =
+                        authority.DatabaseName
+                };
+
+            return hostedBuilder.ConnectionString;
+        }
+
+        if (
+            string.IsNullOrWhiteSpace(
+                authority.DatabaseCredentialReference))
+        {
+            throw new InvalidOperationException(
+                "The authoritative external Organization data instance has no database credential reference.");
+        }
+
+        string secret;
+
+        try
+        {
+            secret =
+                await _secretResolver.ResolveAsync(
+                    authority.DatabaseCredentialReference,
+                    cancellationToken);
+        }
+        catch (
+            SecretReferenceResolutionException)
+        {
+            throw new InvalidOperationException(
+                "The authoritative Organization database credential could not be resolved.");
+        }
+
+        NpgsqlConnectionStringBuilder builder;
+
+        try
+        {
+            builder =
+                new NpgsqlConnectionStringBuilder(
+                    secret);
+        }
+        catch
+        {
+            throw new InvalidOperationException(
+                "The authoritative Organization database credential is invalid.");
+        }
+
+        if (
+            string.IsNullOrWhiteSpace(
+                builder.Host) ||
+            string.IsNullOrWhiteSpace(
+                builder.Database) ||
+            !string.Equals(
+                builder.Host,
+                authority.ServerHost,
+                StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(
+                builder.Database,
+                authority.DatabaseName,
+                StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "The authoritative Organization database credential does not match the registered data instance.");
+        }
+
+        return builder.ConnectionString;
     }
 }

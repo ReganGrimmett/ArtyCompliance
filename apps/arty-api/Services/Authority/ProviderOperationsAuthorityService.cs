@@ -1,6 +1,7 @@
 using Arty.Api.Data;
 using Arty.Api.Data.Authority;
 using Arty.Api.Data.Entities;
+using Arty.Application.Deployment;
 using Arty.Application.ProviderOperations;
 using Arty.Application.Security;
 using Arty.Domain.Security;
@@ -161,6 +162,24 @@ public sealed class ProviderOperationsAuthorityService
                 .RequireStorageBindingKey(
                     request.StorageBindingKey);
 
+        var databaseCredentialReference =
+            Step182DeploymentRules
+                .NormalizeOptionalSecretReference(
+                    request.DatabaseCredentialReference);
+
+        if (
+            !string.Equals(
+                hostingModel,
+                OrganizationDataHostingModels.Hosted,
+                StringComparison.Ordinal) &&
+            string.IsNullOrWhiteSpace(
+                databaseCredentialReference))
+        {
+            throw BadRequest(
+                "authority.database_credential_reference_required",
+                "Externally hosted Organization data instances require a database secret reference.");
+        }
+
         if (existing is not null)
         {
             if (
@@ -175,6 +194,10 @@ public sealed class ProviderOperationsAuthorityService
                 !string.Equals(
                     existing.DatabaseName,
                     databaseName,
+                    StringComparison.Ordinal) ||
+                !string.Equals(
+                    existing.DatabaseCredentialReference,
+                    databaseCredentialReference,
                     StringComparison.Ordinal) ||
                 !string.Equals(
                     existing.StorageBindingKey,
@@ -205,9 +228,10 @@ public sealed class ProviderOperationsAuthorityService
                 storageBindingKey,
                 StringComparison.Ordinal))
         {
-            throw Conflict(
-                "replica.storage_boundary_change_denied",
-                "Step 181 cannot change authoritative storage binding while registering a database replica.");
+            await RequireValidatedStorageBindingAsync(
+                organizationId,
+                storageBindingKey,
+                cancellationToken);
         }
 
         var duplicatePhysical =
@@ -259,6 +283,9 @@ public sealed class ProviderOperationsAuthorityService
 
                 DatabaseName =
                     databaseName,
+
+                DatabaseCredentialReference =
+                    databaseCredentialReference,
 
                 StorageBindingKey =
                     storageBindingKey,
@@ -681,9 +708,10 @@ public sealed class ProviderOperationsAuthorityService
                 target.StorageBindingKey,
                 StringComparison.Ordinal))
         {
-            throw Conflict(
-                "authority.storage_transition_deferred",
-                "Step 181 cannot transfer authority across different storage bindings.");
+            await RequireValidatedStorageBindingAsync(
+                organizationId,
+                target.StorageBindingKey,
+                cancellationToken);
         }
 
         var now =
@@ -1671,6 +1699,35 @@ public sealed class ProviderOperationsAuthorityService
         }
 
         return current;
+    }
+
+    private async Task RequireValidatedStorageBindingAsync(
+        Guid organizationId,
+        string bindingKey,
+        CancellationToken cancellationToken)
+    {
+        var binding =
+            await _db.OrganizationStorageBindings
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    value =>
+                        value.OrganizationId ==
+                            organizationId &&
+                        value.BindingKey ==
+                            bindingKey,
+                    cancellationToken);
+
+        if (
+            binding is null ||
+            !string.Equals(
+                binding.State,
+                OrganizationStorageBindingStates.Validated,
+                StringComparison.Ordinal))
+        {
+            throw Conflict(
+                "authority.storage_binding_not_validated",
+                "Authority transition target references a storage binding that is not validated.");
+        }
     }
 
     private static string NormalizeHostingForRegistration(

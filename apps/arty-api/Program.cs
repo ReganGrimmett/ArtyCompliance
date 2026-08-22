@@ -264,8 +264,25 @@ builder.Services.AddScoped<
     Arty.Application.Auditing.ISecurityAuditWriter,
     Arty.Api.Services.Auditing.SecurityAuditWriter>();
 builder.Services.AddSingleton<
+    Arty.Api.Services.Deployment.DeploymentRuntimeProfile>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.Storage.OrganizationStorageBindingResolver>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.Deployment.OrganizationStorageBindingService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.Storage.IArtifactObjectStorageBackend,
+    Arty.Api.Services.Storage.DisabledArtifactObjectStorageBackend>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.Storage.IArtifactObjectStorageBackend,
+    Arty.Api.Services.Storage.RemoteArtifactObjectStorageBackend>();
+
+builder.Services.AddScoped<
     Arty.Application.Artifacts.IArtifactObjectStorage,
-    Arty.Api.Data.Tenant.Artifacts.DisabledArtifactObjectStorage>();
+    Arty.Api.Services.Storage.AuthorityAwareArtifactObjectStorage>();
 builder.Services.AddSingleton<
     Arty.Application.Artifacts.IArtifactMalwareScanner,
     Arty.Api.Data.Tenant.Artifacts.DisabledArtifactMalwareScanner>();
@@ -374,6 +391,22 @@ builder.Services.AddScoped<
 
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Integrations.SharePoint.SharePointManagedDocumentImportTenantService>();
+builder.Services
+    .AddHttpClient(
+        "ArtyStorageAdapter",
+        client =>
+        {
+            client.Timeout =
+                TimeSpan.FromSeconds(30);
+        })
+    .ConfigurePrimaryHttpMessageHandler(
+        () =>
+            new HttpClientHandler
+            {
+                AllowAutoRedirect =
+                    false
+            });
+
 var app = builder.Build();
 
 
@@ -591,6 +624,7 @@ Arty.Api.Endpoints.Step180Endpoints
 Arty.Api.Endpoints.Step180SharePointEndpoints
     .MapStep180SharePointEndpoints(app);
 app.MapStep181ProviderOperationsEndpoints();
+app.MapStep182DeploymentEndpoints();
 
 app.Run();
 public partial class Program { }

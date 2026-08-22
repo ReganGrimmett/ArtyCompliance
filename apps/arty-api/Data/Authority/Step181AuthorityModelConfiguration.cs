@@ -37,6 +37,9 @@ public static class Step181AuthorityModelConfiguration
                     .HasMaxLength(200)
                     .IsRequired();
 
+                entity.Property(x => x.DatabaseCredentialReference)
+                    .HasMaxLength(256);
+
                 entity.Property(x => x.StorageBindingKey)
                     .HasMaxLength(200)
                     .IsRequired();

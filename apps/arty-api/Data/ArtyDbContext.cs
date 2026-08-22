@@ -1,3 +1,4 @@
+using Arty.Api.Data.Deployment;
 using Arty.Api.Data.Authority;
 using Arty.Api.Data.Entities;
 using Arty.Api.Data.Identity.Entities;
@@ -74,6 +75,8 @@ public partial class ArtyDbContext : DbContext
         modelBuilder.ConfigureArtimationRunnerPersistence();
 
         Step181AuthorityModelConfiguration.Configure(modelBuilder);
+
+        Step182DeploymentModelConfiguration.Configure(modelBuilder);
 
 
         modelBuilder.Entity<User>(entity =>
