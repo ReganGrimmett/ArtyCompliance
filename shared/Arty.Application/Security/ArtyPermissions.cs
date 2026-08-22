@@ -141,6 +141,23 @@ public static class ArtyPermissions
             "ssp.finalize";
     }
 
+    public static class Assurance
+    {
+        public const string View =
+            "assurance.view";
+
+        public const string Comment =
+            "assurance.comment";
+
+        public const string Review =
+            "assurance.review";
+
+        public const string Manage =
+            "assurance.manage";
+
+        public const string ManageGrants =
+            "assurance.grants.manage";
+    }
     public static class Poam    {
         public const string View =
             "poam.view";
@@ -300,6 +317,11 @@ public static IReadOnlyList<string> All { get; } =
             Ssp.Review,
             Ssp.Approve,
             Ssp.Finalize,
+            Assurance.View,
+            Assurance.Comment,
+            Assurance.Review,
+            Assurance.Manage,
+            Assurance.ManageGrants,
 
             Finding.View,
             Finding.Create,

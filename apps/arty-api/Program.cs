@@ -299,6 +299,11 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Artimation.ArtimationDispatcherTenantService>();
 
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Assurance.AssessmentAssuranceTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.Security.AssessmentExternalGrantService>();
 var app = builder.Build();
 
 
@@ -509,5 +514,7 @@ Arty.Api.Endpoints.ArtimationJobEndpoints
 
 app.MapArtimationEvidenceEndpoints();
 
+Arty.Api.Endpoints.AssessmentAssuranceEndpoints
+    .MapAssessmentAssuranceEndpoints(app);
 app.Run();
 public partial class Program { }

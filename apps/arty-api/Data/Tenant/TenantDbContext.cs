@@ -177,6 +177,9 @@ public partial class TenantDbContext : DbContext
         ArtifactApplicabilityMaterializationModelConfiguration.Configure(
             modelBuilder);
 
+        Arty.Api.Data.Tenant.Assurance
+            .AssessmentAssuranceModelConfiguration
+            .Configure(modelBuilder);
         modelBuilder.ConfigureDefinitionSchemaPersistence();
 
         modelBuilder.Entity<Assessment>(entity =>

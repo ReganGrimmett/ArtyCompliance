@@ -10,6 +10,14 @@ public class ThirdPartyAccessGrant
     public string UserId { get; set; } = string.Empty;
 
     public Guid TargetOrganizationId { get; set; }
+    /*
+     * Optional assessment-level authorization scope.
+     *
+     * TargetOrganizationId remains the tenant boundary.
+     * AssessmentId references data in the target tenant's
+     * dedicated database and intentionally has no control-plane FK.
+     */
+    public Guid? AssessmentId { get; set; }
 
     public Guid? ActorOrganizationId { get; set; }
 

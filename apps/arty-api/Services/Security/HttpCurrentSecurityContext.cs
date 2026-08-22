@@ -258,7 +258,7 @@ public sealed class HttpCurrentSecurityContext : ICurrentSecurityContext
                 grant.TargetOrganizationId,
             ActorOrganizationId:
                 grant.ActorOrganizationId,
-            AssessmentId: null,
+            AssessmentId: grant.AssessmentId,
             AccessPath:
                 grant.AccessPath,
             Designation:

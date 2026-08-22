@@ -451,6 +451,9 @@ namespace Arty.Api.Migrations
                     b.Property<Guid?>("ActorOrganizationId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("AssessmentId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -500,10 +503,11 @@ namespace Arty.Api.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.HasIndex("TargetOrganizationId");
-
                     b.HasIndex("UserId", "TargetOrganizationId")
                         .HasDatabaseName("IX_access_grant_user_target");
+
+                    b.HasIndex("TargetOrganizationId", "AssessmentId", "IsActive")
+                        .HasDatabaseName("IX_access_grant_target_assessment_active");
 
                     b.ToTable("third_party_access_grants", (string)null);
                 });

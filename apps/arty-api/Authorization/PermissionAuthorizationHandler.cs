@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Arty.Application.Auditing;
 using Arty.Application.Security;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 
 namespace Arty.Api.Authorization;
 
@@ -14,15 +15,22 @@ public sealed class PermissionAuthorizationHandler
     private readonly ISecurityAuditWriter?
         _auditWriter;
 
+    private readonly IHttpContextAccessor?
+        _httpContextAccessor;
+
     public PermissionAuthorizationHandler(
         ICurrentSecurityContext securityContext,
-        ISecurityAuditWriter? auditWriter = null)
+        ISecurityAuditWriter? auditWriter = null,
+        IHttpContextAccessor? httpContextAccessor = null)
     {
         _securityContext =
             securityContext;
 
         _auditWriter =
             auditWriter;
+
+        _httpContextAccessor =
+            httpContextAccessor;
     }
 
     protected override async Task HandleRequirementAsync(
@@ -70,6 +78,38 @@ public sealed class PermissionAuthorizationHandler
             return;
         }
 
+        /*
+         * Assessment-scoped security contexts are intentionally
+         * incapable of using organization-wide permission routes.
+         * A protected request must carry the exact assessmentId
+         * encoded by the canonical access grant.
+         */
+        if (current.AssessmentId.HasValue)
+        {
+            var routeAssessmentIdValue =
+                _httpContextAccessor?
+                    .HttpContext?
+                    .Request
+                    .RouteValues["assessmentId"]?
+                    .ToString();
+
+            if (
+                !Guid.TryParse(
+                    routeAssessmentIdValue,
+                    out var routeAssessmentId) ||
+                routeAssessmentId !=
+                    current.AssessmentId.Value)
+            {
+                await AuditDeniedAsync(
+                    context,
+                    requirement.Permission,
+                    current,
+                    reason:
+                        "Assessment-scoped security context does not match the requested assessment route.");
+
+                return;
+            }
+        }
         context.Succeed(
             requirement);
     }

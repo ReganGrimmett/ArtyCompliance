@@ -8,6 +8,7 @@ public sealed class CurrentSecurityContextResponse
 
     public Guid? ActorOrganizationId { get; set; }
 
+    public Guid? AssessmentId { get; set; }
     public string AccessPath { get; set; } = string.Empty;
 
     public string? Designation { get; set; }

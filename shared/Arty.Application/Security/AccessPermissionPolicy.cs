@@ -17,6 +17,7 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Report.View,
                                     ArtyPermissions.Document.View,
                                     ArtyPermissions.Ssp.View,
+                    ArtyPermissions.Assurance.View,
                     ArtyPermissions.Finding.View,
                     ArtyPermissions.Poam.View,
                     ArtyPermissions.Calendar.View,
@@ -36,7 +37,15 @@ public static class AccessPermissionPolicy
                         {
                             ArtyPermissions
                                 .AssessmentExecution
-                                .Determine
+                                .Determine,
+
+                            ArtyPermissions
+                                .Assurance
+                                .Comment,
+
+                            ArtyPermissions
+                                .Assurance
+                                .Review
                         }),
                 StringComparer.Ordinal);
     private static readonly IReadOnlySet<string>
@@ -67,6 +76,8 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Ssp.View,
                     ArtyPermissions.Ssp.Edit,
                     ArtyPermissions.Ssp.Generate,
+                    ArtyPermissions.Assurance.View,
+                    ArtyPermissions.Assurance.Comment,
                     ArtyPermissions.Finding.View,
                     ArtyPermissions.Finding.Create,
                     ArtyPermissions.Finding.Manage,
@@ -109,6 +120,9 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Document.Review,
                     ArtyPermissions.Ssp.View,
                     ArtyPermissions.Ssp.Review,
+                    ArtyPermissions.Assurance.View,
+                    ArtyPermissions.Assurance.Comment,
+                    ArtyPermissions.Assurance.Review,
                     ArtyPermissions.Finding.View,
                     ArtyPermissions.Finding.Review,
                     ArtyPermissions.Poam.View,

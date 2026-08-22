@@ -426,6 +426,15 @@ public class ArtyDbContext : DbContext
             .HasDatabaseName(
                 "IX_access_grant_user_target");
 
+            entity.HasIndex(
+                    x => new
+                    {
+                        x.TargetOrganizationId,
+                        x.AssessmentId,
+                        x.IsActive
+                    })
+                .HasDatabaseName(
+                    "IX_access_grant_target_assessment_active");
             entity.HasIndex(x => x.ActorOrganizationId)
                 .HasDatabaseName(
                     "IX_access_grant_actor_org");
