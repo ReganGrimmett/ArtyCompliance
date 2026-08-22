@@ -1,6 +1,6 @@
 namespace Arty.Application.Security;
 
-public static class ArtyPermissions
+public static partial class ArtyPermissions
 {
     public static class Organization
     {
@@ -300,6 +300,17 @@ public static IReadOnlyList<string> All { get; } =
 
             Report.View,
             Report.Export,
+
+            Search.View,
+
+            Notification.View,
+            Notification.Manage,
+
+            Productivity.View,
+            Productivity.Manage,
+
+            Integration.View,
+            Integration.Import,
 
             Document.View,
             Document.Create,

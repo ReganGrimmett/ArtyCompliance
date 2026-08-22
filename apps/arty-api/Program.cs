@@ -304,6 +304,70 @@ builder.Services.AddScoped<
 
 builder.Services.AddScoped<
     Arty.Api.Services.Security.AssessmentExternalGrantService>();
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Productivity.Step180TenantService>();
+
+builder.Services.AddSingleton<
+    Arty.Api.Services.Secrets.ISecretReferenceResolver,
+    Arty.Api.Services.Secrets.EnvironmentSecretReferenceResolver>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.Integrations.SharePoint.ISharePointAccessTokenProvider,
+    Arty.Api.Services.Integrations.SharePoint.MsalSharePointAccessTokenProvider>();
+
+builder.Services
+    .AddHttpClient(
+        Arty.Api.Services.Integrations.SharePoint.SharePointGraphClient.HttpClientName)
+    .ConfigurePrimaryHttpMessageHandler(
+        () =>
+            new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                AutomaticDecompression =
+                    System.Net.DecompressionMethods.GZip |
+                    System.Net.DecompressionMethods.Deflate,
+                ConnectTimeout =
+                    TimeSpan.FromSeconds(10),
+                PooledConnectionLifetime =
+                    TimeSpan.FromMinutes(10)
+            });
+
+builder.Services.AddScoped<
+    Arty.Api.Services.Integrations.SharePoint.SharePointGraphClient>();
+
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Integrations.SharePoint.SharePointIntegrationTenantService>();
+builder.Services
+    .AddHttpClient(
+        Arty.Api.Services.Integrations.SharePoint.SharePointFileDownloadService.DownloadHttpClientName)
+    .ConfigurePrimaryHttpMessageHandler(
+        () =>
+            Arty.Api.Services.Integrations.SharePoint.SharePointDownloadNetworkPolicy.CreateHandler());
+
+builder.Services
+    .AddHttpClient(
+        Arty.Api.Services.Integrations.SharePoint.ArtifactObjectStorageTransferService.HttpClientName)
+    .ConfigurePrimaryHttpMessageHandler(
+        () =>
+            new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                AutomaticDecompression =
+                    System.Net.DecompressionMethods.None,
+                ConnectTimeout =
+                    TimeSpan.FromSeconds(10),
+                PooledConnectionLifetime =
+                    TimeSpan.FromMinutes(10)
+            });
+
+builder.Services.AddScoped<
+    Arty.Api.Services.Integrations.SharePoint.SharePointFileDownloadService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.Integrations.SharePoint.ArtifactObjectStorageTransferService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Integrations.SharePoint.SharePointManagedDocumentImportTenantService>();
 var app = builder.Build();
 
 
@@ -516,5 +580,9 @@ app.MapArtimationEvidenceEndpoints();
 
 Arty.Api.Endpoints.AssessmentAssuranceEndpoints
     .MapAssessmentAssuranceEndpoints(app);
+Arty.Api.Endpoints.Step180Endpoints
+    .MapStep180Endpoints(app);
+Arty.Api.Endpoints.Step180SharePointEndpoints
+    .MapStep180SharePointEndpoints(app);
 app.Run();
 public partial class Program { }

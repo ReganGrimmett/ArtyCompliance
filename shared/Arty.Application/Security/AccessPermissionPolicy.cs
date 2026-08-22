@@ -10,22 +10,39 @@ public static class AccessPermissionPolicy
                 new[]
                 {
                     ArtyPermissions.Organization.View,
+
                     ArtyPermissions.Assessment.View,
+
                     ArtyPermissions.Framework.View,
+
                     ArtyPermissions.Artifact.View,
                     ArtyPermissions.Artifact.Download,
+
                     ArtyPermissions.Report.View,
-                                    ArtyPermissions.Document.View,
-                                    ArtyPermissions.Ssp.View,
-                    ArtyPermissions.Assurance.View,
+
+                    ArtyPermissions.Document.View,
+                    ArtyPermissions.Ssp.View,
+
                     ArtyPermissions.Finding.View,
                     ArtyPermissions.Poam.View,
+
                     ArtyPermissions.Calendar.View,
                     ArtyPermissions.Work.View,
                     ArtyPermissions.Readiness.View,
+
                     ArtyPermissions.AssessmentExecution.View,
                     ArtyPermissions.Applicability.View,
-},
+
+                    ArtyPermissions.Assurance.View,
+
+                    ArtyPermissions.Search.View,
+
+                    ArtyPermissions.Notification.View,
+                    ArtyPermissions.Notification.Manage,
+
+                    ArtyPermissions.Productivity.View,
+                    ArtyPermissions.Productivity.Manage
+                },
                 StringComparer.Ordinal);
 
     private static readonly IReadOnlySet<string>
@@ -48,6 +65,7 @@ public static class AccessPermissionPolicy
                                 .Review
                         }),
                 StringComparer.Ordinal);
+
     private static readonly IReadOnlySet<string>
         ExternalConsultantPermissions =
             new HashSet<string>(
@@ -68,36 +86,54 @@ public static class AccessPermissionPolicy
 
                     ArtyPermissions.Report.View,
                     ArtyPermissions.Report.Export,
-                                    ArtyPermissions.Document.View,
+
+                    ArtyPermissions.Document.View,
                     ArtyPermissions.Document.Create,
                     ArtyPermissions.Document.Manage,
                     ArtyPermissions.Document.Upload,
                     ArtyPermissions.Document.Export,
+
                     ArtyPermissions.Ssp.View,
                     ArtyPermissions.Ssp.Edit,
                     ArtyPermissions.Ssp.Generate,
-                    ArtyPermissions.Assurance.View,
-                    ArtyPermissions.Assurance.Comment,
+
                     ArtyPermissions.Finding.View,
                     ArtyPermissions.Finding.Create,
                     ArtyPermissions.Finding.Manage,
+
                     ArtyPermissions.Poam.View,
                     ArtyPermissions.Poam.Create,
                     ArtyPermissions.Poam.Manage,
+
                     ArtyPermissions.Calendar.View,
                     ArtyPermissions.Calendar.Create,
                     ArtyPermissions.Calendar.Manage,
+
                     ArtyPermissions.Work.View,
                     ArtyPermissions.Work.Create,
                     ArtyPermissions.Work.Manage,
                     ArtyPermissions.Work.Assign,
+
                     ArtyPermissions.Readiness.View,
                     ArtyPermissions.Readiness.Recalculate,
+
                     ArtyPermissions.AssessmentExecution.View,
                     ArtyPermissions.AssessmentExecution.Edit,
+
                     ArtyPermissions.Applicability.View,
                     ArtyPermissions.Applicability.ManageScope,
-},
+
+                    ArtyPermissions.Assurance.View,
+                    ArtyPermissions.Assurance.Comment,
+
+                    ArtyPermissions.Search.View,
+
+                    ArtyPermissions.Notification.View,
+                    ArtyPermissions.Notification.Manage,
+
+                    ArtyPermissions.Productivity.View,
+                    ArtyPermissions.Productivity.Manage
+                },
                 StringComparer.Ordinal);
 
     private static readonly IReadOnlySet<string>
@@ -116,23 +152,38 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Artifact.Review,
 
                     ArtyPermissions.Report.View,
-                                    ArtyPermissions.Document.View,
+
+                    ArtyPermissions.Document.View,
                     ArtyPermissions.Document.Review,
+
                     ArtyPermissions.Ssp.View,
                     ArtyPermissions.Ssp.Review,
-                    ArtyPermissions.Assurance.View,
-                    ArtyPermissions.Assurance.Comment,
-                    ArtyPermissions.Assurance.Review,
+
                     ArtyPermissions.Finding.View,
                     ArtyPermissions.Finding.Review,
+
                     ArtyPermissions.Poam.View,
                     ArtyPermissions.Poam.Validate,
+
                     ArtyPermissions.Calendar.View,
                     ArtyPermissions.Work.View,
                     ArtyPermissions.Readiness.View,
+
                     ArtyPermissions.AssessmentExecution.View,
                     ArtyPermissions.Applicability.View,
-},
+
+                    ArtyPermissions.Assurance.View,
+                    ArtyPermissions.Assurance.Comment,
+                    ArtyPermissions.Assurance.Review,
+
+                    ArtyPermissions.Search.View,
+
+                    ArtyPermissions.Notification.View,
+                    ArtyPermissions.Notification.Manage,
+
+                    ArtyPermissions.Productivity.View,
+                    ArtyPermissions.Productivity.Manage
+                },
                 StringComparer.Ordinal);
 
     public static IReadOnlySet<string> Apply(
@@ -143,17 +194,21 @@ public static class AccessPermissionPolicy
         var effectivePermissions =
             rolePermissions
                 .Where(ArtyPermissions.IsDefined)
-                .ToHashSet(StringComparer.Ordinal);
+                .ToHashSet(
+                    StringComparer.Ordinal);
 
         if (
-            accessPath == AccessPath.DirectMember ||
-            accessPath == AccessPath.ProviderDelegated)
+            accessPath ==
+                AccessPath.DirectMember ||
+            accessPath ==
+                AccessPath.ProviderDelegated)
         {
             return effectivePermissions;
         }
 
         if (
-            accessPath != AccessPath.ExternalGrant ||
+            accessPath !=
+                AccessPath.ExternalGrant ||
             !designation.HasValue)
         {
             return new HashSet<string>(

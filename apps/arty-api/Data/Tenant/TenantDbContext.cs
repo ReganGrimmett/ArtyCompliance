@@ -1,4 +1,5 @@
 using Arty.Api.Data.Tenant.Entities;
+using Arty.Api.Data.Tenant.Productivity;
 using Arty.Api.Data.Tenant.Documents;
 using Arty.Api.Data.Tenant.Findings;
 using Arty.Api.Data.Tenant.Poam;
@@ -174,6 +175,8 @@ public partial class TenantDbContext : DbContext
         modelBuilder.ConfigureArtimationOrchestrationPersistence();
         modelBuilder.ConfigureArtimationEvidencePersistence();
         ArtifactApplicabilityModelConfiguration.Configure(modelBuilder);
+        Step180ProductivityModelConfiguration.Configure(modelBuilder);
+        Arty.Api.Data.Tenant.Integrations.SharePoint.Step180SharePointImportModelConfiguration.Configure(modelBuilder);
         ArtifactApplicabilityMaterializationModelConfiguration.Configure(
             modelBuilder);
 

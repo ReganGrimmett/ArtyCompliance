@@ -39,6 +39,7 @@ public partial class TenantDbContext
         RejectPublishedRegistryIdentityMutation();
         RejectRetiredRegistryReactivation();
         RejectValueSetDeletionOrRetargeting();
+        EnforceStep180HistoryInvariants();
     }
 
     private void RejectPublishedVersionMutation()
