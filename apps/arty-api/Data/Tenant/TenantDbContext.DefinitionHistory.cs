@@ -33,6 +33,7 @@ public partial class TenantDbContext
         EnforceArtifactDefinitionHistoryInvariants();
 
         EnforceStep183CalendarHistoryInvariants();
+        EnforceStep184ReadinessInvariants();
         EnforceArtimationHistoryInvariants();
 
         RejectPublishedVersionMutation();

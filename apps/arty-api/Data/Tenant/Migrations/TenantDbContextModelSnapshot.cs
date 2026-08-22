@@ -7702,8 +7702,17 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<int>("ActivePoamItems")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("AssessmentConcurrencyTokenSnapshot")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool?>("AssessmentFinalizedAtCalculation")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid>("AssessmentId")
                         .HasColumnType("uuid");
+
+                    b.Property<int?>("AssessmentVersionNumberSnapshot")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("CalculatedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -7729,9 +7738,39 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<int>("DeterminedAssessmentNodes")
                         .HasColumnType("integer");
 
+                    b.Property<decimal?>("DocumentHealthPercent")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)");
+
+                    b.Property<decimal?>("EvidenceHealthPercent")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)");
+
+                    b.Property<int?>("ExpiredArtifactRequirements")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("FinalizedManagedDocumentCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("FinalizedSystemSecurityPlanCount")
+                        .HasColumnType("integer");
+
                     b.Property<decimal>("FindingHealthPercent")
                         .HasPrecision(6, 2)
                         .HasColumnType("numeric(6,2)");
+
+                    b.Property<Guid?>("FrameworkVersionIdSnapshot")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("InputFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("IssuesJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int?>("ManagedDocumentCount")
+                        .HasColumnType("integer");
 
                     b.Property<int>("MetAssessmentNodes")
                         .HasColumnType("integer");
@@ -7761,16 +7800,32 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<int?>("RequiredArtifactRequirements")
+                        .HasColumnType("integer");
+
                     b.Property<int>("ResolvedFindings")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SatisfiedArtifactRequirements")
                         .HasColumnType("integer");
 
                     b.Property<long>("Sequence")
                         .HasColumnType("bigint");
 
+                    b.Property<decimal?>("SspHealthPercent")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)");
+
+                    b.Property<int?>("StaleArtifactRequirements")
+                        .HasColumnType("integer");
+
                     b.Property<string>("StatusKey")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<int?>("SystemSecurityPlanCount")
+                        .HasColumnType("integer");
 
                     b.Property<int>("TotalAssessmentNodes")
                         .HasColumnType("integer");
@@ -7785,6 +7840,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasIndex("AssessmentId", "Sequence")
                         .IsUnique()
                         .HasDatabaseName("UX_assessment_readiness_sequence");
+
+                    b.HasIndex("AssessmentId", "PolicyProfile", "InputFingerprint")
+                        .HasDatabaseName("IX_assessment_readiness_fingerprint");
 
                     b.ToTable("assessment_readiness_snapshots", (string)null);
                 });

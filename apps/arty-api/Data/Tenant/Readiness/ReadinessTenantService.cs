@@ -1,11 +1,9 @@
 using System.Text.Json;
 using Arty.Api.Data.Tenant.Entities;
-using Arty.Api.Data.Tenant.Findings;
-using Arty.Api.Data.Tenant.Poam;
-using Arty.Application.Poam;
 using Arty.Application.Readiness;
 using Arty.Application.Security;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Arty.Api.Data.Tenant.Readiness;
 
@@ -18,7 +16,9 @@ public sealed class ReadinessTenantService
         ICurrentSecurityContext securityContext)
     {
         _securityContext =
-            securityContext;
+            securityContext ??
+            throw new ArgumentNullException(
+                nameof(securityContext));
     }
 
     public async Task<AssessmentReadinessSummaryResult?>
@@ -30,12 +30,15 @@ public sealed class ReadinessTenantService
     {
         await RequireContextAsync(
             organizationId,
-            cancellationToken);
-
-        await RequireAssessmentAsync(
-            db,
             assessmentId,
             cancellationToken);
+
+        var assessment =
+            await RequireAssessmentAsync(
+                db,
+                assessmentId,
+                tracking: false,
+                cancellationToken);
 
         var snapshot =
             await db
@@ -44,14 +47,45 @@ public sealed class ReadinessTenantService
                 .Where(
                     x =>
                         x.AssessmentId ==
-                        assessmentId)
+                            assessmentId)
                 .OrderByDescending(x => x.Sequence)
                 .FirstOrDefaultAsync(
                     cancellationToken);
 
-        return snapshot is null
-            ? null
-            : ToSummary(snapshot);
+        if (snapshot is null)
+        {
+            return null;
+        }
+
+        var isCurrent =
+            false;
+
+        if (
+            string.Equals(
+                snapshot.PolicyProfile,
+                ReadinessPolicyProfiles.DefaultV2,
+                StringComparison.Ordinal) &&
+            !string.IsNullOrWhiteSpace(
+                snapshot.InputFingerprint))
+        {
+            var resolved =
+                await ReadinessInputResolver
+                    .ResolveAsync(
+                        db,
+                        assessment,
+                        DateTime.UtcNow,
+                        cancellationToken);
+
+            isCurrent =
+                string.Equals(
+                    snapshot.InputFingerprint,
+                    resolved.InputFingerprint,
+                    StringComparison.Ordinal);
+        }
+
+        return ToSummary(
+            snapshot,
+            isCurrent);
     }
 
     public async Task<IReadOnlyList<AssessmentReadinessTrendPoint>>
@@ -64,12 +98,15 @@ public sealed class ReadinessTenantService
     {
         await RequireContextAsync(
             organizationId,
-            cancellationToken);
-
-        await RequireAssessmentAsync(
-            db,
             assessmentId,
             cancellationToken);
+
+        _ =
+            await RequireAssessmentAsync(
+                db,
+                assessmentId,
+                tracking: false,
+                cancellationToken);
 
         take =
             Math.Clamp(
@@ -84,7 +121,7 @@ public sealed class ReadinessTenantService
                 .Where(
                     x =>
                         x.AssessmentId ==
-                        assessmentId)
+                            assessmentId)
                 .OrderByDescending(x => x.Sequence)
                 .Take(take)
                 .OrderBy(x => x.Sequence)
@@ -100,15 +137,15 @@ public sealed class ReadinessTenantService
                         x.StatusKey,
                         x.OverallPercent,
                         x.CompletionPercent,
-                        x.CalculatedAtUtc))
+                        x.CalculatedAtUtc,
+                        x.PolicyProfile))
             .ToList();
     }
 
     /*
-     * This method is deliberately not exposed as a public
-     * client-supplied scoring endpoint. It derives readiness
-     * from tenant records already authorized in the selected
-     * assessment workspace.
+     * Recalculation is derived from current canonical records.
+     * A finalized Assessment cannot be silently recalculated
+     * from later mutable configuration/state.
      */
     public async Task<AssessmentReadinessSummaryResult>
         CalculateAsync(
@@ -120,172 +157,121 @@ public sealed class ReadinessTenantService
         var current =
             await RequireContextAsync(
                 organizationId,
+                assessmentId,
                 cancellationToken);
 
-        await RequireAssessmentAsync(
-            db,
-            assessmentId,
-            cancellationToken);
+        var assessment =
+            await RequireAssessmentAsync(
+                db,
+                assessmentId,
+                tracking: true,
+                cancellationToken);
 
-        var nodes =
-            await db
-                .Set<AssessmentFrameworkNode>()
-                .AsNoTracking()
-                .Where(
-                    x =>
-                        x.AssessmentId ==
-                        assessmentId)
-                .Select(
-                    x =>
-                        new
-                        {
-                            x.Id,
-                            x.Determination
-                        })
-                .ToListAsync(
-                    cancellationToken);
-
-        var totalNodes =
-            nodes.Count;
-
-        var determined =
-            nodes.Count(
-                x =>
-                    !string.IsNullOrWhiteSpace(
-                        x.Determination));
-
-        var met =
-            nodes.Count(
-                x =>
-                    string.Equals(
-                        x.Determination,
-                        "MET",
-                        StringComparison.OrdinalIgnoreCase));
-
-        var notMet =
-            nodes.Count(
-                x =>
-                    string.Equals(
-                        x.Determination,
-                        "NOT MET",
-                        StringComparison.OrdinalIgnoreCase));
-
-        var na =
-            nodes.Count(
-                x =>
-                    string.Equals(
-                        x.Determination,
-                        "N/A",
-                        StringComparison.OrdinalIgnoreCase));
-
-        var findingStates =
-            await db
-                .Set<AssessmentFinding>()
-                .AsNoTracking()
-                .Where(
-                    x =>
-                        x.AssessmentId ==
-                        assessmentId)
-                .GroupBy(x => x.LifecycleState)
-                .Select(
-                    group =>
-                        new
-                        {
-                            Status =
-                                group.Key,
-
-                            Count =
-                                group.Count()
-                        })
-                .ToListAsync(
-                    cancellationToken);
-
-        int FindingCount(
-            string status) =>
-            findingStates
-                .Where(
-                    x =>
-                        string.Equals(
-                            x.Status,
-                            status,
-                            StringComparison.Ordinal))
-                .Sum(x => x.Count);
-
-        var planIds =
-            await db
-                .Set<AssessmentPoamPlan>()
-                .AsNoTracking()
-                .Where(
-                    x =>
-                        x.AssessmentId ==
-                            assessmentId &&
-                        !x.IsArchived &&
-                        x.Status !=
-                            PoamPlanStates.Closed &&
-                        x.Status !=
-                            PoamPlanStates.Cancelled)
-                .Select(x => x.Id)
-                .ToListAsync(
-                    cancellationToken);
+        if (assessment.IsFinalized)
+        {
+            throw Conflict(
+                "readiness.assessment.finalized",
+                "A finalized Assessment cannot be recalculated from current mutable readiness inputs. Reopen it through the governed Assessment lifecycle if a new calculation is required.");
+        }
 
         var now =
             DateTime.UtcNow;
 
-        var poamItems =
-            await db
-                .Set<AssessmentPoamItem>()
-                .AsNoTracking()
-                .Where(
-                    x =>
-                        planIds.Contains(
-                            x.PlanId) &&
-                        !x.IsArchived &&
-                        x.Status !=
-                            PoamItemStates.Closed)
-                .Select(
-                    x =>
-                        new
-                        {
-                            x.TargetCompletionDateUtc
-                        })
-                .ToListAsync(
+        var resolved =
+            await ReadinessInputResolver
+                .ResolveAsync(
+                    db,
+                    assessment,
+                    now,
                     cancellationToken);
 
-        var input =
-            new AssessmentReadinessInput(
-                totalNodes,
-                determined,
-                met,
-                notMet,
-                na,
-                FindingCount("Open"),
-                FindingCount("UnderReview"),
-                FindingCount("Resolved"),
-                FindingCount("Closed"),
-                poamItems.Count,
-                poamItems.Count(
-                    x =>
-                        x.TargetCompletionDateUtc.HasValue &&
-                        x.TargetCompletionDateUtc.Value <
-                            now));
-
         var result =
-            AssessmentReadinessCalculator
-                .Calculate(input);
+            AssessmentReadinessCalculatorV2
+                .Calculate(
+                    resolved.Input);
 
-        var nextSequence =
-            (await db
+        /*
+         * Exact same source state + exact same policy is
+         * idempotent. Do not create duplicate snapshots.
+         */
+        var latest =
+            await db
                 .Set<AssessmentReadinessSnapshot>()
                 .Where(
                     x =>
                         x.AssessmentId ==
-                        assessmentId)
-                .Select(
-                    x =>
-                        (long?)x.Sequence)
-                .MaxAsync(
-                    cancellationToken) ??
-             0L) + 1L;
+                            assessmentId)
+                .OrderByDescending(x => x.Sequence)
+                .FirstOrDefaultAsync(
+                    cancellationToken);
+
+        if (
+            latest is not null &&
+            string.Equals(
+                latest.PolicyProfile,
+                ReadinessPolicyProfiles.Current,
+                StringComparison.Ordinal) &&
+            string.Equals(
+                latest.InputFingerprint,
+                resolved.InputFingerprint,
+                StringComparison.Ordinal))
+        {
+            if (
+                assessment.ReadinessPercent !=
+                    latest.OverallPercent)
+            {
+                assessment.ReadinessPercent =
+                    latest.OverallPercent;
+
+                await SaveAsync(
+                    db,
+                    cancellationToken);
+            }
+
+            return ToSummary(
+                latest,
+                isCurrent: true);
+        }
+
+        var nextSequence =
+            (latest?.Sequence ?? 0L) + 1L;
+
+        var issuesJson =
+            JsonSerializer.Serialize(
+                result.Issues);
+
+        var snapshotJson =
+            JsonSerializer.Serialize(
+                new
+                {
+                    PolicyProfile =
+                        ReadinessPolicyProfiles.Current,
+
+                    Assessment =
+                        new
+                        {
+                            assessment.Id,
+                            assessment.FrameworkVersionId,
+                            assessment.VersionNumber,
+                            assessment.ConcurrencyToken,
+                            assessment.IsFinalized
+                        },
+
+                    InputFingerprint =
+                        resolved.InputFingerprint,
+
+                    Input =
+                        resolved.Input,
+
+                    Result =
+                        result,
+
+                    SourceSnapshotJson =
+                        resolved.ProvenanceJson,
+
+                    CalculatedAtUtc =
+                        now
+                });
 
         var snapshot =
             new AssessmentReadinessSnapshot
@@ -297,7 +283,7 @@ public sealed class ReadinessTenantService
                     nextSequence,
 
                 PolicyProfile =
-                    ReadinessPolicyProfiles.DefaultV1,
+                    ReadinessPolicyProfiles.Current,
 
                 StatusKey =
                     result.StatusKey,
@@ -306,7 +292,17 @@ public sealed class ReadinessTenantService
                     result.CompletionPercent,
 
                 DeterminationHealthPercent =
-                    result.DeterminationHealthPercent,
+                    result
+                        .DeterminationHealthPercent,
+
+                EvidenceHealthPercent =
+                    result.EvidenceHealthPercent,
+
+                DocumentHealthPercent =
+                    result.DocumentHealthPercent,
+
+                SspHealthPercent =
+                    result.SspHealthPercent,
 
                 FindingHealthPercent =
                     result.FindingHealthPercent,
@@ -317,56 +313,100 @@ public sealed class ReadinessTenantService
                 OverallPercent =
                     result.OverallPercent,
 
+                /*
+                 * Existing columns remain populated so V1/V2
+                 * trend and reporting consumers remain stable.
+                 */
                 TotalAssessmentNodes =
-                    input.TotalAssessmentNodes,
+                    resolved.Input
+                        .TotalAssessableNodes,
 
                 DeterminedAssessmentNodes =
-                    input.DeterminedAssessmentNodes,
+                    resolved.Input
+                        .DeterminedAssessmentNodes,
 
                 MetAssessmentNodes =
-                    input.MetAssessmentNodes,
+                    resolved.Input
+                        .MetAssessmentNodes,
 
                 NotMetAssessmentNodes =
-                    input.NotMetAssessmentNodes,
+                    resolved.Input
+                        .NotMetAssessmentNodes,
 
                 NaAssessmentNodes =
-                    input.NaAssessmentNodes,
+                    resolved.Input
+                        .NaAssessmentNodes,
 
                 OpenFindings =
-                    input.OpenFindings,
+                    resolved.Input.OpenFindings,
 
                 UnderReviewFindings =
-                    input.UnderReviewFindings,
+                    resolved.Input.UnderReviewFindings,
 
                 ResolvedFindings =
-                    input.ResolvedFindings,
+                    resolved.Input.ResolvedFindings,
 
                 ClosedFindings =
-                    input.ClosedFindings,
+                    resolved.Input.ClosedFindings,
 
                 ActivePoamItems =
-                    input.ActivePoamItems,
+                    resolved.Input.ActivePoamItems,
 
                 OverduePoamItems =
-                    input.OverduePoamItems,
+                    resolved.Input.OverduePoamItems,
+
+                FrameworkVersionIdSnapshot =
+                    assessment.FrameworkVersionId,
+
+                AssessmentVersionNumberSnapshot =
+                    assessment.VersionNumber,
+
+                AssessmentConcurrencyTokenSnapshot =
+                    assessment.ConcurrencyToken,
+
+                AssessmentFinalizedAtCalculation =
+                    assessment.IsFinalized,
+
+                RequiredArtifactRequirements =
+                    resolved.Input
+                        .RequiredArtifactRequirements,
+
+                SatisfiedArtifactRequirements =
+                    resolved.Input
+                        .SatisfiedArtifactRequirements,
+
+                StaleArtifactRequirements =
+                    resolved.Input
+                        .StaleArtifactRequirements,
+
+                ExpiredArtifactRequirements =
+                    resolved.Input
+                        .ExpiredArtifactRequirements,
+
+                ManagedDocumentCount =
+                    resolved.Input
+                        .ManagedDocumentCount,
+
+                FinalizedManagedDocumentCount =
+                    resolved.Input
+                        .FinalizedManagedDocumentCount,
+
+                SystemSecurityPlanCount =
+                    resolved.Input
+                        .SystemSecurityPlanCount,
+
+                FinalizedSystemSecurityPlanCount =
+                    resolved.Input
+                        .FinalizedSystemSecurityPlanCount,
+
+                InputFingerprint =
+                    resolved.InputFingerprint,
+
+                IssuesJson =
+                    issuesJson,
 
                 CalculationSnapshotJson =
-                    JsonSerializer.Serialize(
-                        new
-                        {
-                            PolicyProfile =
-                                ReadinessPolicyProfiles
-                                    .DefaultV1,
-
-                            Input =
-                                input,
-
-                            Result =
-                                result,
-
-                            CalculatedAtUtc =
-                                now
-                        }),
+                    snapshotJson,
 
                 CalculatedByUserId =
                     current.UserId,
@@ -389,10 +429,10 @@ public sealed class ReadinessTenantService
                         snapshot.Id,
 
                     Action =
-                        "Calculated",
+                        "CalculatedV2",
 
                     SnapshotJson =
-                        snapshot.CalculationSnapshotJson,
+                        snapshotJson,
 
                     ActorUserId =
                         current.UserId,
@@ -417,16 +457,27 @@ public sealed class ReadinessTenantService
                         now
                 });
 
+        /*
+         * Compatibility/query projection only.
+         * Snapshot + canonical input fingerprint establish
+         * whether this value is still current.
+         */
+        assessment.ReadinessPercent =
+            result.OverallPercent;
+
         await SaveAsync(
             db,
             cancellationToken);
 
-        return ToSummary(snapshot);
+        return ToSummary(
+            snapshot,
+            isCurrent: true);
     }
 
     private async Task<ActiveSecurityContext>
         RequireContextAsync(
             Guid organizationId,
+            Guid assessmentId,
             CancellationToken cancellationToken)
     {
         var current =
@@ -436,49 +487,70 @@ public sealed class ReadinessTenantService
 
         if (current is null)
         {
-            throw new ReadinessTenantException(
-                StatusCodes.Status401Unauthorized,
+            throw Unauthorized(
+                "readiness.context.required",
                 "An active security context is required.");
         }
 
-        if (current.TargetOrganizationId !=
-            organizationId)
+        if (
+            current.TargetOrganizationId !=
+                organizationId)
         {
-            throw new ReadinessTenantException(
-                StatusCodes.Status403Forbidden,
-                "The requested organization does not match the active target organization.");
+            throw Forbidden(
+                "readiness.context.target_mismatch",
+                "The requested Organization does not match the active Target Organization.");
+        }
+
+        if (
+            current.AssessmentId.HasValue &&
+            current.AssessmentId.Value !=
+                assessmentId)
+        {
+            throw Forbidden(
+                "readiness.context.assessment_mismatch",
+                "The active security context is scoped to another Assessment.");
         }
 
         return current;
     }
 
-    private static async Task RequireAssessmentAsync(
-        TenantDbContext db,
-        Guid assessmentId,
-        CancellationToken cancellationToken)
+    private static async Task<Assessment>
+        RequireAssessmentAsync(
+            TenantDbContext db,
+            Guid assessmentId,
+            bool tracking,
+            CancellationToken cancellationToken)
     {
-        var exists =
-            await db
-                .Set<Assessment>()
-                .AsNoTracking()
-                .AnyAsync(
+        IQueryable<Assessment> query =
+            db.Set<Assessment>()
+                .Where(
                     x =>
                         x.Id ==
-                        assessmentId,
-                    cancellationToken);
+                            assessmentId);
 
-        if (!exists)
+        if (!tracking)
         {
-            throw new ReadinessTenantException(
-                StatusCodes.Status404NotFound,
-                "Assessment was not found.");
+            query =
+                query.AsNoTracking();
         }
+
+        return await query
+            .SingleOrDefaultAsync(
+                cancellationToken)
+            ?? throw NotFound(
+                "readiness.assessment.not_found",
+                "Assessment was not found.");
     }
 
     private static AssessmentReadinessSummaryResult
         ToSummary(
-            AssessmentReadinessSnapshot snapshot) =>
-        new(
+            AssessmentReadinessSnapshot snapshot,
+            bool isCurrent)
+    {
+        var issues =
+            DeserializeIssues(snapshot);
+
+        return new(
             snapshot.AssessmentId,
             snapshot.Id,
             snapshot.Sequence,
@@ -489,7 +561,42 @@ public sealed class ReadinessTenantService
             snapshot.FindingHealthPercent,
             snapshot.PoamHealthPercent,
             snapshot.OverallPercent,
-            snapshot.CalculatedAtUtc);
+            snapshot.CalculatedAtUtc,
+            snapshot.EvidenceHealthPercent,
+            snapshot.DocumentHealthPercent,
+            snapshot.SspHealthPercent,
+            isCurrent,
+            snapshot.InputFingerprint,
+            issues);
+    }
+
+    private static IReadOnlyList<AssessmentReadinessIssue>
+        DeserializeIssues(
+            AssessmentReadinessSnapshot snapshot)
+    {
+        if (string.IsNullOrWhiteSpace(
+                snapshot.IssuesJson))
+        {
+            return Array.Empty<
+                AssessmentReadinessIssue>();
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<
+                    AssessmentReadinessIssue[]>(
+                    snapshot.IssuesJson) ??
+                Array.Empty<
+                    AssessmentReadinessIssue>();
+        }
+        catch (JsonException exception)
+        {
+            throw Conflict(
+                "readiness.snapshot.invalid",
+                "The persisted readiness issue snapshot is invalid.",
+                exception);
+        }
+    }
 
     private static async Task SaveAsync(
         TenantDbContext db,
@@ -500,14 +607,77 @@ public sealed class ReadinessTenantService
             await db.SaveChangesAsync(
                 cancellationToken);
         }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw Conflict(
+                "readiness.concurrency",
+                "Readiness source state changed concurrently. Reload before retrying.",
+                exception);
+        }
+        catch (DbUpdateException exception)
+            when (
+                exception.InnerException
+                    is PostgresException postgres &&
+                postgres.SqlState ==
+                    PostgresErrorCodes.UniqueViolation)
+        {
+            throw Conflict(
+                "readiness.sequence.concurrent_conflict",
+                "Another readiness calculation committed concurrently. Reload before retrying.",
+                exception);
+        }
         catch (DbUpdateException exception)
         {
-            throw new ReadinessTenantException(
-                StatusCodes.Status409Conflict,
+            throw Conflict(
+                "readiness.persistence.failed",
                 "The readiness snapshot could not be persisted.",
                 exception);
         }
     }
+
+    private static ReadinessTenantException
+        Unauthorized(
+            string code,
+            string message,
+            Exception? inner = null) =>
+        new(
+            StatusCodes.Status401Unauthorized,
+            code,
+            message,
+            inner);
+
+    private static ReadinessTenantException
+        Forbidden(
+            string code,
+            string message,
+            Exception? inner = null) =>
+        new(
+            StatusCodes.Status403Forbidden,
+            code,
+            message,
+            inner);
+
+    private static ReadinessTenantException
+        NotFound(
+            string code,
+            string message,
+            Exception? inner = null) =>
+        new(
+            StatusCodes.Status404NotFound,
+            code,
+            message,
+            inner);
+
+    private static ReadinessTenantException
+        Conflict(
+            string code,
+            string message,
+            Exception? inner = null) =>
+        new(
+            StatusCodes.Status409Conflict,
+            code,
+            message,
+            inner);
 }
 
 public sealed class ReadinessTenantException
@@ -515,24 +685,21 @@ public sealed class ReadinessTenantException
 {
     public ReadinessTenantException(
         int statusCode,
-        string message)
-        : base(message)
-    {
-        StatusCode =
-            statusCode;
-    }
-
-    public ReadinessTenantException(
-        int statusCode,
+        string code,
         string message,
-        Exception innerException)
+        Exception? innerException = null)
         : base(
             message,
             innerException)
     {
         StatusCode =
             statusCode;
+
+        Code =
+            code;
     }
 
     public int StatusCode { get; }
+
+    public string Code { get; }
 }

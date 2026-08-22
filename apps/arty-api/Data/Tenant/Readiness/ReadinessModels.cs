@@ -52,6 +52,68 @@ public sealed class AssessmentReadinessSnapshot
     public int OverduePoamItems { get; set; }
 
     /*
+     * V2 provenance. Nullable preserves exact V1 rows.
+     */
+    public Guid? FrameworkVersionIdSnapshot
+    {
+        get;
+        set;
+    }
+
+    public int? AssessmentVersionNumberSnapshot
+    {
+        get;
+        set;
+    }
+
+    public Guid? AssessmentConcurrencyTokenSnapshot
+    {
+        get;
+        set;
+    }
+
+    public bool? AssessmentFinalizedAtCalculation
+    {
+        get;
+        set;
+    }
+
+    public decimal? EvidenceHealthPercent { get; set; }
+
+    public decimal? DocumentHealthPercent { get; set; }
+
+    public decimal? SspHealthPercent { get; set; }
+
+    public int? RequiredArtifactRequirements { get; set; }
+
+    public int? SatisfiedArtifactRequirements { get; set; }
+
+    public int? StaleArtifactRequirements { get; set; }
+
+    public int? ExpiredArtifactRequirements { get; set; }
+
+    public int? ManagedDocumentCount { get; set; }
+
+    public int? FinalizedManagedDocumentCount { get; set; }
+
+    public int? SystemSecurityPlanCount { get; set; }
+
+    public int? FinalizedSystemSecurityPlanCount
+    {
+        get;
+        set;
+    }
+
+    /*
+     * SHA-256 of normalized canonical readiness inputs.
+     * It contains no credentials, object bytes, Provider
+     * recipe logic, selectors, or reusable mapping content.
+     */
+    public string? InputFingerprint { get; set; }
+
+    public string? IssuesJson { get; set; }
+
+    /*
      * Captures the normalized calculation input and
      * policy metadata used for this exact snapshot.
      */

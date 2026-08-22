@@ -1,3 +1,5 @@
+using Arty.Application.Readiness;
+
 namespace Arty.Api.Data.Tenant.Readiness;
 
 public sealed record AssessmentReadinessSummaryResult(
@@ -11,7 +13,13 @@ public sealed record AssessmentReadinessSummaryResult(
     decimal FindingHealthPercent,
     decimal PoamHealthPercent,
     decimal OverallPercent,
-    DateTime CalculatedAtUtc);
+    DateTime CalculatedAtUtc,
+    decimal? EvidenceHealthPercent = null,
+    decimal? DocumentHealthPercent = null,
+    decimal? SspHealthPercent = null,
+    bool IsCurrent = false,
+    string? InputFingerprint = null,
+    IReadOnlyList<AssessmentReadinessIssue>? Issues = null);
 
 public sealed record AssessmentReadinessTrendPoint(
     Guid SnapshotId,
@@ -19,4 +27,5 @@ public sealed record AssessmentReadinessTrendPoint(
     string StatusKey,
     decimal OverallPercent,
     decimal CompletionPercent,
-    DateTime CalculatedAtUtc);
+    DateTime CalculatedAtUtc,
+    string? PolicyProfile = null);

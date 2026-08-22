@@ -41,6 +41,21 @@ public static class ReadinessModelConfiguration
                 entity.Property(x => x.OverallPercent)
                     .HasPrecision(6, 2);
 
+                entity.Property(x => x.EvidenceHealthPercent)
+                    .HasPrecision(6, 2);
+
+                entity.Property(x => x.DocumentHealthPercent)
+                    .HasPrecision(6, 2);
+
+                entity.Property(x => x.SspHealthPercent)
+                    .HasPrecision(6, 2);
+
+                entity.Property(x => x.InputFingerprint)
+                    .HasMaxLength(64);
+
+                entity.Property(x => x.IssuesJson)
+                    .HasColumnType("jsonb");
+
                 entity.Property(
                         x =>
                             x.CalculationSnapshotJson)
@@ -63,6 +78,16 @@ public static class ReadinessModelConfiguration
                         x.AssessmentId,
                         x.CalculatedAtUtc
                     });
+
+                entity.HasIndex(
+                    x => new
+                    {
+                        x.AssessmentId,
+                        x.PolicyProfile,
+                        x.InputFingerprint
+                    })
+                    .HasDatabaseName(
+                        "IX_assessment_readiness_fingerprint");
 
                 entity.HasOne<Assessment>()
                     .WithMany()
