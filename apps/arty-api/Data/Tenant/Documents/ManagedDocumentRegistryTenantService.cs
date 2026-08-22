@@ -856,6 +856,17 @@ public sealed class ManagedDocumentRegistryTenantService
                 ?? throw Conflict(
                     "The selected document definition version is not published.");
 
+        if (
+            string.Equals(
+                definitionVersion.DocumentTypeKey,
+                ManagedDocumentTypes.SystemSecurityPlan,
+                StringComparison.Ordinal)
+        )
+        {
+            throw Conflict(
+                "System Security Plan documents must be initialized through the dedicated Assessment SSP API.");
+        }
+
         var definitionActive =
             await db.ManagedDocumentDefinitions
                 .AsNoTracking()
@@ -1000,6 +1011,11 @@ public sealed class ManagedDocumentRegistryTenantService
                 request.ExpectedConcurrencyToken,
                 cancellationToken);
 
+        await RequireGenericSystemSecurityPlanOperationAsync(
+            db,
+            documentId,
+            cancellationToken);
+
         ValidateFileMetadata(
             organizationId,
             request.FileName,
@@ -1110,6 +1126,11 @@ public sealed class ManagedDocumentRegistryTenantService
                 request.ExpectedConcurrencyToken,
                 cancellationToken);
 
+        await RequireGenericSystemSecurityPlanOperationAsync(
+            db,
+            documentId,
+            cancellationToken);
+
         if (document.CurrentVersionId != versionId)
         {
             throw Conflict(
@@ -1202,6 +1223,7 @@ public sealed class ManagedDocumentRegistryTenantService
             "SubmittedForReview",
             requireCleanCurrentVersion: true,
             finalize: false,
+            allowSystemSecurityPlan: false,
             request.Comment,
             cancellationToken);
 
@@ -1225,6 +1247,7 @@ public sealed class ManagedDocumentRegistryTenantService
             "ReviewRejected",
             requireCleanCurrentVersion: true,
             finalize: false,
+            allowSystemSecurityPlan: false,
             request.Comment,
             cancellationToken);
 
@@ -1248,6 +1271,7 @@ public sealed class ManagedDocumentRegistryTenantService
             "Approved",
             requireCleanCurrentVersion: true,
             finalize: false,
+            allowSystemSecurityPlan: false,
             request.Comment,
             cancellationToken);
 
@@ -1271,6 +1295,104 @@ public sealed class ManagedDocumentRegistryTenantService
             "Finalized",
             requireCleanCurrentVersion: true,
             finalize: true,
+            allowSystemSecurityPlan: false,
+            request.Comment,
+            cancellationToken);
+
+    internal Task<ManagedDocumentResult>
+        SubmitAssessmentSystemSecurityPlanAsync(
+            TenantDbContext db,
+            Guid organizationId,
+            Guid documentId,
+            ManagedDocumentWorkflowRequest request,
+            CancellationToken cancellationToken = default) =>
+        TransitionAsync(
+            db,
+            organizationId,
+            documentId,
+            request.ExpectedConcurrencyToken,
+            new[]
+            {
+                ManagedDocumentWorkflowStates.Draft,
+                ManagedDocumentWorkflowStates.Rejected
+            },
+            ManagedDocumentWorkflowStates.InReview,
+            "SubmittedForReview",
+            requireCleanCurrentVersion: true,
+            finalize: false,
+            allowSystemSecurityPlan: true,
+            request.Comment,
+            cancellationToken);
+
+    internal Task<ManagedDocumentResult>
+        RejectAssessmentSystemSecurityPlanAsync(
+            TenantDbContext db,
+            Guid organizationId,
+            Guid documentId,
+            ManagedDocumentWorkflowRequest request,
+            CancellationToken cancellationToken = default) =>
+        TransitionAsync(
+            db,
+            organizationId,
+            documentId,
+            request.ExpectedConcurrencyToken,
+            new[]
+            {
+                ManagedDocumentWorkflowStates.InReview
+            },
+            ManagedDocumentWorkflowStates.Rejected,
+            "ReviewRejected",
+            requireCleanCurrentVersion: true,
+            finalize: false,
+            allowSystemSecurityPlan: true,
+            request.Comment,
+            cancellationToken);
+
+    internal Task<ManagedDocumentResult>
+        ApproveAssessmentSystemSecurityPlanAsync(
+            TenantDbContext db,
+            Guid organizationId,
+            Guid documentId,
+            ManagedDocumentWorkflowRequest request,
+            CancellationToken cancellationToken = default) =>
+        TransitionAsync(
+            db,
+            organizationId,
+            documentId,
+            request.ExpectedConcurrencyToken,
+            new[]
+            {
+                ManagedDocumentWorkflowStates.InReview
+            },
+            ManagedDocumentWorkflowStates.Approved,
+            "Approved",
+            requireCleanCurrentVersion: true,
+            finalize: false,
+            allowSystemSecurityPlan: true,
+            request.Comment,
+            cancellationToken);
+
+    internal Task<ManagedDocumentResult>
+        FinalizeAssessmentSystemSecurityPlanAsync(
+            TenantDbContext db,
+            Guid organizationId,
+            Guid documentId,
+            ManagedDocumentWorkflowRequest request,
+            CancellationToken cancellationToken = default) =>
+        TransitionAsync(
+            db,
+            organizationId,
+            documentId,
+            request.ExpectedConcurrencyToken,
+            new[]
+            {
+                ManagedDocumentWorkflowStates.Approved
+            },
+            ManagedDocumentWorkflowStates.Finalized,
+            "Finalized",
+            requireCleanCurrentVersion: true,
+            finalize: true,
+            allowSystemSecurityPlan: true,
             request.Comment,
             cancellationToken);
 
@@ -1295,6 +1417,11 @@ public sealed class ManagedDocumentRegistryTenantService
                     cancellationToken)
                 ?? throw NotFound(
                     "Managed document was not found.");
+
+        await RequireGenericSystemSecurityPlanOperationAsync(
+            db,
+            documentId,
+            cancellationToken);
 
         RequireConcurrency(
             document.ConcurrencyToken,
@@ -1359,6 +1486,11 @@ public sealed class ManagedDocumentRegistryTenantService
                 documentId,
                 request.ExpectedConcurrencyToken,
                 cancellationToken);
+
+        await RequireGenericSystemSecurityPlanOperationAsync(
+            db,
+            documentId,
+            cancellationToken);
 
         RequireText(
             request.TargetType,
@@ -1725,6 +1857,11 @@ public sealed class ManagedDocumentRegistryTenantService
             organizationId,
             cancellationToken);
 
+        await RequireGenericSystemSecurityPlanOperationAsync(
+            db,
+            documentId,
+            cancellationToken);
+
         var result =
             await (
                 from version in
@@ -1773,6 +1910,7 @@ public sealed class ManagedDocumentRegistryTenantService
             string action,
             bool requireCleanCurrentVersion,
             bool finalize,
+            bool allowSystemSecurityPlan,
             string? comment,
             CancellationToken cancellationToken)
     {
@@ -1974,6 +2112,39 @@ public sealed class ManagedDocumentRegistryTenantService
             cancellationToken);
 
         return ToDocumentResult(document);
+    }
+
+    private static async Task
+        RequireGenericSystemSecurityPlanOperationAsync(
+            TenantDbContext db,
+            Guid documentId,
+            CancellationToken cancellationToken)
+    {
+        var isSystemSecurityPlan =
+            await (
+                from document in
+                    db.ManagedDocuments
+                        .AsNoTracking()
+                join definitionVersion in
+                    db.ManagedDocumentDefinitionVersions
+                        .AsNoTracking()
+                    on document
+                        .ManagedDocumentDefinitionVersionId
+                    equals definitionVersion.Id
+                where
+                    document.Id == documentId &&
+                    definitionVersion.DocumentTypeKey ==
+                        ManagedDocumentTypes
+                            .SystemSecurityPlan
+                select document.Id)
+                .AnyAsync(
+                    cancellationToken);
+
+        if (isSystemSecurityPlan)
+        {
+            throw Forbidden(
+                "System Security Plan documents must use the dedicated Assessment SSP API.");
+        }
     }
 
     private async Task<ManagedDocument>

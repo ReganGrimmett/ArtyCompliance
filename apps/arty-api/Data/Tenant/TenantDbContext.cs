@@ -133,6 +133,10 @@ public partial class TenantDbContext : DbContext
         ModelBuilder modelBuilder)
     {
         ManagedDocumentModelConfiguration.Configure(modelBuilder);
+
+        Arty.Api.Data.Tenant.Ssp
+            .AssessmentSystemSecurityPlanModelConfiguration
+            .Configure(modelBuilder);
         ManagedDocumentEditingModelConfiguration.Configure(
             modelBuilder);
 

@@ -626,7 +626,7 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<Guid>("CreatedByUserId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("EditLeaseId")
+                    b.Property<Guid?>("EditLeaseId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("ManagedDocumentId")
@@ -6831,6 +6831,79 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("assessment_readiness_snapshots", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Ssp.AssessmentSystemSecurityPlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("GenerationNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("LastGeneratedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("LastGeneratedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("LastGeneratedContentRevisionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ManagedDocumentDefinitionVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ManagedDocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_assessment_ssp_assessment");
+
+                    b.HasIndex("LastGeneratedContentRevisionId");
+
+                    b.HasIndex("ManagedDocumentDefinitionVersionId");
+
+                    b.HasIndex("ManagedDocumentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_assessment_ssp_document");
+
+                    b.HasIndex("TargetOrganizationId", "UpdatedAtUtc");
+
+                    b.ToTable("assessment_system_security_plans", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.WorkManagement.AssessmentResourceAssignment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -7285,8 +7358,7 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasOne("Arty.Api.Data.Tenant.Documents.ManagedDocumentEditLease", null)
                         .WithMany()
                         .HasForeignKey("EditLeaseId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Arty.Api.Data.Tenant.Documents.ManagedDocument", null)
                         .WithMany()
@@ -8343,6 +8415,32 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
                         .WithMany()
                         .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Ssp.AssessmentSystemSecurityPlan", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Documents.ManagedDocumentContentRevision", null)
+                        .WithMany()
+                        .HasForeignKey("LastGeneratedContentRevisionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.Documents.ManagedDocumentDefinitionVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ManagedDocumentDefinitionVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Documents.ManagedDocument", null)
+                        .WithMany()
+                        .HasForeignKey("ManagedDocumentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

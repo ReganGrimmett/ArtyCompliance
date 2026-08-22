@@ -1,7 +1,9 @@
 using Arty.Api.Authorization;
+using Arty.Api.Data.Tenant;
 using Arty.Api.Data.Tenant.Documents;
 using Arty.Api.Services;
 using Arty.Application.Security;
+using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Endpoints;
 
@@ -28,6 +30,17 @@ public static class ManagedDocumentEditingEndpoints
                         organizationId,
                         cancellationToken);
 
+                var blocked =
+                    await RejectSystemSecurityPlanRouteAsync(
+                        db,
+                        documentId,
+                        cancellationToken);
+
+                if (blocked is not null)
+                {
+                    return blocked;
+                }
+
                 return await ExecuteAsync(
                     async () =>
                         await service.GetStateAsync(
@@ -53,6 +66,17 @@ public static class ManagedDocumentEditingEndpoints
                     await resolver.CreateAsync(
                         organizationId,
                         cancellationToken);
+
+                var blocked =
+                    await RejectSystemSecurityPlanRouteAsync(
+                        db,
+                        documentId,
+                        cancellationToken);
+
+                if (blocked is not null)
+                {
+                    return blocked;
+                }
 
                 return await ExecuteAsync(
                     async () =>
@@ -81,6 +105,17 @@ public static class ManagedDocumentEditingEndpoints
                         organizationId,
                         cancellationToken);
 
+                var blocked =
+                    await RejectSystemSecurityPlanRouteAsync(
+                        db,
+                        documentId,
+                        cancellationToken);
+
+                if (blocked is not null)
+                {
+                    return blocked;
+                }
+
                 return await ExecuteAsync(
                     async () =>
                         await service.HeartbeatAsync(
@@ -107,6 +142,17 @@ public static class ManagedDocumentEditingEndpoints
                     await resolver.CreateAsync(
                         organizationId,
                         cancellationToken);
+
+                var blocked =
+                    await RejectSystemSecurityPlanRouteAsync(
+                        db,
+                        documentId,
+                        cancellationToken);
+
+                if (blocked is not null)
+                {
+                    return blocked;
+                }
 
                 return await ExecuteAsync(
                     async () =>
@@ -135,6 +181,17 @@ public static class ManagedDocumentEditingEndpoints
                         organizationId,
                         cancellationToken);
 
+                var blocked =
+                    await RejectSystemSecurityPlanRouteAsync(
+                        db,
+                        documentId,
+                        cancellationToken);
+
+                if (blocked is not null)
+                {
+                    return blocked;
+                }
+
                 return await ExecuteAsync(
                     async () =>
                         await service.ReleaseLeaseAsync(
@@ -161,6 +218,17 @@ public static class ManagedDocumentEditingEndpoints
                     await resolver.CreateAsync(
                         organizationId,
                         cancellationToken);
+
+                var blocked =
+                    await RejectSystemSecurityPlanRouteAsync(
+                        db,
+                        documentId,
+                        cancellationToken);
+
+                if (blocked is not null)
+                {
+                    return blocked;
+                }
 
                 return await ExecuteAsync(
                     async () =>
@@ -189,6 +257,17 @@ public static class ManagedDocumentEditingEndpoints
                         organizationId,
                         cancellationToken);
 
+                var blocked =
+                    await RejectSystemSecurityPlanRouteAsync(
+                        db,
+                        documentId,
+                        cancellationToken);
+
+                if (blocked is not null)
+                {
+                    return blocked;
+                }
+
                 return await ExecuteAsync(
                     async () =>
                         await service.GetRevisionAsync(
@@ -200,6 +279,46 @@ public static class ManagedDocumentEditingEndpoints
             })
             .RequirePermission(
                 ArtyPermissions.Document.View);
+    }
+
+    private static async Task<IResult?>
+        RejectSystemSecurityPlanRouteAsync(
+            TenantDbContext db,
+            Guid documentId,
+            CancellationToken cancellationToken)
+    {
+        var isSystemSecurityPlan =
+            await (
+                from document in
+                    db.ManagedDocuments
+                        .AsNoTracking()
+                join definitionVersion in
+                    db.ManagedDocumentDefinitionVersions
+                        .AsNoTracking()
+                    on document
+                        .ManagedDocumentDefinitionVersionId
+                    equals definitionVersion.Id
+                where
+                    document.Id == documentId &&
+                    definitionVersion.DocumentTypeKey ==
+                        ManagedDocumentTypes
+                            .SystemSecurityPlan
+                select document.Id)
+                .AnyAsync(
+                    cancellationToken);
+
+        if (!isSystemSecurityPlan)
+        {
+            return null;
+        }
+
+        return Results.Problem(
+            statusCode:
+                StatusCodes.Status403Forbidden,
+            title:
+                "Dedicated SSP route required.",
+            detail:
+                "System Security Plan content must be accessed through the Assessment SSP API so SSP-specific authorization and generated-content protections are enforced.");
     }
 
     private static async Task<IResult>

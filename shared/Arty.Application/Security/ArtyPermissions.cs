@@ -120,8 +120,28 @@ public static class ArtyPermissions
         public const string ManageTemplates =
             "document.templates.manage";
     }
-    public static class Poam
+    public static class Ssp
     {
+        public const string View =
+            "ssp.view";
+
+        public const string Edit =
+            "ssp.edit";
+
+        public const string Generate =
+            "ssp.generate";
+
+        public const string Review =
+            "ssp.review";
+
+        public const string Approve =
+            "ssp.approve";
+
+        public const string Finalize =
+            "ssp.finalize";
+    }
+
+    public static class Poam    {
         public const string View =
             "poam.view";
 
@@ -273,6 +293,13 @@ public static IReadOnlyList<string> All { get; } =
             Document.Finalize,
             Document.Export,
             Document.ManageTemplates,
+
+            Ssp.View,
+            Ssp.Edit,
+            Ssp.Generate,
+            Ssp.Review,
+            Ssp.Approve,
+            Ssp.Finalize,
 
             Finding.View,
             Finding.Create,

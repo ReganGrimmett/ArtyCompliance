@@ -270,6 +270,8 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Documents.AssessmentDocumentWorkspaceTenantService>();
 builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Ssp.AssessmentSystemSecurityPlanTenantService>();
+builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Findings.FindingTenantService>();
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Poam.PoamTenantService>();builder.Services.AddScoped<
@@ -483,6 +485,8 @@ Arty.Api.Endpoints.ManagedDocumentEditingEndpoints
 
 Arty.Api.Endpoints.AssessmentDocumentWorkspaceEndpoints
     .MapAssessmentDocumentWorkspaceEndpoints(app);
+Arty.Api.Endpoints.AssessmentSystemSecurityPlanEndpoints
+    .MapAssessmentSystemSecurityPlanEndpoints(app);
 
 Arty.Api.Endpoints.FindingEndpoints
     .MapFindingEndpoints(app);

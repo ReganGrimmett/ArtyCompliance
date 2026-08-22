@@ -450,6 +450,37 @@ public static class ManagedDocumentRegistryEndpoints
                         organizationId,
                         cancellationToken);
 
+                var isSystemSecurityPlan =
+                    await (
+                        from document in
+                            db.ManagedDocuments
+                                .AsNoTracking()
+                        join definitionVersion in
+                            db.ManagedDocumentDefinitionVersions
+                                .AsNoTracking()
+                            on document
+                                .ManagedDocumentDefinitionVersionId
+                            equals definitionVersion.Id
+                        where
+                            document.Id == documentId &&
+                            definitionVersion.DocumentTypeKey ==
+                                ManagedDocumentTypes
+                                    .SystemSecurityPlan
+                        select document.Id)
+                        .AnyAsync(
+                            cancellationToken);
+
+                if (isSystemSecurityPlan)
+                {
+                    return Results.Problem(
+                        statusCode:
+                            StatusCodes.Status403Forbidden,
+                        title:
+                            "Dedicated SSP route required.",
+                        detail:
+                            "System Security Plan versions must be accessed through the Assessment SSP API.");
+                }
+
                 var documentExists =
                     await db.ManagedDocuments
                         .AsNoTracking()

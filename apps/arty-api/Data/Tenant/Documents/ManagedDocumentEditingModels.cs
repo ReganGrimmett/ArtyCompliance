@@ -70,7 +70,7 @@ public sealed class ManagedDocumentContentRevision
 
     public Guid? ParentRevisionId { get; set; }
 
-    public Guid EditLeaseId { get; set; }
+    public Guid? EditLeaseId { get; set; }
 
     public Guid ClientSaveId { get; set; }
 
