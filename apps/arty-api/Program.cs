@@ -266,6 +266,10 @@ builder.Services.AddSingleton<
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Documents.ManagedDocumentRegistryTenantService>();
 builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Documents.ManagedDocumentEditingTenantService>();
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Documents.AssessmentDocumentWorkspaceTenantService>();
+builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Findings.FindingTenantService>();
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Poam.PoamTenantService>();builder.Services.AddScoped<
@@ -473,6 +477,12 @@ app.MapArtifactVersionsEndpoints();
 
 Arty.Api.Endpoints.ManagedDocumentRegistryEndpoints
     .MapManagedDocumentRegistryEndpoints(app);
+
+Arty.Api.Endpoints.ManagedDocumentEditingEndpoints
+    .MapManagedDocumentEditingEndpoints(app);
+
+Arty.Api.Endpoints.AssessmentDocumentWorkspaceEndpoints
+    .MapAssessmentDocumentWorkspaceEndpoints(app);
 
 Arty.Api.Endpoints.FindingEndpoints
     .MapFindingEndpoints(app);

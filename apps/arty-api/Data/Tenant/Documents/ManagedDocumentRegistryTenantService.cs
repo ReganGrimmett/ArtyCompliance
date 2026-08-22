@@ -1814,33 +1814,111 @@ public sealed class ManagedDocumentRegistryTenantService
         ManagedDocumentVersion? currentVersion =
             null;
 
+        ManagedDocumentContentRevision?
+            currentContentRevision =
+                null;
+
         if (requireCleanCurrentVersion)
         {
-            if (!document.CurrentVersionId.HasValue)
+            if (
+                !document.CurrentVersionId.HasValue &&
+                !document.CurrentContentRevisionId.HasValue)
             {
                 throw Conflict(
-                    "The document does not have a current version.");
+                    "The document does not have a current governed file version or editable content revision.");
             }
 
-            currentVersion =
-                await db.ManagedDocumentVersions
-                    .AsNoTracking()
-                    .SingleOrDefaultAsync(
-                        x =>
-                            x.Id ==
-                                document.CurrentVersionId
-                                    .Value &&
-                            x.ManagedDocumentId ==
-                                document.Id,
-                        cancellationToken)
-                    ?? throw Conflict(
-                        "The current document version is invalid.");
+            if (document.CurrentVersionId.HasValue)
+            {
+                currentVersion =
+                    await db.ManagedDocumentVersions
+                        .AsNoTracking()
+                        .SingleOrDefaultAsync(
+                            x =>
+                                x.Id ==
+                                    document.CurrentVersionId
+                                        .Value &&
+                                x.ManagedDocumentId ==
+                                    document.Id,
+                            cancellationToken)
+                        ?? throw Conflict(
+                            "The current document version is invalid.");
 
-            if (currentVersion.SecurityState !=
-                ManagedDocumentSecurityStates.Clean)
+                if (
+                    currentVersion.SecurityState !=
+                        ManagedDocumentSecurityStates.Clean)
+                {
+                    throw Conflict(
+                        "Only a clean document file version may enter the review or approval workflow.");
+                }
+            }
+
+            if (
+                document.CurrentContentRevisionId
+                    .HasValue)
+            {
+                currentContentRevision =
+                    await db.ManagedDocumentContentRevisions
+                        .AsNoTracking()
+                        .SingleOrDefaultAsync(
+                            x =>
+                                x.Id ==
+                                    document
+                                        .CurrentContentRevisionId
+                                        .Value &&
+                                x.ManagedDocumentId ==
+                                    document.Id,
+                            cancellationToken)
+                        ?? throw Conflict(
+                            "The current document content revision is invalid.");
+            }
+        }
+
+        if (
+            targetState ==
+                ManagedDocumentWorkflowStates.InReview)
+        {
+            var now =
+                DateTime.UtcNow;
+
+            var activeEditLeaseExists =
+                await db.ManagedDocumentEditLeases
+                    .AsNoTracking()
+                    .AnyAsync(
+                        x =>
+                            x.ManagedDocumentId ==
+                                document.Id &&
+                            !x.ReleasedAtUtc.HasValue &&
+                            x.ExpiresAtUtc > now,
+                        cancellationToken);
+
+            if (activeEditLeaseExists)
             {
                 throw Conflict(
-                    "Only a clean document version may enter the review or approval workflow.");
+                    "Release the active document edit lease before submitting the document for review.");
+            }
+
+            document.ReviewDocumentVersionId =
+                currentVersion?.Id;
+
+            document.ReviewContentRevisionId =
+                currentContentRevision?.Id;
+        }
+
+        if (
+            targetState ==
+                ManagedDocumentWorkflowStates.Approved ||
+            targetState ==
+                ManagedDocumentWorkflowStates.Finalized)
+        {
+            if (
+                document.ReviewDocumentVersionId !=
+                    currentVersion?.Id ||
+                document.ReviewContentRevisionId !=
+                    currentContentRevision?.Id)
+            {
+                throw Conflict(
+                    "The document content changed after review began. Return the document to Draft or Rejected and submit it again.");
             }
         }
 
@@ -1856,11 +1934,20 @@ public sealed class ManagedDocumentRegistryTenantService
 
         if (finalize)
         {
-            document.IsFinalized = true;
+            document.IsFinalized =
+                true;
+
             document.FinalizedAtUtc =
                 DateTime.UtcNow;
+
             document.FinalizedByUserId =
                 context.UserId;
+
+            document.FinalizedDocumentVersionId =
+                document.ReviewDocumentVersionId;
+
+            document.FinalizedContentRevisionId =
+                document.ReviewContentRevisionId;
         }
 
         AddAudit(

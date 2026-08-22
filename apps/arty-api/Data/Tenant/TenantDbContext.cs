@@ -133,6 +133,11 @@ public partial class TenantDbContext : DbContext
         ModelBuilder modelBuilder)
     {
         ManagedDocumentModelConfiguration.Configure(modelBuilder);
+        ManagedDocumentEditingModelConfiguration.Configure(
+            modelBuilder);
+
+        AssessmentDocumentCaptureModelConfiguration.Configure(
+            modelBuilder);
 
         FindingModelConfiguration.Configure(
             modelBuilder);

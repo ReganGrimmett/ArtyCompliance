@@ -246,6 +246,18 @@ public sealed class ManagedDocument
 
     public int NextVersionNumber { get; set; } = 1;
 
+    public Guid? CurrentContentRevisionId { get; set; }
+
+    public int NextContentRevisionNumber { get; set; } = 1;
+
+    public Guid? ReviewDocumentVersionId { get; set; }
+
+    public Guid? ReviewContentRevisionId { get; set; }
+
+    public Guid? FinalizedDocumentVersionId { get; set; }
+
+    public Guid? FinalizedContentRevisionId { get; set; }
+
     public string WorkflowState { get; set; } =
         ManagedDocumentWorkflowStates.Draft;
 
