@@ -1,10 +1,11 @@
+using Arty.Api.Data.Authority;
 using Arty.Api.Data.Entities;
 using Arty.Api.Data.Identity.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data;
 
-public class ArtyDbContext : DbContext
+public partial class ArtyDbContext : DbContext
 {
     public ArtyDbContext(DbContextOptions options)
         : base(options)
@@ -71,6 +72,8 @@ public class ArtyDbContext : DbContext
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.ConfigureArtimationRunnerPersistence();
+
+        Step181AuthorityModelConfiguration.Configure(modelBuilder);
 
 
         modelBuilder.Entity<User>(entity =>

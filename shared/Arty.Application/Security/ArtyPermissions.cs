@@ -311,6 +311,11 @@ public static IReadOnlyList<string> All { get; } =
 
             Integration.View,
             Integration.Import,
+            ProviderOperations.View,
+            ProviderOperations.Manage,
+            Authority.Transfer,
+            Replica.Manage,
+            Replica.Reconcile,
 
             Document.View,
             Document.Create,

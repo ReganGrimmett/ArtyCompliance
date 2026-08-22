@@ -44,6 +44,12 @@ builder.Services.AddDbContext<ArtyDbContext>(options =>
 builder.Services.AddScoped<TenantDbContextResolver>();
 
 builder.Services.AddScoped<
+    Arty.Api.Services.Authority.OrganizationDataAuthorityResolver>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.Authority.ProviderOperationsAuthorityService>();
+
+builder.Services.AddScoped<
     ITenantDatabaseMigrationOperations,
     PostgresTenantDatabaseMigrationOperations>();
 
@@ -584,5 +590,7 @@ Arty.Api.Endpoints.Step180Endpoints
     .MapStep180Endpoints(app);
 Arty.Api.Endpoints.Step180SharePointEndpoints
     .MapStep180SharePointEndpoints(app);
+app.MapStep181ProviderOperationsEndpoints();
+
 app.Run();
 public partial class Program { }

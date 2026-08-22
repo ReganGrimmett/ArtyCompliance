@@ -22,6 +22,379 @@ namespace Arty.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Arty.Api.Data.Authority.OrganizationAuthorityState", b =>
+                {
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("AuthorityEpoch")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CurrentInstanceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("EstablishedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("PendingTransitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("OrganizationId");
+
+                    b.HasIndex("CurrentInstanceId");
+
+                    b.ToTable("organization_authority_states", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Authority.OrganizationAuthorityTransition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BeginIdempotencyKey")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CancelIdempotencyKey")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CancelledAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CommitIdempotencyKey")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CommittedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<long>("ExpectedAuthorityEpoch")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("FromInstanceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<Guid?>("ReconcileIdempotencyKey")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ReconciledAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReconciliationAction")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTime>("RequestedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RequestedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ToInstanceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("TransitionEpoch")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid?>("ValidateIdempotencyKey")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ValidatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FromInstanceId");
+
+                    b.HasIndex("ToInstanceId");
+
+                    b.HasIndex("OrganizationId", "BeginIdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("OrganizationId", "State", "RequestedAtUtc");
+
+                    b.ToTable("organization_authority_transitions", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Authority.OrganizationAuthorityTransitionEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("AuthorityEpoch")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<Guid>("FromInstanceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ToInstanceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TransitionId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TransitionId");
+
+                    b.HasIndex("OrganizationId", "OccurredAtUtc");
+
+                    b.ToTable("organization_authority_transition_events", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Authority.OrganizationDataInstance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DatabaseName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("HostingModel")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid?>("LegacyTenantDatabaseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("LifecycleState")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ProviderOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid?>("RegisteredAccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RegisteredAccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("RegisteredByActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("RegisteredByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RegistrationIdempotencyKey")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ServerHost")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<Guid?>("SourceInstanceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("StorageBindingKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LegacyTenantDatabaseId");
+
+                    b.HasIndex("ProviderOrganizationId");
+
+                    b.HasIndex("SourceInstanceId");
+
+                    b.HasIndex("OrganizationId", "RegistrationIdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("OrganizationId", "Purpose", "LifecycleState");
+
+                    b.HasIndex("OrganizationId", "ServerHost", "DatabaseName")
+                        .IsUnique();
+
+                    b.ToTable("organization_data_instances", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Authority.OrganizationReplicaCheckpoint", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("AuthorityEpoch")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("IdempotencyKey")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ObservedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ReplicaFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("ReplicaInstanceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("ReplicaSequence")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("ReportedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SourceAuthorityInstanceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SourceFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<long>("SourceSequence")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReplicaInstanceId");
+
+                    b.HasIndex("SourceAuthorityInstanceId");
+
+                    b.HasIndex("OrganizationId", "ReplicaInstanceId", "IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("OrganizationId", "ReplicaInstanceId", "ObservedAtUtc")
+                        .HasDatabaseName("IX_organization_replica_checkpoints_OrganizationId_ReplicaIns~1");
+
+                    b.ToTable("organization_replica_checkpoints", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Entities.ArtimationRunnerCapacityLease", b =>
                 {
                     b.Property<Guid>("Id")
@@ -674,6 +1047,104 @@ namespace Arty.Api.Migrations
                         .HasDatabaseName("UX_user_ext_identity_provider_issuer_subject");
 
                     b.ToTable("user_external_identities", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Authority.OrganizationAuthorityState", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Authority.OrganizationDataInstance", null)
+                        .WithMany()
+                        .HasForeignKey("CurrentInstanceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Entities.Organization", null)
+                        .WithOne()
+                        .HasForeignKey("Arty.Api.Data.Authority.OrganizationAuthorityState", "OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Authority.OrganizationAuthorityTransition", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Authority.OrganizationDataInstance", null)
+                        .WithMany()
+                        .HasForeignKey("FromInstanceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Entities.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Authority.OrganizationDataInstance", null)
+                        .WithMany()
+                        .HasForeignKey("ToInstanceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_organization_authority_transitions_organization_data_insta~1");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Authority.OrganizationAuthorityTransitionEvent", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Entities.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Authority.OrganizationAuthorityTransition", null)
+                        .WithMany()
+                        .HasForeignKey("TransitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Authority.OrganizationDataInstance", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Entities.TenantDatabase", null)
+                        .WithMany()
+                        .HasForeignKey("LegacyTenantDatabaseId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Entities.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Entities.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("ProviderOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Authority.OrganizationDataInstance", null)
+                        .WithMany()
+                        .HasForeignKey("SourceInstanceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Authority.OrganizationReplicaCheckpoint", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Entities.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Authority.OrganizationDataInstance", null)
+                        .WithMany()
+                        .HasForeignKey("ReplicaInstanceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Authority.OrganizationDataInstance", null)
+                        .WithMany()
+                        .HasForeignKey("SourceAuthorityInstanceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_organization_replica_checkpoints_organization_data_instanc~1");
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Entities.ArtimationRunnerCapacityLease", b =>
