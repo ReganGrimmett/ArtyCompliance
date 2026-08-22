@@ -18,7 +18,9 @@ public sealed record AssignAssessmentResourceRequest(
     Guid AssignedUserId,
     DateTime EffectiveFromUtc,
     DateTime? EffectiveToUtc,
-    string? AssignmentReason);
+    string? AssignmentReason,
+    bool AllowScheduleConflictOverride = false,
+    string? ScheduleConflictOverrideReason = null);
 
 public sealed record EndAssessmentResourceAssignmentRequest(
     Guid ExpectedConcurrencyToken,

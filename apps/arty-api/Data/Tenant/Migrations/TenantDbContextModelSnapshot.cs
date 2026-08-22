@@ -6410,6 +6410,118 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("managed_document_external_imports", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.OperatingCalendar.CalendarSchedulingAuditEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CalendarItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("DetailJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("EntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccessGrantId");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("CalendarItemId");
+
+                    b.HasIndex("TargetOrganizationId", "CreatedAtUtc");
+
+                    b.HasIndex("EntityType", "EntityId", "CreatedAtUtc");
+
+                    b.ToTable("calendar_scheduling_audit_events", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.OperatingCalendar.CalendarSchedulingSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("BlockResourceConflicts")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("MaximumAssessmentsPerDay")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TargetOrganizationId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_calendar_scheduling_settings_target");
+
+                    b.ToTable("calendar_scheduling_settings", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.OperatingCalendar.ComplianceCalendarHistory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -6586,6 +6698,11 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasIndex("DueAtUtc");
 
                     b.HasIndex("StartAtUtc");
+
+                    b.HasIndex("SourceType", "SourceStableKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_compliance_calendar_assessment_source")
+                        .HasFilter("\"SourceType\" = 'Assessment' AND \"SourceStableKey\" IS NOT NULL");
 
                     b.HasIndex("AssessmentId", "KindKey", "IsArchived");
 

@@ -14,11 +14,30 @@ public sealed class WorkManagementTenantService
     private readonly ICurrentSecurityContext
         _securityContext;
 
+    private readonly AssessmentSchedulingTenantService
+        _assessmentScheduling;
+
     public WorkManagementTenantService(
         ICurrentSecurityContext securityContext)
+        : this(
+            securityContext,
+            new AssessmentSchedulingTenantService(
+                securityContext))
+    {
+    }
+
+    public WorkManagementTenantService(
+        ICurrentSecurityContext securityContext,
+        AssessmentSchedulingTenantService
+            assessmentScheduling)
     {
         _securityContext =
             securityContext;
+
+        _assessmentScheduling =
+            assessmentScheduling ??
+            throw new ArgumentNullException(
+                nameof(assessmentScheduling));
     }
 
     public async Task<IReadOnlyList<ResourceRoleDefinition>>
@@ -328,7 +347,47 @@ public sealed class WorkManagementTenantService
             request.EffectiveFromUtc,
             request.EffectiveToUtc);
 
-        var duplicate =
+                var scheduleConflicts =
+            await _assessmentScheduling
+                .FindAssignmentConflictsAsync(
+                    db,
+                    organizationId,
+                    assessmentId,
+                    request.AssignedUserId,
+                    request.EffectiveFromUtc
+                        .ToUniversalTime(),
+                    request.EffectiveToUtc?
+                        .ToUniversalTime(),
+                    cancellationToken);
+
+        if (
+            request.AllowScheduleConflictOverride &&
+            string.IsNullOrWhiteSpace(
+                request.ScheduleConflictOverrideReason))
+        {
+            throw Validation(
+                "A resource scheduling conflict override requires a reason.");
+        }
+
+        if (
+            scheduleConflicts.Count > 0 &&
+            !request.AllowScheduleConflictOverride)
+        {
+            throw Conflict(
+                "The requested resource is already assigned to another Assessment with an overlapping schedule.");
+        }
+
+        if (
+            scheduleConflicts.Count > 0 &&
+            request.AllowScheduleConflictOverride &&
+            !current.HasPermission(
+                ArtyPermissions.Calendar.Manage))
+        {
+            throw new WorkManagementTenantException(
+                StatusCodes.Status403Forbidden,
+                "Overriding an Assessment resource scheduling conflict requires calendar.manage.");
+        }
+var duplicate =
             await db
                 .Set<AssessmentResourceAssignment>()
                 .AnyAsync(
@@ -389,7 +448,36 @@ public sealed class WorkManagementTenantService
         db.Set<AssessmentResourceAssignment>()
             .Add(assignment);
 
-        await SaveAsync(
+                AssessmentSchedulingTenantService.AddAudit(
+            db,
+            assignment.Id,
+            "AssessmentResourceAssignment",
+            assessmentId,
+            calendarItemId: null,
+            current,
+            organizationId,
+            scheduleConflicts.Count > 0 &&
+            request.AllowScheduleConflictOverride
+                ? "ResourceAssignedWithConflictOverride"
+                : "ResourceAssigned",
+            new
+            {
+                assignment.ResourceRoleDefinitionId,
+                assignment.AssignedUserId,
+                assignment.EffectiveFromUtc,
+                assignment.EffectiveToUtc,
+
+                ConflictOverride =
+                    scheduleConflicts.Count > 0 &&
+                    request.AllowScheduleConflictOverride,
+
+                OverrideReason =
+                    request.ScheduleConflictOverrideReason,
+
+                ScheduleConflicts =
+                    scheduleConflicts
+            });
+await SaveAsync(
             db,
             cancellationToken);
 
@@ -454,7 +542,24 @@ public sealed class WorkManagementTenantService
         assignment.ConcurrencyToken =
             Guid.NewGuid();
 
-        await SaveAsync(
+                AssessmentSchedulingTenantService.AddAudit(
+            db,
+            assignment.Id,
+            "AssessmentResourceAssignment",
+            assignment.AssessmentId,
+            calendarItemId: null,
+            current,
+            organizationId,
+            "ResourceAssignmentEnded",
+            new
+            {
+                assignment.ResourceRoleDefinitionId,
+                assignment.AssignedUserId,
+                assignment.EffectiveToUtc,
+                Reason =
+                    request.Reason
+            });
+await SaveAsync(
             db,
             cancellationToken);
     }

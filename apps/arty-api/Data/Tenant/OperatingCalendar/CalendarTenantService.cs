@@ -134,7 +134,16 @@ public sealed class CalendarTenantService
                 nameof(request.SourceType),
                 100);
 
-        await ValidateSourceAsync(
+                if (
+            string.Equals(
+                sourceType,
+                CalendarSourceTypes.Assessment,
+                StringComparison.Ordinal))
+        {
+            throw Validation(
+                "Assessment schedules must be created through the dedicated scheduling API.");
+        }
+await ValidateSourceAsync(
             db,
             request.AssessmentId,
             sourceType,
@@ -267,7 +276,16 @@ public sealed class CalendarTenantService
                 itemId,
                 cancellationToken);
 
-        await ValidateAssessmentAsync(
+                if (
+            string.Equals(
+                item.SourceType,
+                CalendarSourceTypes.Assessment,
+                StringComparison.Ordinal))
+        {
+            throw Conflict(
+                "Assessment schedules must be changed through the dedicated scheduling API.");
+        }
+await ValidateAssessmentAsync(
             db,
             item.AssessmentId,
             requireMutable: true,
@@ -374,7 +392,16 @@ public sealed class CalendarTenantService
                 itemId,
                 cancellationToken);
 
-        await ValidateAssessmentAsync(
+                if (
+            string.Equals(
+                item.SourceType,
+                CalendarSourceTypes.Assessment,
+                StringComparison.Ordinal))
+        {
+            throw Conflict(
+                "Assessment schedules must be changed through the dedicated scheduling API.");
+        }
+await ValidateAssessmentAsync(
             db,
             item.AssessmentId,
             requireMutable: true,
@@ -505,7 +532,16 @@ public sealed class CalendarTenantService
                 itemId,
                 cancellationToken);
 
-        await ValidateAssessmentAsync(
+                if (
+            string.Equals(
+                item.SourceType,
+                CalendarSourceTypes.Assessment,
+                StringComparison.Ordinal))
+        {
+            throw Conflict(
+                "Assessment schedules must be changed through the dedicated scheduling API.");
+        }
+await ValidateAssessmentAsync(
             db,
             item.AssessmentId,
             requireMutable: true,

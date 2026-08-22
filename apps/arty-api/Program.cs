@@ -301,6 +301,8 @@ builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Poam.PoamCloseoutTenantService>();
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.OperatingCalendar.CalendarTenantService>();
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.OperatingCalendar.AssessmentSchedulingTenantService>();
 
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.WorkManagement.WorkManagementTenantService>();
@@ -604,6 +606,8 @@ Arty.Api.Endpoints.PoamEndpoints
 
 Arty.Api.Endpoints.CalendarEndpoints
     .MapCalendarEndpoints(app);
+Arty.Api.Endpoints.AssessmentSchedulingEndpoints
+    .MapAssessmentSchedulingEndpoints(app);
 Arty.Api.Endpoints.WorkManagementEndpoints
     .MapWorkManagementEndpoints(app);
 

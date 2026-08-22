@@ -86,6 +86,23 @@ public static class CalendarModelConfiguration
                         x.IsArchived
                     });
 
+                /*
+                 * One durable canonical Assessment schedule.
+                 * Legacy/noncanonical Assessment-source rows
+                 * without the stable key do not participate.
+                 */
+                entity.HasIndex(
+                        x => new
+                        {
+                            x.SourceType,
+                            x.SourceStableKey
+                        })
+                    .IsUnique()
+                    .HasFilter(
+                        "\"SourceType\" = 'Assessment' AND \"SourceStableKey\" IS NOT NULL")
+                    .HasDatabaseName(
+                        "UX_compliance_calendar_assessment_source");
+
                 entity.HasOne<Assessment>()
                     .WithMany()
                     .HasForeignKey(x => x.AssessmentId)
@@ -169,6 +186,76 @@ public static class CalendarModelConfiguration
                     .WithMany()
                     .HasForeignKey(x => x.CalendarItemId)
                     .OnDelete(DeleteBehavior.Restrict);
+            });
+
+        modelBuilder.Entity<CalendarSchedulingSettings>(
+            entity =>
+            {
+                entity.ToTable(
+                    "calendar_scheduling_settings");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.TimeZoneId)
+                    .HasMaxLength(200)
+                    .IsRequired();
+
+                entity.Property(x => x.ConcurrencyToken)
+                    .IsConcurrencyToken()
+                    .IsRequired();
+
+                entity.HasIndex(x => x.TargetOrganizationId)
+                    .IsUnique()
+                    .HasDatabaseName(
+                        "UX_calendar_scheduling_settings_target");
+            });
+
+        modelBuilder.Entity<CalendarSchedulingAuditEvent>(
+            entity =>
+            {
+                entity.ToTable(
+                    "calendar_scheduling_audit_events");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.EntityType)
+                    .HasMaxLength(100)
+                    .IsRequired();
+
+                entity.Property(x => x.Action)
+                    .HasMaxLength(150)
+                    .IsRequired();
+
+                entity.Property(x => x.DetailJson)
+                    .HasColumnType("jsonb");
+
+                entity.Property(x => x.AccessPath)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(x => x.Designation)
+                    .HasMaxLength(50);
+
+                entity.HasIndex(
+                    x => new
+                    {
+                        x.TargetOrganizationId,
+                        x.CreatedAtUtc
+                    });
+
+                entity.HasIndex(x => x.AssessmentId);
+
+                entity.HasIndex(x => x.CalendarItemId);
+
+                entity.HasIndex(x => x.AccessGrantId);
+
+                entity.HasIndex(
+                    x => new
+                    {
+                        x.EntityType,
+                        x.EntityId,
+                        x.CreatedAtUtc
+                    });
             });
     }
 }
