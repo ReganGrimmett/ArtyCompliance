@@ -6830,6 +6830,73 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("compliance_calendar_reminders", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.OperatingCalendar.ExternalSync.CalendarExternalSynchronization", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ComplianceCalendarItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ConflictReason")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ExternalCalendarItemId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("ModifiedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ProviderType")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SyncFingerprint")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CalendarExternalSynchronizations");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.OperatingCalendar.ExternalSync.CalendarSynchronizationHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CalendarExternalSynchronizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("NewStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PreviousStatus")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CalendarSynchronizationHistory");
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Poam.AssessmentPoamCloseoutAssessment", b =>
                 {
                     b.Property<Guid>("Id")
