@@ -1,4 +1,4 @@
-using Arty.Api.Data;
+﻿using Arty.Api.Data;
 using Arty.Api.Endpoints;
 using Arty.Api.Services;
 using Arty.Api.Services.Authentication;
@@ -579,6 +579,11 @@ app.MapArtifactEvidenceReuseCandidateEndpoints();
 app.MapArtifactLifecycleEndpoints();
 app.MapArtifactUploadEndpoints();
 app.MapAssessmentWorkflowEndpoints();
+app.MapAssessmentWorkspaceEndpoints();
+app.MapAssessmentQaEndpoints();
+app.MapAssessmentQaMutationEndpoints();
+app.MapAssessmentQaCompletionEndpoints();
+app.MapAssessmentLifecycleEndpoints();
 app.MapArtifactQuarantineEndpoints();
 app.MapTechnologyRegistryEndpoints();
 app.MapAssessmentFrameworkEndpoints();
@@ -640,3 +645,4 @@ app.MapTagEndpoints();
 
 app.Run();
 public partial class Program { }
+

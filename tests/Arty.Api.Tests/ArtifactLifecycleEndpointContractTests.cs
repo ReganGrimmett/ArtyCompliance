@@ -98,14 +98,21 @@ public sealed class ArtifactLifecycleEndpointContractTests
                     x =>
                         x.RoutePattern.RawText?
                             .Contains(
-                                "/lifecycle",
+                                "/artifacts/",
                                 StringComparison.Ordinal) ==
-                            true ||
-                        x.RoutePattern.RawText?
-                            .Contains(
-                                "/versions/replace",
-                                StringComparison.Ordinal) ==
-                            true)
+                            true &&
+                        (
+                            x.RoutePattern.RawText?
+                                .Contains(
+                                    "/lifecycle",
+                                    StringComparison.Ordinal) ==
+                                true ||
+                            x.RoutePattern.RawText?
+                                .Contains(
+                                    "/versions/replace",
+                                    StringComparison.Ordinal) ==
+                                true
+                        ))
                 .ToArray();
 
         Assert.NotEmpty(
