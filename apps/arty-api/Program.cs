@@ -1,4 +1,4 @@
-using Arty.Api.Data;
+﻿using Arty.Api.Data;
 using Arty.Api.Endpoints;
 using Arty.Api.Services;
 using Arty.Api.Services.Authentication;
@@ -616,6 +616,7 @@ Arty.Api.Endpoints.ReadinessEndpoints
 
 Arty.Api.Endpoints.AssessmentExecutionEndpoints
     .MapAssessmentExecutionEndpoints(app);
+app.MapDashboardEndpoints();
 Arty.Api.Endpoints.ArtimationJobEndpoints
     .MapArtimationJobEndpoints(app);
 
