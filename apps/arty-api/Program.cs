@@ -631,5 +631,7 @@ Arty.Api.Endpoints.Step180SharePointEndpoints
 app.MapStep181ProviderOperationsEndpoints();
 app.MapStep182DeploymentEndpoints();
 
+app.MapNotificationEndpoints();
+
 app.Run();
 public partial class Program { }
