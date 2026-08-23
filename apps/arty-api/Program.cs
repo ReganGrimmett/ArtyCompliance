@@ -45,10 +45,16 @@ builder.Services.AddDbContext<ArtyDbContext>(options =>
 builder.Services.AddScoped<TenantDbContextResolver>();
 
 builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Workspace.AssessmentWorkspaceReadService>();
+
+builder.Services.AddScoped<
     AssessmentClosureSnapshotService>();
 
 builder.Services.AddScoped<
     AssessmentReportingService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Reporting.AssessmentReportingProjectionService>();
 
 builder.Services.AddScoped<
     Arty.Api.Services.Authority.OrganizationDataAuthorityResolver>();
@@ -649,6 +655,7 @@ app.MapStep182DeploymentEndpoints();
 app.MapNotificationEndpoints();
 
 app.MapTagEndpoints();
+app.MapAssessmentClosureEndpoints();
 
 app.Run();
 public partial class Program { }

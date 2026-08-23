@@ -1,5 +1,6 @@
 ﻿using Arty.Api.Data.Tenant.Closure;
 using Arty.Api.Services;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -17,6 +18,7 @@ public sealed class AssessmentClosureSnapshotService
     }
 
     public async Task<AssessmentClosureSnapshot> CreateAsync(
+        Guid organizationId,
         Guid assessmentId,
         string outcome,
         decimal score,
@@ -29,7 +31,7 @@ public sealed class AssessmentClosureSnapshotService
     {
         await using var db =
             await _resolver.CreateAsync(
-                assessmentId,
+                organizationId,
                 cancellationToken);
 
         var payload =
@@ -73,5 +75,54 @@ public sealed class AssessmentClosureSnapshotService
 
         return snapshot;
     }
-}
 
+
+    public async Task<AssessmentClosureSnapshot?>
+        GetAsync(
+            Guid organizationId,
+            Guid assessmentId,
+            CancellationToken cancellationToken = default)
+    {
+        await using var db =
+            await _resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        return await db.AssessmentClosureSnapshots
+            .AsNoTracking()
+            .Where(
+                x =>
+                    x.AssessmentId ==
+                    assessmentId)
+            .OrderByDescending(
+                x =>
+                    x.CreatedAtUtc)
+            .FirstOrDefaultAsync(
+                cancellationToken);
+    }
+
+
+    public async Task<List<AssessmentClosureSnapshot>>
+        GetHistoryAsync(
+            Guid organizationId,
+            Guid assessmentId,
+            CancellationToken cancellationToken = default)
+    {
+        await using var db =
+            await _resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        return await db.AssessmentClosureSnapshots
+            .AsNoTracking()
+            .Where(
+                x =>
+                    x.AssessmentId ==
+                    assessmentId)
+            .OrderByDescending(
+                x =>
+                    x.CreatedAtUtc)
+            .ToListAsync(
+                cancellationToken);
+    }
+}
