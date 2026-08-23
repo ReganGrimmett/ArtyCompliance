@@ -40,7 +40,7 @@ import {
 
 import AssessmentWorkspaceHeader from './components/AssessmentWorkspaceHeader'
 import AssessmentWorkspaceOverview from './components/workspace/AssessmentWorkspaceOverview'
-import AssessmentRequirementsPanel from './components/workspace/AssessmentRequirementsPanel'
+import AssessmentRequirementsWorkspace from './components/workspace/AssessmentRequirementsWorkspace'
 import AssessmentWorkspaceSectionPanel from './components/workspace/AssessmentWorkspaceSectionPanel'
 
 
@@ -171,7 +171,7 @@ export default function AssessmentWorkspacePage() {
 
 
   if (loading) {
-    return (
+return (
       <Box
         sx={{
           display:'flex',
@@ -186,7 +186,7 @@ export default function AssessmentWorkspacePage() {
 
 
   if (error) {
-    return (
+return (
       <Alert severity="error">
         {error}
       </Alert>
@@ -198,15 +198,13 @@ export default function AssessmentWorkspacePage() {
     !assessment ||
     !execution
   ) {
-    return (
+return (
       <Alert severity="warning">
         Assessment data unavailable.
       </Alert>
     )
   }
-
-
-  return (
+return (
     <Stack spacing={3}>
 
       <AssessmentWorkspaceHeader
@@ -237,7 +235,7 @@ export default function AssessmentWorkspacePage() {
         section === 'requirements' ||
         section === 'overview'
         ? (
-          <AssessmentRequirementsPanel
+          <AssessmentRequirementsWorkspace
             execution={execution}
           />
         )
