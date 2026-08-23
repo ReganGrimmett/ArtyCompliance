@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Arty.Api.Data.Tenant.Entities;
 
@@ -113,5 +113,3 @@ public sealed class AssessmentQaHistory
     public DateTime CreatedAtUtc { get; set; } =
         DateTime.UtcNow;
 }
-
-

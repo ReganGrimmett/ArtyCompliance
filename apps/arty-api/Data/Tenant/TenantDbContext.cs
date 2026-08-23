@@ -1,4 +1,4 @@
-﻿using Arty.Api.Data.Tenant.Entities;
+using Arty.Api.Data.Tenant.Entities;
 using Arty.Api.Data.Tenant.Productivity;
 using Arty.Api.Data.Tenant.Documents;
 using Arty.Api.Data.Tenant.Findings;
@@ -811,4 +811,3 @@ public partial class TenantDbContext : DbContext
         });
     }
 }
-
