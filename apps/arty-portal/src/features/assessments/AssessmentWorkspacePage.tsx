@@ -1,4 +1,6 @@
 import AssessmentApplicabilityPanel from './AssessmentApplicabilityPanel'
+import AssessmentFrameworkTree from './components/AssessmentFrameworkTree'
+import AssessmentWorkspaceHeader from './components/AssessmentWorkspaceHeader'
 import { assessmentEvidencePath } from '../evidence/evidenceModel'
 
 import {
@@ -46,7 +48,6 @@ import {
   getAssessmentExecution,
   updateAssessmentDetermination,
   updateAssessmentNarrative,
-  type AssessmentExecutionNode,
   type AssessmentExecutionWorkspace,
 } from '../../services/api/assessmentExecution'
 
@@ -60,7 +61,6 @@ import {
 } from '../../auth/permissions'
 
 import {
-  flattenHierarchy,
 } from '../frameworks/frameworkHierarchyModel'
 
 function errorMessage(
@@ -104,65 +104,6 @@ function errorMessage(
   return caught instanceof Error
     ? caught.message
     : 'The assessment operation failed.'
-}
-
-function determinationLabel(
-  value: string,
-) {
-  switch (value) {
-    case 'Met':
-      return 'MET'
-
-    case 'NotMet':
-      return 'NOT MET'
-
-    case 'NotApplicable':
-      return 'N/A'
-
-    case 'NeedsEvidence':
-      return 'Needs evidence'
-
-    default:
-      return value
-  }
-}
-
-function depthFor(
-  node: AssessmentExecutionNode,
-  nodes:
-    readonly AssessmentExecutionNode[],
-) {
-  const byId =
-    new Map(
-      nodes.map(
-        item => [
-          item.assessmentFrameworkNodeId,
-          item,
-        ],
-      ),
-    )
-
-  let depth = 0
-  let parentId =
-    node.parentAssessmentNodeId
-
-  while (
-    parentId &&
-    depth < 12
-  ) {
-    const parent =
-      byId.get(parentId)
-
-    if (!parent) {
-      break
-    }
-
-    depth++
-    parentId =
-      parent.parentAssessmentNodeId
-  }
-
-  return depth
 }
 
 export default function AssessmentWorkspacePage() {
@@ -753,6 +694,14 @@ export default function AssessmentWorkspacePage() {
 
       {execution && (
         <>
+          <AssessmentWorkspaceHeader
+            assessment={assessment}
+            onBack={() =>
+              navigate('/assessments')
+            }
+          />
+
+
           <AssessmentApplicabilityPanel
             organizationId={
               organizationId
@@ -923,106 +872,14 @@ export default function AssessmentWorkspacePage() {
                   Framework hierarchy
                 </Typography>
 
-                <Stack spacing={0.7}>
-                  {flattenHierarchy(
-                    execution.nodes,
-                    node =>
-                      node.assessmentFrameworkNodeId,
-                    node =>
-                      node.parentAssessmentNodeId,
-                    node => node.sortOrder,
-                    node => node.code,
-                  ).map(({ node }) => {
-                      const selected =
-                        node
-                          .assessmentFrameworkNodeId ===
-                        selectedNodeId
-
-                      const depth =
-                        depthFor(
-                          node,
-                          execution.nodes,
-                        )
-
-                      return (
-                        <Paper
-                          key={
-                            node
-                              .assessmentFrameworkNodeId
-                          }
-                          variant="outlined"
-                          onClick={() =>
-          selectExecutionNode(
-            node,
-          )
-        }
-                          sx={{
-                            p: 1.35,
-                            pl:
-                              1.35 +
-                              depth * 1.8,
-                            cursor:
-                              'pointer',
-                            borderColor:
-                              selected
-                                ? 'primary.main'
-                                : 'divider',
-                            bgcolor:
-                              selected
-                                ? 'action.selected'
-                                : 'transparent',
-                          }}
-                        >
-                          <Stack
-                            direction="row"
-                            spacing={1}
-                            sx={{
-                              justifyContent:
-                                'space-between',
-                              alignItems:
-                                'center',
-                            }}
-                          >
-                            <Box
-                              sx={{
-                                minWidth: 0,
-                              }}
-                            >
-                              <Typography
-                                variant="body2"
-                                sx={{
-                                  fontWeight:
-                                    selected
-                                      ? 750
-                                      : 600,
-                                }}
-                              >
-                                {node.code
-                                  ? `${node.code} — ${node.title}`
-                                  : node.title}
-                              </Typography>
-
-                              <Typography
-                                variant="caption"
-                                color="text.secondary"
-                              >
-                                {node.displayType}
-                              </Typography>
-                            </Box>
-
-                            {node.isAssessable && (
-                              <Chip
-                                size="small"
-                                label={determinationLabel(
-                                  node.evaluationState,
-                                )}
-                              />
-                            )}
-                          </Stack>
-                        </Paper>
+                <AssessmentFrameworkTree
+                  nodes={execution.nodes}
+                  selectedNodeId={selectedNodeId}
+                  onSelect={node =>
+                    selectExecutionNode(node)
+                  }
+/>
                       )
-                    })}
-                </Stack>
               </CardContent>
             </Card>
 

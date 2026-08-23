@@ -39,6 +39,12 @@ import {
   type AssessmentSummary,
 } from '../../services/api/assessments'
 
+import AssessmentSummaryCards from "./components/AssessmentSummaryCards";
+import AssessmentListToolbar from "./components/AssessmentListToolbar";
+import {
+  filterAssessments,
+} from "./assessmentListModel";
+
 import {
   getFramework,
   getFrameworkVersion,
@@ -120,6 +126,12 @@ function statusColor(
 }
 
 export default function AssessmentsPage() {
+  const [search, setSearch] =
+    useState("");
+
+  const [statusFilter, setStatusFilter] =
+    useState("");
+
   const navigate =
     useNavigate()
 
@@ -390,6 +402,16 @@ export default function AssessmentsPage() {
     )
   }
 
+
+  const visibleAssessments =
+    filterAssessments(
+      assessments,
+      {
+        search,
+        status: statusFilter,
+      },
+    );
+
   return (
     <Stack spacing={3}>
       <Stack
@@ -464,6 +486,17 @@ export default function AssessmentsPage() {
         </Alert>
       )}
 
+      <AssessmentSummaryCards
+        assessments={assessments}
+      />
+
+      <AssessmentListToolbar
+        search={search}
+        status={statusFilter}
+        onSearchChange={setSearch}
+        onStatusChange={setStatusFilter}
+      />
+
       {assessments.length === 0 && (
         <Card>
           <CardContent
@@ -514,7 +547,7 @@ export default function AssessmentsPage() {
           gap: 2.5,
         }}
       >
-        {assessments.map(
+        {visibleAssessments.map(
           assessment => (
             <Paper
               key={assessment.id}
