@@ -1,4 +1,5 @@
-﻿using Arty.Api.Data;
+using Arty.Api.Data.Tenant.Services;
+using Arty.Api.Data;
 using Arty.Api.Endpoints;
 using Arty.Api.Services;
 using Arty.Api.Services.Authentication;
@@ -42,6 +43,12 @@ builder.Services.AddDbContext<ArtyDbContext>(options =>
 
 // Existing Services
 builder.Services.AddScoped<TenantDbContextResolver>();
+
+builder.Services.AddScoped<
+    AssessmentClosureSnapshotService>();
+
+builder.Services.AddScoped<
+    AssessmentReportingService>();
 
 builder.Services.AddScoped<
     Arty.Api.Services.Authority.OrganizationDataAuthorityResolver>();
@@ -645,4 +652,6 @@ app.MapTagEndpoints();
 
 app.Run();
 public partial class Program { }
+
+
 

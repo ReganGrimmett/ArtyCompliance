@@ -1,4 +1,4 @@
-using Arty.Api.Data.Tenant.Entities;
+﻿using Arty.Api.Data.Tenant.Entities;
 using Arty.Api.Data.Tenant.Productivity;
 using Arty.Api.Data.Tenant.Documents;
 using Arty.Api.Data.Tenant.Findings;
@@ -162,6 +162,9 @@ public partial class TenantDbContext : DbContext
             modelBuilder);
 
         AssessmentExecutionModelConfiguration.Configure(
+            modelBuilder);
+
+        ClosureReportingModelConfiguration.Configure(
             modelBuilder);
 
         modelBuilder.ConfigureArtifactDefinitionPersistence();
@@ -808,3 +811,4 @@ public partial class TenantDbContext : DbContext
         });
     }
 }
+

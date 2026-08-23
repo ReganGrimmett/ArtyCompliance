@@ -359,6 +359,58 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("assessment_assurance_reviews", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Closure.AssessmentClosureSnapshot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AssessorNotes")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ConfigurationSnapshot")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EvidenceReferenceSnapshot")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("FinalScore")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ProviderNotes")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RequirementStateSnapshot")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SnapshotHash")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.ToTable("AssessmentClosureSnapshots");
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Deployment.TenantDeploymentHistory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4484,6 +4536,38 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("assessment_in_scope_technologies", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentLifecycleTransitionHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ActorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FromStatus")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AssessmentLifecycleTransitionHistories");
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentLineage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -8124,6 +8208,62 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasDatabaseName("IX_assessment_readiness_fingerprint");
 
                     b.ToTable("assessment_readiness_snapshots", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Reporting.AssessmentPortfolioReadModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Score")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.ToTable("AssessmentPortfolioReadModels");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Reporting.EvidenceHealthReadModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("MissingArtifacts")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TotalArtifacts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.ToTable("EvidenceHealthReadModels");
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Ssp.AssessmentSystemSecurityPlan", b =>
