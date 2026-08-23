@@ -8054,6 +8054,57 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("assessment_system_security_plans", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Tags.TenantTag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Color")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TenantTags");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Tags.TenantTagAssignment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("EntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("TagId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TenantTagAssignments");
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.WorkManagement.AssessmentResourceAssignment", b =>
                 {
                     b.Property<Guid>("Id")

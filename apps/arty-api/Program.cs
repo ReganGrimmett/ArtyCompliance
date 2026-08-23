@@ -267,6 +267,9 @@ builder.Services.AddSingleton<
     Arty.Api.Services.Deployment.DeploymentRuntimeProfile>();
 
 builder.Services.AddScoped<
+    Arty.Api.Services.Tags.TagTenantService>();
+
+builder.Services.AddScoped<
     Arty.Api.Services.Storage.OrganizationStorageBindingResolver>();
 
 builder.Services.AddScoped<
@@ -632,6 +635,8 @@ app.MapStep181ProviderOperationsEndpoints();
 app.MapStep182DeploymentEndpoints();
 
 app.MapNotificationEndpoints();
+
+app.MapTagEndpoints();
 
 app.Run();
 public partial class Program { }

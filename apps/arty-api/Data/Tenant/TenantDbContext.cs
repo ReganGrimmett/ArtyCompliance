@@ -130,6 +130,8 @@ public partial class TenantDbContext : DbContext
     public DbSet<ManagedDocumentRegistryAuditEvent>
         ManagedDocumentRegistryAuditEvents =>
             Set<ManagedDocumentRegistryAuditEvent>();
+    partial void ConfigureTags(ModelBuilder modelBuilder);
+
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)
     {
