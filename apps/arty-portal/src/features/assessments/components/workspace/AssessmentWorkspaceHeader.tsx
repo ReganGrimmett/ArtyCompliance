@@ -9,15 +9,31 @@ import type {
   AssessmentWorkspaceReadModel,
 } from "../../../../services/api/assessmentWorkspace"
 
+import type {
+  AssessmentWorkspaceSection,
+} from "./AssessmentWorkspaceSection"
+
+import {
+  createAssessmentWorkspaceHeaderContext,
+} from "../../models/assessmentWorkspaceHeaderModel"
+
 
 interface Props {
   workspace: AssessmentWorkspaceReadModel
+  section?: AssessmentWorkspaceSection
 }
 
 
 export default function AssessmentWorkspaceHeader({
   workspace,
+  section = "overview",
 }: Props) {
+
+  const context =
+    createAssessmentWorkspaceHeaderContext(
+      workspace,
+      section,
+    )
 
   return (
     <Box
@@ -42,7 +58,7 @@ export default function AssessmentWorkspaceHeader({
               fontWeight: 700,
             }}
           >
-            Assessment Workspace
+            {context.assessmentName}
           </Typography>
 
 
@@ -50,7 +66,7 @@ export default function AssessmentWorkspaceHeader({
             variant="body2"
             color="text.secondary"
           >
-            Assessment execution and compliance management workspace
+            {context.organizationName}
           </Typography>
 
         </Box>
@@ -75,7 +91,7 @@ export default function AssessmentWorkspaceHeader({
 
 
           <Chip
-            label={`Progress: ${workspace.progress}%`}
+            label={`Progress: ${context.completionPercentage}%`}
           />
 
         </Box>
@@ -88,6 +104,12 @@ export default function AssessmentWorkspaceHeader({
             flexWrap: "wrap",
           }}
         >
+
+          <Chip
+            variant="outlined"
+            label={`Section: ${section}`}
+          />
+
 
           <Chip
             variant="outlined"

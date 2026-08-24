@@ -132,6 +132,7 @@ export default function AssessmentWorkspaceContainer({
   return (
     <AssessmentWorkspaceLayout
       workspace={workspace}
+      section={section}
     >
 
       <AssessmentWorkspaceNavigation

@@ -1,6 +1,11 @@
-import type {
+﻿import type {
   AssessmentWorkspaceSection,
 } from "../components/workspace/AssessmentWorkspaceSection"
+
+import type {
+  AssessmentWorkspaceReadModel,
+} from "../../../services/api/assessmentWorkspace"
+
 
 export interface AssessmentWorkspaceHeaderContext {
   assessmentName: string
@@ -10,14 +15,43 @@ export interface AssessmentWorkspaceHeaderContext {
   completionPercentage: number
 }
 
+
 export function createAssessmentWorkspaceHeaderContext(
-  currentSection: AssessmentWorkspaceSection,
+  workspaceOrSection:
+    | AssessmentWorkspaceReadModel
+    | AssessmentWorkspaceSection,
+  currentSection?: AssessmentWorkspaceSection,
 ): AssessmentWorkspaceHeaderContext {
+
+  const hasWorkspace =
+    typeof workspaceOrSection !== "string"
+
+
+  const workspace = hasWorkspace
+    ? workspaceOrSection
+    : undefined
+
+
+  const section =
+    hasWorkspace
+      ? currentSection ?? "overview"
+      : workspaceOrSection
+
+
   return {
-    assessmentName: "",
-    organizationName: "",
-    status: "Preparation",
-    currentSection,
-    completionPercentage: 0,
+    assessmentName:
+      "Assessment Workspace",
+
+    organizationName:
+      "Organization",
+
+    status:
+      "Preparation",
+
+    currentSection:
+      section,
+
+    completionPercentage:
+      workspace?.progress ?? 0,
   }
 }

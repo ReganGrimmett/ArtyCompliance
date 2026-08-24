@@ -16,6 +16,7 @@ import AssessmentWorkspaceHeader from "./AssessmentWorkspaceHeader"
 
 interface Props {
   workspace: AssessmentWorkspaceReadModel
+  section?: import("./AssessmentWorkspaceSection").AssessmentWorkspaceSection
   children: ReactNode
 }
 
