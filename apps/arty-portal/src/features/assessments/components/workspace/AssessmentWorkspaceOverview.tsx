@@ -138,7 +138,7 @@ export default function AssessmentWorkspaceOverview({
         >
           <AssessmentWorkspaceMetricCard
             label="Requirements"
-            value={execution.nodes.length}
+            value={execution.nodes?.length ?? 0}
             description="Assessment execution nodes"
           />
         </Grid>

@@ -7,6 +7,10 @@ import type {
   AssessmentWorkspaceReadModel,
 } from "../../../../services/api/assessmentWorkspace"
 
+import type {
+  AssessmentExecutionWorkspace,
+} from "../../../../services/api/assessmentExecution"
+
 import {
   getAssessmentWorkspace,
 } from "../../../../services/api/assessmentWorkspace"
@@ -18,16 +22,28 @@ import AssessmentWorkspaceErrorState from "./AssessmentWorkspaceErrorState"
 import AssessmentWorkspaceLayout from "./AssessmentWorkspaceLayout"
 import AssessmentWorkspaceContentRouter from "./AssessmentWorkspaceContentRouter"
 
+import {
+  type AssessmentWorkspaceSection,
+} from "./AssessmentWorkspaceSection"
+
+import {
+  AssessmentWorkspaceNavigation,
+} from "./AssessmentWorkspaceNavigation"
+
+import AssessmentWorkspaceErrorBoundary from "./AssessmentWorkspaceErrorBoundary"
+
 
 interface Props {
   organizationId: string
   assessmentId: string
+  execution: AssessmentExecutionWorkspace
 }
 
 
 export default function AssessmentWorkspaceContainer({
   organizationId,
   assessmentId,
+  execution,
 }: Props) {
 
   const [
@@ -40,6 +56,12 @@ export default function AssessmentWorkspaceContainer({
     error,
     setError,
   ] = useState<string | null>(null)
+
+
+  const [
+    section,
+    setSection,
+  ] = useState<AssessmentWorkspaceSection>("overview")
 
 
   useEffect(() => {
@@ -100,11 +122,25 @@ export default function AssessmentWorkspaceContainer({
     <AssessmentWorkspaceLayout
       workspace={workspace}
     >
-      <AssessmentWorkspaceContentRouter
-        section="overview"
-        workspace={workspace}
-        execution={workspace as any}
+
+      <AssessmentWorkspaceNavigation
+        value={section}
+        onChange={setSection}
       />
+
+
+      <AssessmentWorkspaceErrorBoundary>
+
+        <AssessmentWorkspaceContentRouter
+          section={section}
+          organizationId={organizationId}
+          assessmentId={assessmentId}
+          workspace={workspace}
+          execution={execution}
+        />
+
+      </AssessmentWorkspaceErrorBoundary>
+
     </AssessmentWorkspaceLayout>
   )
 

@@ -7,8 +7,16 @@ import type {
 } from "../../../../services/api/assessmentWorkspace"
 
 import AssessmentWorkspaceOverview from "./AssessmentWorkspaceOverview"
+import AssessmentFindingsWorkspace from "./AssessmentFindingsWorkspace"
+import AssessmentEvidenceWorkspace from "./AssessmentEvidenceWorkspace"
 import AssessmentRequirementsWorkspace from "./AssessmentRequirementsWorkspace"
 import AssessmentWorkspaceSectionPanel from "./AssessmentWorkspaceSectionPanel"
+
+import AssessmentDocumentsWorkspace from "./AssessmentDocumentsWorkspace"
+
+import AssessmentSSPWorkspace from "./AssessmentSSPWorkspace"
+
+
 
 import AssessmentQASubmissionWorkspace from "./AssessmentQASubmissionWorkspace"
 
@@ -32,6 +40,8 @@ import type {
 
 
 interface Props {
+  organizationId: string
+  assessmentId: string
   section: AssessmentWorkspaceSection
   workspace: AssessmentWorkspaceReadModel
   execution: AssessmentExecutionWorkspace
@@ -40,6 +50,8 @@ interface Props {
 
 export default function AssessmentWorkspaceContentRouter({
   section,
+  organizationId,
+  assessmentId,
   workspace,
   execution,
 }: Props) {
@@ -54,10 +66,60 @@ export default function AssessmentWorkspaceContentRouter({
   }
 
 
+
+  if (section === "evidence") {
+    return (
+      <AssessmentEvidenceWorkspace
+        organizationId={organizationId}
+        assessmentId={assessmentId}
+      />
+    )
+  }
+
   if (section === "requirements") {
     return (
       <AssessmentRequirementsWorkspace
         execution={execution}
+      />
+    )
+  }
+
+
+  if (section === "documents") {
+    return (
+      <AssessmentDocumentsWorkspace
+        organizationId={organizationId}
+        assessmentId={assessmentId}
+      />
+    )
+  }
+
+
+  if (section === "ssp") {
+    return (
+      <AssessmentSSPWorkspace
+        organizationId={organizationId}
+        assessmentId={assessmentId}
+      />
+    )
+  }
+
+
+
+  if (section === "findings") {
+    return (
+      <AssessmentFindingsWorkspace
+        organizationId={organizationId}
+        assessmentId={assessmentId}
+      />
+    )
+  }
+
+
+  if (section === "tasks") {
+    return (
+      <AssessmentWorkspaceSectionPanel
+        section={section}
       />
     )
   }

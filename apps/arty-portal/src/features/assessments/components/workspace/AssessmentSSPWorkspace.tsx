@@ -1,64 +1,114 @@
 import {
+  useEffect,
   useState,
 } from "react"
 
 import {
   Card,
   CardContent,
+  CircularProgress,
   Stack,
   Typography,
 } from "@mui/material"
 
-import AssessmentSSPEditor from "./AssessmentSSPEditor"
+import {
+  getAssessmentSsp,
+  getAssessmentSspEditingState,
+} from "../../../../services/api/ssp"
 
-import AssessmentSSPSectionStatus from "./AssessmentSSPSectionStatus"
 
-
-interface SSPSection {
-  id: string
-  title: string
+interface Props {
+  organizationId: string
+  assessmentId: string
 }
 
 
-const sections: SSPSection[] = [
-  {
-    id: "system",
-    title: "System Description",
-  },
-  {
-    id: "access",
-    title: "Access Control",
-  },
-  {
-    id: "configuration",
-    title: "Configuration Management",
-  },
-  {
-    id: "incident",
-    title: "Incident Response",
-  },
-]
-
-
-export default function AssessmentSSPWorkspace() {
+export default function AssessmentSSPWorkspace({
+  organizationId,
+  assessmentId,
+}: Props) {
 
   const [
-    selected,
-    setSelected,
-  ] = useState(sections[0])
+    ssp,
+    setSsp,
+  ] = useState<any>(null)
 
-  const sectionStatus = sections.map(section => ({
-    title: section.title,
-    status:
-      section.id === selected.id
-        ? "Draft"
-        : "Complete",
-  }))
+  const [
+    editingState,
+    setEditingState,
+  ] = useState<any>(null)
+
+  const [
+    loading,
+    setLoading,
+  ] = useState(true)
+
+
+  useEffect(() => {
+
+    let active = true
+
+    Promise.all([
+      getAssessmentSsp(
+        organizationId,
+        assessmentId,
+      ),
+      getAssessmentSspEditingState(
+        organizationId,
+        assessmentId,
+      ),
+    ])
+      .then(
+        ([
+          sspResult,
+          editingResult,
+        ]) => {
+
+          if (!active) {
+            return
+          }
+
+          setSsp(sspResult)
+          setEditingState(editingResult)
+
+        },
+      )
+      .catch(() => {
+
+        if (active) {
+          setSsp(null)
+          setEditingState(null)
+        }
+
+      })
+      .finally(() => {
+
+        if (active) {
+          setLoading(false)
+        }
+
+      })
+
+
+    return () => {
+      active = false
+    }
+
+  }, [
+    organizationId,
+    assessmentId,
+  ])
+
+
+  if (loading) {
+    return (
+      <CircularProgress />
+    )
+  }
 
 
   return (
     <Stack spacing={2}>
-
 
       <Typography
         variant="h6"
@@ -73,170 +123,38 @@ export default function AssessmentSSPWorkspace() {
       <Card
         variant="outlined"
       >
-
         <CardContent>
 
-          <Typography
-            variant="subtitle1"
-            sx={{
-              fontWeight: 700,
-            }}
-          >
+          <Typography>
             SSP Status
           </Typography>
 
-
           <Typography
-            variant="body2"
             color="text.secondary"
           >
-            Version 1.0 Ã‚Â· Draft
+            {
+              ssp
+                ? "SSP data loaded"
+                : "No SSP initialized"
+            }
           </Typography>
 
 
+          <Typography
+            sx={{
+              mt: 1,
+            }}
+          >
+            Editing State:
+            {
+              editingState
+                ? " Available"
+                : " Not available"
+            }
+          </Typography>
+
         </CardContent>
-
       </Card>
-
-
-      <Stack
-        direction={{
-          xs: "column",
-          lg: "row",
-        }}
-        spacing={2}
-      >
-
-
-        <Card
-          variant="outlined"
-          sx={{
-            minWidth: {
-              lg: 280,
-            },
-          }}
-        >
-
-          <CardContent>
-
-            <Typography
-              variant="subtitle1"
-              sx={{
-                fontWeight: 700,
-                mb: 2,
-              }}
-            >
-              SSP Sections
-            </Typography>
-
-
-            <Stack spacing={1}>
-
-              {
-                sections.map(section => (
-                  <Typography
-                    key={section.id}
-                    variant="body2"
-                    onClick={() => setSelected(section)}
-                    sx={{
-                      cursor: "pointer",
-                      fontWeight:
-                        selected.id === section.id
-                          ? 700
-                          : 400,
-                    }}
-                  >
-                    {section.title}
-                  </Typography>
-                ))
-              }
-
-            </Stack>
-
-          </CardContent>
-
-        </Card>
-
-
-        <Card
-          variant="outlined"
-          sx={{
-            flex: 1,
-          }}
-        >
-
-          <CardContent>
-
-            <Stack spacing={2}>
-
-
-              <Typography
-                variant="subtitle1"
-                sx={{
-                  fontWeight: 700,
-                }}
-              >
-                {selected.title}
-              </Typography>
-
-
-              <AssessmentSSPEditor
-                sectionTitle={selected.title}
-              />
-
-
-              <AssessmentSSPSectionStatus
-              sections={sectionStatus}
-            />
-
-
-              <Typography
-                variant="subtitle2"
-                sx={{
-                  fontWeight: 700,
-                }}
-              >
-                Related Requirements
-              </Typography>
-
-
-              <Typography variant="body2">
-                AC.L2-3.1.1
-              </Typography>
-
-
-              <Typography variant="body2">
-                AC.L2-3.1.2
-              </Typography>
-
-
-              <Typography
-                variant="subtitle2"
-                sx={{
-                  fontWeight: 700,
-                }}
-              >
-                Related Evidence
-              </Typography>
-
-
-              <Typography
-                variant="body2"
-                color="text.secondary"
-              >
-                Linked artifacts and evidence will appear here.
-              </Typography>
-
-
-            </Stack>
-
-
-          </CardContent>
-
-        </Card>
-
-
-      </Stack>
 
 
     </Stack>

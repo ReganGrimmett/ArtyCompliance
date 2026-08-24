@@ -55,7 +55,7 @@ export default function AssessmentRequirementsWorkspace({
 
 
       {
-        filteredNodes.map(node => (
+        (filteredNodes ?? []).map(node => (
           <AssessmentRequirementTreeNode
             key={node.nodeKey}
             node={node}

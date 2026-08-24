@@ -14,13 +14,20 @@ import AssessmentPOAMPanel from "./AssessmentPOAMPanel"
 
 
 interface Props {
+  organizationId: string
+  assessmentId: string
   node?: AssessmentExecutionNode | null
 }
 
 
 export default function AssessmentRequirementFindingsPanel({
+  organizationId,
+  assessmentId,
   node,
 }: Props) {
+
+  void organizationId
+  void assessmentId
 
   return (
     <Stack

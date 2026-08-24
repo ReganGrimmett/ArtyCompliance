@@ -186,6 +186,7 @@ return (
             <AssessmentWorkspaceContainer
         organizationId={organizationId}
         assessmentId={assessmentId}
+        execution={execution}
       />
     </Stack>
   )

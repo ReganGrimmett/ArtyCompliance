@@ -330,6 +330,8 @@ export default function AssessmentRequirementDetailPanel({
             tab === 3 &&
             <AssessmentRequirementFindingsPanel
               node={node}
+              organizationId={""}
+              assessmentId={""}
             />
           }
 

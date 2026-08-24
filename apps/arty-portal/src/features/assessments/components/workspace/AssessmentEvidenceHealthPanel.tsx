@@ -1,17 +1,126 @@
 import {
+  useEffect,
+  useState,
+} from "react"
+
+import {
   Card,
   CardContent,
-  Chip,
+  CircularProgress,
   Stack,
   Typography,
 } from "@mui/material"
 
+import {
+  getAssessmentEvidenceQaPolicy,
+  listEvidenceReuses,
+} from "../../../../services/api/evidence"
 
-export default function AssessmentEvidenceHealthPanel() {
+
+interface Props {
+  organizationId: string
+  assessmentId: string
+}
+
+
+export default function AssessmentEvidenceHealthPanel({
+  organizationId,
+  assessmentId,
+}: Props) {
+
+  const [
+    qaPolicy,
+    setQaPolicy,
+  ] = useState<any>(null)
+
+
+  const [
+    reuseCount,
+    setReuseCount,
+  ] = useState(0)
+
+
+  const [
+    loading,
+    setLoading,
+  ] = useState(true)
+
+
+  useEffect(() => {
+
+    let active = true
+
+
+    Promise.all([
+      getAssessmentEvidenceQaPolicy(
+        organizationId,
+        assessmentId,
+      ),
+      listEvidenceReuses(
+        organizationId,
+        assessmentId,
+      ),
+    ])
+      .then(
+        ([
+          policyResult,
+          reuseResult,
+        ]) => {
+
+          if (!active) {
+            return
+          }
+
+          setQaPolicy(
+            policyResult,
+          )
+
+          setReuseCount(
+            reuseResult.length,
+          )
+
+        },
+      )
+      .catch(() => {
+
+        if (active) {
+          setQaPolicy(null)
+          setReuseCount(0)
+        }
+
+      })
+      .finally(() => {
+
+        if (active) {
+          setLoading(false)
+        }
+
+      })
+
+
+    return () => {
+      active = false
+    }
+
+  }, [
+    organizationId,
+    assessmentId,
+  ])
+
+
+  if (loading) {
+    return (
+      <CircularProgress />
+    )
+  }
+
 
   return (
     <Card
       variant="outlined"
+      sx={{
+        mt: 2,
+      }}
     >
 
       <CardContent>
@@ -19,7 +128,7 @@ export default function AssessmentEvidenceHealthPanel() {
         <Stack spacing={1}>
 
           <Typography
-            variant="subtitle1"
+            variant="h6"
             sx={{
               fontWeight: 700,
             }}
@@ -28,26 +137,28 @@ export default function AssessmentEvidenceHealthPanel() {
           </Typography>
 
 
-          <Typography variant="body2">
-            Coverage: 78%
+          <Typography>
+            QA Approval Required:
+            {
+              qaPolicy?.requireQaApproval
+                ? " Yes"
+                : " No"
+            }
           </Typography>
 
 
-          <Typography variant="body2">
-            Collected: 142 / 182
+          <Typography>
+            Evidence Reuse Relationships:
+            {" "}
+            {reuseCount}
           </Typography>
 
 
-          <Typography variant="body2">
-            Missing Evidence: 40
+          <Typography
+            color="text.secondary"
+          >
+            Evidence governance controls are connected to the assessment scope.
           </Typography>
-
-
-          <Chip
-            size="small"
-            label="Needs Attention"
-          />
-
 
         </Stack>
 
