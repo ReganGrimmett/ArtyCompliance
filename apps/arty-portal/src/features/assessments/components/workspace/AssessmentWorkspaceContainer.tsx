@@ -3,6 +3,11 @@ import {
   useState,
 } from "react"
 
+import {
+  createAssessmentWorkspaceInteractionState,
+  transitionAssessmentWorkspaceSection,
+} from "../../models/assessmentWorkspaceInteractionModel"
+
 import type {
   AssessmentWorkspaceReadModel,
 } from "../../../../services/api/assessmentWorkspace"
@@ -22,9 +27,6 @@ import AssessmentWorkspaceErrorState from "./AssessmentWorkspaceErrorState"
 import AssessmentWorkspaceLayout from "./AssessmentWorkspaceLayout"
 import AssessmentWorkspaceContentRouter from "./AssessmentWorkspaceContentRouter"
 
-import {
-  type AssessmentWorkspaceSection,
-} from "./AssessmentWorkspaceSection"
 
 import {
   AssessmentWorkspaceNavigation,
@@ -63,13 +65,18 @@ export default function AssessmentWorkspaceContainer({
 
 
   const [
-    section,
-    setSection,
-  ] = useState<AssessmentWorkspaceSection>(
-    normalizeAssessmentWorkspaceSection(
-      new URLSearchParams(window.location.search).get("section") ?? undefined
-    )
+    interactionState,
+    setInteractionState,
+  ] = useState(
+    createAssessmentWorkspaceInteractionState(
+      normalizeAssessmentWorkspaceSection(
+        new URLSearchParams(window.location.search).get("section") ?? undefined
+      ),
+    ),
   )
+
+  const section =
+    interactionState.section
 
 
   useEffect(() => {
@@ -123,8 +130,7 @@ export default function AssessmentWorkspaceContainer({
   if (!workspace) {
     return (
       <AssessmentWorkspaceLoadingState
-        section={section}
-      />
+        />
     )
   }
 
@@ -132,20 +138,26 @@ export default function AssessmentWorkspaceContainer({
   return (
     <AssessmentWorkspaceLayout
       workspace={workspace}
-      section={section}
     >
 
       <AssessmentWorkspaceNavigation
         value={section}
-        onChange={setSection}
+        onChange={(nextSection) =>
+          setInteractionState(current =>
+            transitionAssessmentWorkspaceSection(
+              current,
+              nextSection,
+            ),
+          )
+        }
       />
 
 
       <AssessmentWorkspaceErrorBoundary>
 
         <AssessmentWorkspaceContentRouter
-          section={section}
-          organizationId={organizationId}
+              section={section}
+              organizationId={organizationId}
           assessmentId={assessmentId}
           workspace={workspace}
           execution={execution}
