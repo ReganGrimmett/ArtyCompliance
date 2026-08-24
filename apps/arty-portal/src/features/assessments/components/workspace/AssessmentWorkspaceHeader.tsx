@@ -5,29 +5,25 @@ import {
   Typography,
 } from "@mui/material"
 
-import type {
-  AssessmentWorkspaceReadModel,
-} from "../../../../services/api/assessmentWorkspace"
+import {
+  useAssessmentWorkspace,
+} from "./AssessmentWorkspaceContext"
 
-import type {
-  AssessmentWorkspaceSection,
-} from "./AssessmentWorkspaceSection"
 
 import {
   createAssessmentWorkspaceHeaderContext,
 } from "../../models/assessmentWorkspaceHeaderModel"
 
-
-interface Props {
-  workspace: AssessmentWorkspaceReadModel
-  section?: AssessmentWorkspaceSection
-}
+import AssessmentWorkspaceActionToolbar from "./AssessmentWorkspaceActionToolbar"
 
 
-export default function AssessmentWorkspaceHeader({
-  workspace,
-  section = "overview",
-}: Props) {
+export default function AssessmentWorkspaceHeader() {
+
+  const {
+    workspace,
+    section,
+  } =
+    useAssessmentWorkspace()
 
   const context =
     createAssessmentWorkspaceHeaderContext(
@@ -96,6 +92,8 @@ export default function AssessmentWorkspaceHeader({
 
         </Box>
 
+
+        <AssessmentWorkspaceActionToolbar />
 
         <Box
           sx={{

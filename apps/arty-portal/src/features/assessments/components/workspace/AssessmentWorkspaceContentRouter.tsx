@@ -16,6 +16,10 @@ import AssessmentDocumentsWorkspace from "./AssessmentDocumentsWorkspace"
 
 import AssessmentSSPWorkspace from "./AssessmentSSPWorkspace"
 
+import {
+  useAssessmentWorkspace,
+} from "./AssessmentWorkspaceContext"
+
 
 
 import AssessmentQASubmissionWorkspace from "./AssessmentQASubmissionWorkspace"
@@ -32,9 +36,7 @@ import {
   isAssessmentWorkspaceCapabilityAvailable,
 } from "../../models/assessmentWorkspaceCapabilityModel"
 
-import {
-  createAssessmentWorkspacePermissionContext,
-} from "../../models/assessmentWorkspacePermissionContext"
+
 
 import {
   resolveAssessmentWorkspaceLifecyclePresentation,
@@ -72,12 +74,9 @@ export default function AssessmentWorkspaceContentRouter({
   execution,
 }: Props) {
 
-  const permissionContext =
-    createAssessmentWorkspacePermissionContext(
-      {
-        canViewWorkspace: true,
-      },
-    )
+  const {
+    permissionContext,
+  } = useAssessmentWorkspace()
 
   const lifecyclePresentation =
     resolveAssessmentWorkspaceLifecyclePresentation(

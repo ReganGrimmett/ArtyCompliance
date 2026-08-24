@@ -38,7 +38,7 @@ import {
 
 import AssessmentWorkspaceErrorBoundary from "./AssessmentWorkspaceErrorBoundary"
 
-
+import { AssessmentWorkspaceProvider } from "./AssessmentWorkspaceContext"
 interface Props {
   organizationId: string
   assessmentId: string
@@ -136,6 +136,13 @@ export default function AssessmentWorkspaceContainer({
 
 
   return (
+    <AssessmentWorkspaceProvider
+      workspace={workspace}
+      organizationId={organizationId}
+      assessmentId={assessmentId}
+      execution={execution}
+    >
+
     <AssessmentWorkspaceLayout
       workspace={workspace}
     >
@@ -166,6 +173,8 @@ export default function AssessmentWorkspaceContainer({
       </AssessmentWorkspaceErrorBoundary>
 
     </AssessmentWorkspaceLayout>
+
+    </AssessmentWorkspaceProvider>
   )
 
 }

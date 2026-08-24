@@ -16,6 +16,7 @@ import type {
 
 import AssessmentWorkspaceMetricCard from "./AssessmentWorkspaceMetricCard"
 
+import AssessmentWorkspaceOverviewActions from "./AssessmentWorkspaceOverviewActions"
 import AssessmentExecutionStatusPanel from "./AssessmentExecutionStatusPanel"
 
 import AssessmentHealthSummary from "./AssessmentHealthSummary"
@@ -57,6 +58,7 @@ export default function AssessmentWorkspaceOverview({
         Assessment Overview
       </Typography>
 
+      <AssessmentWorkspaceOverviewActions />
 
       <AssessmentExecutionStatusPanel
         lifecycle={workspace.lifecycleStatus}

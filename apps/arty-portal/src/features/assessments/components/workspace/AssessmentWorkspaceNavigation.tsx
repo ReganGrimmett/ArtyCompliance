@@ -15,8 +15,8 @@ import {
 } from "../../models/assessmentWorkspaceCapabilities"
 
 import {
-  createAssessmentWorkspacePermissionContext,
-} from "../../models/assessmentWorkspacePermissionContext"
+  useAssessmentWorkspace,
+} from "./AssessmentWorkspaceContext"
 
 import {
   isAssessmentWorkspaceCapabilityAvailable,
@@ -28,22 +28,19 @@ interface Props {
   onChange: (
     value: AssessmentWorkspaceSection,
   ) => void
-  canViewWorkspace?: boolean
 }
 
 
 export function AssessmentWorkspaceNavigation({
   value,
   onChange,
-  canViewWorkspace = false,
 }: Props) {
 
-  const permissionContext =
-    createAssessmentWorkspacePermissionContext(
-      {
-        canViewWorkspace,
-      },
-    )
+  const {
+    permissionContext,
+  } =
+    useAssessmentWorkspace()
+
 
   const availableSections =
     assessmentWorkspaceSections.filter(
@@ -54,7 +51,7 @@ export function AssessmentWorkspaceNavigation({
         isAssessmentWorkspaceCapabilityAvailable(
           {
             section: section.id,
-            canView: canViewWorkspace,
+            canView: permissionContext.canViewWorkspace,
             permissionContext,
           },
         ),

@@ -22,7 +22,7 @@ interface Props {
 
 
 export default function AssessmentWorkspaceLayout({
-  workspace,
+
   children,
 }: Props) {
 
@@ -30,6 +30,7 @@ export default function AssessmentWorkspaceLayout({
     <Box
       sx={{
         width: "100%",
+        overflowX: "hidden",
         maxWidth: 1600,
         mx: "auto",
         px: {
@@ -40,11 +41,17 @@ export default function AssessmentWorkspaceLayout({
       }}
     >
 
-      <Stack spacing={3}>
+      <Stack
+  spacing={{
+    xs: 2,
+    md: 3,
+  }}
+  sx={{
+    width: "100%",
+  }}
+>
 
-        <AssessmentWorkspaceHeader
-          workspace={workspace}
-        />
+        <AssessmentWorkspaceHeader />
 
         {children}
 
