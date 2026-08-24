@@ -1,23 +1,33 @@
 import {
   useEffect,
+  useMemo,
   useState,
 } from "react"
 
 import {
   Card,
   CardContent,
+  Divider,
   Stack,
+  TextField,
   Typography,
+  MenuItem,
+  Button,
 } from "@mui/material"
 
 import {
   listAssessmentFindings,
+  getAssessmentFindingHistory,
   type AssessmentFindingSummary,
 } from "../../../../services/api/findings"
 
 import {
   listAssessmentPoamPlans,
+  type AssessmentPoamSummary,
 } from "../../../../services/api/poam"
+
+import AssessmentFindingDetailPanel from "./AssessmentFindingDetailPanel"
+
 
 
 interface Props {
@@ -31,21 +41,39 @@ export default function AssessmentFindingsWorkspace({
   assessmentId,
 }: Props) {
 
-  const [
-    findings,
-    setFindings,
-  ] = useState<AssessmentFindingSummary[]>([])
+  const [findings, setFindings] =
+    useState<AssessmentFindingSummary[]>([])
 
+  const [poamPlans, setPoamPlans] =
+    useState<AssessmentPoamSummary[]>([])
 
-  const [
-    poamCount,
-    setPoamCount,
-  ] = useState(0)
+  const [selectedFinding, setSelectedFinding] =
+    useState<AssessmentFindingSummary | null>(null)
+
+  const [, setHistory] =
+    useState<unknown[]>([])
+
+  const [search, setSearch] =
+    useState("")
+
+  const [severity, setSeverity] =
+    useState("")
+
+  const [status, setStatus] =
+    useState("")
+
+  const [loading, setLoading] =
+    useState(true)
+
+  const [error, setError] =
+    useState(false)
 
 
   useEffect(() => {
 
     let active = true
+
+    setLoading(true)
 
     Promise.all([
       listAssessmentFindings(
@@ -57,31 +85,34 @@ export default function AssessmentFindingsWorkspace({
         assessmentId,
       ),
     ])
-      .then(
-        ([
-          findingResult,
-          poamResult,
-        ]) => {
+      .then(([findingResult, poamResult]) => {
 
-          if (!active) {
-            return
-          }
+        if (!active) {
+          return
+        }
 
-          setFindings(
-            findingResult ?? [],
-          )
+        setFindings(
+          findingResult ?? [],
+        )
 
-          setPoamCount(
-            poamResult?.length ?? 0,
-          )
+        setPoamPlans(
+          poamResult ?? [],
+        )
 
-        },
-      )
+        setError(false)
+
+      })
       .catch(() => {
 
         if (active) {
-          setFindings([])
-          setPoamCount(0)
+          setError(true)
+        }
+
+      })
+      .finally(() => {
+
+        if (active) {
+          setLoading(false)
         }
 
       })
@@ -95,6 +126,99 @@ export default function AssessmentFindingsWorkspace({
     organizationId,
     assessmentId,
   ])
+
+
+  useEffect(() => {
+
+    if (!selectedFinding) {
+      setHistory([])
+      return
+    }
+
+    getAssessmentFindingHistory(
+      organizationId,
+      assessmentId,
+      selectedFinding.id,
+    )
+      .then(result => {
+
+        setHistory(
+          Array.isArray(result)
+            ? result
+            : [],
+        )
+
+      })
+      .catch(() => {
+
+        setHistory([])
+
+      })
+
+  }, [
+    organizationId,
+    assessmentId,
+    selectedFinding,
+  ])
+
+
+  const filteredFindings =
+    useMemo(() => {
+
+      return findings.filter(finding => {
+
+        const matchesSearch =
+          !search ||
+          finding.title
+            ?.toLowerCase()
+            .includes(
+              search.toLowerCase(),
+            )
+
+        const matchesSeverity =
+          !severity ||
+          finding.severity === severity
+
+        const matchesStatus =
+          !status ||
+          finding.status === status
+
+        return (
+          matchesSearch &&
+          matchesSeverity &&
+          matchesStatus
+        )
+
+      })
+
+    }, [
+      findings,
+      search,
+      severity,
+      status,
+    ])
+
+
+  if (loading) {
+
+    return (
+      <Typography>
+        Loading findings workspace...
+      </Typography>
+    )
+
+  }
+
+
+  if (error) {
+
+    return (
+      <Typography color="error">
+        Unable to load findings workspace.
+      </Typography>
+    )
+
+  }
 
 
   return (
@@ -113,13 +237,68 @@ export default function AssessmentFindingsWorkspace({
       <Card variant="outlined">
         <CardContent>
 
-          <Typography>
-            Findings
-          </Typography>
+          <Stack spacing={2}>
 
-          <Typography color="text.secondary">
-            {findings.length} findings linked to this assessment
-          </Typography>
+            <TextField
+              label="Search findings"
+              value={search}
+              onChange={(event) =>
+                setSearch(event.target.value)
+              }
+            />
+
+
+            <TextField
+              select
+              label="Severity"
+              value={severity}
+              onChange={(event) =>
+                setSeverity(event.target.value)
+              }
+            >
+              <MenuItem value="">
+                All
+              </MenuItem>
+
+              <MenuItem value="High">
+                High
+              </MenuItem>
+
+              <MenuItem value="Medium">
+                Medium
+              </MenuItem>
+
+              <MenuItem value="Low">
+                Low
+              </MenuItem>
+
+            </TextField>
+
+
+            <TextField
+              select
+              label="Status"
+              value={status}
+              onChange={(event) =>
+                setStatus(event.target.value)
+              }
+            >
+
+              <MenuItem value="">
+                All
+              </MenuItem>
+
+              <MenuItem value="Open">
+                Open
+              </MenuItem>
+
+              <MenuItem value="Closed">
+                Closed
+              </MenuItem>
+
+            </TextField>
+
+          </Stack>
 
         </CardContent>
       </Card>
@@ -129,15 +308,59 @@ export default function AssessmentFindingsWorkspace({
         <CardContent>
 
           <Typography>
-            POA&M Plans
+            Findings ({filteredFindings.length})
           </Typography>
 
-          <Typography color="text.secondary">
-            {poamCount} plans available
+
+          <Stack spacing={1} sx={{ mt: 2 }}>
+
+            {filteredFindings.map(finding => (
+
+              <Button
+                key={finding.id}
+                variant={
+                  selectedFinding?.id === finding.id
+                    ? "contained"
+                    : "outlined"
+                }
+                onClick={() =>
+                  setSelectedFinding(finding)
+                }
+              >
+
+                {finding.title ?? finding.id}
+
+              </Button>
+
+            ))}
+
+          </Stack>
+
+        </CardContent>
+      </Card>
+
+
+      <Divider />
+
+
+      <Card variant="outlined">
+        <CardContent>
+
+          <Typography>
+            POA&M Plans ({poamPlans.length})
           </Typography>
 
         </CardContent>
       </Card>
+
+
+      {selectedFinding && (
+
+        <AssessmentFindingDetailPanel
+          node={null}
+        />
+
+      )}
 
     </Stack>
   )

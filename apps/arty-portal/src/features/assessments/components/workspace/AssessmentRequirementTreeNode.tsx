@@ -1,14 +1,12 @@
-import AssessmentRequirementStatusChip from "./AssessmentRequirementStatusChip"
-
-import {
+﻿import {
   Box,
   ButtonBase,
   Collapse,
   Typography,
 } from "@mui/material"
 
-
 import {
+  useEffect,
   useState,
 } from "react"
 
@@ -16,11 +14,14 @@ import type {
   AssessmentExecutionNode,
 } from "../../../../services/api/assessmentExecution"
 
+import AssessmentRequirementStatusChip from "./AssessmentRequirementStatusChip"
+
 
 interface Props {
   node: AssessmentExecutionNode
   children: AssessmentExecutionNode[]
   selectedNodeKey?: string
+  expandedAll: boolean
   onSelect: (
     node: AssessmentExecutionNode,
   ) => void
@@ -31,17 +32,21 @@ export default function AssessmentRequirementTreeNode({
   node,
   children,
   selectedNodeKey,
+  expandedAll,
   onSelect,
 }: Props) {
 
   const [
     expanded,
     setExpanded,
-  ] = useState(true)
+  ] = useState(expandedAll)
 
 
-  const hasChildren =
-    children.length > 0
+  useEffect(() => {
+    setExpanded(expandedAll)
+  }, [
+    expandedAll,
+  ])
 
 
   return (
@@ -52,7 +57,6 @@ export default function AssessmentRequirementTreeNode({
         sx={{
           width: "100%",
           justifyContent: "flex-start",
-          textAlign: "left",
           p: 1,
           borderRadius: 1,
           backgroundColor:
@@ -65,80 +69,72 @@ export default function AssessmentRequirementTreeNode({
         <Typography
           variant="body2"
           sx={{
-            fontWeight:
-              node.isAssessable
-                ? 600
-                : 400,
+            fontWeight: node.isAssessable ? 700 : 500,
           }}
         >
-          {node.code}
+          {node.code} {node.title}
+
           {" "}
-          {node.title}
 
+          <AssessmentRequirementStatusChip
+            status={node.evaluationState}
+          />
 
-      <AssessmentRequirementStatusChip
-        status={node.evaluationState}
-      />
         </Typography>
 
       </ButtonBase>
 
 
       {
-        hasChildren
-        ? (
-          <Box
-            sx={{
-              ml: 2,
-            }}
+        children.length > 0 &&
+        <>
+
+          <ButtonBase
+            onClick={() =>
+              setExpanded(
+                value => !value,
+              )
+            }
           >
 
-            <ButtonBase
-              onClick={() =>
-                setExpanded(value => !value)
+            <Typography
+              variant="caption"
+              color="text.secondary"
+            >
+              {
+                expanded
+                  ? "Collapse"
+                  : "Expand"
               }
-            >
+            </Typography>
 
-              <Typography
-                variant="caption"
-                color="text.secondary"
-              >
-                {
-                  expanded
-                    ? "Collapse"
-                    : "Expand"
-                }
-              </Typography>
-
-            </ButtonBase>
+          </ButtonBase>
 
 
-            <Collapse
-              in={expanded}
-            >
+          <Collapse in={expanded}>
+
+            <Box sx={{ ml: 2 }}>
 
               {
                 children.map(child => (
-                  <Box
+
+                  <AssessmentRequirementTreeNode
                     key={child.nodeKey}
-                  >
+                    node={child}
+                    children={[]}
+                    selectedNodeKey={selectedNodeKey}
+                    expandedAll={expandedAll}
+                    onSelect={onSelect}
+                  />
 
-                    <AssessmentRequirementTreeNode
-                      node={child}
-                      children={[]}
-                      selectedNodeKey={selectedNodeKey}
-                      onSelect={onSelect}
-                    />
-
-                  </Box>
                 ))
               }
 
-            </Collapse>
+            </Box>
 
-          </Box>
-        )
-        : null
+          </Collapse>
+
+        </>
       }
 
     </Box>

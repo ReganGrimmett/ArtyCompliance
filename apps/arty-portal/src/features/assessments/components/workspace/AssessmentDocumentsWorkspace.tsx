@@ -1,12 +1,12 @@
-import {
+﻿import {
   useEffect,
+  useMemo,
   useState,
 } from "react"
 
 import {
-  Card,
-  CardContent,
   Stack,
+  TextField,
   Typography,
 } from "@mui/material"
 
@@ -15,10 +15,23 @@ import {
   type AssessmentDocumentWorkspace,
 } from "../../../../services/api/documents"
 
+import AssessmentDocumentCard from "./AssessmentDocumentCard"
+import AssessmentDocumentDetailPanel from "./AssessmentDocumentDetailPanel"
+
 
 interface Props {
   organizationId: string
   assessmentId: string
+}
+
+
+type AssessmentDocumentItem = {
+  id?: string
+  name?: string
+  version?: string
+  status?: string
+  updated?: string
+  locked?: boolean
 }
 
 
@@ -32,12 +45,20 @@ export default function AssessmentDocumentsWorkspace({
     setWorkspace,
   ] = useState<AssessmentDocumentWorkspace | null>(null)
 
+  const [
+    selectedDocument,
+    setSelectedDocument,
+  ] = useState<AssessmentDocumentItem | null>(null)
+
+  const [
+    search,
+    setSearch,
+  ] = useState("")
 
   const [
     loading,
     setLoading,
   ] = useState(true)
-
 
   const [
     error,
@@ -67,7 +88,7 @@ export default function AssessmentDocumentsWorkspace({
 
         if (active) {
           setError(
-            "Unable to load assessment documents."
+            "Unable to load assessment documents.",
           )
         }
 
@@ -89,6 +110,25 @@ export default function AssessmentDocumentsWorkspace({
     organizationId,
     assessmentId,
   ])
+
+
+  const documents =
+    useMemo(
+      () =>
+        ((workspace?.documents ?? []) as AssessmentDocumentItem[])
+          .filter(document =>
+            !search ||
+            document.name
+              ?.toLowerCase()
+              .includes(
+                search.toLowerCase(),
+              ),
+          ),
+      [
+        workspace,
+        search,
+      ],
+    )
 
 
   if (loading) {
@@ -122,20 +162,85 @@ export default function AssessmentDocumentsWorkspace({
       </Typography>
 
 
-      <Card
-        variant="outlined"
-      >
-        <CardContent>
+      <TextField
+        label="Search documents"
+        value={search}
+        onChange={(event) =>
+          setSearch(
+            event.target.value,
+          )
+        }
+      />
 
-          <Typography>
-            Documents Available:
-            {" "}
-            {workspace?.documents.length ?? 0}
-          </Typography>
+
+      <Stack spacing={2}>
+
+        {
+          documents.map((document, index) => (
+
+            <div
+              key={
+                document.id ??
+                index
+              }
+              onClick={() =>
+                setSelectedDocument(
+                  document,
+                )
+              }
+            >
+
+              <AssessmentDocumentCard
+                name={
+                  document.name ??
+                  "Untitled Document"
+                }
+                version={
+                  document.version ??
+                  "1.0"
+                }
+                status={
+                  document.status ??
+                  "Draft"
+                }
+                updated={
+                  document.updated ??
+                  "Unknown"
+                }
+                locked={
+                  document.locked
+                }
+              />
+
+            </div>
+
+          ))
+        }
+
+      </Stack>
 
 
-        </CardContent>
-      </Card>
+      {
+        selectedDocument &&
+        <AssessmentDocumentDetailPanel
+          name={
+            selectedDocument.name ??
+            "Untitled Document"
+          }
+          version={
+            selectedDocument.version ??
+            "1.0"
+          }
+          status={
+            selectedDocument.status ??
+            "Draft"
+          }
+          locked={
+            selectedDocument.locked
+          }
+        />
+      }
+
 
     </Stack>
   )

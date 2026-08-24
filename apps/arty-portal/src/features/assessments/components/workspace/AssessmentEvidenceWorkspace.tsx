@@ -7,9 +7,19 @@ import {
   Card,
   CardContent,
   CircularProgress,
+  Divider,
   Stack,
   Typography,
+  Button,
+  TextField,
 } from "@mui/material"
+
+import {
+  listArtifacts,
+  getArtifactLifecycle,
+  type Artifact,
+  type ArtifactLifecycle,
+} from "../../../../services/api/artifacts"
 
 import {
   getAssessmentEvidenceQaPolicy,
@@ -29,19 +39,46 @@ export default function AssessmentEvidenceWorkspace({
 }: Props) {
 
   const [
-    loading,
-    setLoading,
-  ] = useState(true)
+    artifacts,
+    setArtifacts,
+  ] = useState<Artifact[]>([])
+
+
+  const [
+    selectedArtifact,
+    setSelectedArtifact,
+  ] = useState<Artifact | null>(null)
+
+
+  const [
+    lifecycle,
+    setLifecycle,
+  ] = useState<ArtifactLifecycle | null>(null)
+
 
   const [
     qaRequired,
     setQaRequired,
   ] = useState(false)
 
+
   const [
     reuseCount,
     setReuseCount,
   ] = useState(0)
+
+
+  const [
+    search,
+    setSearch,
+  ] = useState("")
+
+
+  const [
+    loading,
+    setLoading,
+  ] = useState(true)
+
 
   const [
     error,
@@ -54,6 +91,10 @@ export default function AssessmentEvidenceWorkspace({
     let active = true
 
     Promise.all([
+      listArtifacts(
+        organizationId,
+        assessmentId,
+      ),
       getAssessmentEvidenceQaPolicy(
         organizationId,
         assessmentId,
@@ -65,25 +106,32 @@ export default function AssessmentEvidenceWorkspace({
     ])
       .then(
         ([
-          policy,
-          reuses,
+          artifactResult,
+          policyResult,
+          reuseResult,
         ]) => {
 
           if (!active) {
             return
           }
 
+          setArtifacts(
+            artifactResult ?? [],
+          )
+
           setQaRequired(
             Boolean(
-              policy?.requireQaApproval,
+              policyResult?.requireQaApproval,
             ),
           )
 
           setReuseCount(
-            Array.isArray(reuses)
-              ? reuses.length
+            Array.isArray(reuseResult)
+              ? reuseResult.length
               : 0,
           )
+
+          setError(false)
 
         },
       )
@@ -113,12 +161,55 @@ export default function AssessmentEvidenceWorkspace({
   ])
 
 
+  useEffect(() => {
+
+    if (!selectedArtifact) {
+      setLifecycle(null)
+      return
+    }
+
+    getArtifactLifecycle(
+      organizationId,
+      assessmentId,
+      selectedArtifact.id,
+    )
+      .then(result => {
+
+        setLifecycle(result)
+
+      })
+      .catch(() => {
+
+        setLifecycle(null)
+
+      })
+
+  }, [
+    organizationId,
+    assessmentId,
+    selectedArtifact,
+  ])
+
+
+  const filteredArtifacts =
+    artifacts.filter(
+      artifact =>
+        !search ||
+        artifact.name
+          .toLowerCase()
+          .includes(
+            search.toLowerCase(),
+          ),
+    )
+
+
   if (loading) {
     return <CircularProgress />
   }
 
 
   return (
+
     <Stack spacing={2}>
 
       <Typography
@@ -132,12 +223,13 @@ export default function AssessmentEvidenceWorkspace({
 
 
       <Card variant="outlined">
+
         <CardContent>
 
           <Stack spacing={1}>
 
             <Typography>
-              Evidence Governance
+              Evidence Health
             </Typography>
 
             <Typography color="text.secondary">
@@ -155,35 +247,105 @@ export default function AssessmentEvidenceWorkspace({
             {
               error &&
               <Typography color="error">
-                Evidence governance data unavailable.
+                Evidence data unavailable.
               </Typography>
             }
 
           </Stack>
 
         </CardContent>
+
       </Card>
+
+
+      <TextField
+        label="Search evidence"
+        value={search}
+        onChange={(event) =>
+          setSearch(
+            event.target.value,
+          )
+        }
+      />
 
 
       <Card variant="outlined">
+
         <CardContent>
 
-          <Typography
-            variant="subtitle1"
-            sx={{
-              fontWeight: 700,
-            }}
-          >
-            Evidence Readiness
+          <Typography>
+            Evidence Inventory
           </Typography>
 
-          <Typography color="text.secondary">
-            Evidence artifacts, requirement mappings, and health indicators will appear here.
-          </Typography>
+          <Stack spacing={1} sx={{ mt: 2 }}>
+
+            {
+              filteredArtifacts.map(
+                artifact => (
+
+                  <Button
+                    key={artifact.id}
+                    variant={
+                      selectedArtifact?.id === artifact.id
+                        ? "contained"
+                        : "outlined"
+                    }
+                    onClick={() =>
+                      setSelectedArtifact(
+                        artifact,
+                      )
+                    }
+                  >
+
+                    {artifact.name}
+
+                  </Button>
+
+                ),
+              )
+            }
+
+          </Stack>
 
         </CardContent>
+
       </Card>
 
+
+      {
+        selectedArtifact &&
+        <>
+
+          <Divider />
+
+          <Card variant="outlined">
+
+            <CardContent>
+
+              <Typography>
+                Evidence Details
+              </Typography>
+
+              <Typography color="text.secondary">
+                Status:
+                {" "}
+                {selectedArtifact.status}
+              </Typography>
+
+              <Typography color="text.secondary">
+                Lifecycle:
+                {" "}
+                {lifecycle?.currentVersion?.lifecycleState ?? "Unavailable"}
+              </Typography>
+
+            </CardContent>
+
+          </Card>
+
+        </>
+      }
+
     </Stack>
+
   )
 }

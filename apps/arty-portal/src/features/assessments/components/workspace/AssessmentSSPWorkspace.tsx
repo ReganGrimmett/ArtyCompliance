@@ -1,12 +1,15 @@
-import {
+﻿import {
   useEffect,
+  useMemo,
   useState,
 } from "react"
 
 import {
+  Button,
   Card,
   CardContent,
-  CircularProgress,
+  Chip,
+  Divider,
   Stack,
   Typography,
 } from "@mui/material"
@@ -14,13 +17,40 @@ import {
 import {
   getAssessmentSsp,
   getAssessmentSspEditingState,
+  generateAssessmentSsp,
 } from "../../../../services/api/ssp"
+
+import AssessmentSSPEditor from "./AssessmentSSPEditor"
 
 
 interface Props {
   organizationId: string
   assessmentId: string
 }
+
+
+const defaultSections = [
+  {
+    id: "system-description",
+    title: "System Description",
+    status: "Complete",
+  },
+  {
+    id: "security-controls",
+    title: "Security Controls",
+    status: "In Progress",
+  },
+  {
+    id: "implementation",
+    title: "Implementation Statements",
+    status: "Draft",
+  },
+  {
+    id: "attachments",
+    title: "Attachments",
+    status: "Pending",
+  },
+]
 
 
 export default function AssessmentSSPWorkspace({
@@ -42,6 +72,11 @@ export default function AssessmentSSPWorkspace({
     loading,
     setLoading,
   ] = useState(true)
+
+  const [
+    activeSection,
+    setActiveSection,
+  ] = useState(defaultSections[0])
 
 
   useEffect(() => {
@@ -89,7 +124,6 @@ export default function AssessmentSSPWorkspace({
 
       })
 
-
     return () => {
       active = false
     }
@@ -100,9 +134,36 @@ export default function AssessmentSSPWorkspace({
   ])
 
 
+  const sections =
+    useMemo(
+      () => defaultSections,
+      [],
+    )
+
+
+  async function handleGenerate() {
+
+    await generateAssessmentSsp(
+      organizationId,
+      assessmentId,
+      {},
+    )
+
+    const refreshed =
+      await getAssessmentSsp(
+        organizationId,
+        assessmentId,
+      )
+
+    setSsp(refreshed)
+  }
+
+
   if (loading) {
     return (
-      <CircularProgress />
+      <Typography>
+        Loading SSP...
+      </Typography>
     )
   }
 
@@ -110,51 +171,166 @@ export default function AssessmentSSPWorkspace({
   return (
     <Stack spacing={2}>
 
-      <Typography
-        variant="h6"
+      <Stack
+        direction="row"
         sx={{
-          fontWeight: 700,
+          justifyContent: "space-between",
+          alignItems: "center",
         }}
       >
-        System Security Plan
-      </Typography>
+
+        <Typography
+          variant="h6"
+          sx={{
+            fontWeight: 700,
+          }}
+        >
+          System Security Plan
+        </Typography>
 
 
-      <Card
-        variant="outlined"
-      >
+        <Button
+          variant="outlined"
+          onClick={handleGenerate}
+        >
+          Generate Template
+        </Button>
+
+      </Stack>
+
+
+      <Card variant="outlined">
+
         <CardContent>
 
-          <Typography>
-            SSP Status
-          </Typography>
+          <Stack spacing={1}>
 
-          <Typography
-            color="text.secondary"
-          >
-            {
-              ssp
-                ? "SSP data loaded"
-                : "No SSP initialized"
+            <Typography>
+              SSP Status
+            </Typography>
+
+            <Chip
+              label={
+                ssp
+                  ? "Initialized"
+                  : "Not Initialized"
+              }
+            />
+
+
+            <Typography
+              variant="body2"
+              color="text.secondary"
+            >
+              Editing:
+              {" "}
+              {
+                editingState
+                  ? "Available"
+                  : "Unavailable"
+              }
+            </Typography>
+
+
+          </Stack>
+
+        </CardContent>
+
+      </Card>
+
+
+      <Stack
+        direction="row"
+        spacing={2}
+        sx={{
+          alignItems: "stretch",
+        }}
+      >
+
+        <Card
+          variant="outlined"
+          sx={{
+            width: 300,
+          }}
+        >
+
+          <CardContent>
+
+            <Typography
+              sx={{
+                fontWeight: 700,
+                mb: 2,
+              }}
+            >
+              SSP Sections
+            </Typography>
+
+
+            <Stack spacing={1}>
+
+              {
+                sections.map(section => (
+
+                  <Button
+                    key={section.id}
+                    variant={
+                      activeSection.id === section.id
+                        ? "contained"
+                        : "outlined"
+                    }
+                    onClick={() =>
+                      setActiveSection(section)
+                    }
+                  >
+
+                    {section.title}
+
+                  </Button>
+
+                ))
+              }
+
+            </Stack>
+
+
+          </CardContent>
+
+        </Card>
+
+
+        <Divider
+          orientation="vertical"
+          flexItem
+        />
+
+
+        <Stack
+          sx={{
+            flex: 1,
+          }}
+        >
+
+          <AssessmentSSPEditor
+            sectionTitle={
+              activeSection.title
             }
-          </Typography>
+          />
 
 
           <Typography
+            variant="body2"
+            color="text.secondary"
             sx={{
               mt: 1,
             }}
           >
-            Editing State:
-            {
-              editingState
-                ? " Available"
-                : " Not available"
-            }
+            Version history and approval workflow remain governed by SSP backend records.
           </Typography>
 
-        </CardContent>
-      </Card>
+        </Stack>
+
+
+      </Stack>
 
 
     </Stack>

@@ -26,17 +26,15 @@ import AssessmentQACommentPanel from "./AssessmentQACommentPanel"
 
 import AssessmentQAReturnPanel from "./AssessmentQAReturnPanel"
 
-import AssessmentClosureWorkflowPanel from "./AssessmentClosureWorkflowPanel"
-
-import AssessmentClosureConfirmationPanel from "./AssessmentClosureConfirmationPanel"
-
-import AssessmentClosureSummaryPanel from "./AssessmentClosureSummaryPanel"
-
-import AssessmentImmutableSnapshotPanel from "./AssessmentImmutableSnapshotPanel"
+import AssessmentClosureWorkspace from "./AssessmentClosureWorkspace"
 
 import type {
   AssessmentWorkspaceSection,
 } from "./AssessmentWorkspaceSection"
+
+import {
+  isAssessmentWorkspaceSectionAvailable,
+} from "../../models/assessmentWorkspaceCapabilities"
 
 
 interface Props {
@@ -55,6 +53,14 @@ export default function AssessmentWorkspaceContentRouter({
   workspace,
   execution,
 }: Props) {
+
+  if (!isAssessmentWorkspaceSectionAvailable(section)) {
+    return (
+      <AssessmentWorkspaceSectionPanel
+        section="overview"
+      />
+    )
+  }
 
   if (section === "overview") {
     return (
@@ -135,15 +141,17 @@ export default function AssessmentWorkspaceContentRouter({
         <AssessmentQACommentPanel />
 
         <AssessmentQAReturnPanel />
-
-        <AssessmentClosureWorkflowPanel />
-
-        <AssessmentClosureConfirmationPanel />
-
-        <AssessmentClosureSummaryPanel />
-
-        <AssessmentImmutableSnapshotPanel />
       </>
+    )
+  }
+
+
+  if (section === "closure") {
+    return (
+      <AssessmentClosureWorkspace
+        organizationId={organizationId}
+        assessmentId={assessmentId}
+      />
     )
   }
 

@@ -30,6 +30,10 @@ import {
   AssessmentWorkspaceNavigation,
 } from "./AssessmentWorkspaceNavigation"
 
+import {
+  normalizeAssessmentWorkspaceSection,
+} from "../../models/assessmentWorkspaceRouteState"
+
 import AssessmentWorkspaceErrorBoundary from "./AssessmentWorkspaceErrorBoundary"
 
 
@@ -61,7 +65,11 @@ export default function AssessmentWorkspaceContainer({
   const [
     section,
     setSection,
-  ] = useState<AssessmentWorkspaceSection>("overview")
+  ] = useState<AssessmentWorkspaceSection>(
+    normalizeAssessmentWorkspaceSection(
+      new URLSearchParams(window.location.search).get("section") ?? undefined
+    )
+  )
 
 
   useEffect(() => {
@@ -99,6 +107,7 @@ export default function AssessmentWorkspaceContainer({
 
   }, [
     assessmentId,
+    organizationId,
   ])
 
 
@@ -113,7 +122,9 @@ export default function AssessmentWorkspaceContainer({
 
   if (!workspace) {
     return (
-      <AssessmentWorkspaceLoadingState />
+      <AssessmentWorkspaceLoadingState
+        section={section}
+      />
     )
   }
 

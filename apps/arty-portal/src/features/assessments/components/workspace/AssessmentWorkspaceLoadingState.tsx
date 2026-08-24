@@ -1,31 +1,26 @@
 import {
-  CircularProgress,
-  Stack,
-  Typography,
-} from "@mui/material"
+  getAssessmentWorkspacePanelMetadata,
+} from "../../models/assessmentWorkspacePanelModel"
 
+import type {
+  AssessmentWorkspaceSection,
+} from "./AssessmentWorkspaceSection"
 
-export default function AssessmentWorkspaceLoadingState() {
+interface Props {
+  section?: AssessmentWorkspaceSection
+}
+
+export default function AssessmentWorkspaceLoadingState({
+  section = "overview",
+}: Props) {
+
+  const metadata =
+    getAssessmentWorkspacePanelMetadata(section)
 
   return (
-    <Stack
-      spacing={2}
-      sx={{
-        alignItems: "center",
-      }}
-    >
-
-      <CircularProgress size={28} />
-
-
-      <Typography
-        variant="body2"
-        color="text.secondary"
-      >
-        Loading assessment workspace...
-      </Typography>
-
-
-    </Stack>
+    <p>
+      {metadata?.loadingMessage ??
+        "Loading workspace..."}
+    </p>
   )
 }

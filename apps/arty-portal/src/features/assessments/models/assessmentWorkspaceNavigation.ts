@@ -6,7 +6,8 @@ export type AssessmentWorkspaceSection =
     | "evidence"
     | "findings"
     | "tasks"
-    | "history";
+    | "history"
+    | "closure";
 
 export interface AssessmentWorkspaceNavigationItem {
     id: AssessmentWorkspaceSection;
@@ -47,5 +48,9 @@ export const assessmentWorkspaceNavigation:
     {
         id: "history",
         label: "History"
+    },
+    {
+        id: "closure",
+        label: "Closure"
     }
 ];
