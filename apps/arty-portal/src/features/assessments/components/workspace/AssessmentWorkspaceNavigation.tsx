@@ -10,18 +10,55 @@ import {
 } from "./AssessmentWorkspaceSection"
 
 
+import {
+  isAssessmentWorkspaceSectionAvailable,
+} from "../../models/assessmentWorkspaceCapabilities"
+
+import {
+  createAssessmentWorkspacePermissionContext,
+} from "../../models/assessmentWorkspacePermissionContext"
+
+import {
+  isAssessmentWorkspaceCapabilityAvailable,
+} from "../../models/assessmentWorkspaceCapabilityModel"
+
+
 interface Props {
   value: AssessmentWorkspaceSection
   onChange: (
     value: AssessmentWorkspaceSection,
   ) => void
+  canViewWorkspace?: boolean
 }
 
 
 export function AssessmentWorkspaceNavigation({
   value,
   onChange,
+  canViewWorkspace = false,
 }: Props) {
+
+  const permissionContext =
+    createAssessmentWorkspacePermissionContext(
+      {
+        canViewWorkspace,
+      },
+    )
+
+  const availableSections =
+    assessmentWorkspaceSections.filter(
+      section =>
+        isAssessmentWorkspaceSectionAvailable(
+          section.id,
+        ) &&
+        isAssessmentWorkspaceCapabilityAvailable(
+          {
+            section: section.id,
+            canView: canViewWorkspace,
+            permissionContext,
+          },
+        ),
+    )
 
   return (
     <Box
@@ -48,7 +85,7 @@ export function AssessmentWorkspaceNavigation({
         }}
       >
 
-        {assessmentWorkspaceSections.map(
+        {availableSections.map(
           section => (
             <Tab
               key={section.id}

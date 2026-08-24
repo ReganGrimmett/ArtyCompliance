@@ -28,6 +28,24 @@ import AssessmentQAReturnPanel from "./AssessmentQAReturnPanel"
 
 import AssessmentClosureWorkspace from "./AssessmentClosureWorkspace"
 
+import {
+  isAssessmentWorkspaceCapabilityAvailable,
+} from "../../models/assessmentWorkspaceCapabilityModel"
+
+import {
+  createAssessmentWorkspacePermissionContext,
+} from "../../models/assessmentWorkspacePermissionContext"
+
+import {
+  resolveAssessmentWorkspaceLifecyclePresentation,
+} from "../../models/assessmentWorkspaceLifecyclePresentationModel"
+
+
+
+import {
+  isAssessmentWorkspaceIntegratedActionAvailable,
+} from "../../models/assessmentWorkspaceActionIntegrationModel"
+
 import type {
   AssessmentWorkspaceSection,
 } from "./AssessmentWorkspaceSection"
@@ -54,7 +72,42 @@ export default function AssessmentWorkspaceContentRouter({
   execution,
 }: Props) {
 
-  if (!isAssessmentWorkspaceSectionAvailable(section)) {
+  const permissionContext =
+    createAssessmentWorkspacePermissionContext(
+      {
+        canViewWorkspace: true,
+      },
+    )
+
+  const lifecyclePresentation =
+    resolveAssessmentWorkspaceLifecyclePresentation(
+      workspace.qaStatus,
+    )
+
+  const canEditCurrentLifecycle =
+    isAssessmentWorkspaceIntegratedActionAvailable(
+      {
+        status: workspace.qaStatus,
+        section,
+        action: "edit",
+        canViewWorkspace: true,
+        canEditWorkspace: true,
+      },
+    )
+
+  void lifecyclePresentation
+  void canEditCurrentLifecycle
+
+  if (
+    !isAssessmentWorkspaceSectionAvailable(section) ||
+    !isAssessmentWorkspaceCapabilityAvailable(
+      {
+        section,
+        canView: true,
+        permissionContext,
+      },
+    )
+  ) {
     return (
       <AssessmentWorkspaceSectionPanel
         section="overview"
