@@ -27,21 +27,14 @@ import {
 
 import {
   getAssessmentWorkspace,
-  type AssessmentWorkspaceReadModel,
 } from '../../services/api/assessmentWorkspace'
 
 import {
   useArtySession,
 } from '../../auth/ArtySessionContext'
 
-import {
-  AssessmentWorkspaceNavigation,
-} from './components/workspace/AssessmentWorkspaceNavigation'
-
 import AssessmentWorkspaceHeader from './components/AssessmentWorkspaceHeader'
-import AssessmentWorkspaceOverview from './components/workspace/AssessmentWorkspaceOverview'
-import AssessmentRequirementsWorkspace from './components/workspace/AssessmentRequirementsWorkspace'
-import AssessmentWorkspaceSectionPanel from './components/workspace/AssessmentWorkspaceSectionPanel'
+import AssessmentWorkspaceContainer from './components/workspace/AssessmentWorkspaceContainer'
 
 
 
@@ -73,27 +66,6 @@ export default function AssessmentWorkspacePage() {
     setExecution,
   ] =
     useState<AssessmentExecutionWorkspace | null>(null)
-
-  const [
-    workspace,
-    setWorkspace,
-  ] =
-    useState<AssessmentWorkspaceReadModel | null>(null)
-
-  const [
-    section,
-    setSection,
-  ] =
-    useState<
-      | 'overview'
-      | 'requirements'
-      | 'documents'
-      | 'ssp'
-      | 'evidence'
-      | 'findings'
-      | 'tasks'
-      | 'history'
-    >('overview')
 
   const [
     loading,
@@ -135,7 +107,6 @@ export default function AssessmentWorkspacePage() {
         ([
           assessmentResult,
           executionResult,
-          workspaceResult,
         ]) => {
 
           setAssessment(
@@ -146,9 +117,6 @@ export default function AssessmentWorkspacePage() {
             executionResult,
           )
 
-          setWorkspace(
-            workspaceResult,
-          )
         },
       )
       .catch(
@@ -215,36 +183,10 @@ return (
       />
 
 
-      <AssessmentWorkspaceNavigation
-        value={section}
-        onChange={
-          setSection
-        }
+            <AssessmentWorkspaceContainer
+        organizationId={organizationId}
+        assessmentId={assessmentId}
       />
-
-
-      {
-        workspace && (
-          <AssessmentWorkspaceOverview
-            workspace={workspace}
-          />
-        )
-      }
-
-      {
-        section === 'requirements' ||
-        section === 'overview'
-        ? (
-          <AssessmentRequirementsWorkspace
-            execution={execution}
-          />
-        )
-        : (
-          <AssessmentWorkspaceSectionPanel
-            section={section}
-          />
-        )
-      }
     </Stack>
   )
 }
