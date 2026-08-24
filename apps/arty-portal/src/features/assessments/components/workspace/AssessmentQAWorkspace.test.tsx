@@ -1,4 +1,4 @@
-﻿import {
+import {
   describe,
   expect,
   it,

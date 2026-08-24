@@ -1,4 +1,4 @@
-﻿import AssessmentWorkspaceActionToolbar from "./AssessmentWorkspaceActionToolbar"
+import AssessmentWorkspaceActionToolbar from "./AssessmentWorkspaceActionToolbar"
 
 export default function AssessmentWorkspaceOverviewActions() {
 

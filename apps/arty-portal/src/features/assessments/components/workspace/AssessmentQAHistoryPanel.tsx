@@ -1,4 +1,4 @@
-﻿import {
+import {
   Card,
   CardContent,
   Stack,
@@ -72,4 +72,3 @@ export default function AssessmentQAHistoryPanel({
   )
 
 }
-

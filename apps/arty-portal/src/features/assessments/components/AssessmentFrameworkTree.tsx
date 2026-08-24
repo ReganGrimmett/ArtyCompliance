@@ -1,4 +1,4 @@
-﻿import {
+import {
     Paper,
     Stack,
     Typography,

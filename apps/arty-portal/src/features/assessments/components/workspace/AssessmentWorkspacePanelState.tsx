@@ -1,4 +1,4 @@
-﻿import {
+import {
   getAssessmentWorkspacePanelMetadata,
 } from "../../models/assessmentWorkspacePanelModel"
 
