@@ -4,7 +4,7 @@ title:string
 
 description?:string
 
-children:any
+children:React.ReactNode
 
 }
 

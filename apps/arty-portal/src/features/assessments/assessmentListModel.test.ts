@@ -1,4 +1,4 @@
-﻿import {
+import {
     describe,
     expect,
     it,
@@ -8,6 +8,10 @@ import {
     filterAssessments,
     sortAssessments,
 } from "./assessmentListModel";
+
+import type {
+    AssessmentSummary,
+} from "../../services/api/assessments";
 
 const items = [
     {
@@ -24,7 +28,7 @@ const items = [
         status: "In Progress",
         progressPercent: 80,
     },
-] as any;
+] as AssessmentSummary[];
 
 describe(
     "assessment list model",

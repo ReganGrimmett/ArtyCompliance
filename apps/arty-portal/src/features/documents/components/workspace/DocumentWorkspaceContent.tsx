@@ -1,6 +1,6 @@
 import {
   useDocumentWorkspace,
-} from "./DocumentWorkspaceContext"
+} from "./useDocumentWorkspace"
 
 import DocumentWorkspaceOverview from "./DocumentWorkspaceOverview"
 

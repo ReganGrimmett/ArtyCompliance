@@ -1,149 +1,91 @@
 import {
-  createContext,
-  useContext,
-  useState,
+useState,
 } from "react"
 
 import type {
-  ReactNode,
+ReactNode,
 } from "react"
-
-import type {
-  AssessmentWorkspaceReadModel,
-} from "../../../../services/api/assessmentWorkspace"
-
-import type {
-  AssessmentExecutionWorkspace,
-} from "../../../../services/api/assessmentExecution"
 
 import {
-  createAssessmentWorkspacePermissionContext,
+AssessmentWorkspaceContext,
+} from "./AssessmentWorkspaceContextModel"
+
+import {
+createAssessmentWorkspacePermissionContext,
 } from "../../models/assessmentWorkspacePermissionContext"
 
-
 import {
-  normalizeAssessmentWorkspaceSection,
+normalizeAssessmentWorkspaceSection,
 } from "../../models/assessmentWorkspaceRouteState"
-
-import type {
-  AssessmentWorkspaceSection,
-} from "./AssessmentWorkspaceSection"
-
-
-interface AssessmentWorkspaceContextValue {
-
-  workspace:
-    AssessmentWorkspaceReadModel
-
-  organizationId:
-    string
-
-  assessmentId:
-    string
-
-  execution:
-    AssessmentExecutionWorkspace
-
-  section:
-    AssessmentWorkspaceSection
-
-  setSection:
-    (
-      section: AssessmentWorkspaceSection,
-    ) => void
-
-  permissionContext:
-    ReturnType<
-      typeof createAssessmentWorkspacePermissionContext
-    >
-}
-
-
-const AssessmentWorkspaceContext =
-  createContext<
-    AssessmentWorkspaceContextValue | undefined
-  >(undefined)
 
 
 interface Props {
 
-  workspace:
-    AssessmentWorkspaceReadModel
+workspace:
+import("../../../../services/api/assessmentWorkspace").AssessmentWorkspaceReadModel
 
-  organizationId:
-    string
+organizationId:
+string
 
-  assessmentId:
-    string
+assessmentId:
+string
 
-  execution:
-    AssessmentExecutionWorkspace
+execution:
+import("../../../../services/api/assessmentExecution").AssessmentExecutionWorkspace
 
-  children:
-    ReactNode
+children:
+ReactNode
 
 }
 
 
 export function AssessmentWorkspaceProvider({
-  workspace,
-  organizationId,
-  assessmentId,
-  execution,
-  children,
-}: Props) {
+workspace,
+organizationId,
+assessmentId,
+execution,
+children,
+}:Props){
 
-  const [
-    section,
-    setSection,
-  ] = useState(
-    normalizeAssessmentWorkspaceSection(
-      new URLSearchParams(window.location.search)
-        .get("section") ?? undefined,
-    ),
-  )
-
-
-  const permissionContext =
-    createAssessmentWorkspacePermissionContext(
-      {
-        canViewWorkspace: true,
-      },
-    )
+const [
+section,
+setSection,
+]=useState(
+normalizeAssessmentWorkspaceSection(
+new URLSearchParams(window.location.search)
+.get("section") ?? undefined,
+),
+)
 
 
-  return (
-    <AssessmentWorkspaceContext.Provider
-      value={{
-        workspace,
-        organizationId,
-        assessmentId,
-        execution,
-        section,
-        setSection,
-        permissionContext,
-      }}
-    >
-      {children}
-    </AssessmentWorkspaceContext.Provider>
-  )
-
-}
+const permissionContext =
+createAssessmentWorkspacePermissionContext(
+{
+canViewWorkspace:true,
+},
+)
 
 
-export function useAssessmentWorkspace() {
+return (
 
-  const context =
-    useContext(
-      AssessmentWorkspaceContext,
-    )
+<AssessmentWorkspaceContext.Provider
 
-  if (!context) {
-    throw new Error(
-      "useAssessmentWorkspace must be used inside AssessmentWorkspaceProvider",
-    )
-  }
+value={{
+workspace,
+organizationId,
+assessmentId,
+execution,
+section,
+setSection,
+permissionContext,
+}}
 
-  return context
+>
+
+{children}
+
+</AssessmentWorkspaceContext.Provider>
+
+)
 
 }

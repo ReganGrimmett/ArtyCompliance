@@ -16,7 +16,7 @@ import {
 
 import {
   useAssessmentWorkspace,
-} from "./AssessmentWorkspaceContext"
+} from "./useAssessmentWorkspace"
 
 import {
   isAssessmentWorkspaceCapabilityAvailable,

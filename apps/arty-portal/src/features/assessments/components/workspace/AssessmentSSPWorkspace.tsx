@@ -61,12 +61,12 @@ export default function AssessmentSSPWorkspace({
   const [
     ssp,
     setSsp,
-  ] = useState<any>(null)
+  ] = useState<Record<string, unknown> | null>(null)
 
   const [
     editingState,
     setEditingState,
-  ] = useState<any>(null)
+  ] = useState<Record<string, unknown> | null>(null)
 
   const [
     loading,

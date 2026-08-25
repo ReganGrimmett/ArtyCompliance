@@ -37,7 +37,7 @@ AssessmentWorkspaceActionAvailabilityResult {
   const permissionAllowed =
     canPerformAssessmentWorkspaceAction(
       {
-        section: context.section as any,
+        section: context.section as import('../components/workspace/AssessmentWorkspaceSection').AssessmentWorkspaceSection,
         action: context.action,
         canViewWorkspace: context.canViewWorkspace,
         canEditWorkspace: context.canEditWorkspace ?? false,

@@ -131,9 +131,8 @@ export default function AssessmentEvidenceWorkspace({
               : 0,
           )
 
-          setError(false)
-
         },
+
       )
       .catch(() => {
 
@@ -164,7 +163,6 @@ export default function AssessmentEvidenceWorkspace({
   useEffect(() => {
 
     if (!selectedArtifact) {
-      setLifecycle(null)
       return
     }
 

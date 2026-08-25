@@ -1,22 +1,115 @@
-export interface EvidenceCollection {
+export type EvidenceCollectionState =
+"requested"
+|
+"assigned"
+|
+"submitted"
+|
+"review"
+|
+"approved"
+|
+"rejected"
 
-fileName:string
 
-source:string
+export interface EvidenceRelationship {
 
-artifactId:string
+id:string
 
-requirementId:string
+artifact:string
 
-assessmentId?:string
+requirement:string
+
+assessment:string
+
+owner:string
 
 }
 
 
-export function hasAssessmentLink(
-collection:EvidenceCollection
-){
+export const evidenceRelationshipPreview:
 
-return Boolean(collection.assessmentId)
+EvidenceRelationship[]=[
+
+{
+id:"relationship-001",
+artifact:"Access Control Policy",
+requirement:"AC-1",
+assessment:"CMMC Level 2 Assessment",
+owner:"Organization",
+},
+
+{
+id:"relationship-002",
+artifact:"User Access Review",
+requirement:"AC-2",
+assessment:"CMMC Level 2 Assessment",
+owner:"Organization",
+},
+
+]
+
+
+export interface EvidenceRequest {
+
+id:string
+
+title:string
+
+assignedTo:string
+
+state:EvidenceCollectionState
 
 }
+
+
+export const evidenceRequestPreview:
+
+EvidenceRequest[]=[
+
+{
+id:"request-001",
+title:"Provide quarterly access review",
+assignedTo:"Security Officer",
+state:"assigned",
+},
+
+{
+id:"request-002",
+title:"Upload system configuration evidence",
+assignedTo:"System Administrator",
+state:"requested",
+},
+
+]
+
+
+export interface EvidenceReadiness {
+
+metric:string
+
+value:string
+
+}
+
+
+export const evidenceReadinessPreview:
+
+EvidenceReadiness[]=[
+
+{
+metric:"Requirements Covered",
+value:"86%",
+},
+
+{
+metric:"Pending Review",
+value:"5",
+},
+
+{
+metric:"Missing Evidence",
+value:"3",
+},
+
+]

@@ -82,10 +82,6 @@ export default function AssessmentWorkspaceContainer({
   useEffect(() => {
 
     let active = true
-
-    setWorkspace(null)
-    setError(null)
-
     getAssessmentWorkspace(
         organizationId,
         assessmentId,

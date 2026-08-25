@@ -10,6 +10,7 @@ import {
 import WorkspaceSearchToolbar from "../../../shared/enterprise/components/WorkspaceSearchToolbar"
 import WorkspaceSelectionPanel from "../../../shared/enterprise/components/WorkspaceSelectionPanel"
 import WorkspaceTimeline from "../../../shared/enterprise/components/WorkspaceTimeline"
+import WorkspaceBoundaryGuard from "../../../shared/enterprise/components/WorkspaceBoundaryGuard"
 import EnterpriseWorkspaceLayout from "../../../shared/enterprise/components/EnterpriseWorkspaceLayout"
 import { useWorkspacePreferences } from "../../../shared/enterprise/hooks/useWorkspacePreferences"
 import { useWorkspaceCapability } from "../../../shared/enterprise/hooks/useWorkspaceCapability"
@@ -29,7 +30,8 @@ export default function POAMWorkspaceExperience() {
   const capability = useWorkspaceCapability("poam")
 
   return (
-    <EnterpriseWorkspaceLayout
+    <WorkspaceBoundaryGuard>
+<EnterpriseWorkspaceLayout
       title="POA&M Workspace"
       description="Track remediation plans, milestones, owners, due dates, evidence, and closure readiness."
     >
@@ -113,5 +115,6 @@ message:"Workspace activity initialized",
 />
 </Stack>
     </EnterpriseWorkspaceLayout>
+</WorkspaceBoundaryGuard>
   )
 }

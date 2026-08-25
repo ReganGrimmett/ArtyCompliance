@@ -18,7 +18,7 @@ import AssessmentSSPWorkspace from "./AssessmentSSPWorkspace"
 
 import {
   useAssessmentWorkspace,
-} from "./AssessmentWorkspaceContext"
+} from "./useAssessmentWorkspace"
 
 
 

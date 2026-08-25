@@ -6,7 +6,7 @@ import {
 } from "@mui/material"
 
 import {
-  useEffect,
+
   useState,
 } from "react"
 
@@ -42,11 +42,7 @@ export default function AssessmentRequirementTreeNode({
   ] = useState(expandedAll)
 
 
-  useEffect(() => {
-    setExpanded(expandedAll)
-  }, [
-    expandedAll,
-  ])
+
 
 
   return (

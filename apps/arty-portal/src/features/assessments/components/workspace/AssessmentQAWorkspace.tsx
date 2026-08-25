@@ -74,9 +74,6 @@ export default function AssessmentQAWorkspace({
 
   useEffect(() => {
 
-    setLoading(true)
-    setError(false)
-
     Promise.all([
       getAssessmentWorkspace(
         organizationId,
@@ -99,6 +96,8 @@ export default function AssessmentQAWorkspace({
           workflowResult,
           historyResult,
         ]) => {
+
+          setError(false)
 
           setWorkspace(
             workspaceResult,

@@ -70,9 +70,6 @@ export default function AssessmentDocumentsWorkspace({
 
     let active = true
 
-    setLoading(true)
-    setError(null)
-
     getAssessmentDocuments(
       organizationId,
       assessmentId,
@@ -80,6 +77,7 @@ export default function AssessmentDocumentsWorkspace({
       .then(result => {
 
         if (active) {
+          setError(null)
           setWorkspace(result)
         }
 

@@ -1,60 +1,40 @@
-import {
-  createContext,
-  useContext,
+import type {
+ReactNode,
 } from "react"
 
-import type {
-  DocumentWorkspaceState,
-} from "../../models/documentWorkspaceModel"
-
-import type {
-  DocumentWorkspaceSection,
-} from "./DocumentWorkspaceSection"
-
-
-interface Context {
-  document:DocumentWorkspaceState
-  section:DocumentWorkspaceSection
-  canEdit:boolean
-}
-
-
-const DocumentWorkspaceContext =
-  createContext<Context | undefined>(
-    undefined,
-  )
+import {
+DocumentWorkspaceContext,
+} from "./DocumentWorkspaceContextModel"
 
 
 export function DocumentWorkspaceProvider({
-  value,
-  children,
+
+value,
+
+children,
+
 }:{
-  value:Context
-  children:React.ReactNode
+
+value:
+import("./DocumentWorkspaceContextModel").DocumentWorkspaceContextValue
+
+children:
+ReactNode
+
 }){
 
-  return (
-    <DocumentWorkspaceContext.Provider
-      value={value}
-    >
-      {children}
-    </DocumentWorkspaceContext.Provider>
-  )
-}
+return (
 
+<DocumentWorkspaceContext.Provider
 
-export function useDocumentWorkspace(){
+value={value}
 
-  const context =
-    useContext(
-      DocumentWorkspaceContext,
-    )
+>
 
-  if(!context){
-    throw new Error(
-      "DocumentWorkspaceProvider missing",
-    )
-  }
+{children}
 
-  return context
+</DocumentWorkspaceContext.Provider>
+
+)
+
 }

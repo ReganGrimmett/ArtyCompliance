@@ -73,8 +73,6 @@ export default function AssessmentFindingsWorkspace({
 
     let active = true
 
-    setLoading(true)
-
     Promise.all([
       listAssessmentFindings(
         organizationId,
@@ -131,7 +129,6 @@ export default function AssessmentFindingsWorkspace({
   useEffect(() => {
 
     if (!selectedFinding) {
-      setHistory([])
       return
     }
 

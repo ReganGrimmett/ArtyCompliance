@@ -33,7 +33,7 @@ export default function DocumentWorkspaceRoute({
   const [
     section,
     setSection,
-  ] = useState<any>("overview")
+  ] = useState<import('./workspace/DocumentWorkspaceSection').DocumentWorkspaceSection>("overview")
 
 
   return (

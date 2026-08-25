@@ -1,78 +1,122 @@
-﻿import type {
-  AssessmentWorkspaceSection,
-} from "../components/workspace/AssessmentWorkspaceSection"
+import type { AssessmentWorkspaceSection } from "../components/workspace/AssessmentWorkspaceSection"
 
-export interface AssessmentWorkspaceSectionMetadata {
-  id: AssessmentWorkspaceSection
-  label: string
-  description: string
-  operational: boolean
+
+
+export interface AssessmentWorkspaceItem {
+
+id:string
+
+name:string
+
+organization:string
+
+framework:string
+
+status:string
+
+progress:string
+
+dueDate:string
+
 }
+
+
+export const assessmentWorkspacePreview:
+
+AssessmentWorkspaceItem[]=[
+
+{
+id:"assessment-001",
+name:"CMMC Level 2 Assessment",
+organization:"Acme Defense",
+framework:"CMMC",
+status:"Preparation",
+progress:"42%",
+dueDate:"2026-12-01",
+},
+
+{
+id:"assessment-002",
+name:"Security Assessment",
+organization:"Beta Aerospace",
+framework:"NIST 800-171",
+status:"QA Review",
+progress:"86%",
+dueDate:"2026-11-15",
+},
+
+]
+export interface AssessmentWorkspaceSectionMetadata {
+
+id:AssessmentWorkspaceSection
+
+label:string
+
+description:string
+
+operational:boolean
+
+}
+
 
 export const assessmentWorkspaceSectionMetadata:
-  AssessmentWorkspaceSectionMetadata[] =
-[
-  {
-    id: "overview",
-    label: "Overview",
-    description: "Assessment summary and readiness indicators",
-    operational: true,
-  },
-  {
-    id: "requirements",
-    label: "Requirements",
-    description: "Requirement hierarchy and objective evaluation",
-    operational: true,
-  },
-  {
-    id: "documents",
-    label: "Documents",
-    description: "Governed assessment documents and versions",
-    operational: true,
-  },
-  {
-    id: "ssp",
-    label: "SSP",
-    description: "System Security Plan workspace",
-    operational: true,
-  },
-  {
-    id: "evidence",
-    label: "Artifacts / Evidence",
-    description: "Evidence collection and artifact relationships",
-    operational: true,
-  },
-  {
-    id: "findings",
-    label: "Findings / POA&M",
-    description: "Assessment findings and remediation tracking",
-    operational: true,
-  },
-  {
-    id: "tasks",
-    label: "Tasks",
-    description: "Assessment work assignments",
-    operational: true,
-  },
-  {
-    id: "history",
-    label: "History",
-    description: "Assessment activity history",
-    operational: true,
-  },
-  {
-    id: "closure",
-    label: "Closure",
-    description: "Assessment closure workflow and snapshot",
-    operational: true,
-  },
-]
 
-export function getAssessmentWorkspaceSectionMetadata(
-  section: AssessmentWorkspaceSection,
-)
+AssessmentWorkspaceSectionMetadata[] = [
+
 {
-  return assessmentWorkspaceSectionMetadata.find(
-    item => item.id === section,
-  )
-}
+id:"overview",
+label:"Overview",
+description:"Assessment summary and workspace status",
+operational:true,
+},
+
+{
+id:"requirements",
+label:"Requirements",
+description:"Controls and objectives",
+operational:true,
+},
+
+{
+id:"evidence",
+label:"Evidence",
+description:"Evidence relationships and readiness",
+operational:true,
+},
+
+{
+id:"documents",
+label:"Documents",
+description:"Governed documents",
+operational:true,
+},
+
+{
+id:"ssp",
+label:"SSP",
+description:"System Security Plan",
+operational:true,
+},
+
+{
+id:"findings",
+label:"Findings",
+description:"Findings and remediation",
+operational:true,
+},
+
+{
+id:"tasks",
+label:"Tasks",
+description:"Quality review workflow",
+operational:true,
+},
+
+{
+id:"closure",
+label:"Closure",
+description:"Assessment closure",
+operational:true,
+},
+
+]

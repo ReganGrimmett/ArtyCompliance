@@ -31,7 +31,7 @@ export default function AssessmentEvidenceHealthPanel({
   const [
     qaPolicy,
     setQaPolicy,
-  ] = useState<any>(null)
+  ] = useState<Record<string, unknown> | null>(null)
 
 
   const [
