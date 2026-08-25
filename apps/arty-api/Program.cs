@@ -52,6 +52,21 @@ builder.Services.AddScoped<
     Arty.Application.Findings.FindingReportingReadService>();
 
 
+builder.Services.AddScoped<
+    Arty.Application.Reporting.IReportingReadService,
+    Arty.Application.Reporting.ReportingReadService>();
+
+
+builder.Services.AddScoped<
+    Arty.Application.Reporting.IProviderReportingReadService,
+    Arty.Application.Reporting.ProviderReportingReadService>();
+
+
+builder.Services.AddScoped<
+    Arty.Application.Reporting.IHistoricalReportingService,
+    Arty.Application.Reporting.HistoricalReportingService>();
+
+
 builder.Services.AddOpenApi();
 
 
