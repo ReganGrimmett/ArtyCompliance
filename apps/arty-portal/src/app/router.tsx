@@ -25,6 +25,8 @@ import FrameworkWorkspacePage from '../features/frameworks/components/workspace/
 import ReportsPage from '../features/reports/ReportsPage'
 import ReportingWorkspacePage from '../features/reports/ReportingWorkspacePage'
 import ProviderOperationsWorkspacePage from '../features/providerOperations/ProviderOperationsWorkspacePage'
+import NotificationCenterPage from '../features/notifications/NotificationCenterPage'
+import AutomationWorkspacePage from '../features/automation/AutomationWorkspacePage'
 import EvidenceWorkspacePage from '../features/evidence/components/workspace/EvidenceWorkspacePage'
 import FindingDetailWorkspacePage from '../features/findings/FindingDetailWorkspacePage'
 import FindingsWorkspacePage from '../features/findings/components/workspace/FindingsWorkspacePage'
@@ -260,6 +262,18 @@ export const router =
           element: (
             <ProviderOperationsWorkspacePage />
           ),
+        },
+
+        {
+          path: 'notifications',
+          element:
+            <NotificationCenterPage />,
+        },
+
+        {
+          path: 'automation',
+          element:
+            <AutomationWorkspacePage />,
         },
 
         {

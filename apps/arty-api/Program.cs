@@ -82,6 +82,21 @@ builder.Services.AddScoped<
     Arty.Application.ProviderOperations.ProviderAgreementOperationsReadService>();
 
 
+builder.Services.AddScoped<
+    Arty.Application.Notifications.INotificationReadService,
+    Arty.Application.Notifications.NotificationReadService>();
+
+
+builder.Services.AddScoped<
+    Arty.Application.Notifications.IAutomationRuleService,
+    Arty.Application.Notifications.AutomationRuleService>();
+
+
+builder.Services.AddScoped<
+    Arty.Application.Notifications.IAutomationEventProcessor,
+    Arty.Application.Notifications.AutomationEventProcessor>();
+
+
 builder.Services.AddOpenApi();
 
 
