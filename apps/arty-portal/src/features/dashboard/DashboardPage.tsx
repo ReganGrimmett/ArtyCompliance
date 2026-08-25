@@ -59,6 +59,17 @@ import {
   summarizeAssessments,
 } from './dashboardModel'
 
+import DashboardRuntimeMetrics from './components/widgets/DashboardRuntimeMetrics'
+
+import EnterpriseDashboardShell from './components/EnterpriseDashboardShell'
+
+import DashboardWidgetRenderer from './components/widgets/DashboardWidgetRenderer'
+
+import {
+  defaultProviderDashboardConfiguration,
+  defaultOrganizationDashboardConfiguration,
+} from './configuration/dashboardWidgetConfiguration'
+
 export default function DashboardPage() {
   const navigate =
     useNavigate()
@@ -228,13 +239,27 @@ export default function DashboardPage() {
       ],
     )
 
+  const dashboardAudience =
+    context?.actorOrganizationId &&
+    context.actorOrganizationId !==
+      context.targetOrganizationId
+      ? "provider"
+      : "organization"
+
+
+  const dashboardWidgetConfiguration =
+    dashboardAudience === "provider"
+      ? defaultProviderDashboardConfiguration
+      : defaultOrganizationDashboardConfiguration
+
+
   const metricCards = [
     {
       label: 'Active assessments',
       value:
         canViewAssessments
           ? String(metrics.active)
-          : 'Ã¢â‚¬â€',
+          : 'Ã¢â‚¬â€Ã‚Â',
       helper:
         canViewAssessments
           ? `${metrics.total} total`
@@ -250,7 +275,7 @@ export default function DashboardPage() {
           .averageReadinessPercent !==
           null
           ? `${metrics.averageReadinessPercent}%`
-          : 'Ã¢â‚¬â€',
+          : 'Ã¢â‚¬â€Ã‚Â',
       helper:
         'Average measured readiness',
       icon:
@@ -264,7 +289,7 @@ export default function DashboardPage() {
           .averageProgressPercent !==
           null
           ? `${metrics.averageProgressPercent}%`
-          : 'Ã¢â‚¬â€',
+          : 'Ã¢â‚¬â€Ã‚Â',
       helper:
         'Average assessment progress',
       icon:
@@ -277,7 +302,7 @@ export default function DashboardPage() {
           ? String(
               metrics.finalized,
             )
-          : 'Ã¢â‚¬â€',
+          : 'Ã¢â‚¬â€Ã‚Â',
       helper:
         'Historical assessments',
       icon:
@@ -347,6 +372,12 @@ export default function DashboardPage() {
           )}
         </Stack>
       </Stack>
+
+      <DashboardRuntimeMetrics
+        organizationId={
+          organizationId
+        }
+      />
 
       {context?.actorOrganizationName && (
         <Alert severity="info">
@@ -461,6 +492,15 @@ export default function DashboardPage() {
           ),
         )}
       </Box>
+
+      <EnterpriseDashboardShell />
+
+      <DashboardWidgetRenderer
+        audience={dashboardAudience}
+        configuration={
+          dashboardWidgetConfiguration
+        }
+      />
 
       <Box
         sx={{
