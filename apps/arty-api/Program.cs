@@ -97,6 +97,21 @@ builder.Services.AddScoped<
     Arty.Application.Notifications.AutomationEventProcessor>();
 
 
+builder.Services.AddScoped<
+    Arty.Application.Calendar.ICalendarReadService,
+    Arty.Application.Calendar.CalendarReadService>();
+
+
+builder.Services.AddScoped<
+    Arty.Application.Calendar.IAssessmentTimelineService,
+    Arty.Application.Calendar.AssessmentTimelineService>();
+
+
+builder.Services.AddScoped<
+    Arty.Application.Calendar.IReminderService,
+    Arty.Application.Calendar.ReminderService>();
+
+
 builder.Services.AddOpenApi();
 
 

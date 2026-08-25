@@ -27,6 +27,7 @@ import ReportingWorkspacePage from '../features/reports/ReportingWorkspacePage'
 import ProviderOperationsWorkspacePage from '../features/providerOperations/ProviderOperationsWorkspacePage'
 import NotificationCenterPage from '../features/notifications/NotificationCenterPage'
 import AutomationWorkspacePage from '../features/automation/AutomationWorkspacePage'
+import CalendarWorkspacePage from '../features/calendar/CalendarWorkspacePage'
 import EvidenceWorkspacePage from '../features/evidence/components/workspace/EvidenceWorkspacePage'
 import FindingDetailWorkspacePage from '../features/findings/FindingDetailWorkspacePage'
 import FindingsWorkspacePage from '../features/findings/components/workspace/FindingsWorkspacePage'
@@ -274,6 +275,12 @@ export const router =
           path: 'automation',
           element:
             <AutomationWorkspacePage />,
+        },
+
+        {
+          path: 'calendar',
+          element:
+            <CalendarWorkspacePage />,
         },
 
         {
