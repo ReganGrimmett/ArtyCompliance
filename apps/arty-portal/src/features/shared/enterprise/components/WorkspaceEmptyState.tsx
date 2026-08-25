@@ -1,18 +1,34 @@
+import {
+Typography,
+Paper,
+} from "@mui/material"
+
+
 export default function WorkspaceEmptyState(
 props:{
-message:string
+message?:string
 }
 ){
 
 return (
 
-<section>
+<Paper
+variant="outlined"
+sx={{
+padding:3,
+textAlign:"center",
+}}
+>
 
-<p>
-{props.message}
-</p>
+<Typography
+color="text.secondary"
+>
 
-</section>
+{props.message ?? "No workspace items available"}
+
+</Typography>
+
+</Paper>
 
 )
 

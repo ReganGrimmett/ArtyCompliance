@@ -1,18 +1,28 @@
-export interface WorkspacePermission {
+export type WorkspaceActorType =
+"Provider" |
+"Organization"
 
- workspace:string
 
- action:string
+export type WorkspacePermission =
+"View" |
+"Edit" |
+"Manage"
 
- allowed:boolean
+
+export type WorkspacePermissionContext = {
+
+actorType:WorkspaceActorType
+
+permissions:WorkspacePermission[]
 
 }
 
 
-export function canAccessWorkspace(
- permission:WorkspacePermission
+export function hasWorkspacePermission(
+context:WorkspacePermissionContext,
+permission:WorkspacePermission,
 ){
 
- return permission.allowed
+return context.permissions.includes(permission)
 
 }
