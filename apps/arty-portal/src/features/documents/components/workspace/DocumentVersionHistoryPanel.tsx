@@ -7,32 +7,24 @@ import {
 
 export default function DocumentVersionHistoryPanel(){
 
- return (
+return (
 
-  <Card variant="outlined">
+<Card variant="outlined">
 
-   <CardContent>
+<CardContent>
 
-    <Typography
-     sx={{
-      fontWeight:700,
-     }}
-    >
-     Version History
-    </Typography>
+<Typography sx={{fontWeight:700}}>
+Version History
+</Typography>
 
+<Typography color="text.secondary">
+Compare, restore, and review historical versions.
+</Typography>
 
-    <Typography
-     color="text.secondary"
-    >
-     Historical versions and change records.
-    </Typography>
+</CardContent>
 
+</Card>
 
-   </CardContent>
-
-  </Card>
-
- )
+)
 
 }

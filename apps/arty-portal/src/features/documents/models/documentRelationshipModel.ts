@@ -1,12 +1,23 @@
-export interface DocumentRelationshipModel {
-  objectType: string
-  objectId: string
-  objectName: string
+export interface DocumentRelationship {
+
+ documentId:string
+
+ relatedType:
+  | "Framework"
+  | "Requirement"
+  | "Assessment"
+  | "Artifact"
+  | "Evidence"
+
+ relatedId:string
+
 }
 
 
-export function createDocumentRelationship(
-  value: DocumentRelationshipModel,
-) {
-  return value
+export function hasDocumentRelationships(
+ items:DocumentRelationship[],
+){
+
+ return items.length > 0
+
 }

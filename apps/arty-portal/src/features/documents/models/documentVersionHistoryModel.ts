@@ -1,20 +1,20 @@
-export interface DocumentVersionHistoryEntry {
+export interface DocumentVersionRecord {
 
  version:string
 
- createdBy:string
+ author:string
 
- createdAt:string
+ created:string
 
  summary:string
 
 }
 
 
-export function createDocumentVersionHistoryEntry(
- value:DocumentVersionHistoryEntry,
+export function latestVersion(
+ versions:DocumentVersionRecord[]
 ){
 
- return value
+ return versions.at(-1)
 
 }

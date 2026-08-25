@@ -1,37 +1,36 @@
 import {
- describe,
- expect,
- test,
+describe,
+expect,
+test,
 } from "vitest"
 
 import {
- matchesDocumentFilter,
-} from "./documentLibraryFilterModel"
+hasSavedView,
+} from "./documentLibraryEnterpriseViewModel"
 
 
 describe(
- "document library filtering",
- ()=>{
+"document library enterprise views",
+()=>{
 
- test(
-  "filters by status",
-  ()=>{
+test(
+"saved views contain filters",
+()=>{
 
-   expect(
-    matchesDocumentFilter(
-     {
-      name:"Policy",
-      status:"Approved",
-     },
-     {
-      status:"Approved",
-     },
-    ),
-   )
-   .toBe(true)
+expect(
+hasSavedView({
+id:"1",
+name:"Review",
+filters:["status"],
+columns:["name"]
+})
+)
+.toBe(true)
 
-  },
- )
+}
 
- },
+)
+
+}
+
 )
