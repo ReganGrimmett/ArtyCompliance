@@ -36,6 +36,30 @@ export const primaryNavigation:
         artyPermissions.artifactView,
     },
     {
+      label: 'Evidence',
+      path: '/evidence',
+      permission:
+        artyPermissions.artifactView,
+    },
+    {
+      label: 'Findings',
+      path: '/findings',
+      permission:
+        artyPermissions.assessmentView,
+    },
+    {
+      label: 'POA&M',
+      path: '/poam',
+      permission:
+        artyPermissions.assessmentView,
+    },
+    {
+      label: 'SSP',
+      path: '/ssp',
+      permission:
+        artyPermissions.assessmentView,
+    },
+    {
       label: 'Applicability',
       path: '/applicability',
       permission:
@@ -48,7 +72,6 @@ export const primaryNavigation:
         artyPermissions.reportView,
     },
   ]
-
 export const settingsNavigation:
   readonly AppNavigationItem[] = [
     {

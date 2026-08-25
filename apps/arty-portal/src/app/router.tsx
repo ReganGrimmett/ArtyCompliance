@@ -14,12 +14,18 @@ import {
 
 import DashboardPage from '../features/dashboard/DashboardPage'
 import ArtifactsPage from '../features/artifacts/ArtifactsPage'
+import ArtifactWorkspacePage from '../features/artifacts/components/workspace/ArtifactWorkspacePage'
 import ApplicabilityPage from '../features/applicability/ApplicabilityPage'
 import AssessmentsPage from '../features/assessments/AssessmentsPage'
 import AssessmentWorkspacePage from '../features/assessments/AssessmentWorkspacePage'
 import AssessmentEvidencePage from '../features/evidence/AssessmentEvidencePage'
 import FrameworksPage from '../features/frameworks/FrameworksPage'
+import FrameworkWorkspacePage from '../features/frameworks/components/workspace/FrameworkWorkspacePage'
 import ReportsPage from '../features/reports/ReportsPage'
+import EvidenceWorkspacePage from '../features/evidence/components/workspace/EvidenceWorkspacePage'
+import FindingsWorkspacePage from '../features/findings/components/workspace/FindingsWorkspacePage'
+import POAMWorkspacePage from '../features/poam/components/workspace/POAMWorkspacePage'
+import SSPWorkspacePage from '../features/ssp/components/workspace/SSPWorkspacePage'
 import SettingsPage from '../features/settings/SettingsPage'
 import LoginPage from '../features/auth/LoginPage'
 import AuthTestPage from '../features/auth/AuthTestPage'
@@ -122,6 +128,49 @@ export const router =
             </PermissionRoute>
           ),
         },
+        {
+          path: 'artifacts/workspace',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions.artifactView
+              }
+            >
+              <ArtifactWorkspacePage />
+            </PermissionRoute>
+          ),
+        },
+        {
+          path: 'evidence',
+          element: (
+            <EvidenceWorkspacePage />
+          ),
+        },
+        {
+          path: 'findings',
+          element: (
+            <FindingsWorkspacePage />
+          ),
+        },
+        {
+          path: 'poam',
+          element: (
+            <POAMWorkspacePage />
+          ),
+        },
+        {
+          path: 'ssp',
+          element: (
+            <SSPWorkspacePage />
+          ),
+        },
+        {
+          path: 'frameworks/workspace',
+          element: (
+            <FrameworkWorkspacePage />
+          ),
+        },
+
         {
           path: 'applicability',
           element: (
