@@ -24,6 +24,7 @@ import FrameworksPage from '../features/frameworks/FrameworksPage'
 import FrameworkWorkspacePage from '../features/frameworks/components/workspace/FrameworkWorkspacePage'
 import ReportsPage from '../features/reports/ReportsPage'
 import ReportingWorkspacePage from '../features/reports/ReportingWorkspacePage'
+import ProviderOperationsWorkspacePage from '../features/providerOperations/ProviderOperationsWorkspacePage'
 import EvidenceWorkspacePage from '../features/evidence/components/workspace/EvidenceWorkspacePage'
 import FindingDetailWorkspacePage from '../features/findings/FindingDetailWorkspacePage'
 import FindingsWorkspacePage from '../features/findings/components/workspace/FindingsWorkspacePage'
@@ -254,6 +255,13 @@ export const router =
             </PermissionRoute>
           ),
         },
+        {
+          path: 'provider-operations',
+          element: (
+            <ProviderOperationsWorkspacePage />
+          ),
+        },
+
         {
           path: 'settings',
           element: (

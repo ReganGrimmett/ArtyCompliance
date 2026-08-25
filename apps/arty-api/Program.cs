@@ -67,6 +67,21 @@ builder.Services.AddScoped<
     Arty.Application.Reporting.HistoricalReportingService>();
 
 
+builder.Services.AddScoped<
+    Arty.Application.ProviderOperations.IProviderOperationsReadService,
+    Arty.Application.ProviderOperations.ProviderOperationsReadService>();
+
+
+builder.Services.AddScoped<
+    Arty.Application.ProviderOperations.IProviderResourceManagementService,
+    Arty.Application.ProviderOperations.ProviderResourceManagementService>();
+
+
+builder.Services.AddScoped<
+    Arty.Application.ProviderOperations.IProviderAgreementOperationsReadService,
+    Arty.Application.ProviderOperations.ProviderAgreementOperationsReadService>();
+
+
 builder.Services.AddOpenApi();
 
 
