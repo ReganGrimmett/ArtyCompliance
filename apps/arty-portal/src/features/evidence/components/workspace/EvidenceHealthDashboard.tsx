@@ -1,36 +1,25 @@
-import {
- Card,
- CardContent,
- Typography,
-} from "@mui/material"
-
-
 export default function EvidenceHealthDashboard(){
 
- return (
+return (
 
-  <Card variant="outlined">
+<section>
 
-   <CardContent>
+<h2>Evidence Health</h2>
 
-    <Typography
-     sx={{
-      fontWeight:700,
-     }}
-    >
-     Evidence Health
-    </Typography>
+<ul>
 
+<li>Missing Evidence</li>
 
-    <Typography color="text.secondary">
-     Missing, expiring, weak, and review-required evidence.
-    </Typography>
+<li>Weak Evidence</li>
 
+<li>Expiring Evidence</li>
 
-   </CardContent>
+<li>Review Required</li>
 
-  </Card>
+</ul>
 
- )
+</section>
+
+)
 
 }

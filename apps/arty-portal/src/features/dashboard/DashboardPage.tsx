@@ -234,7 +234,7 @@ export default function DashboardPage() {
       value:
         canViewAssessments
           ? String(metrics.active)
-          : '—',
+          : 'Ã¢â‚¬â€',
       helper:
         canViewAssessments
           ? `${metrics.total} total`
@@ -250,7 +250,7 @@ export default function DashboardPage() {
           .averageReadinessPercent !==
           null
           ? `${metrics.averageReadinessPercent}%`
-          : '—',
+          : 'Ã¢â‚¬â€',
       helper:
         'Average measured readiness',
       icon:
@@ -264,7 +264,7 @@ export default function DashboardPage() {
           .averageProgressPercent !==
           null
           ? `${metrics.averageProgressPercent}%`
-          : '—',
+          : 'Ã¢â‚¬â€',
       helper:
         'Average assessment progress',
       icon:
@@ -277,7 +277,7 @@ export default function DashboardPage() {
           ? String(
               metrics.finalized,
             )
-          : '—',
+          : 'Ã¢â‚¬â€',
       helper:
         'Historical assessments',
       icon:
@@ -623,12 +623,12 @@ export default function DashboardPage() {
                                 assessment
                                   .framework
                               }
-                              {' · '}
+                              {' Ã‚Â· '}
                               {
                                 assessment
                                   .assessmentType
                               }
-                              {' · '}
+                              {' Ã‚Â· '}
                               {
                                 assessment
                                   .status

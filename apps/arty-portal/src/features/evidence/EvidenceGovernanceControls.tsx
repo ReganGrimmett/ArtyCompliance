@@ -1022,7 +1022,7 @@ export default function
                               {
                                 candidate.targetName
                               }{' '}
-                              ←{' '}
+                              Ã¢â€ Â{' '}
                               {
                                 candidate.sourceAssessmentName
                               }{' '}
@@ -1142,7 +1142,7 @@ export default function
                     {shortId(
                       lineage.sourceArtifactVersionId,
                     )}
-                    {' → '}
+                    {' Ã¢â€ â€™ '}
                     target version{' '}
                     {shortId(
                       lineage.targetArtifactVersionId,

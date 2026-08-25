@@ -40,9 +40,8 @@ expect(
 hasComplianceRisk({
 documentsNeedingReview:1,
 missingEvidence:0,
-expiredEvidence:0,
 openFindings:0,
-unresolvedRemediation:0
+
 })
 )
 .toBe(true)

@@ -1,29 +1,16 @@
-import {
- Card,
- CardContent,
- Typography,
-} from "@mui/material"
-
-
 export default function POAMClosurePanel(){
 
 return (
 
-<Card variant="outlined">
+<section>
 
-<CardContent>
+<h2>Closure Management</h2>
 
-<Typography sx={{fontWeight:700}}>
-POA&M Closure
-</Typography>
+<p>
+Track remediation completion and validation approval.
+</p>
 
-<Typography color="text.secondary">
-Validation, evidence, and approval requirements.
-</Typography>
-
-</CardContent>
-
-</Card>
+</section>
 
 )
 

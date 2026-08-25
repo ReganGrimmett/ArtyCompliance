@@ -1,38 +1,19 @@
-import {
- Card,
- CardContent,
- Typography,
-} from "@mui/material"
-
-
 export default function ArtifactRelationshipPanel(){
 
- return (
+return (
 
-  <Card variant="outlined">
+<section>
 
-   <CardContent>
+<h2>Artifact Relationships</h2>
 
-    <Typography
-     sx={{
-      fontWeight:700,
-     }}
-    >
-     Relationships
-    </Typography>
+<div>
 
+Requirements, objectives, assessments, and evidence.
 
-    <Typography
-     color="text.secondary"
-    >
-     Requirements, documents, evidence, and assessments connected to this artifact.
-    </Typography>
+</div>
 
+</section>
 
-   </CardContent>
-
-  </Card>
-
- )
+)
 
 }

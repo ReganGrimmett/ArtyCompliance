@@ -28,8 +28,8 @@ reason?:string
 
 
 export function executeComplianceOperation(
-context:ComplianceServiceContext,
-operation:ComplianceServiceOperation,
+_context:ComplianceServiceContext,
+_operation:ComplianceServiceOperation,
 authorized:boolean
 ):ComplianceServiceResult {
 

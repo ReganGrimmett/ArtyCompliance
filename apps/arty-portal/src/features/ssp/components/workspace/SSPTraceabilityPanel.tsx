@@ -1,29 +1,16 @@
-import {
-Card,
-CardContent,
-Typography,
-} from "@mui/material"
-
-
 export default function SSPTraceabilityPanel(){
 
 return (
 
-<Card variant="outlined">
+<section>
 
-<CardContent>
+<h2>Compliance Traceability</h2>
 
-<Typography sx={{fontWeight:700}}>
-SSP Traceability
-</Typography>
+<p>
+Frameworks, requirements, objectives, evidence, assessments, and documents.
+</p>
 
-<Typography color="text.secondary">
-Requirements, objectives, artifacts, and evidence.
-</Typography>
-
-</CardContent>
-
-</Card>
+</section>
 
 )
 

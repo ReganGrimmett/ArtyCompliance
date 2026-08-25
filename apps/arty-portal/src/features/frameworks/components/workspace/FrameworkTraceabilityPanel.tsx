@@ -1,35 +1,16 @@
-import {
- Card,
- CardContent,
- Typography,
-} from "@mui/material"
-
-
 export default function FrameworkTraceabilityPanel(){
 
 return (
 
-<Card variant="outlined">
+<section>
 
-<CardContent>
+<h2>Framework Traceability</h2>
 
-<Typography
- sx={{
-  fontWeight:700,
- }}
->
-Framework Traceability
-</Typography>
+<p>
+Framework Ã¢â€ â€™ Domain Ã¢â€ â€™ Control Ã¢â€ â€™ Objective Ã¢â€ â€™ Requirement relationships.
+</p>
 
-
-<Typography color="text.secondary">
-Requirements, assessments, evidence, and findings.
-</Typography>
-
-
-</CardContent>
-
-</Card>
+</section>
 
 )
 

@@ -1,29 +1,26 @@
-import {
-Card,
-CardContent,
-Typography,
-} from "@mui/material"
-
-
 export default function FindingDetailWorkspace(){
 
 return (
 
-<Card variant="outlined">
+<section>
 
-<CardContent>
+<h2>Finding Details</h2>
 
-<Typography sx={{fontWeight:700}}>
-Finding Workspace
-</Typography>
+<ul>
 
-<Typography color="text.secondary">
-Risk, evidence, remediation, and history.
-</Typography>
+<li>Risk Information</li>
 
-</CardContent>
+<li>Supporting Evidence</li>
 
-</Card>
+<li>Related Requirements</li>
+
+<li>Assigned Owners</li>
+
+<li>Approval History</li>
+
+</ul>
+
+</section>
 
 )
 

@@ -27,12 +27,12 @@ hasComplianceChain({
 frameworks:["CMMC"],
 requirements:["AC"],
 objectives:["a"],
-documents:["SSP"],
+
 artifacts:["Artifact"],
 evidence:["Evidence"],
 assessments:["Assessment"],
 findings:["Finding"],
-poams:["POAM"]
+poam:["POAM"]
 })
 )
 .toBe(true)
