@@ -1,3 +1,4 @@
+import { evidenceWorkspacePreview } from "../../models/evidenceWorkspacePreview"
 import {
   Card,
   CardContent,
@@ -38,13 +39,7 @@ export default function EvidenceWorkspaceExperience() {
 
         <DomainWorkspaceObjectView
           title="Evidence Inventory"
-          objects={[
-            {
-              id: "evidence-preview",
-              name: "Evidence Item",
-              status: "Available",
-            },
-          ]}
+          objects={evidenceWorkspacePreview}
         />
 
         <Card variant="outlined">

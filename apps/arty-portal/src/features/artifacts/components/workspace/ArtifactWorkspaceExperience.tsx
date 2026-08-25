@@ -1,3 +1,4 @@
+import { artifactWorkspacePreview } from "../../models/artifactWorkspacePreview"
 import {
   Card,
   CardContent,
@@ -38,13 +39,7 @@ export default function ArtifactWorkspaceExperience() {
 
         <DomainWorkspaceObjectView
           title="Artifact Inventory"
-          objects={[
-            {
-              id: "artifact-preview",
-              name: "Artifact Definition",
-              status: "Active",
-            },
-          ]}
+          objects={artifactWorkspacePreview}
         />
 
         <Card variant="outlined">

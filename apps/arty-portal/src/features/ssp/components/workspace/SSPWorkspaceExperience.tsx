@@ -1,3 +1,4 @@
+import { sspWorkspacePreview } from "../../models/sspWorkspacePreview"
 import {
   Card,
   CardContent,
@@ -38,13 +39,7 @@ export default function SSPWorkspaceExperience() {
 
         <DomainWorkspaceObjectView
           title="SSP Sections"
-          objects={[
-            {
-              id: "ssp-preview",
-              name: "System Security Plan Section",
-              status: "In Progress",
-            },
-          ]}
+          objects={sspWorkspacePreview}
         />
 
         <Card variant="outlined">

@@ -1,3 +1,4 @@
+import { findingWorkspacePreview } from "../../models/findingWorkspacePreview"
 import {
   Card,
   CardContent,
@@ -38,13 +39,7 @@ export default function FindingWorkspaceExperience() {
 
         <DomainWorkspaceObjectView
           title="Finding Inventory"
-          objects={[
-            {
-              id: "finding-preview",
-              name: "Compliance Finding",
-              status: "Open",
-            },
-          ]}
+          objects={findingWorkspacePreview}
         />
 
         <Card variant="outlined">

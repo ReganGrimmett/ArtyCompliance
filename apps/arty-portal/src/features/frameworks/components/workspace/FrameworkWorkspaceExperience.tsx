@@ -1,3 +1,4 @@
+import { frameworkWorkspacePreview } from "../../models/frameworkWorkspacePreview"
 import {
   Card,
   CardContent,
@@ -38,13 +39,7 @@ export default function FrameworkWorkspaceExperience() {
 
         <DomainWorkspaceObjectView
           title="Framework Library"
-          objects={[
-            {
-              id: "framework-preview",
-              name: "Compliance Framework",
-              status: "Published",
-            },
-          ]}
+          objects={frameworkWorkspacePreview}
         />
 
         <Card variant="outlined">

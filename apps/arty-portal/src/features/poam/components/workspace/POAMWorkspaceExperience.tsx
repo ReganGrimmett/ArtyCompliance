@@ -1,3 +1,4 @@
+import { poamWorkspacePreview } from "../../models/poamWorkspacePreview"
 import {
   Card,
   CardContent,
@@ -38,13 +39,7 @@ export default function POAMWorkspaceExperience() {
 
         <DomainWorkspaceObjectView
           title="Remediation Inventory"
-          objects={[
-            {
-              id: "poam-preview",
-              name: "Remediation Plan",
-              status: "In Progress",
-            },
-          ]}
+          objects={poamWorkspacePreview}
         />
 
         <Card variant="outlined">
