@@ -51,6 +51,9 @@ describe(
         ).toEqual([
           '/dashboard',
           '/assessments',
+          '/findings',
+          '/poam',
+          '/ssp',
           '/reports',
         ])
       },

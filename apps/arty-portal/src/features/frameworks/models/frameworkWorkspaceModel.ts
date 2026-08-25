@@ -1,28 +1,11 @@
-export interface FrameworkWorkspaceState {
+export type FrameworkWorkspaceNode = {
 
- id:string
+id:string
 
- name:string
+name:string
 
- version:string
+type:string
 
- domains:number
-
- controls:number
-
- objectives:number
-
-}
-
-
-export function hasFrameworkHierarchy(
- framework:FrameworkWorkspaceState,
-){
-
- return (
-  framework.domains > 0 &&
-  framework.controls > 0 &&
-  framework.objectives > 0
- )
+children?:FrameworkWorkspaceNode[]
 
 }

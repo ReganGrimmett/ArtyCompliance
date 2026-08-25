@@ -1,26 +1,66 @@
 import {
-Card,
-CardContent,
-Typography,
+  Card,
+  CardContent,
+  Stack,
+  Typography,
 } from "@mui/material"
 
+import EnterpriseWorkspaceLayout from "../../../shared/enterprise/components/EnterpriseWorkspaceLayout"
+import WorkspaceToolbar from "../../../shared/enterprise/components/WorkspaceToolbar"
+import WorkspaceSummaryCards from "../../../shared/enterprise/components/WorkspaceSummaryCards"
+import DomainWorkspaceObjectView from "../../../shared/enterprise/components/DomainWorkspaceObjectView"
 
-export default function EvidenceWorkspaceExperience(){
+export default function EvidenceWorkspaceExperience() {
+  return (
+    <EnterpriseWorkspaceLayout
+      title="Evidence Workspace"
+      description="Manage evidence collection, validation, health, review state, and compliance relationships."
+    >
+      <Stack spacing={2.5}>
+        <WorkspaceToolbar />
 
-return (
-<Card variant="outlined">
-<CardContent>
+        <WorkspaceSummaryCards
+          cards={[
+            {
+              label: "Evidence Health",
+              value: "Tracked",
+            },
+            {
+              label: "Review",
+              value: "Managed",
+            },
+            {
+              label: "Requirements",
+              value: "Linked",
+            },
+          ]}
+        />
 
-<Typography sx={{fontWeight:700}}>
-Evidence Workspace
-</Typography>
+        <DomainWorkspaceObjectView
+          title="Evidence Inventory"
+          objects={[
+            {
+              id: "evidence-preview",
+              name: "Evidence Item",
+              status: "Available",
+            },
+          ]}
+        />
 
-<Typography color="text.secondary">
-Collection, review, validation, health, and history.
-</Typography>
+        <Card variant="outlined">
+          <CardContent>
+            <Typography sx={{ fontWeight: 700 }}>
+              Evidence Lifecycle
+            </Typography>
 
-</CardContent>
-</Card>
-)
-
+            <Typography color="text.secondary">
+              Collection requests, uploads, review, validation,
+              expiration, historical versions, and requirement
+              relationships are managed from this workspace.
+            </Typography>
+          </CardContent>
+        </Card>
+      </Stack>
+    </EnterpriseWorkspaceLayout>
+  )
 }

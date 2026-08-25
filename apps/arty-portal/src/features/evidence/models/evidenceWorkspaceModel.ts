@@ -1,28 +1,13 @@
-export interface EvidenceWorkspaceState {
+export type EvidenceWorkspaceItem = {
 
- id:string
+id:string
 
- name:string
+name:string
 
- status:
-  | "Missing"
-  | "Requested"
-  | "Collected"
-  | "Reviewed"
+health:string
 
- ownerType:
-  | "Provider"
-  | "Organization"
+requirement:string
 
- expirationDate?:string
-
-}
-
-
-export function requiresEvidenceReview(
- evidence:EvidenceWorkspaceState,
-){
-
- return evidence.status === "Collected"
+reviewStatus:string
 
 }

@@ -1,26 +1,13 @@
-export interface FindingWorkspaceState {
+export type FindingWorkspaceItem = {
 
- id:string
+id:string
 
- title:string
+title:string
 
- severity:
-  | "Low"
-  | "Medium"
-  | "High"
-  | "Critical"
+severity:string
 
- status:string
+status:string
 
- owner?:string
-
-}
-
-
-export function isCriticalFinding(
- finding:FindingWorkspaceState,
-){
-
- return finding.severity === "Critical"
+owner:string
 
 }

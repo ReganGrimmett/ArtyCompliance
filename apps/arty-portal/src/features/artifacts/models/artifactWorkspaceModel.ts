@@ -1,24 +1,28 @@
-export interface ArtifactWorkspaceState {
+export type ArtifactWorkspaceItem = {
 
- artifactId:string
+id:string
 
- name:string
+name:string
 
- ownership:
-  | "Provider"
-  | "Organization"
+status:string
 
- status:string
+owner:string
 
- version:string
+evidenceCount:number
 
 }
 
 
 export function isProviderArtifact(
- artifact:ArtifactWorkspaceState,
+artifact:{
+artifactId?:string
+name?:string
+ownership?:string
+status?:string
+version?:string
+}
 ){
 
- return artifact.ownership === "Provider"
+return artifact.ownership === "Provider"
 
 }

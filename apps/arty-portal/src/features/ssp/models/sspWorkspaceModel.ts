@@ -1,20 +1,11 @@
-export interface SSPWorkspaceState {
+export type SSPWorkspaceSection = {
 
- id:string
+id:string
 
- name:string
+title:string
 
- completion:number
+status:string
 
- version:string
-
-}
-
-
-export function isSSPComplete(
- state:SSPWorkspaceState,
-){
-
- return state.completion === 100
+requirements:string[]
 
 }
