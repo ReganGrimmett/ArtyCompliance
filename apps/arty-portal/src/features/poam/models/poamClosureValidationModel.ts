@@ -1,22 +1,22 @@
 export interface POAMClosureValidation {
 
-remediationComplete:boolean
+milestonesComplete:boolean
 
 evidenceValidated:boolean
 
-reviewApproved:boolean
+approvalReceived:boolean
 
 }
 
 
-export function readyForClosure(
-value:POAMClosureValidation
+export function canFinalizePOAM(
+validation:POAMClosureValidation
 ){
 
 return (
-value.remediationComplete &&
-value.evidenceValidated &&
-value.reviewApproved
+validation.milestonesComplete &&
+validation.evidenceValidated &&
+validation.approvalReceived
 )
 
 }

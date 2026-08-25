@@ -1,12 +1,34 @@
-export interface EvidenceHistoryEvent {
-action:string
-user:string
+export type EvidenceHistoryAction =
+"Submitted"
+|
+"Reviewed"
+|
+"Validated"
+|
+"Rejected"
+|
+"Updated"
+
+
+export interface EvidenceHistoryRecord {
+
+evidenceId:string
+
+action:EvidenceHistoryAction
+
+actorId:string
+
 timestamp:string
+
+details?:string
+
 }
 
 
-export function hasHistory(
-events:EvidenceHistoryEvent[]
+export function hasEvidenceHistory(
+history:EvidenceHistoryRecord[]
 ){
-return events.length > 0
+
+return history.length > 0
+
 }

@@ -1,24 +1,35 @@
-export type SSPReviewState =
-| "Draft"
-| "Review Requested"
-| "Under Review"
-| "Approved"
-| "Published"
+export interface SSPReviewAssignment {
 
+sspId:string
 
-export function canApprove(
-state:SSPReviewState
-){
+reviewerId:string
 
-return state === "Under Review"
+assignedAt:string
+
+status:
+"Pending"
+|
+"InReview"
+|
+"Completed"
+|
+"Rejected"
 
 }
 
 
-export function canPublish(
-state:SSPReviewState
+export function isSSPReviewComplete(
+review:SSPReviewAssignment
 ){
 
-return state === "Approved"
+return review.status==="Completed"
+
+}
+
+export function canPublish(
+state:string
+){
+
+return state==="Approved"
 
 }

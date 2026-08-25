@@ -1,22 +1,35 @@
 export interface FrameworkImportRequest {
 
- name:string
+frameworkName:string
 
- source:string
+source:string
 
- version:string
+version:string
+
+importedBy:string
 
 }
 
 
-export function isFrameworkImportValid(
- request:FrameworkImportRequest
+export interface FrameworkImportResult {
+
+success:boolean
+
+frameworkId?:string
+
+error?:string
+
+}
+
+
+export function isValidFrameworkImport(
+request:FrameworkImportRequest
 ){
 
- return Boolean(
-  request.name &&
-  request.source &&
-  request.version
- )
+return Boolean(
+request.frameworkName &&
+request.version &&
+request.source
+)
 
 }

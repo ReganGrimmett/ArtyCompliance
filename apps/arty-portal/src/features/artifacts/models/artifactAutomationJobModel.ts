@@ -1,17 +1,33 @@
-export type ArtifactAutomationState =
-| "Scheduled"
-| "Running"
-| "Completed"
-| "Failed"
+export type AutomationJobState =
+"Created"
+|
+"Running"
+|
+"Completed"
+|
+"Failed"
+
 
 export interface ArtifactAutomationJob {
-id:string
+
+jobId:string
+
 artifactId:string
-state:ArtifactAutomationState
+
+providerOwnedLogic:boolean
+
+state:AutomationJobState
+
 }
 
-export function completedJob(
+
+export function canExecuteAutomation(
 job:ArtifactAutomationJob
 ){
-return job.state === "Completed"
+
+return (
+job.state==="Created" &&
+job.providerOwnedLogic
+)
+
 }

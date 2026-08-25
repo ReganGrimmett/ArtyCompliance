@@ -1,25 +1,32 @@
+export type FrameworkRelationshipType =
+"Assessment"
+|
+"Requirement"
+|
+"Artifact"
+|
+"Document"
+|
+"SSP"
+
+
 export interface FrameworkRelationship {
 
- frameworkId:string
+frameworkId:string
 
- requirementId?:string
+targetId:string
 
- objectiveId?:string
-
- assessmentIds:string[]
-
- evidenceIds:string[]
+relationshipType:FrameworkRelationshipType
 
 }
 
 
 export function hasFrameworkUsage(
- value:FrameworkRelationship,
+relationship:FrameworkRelationship
 ){
 
- return (
-  value.assessmentIds.length > 0 ||
-  value.evidenceIds.length > 0
- )
+return Boolean(
+relationship.targetId
+)
 
 }

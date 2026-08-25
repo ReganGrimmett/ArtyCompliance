@@ -1,27 +1,25 @@
 export interface SSPSection {
 
- id:string
+sectionId:string
 
- title:string
+sspId:string
 
- order:number
+title:string
 
- completion:number
+content:string
 
- status:
-  | "Draft"
-  | "Review"
-  | "Approved"
-  | "Published"
-  | "Archived"
+order:number
 
 }
 
 
-export function isSSPSectionComplete(
- section:SSPSection,
+export function isValidSSPSection(
+section:SSPSection
 ){
 
- return section.completion === 100
+return Boolean(
+section.sectionId &&
+section.title
+)
 
 }

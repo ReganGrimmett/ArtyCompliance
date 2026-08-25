@@ -1,23 +1,27 @@
-export type ArtifactAutomationState =
- | "Scheduled"
- | "Running"
- | "Completed"
- | "Failed"
-
-
 export interface ArtifactAutomationExecution {
+
+executionId:string
 
 jobId:string
 
-state:ArtifactAutomationState
+startedAt:string
+
+completedAt?:string
+
+success:boolean
+
+generatedEvidenceCount:number
 
 }
 
 
-export function automationSucceeded(
+export function generatedEvidenceExists(
 execution:ArtifactAutomationExecution
 ){
 
-return execution.state === "Completed"
+return (
+execution.success &&
+execution.generatedEvidenceCount > 0
+)
 
 }

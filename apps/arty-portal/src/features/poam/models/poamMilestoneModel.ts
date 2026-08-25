@@ -1,20 +1,29 @@
 export interface POAMMilestone {
 
- id:string
+milestoneId:string
 
- name:string
+poamId:string
 
- dueDate:string
+title:string
 
- completion:number
+targetDate:string
+
+status:
+"Pending"
+|
+"InProgress"
+|
+"Completed"
 
 }
 
 
-export function milestoneComplete(
- milestone:POAMMilestone
+export function isMilestoneComplete(
+milestone:POAMMilestone
 ){
 
- return milestone.completion === 100
+return (
+milestone.status==="Completed"
+)
 
 }

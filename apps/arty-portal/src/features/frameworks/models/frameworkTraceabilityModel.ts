@@ -1,28 +1,29 @@
 export interface FrameworkTraceability {
 
-requirement:string
+frameworkId:string
 
-objective:string
+requirementId:string
 
-control:string
+artifactCount:number
 
-artifactIds:string[]
+documentCount:number
 
-evidenceIds:string[]
+evidenceCount:number
 
-assessmentIds:string[]
+assessmentCount:number
 
 }
 
 
-export function hasTraceability(
-value:FrameworkTraceability
+export function hasComplianceUsage(
+trace:FrameworkTraceability
 ){
 
 return (
-value.artifactIds.length > 0 ||
-value.evidenceIds.length > 0 ||
-value.assessmentIds.length > 0
+trace.assessmentCount > 0 ||
+trace.evidenceCount > 0 ||
+trace.documentCount > 0 ||
+trace.artifactCount > 0
 )
 
 }

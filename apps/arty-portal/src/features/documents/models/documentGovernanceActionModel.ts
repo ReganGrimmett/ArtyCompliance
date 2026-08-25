@@ -1,18 +1,39 @@
 export type DocumentGovernanceAction =
- | "Submit Review"
- | "Approve"
- | "Reject"
- | "Publish"
- | "Archive"
+"SubmitReview"
+|
+"Approve"
+|
+"Reject"
+|
+"Publish"
+|
+"Archive"
+|
+"Restore"
 
 
-export function isApprovalAction(
- action:DocumentGovernanceAction
+export interface DocumentGovernanceEvent {
+
+documentId:string
+
+action:DocumentGovernanceAction
+
+actorId:string
+
+timestamp:string
+
+reason?:string
+
+}
+
+
+export function requiresReason(
+action:DocumentGovernanceAction
 ){
 
- return (
-  action === "Approve" ||
-  action === "Reject"
- )
+return (
+action==="Reject" ||
+action==="Archive"
+)
 
 }

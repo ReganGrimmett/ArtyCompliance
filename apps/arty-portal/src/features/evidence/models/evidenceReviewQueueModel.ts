@@ -1,22 +1,37 @@
-export interface EvidenceReviewItem {
+export interface EvidenceReviewAssignment {
 
-id:string
+evidenceId:string
 
-artifact:string
+reviewerId:string
 
-requirement:string
+assignedAt:string
 
-submitter:string
+priority:
+"Low"
+|
+"Medium"
+|
+"High"
+|
+"Critical"
 
-status:string
+status:
+"Pending"
+|
+"InReview"
+|
+"Completed"
 
 }
 
 
-export function requiresReview(
-item:EvidenceReviewItem
+export function isPendingReview(
+assignment:EvidenceReviewAssignment
 ){
 
-return item.status === "Under Review"
+return (
+assignment.status==="Pending" ||
+assignment.status==="InReview"
+)
 
 }

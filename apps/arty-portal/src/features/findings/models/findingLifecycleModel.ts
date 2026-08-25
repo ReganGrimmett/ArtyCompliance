@@ -1,31 +1,64 @@
-export type FindingLifecycleState =
- | "Open"
- | "Assigned"
- | "Remediation"
- | "Validation"
- | "Closed"
+export type FindingState =
+"Open"
+|
+"Assigned"
+|
+"Accepted"
+|
+"Remediation"
+|
+"Verification"
+|
+"Closed"
 
 
-const transitions: Record<string, string[]> = {
+export interface FindingLifecycle {
 
- Open:["Assigned"],
+findingId:string
 
- Assigned:["Remediation"],
+state:FindingState
 
- Remediation:["Validation"],
+ownerId:string
 
- Validation:["Closed"],
+}
 
- Closed:[]
+
+export const transitions:Record<FindingState,FindingState[]> = {
+
+Open:[
+"Assigned",
+"Remediation"
+],
+
+Assigned:[
+"Remediation"
+],
+
+Accepted:[
+"Remediation"
+],
+
+Remediation:[
+"Verification"
+],
+
+Verification:[
+"Closed"
+],
+
+Closed:[]
 
 }
 
 
 export function canTransitionFinding(
- from:FindingLifecycleState,
- to:FindingLifecycleState,
+current:FindingState,
+next:FindingState
 ){
 
- return transitions[from].includes(to)
+return (
+transitions[current] ?? []
+)
+.includes(next)
 
 }

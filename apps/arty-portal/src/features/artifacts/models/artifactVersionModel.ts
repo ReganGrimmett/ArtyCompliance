@@ -1,20 +1,22 @@
 export interface ArtifactVersion {
 
- version:string
+artifactId:string
 
- createdBy:string
+versionNumber:number
 
- createdAt:string
+createdBy:string
 
- changeSummary:string
+createdAt:string
+
+immutable:boolean
 
 }
 
 
-export function latestArtifactVersion(
- versions:ArtifactVersion[],
+export function isArtifactVersionImmutable(
+version:ArtifactVersion
 ){
 
- return versions.at(-1)
+return version.immutable
 
 }

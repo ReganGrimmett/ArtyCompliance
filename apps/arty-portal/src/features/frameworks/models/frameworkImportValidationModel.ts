@@ -1,22 +1,25 @@
 export interface FrameworkImportValidation {
 
-controls:number
+sourceProvided:boolean
 
-objectives:number
+versionProvided:boolean
 
-requirements:number
+duplicateChecked:boolean
 
-warnings:number
-
-errors:number
+validationPassed:boolean
 
 }
 
 
-export function importIsValid(
+export function canCompleteFrameworkImport(
 validation:FrameworkImportValidation
 ){
 
-return validation.errors === 0
+return (
+validation.sourceProvided &&
+validation.versionProvided &&
+validation.duplicateChecked &&
+validation.validationPassed
+)
 
 }

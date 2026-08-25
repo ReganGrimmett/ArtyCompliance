@@ -1,29 +1,24 @@
 export interface EvidenceSubmission {
 
- id:string
+submissionId:string
 
- fileName:string
+evidenceId:string
 
- owner:string
+submittedBy:string
 
- source:string
+submittedAt:string
 
- collectedAt:string
-
- expiresAt?:string
-
- reviewStatus:
- | "Pending"
- | "Accepted"
- | "Rejected"
+fileReference:string
 
 }
 
 
-export function requiresReview(
- evidence:EvidenceSubmission
+export function hasEvidenceSubmission(
+submission:EvidenceSubmission
 ){
 
- return evidence.reviewStatus === "Pending"
+return Boolean(
+submission.fileReference
+)
 
 }

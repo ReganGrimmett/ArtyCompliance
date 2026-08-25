@@ -1,25 +1,20 @@
 export interface POAMClosureApproval {
 
-remediationComplete:boolean
+poamId:string
 
-evidenceAttached:boolean
-
-validated:boolean
+reviewerId:string
 
 approved:boolean
+
+comments?:string
 
 }
 
 
 export function canClosePOAM(
-closure:POAMClosureApproval
+approval:POAMClosureApproval
 ){
 
-return (
-closure.remediationComplete &&
-closure.evidenceAttached &&
-closure.validated &&
-closure.approved
-)
+return approval.approved
 
 }

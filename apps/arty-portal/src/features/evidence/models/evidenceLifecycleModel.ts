@@ -1,31 +1,69 @@
 export type EvidenceLifecycleState =
- | "Requested"
- | "Submitted"
- | "Under Review"
- | "Accepted"
- | "Historical"
+"Requested"
+|
+"Submitted"
+|
+"UnderReview"
+|
+"Validated"
+|
+"Rejected"
+|
+"Expired"
 
 
-const transitions: Record<string, string[]> = {
+export interface EvidenceLifecycle {
 
- Requested:["Submitted"],
+evidenceId:string
 
- Submitted:["Under Review"],
+state:EvidenceLifecycleState
 
- "Under Review":["Accepted"],
+ownerId:string
 
- Accepted:["Historical"],
+artifactId:string
 
- Historical:[]
+requirementId:string
 
 }
 
 
 export function canTransitionEvidence(
- from:EvidenceLifecycleState,
- to:EvidenceLifecycleState,
+current:EvidenceLifecycleState,
+next:EvidenceLifecycleState
 ){
 
- return transitions[from].includes(to)
+const transitions:Record<
+EvidenceLifecycleState,
+EvidenceLifecycleState[]
+>= {
+
+Requested:[
+"Submitted"
+],
+
+Submitted:[
+"UnderReview"
+],
+
+UnderReview:[
+"Validated",
+"Rejected"
+],
+
+Validated:[
+"Expired"
+],
+
+Rejected:[
+"Submitted"
+],
+
+Expired:[]
+
+}
+
+
+return transitions[current]
+.includes(next)
 
 }

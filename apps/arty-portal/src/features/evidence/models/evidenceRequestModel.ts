@@ -1,27 +1,31 @@
 export interface EvidenceRequest {
 
- id:string
+requestId:string
 
- evidenceId:string
+artifactId:string
 
- requestedBy:string
+requirementId:string
 
- assignedTo?:string
+assignedTo:string
 
- dueDate?:string
+dueDate?:string
 
- status:
-  | "Open"
-  | "Submitted"
-  | "Closed"
+state:
+"Requested"
+|
+"Submitted"
+|
+"Completed"
 
 }
 
 
 export function isEvidenceRequestOpen(
- request:EvidenceRequest,
+request:EvidenceRequest
 ){
 
- return request.status === "Open"
+return (
+request.state !== "Completed"
+)
 
 }

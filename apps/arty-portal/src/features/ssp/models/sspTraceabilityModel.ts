@@ -1,24 +1,35 @@
-export interface SSPTraceability {
+export type SSPRelationshipType =
+"Framework"
+|
+"Requirement"
+|
+"Objective"
+|
+"Evidence"
+|
+"Document"
 
-requirementId:string
 
-objectiveId:string
+export interface SSPRelationship {
 
-documentIds:string[]
+sspId:string
 
-artifactIds:string[]
+targetId:string
 
-evidenceIds:string[]
+targetType:SSPRelationshipType
 
-assessmentIds:string[]
+sectionId?:string
 
 }
 
 
-export function hasEvidenceSupport(
-trace:SSPTraceability
+export function hasSSPTraceability(
+relationship:SSPRelationship
 ){
 
-return trace.evidenceIds.length > 0
+return Boolean(
+relationship.sspId &&
+relationship.targetId
+)
 
 }

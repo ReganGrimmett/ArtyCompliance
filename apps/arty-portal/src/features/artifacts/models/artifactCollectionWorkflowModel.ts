@@ -1,26 +1,35 @@
-export type ArtifactCollectionStatus =
- | "Requested"
- | "Assigned"
- | "Collected"
- | "Reviewed"
- | "Accepted"
+export type ArtifactCollectionState =
+"NotRequested"
+|
+"Requested"
+|
+"InProgress"
+|
+"Submitted"
+|
+"Validated"
 
 
-export interface ArtifactCollectionWorkflow {
+export interface ArtifactCollection {
 
- artifactId:string
+artifactId:string
 
- status:ArtifactCollectionStatus
+assessmentId:string
 
- assignedTo?:string
+state:ArtifactCollectionState
+
+assignedTo?:string
 
 }
 
 
-export function canReviewCollection(
- state:ArtifactCollectionWorkflow,
+export function canCollectArtifact(
+state:ArtifactCollectionState
 ){
 
- return state.status === "Collected"
+return (
+state==="Requested" ||
+state==="InProgress"
+)
 
 }

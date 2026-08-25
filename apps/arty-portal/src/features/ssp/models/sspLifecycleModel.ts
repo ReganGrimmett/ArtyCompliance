@@ -1,31 +1,62 @@
 export type SSPLifecycleState =
- | "Draft"
- | "Review"
- | "Approved"
- | "Published"
- | "Archived"
+"Draft"
+|
+"Review"
+|
+"Approved"
+|
+"Published"
+|
+"Archived"
 
 
-const transitions: Record<string, string[]> = {
+export interface SSPLifecycle {
 
- Draft:["Review"],
+sspId:string
 
- Review:["Approved"],
+state:SSPLifecycleState
 
- Approved:["Published"],
+version:number
 
- Published:["Archived"],
-
- Archived:[]
+ownerId:string
 
 }
 
 
 export function canTransitionSSP(
- from:SSPLifecycleState,
- to:SSPLifecycleState,
+current:SSPLifecycleState,
+next:SSPLifecycleState
 ){
 
- return transitions[from].includes(to)
+const transitions:Record<
+SSPLifecycleState,
+SSPLifecycleState[]
+>= {
+
+Draft:[
+"Review"
+],
+
+Review:[
+"Approved",
+"Draft"
+],
+
+Approved:[
+"Published",
+"Review"
+],
+
+Published:[
+"Archived"
+],
+
+Archived:[]
+
+}
+
+
+return transitions[current]
+.includes(next)
 
 }

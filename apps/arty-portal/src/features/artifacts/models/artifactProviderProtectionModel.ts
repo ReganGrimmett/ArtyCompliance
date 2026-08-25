@@ -1,19 +1,41 @@
-export interface ArtifactProtection {
+export interface ArtifactOwnershipContext {
+
+artifactId:string
 
 providerOwned:boolean
 
-protectedContent:boolean
+organizationOwned:boolean
 
 }
 
 
+export function canExportArtifact(
+context:ArtifactOwnershipContext
+){
+
+return !context.providerOwned
+
+}
+
+
+export function isProviderProtected(
+context:ArtifactOwnershipContext
+){
+
+return context.providerOwned
+
+}
+
 export function isProtectedArtifact(
-artifact:ArtifactProtection
+value:{
+providerOwned:boolean,
+protectedContent:boolean
+}
 ){
 
 return (
-artifact.providerOwned &&
-artifact.protectedContent
+value.providerOwned &&
+value.protectedContent
 )
 
 }

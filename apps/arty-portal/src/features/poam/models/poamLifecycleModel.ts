@@ -1,28 +1,77 @@
-export type POAMLifecycleState =
- | "Open"
- | "In Progress"
- | "Validation"
- | "Closed"
+export type POAMState =
+"Draft"
+|
+"Active"
+|
+"In Progress"
+|
+"AtRisk"
+|
+"Completed"
+|
+"Closed"
+|
+"Validation"
 
 
-const transitions: Record<string, string[]> = {
+export interface POAMRecord {
 
- Open:["In Progress"],
+poamId:string
 
- "In Progress":["Validation"],
+findingId:string
 
- Validation:["Closed"],
+state:POAMState
 
- Closed:[]
+ownerId:string
+
+dueDate:string
 
 }
 
 
+export const transitions:Record<POAMState,POAMState[]> = {
+
+Draft:[
+"Active"
+],
+
+Active:[
+"In Progress",
+"AtRisk",
+"Validation"
+],
+
+"In Progress":[
+"Validation"
+],
+
+AtRisk:[
+"Active",
+"Validation"
+],
+
+Validation:[
+"Completed"
+],
+
+Completed:[
+"Closed"
+],
+
+Closed:[]
+
+}
+
+
+
 export function canTransitionPOAM(
- from:POAMLifecycleState,
- to:POAMLifecycleState,
+current:POAMState,
+next:POAMState
 ){
 
- return transitions[from].includes(to)
+return (
+transitions[current] ?? []
+)
+.includes(next)
 
 }

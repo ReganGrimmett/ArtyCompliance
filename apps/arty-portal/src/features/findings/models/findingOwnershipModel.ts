@@ -1,18 +1,20 @@
-export interface FindingOwnership {
+export interface FindingOwnerAssignment {
 
- owner:string
+findingId:string
 
- team:string
+ownerId:string
 
- dueDate:string
+assignedAt:string
 
 }
 
 
-export function hasOwner(
- value:FindingOwnership
+export function hasFindingOwner(
+assignment:FindingOwnerAssignment
 ){
 
- return Boolean(value.owner)
+return Boolean(
+assignment.ownerId
+)
 
 }

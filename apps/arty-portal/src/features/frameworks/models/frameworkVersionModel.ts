@@ -1,20 +1,22 @@
 export interface FrameworkVersion {
 
- version:string
+frameworkId:string
 
- createdBy:string
+version:number
 
- createdAt:string
+createdBy:string
 
- changeSummary:string
+createdAt:string
+
+immutable:boolean
 
 }
 
 
-export function latestFrameworkVersion(
- versions:FrameworkVersion[],
+export function isFrameworkVersionImmutable(
+version:FrameworkVersion
 ){
 
- return versions.at(-1)
+return version.immutable
 
 }
