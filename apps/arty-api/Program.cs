@@ -42,6 +42,16 @@ builder.Services.AddScoped<
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
 
 
+builder.Services.AddScoped<
+    Arty.Application.Findings.IFindingWorkspaceReadService,
+    Arty.Application.Findings.FindingWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
+    Arty.Application.Findings.IFindingReportingReadService,
+    Arty.Application.Findings.FindingReportingReadService>();
+
+
 builder.Services.AddOpenApi();
 
 

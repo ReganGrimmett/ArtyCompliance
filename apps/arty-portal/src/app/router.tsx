@@ -24,6 +24,7 @@ import FrameworksPage from '../features/frameworks/FrameworksPage'
 import FrameworkWorkspacePage from '../features/frameworks/components/workspace/FrameworkWorkspacePage'
 import ReportsPage from '../features/reports/ReportsPage'
 import EvidenceWorkspacePage from '../features/evidence/components/workspace/EvidenceWorkspacePage'
+import FindingDetailWorkspacePage from '../features/findings/FindingDetailWorkspacePage'
 import FindingsWorkspacePage from '../features/findings/components/workspace/FindingsWorkspacePage'
 import POAMWorkspacePage from '../features/poam/components/workspace/POAMWorkspacePage'
 import SSPWorkspacePage from '../features/ssp/components/workspace/SSPWorkspacePage'
@@ -177,6 +178,20 @@ export const router =
           path: 'findings',
           element: (
             <FindingsWorkspacePage />
+          ),
+        },
+
+        {
+          path: 'findings/workspace',
+          element: (
+            <FindingsWorkspacePage />
+          ),
+        },
+
+        {
+          path: 'findings/:findingId',
+          element: (
+            <FindingDetailWorkspacePage />
           ),
         },
         {

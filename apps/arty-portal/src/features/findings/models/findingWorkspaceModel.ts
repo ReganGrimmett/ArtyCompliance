@@ -1,129 +1,118 @@
-export type FindingSeverity =
-"low"
-|
-"moderate"
-|
-"high"
-|
-"critical"
+export type FindingWorkspaceSummary = {
 
+    totalFindings:number
 
-export type FindingStatus =
-"open"
-|
-"remediation"
-|
-"verified"
-|
-"closed"
+    openFindings:number
 
+    criticalFindings:number
 
-export interface FindingWorkspaceItem {
+    highRiskFindings:number
 
-id:string
+    overdueRemediations:number
 
-title:string
-
-severity:FindingSeverity
-
-status:FindingStatus
-
-owner:string
-
-assessment:string
+    acceptedRiskItems:number
 
 }
+
+
+
+export type FindingWorkspacePreviewItem = {
+
+    id:string
+
+    title:string
+
+    severity:string
+
+    status:string
+
+}
+
+
+
+export type PoamMilestonePreviewItem = {
+
+    id:string
+
+    milestone:string
+
+    status:string
+
+    dueDate:string
+
+}
+
+
+
+export type FindingRiskSummaryPreview = {
+
+    label:string
+
+    value:number
+
+}
+
 
 
 export const findingWorkspacePreview:
-
-FindingWorkspaceItem[]=[
-
-{
-id:"finding-001",
-title:"Insufficient access review evidence",
-severity:"high",
-status:"remediation",
-owner:"Security Team",
-assessment:"CMMC Level 2 Assessment",
-},
-
-{
-id:"finding-002",
-title:"Configuration documentation gap",
-severity:"moderate",
-status:"open",
-owner:"System Administrator",
-assessment:"CMMC Level 2 Assessment",
-},
-
+FindingWorkspacePreviewItem[] =
+[
+    {
+        id:"finding-1",
+        title:"Sample finding",
+        severity:"High",
+        status:"Open",
+    },
 ]
 
-
-export interface POAMMilestone {
-
-id:string
-
-findingId:string
-
-milestone:string
-
-dueDate:string
-
-status:string
-
-}
 
 
 export const poamMilestonePreview:
-
-POAMMilestone[]=[
-
-{
-id:"milestone-001",
-findingId:"finding-001",
-milestone:"Complete access review process",
-dueDate:"2026-09-30",
-status:"In Progress",
-},
-
-{
-id:"milestone-002",
-findingId:"finding-002",
-milestone:"Update configuration documentation",
-dueDate:"2026-10-15",
-status:"Planned",
-},
-
+PoamMilestonePreviewItem[] =
+[
+    {
+        id:"milestone-1",
+        milestone:"Remediation milestone",
+        dueDate:"",
+        status:"Planned",
+    },
 ]
 
 
-export interface RiskSummary {
 
-label:string
+export const findingRiskSummaryPreview:
+FindingRiskSummaryPreview[] =
+[
+    {
+        label:"Critical",
+        value:0,
+    },
+    {
+        label:"High",
+        value:0,
+    },
+]
 
-value:string
+
+
+export function findingRiskLabel(
+summary:FindingWorkspaceSummary,
+){
+
+if(summary.criticalFindings > 0){
+
+return "Critical risk requires attention"
 
 }
 
 
-export const findingRiskSummaryPreview:
+if(summary.overdueRemediations > 0){
 
-RiskSummary[]=[
+return "Remediation overdue"
 
-{
-label:"Open Findings",
-value:"14",
-},
+}
 
-{
-label:"Critical Findings",
-value:"2",
-},
 
-{
-label:"Remediation Progress",
-value:"68%",
-},
+return "Risk posture stable"
 
-]
+}
