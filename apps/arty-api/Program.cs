@@ -112,6 +112,21 @@ builder.Services.AddScoped<
     Arty.Application.Calendar.ReminderService>();
 
 
+builder.Services.AddScoped<
+    Arty.Application.Artimation.IArtimationWorkspaceReadService,
+    Arty.Application.Artimation.ArtimationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
+    Arty.Application.Artimation.IAssessmentArtimationService,
+    Arty.Application.Artimation.AssessmentArtimationService>();
+
+
+builder.Services.AddScoped<
+    Arty.Application.Artimation.IArtimationAutomationService,
+    Arty.Application.Artimation.ArtimationAutomationService>();
+
+
 builder.Services.AddOpenApi();
 
 
