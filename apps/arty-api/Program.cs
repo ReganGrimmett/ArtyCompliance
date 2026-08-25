@@ -20,6 +20,11 @@ IdentityConfigurationValidator.Validate(
     builder.Environment.IsDevelopment());
 
 
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ArtyPortalDevelopment", policy =>
@@ -32,45 +37,110 @@ builder.Services.AddCors(options =>
 });
 
 
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddOpenApi();
 
 
 // Control Plane Database
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddDbContext<ArtyDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
 
 // Existing Services
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddScoped<TenantDbContextResolver>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Workspace.AssessmentWorkspaceReadService>();
 
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     AssessmentClosureSnapshotService>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.AddScoped<
     AssessmentReportingService>();
 
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Reporting.AssessmentReportingProjectionService>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.AddScoped<
     Arty.Api.Services.Authority.OrganizationDataAuthorityResolver>();
 
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Services.Authority.ProviderOperationsAuthorityService>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.AddScoped<
     ITenantDatabaseMigrationOperations,
     PostgresTenantDatabaseMigrationOperations>();
 
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddScoped<TenantMigrationService>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.AddScoped<
     ITenantDatabaseProvisioningOperations,
     PostgresTenantDatabaseProvisioningOperations>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.AddScoped<TenantProvisioningService>();
 
@@ -79,15 +149,55 @@ builder.Services.AddScoped<TenantProvisioningService>();
 
 
 // JWT Service
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddScoped<IExternalIdentityResolver, ExternalIdentityResolver>();
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddScoped<IEntraPrincipalResolver, EntraPrincipalResolver>();
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddScoped<IEntraOrganizationResolver, EntraOrganizationResolver>();
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddScoped<IEntraTenantValidator, EntraTenantValidator>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.AddHttpContextAccessor();
 
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddScoped<ICurrentSecurityContext, HttpCurrentSecurityContext>();
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddScoped<ISecurityContextSelectionService, SecurityContextSelectionService>();
 
 // Authentication
@@ -99,6 +209,11 @@ const string ArtyContextBearer =
 
 const string EntraBearer =
     AuthenticationSchemeRouting.EntraBearer;
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services
     .AddAuthentication(options =>
@@ -144,6 +259,11 @@ builder.Services
     .AddMicrosoftIdentityWebApi(
         builder.Configuration.GetSection("Entra"),
         EntraBearer);
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.PostConfigure<JwtBearerOptions>(
     EntraBearer,
@@ -248,6 +368,11 @@ builder.Services.PostConfigure<JwtBearerOptions>(
                 }
             };
     });
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddAuthorization(options =>
 {
     foreach (
@@ -268,93 +393,258 @@ builder.Services.AddAuthorization(options =>
 
 
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     IAuthorizationHandler,
     PermissionAuthorizationHandler>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.AddScoped<IOrganizationProvisioningService, OrganizationProvisioningService>();
 
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Application.Auditing.ISecurityAuditWriter,
     Arty.Api.Services.Auditing.SecurityAuditWriter>();
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddSingleton<
     Arty.Api.Services.Deployment.DeploymentRuntimeProfile>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.AddScoped<
     Arty.Api.Services.Tags.TagTenantService>();
 
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Services.Storage.OrganizationStorageBindingResolver>();
 
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Services.Deployment.OrganizationStorageBindingService>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.AddScoped<
     Arty.Api.Services.Storage.IArtifactObjectStorageBackend,
     Arty.Api.Services.Storage.DisabledArtifactObjectStorageBackend>();
 
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Services.Storage.IArtifactObjectStorageBackend,
     Arty.Api.Services.Storage.RemoteArtifactObjectStorageBackend>();
 
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Application.Artifacts.IArtifactObjectStorage,
     Arty.Api.Services.Storage.AuthorityAwareArtifactObjectStorage>();
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddSingleton<
     Arty.Application.Artifacts.IArtifactMalwareScanner,
     Arty.Api.Data.Tenant.Artifacts.DisabledArtifactMalwareScanner>();
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Documents.ManagedDocumentRegistryTenantService>();
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Documents.ManagedDocumentEditingTenantService>();
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Documents.AssessmentDocumentWorkspaceTenantService>();
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Ssp.AssessmentSystemSecurityPlanTenantService>();
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Findings.FindingTenantService>();
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Poam.PoamTenantService>();builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Poam.PoamCloseoutTenantService>();
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.OperatingCalendar.CalendarTenantService>();
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Data.Tenant.OperatingCalendar.AssessmentSchedulingTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.WorkManagement.WorkManagementTenantService>();
 
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Readiness.ReadinessTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Execution.AssessmentExecutionTenantService>();
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Artimation.ArtimationJobTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.AddScoped<
     Arty.Api.Services.Artimation.ArtimationRunnerRegistryService>();
 
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Services.Artimation.ArtimationRunnerCapacityLeaseService>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Artimation.ArtimationDispatcherTenantService>();
 
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Assurance.AssessmentAssuranceTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.AddScoped<
     Arty.Api.Services.Security.AssessmentExternalGrantService>();
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Productivity.Step180TenantService>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.AddSingleton<
     Arty.Api.Services.Secrets.ISecretReferenceResolver,
     Arty.Api.Services.Secrets.EnvironmentSecretReferenceResolver>();
 
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Services.Integrations.SharePoint.ISharePointAccessTokenProvider,
     Arty.Api.Services.Integrations.SharePoint.MsalSharePointAccessTokenProvider>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services
     .AddHttpClient(
@@ -374,16 +664,36 @@ builder.Services
             });
 
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Services.Integrations.SharePoint.SharePointGraphClient>();
 
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Integrations.SharePoint.SharePointIntegrationTenantService>();
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services
     .AddHttpClient(
         Arty.Api.Services.Integrations.SharePoint.SharePointFileDownloadService.DownloadHttpClientName)
     .ConfigurePrimaryHttpMessageHandler(
         () =>
             Arty.Api.Services.Integrations.SharePoint.SharePointDownloadNetworkPolicy.CreateHandler());
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services
     .AddHttpClient(
@@ -402,13 +712,33 @@ builder.Services
             });
 
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Services.Integrations.SharePoint.SharePointFileDownloadService>();
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
 
 builder.Services.AddScoped<
     Arty.Api.Services.Integrations.SharePoint.ArtifactObjectStorageTransferService>();
 
 builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
+builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Integrations.SharePoint.SharePointManagedDocumentImportTenantService>();
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 builder.Services
     .AddHttpClient(
         "ArtyStorageAdapter",

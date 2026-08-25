@@ -13,6 +13,7 @@ import {
 } from '../auth/permissions'
 
 import DashboardPage from '../features/dashboard/DashboardPage'
+import OrganizationWorkspacePage from '../features/organizations/OrganizationWorkspacePage'
 import ArtifactsPage from '../features/artifacts/ArtifactsPage'
 import ArtifactWorkspacePage from '../features/artifacts/components/workspace/ArtifactWorkspacePage'
 import ApplicabilityPage from '../features/applicability/ApplicabilityPage'
@@ -63,6 +64,19 @@ export const router =
           path: 'dashboard',
           element:
             <DashboardPage />,
+        },
+
+        {
+          path: 'organizations/:organizationId/workspace',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions.organizationView
+              }
+            >
+              <OrganizationWorkspacePage />
+            </PermissionRoute>
+          ),
         },
         {
           path: 'assessments',

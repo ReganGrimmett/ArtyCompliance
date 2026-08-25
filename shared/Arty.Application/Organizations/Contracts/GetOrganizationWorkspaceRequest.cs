@@ -1,6 +1,6 @@
-namespace Arty.Application.Dashboard.Contracts;
+namespace Arty.Application.Organizations.Contracts;
 
-public sealed record DashboardSecurityContext
+public sealed record GetOrganizationWorkspaceRequest
 {
     public required Guid ActorOrganizationId { get; init; }
 
