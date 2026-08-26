@@ -41,6 +41,11 @@ export const artyPermissions = {
   findingView:
     'finding.view',
 
+  workView: 'work.view',
+  workCreate: 'work.create',
+  workManage: 'work.manage',
+  workAssign: 'work.assign',
+
   artifactView:
     'artifact.view',
 

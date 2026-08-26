@@ -8431,6 +8431,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid>("ResourceRoleDefinitionId")
                         .HasColumnType("uuid");
 

@@ -20,7 +20,11 @@ public sealed record AssignAssessmentResourceRequest(
     DateTime? EffectiveToUtc,
     string? AssignmentReason,
     bool AllowScheduleConflictOverride = false,
-    string? ScheduleConflictOverrideReason = null);
+    string? ScheduleConflictOverrideReason = null,
+    bool IsPrimary = false);
+public sealed record SetAssessmentResourcePrimaryRequest(
+    Guid ExpectedConcurrencyToken,
+    bool IsPrimary);
 
 public sealed record EndAssessmentResourceAssignmentRequest(
     Guid ExpectedConcurrencyToken,

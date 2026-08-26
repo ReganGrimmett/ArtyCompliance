@@ -189,9 +189,6 @@ public partial class TenantDbContext : DbContext
             .AssessmentAssuranceModelConfiguration
             .Configure(modelBuilder);
         modelBuilder.ConfigureDefinitionSchemaPersistence();
-        ReportingMetricsModelConfiguration.Configure(modelBuilder);
-        WorkspaceModelConfiguration.Configure(modelBuilder);
-
         modelBuilder.Entity<Assessment>(entity =>
         {
             entity.ToTable("assessments");

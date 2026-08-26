@@ -1,8 +1,6 @@
-﻿using Arty.Application.Assessments;
-using Arty.Api.Data.Tenant;
+using Arty.Application.Assessments;
 using Arty.Api.Data.Tenant.Documents;
 using Arty.Api.Data.Tenant.Findings;
-using Arty.Api.Data.Tenant.Poam;
 using Arty.Api.Data.Tenant.WorkManagement;
 using Microsoft.EntityFrameworkCore;
 
@@ -25,100 +23,35 @@ public sealed class AssessmentWorkspaceTenantService
         var assessment =
             await _db.Assessments
                 .AsNoTracking()
-                .Where(x => x.Id == assessmentId)
-                .Select(x => new
-                {
-                    x.Id,
-                    x.Name,
-                    x.Framework,
-                    x.Level,
-                    x.Revision,
-                    x.Status,
-                    x.WorkflowState,
-                    x.IsFinalized,
-                    x.ProgressPercent,
-                    x.ReadinessPercent,
-                    x.WorkflowSequenceNumber,
-                    x.WorkflowStateChangedAtUtc,
-
-                    EvidenceCount =
-                        _db.Artifacts.Count(
-                            a =>
-                                a.AssessmentId == x.Id &&
-                                !a.IsDeleted),
-
-                    DocumentCount =
-                        _db.ManagedDocuments.Count(
-                            d =>
-                                d.AssessmentId == x.Id &&
-                                !d.IsArchived),
-
-                    FinalizedDocumentCount =
-                        _db.ManagedDocuments.Count(
-                            d =>
-                                d.AssessmentId == x.Id &&
-                                d.IsFinalized &&
-                                !d.IsArchived),
-
-                    OpenFindings =
-                        _db.Set<AssessmentFinding>()
-                            .Count(
-                                f =>
-                                    f.AssessmentId == x.Id &&
-                                    !f.IsArchived &&
-                                    f.LifecycleState != "Closed"),
-
-                    ClosedFindings =
-                        _db.Set<AssessmentFinding>()
-                            .Count(
-                                f =>
-                                    f.AssessmentId == x.Id &&
-                                    f.LifecycleState == "Closed"),
-
-                    TotalTasks =
-                        _db.Set<AssessmentWorkItem>()
-                            .Count(
-                                t =>
-                                    t.AssessmentId == x.Id &&
-                                    !t.IsArchived),
-
-                    CompletedTasks =
-                        _db.Set<AssessmentWorkItem>()
-                            .Count(
-                                t =>
-                                    t.AssessmentId == x.Id &&
-                                    !t.IsArchived &&
-                                    t.CompletedAtUtc != null),
-
-                    TotalRequirements =
-                        _db.AssessmentFrameworkNodes
-                            .Count(
-                                n =>
-                                    n.AssessmentId == x.Id &&
-                                    n.IsAssessable),
-
-                    DeterminedRequirements =
-                        _db.AssessmentFrameworkNodes
-                            .Count(
-                                n =>
-                                    n.AssessmentId == x.Id &&
-                                    n.IsAssessable &&
-                                    n.Determination != null),
-
-                    MetRequirements =
-                        _db.AssessmentFrameworkNodes
-                            .Count(
-                                n =>
-                                    n.AssessmentId == x.Id &&
-                                    n.Determination == "Met"),
-
-                    NotMetRequirements =
-                        _db.AssessmentFrameworkNodes
-                            .Count(
-                                n =>
-                                    n.AssessmentId == x.Id &&
-                                    n.Determination == "NotMet")
-                })
+                .Where(
+                    x =>
+                        x.Id == assessmentId)
+                .Select(
+                    x =>
+                        new AssessmentProjection(
+                            x.Id,
+                            x.Name,
+                            x.Framework,
+                            x.Level,
+                            x.Revision,
+                            x.AssessmentType,
+                            x.Status,
+                            x.WorkflowState,
+                            x.IsFinalized,
+                            x.ProgressPercent,
+                            x.ReadinessPercent,
+                            x.CurrentScore,
+                            x.MaximumScore,
+                            x.ScoringComplete,
+                            x.AssessmentDate,
+                            x.Outcome,
+                            x.Determination,
+                            x.VersionNumber,
+                            x.ConcurrencyToken,
+                            x.CreatedAtUtc,
+                            x.UpdatedAtUtc,
+                            x.WorkflowSequenceNumber,
+                            x.WorkflowStateChangedAtUtc))
                 .SingleOrDefaultAsync(
                     cancellationToken);
 
@@ -126,6 +59,172 @@ public sealed class AssessmentWorkspaceTenantService
         {
             return null;
         }
+
+        var frameworkNodes =
+            await _db.AssessmentFrameworkNodes
+                .AsNoTracking()
+                .Where(
+                    node =>
+                        node.AssessmentId ==
+                        assessmentId)
+                .Select(
+                    node =>
+                        new FrameworkNodeProjection(
+                            node.Id,
+                            node.ParentAssessmentNodeId,
+                            node.CanonicalType,
+                            node.DisplayType,
+                            node.IsAssessable,
+                            node.Determination,
+                            node.WorkflowState))
+                .ToListAsync(
+                    cancellationToken);
+
+        var requirementSummary =
+            BuildRequirementSummary(
+                frameworkNodes);
+
+        var evidenceCount =
+            await _db.Artifacts
+                .AsNoTracking()
+                .CountAsync(
+                    artifact =>
+                        artifact.AssessmentId ==
+                            assessmentId &&
+                        !artifact.IsDeleted,
+                    cancellationToken);
+
+        var documentCount =
+            await _db.ManagedDocuments
+                .AsNoTracking()
+                .CountAsync(
+                    document =>
+                        document.AssessmentId ==
+                            assessmentId &&
+                        !document.IsArchived,
+                    cancellationToken);
+
+        var finalizedDocumentCount =
+            await _db.ManagedDocuments
+                .AsNoTracking()
+                .CountAsync(
+                    document =>
+                        document.AssessmentId ==
+                            assessmentId &&
+                        document.IsFinalized &&
+                        !document.IsArchived,
+                    cancellationToken);
+
+        var openFindings =
+            await _db.Set<AssessmentFinding>()
+                .AsNoTracking()
+                .CountAsync(
+                    finding =>
+                        finding.AssessmentId ==
+                            assessmentId &&
+                        !finding.IsArchived &&
+                        finding.LifecycleState !=
+                            "Closed",
+                    cancellationToken);
+
+        var closedFindings =
+            await _db.Set<AssessmentFinding>()
+                .AsNoTracking()
+                .CountAsync(
+                    finding =>
+                        finding.AssessmentId ==
+                            assessmentId &&
+                        finding.LifecycleState ==
+                            "Closed",
+                    cancellationToken);
+
+        var openTasks =
+            await _db.Set<AssessmentWorkItem>()
+                .AsNoTracking()
+                .CountAsync(
+                    task =>
+                        task.AssessmentId ==
+                            assessmentId &&
+                        !task.IsArchived &&
+                        task.CompletedAtUtc ==
+                            null,
+                    cancellationToken);
+
+        var completedTasks =
+            await _db.Set<AssessmentWorkItem>()
+                .AsNoTracking()
+                .CountAsync(
+                    task =>
+                        task.AssessmentId ==
+                            assessmentId &&
+                        !task.IsArchived &&
+                        task.CompletedAtUtc !=
+                            null,
+                    cancellationToken);
+
+        var primaryResources =
+            await (
+                from assignment in
+                    _db.Set<AssessmentResourceAssignment>()
+                        .AsNoTracking()
+                join role in
+                    _db.Set<ResourceRoleDefinition>()
+                        .AsNoTracking()
+                    on assignment.ResourceRoleDefinitionId
+                    equals role.Id
+                where
+                    assignment.AssessmentId ==
+                        assessmentId &&
+                    assignment.IsActive &&
+                    assignment.IsPrimary &&
+                    !role.IsArchived
+                orderby
+                    role.Name,
+                    assignment.AssignedAtUtc
+                select
+                    new AssessmentWorkspacePrimaryResourceSummary(
+                        assignment.Id,
+                        role.Id,
+                        role.RoleKey,
+                        role.Name,
+                        assignment.AssignedUserId,
+                        assignment.EffectiveFromUtc,
+                        assignment.AssignedAtUtc)
+            )
+            .ToListAsync(
+                cancellationToken);
+
+        var totalAssessableNodes =
+            frameworkNodes.Count(
+                node =>
+                    node.IsAssessable);
+
+        var determinedNodes =
+            frameworkNodes.Count(
+                node =>
+                    node.IsAssessable &&
+                    !string.IsNullOrWhiteSpace(
+                        node.Determination));
+
+        var needsEvidenceNodes =
+            frameworkNodes.Count(
+                node =>
+                    node.IsAssessable &&
+                    string.IsNullOrWhiteSpace(
+                        node.Determination) &&
+                    string.Equals(
+                        node.WorkflowState,
+                        "NeedsEvidence",
+                        StringComparison.OrdinalIgnoreCase));
+
+        var notMetNodes =
+            frameworkNodes.Count(
+                node =>
+                    node.IsAssessable &&
+                    string.Equals(
+                        node.Determination,
+                        "NotMet",
+                        StringComparison.OrdinalIgnoreCase));
 
         return new AssessmentWorkspaceResult(
             assessment.Id,
@@ -135,13 +234,22 @@ public sealed class AssessmentWorkspaceTenantService
                 assessment.Framework,
                 assessment.Level,
                 assessment.Revision,
+                assessment.AssessmentType,
                 assessment.Status,
                 assessment.WorkflowState,
                 assessment.IsFinalized,
                 assessment.ProgressPercent,
                 assessment.ReadinessPercent,
-                null,
-                null),
+                assessment.CurrentScore,
+                assessment.MaximumScore,
+                assessment.ScoringComplete,
+                assessment.AssessmentDate,
+                assessment.Outcome,
+                assessment.Determination,
+                assessment.VersionNumber,
+                assessment.ConcurrencyToken,
+                assessment.CreatedAtUtc,
+                assessment.UpdatedAtUtc),
 
             new AssessmentWorkspaceWorkflowSummary(
                 assessment.WorkflowState,
@@ -151,31 +259,281 @@ public sealed class AssessmentWorkspaceTenantService
                     .GetAllowedTransitions(
                         assessment.WorkflowState)),
 
+            requirementSummary,
+
             new AssessmentWorkspaceExecutionSummary(
-                assessment.TotalRequirements,
-                assessment.DeterminedRequirements,
-                assessment.MetRequirements,
-                assessment.NotMetRequirements),
+                totalAssessableNodes,
+                determinedNodes,
+                needsEvidenceNodes,
+                notMetNodes),
 
             new AssessmentWorkspaceEvidenceSummary(
-                assessment.EvidenceCount,
-                assessment.EvidenceCount),
+                evidenceCount,
+                evidenceCount),
 
             new AssessmentWorkspaceDocumentSummary(
-                assessment.DocumentCount,
-                assessment.FinalizedDocumentCount),
+                documentCount,
+                finalizedDocumentCount),
 
             new AssessmentWorkspaceFindingSummary(
-                assessment.OpenFindings,
-                assessment.ClosedFindings),
+                openFindings,
+                closedFindings),
 
             new AssessmentWorkspaceTaskSummary(
-                assessment.TotalTasks,
-                assessment.CompletedTasks),
+                openTasks,
+                completedTasks),
 
             new AssessmentWorkspaceAssuranceSummary(
                 0,
-                0));
-    }
-}
+                0),
 
+            primaryResources,
+
+            DateTime.UtcNow);
+    }
+
+    private static AssessmentWorkspaceRequirementSummary
+        BuildRequirementSummary(
+            IReadOnlyList<FrameworkNodeProjection> nodes)
+    {
+        var byId =
+            nodes.ToDictionary(
+                node =>
+                    node.Id);
+
+        var children =
+            nodes
+                .Where(
+                    node =>
+                        node.ParentAssessmentNodeId
+                            .HasValue)
+                .GroupBy(
+                    node =>
+                        node.ParentAssessmentNodeId!
+                            .Value)
+                .ToDictionary(
+                    group =>
+                        group.Key,
+                    group =>
+                        group.ToArray());
+
+        var domains =
+            nodes
+                .Where(
+                    node =>
+                        IsNodeType(
+                            node,
+                            "domain"))
+                .ToArray();
+
+        var requirements =
+            nodes
+                .Where(
+                    node =>
+                        IsNodeType(
+                            node,
+                            "requirement",
+                            "control",
+                            "practice"))
+                .ToArray();
+
+        var objectives =
+            nodes
+                .Where(
+                    node =>
+                        IsNodeType(
+                            node,
+                            "objective"))
+                .ToArray();
+
+        var totalAssessableNodes =
+            nodes.Count(
+                node =>
+                    node.IsAssessable);
+
+        var determinedAssessableNodes =
+            nodes.Count(
+                node =>
+                    node.IsAssessable &&
+                    !string.IsNullOrWhiteSpace(
+                        node.Determination));
+
+        return new AssessmentWorkspaceRequirementSummary(
+            domains.Length,
+            domains.Count(
+                node =>
+                    IsHierarchyComplete(
+                        node.Id,
+                        byId,
+                        children)),
+            requirements.Length,
+            requirements.Count(
+                node =>
+                    IsHierarchyComplete(
+                        node.Id,
+                        byId,
+                        children)),
+            objectives.Length,
+            objectives.Count(
+                node =>
+                    IsHierarchyComplete(
+                        node.Id,
+                        byId,
+                        children)),
+            totalAssessableNodes,
+            determinedAssessableNodes);
+    }
+
+    private static bool IsHierarchyComplete(
+        Guid rootId,
+        IReadOnlyDictionary<
+            Guid,
+            FrameworkNodeProjection> byId,
+        IReadOnlyDictionary<
+            Guid,
+            FrameworkNodeProjection[]> children)
+    {
+        if (!byId.TryGetValue(
+                rootId,
+                out var root))
+        {
+            return false;
+        }
+
+        var stack =
+            new Stack<FrameworkNodeProjection>();
+
+        var visited =
+            new HashSet<Guid>();
+
+        stack.Push(
+            root);
+
+        var assessableCount = 0;
+        var determinedCount = 0;
+
+        while (stack.Count > 0)
+        {
+            var current =
+                stack.Pop();
+
+            if (!visited.Add(
+                    current.Id))
+            {
+                continue;
+            }
+
+            if (current.IsAssessable)
+            {
+                assessableCount++;
+
+                if (!string.IsNullOrWhiteSpace(
+                        current.Determination))
+                {
+                    determinedCount++;
+                }
+            }
+
+            if (!children.TryGetValue(
+                    current.Id,
+                    out var childNodes))
+            {
+                continue;
+            }
+
+            foreach (var child in childNodes)
+            {
+                stack.Push(
+                    child);
+            }
+        }
+
+        return assessableCount > 0 &&
+               assessableCount ==
+                   determinedCount;
+    }
+
+    private static bool IsNodeType(
+        FrameworkNodeProjection node,
+        params string[] expectedTypes)
+    {
+        var canonical =
+            NormalizeNodeType(
+                node.CanonicalType);
+
+        var display =
+            NormalizeNodeType(
+                node.DisplayType);
+
+        return expectedTypes.Any(
+            expected =>
+            {
+                var normalized =
+                    NormalizeNodeType(
+                        expected);
+
+                return canonical ==
+                           normalized ||
+                       display ==
+                           normalized ||
+                       canonical.EndsWith(
+                           normalized,
+                           StringComparison.Ordinal) ||
+                       display.EndsWith(
+                           normalized,
+                           StringComparison.Ordinal);
+            });
+    }
+
+    private static string NormalizeNodeType(
+        string? value)
+    {
+        if (string.IsNullOrWhiteSpace(
+                value))
+        {
+            return string.Empty;
+        }
+
+        return new string(
+            value
+                .Where(
+                    char.IsLetterOrDigit)
+                .Select(
+                    char.ToLowerInvariant)
+                .ToArray());
+    }
+
+    private sealed record AssessmentProjection(
+        Guid Id,
+        string Name,
+        string Framework,
+        string Level,
+        string Revision,
+        string AssessmentType,
+        string Status,
+        string WorkflowState,
+        bool IsFinalized,
+        decimal ProgressPercent,
+        decimal? ReadinessPercent,
+        decimal? CurrentScore,
+        decimal? MaximumScore,
+        bool ScoringComplete,
+        DateTime? AssessmentDate,
+        string? Outcome,
+        string? Determination,
+        int VersionNumber,
+        Guid ConcurrencyToken,
+        DateTime CreatedAtUtc,
+        DateTime? UpdatedAtUtc,
+        int WorkflowSequenceNumber,
+        DateTime? WorkflowStateChangedAtUtc);
+
+    private sealed record FrameworkNodeProjection(
+        Guid Id,
+        Guid? ParentAssessmentNodeId,
+        string CanonicalType,
+        string DisplayType,
+        bool IsAssessable,
+        string? Determination,
+        string WorkflowState);
+}

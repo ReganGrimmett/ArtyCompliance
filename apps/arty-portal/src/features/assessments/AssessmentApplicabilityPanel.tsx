@@ -234,7 +234,7 @@ const load =
           setError(
             caught instanceof Error
               ? caught.message
-              : 'Assessment configuration could not be loaded.',
+              : 'Scope & Service Agreements could not be loaded.',
           )
         }
         finally {
@@ -396,7 +396,7 @@ const selectedTechnologyCount =
       )
 
       setMessage(
-        'Assessment configuration saved.',
+        'Scope & Service Agreements saved.',
       )
 
       await onChanged()
@@ -405,7 +405,7 @@ const selectedTechnologyCount =
       setError(
         caught instanceof Error
           ? caught.message
-          : 'Assessment configuration could not be saved.',
+          : 'Scope & Service Agreements could not be saved.',
       )
     }
     finally {
@@ -432,7 +432,7 @@ const selectedTechnologyCount =
           void load()
         }}
       >
-        Assessment configuration
+        Scope & Service Agreements
       </Button>
 
       <Dialog
@@ -447,7 +447,7 @@ const selectedTechnologyCount =
         maxWidth="md"
       >
         <DialogTitle>
-          Assessment configuration
+          Scope & Service Agreements
         </DialogTitle>
 
         <DialogContent dividers>

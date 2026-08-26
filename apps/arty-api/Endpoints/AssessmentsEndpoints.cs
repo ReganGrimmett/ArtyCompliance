@@ -25,7 +25,8 @@ public static class AssessmentsEndpoints
     {
         var group =
             app.MapGroup(
-                "/api/organizations/{organizationId:guid}/assessments");
+                "/api/organizations/{organizationId:guid}/assessments")
+            .EnforceTargetOrganizationBoundary();
 
         group.MapGet(
             "",

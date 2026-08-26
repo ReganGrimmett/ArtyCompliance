@@ -12,7 +12,8 @@ public static class WorkManagementEndpoints
     {
         var group =
             app.MapGroup(
-                "/api/organizations/{organizationId:guid}/work");
+                "/api/organizations/{organizationId:guid}/work")
+            .EnforceTargetOrganizationBoundary();
 
         group.MapGet(
             "/resource-roles",
@@ -208,7 +209,35 @@ public static class WorkManagementEndpoints
             .RequirePermission(
                 ArtyPermissions.Work.Assign);
 
-        group.MapPost(
+                group.MapPut(
+            "/assessment-resource-assignments/{assignmentId:guid}/primary",
+            async (
+                Guid organizationId,
+                Guid assignmentId,
+                SetAssessmentResourcePrimaryRequest request,
+                TenantDbContextResolver resolver,
+                WorkManagementTenantService service,
+                CancellationToken cancellationToken) =>
+            await ExecuteAsync(
+                async () =>
+                {
+                    await using var db =
+                        await resolver.CreateAsync(
+                            organizationId,
+                            cancellationToken);
+
+                    return Results.Ok(
+                        await service.SetAssessmentResourcePrimaryAsync(
+                            db,
+                            organizationId,
+                            assignmentId,
+                            request,
+                            cancellationToken));
+                }))
+            .RequirePermission(
+                ArtyPermissions.Work.Assign);
+
+group.MapPost(
             "/assessment-resource-assignments/{assignmentId:guid}/end",
             async (
                 Guid organizationId,

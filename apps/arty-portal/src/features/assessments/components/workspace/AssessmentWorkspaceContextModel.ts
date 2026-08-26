@@ -42,6 +42,7 @@ setSection:
 permissionContext:
 ReturnType<typeof createAssessmentWorkspacePermissionContext>
 
+  refreshWorkspace: () => void
 }
 
 

@@ -151,3 +151,34 @@ export async function createAssessment(
 
   return response.data
 }
+export type UpdateAssessmentRequest = {
+  expectedConcurrencyToken: string
+  name: string
+  description: string | null
+  assessmentType: string
+  status: string
+  outcome: string | null
+  determination: string | null
+  progressPercent: number
+  readinessPercent: number | null
+  assessmentDate: string | null
+  requireArtifactQaApproval: boolean | null
+  teamMembers: null
+  customFields: null
+}
+
+export async function updateAssessment(
+  organizationId: string,
+  assessmentId: string,
+  request: UpdateAssessmentRequest,
+) {
+  const response =
+    await apiClient.put<AssessmentDetail>(
+      `${assessmentBase(
+        organizationId,
+      )}/${assessmentId}`,
+      request,
+    )
+
+  return response.data
+}

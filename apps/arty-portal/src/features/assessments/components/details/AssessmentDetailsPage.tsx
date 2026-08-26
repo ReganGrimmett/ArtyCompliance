@@ -1,24 +1,262 @@
 import {
+  useCallback,
+  useEffect,
+  useState,
+} from 'react'
+
+import {
+  Alert,
+  Box,
+  CircularProgress,
   Stack,
-} from "@mui/material"
+  Typography,
+} from '@mui/material'
 
-import AssessmentMetadataPanel from "./AssessmentMetadataPanel"
-import AssessmentScopePanel from "./AssessmentScopePanel"
-import AssessmentTechnologyScopePanel from "./AssessmentTechnologyScopePanel"
-import AssessmentServiceAgreementPanel from "./AssessmentServiceAgreementPanel"
-import AssessmentResourcePanel from "./AssessmentResourcePanel"
-import AssessmentC3PAOPanel from "./AssessmentC3PAOPanel"
+import {
+  useArtySession,
+} from '../../../../auth/ArtySessionContext'
 
-export default function AssessmentDetailsPage() {
+import {
+  artyPermissions,
+  hasPermission,
+} from '../../../../auth/permissions'
+
+import {
+  getAssessment,
+  type AssessmentDetail,
+} from '../../../../services/api/assessments'
+
+import AssessmentApplicabilityPanel from '../../AssessmentApplicabilityPanel'
+import AssessmentMetadataPanel from './AssessmentMetadataPanel'
+import AssessmentResourcePanel from './AssessmentResourcePanel'
+
+type Props = {
+  organizationId: string
+  assessmentId: string
+  onChanged:
+    () => void | Promise<void>
+}
+
+export default function AssessmentDetailsPage({
+  organizationId,
+  assessmentId,
+  onChanged,
+}: Props) {
+  const {
+    context,
+  } =
+    useArtySession()
+
+  const [
+    assessment,
+    setAssessment,
+  ] =
+    useState<
+      AssessmentDetail | null
+    >(null)
+
+  const [
+    loading,
+    setLoading,
+  ] =
+    useState(true)
+
+  const [
+    error,
+    setError,
+  ] =
+    useState<string | null>(
+      null,
+    )
+
+  const canManageAssessment =
+    hasPermission(
+      context?.permissions,
+      artyPermissions
+        .assessmentManage,
+    )
+
+  const canViewResources =
+    hasPermission(
+      context?.permissions,
+      artyPermissions.workView,
+    )
+
+  const canAssignResources =
+    hasPermission(
+      context?.permissions,
+      artyPermissions.workAssign,
+    )
+
+  const load =
+    useCallback(
+      async () => {
+        setLoading(true)
+        setError(null)
+
+        try {
+          const result =
+            await getAssessment(
+              organizationId,
+              assessmentId,
+            )
+
+          setAssessment(
+            result,
+          )
+        }
+        catch {
+          setAssessment(null)
+          setError(
+            'Assessment details could not be loaded.',
+          )
+        }
+        finally {
+          setLoading(false)
+        }
+      },
+      [
+        assessmentId,
+        organizationId,
+      ],
+    )
+
+  useEffect(
+    () => {
+      const timer =
+        window.setTimeout(
+          () => {
+            void load()
+          },
+          0,
+        )
+
+      return () =>
+        window.clearTimeout(
+          timer,
+        )
+    },
+    [
+      load,
+    ],
+  )
+
+  async function changed() {
+    await load()
+    await onChanged()
+  }
+
+  if (loading) {
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          py: 8,
+        }}
+      >
+        <CircularProgress />
+      </Box>
+    )
+  }
+
+  if (
+    error ||
+    !assessment
+  ) {
+    return (
+      <Alert severity="error">
+        {error ??
+          'Assessment details are unavailable.'}
+      </Alert>
+    )
+  }
 
   return (
     <Stack spacing={3}>
-      <AssessmentMetadataPanel />
-      <AssessmentScopePanel />
-      <AssessmentTechnologyScopePanel />
-      <AssessmentServiceAgreementPanel />
-      <AssessmentResourcePanel />
-      <AssessmentC3PAOPanel />
+      <Box>
+        <Typography
+          variant="h5"
+          sx={{
+            fontWeight: 700,
+          }}
+        >
+          Assessment Details
+        </Typography>
+
+        <Typography
+          variant="body2"
+          color="text.secondary"
+        >
+          Assessment metadata, provider resources, scope, technologies, and service agreements.
+        </Typography>
+      </Box>
+
+      <AssessmentMetadataPanel
+        key={
+          assessment.concurrencyToken
+        }
+        organizationId={
+          organizationId
+        }
+        assessment={
+          assessment
+        }
+        canManage={
+          canManageAssessment
+        }
+        onSaved={
+          async updated => {
+            setAssessment(
+              updated,
+            )
+
+            await onChanged()
+          }
+        }
+      />
+
+      <AssessmentResourcePanel
+        organizationId={
+          organizationId
+        }
+        assessmentId={
+          assessmentId
+        }
+        isFinalized={
+          assessment.isFinalized
+        }
+        canView={
+          canViewResources
+        }
+        canAssign={
+          canAssignResources
+        }
+        onChanged={
+          changed
+        }
+      />
+
+      <AssessmentApplicabilityPanel
+        organizationId={
+          organizationId
+        }
+        assessmentId={
+          assessmentId
+        }
+        assessmentConcurrencyToken={
+          assessment
+            .concurrencyToken
+        }
+        isFinalized={
+          assessment.isFinalized
+        }
+        onChanged={
+          async () => {
+            await changed()
+          }
+        }
+      />
     </Stack>
   )
 }

@@ -429,6 +429,8 @@ var duplicate =
 
                 IsActive =
                     true,
+                IsPrimary =
+                    request.IsPrimary,
 
                 AssignmentReason =
                     OptionalText(
@@ -464,6 +466,7 @@ var duplicate =
             {
                 assignment.ResourceRoleDefinitionId,
                 assignment.AssignedUserId,
+                assignment.IsPrimary,
                 assignment.EffectiveFromUtc,
                 assignment.EffectiveToUtc,
 
@@ -484,7 +487,76 @@ await SaveAsync(
         return assignment;
     }
 
-    public async Task EndAssessmentResourceAssignmentAsync(
+        public async Task<AssessmentResourceAssignment>
+        SetAssessmentResourcePrimaryAsync(
+            TenantDbContext db,
+            Guid organizationId,
+            Guid assignmentId,
+            SetAssessmentResourcePrimaryRequest request,
+            CancellationToken cancellationToken = default)
+    {
+        var current =
+            await RequireContextAsync(
+                organizationId,
+                cancellationToken);
+
+        var assignment =
+            await db
+                .Set<AssessmentResourceAssignment>()
+                .SingleOrDefaultAsync(
+                    x =>
+                        x.Id ==
+                        assignmentId,
+                    cancellationToken) ??
+            throw NotFound(
+                "Assessment resource assignment was not found.");
+
+        await RequireAssessmentAsync(
+            db,
+            assignment.AssessmentId,
+            requireMutable: true,
+            cancellationToken);
+
+        RequireConcurrency(
+            assignment.ConcurrencyToken,
+            request.ExpectedConcurrencyToken);
+
+        if (!assignment.IsActive)
+        {
+            throw Conflict(
+                "Ended assessment resource assignments cannot change Primary designation.");
+        }
+
+        assignment.IsPrimary =
+            request.IsPrimary;
+
+        assignment.ConcurrencyToken =
+            Guid.NewGuid();
+
+        AssessmentSchedulingTenantService.AddAudit(
+            db,
+            assignment.Id,
+            "AssessmentResourceAssignment",
+            assignment.AssessmentId,
+            calendarItemId: null,
+            current,
+            organizationId,
+            "ResourcePrimaryDesignationChanged",
+            new
+            {
+                assignment.ResourceRoleDefinitionId,
+                assignment.AssignedUserId,
+                assignment.IsPrimary
+            });
+
+        await SaveAsync(
+            db,
+            cancellationToken);
+
+        return assignment;
+    }
+
+public async Task EndAssessmentResourceAssignmentAsync(
         TenantDbContext db,
         Guid organizationId,
         Guid assignmentId,

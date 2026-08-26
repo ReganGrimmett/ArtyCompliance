@@ -1,149 +1,182 @@
 import {
   useEffect,
   useState,
-} from 'react'
+} from "react"
 
 import {
   Alert,
   Box,
   CircularProgress,
   Stack,
-} from '@mui/material'
+} from "@mui/material"
 
 import {
   useNavigate,
   useParams,
-} from 'react-router-dom'
+} from "react-router-dom"
 
 import {
   getAssessment,
   type AssessmentDetail,
-} from '../../services/api/assessments'
+} from "../../services/api/assessments"
 
 import {
   getAssessmentExecution,
   type AssessmentExecutionWorkspace,
-} from '../../services/api/assessmentExecution'
-
-import {
-  getAssessmentWorkspace,
-} from '../../services/api/assessmentWorkspace'
+} from "../../services/api/assessmentExecution"
 
 import {
   useArtySession,
-} from '../../auth/ArtySessionContext'
+} from "../../auth/ArtySessionContext"
 
-import AssessmentWorkspaceHeader from './components/AssessmentWorkspaceHeader'
-import AssessmentWorkspaceContainer from './components/workspace/AssessmentWorkspaceContainer'
+import AssessmentWorkspaceHeader from "./components/AssessmentWorkspaceHeader"
+import AssessmentWorkspaceContainer from "./components/workspace/AssessmentWorkspaceContainer"
 
 
-
-export default function AssessmentWorkspacePage() {
-
-  const navigate = useNavigate()
+export default function AssessmentWorkspacePage(){
+  const navigate=
+    useNavigate()
 
   const {
-    assessmentId = '',
-  } = useParams<{
-    assessmentId: string
-  }>()
+    assessmentId="",
+  }=
+    useParams<{
+      assessmentId:string
+    }>()
 
   const {
     context,
-  } = useArtySession()
+  }=
+    useArtySession()
 
-  const organizationId =
-    context?.targetOrganizationId ?? ''
+  const organizationId=
+    context?.targetOrganizationId ??
+    ""
 
   const [
     assessment,
     setAssessment,
-  ] =
-    useState<AssessmentDetail | null>(null)
+  ]=
+    useState<AssessmentDetail|null>(
+      null,
+    )
 
   const [
     execution,
     setExecution,
-  ] =
-    useState<AssessmentExecutionWorkspace | null>(null)
+  ]=
+    useState<AssessmentExecutionWorkspace|null>(
+      null,
+    )
 
   const [
     loading,
     setLoading,
-  ] =
+  ]=
     useState(true)
 
   const [
     error,
     setError,
-  ] =
-    useState<string | null>(null)
+  ]=
+    useState<string|null>(
+      null,
+    )
 
 
-  useEffect(() => {
+  useEffect(
+    ()=>{
 
-    if (
-      !organizationId ||
-      !assessmentId
-    ) {
-      return
-    }
+      if(
+        !organizationId ||
+        !assessmentId
+      ){
+        return
+      }
 
-    Promise.all([
-      getAssessment(
-        organizationId,
-        assessmentId,
-      ),
-      getAssessmentExecution(
-        organizationId,
-        assessmentId,
-      ),
-      getAssessmentWorkspace(
-        organizationId,
-        assessmentId,
-      ),
-    ])
-      .then(
-        ([
-          assessmentResult,
-          executionResult,
-        ]) => {
+      let active=true
 
-          setAssessment(
+      Promise.all([
+        getAssessment(
+          organizationId,
+          assessmentId,
+        ),
+
+        getAssessmentExecution(
+          organizationId,
+          assessmentId,
+        ),
+      ])
+        .then(
+          ([
             assessmentResult,
-          )
-
-          setExecution(
             executionResult,
-          )
+          ])=>{
 
-        },
-      )
-      .catch(
-        () => {
-          setError(
-            'Unable to load assessment workspace.',
-          )
-        },
-      )
-      .finally(
-        () => {
-          setLoading(false)
-        },
-      )
+            if(!active){
+              return
+            }
 
-  }, [
-    organizationId,
-    assessmentId,
-  ])
+            setAssessment(
+              assessmentResult,
+            )
+
+            setExecution(
+              executionResult,
+            )
+          },
+        )
+        .catch(
+          ()=>{
+
+            if(active){
+              setError(
+                "Unable to load assessment workspace.",
+              )
+            }
+          },
+        )
+        .finally(
+          ()=>{
+
+            if(active){
+              setLoading(
+                false,
+              )
+            }
+          },
+        )
+
+      return ()=>{
+        active=false
+      }
+
+    },
+    [
+      assessmentId,
+      organizationId,
+    ],
+  )
 
 
-  if (loading) {
-return (
+  if(
+    !organizationId ||
+    !assessmentId
+  ){
+    return (
+      <Alert severity="warning">
+        An active organization and assessment are required.
+      </Alert>
+    )
+  }
+
+
+  if(loading){
+    return (
       <Box
         sx={{
-          display:'flex',
-          justifyContent:'center',
+          display:"flex",
+          justifyContent:"center",
           p:5,
         }}
       >
@@ -153,8 +186,8 @@ return (
   }
 
 
-  if (error) {
-return (
+  if(error){
+    return (
       <Alert severity="error">
         {error}
       </Alert>
@@ -162,28 +195,30 @@ return (
   }
 
 
-  if (
+  if(
     !assessment ||
     !execution
-  ) {
-return (
+  ){
+    return (
       <Alert severity="warning">
         Assessment data unavailable.
       </Alert>
     )
   }
-return (
-    <Stack spacing={3}>
 
+
+  return (
+    <Stack spacing={3}>
       <AssessmentWorkspaceHeader
         assessment={assessment}
-        onBack={() =>
-          navigate('/assessments')
+        onBack={
+          ()=>navigate(
+            "/assessments",
+          )
         }
       />
 
-
-            <AssessmentWorkspaceContainer
+      <AssessmentWorkspaceContainer
         organizationId={organizationId}
         assessmentId={assessmentId}
         execution={execution}

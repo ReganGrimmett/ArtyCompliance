@@ -50,6 +50,16 @@ public sealed class AssessmentResourceAssignment
     public bool IsActive { get; set; } =
         true;
 
+    /*
+     * Primary is independent from the dynamic resource role.
+     *
+     * Multiple resources may hold the same role, while the
+     * Primary designation identifies the person surfaced as
+     * the principal resource for that role in the Assessment
+     * experience.
+     */
+    public bool IsPrimary { get; set; }
+
     public string? AssignmentReason { get; set; }
 
     public Guid AssignedByUserId { get; set; }

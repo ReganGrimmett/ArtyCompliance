@@ -65,6 +65,11 @@ export default function AssessmentWorkspaceContainer({
 
 
   const [
+    workspaceRevision,
+    setWorkspaceRevision,
+  ] = useState(0)
+
+  const [
     interactionState,
     setInteractionState,
   ] = useState(
@@ -108,9 +113,10 @@ export default function AssessmentWorkspaceContainer({
       active = false
     }
 
-  }, [
+    }, [
     assessmentId,
     organizationId,
+    workspaceRevision,
   ])
 
 
@@ -137,6 +143,12 @@ export default function AssessmentWorkspaceContainer({
       organizationId={organizationId}
       assessmentId={assessmentId}
       execution={execution}
+      refreshWorkspace={() =>
+        setWorkspaceRevision(
+          current =>
+            current + 1,
+        )
+      }
     >
 
     <AssessmentWorkspaceLayout

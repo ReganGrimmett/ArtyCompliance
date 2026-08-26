@@ -155,9 +155,6 @@ builder.Services.AddScoped<
 
 
 builder.Services.AddScoped<
-    Arty.Api.Data.Tenant.Workspace.AssessmentWorkspaceReadService>();
-
-builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
 
