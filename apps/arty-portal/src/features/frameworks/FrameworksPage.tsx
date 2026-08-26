@@ -3337,12 +3337,12 @@ export default function FrameworksPage() {
                                       event.actorOrganizationId ??
                                       event.userId
                                     }{' '}
-                                    Ã‚Â·{' '}
+                                    Ãƒâ€šÃ‚Â·{' '}
                                     {
                                       event.accessPath
                                     }
                                     {event.designation
-                                      ? ` Ã‚Â· ${event.designation}`
+                                      ? ` Ãƒâ€šÃ‚Â· ${event.designation}`
                                       : ''}
                                   </Typography>
                                 </Box>

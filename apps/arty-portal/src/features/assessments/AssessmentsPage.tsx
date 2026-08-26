@@ -40,6 +40,12 @@ import {
 } from '../../services/api/assessments'
 
 import AssessmentSummaryCards from "./components/AssessmentSummaryCards";
+
+import WorkspaceSavedViewSelector from "../shared/enterprise/components/WorkspaceSavedViewSelector"
+
+import {
+assessmentSavedViews,
+} from "./models/assessmentWorkspaceTable"
 import AssessmentListToolbar from "./components/AssessmentListToolbar";
 import {
   filterAssessments,
@@ -130,6 +136,9 @@ export default function AssessmentsPage() {
     useState("");
 
   const [statusFilter, setStatusFilter] =
+    useState("");
+
+const [savedViewId, setSavedViewId] =
     useState("");
 
   const navigate =
@@ -403,12 +412,22 @@ export default function AssessmentsPage() {
   }
 
 
+  const selectedSavedView =
+    assessmentSavedViews.find(
+      view =>
+        view.id === savedViewId,
+    );
+
+
+  const effectiveStatusFilter =`r`n    selectedSavedView?.status ??`r`n    statusFilter;
+
+
   const visibleAssessments =
     filterAssessments(
       assessments,
       {
         search,
-        status: statusFilter,
+        status: effectiveStatusFilter,
       },
     );
 
@@ -442,6 +461,27 @@ export default function AssessmentsPage() {
             execution, evidence, readiness,
             and determinations.
           </Typography>
+
+          <Stack
+            direction="row"
+            spacing={2}
+            sx={{ mt: 2 }}
+          >
+
+            <WorkspaceSavedViewSelector
+              views={
+                assessmentSavedViews
+              }
+              value={
+                savedViewId
+              }
+              onChange={
+                setSavedViewId
+              }
+            />
+
+          </Stack>
+
         </Box>
 
         <Stack

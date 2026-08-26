@@ -1072,5 +1072,7 @@ app.MapNotificationEndpoints();
 app.MapTagEndpoints();
 app.MapAssessmentClosureEndpoints();
 
+Arty.Api.Endpoints.OrganizationInventoryEndpoints.MapOrganizationInventoryEndpoints(app);
+
 app.Run();
 public partial class Program { }

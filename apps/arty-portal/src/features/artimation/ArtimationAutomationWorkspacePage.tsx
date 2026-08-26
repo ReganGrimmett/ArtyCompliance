@@ -1,3 +1,5 @@
+import EnterpriseWorkspaceHeader from '../shared/enterprise/components/standard/EnterpriseWorkspaceHeader'
+
 import {
 useEffect,
 useState,
@@ -103,14 +105,10 @@ return (
 
 <Box>
 
-<Typography variant="h4">
-Artimation Automations
-</Typography>
-
-
-<Typography color="text.secondary">
-Configure governed automation definitions.
-</Typography>
+<EnterpriseWorkspaceHeader
+title="Artimation Automations"
+description="Configure governed automation definitions."
+/>
 
 </Box>
 

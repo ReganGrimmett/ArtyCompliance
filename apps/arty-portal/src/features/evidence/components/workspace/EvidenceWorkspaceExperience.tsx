@@ -1,120 +1,273 @@
-import { useWorkspaceQuery } from "../../../shared/enterprise/hooks/useWorkspaceQuery"
-import { evidenceWorkspacePreview } from "../../models/evidenceWorkspacePreview"
 import {
+  useEffect,
+  useState,
+} from "react"
+
+import {
+  Alert,
+  Box,
   Card,
   CardContent,
   Stack,
   Typography,
 } from "@mui/material"
 
-import WorkspaceSearchToolbar from "../../../shared/enterprise/components/WorkspaceSearchToolbar"
-import WorkspaceSelectionPanel from "../../../shared/enterprise/components/WorkspaceSelectionPanel"
-import WorkspaceTimeline from "../../../shared/enterprise/components/WorkspaceTimeline"
-import WorkspaceBoundaryGuard from "../../../shared/enterprise/components/WorkspaceBoundaryGuard"
+import {
+  useArtySession,
+} from "../../../../auth/ArtySessionContext"
+
+import {
+  getEvidenceWorkspace,
+  type EvidenceWorkspaceReadModel,
+} from "../../../../services/api/evidenceWorkspace"
+
 import EnterpriseWorkspaceLayout from "../../../shared/enterprise/components/EnterpriseWorkspaceLayout"
-import { useWorkspacePreferences } from "../../../shared/enterprise/hooks/useWorkspacePreferences"
-import { useWorkspaceCapability } from "../../../shared/enterprise/hooks/useWorkspaceCapability"
-import WorkspaceCapabilitySummary from "../../../shared/enterprise/components/WorkspaceCapabilitySummary"
-import WorkspaceViewSelector from "../../../shared/enterprise/components/WorkspaceViewSelector"
-import WorkspaceActionToolbar from "../../../shared/enterprise/components/WorkspaceActionToolbar"
-import WorkspaceToolbar from "../../../shared/enterprise/components/WorkspaceToolbar"
-import WorkspaceSummaryCards from "../../../shared/enterprise/components/WorkspaceSummaryCards"
-import WorkspaceEmptyState from "../../../shared/enterprise/components/WorkspaceEmptyState"
-import InteractiveWorkspaceTable from "../../../shared/enterprise/components/InteractiveWorkspaceTable"
+import WorkspaceBoundaryGuard from "../../../shared/enterprise/components/WorkspaceBoundaryGuard"
 
-export default function EvidenceWorkspaceExperience() {
-  const { state, actions, objects, selectedObject } = useWorkspaceQuery(evidenceWorkspacePreview)
 
-  const { preferences, actions: preferenceActions } = useWorkspacePreferences()
+type MetricCardProps = {
+  label:string
+  value:string|number
+}
 
-  const capability = useWorkspaceCapability("evidence")
+
+function MetricCard({
+  label,
+  value,
+}:MetricCardProps){
+  return (
+    <Card variant="outlined">
+      <CardContent>
+        <Typography
+          variant="caption"
+          color="text.secondary"
+        >
+          {label}
+        </Typography>
+
+        <Typography
+          variant="h5"
+          sx={{
+            mt:0.5,
+          }}
+        >
+          {value}
+        </Typography>
+      </CardContent>
+    </Card>
+  )
+}
+
+
+export default function EvidenceWorkspaceExperience(){
+  const {
+    context,
+  }=useArtySession()
+
+  const organizationId=
+    context?.targetOrganizationId ??
+    null
+
+  const [
+    workspace,
+    setWorkspace,
+  ]=
+    useState<EvidenceWorkspaceReadModel|null>(
+      null,
+    )
+
+  const [
+    loading,
+    setLoading,
+  ]=
+    useState(false)
+
+  const [
+    error,
+    setError,
+  ]=
+    useState<string|null>(
+      null,
+    )
+
+
+  useEffect(
+    ()=>{
+
+      if(!organizationId){
+        setWorkspace(
+          null,
+        )
+
+        setLoading(
+          false,
+        )
+
+        return
+      }
+
+      let active=true
+
+      async function load(){
+        setLoading(
+          true,
+        )
+
+        setError(
+          null,
+        )
+
+        try{
+          const result=
+            await getEvidenceWorkspace(
+              organizationId,
+            )
+
+          if(active){
+            setWorkspace(
+              result,
+            )
+          }
+        }
+        catch{
+          if(active){
+            setWorkspace(
+              null,
+            )
+
+            setError(
+              "Unable to load evidence workspace.",
+            )
+          }
+        }
+        finally{
+          if(active){
+            setLoading(
+              false,
+            )
+          }
+        }
+      }
+
+      void load()
+
+      return ()=>{
+        active=false
+      }
+
+    },
+    [
+      organizationId,
+    ],
+  )
+
 
   return (
     <WorkspaceBoundaryGuard>
-<EnterpriseWorkspaceLayout
-      title="Evidence Workspace"
-      description="Manage evidence collection, validation, health, review state, and compliance relationships."
-    >
-      <Stack spacing={2.5}>
-        <WorkspaceToolbar />
+      <EnterpriseWorkspaceLayout
+        title="Evidence"
+        description="Organization evidence health, collection coverage, and review posture."
+      >
+        <Stack spacing={2.5}>
+          {
+            !organizationId && (
+              <Alert severity="info">
+                Select an organization workspace to review evidence.
+              </Alert>
+            )
+          }
 
-<WorkspaceActionToolbar />
+          {
+            organizationId &&
+            loading && (
+              <Alert severity="info">
+                Loading evidence workspace.
+              </Alert>
+            )
+          }
 
-<WorkspaceCapabilitySummary capability={capability} />
+          {
+            error && (
+              <Alert severity="error">
+                {error}
+              </Alert>
+            )
+          }
 
-<WorkspaceViewSelector
-viewMode={preferences.viewMode}
-onChange={preferenceActions.setViewMode}
-/>
+          {
+            workspace && (
+              <>
+                <Box
+                  sx={{
+                    display:"grid",
+                    gridTemplateColumns:{
+                      xs:"1fr",
+                      sm:"repeat(2,minmax(0,1fr))",
+                      lg:"repeat(3,minmax(0,1fr))",
+                      xl:"repeat(5,minmax(0,1fr))",
+                    },
+                    gap:2,
+                  }}
+                >
+                  <MetricCard
+                    label="EVIDENCE HEALTH"
+                    value={
+                      `${workspace.evidenceHealthPercent}%`
+                    }
+                  />
 
-<WorkspaceSearchToolbar
-search={state.search}
-onSearch={actions.setSearch}
-/>
+                  <MetricCard
+                    label="TOTAL EVIDENCE"
+                    value={
+                      workspace.totalEvidenceItems
+                    }
+                  />
 
-        <WorkspaceSummaryCards
-          cards={[
-            {
-              label: "Evidence Health",
-              value: "Tracked",
-            },
-            {
-              label: "Review",
-              value: "Managed",
-            },
-            {
-              label: "Requirements",
-              value: "Linked",
-            },
-          ]}
-        />
+                  <MetricCard
+                    label="APPROVED"
+                    value={
+                      workspace.approvedEvidenceItems
+                    }
+                  />
 
-        {objects.length === 0 ? (
-<WorkspaceEmptyState message="No workspace items match the current filters" />
-) : (
-<InteractiveWorkspaceTable
-          title="Evidence Inventory"
-          rows={objects}
-columns={[
-{
-field:"name",
-label:"Name",
-},
-{
-field:"status",
-label:"Status",
-},
-]}
-onSelect={actions.selectObject}
-        />
-        )}
+                  <MetricCard
+                    label="PENDING REVIEW"
+                    value={
+                      workspace.pendingReviewItems
+                    }
+                  />
 
-        <Card variant="outlined">
-          <CardContent>
-            <Typography sx={{ fontWeight: 700 }}>
-              Evidence Lifecycle
-            </Typography>
+                  <MetricCard
+                    label="MISSING"
+                    value={
+                      workspace.missingEvidenceItems
+                    }
+                  />
+                </Box>
 
-            <Typography color="text.secondary">
-              Collection requests, uploads, review, validation,
-              expiration, historical versions, and requirement
-              relationships are managed from this workspace.
-            </Typography>
-          </CardContent>
-        </Card>
+                <Card variant="outlined">
+                  <CardContent>
+                    <Typography variant="h6">
+                      Evidence Portfolio
+                    </Typography>
 
-<WorkspaceSelectionPanel object={selectedObject} />
-
-<WorkspaceTimeline
-events={[
-{
-id:"workspace-init",
-message:"Workspace activity initialized",
-},
-]}
-/>
-</Stack>
-    </EnterpriseWorkspaceLayout>
-</WorkspaceBoundaryGuard>
+                    <Typography
+                      color="text.secondary"
+                      sx={{
+                        mt:0.5,
+                      }}
+                    >
+                      Evidence metrics are resolved from the active organization.
+                      Detailed portfolio filtering will use the governed evidence
+                      collection read model rather than static browser preview data.
+                    </Typography>
+                  </CardContent>
+                </Card>
+              </>
+            )
+          }
+        </Stack>
+      </EnterpriseWorkspaceLayout>
+    </WorkspaceBoundaryGuard>
   )
 }

@@ -1,3 +1,5 @@
+import EnterpriseWorkspaceHeader from '../shared/enterprise/components/standard/EnterpriseWorkspaceHeader'
+
 import {
 useEffect,
 useState,
@@ -103,14 +105,10 @@ return (
 
 <Box>
 
-<Typography variant="h4">
-Automation
-</Typography>
-
-
-<Typography color="text.secondary">
-Configure organization workflow automation rules.
-</Typography>
+<EnterpriseWorkspaceHeader
+title="Automation"
+description="Configure governed workflow automation."
+/>
 
 </Box>
 

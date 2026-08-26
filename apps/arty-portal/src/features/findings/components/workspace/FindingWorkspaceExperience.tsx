@@ -1,120 +1,215 @@
-import { useWorkspaceQuery } from "../../../shared/enterprise/hooks/useWorkspaceQuery"
-import { findingWorkspacePreview } from "../../models/findingWorkspacePreview"
 import {
+  useEffect,
+  useState,
+} from "react"
+
+import {
+  Alert,
   Card,
   CardContent,
   Stack,
   Typography,
 } from "@mui/material"
 
-import WorkspaceSearchToolbar from "../../../shared/enterprise/components/WorkspaceSearchToolbar"
-import WorkspaceSelectionPanel from "../../../shared/enterprise/components/WorkspaceSelectionPanel"
-import WorkspaceTimeline from "../../../shared/enterprise/components/WorkspaceTimeline"
-import WorkspaceBoundaryGuard from "../../../shared/enterprise/components/WorkspaceBoundaryGuard"
+import {
+  useArtySession,
+} from "../../../../auth/ArtySessionContext"
+
+import {
+  getFindingsWorkspace,
+  type FindingWorkspaceReadModel,
+} from "../../../../services/api/findingsWorkspace"
+
 import EnterpriseWorkspaceLayout from "../../../shared/enterprise/components/EnterpriseWorkspaceLayout"
-import { useWorkspacePreferences } from "../../../shared/enterprise/hooks/useWorkspacePreferences"
-import { useWorkspaceCapability } from "../../../shared/enterprise/hooks/useWorkspaceCapability"
-import WorkspaceCapabilitySummary from "../../../shared/enterprise/components/WorkspaceCapabilitySummary"
-import WorkspaceViewSelector from "../../../shared/enterprise/components/WorkspaceViewSelector"
-import WorkspaceActionToolbar from "../../../shared/enterprise/components/WorkspaceActionToolbar"
-import WorkspaceToolbar from "../../../shared/enterprise/components/WorkspaceToolbar"
-import WorkspaceSummaryCards from "../../../shared/enterprise/components/WorkspaceSummaryCards"
-import WorkspaceEmptyState from "../../../shared/enterprise/components/WorkspaceEmptyState"
-import InteractiveWorkspaceTable from "../../../shared/enterprise/components/InteractiveWorkspaceTable"
+import WorkspaceBoundaryGuard from "../../../shared/enterprise/components/WorkspaceBoundaryGuard"
 
-export default function FindingWorkspaceExperience() {
-  const { state, actions, objects, selectedObject } = useWorkspaceQuery(findingWorkspacePreview)
+import FindingRiskSummaryCards from "../FindingRiskSummaryCards"
 
-  const { preferences, actions: preferenceActions } = useWorkspacePreferences()
 
-  const capability = useWorkspaceCapability("findings")
+export default function FindingWorkspaceExperience(){
+  const {
+    context,
+  }=useArtySession()
+
+  const organizationId=
+    context?.targetOrganizationId ??
+    null
+
+  const [
+    workspace,
+    setWorkspace,
+  ]=
+    useState<FindingWorkspaceReadModel|null>(
+      null,
+    )
+
+  const [
+    loading,
+    setLoading,
+  ]=
+    useState(false)
+
+  const [
+    error,
+    setError,
+  ]=
+    useState<string|null>(
+      null,
+    )
+
+
+  useEffect(
+    ()=>{
+
+      if(!organizationId){
+        setWorkspace(
+          null,
+        )
+
+        setLoading(
+          false,
+        )
+
+        return
+      }
+
+      let active=true
+
+      async function load(){
+        setLoading(
+          true,
+        )
+
+        setError(
+          null,
+        )
+
+        try{
+          const result=
+            await getFindingsWorkspace(
+              organizationId,
+            )
+
+          if(active){
+            setWorkspace(
+              result,
+            )
+          }
+        }
+        catch{
+          if(active){
+            setWorkspace(
+              null,
+            )
+
+            setError(
+              "Unable to load findings workspace.",
+            )
+          }
+        }
+        finally{
+          if(active){
+            setLoading(
+              false,
+            )
+          }
+        }
+      }
+
+      void load()
+
+      return ()=>{
+        active=false
+      }
+
+    },
+    [
+      organizationId,
+    ],
+  )
+
 
   return (
     <WorkspaceBoundaryGuard>
-<EnterpriseWorkspaceLayout
-      title="Findings Workspace"
-      description="Manage findings, risk, ownership, remediation, evidence updates, and workflow history."
-    >
-      <Stack spacing={2.5}>
-        <WorkspaceToolbar />
+      <EnterpriseWorkspaceLayout
+        title="Findings / POA&M"
+        description="Manage findings, risk posture, remediation, accepted risk, and related compliance activity."
+      >
+        <Stack spacing={2.5}>
+          {
+            !organizationId && (
+              <Alert severity="info">
+                Select an organization workspace to review findings.
+              </Alert>
+            )
+          }
 
-<WorkspaceActionToolbar />
+          {
+            organizationId &&
+            loading && (
+              <Alert severity="info">
+                Loading findings workspace.
+              </Alert>
+            )
+          }
 
-<WorkspaceCapabilitySummary capability={capability} />
+          {
+            error && (
+              <Alert severity="error">
+                {error}
+              </Alert>
+            )
+          }
 
-<WorkspaceViewSelector
-viewMode={preferences.viewMode}
-onChange={preferenceActions.setViewMode}
-/>
+          {
+            workspace && (
+              <>
+                <FindingRiskSummaryCards
+                  summary={{
+                    totalFindings:
+                      workspace.totalFindings,
 
-<WorkspaceSearchToolbar
-search={state.search}
-onSearch={actions.setSearch}
-/>
+                    openFindings:
+                      workspace.openFindings,
 
-        <WorkspaceSummaryCards
-          cards={[
-            {
-              label: "Findings",
-              value: "Tracked",
-            },
-            {
-              label: "Risk",
-              value: "Managed",
-            },
-            {
-              label: "Remediation",
-              value: "Linked",
-            },
-          ]}
-        />
+                    criticalFindings:
+                      workspace.criticalFindings,
 
-        {objects.length === 0 ? (
-<WorkspaceEmptyState message="No workspace items match the current filters" />
-) : (
-<InteractiveWorkspaceTable
-          title="Finding Inventory"
-          rows={objects}
-columns={[
-{
-field:"name",
-label:"Name",
-},
-{
-field:"status",
-label:"Status",
-},
-]}
-onSelect={actions.selectObject}
-        />
-        )}
+                    highRiskFindings:
+                      workspace.highRiskFindings,
 
-        <Card variant="outlined">
-          <CardContent>
-            <Typography sx={{ fontWeight: 700 }}>
-              Finding Workflow
-            </Typography>
+                    overdueRemediations:
+                      workspace.overdueRemediations,
 
-            <Typography color="text.secondary">
-              Severity, status, assignments, requirement
-              relationships, remediation plans, evidence updates,
-              approvals, and history are managed here.
-            </Typography>
-          </CardContent>
-        </Card>
+                    acceptedRiskItems:
+                      workspace.acceptedRiskItems,
+                  }}
+                />
 
-<WorkspaceSelectionPanel object={selectedObject} />
+                <Card variant="outlined">
+                  <CardContent>
+                    <Typography variant="h6">
+                      Finding Portfolio
+                    </Typography>
 
-<WorkspaceTimeline
-events={[
-{
-id:"workspace-init",
-message:"Workspace activity initialized",
-},
-]}
-/>
-</Stack>
-    </EnterpriseWorkspaceLayout>
-</WorkspaceBoundaryGuard>
+                    <Typography
+                      color="text.secondary"
+                      sx={{
+                        mt:0.5,
+                      }}
+                    >
+                      Portfolio totals are derived from the active organization context.
+                      Detailed cross-assessment inventory will be enabled by the governed
+                      organization-level finding read model rather than fabricated client-side
+                      records.
+                    </Typography>
+                  </CardContent>
+                </Card>
+              </>
+            )
+          }
+        </Stack>
+      </EnterpriseWorkspaceLayout>
+    </WorkspaceBoundaryGuard>
   )
 }

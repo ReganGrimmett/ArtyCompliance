@@ -40,7 +40,7 @@ export default function AssessmentFrameworkTree(
                         >
                             {
                                 node.code
-                                    ? `${node.code} Ã¢â‚¬â€ ${node.title}`
+                                    ? `${node.code} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${node.title}`
                                     : node.title
                             }
                         </Typography>

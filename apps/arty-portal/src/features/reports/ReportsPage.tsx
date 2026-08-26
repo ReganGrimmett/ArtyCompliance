@@ -276,7 +276,7 @@ export default function ReportsPage() {
                 metrics
                   .averageReadinessPercent ===
                   null
-                  ? 'Ã¢â‚¬â€'
+                  ? 'N/A'
                   : `${metrics.averageReadinessPercent}%`,
               ],
             ].map(
@@ -434,7 +434,7 @@ export default function ReportsPage() {
                                   assessment
                                     .framework
                                 }
-                                {' Ã‚Â· '}
+                                {' | '}
                                 {
                                   assessment
                                     .assessmentType

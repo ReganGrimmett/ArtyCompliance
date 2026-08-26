@@ -20,7 +20,7 @@ export default function AssessmentDocumentVersionTimeline() {
 
 
       <Typography variant="body2">
-        v1.0 Ã¢â‚¬â€ Current Draft
+        v1.0 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Current Draft
       </Typography>
 
 
@@ -28,7 +28,7 @@ export default function AssessmentDocumentVersionTimeline() {
         variant="body2"
         color="text.secondary"
       >
-        v0.9 Ã¢â‚¬â€ Previous Approved Revision
+        v0.9 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Previous Approved Revision
       </Typography>
 
 
@@ -36,7 +36,7 @@ export default function AssessmentDocumentVersionTimeline() {
         variant="body2"
         color="text.secondary"
       >
-        v0.8 Ã¢â‚¬â€ Archived Revision
+        v0.8 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Archived Revision
       </Typography>
 
 

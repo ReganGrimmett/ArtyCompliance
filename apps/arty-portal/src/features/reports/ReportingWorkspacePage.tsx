@@ -14,7 +14,6 @@ Typography,
 } from "@mui/material"
 
 
-
 import {
 getPortfolioReport,
 getEvidenceHealthReport,
@@ -25,10 +24,59 @@ type RiskPostureReadModel,
 } from "../../services/api/reporting"
 
 
-
 import {
 useArtySession,
 } from "../../auth/ArtySessionContext"
+
+
+import EnterpriseWorkspaceHeader from "../shared/enterprise/components/standard/EnterpriseWorkspaceHeader"
+
+
+
+type MetricCardProps = {
+
+label:string
+
+value:string|number
+
+}
+
+
+
+function MetricCard({
+label,
+value,
+}:MetricCardProps){
+
+return (
+
+<Card variant="outlined">
+
+<CardContent>
+
+<Typography
+variant="caption"
+color="text.secondary"
+>
+{label}
+</Typography>
+
+<Typography
+variant="h5"
+sx={{
+mt:0.5,
+}}
+>
+{value}
+</Typography>
+
+</CardContent>
+
+</Card>
+
+)
+
+}
 
 
 
@@ -38,6 +86,9 @@ const {
 context,
 }=useArtySession()
 
+
+const organizationId =
+context?.targetOrganizationId
 
 
 const [
@@ -75,10 +126,6 @@ null
 
 useEffect(()=>{
 
-const organizationId =
-context?.targetOrganizationId
-
-
 if(!organizationId){
 
 return
@@ -87,9 +134,15 @@ return
 
 
 Promise.all([
-getPortfolioReport(organizationId),
-getEvidenceHealthReport(organizationId),
-getRiskPostureReport(organizationId),
+getPortfolioReport(
+organizationId,
+),
+getEvidenceHealthReport(
+organizationId,
+),
+getRiskPostureReport(
+organizationId,
+),
 ])
 .then(
 ([
@@ -99,15 +152,15 @@ riskResult,
 ])=>{
 
 setPortfolio(
-portfolioResult
+portfolioResult,
 )
 
 setEvidence(
-evidenceResult
+evidenceResult,
 )
 
 setRisk(
-riskResult
+riskResult,
 )
 
 },
@@ -115,24 +168,40 @@ riskResult
 .catch(()=>{
 
 setError(
-"Unable to load reporting data."
+"Unable to load reporting data.",
 )
 
 })
 
 
 },[
-context?.targetOrganizationId,
+organizationId,
 ])
+
+
+
+if(!organizationId){
+
+return (
+
+<Alert severity="info">
+Select an organization workspace.
+</Alert>
+
+)
+
+}
 
 
 
 if(error){
 
 return (
+
 <Alert severity="error">
 {error}
 </Alert>
+
 )
 
 }
@@ -146,9 +215,11 @@ if(
 ){
 
 return (
+
 <Alert severity="info">
 Loading analytics workspace.
 </Alert>
+
 )
 
 }
@@ -157,118 +228,142 @@ Loading analytics workspace.
 
 return (
 
-<Stack spacing={2.5}>
+<Stack spacing={3}>
 
 
-<Box>
+<EnterpriseWorkspaceHeader
+title="Reporting & Analytics"
+description="Compliance portfolio, evidence health, and organizational risk posture."
+/>
 
-<Typography
-variant="h4"
->
-Reporting & Analytics
+
+<Stack spacing={1.5}>
+
+<Typography variant="h6">
+Compliance Portfolio
 </Typography>
-
-
-<Typography
-color="text.secondary"
->
-Compliance posture, evidence health,
-and organizational risk analytics.
-</Typography>
-
-</Box>
-
-
 
 <Box
 sx={{
 display:"grid",
 gridTemplateColumns:{
 xs:"1fr",
-md:"repeat(2,minmax(0,1fr))",
+sm:"repeat(2,minmax(0,1fr))",
 xl:"repeat(4,minmax(0,1fr))",
 },
 gap:2,
 }}
 >
 
+<MetricCard
+label="ACTIVE ASSESSMENTS"
+value={portfolio.activeAssessments}
+/>
 
-<Card variant="outlined">
+<MetricCard
+label="AVERAGE READINESS"
+value={`${portfolio.averageReadinessPercent}%`}
+/>
 
-<CardContent>
+<MetricCard
+label="FRAMEWORK COVERAGE"
+value={portfolio.frameworkCoverageCount}
+/>
 
-<Typography>
-Readiness
-</Typography>
+<MetricCard
+label="OPEN FINDINGS"
+value={portfolio.openFindings}
+/>
 
+</Box>
 
-<Typography variant="h5">
-{portfolio.averageReadinessPercent}%
-</Typography>
-
-</CardContent>
-
-</Card>
-
+</Stack>
 
 
-<Card variant="outlined">
+<Stack spacing={1.5}>
 
-<CardContent>
-
-<Typography>
+<Typography variant="h6">
 Evidence Health
 </Typography>
 
+<Box
+sx={{
+display:"grid",
+gridTemplateColumns:{
+xs:"1fr",
+sm:"repeat(2,minmax(0,1fr))",
+xl:"repeat(4,minmax(0,1fr))",
+},
+gap:2,
+}}
+>
 
-<Typography variant="h5">
-{evidence.healthPercent}%
-</Typography>
+<MetricCard
+label="HEALTH"
+value={`${evidence.healthPercent}%`}
+/>
 
-</CardContent>
+<MetricCard
+label="APPROVED"
+value={evidence.approvedEvidenceItems}
+/>
 
-</Card>
+<MetricCard
+label="MISSING"
+value={evidence.missingEvidenceItems}
+/>
 
-
-
-<Card variant="outlined">
-
-<CardContent>
-
-<Typography>
-Open Findings
-</Typography>
-
-
-<Typography variant="h5">
-{portfolio.openFindings}
-</Typography>
-
-</CardContent>
-
-</Card>
-
-
-
-<Card variant="outlined">
-
-<CardContent>
-
-<Typography>
-Critical Risk
-</Typography>
-
-
-<Typography variant="h5">
-{risk.criticalFindings}
-</Typography>
-
-</CardContent>
-
-</Card>
-
+<MetricCard
+label="EXPIRING"
+value={evidence.expiringEvidenceItems}
+/>
 
 </Box>
+
+</Stack>
+
+
+<Stack spacing={1.5}>
+
+<Typography variant="h6">
+Risk Posture
+</Typography>
+
+<Box
+sx={{
+display:"grid",
+gridTemplateColumns:{
+xs:"1fr",
+sm:"repeat(2,minmax(0,1fr))",
+xl:"repeat(4,minmax(0,1fr))",
+},
+gap:2,
+}}
+>
+
+<MetricCard
+label="CRITICAL FINDINGS"
+value={risk.criticalFindings}
+/>
+
+<MetricCard
+label="HIGH FINDINGS"
+value={risk.highFindings}
+/>
+
+<MetricCard
+label="ACCEPTED RISKS"
+value={risk.acceptedRisks}
+/>
+
+<MetricCard
+label="OVERDUE REMEDIATIONS"
+value={risk.overdueRemediations}
+/>
+
+</Box>
+
+</Stack>
 
 
 </Stack>

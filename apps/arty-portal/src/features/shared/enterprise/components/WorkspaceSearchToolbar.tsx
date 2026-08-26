@@ -1,50 +1,77 @@
 import {
-Stack,
-TextField,
-Button,
+  Button,
+  Stack,
+  TextField,
 } from "@mui/material"
 
 
-export default function WorkspaceSearchToolbar(
-props:{
-search:string
-onSearch:(value:string)=>void
+type Props = {
+  search:string
+  onSearch:(value:string)=>void
+  placeholder?:string
+  onOpenFilters?:()=>void
+  onRefresh?:()=>void
 }
-){
 
-return (
 
-<Stack
-direction="row"
-spacing={2}
->
+export default function WorkspaceSearchToolbar({
+  search,
+  onSearch,
+  placeholder="Search workspace",
+  onOpenFilters,
+  onRefresh,
+}:Props){
+  return (
+    <Stack
+      direction={{
+        xs:"column",
+        sm:"row",
+      }}
+      spacing={1.5}
+      sx={{
+        alignItems:{
+          xs:"stretch",
+          sm:"center",
+        },
+      }}
+    >
+      <TextField
+        fullWidth
+        size="small"
+        placeholder={placeholder}
+        value={search}
+        onChange={
+          event =>
+            onSearch(
+              event.target.value,
+            )
+        }
+        inputProps={{
+          "aria-label":placeholder,
+        }}
+      />
 
-<TextField
-size="small"
-placeholder="Search workspace"
-value={props.search}
-onChange={
-event =>
-props.onSearch(
-event.target.value,
-)
-}
-/>
+      {
+        onOpenFilters && (
+          <Button
+            variant="outlined"
+            onClick={onOpenFilters}
+          >
+            Filters
+          </Button>
+        )
+      }
 
-<Button
-variant="outlined"
->
-Filters
-</Button>
-
-<Button
-variant="outlined"
->
-Refresh
-</Button>
-
-</Stack>
-
-)
-
+      {
+        onRefresh && (
+          <Button
+            variant="outlined"
+            onClick={onRefresh}
+          >
+            Refresh
+          </Button>
+        )
+      }
+    </Stack>
+  )
 }

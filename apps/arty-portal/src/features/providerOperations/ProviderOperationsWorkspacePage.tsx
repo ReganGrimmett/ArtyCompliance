@@ -24,10 +24,59 @@ type ProviderCustomerOperationsReadModel,
 } from "../../services/api/providerOperations"
 
 
-
 import {
 useArtySession,
 } from "../../auth/ArtySessionContext"
+
+
+import EnterpriseWorkspaceHeader from "../shared/enterprise/components/standard/EnterpriseWorkspaceHeader"
+
+
+
+type MetricCardProps = {
+
+label:string
+
+value:string|number
+
+}
+
+
+
+function MetricCard({
+label,
+value,
+}:MetricCardProps){
+
+return (
+
+<Card variant="outlined">
+
+<CardContent>
+
+<Typography
+variant="caption"
+color="text.secondary"
+>
+{label}
+</Typography>
+
+<Typography
+variant="h5"
+sx={{
+mt:0.5,
+}}
+>
+{value}
+</Typography>
+
+</CardContent>
+
+</Card>
+
+)
+
+}
 
 
 
@@ -36,6 +85,10 @@ export default function ProviderOperationsWorkspacePage(){
 const {
 context,
 }=useArtySession()
+
+
+const providerId =
+context?.actorOrganizationId
 
 
 const [
@@ -73,10 +126,6 @@ null
 
 useEffect(()=>{
 
-const providerId =
-context?.actorOrganizationId
-
-
 if(!providerId){
 
 return
@@ -85,9 +134,15 @@ return
 
 
 Promise.all([
-getProviderOperationsPortfolio(providerId),
-getProviderResources(providerId),
-getProviderCustomers(providerId),
+getProviderOperationsPortfolio(
+providerId,
+),
+getProviderResources(
+providerId,
+),
+getProviderCustomers(
+providerId,
+),
 ])
 .then(
 ([
@@ -97,15 +152,15 @@ customersResult,
 ])=>{
 
 setPortfolio(
-portfolioResult
+portfolioResult,
 )
 
 setResources(
-resourcesResult
+resourcesResult,
 )
 
 setCustomers(
-customersResult
+customersResult,
 )
 
 },
@@ -113,24 +168,40 @@ customersResult
 .catch(()=>{
 
 setError(
-"Unable to load provider operations."
+"Unable to load provider operations.",
 )
 
 })
 
 
 },[
-context?.actorOrganizationId,
+providerId,
 ])
+
+
+
+if(!providerId){
+
+return (
+
+<Alert severity="info">
+Provider workspace context is required.
+</Alert>
+
+)
+
+}
 
 
 
 if(error){
 
 return (
+
 <Alert severity="error">
 {error}
 </Alert>
+
 )
 
 }
@@ -144,9 +215,11 @@ if(
 ){
 
 return (
+
 <Alert severity="info">
 Loading provider operations.
 </Alert>
+
 )
 
 }
@@ -155,103 +228,137 @@ Loading provider operations.
 
 return (
 
-<Stack spacing={2.5}>
+<Stack spacing={3}>
 
 
-<Box>
+<EnterpriseWorkspaceHeader
+title="Provider Operations"
+description="Provider delivery, resource capacity, customer portfolio, and operational health."
+/>
 
-<Typography variant="h4">
-Provider Operations
+
+<Stack spacing={1.5}>
+
+<Typography variant="h6">
+Delivery Portfolio
 </Typography>
-
-
-<Typography color="text.secondary">
-Operational management for provider delivery,
-customers, and resources.
-</Typography>
-
-</Box>
-
-
 
 <Box
 sx={{
 display:"grid",
 gridTemplateColumns:{
 xs:"1fr",
-md:"repeat(2,minmax(0,1fr))",
-xl:"repeat(4,minmax(0,1fr))",
+sm:"repeat(2,minmax(0,1fr))",
+xl:"repeat(5,minmax(0,1fr))",
 },
 gap:2,
 }}
 >
 
+<MetricCard
+label="MANAGED ORGANIZATIONS"
+value={portfolio.managedOrganizations}
+/>
 
-<Card variant="outlined">
-<CardContent>
+<MetricCard
+label="ACTIVE ASSESSMENTS"
+value={portfolio.activeAssessments}
+/>
 
-<Typography>
-Managed Organizations
-</Typography>
+<MetricCard
+label="COMPLETED ASSESSMENTS"
+value={portfolio.completedAssessments}
+/>
 
-<Typography variant="h5">
-{portfolio.managedOrganizations}
-</Typography>
+<MetricCard
+label="OPEN FINDINGS"
+value={portfolio.openFindings}
+/>
 
-</CardContent>
-</Card>
-
-
-
-<Card variant="outlined">
-<CardContent>
-
-<Typography>
-Active Assessments
-</Typography>
-
-<Typography variant="h5">
-{portfolio.activeAssessments}
-</Typography>
-
-</CardContent>
-</Card>
-
-
-
-<Card variant="outlined">
-<CardContent>
-
-<Typography>
-Resources
-</Typography>
-
-<Typography variant="h5">
-{resources.totalResources}
-</Typography>
-
-</CardContent>
-</Card>
-
-
-
-<Card variant="outlined">
-<CardContent>
-
-<Typography>
-Customers
-</Typography>
-
-<Typography variant="h5">
-{customers.customerCount}
-</Typography>
-
-</CardContent>
-</Card>
-
+<MetricCard
+label="AVERAGE DELIVERY"
+value={`${portfolio.averageDeliveryProgress}%`}
+/>
 
 </Box>
 
+</Stack>
+
+
+<Stack spacing={1.5}>
+
+<Typography variant="h6">
+Resource Capacity
+</Typography>
+
+<Box
+sx={{
+display:"grid",
+gridTemplateColumns:{
+xs:"1fr",
+sm:"repeat(2,minmax(0,1fr))",
+lg:"repeat(3,minmax(0,1fr))",
+},
+gap:2,
+}}
+>
+
+<MetricCard
+label="TOTAL RESOURCES"
+value={resources.totalResources}
+/>
+
+<MetricCard
+label="ASSIGNED ASSESSMENTS"
+value={resources.assignedAssessments}
+/>
+
+<MetricCard
+label="AVAILABLE CAPACITY"
+value={resources.availableCapacity}
+/>
+
+</Box>
+
+</Stack>
+
+
+<Stack spacing={1.5}>
+
+<Typography variant="h6">
+Customer Portfolio
+</Typography>
+
+<Box
+sx={{
+display:"grid",
+gridTemplateColumns:{
+xs:"1fr",
+sm:"repeat(2,minmax(0,1fr))",
+lg:"repeat(3,minmax(0,1fr))",
+},
+gap:2,
+}}
+>
+
+<MetricCard
+label="CUSTOMERS"
+value={customers.customerCount}
+/>
+
+<MetricCard
+label="ASSESSMENTS IN PROGRESS"
+value={customers.assessmentsInProgress}
+/>
+
+<MetricCard
+label="ASSESSMENTS COMPLETED"
+value={customers.assessmentsCompleted}
+/>
+
+</Box>
+
+</Stack>
 
 
 </Stack>

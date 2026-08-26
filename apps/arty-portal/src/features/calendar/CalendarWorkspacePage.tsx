@@ -102,14 +102,16 @@ return (
 
 <Box>
 
-<Typography variant="h4">
+<Typography
+variant="h4"
+>
 Calendar
 </Typography>
 
-
-<Typography color="text.secondary">
-Assessment schedules, operational events,
-and upcoming activities.
+<Typography
+color="text.secondary"
+>
+Assessment schedules, operational events, and upcoming activities.
 </Typography>
 
 </Box>

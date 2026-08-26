@@ -131,7 +131,7 @@ key={relationship.id}
 >
 
 {relationship.artifact}
-→
+{" -> "}
 {relationship.requirement}
 
 </Typography>

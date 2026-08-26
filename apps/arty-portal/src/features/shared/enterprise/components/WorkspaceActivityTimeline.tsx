@@ -37,7 +37,7 @@ variant="body2"
 variant="caption"
 color="text.secondary"
 >
-{event.actorName} · {event.action}
+{event.actorName} Â· {event.action}
 </Typography>
 
 </Stack>

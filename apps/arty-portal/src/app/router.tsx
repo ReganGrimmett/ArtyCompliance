@@ -165,7 +165,13 @@ export const router =
         {
           path: 'evidence',
           element: (
-            <EvidenceWorkspacePage />
+            <PermissionRoute
+              permission={
+                artyPermissions.artifactView
+              }
+            >
+              <EvidenceWorkspacePage />
+            </PermissionRoute>
           ),
         },
 

@@ -99,14 +99,16 @@ return (
 
 <Box>
 
-<Typography variant="h4">
+<Typography
+variant="h4"
+>
 Notifications
 </Typography>
 
-
-<Typography color="text.secondary">
-Organization alerts, workflow events,
-and operational updates.
+<Typography
+color="text.secondary"
+>
+Review alerts, workflow updates, and important activity.
 </Typography>
 
 </Box>

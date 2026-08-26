@@ -1,3 +1,5 @@
+import EnterpriseWorkspaceHeader from '../shared/enterprise/components/standard/EnterpriseWorkspaceHeader'
+
 import {
 useEffect,
 useState,
@@ -76,15 +78,10 @@ return (
 
 <Box>
 
-<Typography variant="h4">
-Artimation
-</Typography>
-
-
-<Typography color="text.secondary">
-Automation execution, runners,
-and capture activity.
-</Typography>
+<EnterpriseWorkspaceHeader
+title="Artimation"
+description="Automation execution, runners, and capture activity."
+/>
 
 </Box>
 
