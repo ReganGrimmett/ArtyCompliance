@@ -38,6 +38,9 @@ export const artyPermissions = {
   assessmentExecutionDetermine:
     'assessment.execution.determine',
 
+  findingView:
+    'finding.view',
+
   artifactView:
     'artifact.view',
 

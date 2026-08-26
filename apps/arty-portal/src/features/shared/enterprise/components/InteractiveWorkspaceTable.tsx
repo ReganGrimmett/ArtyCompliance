@@ -17,98 +17,157 @@ import {
 
 import type {
   WorkspaceSelectionHandler,
+  WorkspaceSortDirection,
   WorkspaceTableColumn,
+  WorkspaceTableRow,
 } from "../models/workspaceTableModel"
 
 
-type WorkspaceRow = {
-  id:string
-  name:string
-  status:string
+type Props<Row extends WorkspaceTableRow> = {
+  title?:string
+  columns:WorkspaceTableColumn<Row>[]
+  rows:Row[]
+  onSelect?:WorkspaceSelectionHandler
+  sortField?:string
+  sortDirection?:WorkspaceSortDirection
+  onSort?:
+    (
+      field:string,
+      direction:WorkspaceSortDirection,
+    )=>void
+  emptyMessage?:string
 }
 
 
-type SortDirection =
-  "asc" |
-  "desc"
-
-
-function getCellValue(
-  row:WorkspaceRow,
-  field:string,
+function getRawValue<Row extends WorkspaceTableRow>(
+  row:Row,
+  column:WorkspaceTableColumn<Row>,
 ){
-  switch(field){
-    case "name":
-      return row.name
-
-    case "status":
-      return row.status
-
-    default:
-      return ""
+  if(column.getValue){
+    return column.getValue(
+      row,
+    )
   }
+
+  const record=
+    row as Record<string,unknown>
+
+  const value=
+    record[column.field]
+
+  if(
+    typeof value === "string" ||
+    typeof value === "number"
+  ){
+    return value
+  }
+
+  return ""
 }
 
 
-export default function InteractiveWorkspaceTable(
-  props:{
-    title?:string
-    columns:WorkspaceTableColumn[]
-    rows:WorkspaceRow[]
-    onSelect:WorkspaceSelectionHandler
-  }
+function compareValues(
+  left:string|number|null|undefined,
+  right:string|number|null|undefined,
 ){
+  if(
+    typeof left === "number" &&
+    typeof right === "number"
+  ){
+    return left-right
+  }
+
+  return String(left ?? "")
+    .localeCompare(
+      String(right ?? ""),
+      undefined,
+      {
+        numeric:true,
+        sensitivity:"base",
+      },
+    )
+}
+
+
+export default function InteractiveWorkspaceTable<
+  Row extends WorkspaceTableRow,
+>({
+  title,
+  columns,
+  rows,
+  onSelect,
+  sortField:controlledSortField,
+  sortDirection:controlledSortDirection,
+  onSort,
+  emptyMessage="No records are available.",
+}:Props<Row>){
   const [
-    sortField,
-    setSortField,
-  ]=useState<string|null>(
-    null,
-  )
+    localSortField,
+    setLocalSortField,
+  ]=
+    useState<string|null>(
+      null,
+    )
 
   const [
-    sortDirection,
-    setSortDirection,
-  ]=useState<SortDirection>(
-    "asc",
-  )
+    localSortDirection,
+    setLocalSortDirection,
+  ]=
+    useState<WorkspaceSortDirection>(
+      "asc",
+    )
+
+  const sortField=
+    controlledSortField ??
+    localSortField
+
+  const sortDirection=
+    controlledSortDirection ??
+    localSortDirection
+
+  const usesServerSort=
+    Boolean(onSort)
 
 
-  const sortedRows=
+  const displayedRows=
     useMemo(
       ()=>{
 
-        if(!sortField){
-          return props.rows
+        if(
+          usesServerSort ||
+          !sortField
+        ){
+          return rows
+        }
+
+        const column=
+          columns.find(
+            candidate =>
+              candidate.field ===
+              sortField,
+          )
+
+        if(!column){
+          return rows
         }
 
         return [
-          ...props.rows,
+          ...rows,
         ].sort(
           (left,right)=>{
-
-            const leftValue=
-              getCellValue(
-                left,
-                sortField,
-              )
-
-            const rightValue=
-              getCellValue(
-                right,
-                sortField,
-              )
-
             const result=
-              leftValue.localeCompare(
-                rightValue,
-                undefined,
-                {
-                  numeric:true,
-                  sensitivity:"base",
-                },
+              compareValues(
+                getRawValue(
+                  left,
+                  column,
+                ),
+                getRawValue(
+                  right,
+                  column,
+                ),
               )
 
-            return sortDirection==="asc"
+            return sortDirection === "asc"
               ? result
               : -result
           },
@@ -116,33 +175,44 @@ export default function InteractiveWorkspaceTable(
 
       },
       [
-        props.rows,
+        columns,
+        rows,
         sortDirection,
         sortField,
+        usesServerSort,
       ],
     )
 
 
   function handleSort(
-    field:string,
+    column:WorkspaceTableColumn<Row>,
   ){
-    if(sortField===field){
-      setSortDirection(
-        current =>
-          current==="asc"
-            ? "desc"
-            : "asc",
+    if(column.sortable === false){
+      return
+    }
+
+    const nextDirection:
+      WorkspaceSortDirection =
+        sortField === column.field &&
+        sortDirection === "asc"
+          ? "desc"
+          : "asc"
+
+    if(onSort){
+      onSort(
+        column.field,
+        nextDirection,
       )
 
       return
     }
 
-    setSortField(
-      field,
+    setLocalSortField(
+      column.field,
     )
 
-    setSortDirection(
-      "asc",
+    setLocalSortDirection(
+      nextDirection,
     )
   }
 
@@ -154,53 +224,76 @@ export default function InteractiveWorkspaceTable(
       }}
     >
       {
-        props.title && (
+        title && (
           <Typography
             variant="h6"
             sx={{
               mb:1,
             }}
           >
-            {props.title}
+            {title}
           </Typography>
         )
       }
 
-      <TableContainer>
+      <TableContainer
+        sx={{
+          maxWidth:"100%",
+        }}
+      >
         <Table
+          stickyHeader
           size="small"
           aria-label={
-            props.title ??
+            title ??
             "Workspace records"
           }
+          sx={{
+            minWidth:760,
+          }}
         >
           <TableHead>
             <TableRow>
               {
-                props.columns.map(
+                columns.map(
                   column=>(
                     <TableCell
                       key={column.field}
+                      align={
+                        column.align ??
+                        "left"
+                      }
+                      sx={{
+                        minWidth:
+                          column.width,
+                        whiteSpace:"nowrap",
+                      }}
                     >
-                      <TableSortLabel
-                        active={
-                          sortField===
-                          column.field
-                        }
-                        direction={
-                          sortField===
-                          column.field
-                            ? sortDirection
-                            : "asc"
-                        }
-                        onClick={
-                          ()=>handleSort(
-                            column.field,
-                          )
-                        }
-                      >
-                        {column.label}
-                      </TableSortLabel>
+                      {
+                        column.sortable === false
+                          ? column.label
+                          : (
+                              <TableSortLabel
+                                active={
+                                  sortField ===
+                                  column.field
+                                }
+                                direction={
+                                  sortField ===
+                                  column.field
+                                    ? sortDirection
+                                    : "asc"
+                                }
+                                onClick={
+                                  ()=>handleSort(
+                                    column,
+                                  )
+                                }
+                              >
+                                {column.label}
+                              </TableSortLabel>
+                            )
+                      }
                     </TableCell>
                   ),
                 )
@@ -210,49 +303,95 @@ export default function InteractiveWorkspaceTable(
 
           <TableBody>
             {
-              sortedRows.map(
+              displayedRows.length === 0 && (
+                <TableRow>
+                  <TableCell
+                    colSpan={
+                      Math.max(
+                        columns.length,
+                        1,
+                      )
+                    }
+                  >
+                    <Typography
+                      color="text.secondary"
+                      sx={{
+                        py:2,
+                        textAlign:"center",
+                      }}
+                    >
+                      {emptyMessage}
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              )
+            }
+
+            {
+              displayedRows.map(
                 row=>(
                   <TableRow
                     key={row.id}
-                    hover
-                    tabIndex={0}
-                    onClick={
-                      ()=>props.onSelect(
-                        row.id,
-                      )
+                    hover={
+                      Boolean(onSelect)
                     }
-                    onKeyDown={
-                      event=>{
-
-                        if(
-                          event.key==="Enter" ||
-                          event.key===" "
-                        ){
-                          event.preventDefault()
-
-                          props.onSelect(
+                    tabIndex={
+                      onSelect
+                        ? 0
+                        : undefined
+                    }
+                    onClick={
+                      onSelect
+                        ? ()=>onSelect(
                             row.id,
                           )
-                        }
-                      }
+                        : undefined
+                    }
+                    onKeyDown={
+                      onSelect
+                        ? event=>{
+
+                            if(
+                              event.key === "Enter" ||
+                              event.key === " "
+                            ){
+                              event.preventDefault()
+
+                              onSelect(
+                                row.id,
+                              )
+                            }
+                          }
+                        : undefined
                     }
                     sx={{
-                      cursor:"pointer",
+                      cursor:
+                        onSelect
+                          ? "pointer"
+                          : "default",
                     }}
                   >
                     {
-                      props.columns.map(
+                      columns.map(
                         column=>(
                           <TableCell
                             key={
                               column.field
                             }
+                            align={
+                              column.align ??
+                              "left"
+                            }
                           >
                             {
-                              getCellValue(
-                                row,
-                                column.field,
-                              )
+                              column.renderCell
+                                ? column.renderCell(
+                                    row,
+                                  )
+                                : getRawValue(
+                                    row,
+                                    column,
+                                  )
                             }
                           </TableCell>
                         ),

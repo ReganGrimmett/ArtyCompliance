@@ -190,21 +190,39 @@ export const router =
         {
           path: 'findings',
           element: (
-            <FindingsWorkspacePage />
+            <PermissionRoute
+              permission={
+                artyPermissions.findingView
+              }
+            >
+              <FindingsWorkspacePage />
+            </PermissionRoute>
           ),
         },
 
         {
           path: 'findings/workspace',
           element: (
-            <FindingsWorkspacePage />
+            <PermissionRoute
+              permission={
+                artyPermissions.findingView
+              }
+            >
+              <FindingsWorkspacePage />
+            </PermissionRoute>
           ),
         },
 
         {
           path: 'findings/:findingId',
           element: (
-            <FindingDetailWorkspacePage />
+            <PermissionRoute
+              permission={
+                artyPermissions.findingView
+              }
+            >
+              <FindingDetailWorkspacePage />
+            </PermissionRoute>
           ),
         },
         {
