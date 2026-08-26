@@ -419,7 +419,9 @@ const [savedViewId, setSavedViewId] =
     );
 
 
-  const effectiveStatusFilter =`r`n    selectedSavedView?.status ??`r`n    statusFilter;
+  const effectiveStatusFilter =
+    selectedSavedView?.status ??
+    statusFilter;
 
 
   const visibleAssessments =

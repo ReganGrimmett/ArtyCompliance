@@ -94,17 +94,11 @@ export default function EvidenceWorkspaceExperience(){
   useEffect(
     ()=>{
 
-      if(!organizationId){
-        setWorkspace(
-          null,
-        )
-
-        setLoading(
-          false,
-        )
-
+      if (!organizationId) {
         return
       }
+
+      const activeOrganizationId = organizationId
 
       let active=true
 
@@ -120,7 +114,7 @@ export default function EvidenceWorkspaceExperience(){
         try{
           const result=
             await getEvidenceWorkspace(
-              organizationId,
+              activeOrganizationId,
             )
 
           if(active){

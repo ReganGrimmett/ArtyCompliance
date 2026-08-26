@@ -61,17 +61,11 @@ export default function FindingWorkspaceExperience(){
   useEffect(
     ()=>{
 
-      if(!organizationId){
-        setWorkspace(
-          null,
-        )
-
-        setLoading(
-          false,
-        )
-
+      if (!organizationId) {
         return
       }
+
+      const activeOrganizationId = organizationId
 
       let active=true
 
@@ -87,7 +81,7 @@ export default function FindingWorkspaceExperience(){
         try{
           const result=
             await getFindingsWorkspace(
-              organizationId,
+              activeOrganizationId,
             )
 
           if(active){

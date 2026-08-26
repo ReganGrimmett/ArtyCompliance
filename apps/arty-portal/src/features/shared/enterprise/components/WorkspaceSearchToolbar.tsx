@@ -46,8 +46,10 @@ export default function WorkspaceSearchToolbar({
               event.target.value,
             )
         }
-        inputProps={{
-          "aria-label":placeholder,
+        slotProps={{
+          htmlInput: {
+            "aria-label":placeholder,
+          },
         }}
       />
 
