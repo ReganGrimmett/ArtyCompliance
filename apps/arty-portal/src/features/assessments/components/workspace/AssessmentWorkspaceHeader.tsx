@@ -3,32 +3,29 @@ import {
   Chip,
   Stack,
   Typography,
-} from "@mui/material"
+} from '@mui/material'
 
 import {
   useAssessmentWorkspace,
-} from "./useAssessmentWorkspace"
-
+} from './useAssessmentWorkspace'
 
 import {
   createAssessmentWorkspaceHeaderContext,
-} from "../../models/assessmentWorkspaceHeaderModel"
+} from '../../models/assessmentWorkspaceHeaderModel'
 
-import AssessmentWorkspaceActionToolbar from "./AssessmentWorkspaceActionToolbar"
-
+import AssessmentDetailsLauncher from '../details/AssessmentDetailsLauncher'
+import AssessmentWorkspaceActionToolbar from './AssessmentWorkspaceActionToolbar'
 
 export default function AssessmentWorkspaceHeader() {
-
   const {
     workspace,
-    section,
   } =
     useAssessmentWorkspace()
 
   const context =
     createAssessmentWorkspaceHeaderContext(
       workspace,
-      section,
+      'overview',
     )
 
   return (
@@ -36,101 +33,92 @@ export default function AssessmentWorkspaceHeader() {
       sx={{
         p: {
           xs: 2,
-          sm: 3,
+          sm: 2.5,
         },
-        border: "1px solid",
-        borderColor: "divider",
+        border: '1px solid',
+        borderColor: 'divider',
         borderRadius: 3,
       }}
     >
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: '1fr',
+            lg: 'minmax(0, 1fr) auto',
+          },
+          gap: 2,
+          alignItems: 'center',
+        }}
+      >
+        <Stack
+          spacing={1.25}
+          sx={{
+            minWidth: 0,
+          }}
+        >
+          <Box>
+            <Typography
+              variant="h5"
+              sx={{
+                fontWeight: 700,
+              }}
+            >
+              {context.assessmentName}
+            </Typography>
 
-      <Stack spacing={2}>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+            >
+              {context.organizationName}
+            </Typography>
+          </Box>
 
-        <Box>
-
-          <Typography
-            variant="h5"
+          <Stack
+            direction="row"
+            spacing={1}
             sx={{
-              fontWeight: 700,
+              flexWrap: 'wrap',
+              rowGap: 1,
             }}
           >
-            {context.assessmentName}
-          </Typography>
+            <Chip
+              size="small"
+              label={`Lifecycle: ${workspace.lifecycleStatus}`}
+            />
 
+            <Chip
+              size="small"
+              label={`QA: ${workspace.qaStatus}`}
+            />
 
-          <Typography
-            variant="body2"
-            color="text.secondary"
-          >
-            {context.organizationName}
-          </Typography>
+            <Chip
+              size="small"
+              label={`Progress: ${context.completionPercentage}%`}
+            />
+          </Stack>
+        </Stack>
 
-        </Box>
-
-
-        <Box
+        <Stack
+          direction="row"
+          spacing={1}
+          data-testid="assessment-header-actions"
           sx={{
-            display: "flex",
-            gap: 1,
-            flexWrap: "wrap",
+            justifyContent: {
+              xs: 'flex-start',
+              lg: 'flex-end',
+            },
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            rowGap: 1,
           }}
         >
+          <AssessmentWorkspaceActionToolbar />
 
-          <Chip
-            label={`Lifecycle: ${workspace.lifecycleStatus}`}
-          />
-
-
-          <Chip
-            label={`QA: ${workspace.qaStatus}`}
-          />
-
-
-          <Chip
-            label={`Progress: ${context.completionPercentage}%`}
-          />
-
-        </Box>
-
-
-        <AssessmentWorkspaceActionToolbar />
-
-        <Box
-          sx={{
-            display: "flex",
-            gap: 1,
-            flexWrap: "wrap",
-          }}
-        >
-
-          <Chip
-            variant="outlined"
-            label={`Section: ${section}`}
-          />
-
-
-          <Chip
-            variant="outlined"
-            label="Evidence Management"
-          />
-
-
-          <Chip
-            variant="outlined"
-            label="Documentation"
-          />
-
-
-          <Chip
-            variant="outlined"
-            label="Assessment History"
-          />
-
-        </Box>
-
-
-      </Stack>
-
+          <AssessmentDetailsLauncher />
+        </Stack>
+      </Box>
     </Box>
   )
 }

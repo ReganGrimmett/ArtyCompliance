@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import {
   Box,
   Chip,
@@ -22,8 +24,6 @@ import {
 } from "../../models/assessmentHomePresentation"
 
 import AssessmentHomeCard from "./AssessmentHomeCard"
-import AssessmentWorkspaceOverviewActions from "./AssessmentWorkspaceOverviewActions"
-import AssessmentDetailsLauncher from "../details/AssessmentDetailsLauncher"
 import AssessmentExecutionStatusPanel from "./AssessmentExecutionStatusPanel"
 import AssessmentHealthSummary from "./AssessmentHealthSummary"
 import AssessmentPreparationReadinessPanel from "./AssessmentPreparationReadinessPanel"
@@ -37,6 +37,7 @@ import AssessmentHistoryPanel from "./AssessmentHistoryPanel"
 interface Props {
   workspace:AssessmentWorkspaceReadModel
   execution:AssessmentExecutionWorkspace
+  navigation?:ReactNode
 }
 
 
@@ -81,6 +82,7 @@ function RollupLine({
 export default function AssessmentWorkspaceOverview({
   workspace,
   execution,
+  navigation,
 }:Props){
   void execution
 
@@ -124,7 +126,6 @@ export default function AssessmentWorkspaceOverview({
         </Typography>
       </Box>
 
-      <AssessmentDetailsLauncher />
 
       <Box
         sx={{
@@ -292,7 +293,7 @@ export default function AssessmentWorkspaceOverview({
         </AssessmentHomeCard>
       </Box>
 
-      <AssessmentWorkspaceOverviewActions />
+      {navigation}
 
       <AssessmentExecutionStatusPanel
         lifecycle={workspace.lifecycleStatus}

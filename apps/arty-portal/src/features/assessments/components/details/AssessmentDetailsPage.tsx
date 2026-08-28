@@ -29,6 +29,7 @@ import {
 import AssessmentApplicabilityPanel from '../../AssessmentApplicabilityPanel'
 import AssessmentMetadataPanel from './AssessmentMetadataPanel'
 import AssessmentConfigurationPanel from './AssessmentConfigurationPanel'
+import AssessmentPointOfContactPanel from './AssessmentPointOfContactPanel'
 import AssessmentResourcePanel from './AssessmentResourcePanel'
 
 type Props = {
@@ -232,6 +233,13 @@ export default function AssessmentDetailsPage({
       />
       <AssessmentConfigurationPanel
         key={`assessment-configuration-${assessment.concurrencyToken}`}
+        organizationId={organizationId}
+        assessmentId={assessmentId}
+        canManage={canManageAssessment}
+        isFinalized={assessment.isFinalized}
+        onChanged={changed}
+      />
+      <AssessmentPointOfContactPanel
         organizationId={organizationId}
         assessmentId={assessmentId}
         canManage={canManageAssessment}

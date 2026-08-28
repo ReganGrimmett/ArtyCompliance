@@ -390,9 +390,6 @@ const navigate =
         organizationId={
           organizationId
         }
-        organizationName={
-          organizationName
-        }
         refreshKey={
           landingRevision
         }

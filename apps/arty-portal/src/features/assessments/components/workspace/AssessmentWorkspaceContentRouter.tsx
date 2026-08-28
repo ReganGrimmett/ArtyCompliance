@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import type {
   AssessmentExecutionWorkspace,
 } from "../../../../services/api/assessmentExecution"
@@ -63,6 +65,7 @@ interface Props {
   section: AssessmentWorkspaceSection
   workspace: AssessmentWorkspaceReadModel
   execution: AssessmentExecutionWorkspace
+  overviewNavigation?: ReactNode
 }
 
 
@@ -72,6 +75,7 @@ export default function AssessmentWorkspaceContentRouter({
   assessmentId,
   workspace,
   execution,
+  overviewNavigation,
 }: Props) {
 
   const {
@@ -119,6 +123,7 @@ export default function AssessmentWorkspaceContentRouter({
       <AssessmentWorkspaceOverview
         workspace={workspace}
         execution={execution}
+        navigation={overviewNavigation}
       />
     )
   }

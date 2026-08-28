@@ -713,6 +713,9 @@ public static class AssessmentsEndpoints
         assessment.AssessmentType =
             request.AssessmentType.Trim();
 
+        var previousStatus =
+            assessment.Status;
+
         assessment.Status =
             request.Status.Trim();
 
@@ -776,12 +779,26 @@ public static class AssessmentsEndpoints
             current.UserId,
             now);
 
+        var assessmentStarted =
+            string.Equals(
+                previousStatus,
+                AssessmentStatuses.Scheduled,
+                StringComparison.Ordinal) &&
+            string.Equals(
+                assessment.Status,
+                AssessmentStatuses.InProgress,
+                StringComparison.Ordinal);
+
         assessment.Revisions.Add(
             CreateRevision(
                 assessment,
                 current,
-                AssessmentRevisionEventTypes.Updated,
-                reason: null,
+                assessmentStarted
+                    ? AssessmentRevisionEventTypes.AssessmentStarted
+                    : AssessmentRevisionEventTypes.Updated,
+                assessmentStarted
+                    ? "Assessment started."
+                    : null,
                 now));
 
         try
@@ -1157,6 +1174,29 @@ public static class AssessmentsEndpoints
             Assessment assessment,
             UpdateAssessmentRequest request)
     {
+        var requestedStatus =
+            request.Status?
+                .Trim() ??
+            string.Empty;
+
+        if (
+            string.Equals(
+                assessment.Status,
+                AssessmentStatuses.Scheduled,
+                StringComparison.Ordinal) &&
+            string.Equals(
+                requestedStatus,
+                AssessmentStatuses.InProgress,
+                StringComparison.Ordinal) &&
+            !AssessmentRules.CanStartAssessment(
+                assessment.Status,
+                assessment.WorkflowState,
+                assessment.IsFinalized))
+        {
+            return
+                "Assessment cannot start until preparation workflow is approved.";
+        }
+
         if (string.IsNullOrWhiteSpace(
                 request.Name))
         {

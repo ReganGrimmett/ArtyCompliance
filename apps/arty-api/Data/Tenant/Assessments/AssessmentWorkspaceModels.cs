@@ -12,7 +12,14 @@ public sealed record AssessmentWorkspaceResult(
     AssessmentWorkspaceTaskSummary Tasks,
     AssessmentWorkspaceAssuranceSummary Assurance,
     IReadOnlyList<AssessmentWorkspacePrimaryResourceSummary> PrimaryResources,
-    DateTime GeneratedAtUtc);
+    DateTime GeneratedAtUtc)
+{
+    public AssessmentWorkspaceActionSummary Actions { get; init; } =
+        new(
+            false,
+            false,
+            false);
+}
 
 public sealed record AssessmentWorkspaceAssessmentSummary(
     string Name,
@@ -86,3 +93,8 @@ public sealed record AssessmentWorkspacePrimaryResourceSummary(
     Guid AssignedUserId,
     DateTime EffectiveFromUtc,
     DateTime AssignedAtUtc);
+
+public sealed record AssessmentWorkspaceActionSummary(
+    bool CanStartAssessment,
+    bool CanSendToQa,
+    bool CanCloseAssessment);

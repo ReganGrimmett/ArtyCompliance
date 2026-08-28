@@ -96,6 +96,25 @@ export interface AssessmentWorkspacePrimaryResourceSummary {
 }
 
 
+export interface AssessmentWorkspaceActionSummary {
+  canStartAssessment:boolean
+  canSendToQa:boolean
+  canCloseAssessment:boolean
+}
+
+
+export function normalizeAssessmentWorkspaceActions(
+  actions:
+    AssessmentWorkspaceActionSummary |
+    undefined,
+):AssessmentWorkspaceActionSummary {
+  return actions ?? {
+    canStartAssessment:false,
+    canSendToQa:false,
+    canCloseAssessment:false,
+  }
+}
+
 export interface AssessmentWorkspaceApiResult {
   assessmentId:string
   assessment:AssessmentWorkspaceAssessmentSummary
@@ -108,12 +127,14 @@ export interface AssessmentWorkspaceApiResult {
   tasks:AssessmentWorkspaceTaskSummary
   assurance:AssessmentWorkspaceAssuranceSummary
   primaryResources:AssessmentWorkspacePrimaryResourceSummary[]
+  actions?:AssessmentWorkspaceActionSummary
   generatedAtUtc:string
 }
 
 
 export interface AssessmentWorkspaceReadModel
   extends AssessmentWorkspaceApiResult {
+  actions:AssessmentWorkspaceActionSummary
   lifecycleStatus:string
   qaStatus:string
   progress:number
@@ -131,6 +152,11 @@ export function adaptAssessmentWorkspace(
 ):AssessmentWorkspaceReadModel {
   return {
     ...result,
+
+    actions:
+      normalizeAssessmentWorkspaceActions(
+        result.actions,
+      ),
 
     lifecycleStatus:
       result.assessment.status,

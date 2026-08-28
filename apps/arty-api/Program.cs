@@ -991,6 +991,7 @@ app.MapGet(
 // Assessment endpoints
 app.MapAssessmentsEndpoints();
 app.MapAssessmentConfigurationEndpoints();
+app.MapAssessmentPointOfContactEndpoints();
 app.MapAssessmentLandingEndpoints();
 
 

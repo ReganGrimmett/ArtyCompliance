@@ -182,3 +182,58 @@ export async function updateAssessment(
 
   return response.data
 }
+
+
+export async function startAssessment(
+  organizationId:string,
+  assessmentId:string,
+  expectedConcurrencyToken:string,
+) {
+  const current =
+    await getAssessment(
+      organizationId,
+      assessmentId,
+    )
+
+  if (
+    current.concurrencyToken !==
+    expectedConcurrencyToken
+  ) {
+    throw new Error(
+      'The assessment changed concurrently. Reload it before starting the assessment.',
+    )
+  }
+
+  return updateAssessment(
+    organizationId,
+    assessmentId,
+    {
+      expectedConcurrencyToken:
+        current.concurrencyToken,
+      name:
+        current.name,
+      description:
+        current.description,
+      assessmentType:
+        current.assessmentType,
+      status:
+        'In Progress',
+      outcome:
+        current.outcome,
+      determination:
+        current.determination,
+      progressPercent:
+        current.progressPercent,
+      readinessPercent:
+        current.readinessPercent,
+      assessmentDate:
+        current.assessmentDate,
+      requireArtifactQaApproval:
+        current.requireArtifactQaApproval,
+      teamMembers:
+        null,
+      customFields:
+        null,
+    },
+  )
+}

@@ -226,7 +226,27 @@ public sealed class AssessmentWorkspaceTenantService
                         "NotMet",
                         StringComparison.OrdinalIgnoreCase));
 
-        return new AssessmentWorkspaceResult(
+                var availableTransitions =
+            AssessmentWorkflowStateMachine
+                .GetAllowedTransitions(
+                    assessment.WorkflowState);
+
+        var actionAvailability =
+            AssessmentWorkspacePrimaryActionAvailability
+                .Resolve(
+                    assessment.Status,
+                    assessment.WorkflowState,
+                    assessment.IsFinalized,
+                    assessment.ScoringComplete,
+                    availableTransitions);
+
+        var actions =
+            new AssessmentWorkspaceActionSummary(
+                actionAvailability.CanStartAssessment,
+                actionAvailability.CanSendToQa,
+                actionAvailability.CanCloseAssessment);
+
+return new AssessmentWorkspaceResult(
             assessment.Id,
 
             new AssessmentWorkspaceAssessmentSummary(
@@ -289,7 +309,10 @@ public sealed class AssessmentWorkspaceTenantService
 
             primaryResources,
 
-            DateTime.UtcNow);
+            DateTime.UtcNow)
+        {
+            Actions = actions
+        };
     }
 
     private static AssessmentWorkspaceRequirementSummary

@@ -107,7 +107,11 @@ AssessmentWorkspaceReadModel {
 
     generatedAtUtc:"2026-08-26T12:01:00Z",
 
-    lifecycleStatus:"In Progress",
+    actions: {
+      canStartAssessment: false,
+      canSendToQa: false,
+      canCloseAssessment: false,
+    },    lifecycleStatus:"In Progress",
     qaStatus:"Preparation",
     progress:42,
     score:87,

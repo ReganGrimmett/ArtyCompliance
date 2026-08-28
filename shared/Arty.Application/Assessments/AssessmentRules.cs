@@ -147,11 +147,17 @@ public static class AssessmentRevisionEventTypes
     public const string Reopened =
         "Reopened";
 
+    public const string AssessmentStarted =
+        "AssessmentStarted";
+
     public const string ConfigurationUpdated =
         "ConfigurationUpdated";
 
     public const string AssessorsUpdated =
         "AssessorsUpdated";
+
+    public const string PointsOfContactUpdated =
+        "PointsOfContactUpdated";
 }
 
 public static class AssessmentRules
@@ -172,6 +178,20 @@ public static class AssessmentRules
         !string.Equals(
             status,
             AssessmentStatuses.Completed,
+            StringComparison.Ordinal);
+
+    public static bool CanStartAssessment(
+        string? status,
+        string? workflowState,
+        bool isFinalized) =>
+        !isFinalized &&
+        string.Equals(
+            status,
+            AssessmentStatuses.Scheduled,
+            StringComparison.Ordinal) &&
+        string.Equals(
+            workflowState,
+            AssessmentWorkflowStates.Approved,
             StringComparison.Ordinal);
 
     public static bool IsKnownCreationMode(

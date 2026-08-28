@@ -1,7 +1,3 @@
-import {
-  useState,
-} from 'react'
-
 import type {
   ReactNode,
 } from 'react'
@@ -14,13 +10,13 @@ import type {
   AssessmentWorkspaceReadModel,
 } from '../../../../services/api/assessmentWorkspace'
 
+import type {
+  AssessmentWorkspaceSection,
+} from './AssessmentWorkspaceSection'
+
 import {
   createAssessmentWorkspacePermissionContext,
 } from '../../models/assessmentWorkspacePermissionContext'
-
-import {
-  normalizeAssessmentWorkspaceSection,
-} from '../../models/assessmentWorkspaceRouteState'
 
 import {
   AssessmentWorkspaceContext,
@@ -33,6 +29,13 @@ type Props = {
   assessmentId: string
   execution:
     AssessmentExecutionWorkspace
+  section:
+    AssessmentWorkspaceSection
+  setSection:
+    (
+      section:
+        AssessmentWorkspaceSection,
+    ) => void
   refreshWorkspace: () => void
   children: ReactNode
 }
@@ -42,23 +45,11 @@ export function AssessmentWorkspaceProvider({
   organizationId,
   assessmentId,
   execution,
+  section,
+  setSection,
   refreshWorkspace,
   children,
 }: Props) {
-  const [
-    section,
-    setSection,
-  ] =
-    useState(
-      normalizeAssessmentWorkspaceSection(
-        new URLSearchParams(
-          window.location.search,
-        ).get(
-          'section',
-        ) ?? undefined,
-      ),
-    )
-
   const permissionContext =
     createAssessmentWorkspacePermissionContext(
       {

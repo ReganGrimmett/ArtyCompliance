@@ -162,6 +162,9 @@ public partial class TenantDbContext : DbContext
         AssessmentConfigurationModelConfiguration.Configure(
             modelBuilder);
 
+        AssessmentPointOfContactModelConfiguration.Configure(
+            modelBuilder);
+
         ReadinessModelConfiguration.Configure(
             modelBuilder);
 

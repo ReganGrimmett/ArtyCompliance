@@ -4692,6 +4692,84 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("assessment_lineage", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentPointOfContactAssignment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ArtyUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AssignedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("AssignedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DisplayNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("EmailSnapshot")
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("OrganizationContactId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PhoneSnapshot")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("RemovedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("RemovedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TitleSnapshot")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("OrganizationContactId");
+
+                    b.HasIndex("AssessmentId", "ArtyUserId")
+                        .IsUnique()
+                        .HasFilter("\"IsActive\" = TRUE AND \"ArtyUserId\" IS NOT NULL");
+
+                    b.HasIndex("AssessmentId", "IsPrimary")
+                        .IsUnique()
+                        .HasFilter("\"IsActive\" = TRUE AND \"IsPrimary\" = TRUE");
+
+                    b.HasIndex("AssessmentId", "OrganizationContactId")
+                        .IsUnique()
+                        .HasFilter("\"IsActive\" = TRUE AND \"OrganizationContactId\" IS NOT NULL");
+
+                    b.ToTable("assessment_point_of_contact_assignments", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_assessment_point_of_contact_assignments_source", "(\"ArtyUserId\" IS NOT NULL AND \"OrganizationContactId\" IS NULL) OR (\"ArtyUserId\" IS NULL AND \"OrganizationContactId\" IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentQaComment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5813,6 +5891,60 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasIndex("TargetOrganizationId", "IsEnabled", "IsArchived");
 
                     b.ToTable("in_scope_technology_definitions", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.OrganizationContact", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId", "Email");
+
+                    b.HasIndex("OrganizationId", "IsActive");
+
+                    b.ToTable("organization_contacts", (string)null);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ServiceAgreementDefinition", b =>
@@ -9622,6 +9754,24 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired();
 
                     b.Navigation("Assessment");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentPointOfContactAssignment", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", "Assessment")
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.OrganizationContact", "OrganizationContact")
+                        .WithMany()
+                        .HasForeignKey("OrganizationContactId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Assessment");
+
+                    b.Navigation("OrganizationContact");
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentQaComment", b =>

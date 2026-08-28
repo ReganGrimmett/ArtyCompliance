@@ -78,11 +78,6 @@ type Props = {
     | string
     | null
     | undefined
-
-  organizationName?:
-    | string
-    | null
-
   refreshKey?:
     | string
     | number
@@ -397,17 +392,10 @@ function MetricCard({
 
 export default function AssessmentLandingExperience({
   organizationId,
-  organizationName,
   refreshKey,
 }: Props) {
   const navigate =
     useNavigate()
-
-  const organizationLabel =
-    organizationName?.trim() ||
-    organizationId ||
-    'Current organization'
-
   const initialPreferences =
     readAssessmentLandingPreferences(
       organizationId ??
@@ -1867,7 +1855,7 @@ export default function AssessmentLandingExperience({
                   </TableCell>
 
                   <TableCell>
-                    Organization
+                    Assessment Type
                   </TableCell>
 
                   <TableCell
@@ -2090,15 +2078,6 @@ export default function AssessmentLandingExperience({
                               210,
                           }}
                         >
-                          <Typography
-                            variant="body2"
-                            sx={{
-                              fontWeight:
-                                600,
-                            }}
-                          >
-                            {organizationLabel}
-                          </Typography>
 
                           <Chip
                             size="small"
@@ -2349,13 +2328,10 @@ export default function AssessmentLandingExperience({
                               display:
                                 'grid',
                               gridTemplateColumns: {
-                                xs:
-                                  '1fr',
-                                md:
-                                  'minmax(0, 1.25fr) minmax(190px, 0.7fr)',
-                                xl:
-                                  'minmax(280px, 1.25fr) minmax(220px, 0.75fr) minmax(210px, 0.7fr) minmax(250px, 0.9fr)',
-                              },
+                              xs: '1fr',
+                              lg: 'minmax(225px, 0.76fr) minmax(390px, 1.34fr) minmax(235px, 0.78fr) minmax(290px, 0.98fr)',
+                              xl: 'minmax(240px, 0.74fr) minmax(440px, 1.38fr) minmax(250px, 0.78fr) minmax(320px, 1fr)',
+                            },
                               alignItems:
                                 'stretch',
                               gap: {
@@ -2419,15 +2395,6 @@ export default function AssessmentLandingExperience({
                                     'wrap',
                                 }}
                               >
-                                <Typography
-                                  variant="body2"
-                                  sx={{
-                                    fontWeight:
-                                      650,
-                                  }}
-                                >
-                                  {organizationLabel}
-                                </Typography>
 
                                 <Chip
                                   size="small"
@@ -2489,19 +2456,27 @@ export default function AssessmentLandingExperience({
                             </Stack>
 
                             <Stack
-                              spacing={1.25}
+                              data-testid="assessment-large-score-progress"
+                              direction="row"
+                              spacing={{
+                                xs: 3,
+                                lg: 4,
+                              }}
                               sx={{
-                                px: {
-                                  xl: 3,
+                                width: '100%',
+                                minWidth: 0,
+                                alignItems: 'center',
+                                '& > *': {
+                                  flex: '1 1 0',
+                                  minWidth: 0,
+                                  border: '0 !important',
+                                  borderColor: 'transparent !important',
+                                  borderRadius: '0 !important',
+                                  boxShadow: 'none !important',
+                                  backgroundColor: 'transparent !important',
+                                  px: '0 !important',
+                                  py: '0 !important',
                                 },
-                                borderLeft: {
-                                  xl:
-                                    '1px solid',
-                                },
-                                borderColor:
-                                  'divider',
-                                justifyContent:
-                                  'center',
                               }}
                             >
                               <Box
@@ -2523,10 +2498,19 @@ export default function AssessmentLandingExperience({
                                 </Typography>
 
                                 <Typography
-                                  variant="h6"
+                                  data-testid="assessment-large-score-value"
+                                  component="div"
                                   sx={{
-                                    fontWeight:
-                                      750,
+                                    mt: 0.5,
+                                    fontSize: {
+                                      xs: '2rem',
+                                      lg: '2.65rem',
+                                      xl: '3rem',
+                                    },
+                                    lineHeight: 1,
+                                    fontWeight: 800,
+                                    letterSpacing: '-0.045em',
+                                    whiteSpace: 'nowrap',
                                   }}
                                 >
                                   {formatScore(
@@ -2563,10 +2547,18 @@ export default function AssessmentLandingExperience({
                                   </Typography>
 
                                   <Typography
-                                    variant="body2"
+                                    data-testid="assessment-large-progress-value"
+                                    component="div"
                                     sx={{
-                                      fontWeight:
-                                        700,
+                                      fontSize: {
+                                        xs: '2rem',
+                                        lg: '2.65rem',
+                                        xl: '3rem',
+                                      },
+                                      lineHeight: 1,
+                                      fontWeight: 800,
+                                      letterSpacing: '-0.045em',
+                                      whiteSpace: 'nowrap',
                                     }}
                                   >
                                     {formatPercent(
@@ -2787,15 +2779,6 @@ export default function AssessmentLandingExperience({
                                   'wrap',
                               }}
                             >
-                              <Typography
-                                variant="body2"
-                                sx={{
-                                  fontWeight:
-                                    650,
-                                }}
-                              >
-                                {organizationLabel}
-                              </Typography>
 
                               <Chip
                                 size="small"
