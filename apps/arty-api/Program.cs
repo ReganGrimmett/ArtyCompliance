@@ -990,6 +990,8 @@ app.MapGet(
 
 // Assessment endpoints
 app.MapAssessmentsEndpoints();
+app.MapAssessmentConfigurationEndpoints();
+app.MapAssessmentLandingEndpoints();
 
 
 // Framework / scoring endpoints

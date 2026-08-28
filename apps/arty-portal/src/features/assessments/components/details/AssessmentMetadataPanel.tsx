@@ -26,6 +26,10 @@ import {
   createAssessmentUpdateRequest,
 } from '../../models/assessmentDetailsModel'
 
+import {
+  assessmentTypeOptions,
+  isAssessmentTypeOption,
+} from '../../models/assessmentTypes'
 type Props = {
   organizationId: string
   assessment: AssessmentDetail
@@ -312,6 +316,7 @@ export default function AssessmentMetadataPanel({
             />
 
             <TextField
+              select
               label="Assessment Type"
               value={assessmentType}
               disabled={!editable}
@@ -320,7 +325,32 @@ export default function AssessmentMetadataPanel({
                   event.target.value,
                 )
               }
-            />
+            >
+              {assessmentType.trim() &&
+                !isAssessmentTypeOption(
+                  assessmentType,
+                ) && (
+                  <MenuItem
+                    value={
+                      assessmentType
+                    }
+                    disabled
+                  >
+                    {assessmentType} (legacy)
+                  </MenuItem>
+                )}
+
+              {assessmentTypeOptions.map(
+                option => (
+                  <MenuItem
+                    key={option}
+                    value={option}
+                  >
+                    {option}
+                  </MenuItem>
+                ),
+              )}
+            </TextField>
 
             <TextField
               label="Assessment Date"

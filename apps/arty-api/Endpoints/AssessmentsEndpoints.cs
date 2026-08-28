@@ -1078,6 +1078,15 @@ public static class AssessmentsEndpoints
                 "Assessment type is required.";
         }
 
+        if (
+            !AssessmentRules
+                .IsKnownAssessmentType(
+                    request.AssessmentType.Trim())
+        )
+        {
+            return
+                "Assessment type is invalid. Allowed values: Gap, Mock, Official, Self-Assessment.";
+        }
         var initialStatus =
             string.IsNullOrWhiteSpace(
                 request.Status)
@@ -1168,6 +1177,19 @@ public static class AssessmentsEndpoints
                 "Assessment type is required.";
         }
 
+        if (
+            !string.Equals(
+                request.AssessmentType.Trim(),
+                assessment.AssessmentType,
+                StringComparison.Ordinal) &&
+            !AssessmentRules
+                .IsKnownAssessmentType(
+                    request.AssessmentType.Trim())
+        )
+        {
+            return
+                "Assessment type is invalid. Allowed values: Gap, Mock, Official, Self-Assessment.";
+        }
         if (!AssessmentRules.IsKnownStatus(
                 request.Status))
         {
@@ -1670,6 +1692,10 @@ public static class AssessmentsEndpoints
                 assessment.SourceTemplateVersionId,
                 assessment.SourceAssessmentId,
                 assessment.AssessmentDate,
+                assessment.TenantReviewDueDate,
+                assessment.ReadinessReviewDueDate,
+                assessment.ArtifactDueDate,
+                assessment.C3PaoOrganizationId,
                 assessment.IsFinalized,
                 assessment.FinalizedAtUtc,
                 assessment.FinalizedByUserId,
@@ -1688,6 +1714,18 @@ public static class AssessmentsEndpoints
                                 x.Role
                             }),
 
+                Assessors =
+                    assessment.AssessorAssignments
+                        .Where(x => x.IsActive)
+                        .OrderByDescending(x => x.IsLead)
+                        .ThenBy(x => x.AssessorUserId)
+                        .Select(
+                            x => new
+                            {
+                                x.AssessorUserId,
+                                x.IsLead,
+                                x.AssignedAtUtc
+                            }),
                 CustomFields =
                     assessment.CustomFields
                         .OrderBy(x => x.SortOrder)
@@ -1715,7 +1753,8 @@ public static class AssessmentsEndpoints
             tenantDb.Assessments
                 .Include(x => x.TeamMembers)
                 .Include(x => x.CustomFields)
-                .Include(x => x.LineageEntries);
+                .Include(x => x.LineageEntries)
+                .Include(x => x.AssessorAssignments);
 
         if (!tracking)
         {

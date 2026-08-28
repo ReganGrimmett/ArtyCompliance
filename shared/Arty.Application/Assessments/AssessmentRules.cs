@@ -30,6 +30,31 @@ public static class AssessmentStatuses
             StringComparer.Ordinal);
 }
 
+public static class AssessmentTypes
+{
+    public const string Gap =
+        "Gap";
+
+    public const string Mock =
+        "Mock";
+
+    public const string Official =
+        "Official";
+
+    public const string SelfAssessment =
+        "Self-Assessment";
+
+    public static IReadOnlySet<string> All { get; } =
+        new HashSet<string>(
+            new[]
+            {
+                Gap,
+                Mock,
+                Official,
+                SelfAssessment
+            },
+            StringComparer.Ordinal);
+}
 public static class AssessmentCreationModes
 {
     public const string StartClean =
@@ -121,6 +146,12 @@ public static class AssessmentRevisionEventTypes
 
     public const string Reopened =
         "Reopened";
+
+    public const string ConfigurationUpdated =
+        "ConfigurationUpdated";
+
+    public const string AssessorsUpdated =
+        "AssessorsUpdated";
 }
 
 public static class AssessmentRules
@@ -130,6 +161,11 @@ public static class AssessmentRules
         status is not null &&
         AssessmentStatuses.All.Contains(status);
 
+    public static bool IsKnownAssessmentType(
+        string? assessmentType) =>
+        assessmentType is not null &&
+        AssessmentTypes.All.Contains(
+            assessmentType);
     public static bool IsValidInitialStatus(
         string? status) =>
         IsKnownStatus(status) &&

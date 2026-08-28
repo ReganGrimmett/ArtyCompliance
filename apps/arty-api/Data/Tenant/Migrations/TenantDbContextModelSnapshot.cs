@@ -3863,6 +3863,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<DateTime?>("ArtifactDueDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("AssessmentDate")
                         .HasColumnType("timestamp with time zone");
 
@@ -3870,6 +3873,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("C3PaoOrganizationId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid>("ConcurrencyToken")
                         .IsConcurrencyToken()
@@ -3944,6 +3950,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasPrecision(5, 2)
                         .HasColumnType("numeric(5,2)");
 
+                    b.Property<DateTime?>("ReadinessReviewDueDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("ReopenedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -3975,6 +3984,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<DateTime?>("TenantReviewDueDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -4001,15 +4013,23 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ArtifactDueDate");
+
                     b.HasIndex("AssessmentType");
+
+                    b.HasIndex("C3PaoOrganizationId");
 
                     b.HasIndex("FrameworkId");
 
                     b.HasIndex("FrameworkVersionId");
 
+                    b.HasIndex("ReadinessReviewDueDate");
+
                     b.HasIndex("SourceAssessmentId");
 
                     b.HasIndex("Status");
+
+                    b.HasIndex("TenantReviewDueDate");
 
                     b.HasIndex("WorkflowState");
 
@@ -4304,6 +4324,51 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsUnique();
 
                     b.ToTable("assessment_artifact_version_bindings", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentAssessorAssignment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AssignedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("AssignedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsLead")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("RemovedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("RemovedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("AssessmentId", "AssessorUserId", "IsActive");
+
+                    b.HasIndex("AssessmentId", "IsLead", "IsActive");
+
+                    b.ToTable("assessment_assessor_assignments", (string)null);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentCustomField", b =>
@@ -9485,6 +9550,17 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentAssessorAssignment", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", "Assessment")
+                        .WithMany("AssessorAssignments")
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Assessment");
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentCustomField", b =>
                 {
                     b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", "Assessment")
@@ -10202,6 +10278,8 @@ namespace Arty.Api.Data.Tenant.Migrations
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.Assessment", b =>
                 {
                     b.Navigation("Artifacts");
+
+                    b.Navigation("AssessorAssignments");
 
                     b.Navigation("CustomFields");
 

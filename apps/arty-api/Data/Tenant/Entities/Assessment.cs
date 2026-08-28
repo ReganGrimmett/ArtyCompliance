@@ -74,6 +74,19 @@ public class Assessment
 
     public DateTime? AssessmentDate { get; set; }
 
+    public DateTime? TenantReviewDueDate { get; set; }
+
+    public DateTime? ReadinessReviewDueDate { get; set; }
+
+    public DateTime? ArtifactDueDate { get; set; }
+
+    /*
+     * Stable control-plane Organization reference only.
+     * The tenant database intentionally has no FK to the
+     * centralized Organization table.
+     */
+    public Guid? C3PaoOrganizationId { get; set; }
+
     public bool IsFinalized { get; set; }
 
     public DateTime? FinalizedAtUtc { get; set; }
@@ -116,6 +129,10 @@ public class Assessment
     public ICollection<AssessmentLineage>
         LineageEntries { get; set; } =
             new List<AssessmentLineage>();
+
+    public ICollection<AssessmentAssessorAssignment>
+        AssessorAssignments { get; set; } =
+            new List<AssessmentAssessorAssignment>();
 
     public ICollection<AssessmentFrameworkNode>
         FrameworkNodes { get; set; } =

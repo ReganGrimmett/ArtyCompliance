@@ -1,3 +1,5 @@
+using Arty.Api.Services.Assessments;
+using Arty.Api.Data;
 using Arty.Api.Authorization;
 using Arty.Api.Data.Tenant.WorkManagement;
 using Arty.Api.Services;
@@ -187,12 +189,30 @@ public static class WorkManagementEndpoints
                 Guid organizationId,
                 Guid assessmentId,
                 AssignAssessmentResourceRequest request,
+                ArtyDbContext controlDb,
+                ICurrentSecurityContext securityContext,
                 TenantDbContextResolver resolver,
                 WorkManagementTenantService service,
                 CancellationToken cancellationToken) =>
             await ExecuteAsync(
                 async () =>
                 {
+                    var participantDirectory =
+                        new AssessmentParticipantDirectoryService(
+                            controlDb,
+                            securityContext);
+
+                    if (
+                        !await participantDirectory
+                            .IsResourceCandidateAsync(
+                                organizationId,
+                                assessmentId,
+                                request.AssignedUserId,
+                                cancellationToken))
+                    {
+                        return Results.Forbid();
+                    }
+
                     await using var db =
                         await resolver.CreateAsync(
                             organizationId,

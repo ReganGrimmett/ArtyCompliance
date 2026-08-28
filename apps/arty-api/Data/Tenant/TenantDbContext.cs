@@ -1,3 +1,4 @@
+using Arty.Api.Data.Tenant.Assessments;
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Api.Data.Tenant.Productivity;
 using Arty.Api.Data.Tenant.Documents;
@@ -156,6 +157,9 @@ public partial class TenantDbContext : DbContext
             modelBuilder);
 
         WorkManagementModelConfiguration.Configure(
+            modelBuilder);
+
+        AssessmentConfigurationModelConfiguration.Configure(
             modelBuilder);
 
         ReadinessModelConfiguration.Configure(

@@ -28,6 +28,7 @@ import {
 
 import AssessmentApplicabilityPanel from '../../AssessmentApplicabilityPanel'
 import AssessmentMetadataPanel from './AssessmentMetadataPanel'
+import AssessmentConfigurationPanel from './AssessmentConfigurationPanel'
 import AssessmentResourcePanel from './AssessmentResourcePanel'
 
 type Props = {
@@ -176,19 +177,33 @@ export default function AssessmentDetailsPage({
     <Stack spacing={3}>
       <Box>
         <Typography
-          variant="h5"
+          variant="overline"
+          color="text.secondary"
           sx={{
             fontWeight: 700,
+            letterSpacing: 0.8,
           }}
         >
           Assessment Details
         </Typography>
 
         <Typography
+          variant="h5"
+          sx={{
+            fontWeight: 700,
+          }}
+        >
+          {assessment.name}
+        </Typography>
+
+        <Typography
           variant="body2"
           color="text.secondary"
+          sx={{
+            mt: 0.5,
+          }}
         >
-          Assessment metadata, provider resources, scope, technologies, and service agreements.
+          Assessment metadata, configuration, provider resources, scope, technologies, and service agreements.
         </Typography>
       </Box>
 
@@ -214,6 +229,14 @@ export default function AssessmentDetailsPage({
             await onChanged()
           }
         }
+      />
+      <AssessmentConfigurationPanel
+        key={`assessment-configuration-${assessment.concurrencyToken}`}
+        organizationId={organizationId}
+        assessmentId={assessmentId}
+        canManage={canManageAssessment}
+        isFinalized={assessment.isFinalized}
+        onChanged={changed}
       />
 
       <AssessmentResourcePanel
