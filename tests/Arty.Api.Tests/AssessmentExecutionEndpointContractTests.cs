@@ -20,9 +20,50 @@ public sealed class AssessmentExecutionEndpointContractTests
             "AssessmentExecution.Edit",
             source);
 
+        /*
+         * Final Objective determination is no longer available
+         * through the generic Assessment Execution endpoint.
+         */
+        Assert.DoesNotContain(
+            "\"/nodes/{assessmentNodeId:guid}/determination\"",
+            source,
+            StringComparison.Ordinal);
+
+        Assert.DoesNotContain(
+            "\"/nodes/{assessmentNodeId:guid}/narrative\"",
+            source,
+            StringComparison.Ordinal);
+
+        Assert.DoesNotContain(
+            "\"/nodes/{assessmentNodeId:guid}/workspace\"",
+            source,
+            StringComparison.Ordinal);
+
+        /*
+         * Provider Internal Notes remain a distinct
+         * Provider-delegated private capability.
+         */
         Assert.Contains(
-            "AssessmentExecution.Determine",
-            source);
+            "\"/nodes/{assessmentNodeId:guid}/provider-internal-notes\"",
+            source,
+            StringComparison.Ordinal);
+
+        var objectiveSource =
+            ReadSource(
+                "apps",
+                "arty-api",
+                "Endpoints",
+                "AssessmentExecutionObjectiveOperationalEndpoints.cs");
+
+        Assert.Contains(
+            "/objective/final-determination",
+            objectiveSource,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            ".SetFinalDetermination",
+            objectiveSource,
+            StringComparison.Ordinal);
     }
 
     [Fact]

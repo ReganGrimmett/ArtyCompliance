@@ -4,103 +4,74 @@ import {
   it,
 } from 'vitest'
 
-import objectiveSource from './AssessmentObjectiveWorkspace.tsx?raw'
-import requirementsSource from './AssessmentRequirementsWorkspace.tsx?raw'
+import objectiveSource
+  from './AssessmentObjectiveWorkspace.tsx?raw'
 
+import requirementsSource
+  from './AssessmentRequirementsWorkspace.tsx?raw'
 
 describe(
-  'Assessment Objective hierarchy navigation contract',
+  'Assessment Objective navigation contract',
   () => {
     it(
-      'projects Domain Control and sibling Objective hierarchy context into the governed Objective surface',
+      'preserves sibling Objective navigation',
       () => {
         expect(
-          requirementsSource,
+          objectiveSource,
         ).toContain(
-          'controlByObjectiveId',
-        )
-
-        expect(
-          requirementsSource,
-        ).toContain(
-          'domainByControlId',
-        )
-
-        expect(
-          requirementsSource,
-        ).toContain(
-          'siblingObjectives={',
-        )
-
-        expect(
-          requirementsSource,
-        ).toContain(
-          'onSelectObjective={',
+          'Previous Objective',
         )
 
         expect(
           objectiveSource,
         ).toContain(
-          'previousSibling',
+          'Next Objective',
         )
 
         expect(
           objectiveSource,
         ).toContain(
-          'nextSibling',
-        )
-
-        expect(
-          objectiveSource,
-        ).toContain(
-          'Objective {siblingPosition}',
+          'onSelectObjective',
         )
       },
     )
 
     it(
-      'uses configured assessor names and accurate workflow terminology while preserving hierarchy navigation',
+      'uses accessible scrolling tabs at constrained widths',
+      () => {
+        expect(
+          objectiveSource,
+        ).toContain(
+          'variant="scrollable"',
+        )
+
+        expect(
+          objectiveSource,
+        ).toContain(
+          'scrollButtons="auto"',
+        )
+
+        expect(
+          objectiveSource,
+        ).toContain(
+          'allowScrollButtonsMobile',
+        )
+      },
+    )
+
+    it(
+      'passes the authoritative framework source from Assessment execution',
       () => {
         expect(
           requirementsSource,
         ).toContain(
-          'getAssessmentConfiguration',
+          'frameworkSource',
         )
 
         expect(
           requirementsSource,
         ).toContain(
-          'assessorLabelsByUserId',
-        )
-
-        expect(
-          requirementsSource,
-        ).toContain(
-          'assessor.displayName',
-        )
-
-        expect(
-          requirementsSource,
-        ).toContain(
-          'Workflow State',
-        )
-
-        expect(
-          requirementsSource,
-        ).not.toContain(
-          'Framework State',
-        )
-
-        expect(
-          requirementsSource,
-        ).toContain(
-          'RequirementContextNavigator',
-        )
-
-        expect(
-          requirementsSource,
-        ).toContain(
-          'Hover previews. Click selects.',
+          'execution.framework',
         )
       },
     )

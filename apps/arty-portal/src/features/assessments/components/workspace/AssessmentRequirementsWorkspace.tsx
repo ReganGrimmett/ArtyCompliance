@@ -4175,6 +4175,7 @@ function EmptyRequirementState({
 function ObjectiveContent({
   organizationId,
   assessmentId,
+  frameworkSource,
   node,
   hierarchy,
   onSelectObjective,
@@ -4183,6 +4184,9 @@ function ObjectiveContent({
     string
 
   assessmentId:
+    string
+
+  frameworkSource:
     string
 
   node:
@@ -4256,6 +4260,9 @@ function ObjectiveContent({
         }
         assessmentId={
           assessmentId
+        }
+        frameworkSource={
+          frameworkSource
         }
         node={
           node
@@ -5495,7 +5502,10 @@ export default function AssessmentRequirementsWorkspace({
                   assessmentId={
                     assessmentId
                   }
-                  node={
+                  frameworkSource={
+            execution.framework
+          }
+          node={
                     activeObjective
                   }
                   hierarchy={

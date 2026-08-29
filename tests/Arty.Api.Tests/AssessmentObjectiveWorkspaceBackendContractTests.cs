@@ -264,41 +264,81 @@ public sealed class
     [Fact]
     public void ObjectiveEndpoints_PreserveTargetBoundaryAndProviderDatabaseRouting()
     {
-        var source =
+        var executionSource =
             ReadRepositoryFile(
                 "apps",
                 "arty-api",
                 "Endpoints",
                 "AssessmentExecutionEndpoints.cs");
 
+        var operationalSource =
+            ReadRepositoryFile(
+                "apps",
+                "arty-api",
+                "Endpoints",
+                "AssessmentExecutionObjectiveOperationalEndpoints.cs");
+
+        var connectedSource =
+            ReadRepositoryFile(
+                "apps",
+                "arty-api",
+                "Endpoints",
+                "AssessmentExecutionObjectiveConnectedEndpoints.cs");
+
         Assert.Contains(
             ".EnforceTargetOrganizationBoundary()",
-            source,
-            StringComparison.Ordinal);
-
-        Assert.Contains(
-            "/nodes/{assessmentNodeId:guid}/workspace",
-            source,
-            StringComparison.Ordinal);
-
-        Assert.Contains(
-            "/assessor-notes",
-            source,
-            StringComparison.Ordinal);
-
-        Assert.Contains(
-            "/provider-internal-notes",
-            source,
-            StringComparison.Ordinal);
-
-        Assert.Contains(
-            "providerOrganizationId",
-            source,
+            executionSource,
             StringComparison.Ordinal);
 
         Assert.Contains(
             "ResolveProviderActorAsync",
-            source,
+            executionSource,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "providerOrganizationId",
+            executionSource,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "/nodes/{assessmentNodeId:guid}/objective/preparation-statuses",
+            operationalSource,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "/nodes/{assessmentNodeId:guid}/objective/final-determination",
+            operationalSource,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "resolver.CreateAsync(",
+            operationalSource,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "/nodes/{assessmentNodeId:guid}/objective/connected",
+            connectedSource,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "/nodes/{assessmentNodeId:guid}/objective/poam/plans",
+            connectedSource,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "resolver.CreateAsync(",
+            connectedSource,
+            StringComparison.Ordinal);
+
+        var canonicalObjectiveSources =
+            string.Join(
+                Environment.NewLine,
+                operationalSource,
+                connectedSource);
+
+        Assert.DoesNotContain(
+            "/nodes/{assessmentNodeId:guid}/workspace",
+            canonicalObjectiveSources,
             StringComparison.Ordinal);
     }
 

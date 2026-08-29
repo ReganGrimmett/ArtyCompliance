@@ -4,156 +4,176 @@ import {
   it,
 } from 'vitest'
 
-import objectiveSource from './AssessmentObjectiveWorkspace.tsx?raw'
-import requirementsSource from './AssessmentRequirementsWorkspace.tsx?raw'
-import executionApiSource from '../../../../services/api/assessmentExecution.ts?raw'
+import objectiveSource
+  from './AssessmentObjectiveWorkspace.tsx?raw'
 
+import connectedPanelsSource
+  from './AssessmentObjectiveConnectedPanels.tsx?raw'
+
+import modelSource
+  from '../../requirements/models/assessmentObjectiveWorkspaceModel.ts?raw'
 
 describe(
-  'Assessment Objective canonical semantic closure',
+  'Assessment Objective semantic contract',
   () => {
     it(
-      'derives final determination filters from execution data instead of hardcoding framework vocabulary',
+      'keeps Preparation and C3PAO evidence state independent',
       () => {
         expect(
-          requirementsSource,
+          objectiveSource,
         ).toContain(
-          'const finalDeterminationValues =',
+          'preparationStatuses',
         )
 
         expect(
-          requirementsSource,
+          objectiveSource,
         ).toContain(
-          'item.finalDetermination',
+          'c3PaoEvidenceStatuses',
         )
 
         expect(
-          requirementsSource,
+          objectiveSource,
         ).toContain(
-          'finalDeterminationValues.map(',
+          'changePreparationStatuses',
         )
 
         expect(
-          requirementsSource,
-        ).not.toMatch(
-          /\[\s*'Met',\s*'NotMet',\s*'NotApplicable',/,
+          objectiveSource,
+        ).toContain(
+          'changeC3PaoStatuses',
         )
       },
     )
 
     it(
-      'keeps final determination governed by the separate Determine workflow',
+      'enforces Complete exclusivity in the frontend model',
       () => {
         expect(
-          objectiveSource,
+          modelSource,
         ).toContain(
-          'read-only here; governed by the Assessment determination workflow',
+          "changedValue ===\n      'Complete'",
         )
 
         expect(
-          objectiveSource,
-        ).not.toContain(
-          'updateAssessmentDetermination',
-        )
-
-        expect(
-          executionApiSource,
+          modelSource,
         ).toContain(
-          'updateAssessmentDetermination',
-        )
-
-        expect(
-          executionApiSource,
-        ).toContain(
-          '/determination',
+          "value !==\n          'Complete'",
         )
       },
     )
 
     it(
-      'uses a structured free-form method editor without inventing a method catalog',
+      'binds quick flags to the canonical status collection',
       () => {
         expect(
           objectiveSource,
         ).toContain(
-          '<Autocomplete',
+          'changePreparationQuickFlag',
         )
 
         expect(
           objectiveSource,
         ).toContain(
-          'multiple',
+          'toggleObjectiveStatus',
         )
 
         expect(
           objectiveSource,
         ).toContain(
-          'freeSolo',
+          "'NeedsDocumentation'",
         )
 
         expect(
           objectiveSource,
         ).toContain(
-          'Up to 12 methods',
-        )
-
-        expect(
-          objectiveSource,
-        ).not.toContain(
-          'Enter configured method names separated by commas',
+          "'NeedsTechnicalUpdate'",
         )
       },
     )
 
     it(
-      'keeps unsupported relationship mutation in canonical workspaces and uses accurate linked-work terminology',
+      'serializes autosaves through the latest operational concurrency token',
       () => {
         expect(
           objectiveSource,
         ).toContain(
-          'Open Assessment Evidence',
+          'mutationQueueRef',
         )
 
         expect(
           objectiveSource,
         ).toContain(
-          'Open Assessment Documents',
+          'workspaceRef.current',
         )
 
         expect(
           objectiveSource,
         ).toContain(
-          'Open Assessment Findings',
+          'current.operationalConcurrencyToken',
         )
 
         expect(
           objectiveSource,
         ).toContain(
-          'Open Assessment Tasks',
+          '700',
         )
+      },
+    )
 
+    it(
+      'surfaces save failure and concurrency conflict states',
+      () => {
         expect(
-          requirementsSource,
+          objectiveSource,
         ).toContain(
-          'Has Linked Work',
+          'Saving…',
         )
 
         expect(
-          requirementsSource,
+          objectiveSource,
         ).toContain(
-          'No Linked Work',
+          'Save failed',
         )
 
         expect(
-          requirementsSource,
+          objectiveSource,
+        ).toContain(
+          'Conflict detected',
+        )
+
+        expect(
+          objectiveSource,
+        ).toContain(
+          'responseStatus',
+        )
+      },
+    )
+
+    it(
+      'uses the required Discussion empty state without repurposing procedure guidance',
+      () => {
+        expect(
+          connectedPanelsSource,
+        ).toMatch(
+          /discussion\s*\?\.\s*emptyState/,
+        )
+
+        expect(
+          connectedPanelsSource,
+        ).toContain(
+          'No Further Discussion is provided for this Objective.',
+        )
+
+        expect(
+          connectedPanelsSource,
+        ).toContain(
+          'furtherDiscussion',
+        )
+
+        expect(
+          connectedPanelsSource,
         ).not.toContain(
-          'label="Has Tasks"',
-        )
-
-        expect(
-          requirementsSource,
-        ).not.toContain(
-          'label="No Tasks"',
+          'assessmentProcedureGuidance',
         )
       },
     )

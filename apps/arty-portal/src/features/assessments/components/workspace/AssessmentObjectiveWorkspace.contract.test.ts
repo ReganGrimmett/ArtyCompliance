@@ -7,66 +7,131 @@ import {
 import objectiveSource
   from './AssessmentObjectiveWorkspace.tsx?raw'
 
-import requirementsSource
-  from './AssessmentRequirementsWorkspace.tsx?raw'
+import modelSource
+  from '../../requirements/models/assessmentObjectiveWorkspaceModel.ts?raw'
 
-import routerSource
-  from './AssessmentWorkspaceContentRouter.tsx?raw'
-
-import executionApiSource
-  from '../../../../services/api/assessmentExecution.ts?raw'
-
-import filterModelSource
-  from '../../requirements/models/assessmentRequirementFiltersModel.ts?raw'
-
+import apiSource
+  from '../../../../services/api/assessmentObjective.ts?raw'
 
 describe(
-  'governed Assessment Objective workspace contract',
+  'Assessment Objective redesign contract',
   () => {
     it(
-      'exposes the complete seven-tab Objective work surface',
+      'uses the canonical nine-tab workspace',
       () => {
         for (
-          const tab
+          const label
           of [
-            '"content"',
-            '"evidence"',
-            '"documentation"',
-            '"notes"',
-            '"findings"',
-            '"tasks"',
-            '"history"',
+            'Objective Content',
+            'C3PAO Status',
+            'Artifacts',
+            'Documentation',
+            'Discussion',
+            'Notes',
+            'Findings / POA&M',
+            'Tasks',
+            'History',
           ]
         ) {
           expect(
-            filterModelSource,
+            modelSource,
           ).toContain(
-            tab,
+            label,
           )
         }
-
-        expect(
-          objectiveSource,
-        ).toContain(
-          'assessmentObjectiveContentTabs',
-        )
       },
     )
 
-
     it(
-      'uses governed Objective execution APIs rather than placeholder panels',
+      'removes obsolete Objective execution concepts',
       () => {
         for (
-          const api
+          const forbidden
           of [
+            'Assessment Execution',
+            'Workflow Status',
+            'Evaluation State',
+            'Assessment Methods',
+            'Assigned Assessor',
+            'Due Date',
+            'Framework Version',
+            'Trending Met',
+            'Trending Not Met',
             'getAssessmentObjectiveWorkspace',
             'updateAssessmentObjectiveWorkspace',
             'getAssessmentObjectiveAssessorNotes',
             'updateAssessmentObjectiveAssessorNotes',
-            'getAssessmentObjectiveProviderInternalNotes',
-            'updateAssessmentObjectiveProviderInternalNotes',
-            'getAssessmentExecutionNodeHistory',
+          ]
+        ) {
+          expect(
+            objectiveSource,
+          ).not.toContain(
+            forbidden,
+          )
+        }
+      },
+    )
+
+    it(
+      'renders the canonical preparation surface',
+      () => {
+        for (
+          const required
+          of [
+            'CONTROL STATEMENT',
+            'Preparation Status',
+            'Quick Flags',
+            'Needs Documentation',
+            'Needs Technical Update',
+            'Trending Determination',
+            'Implementation Statement',
+            'Summary Notes',
+          ]
+        ) {
+          expect(
+            objectiveSource,
+          ).toContain(
+            required,
+          )
+        }
+      },
+    )
+
+    it(
+      'renders the independent formal C3PAO surface',
+      () => {
+        for (
+          const required
+          of [
+            'C3PAO STATUS',
+            'Evidence Status',
+            'Final Determination',
+            'C3PAO Assessment Notes',
+          ]
+        ) {
+          expect(
+            objectiveSource,
+          ).toContain(
+            required,
+          )
+        }
+      },
+    )
+
+    it(
+      'calls only canonical operational Objective writes',
+      () => {
+        for (
+          const api
+          of [
+            'getAssessmentObjectiveOperationalWorkspace',
+            'updateAssessmentObjectivePreparationStatuses',
+            'updateAssessmentObjectiveTrending',
+            'updateAssessmentObjectiveImplementationStatement',
+            'updateAssessmentObjectiveSummaryNotes',
+            'updateAssessmentObjectiveC3PaoEvidenceStatuses',
+            'updateAssessmentObjectiveFinalDetermination',
+            'updateAssessmentObjectiveC3PaoAssessmentNotes',
           ]
         ) {
           expect(
@@ -74,186 +139,35 @@ describe(
           ).toContain(
             api,
           )
-        }
 
-        for (
-          const placeholder
-          of [
-            'AssessmentObjectiveEvaluationPanel',
-            'AssessmentRequirementEvidencePanel',
-            'AssessmentRequirementDocumentationPanel',
-            'AssessmentRequirementFindingsPanel',
-            'AssessmentRequirementActivityPanel',
-            'AssessmentArtifactRelationshipPanel',
-            'AssessmentRequirementDetailPanel',
-          ]
-        ) {
           expect(
-            objectiveSource,
-          ).not.toContain(
-            placeholder,
+            apiSource,
+          ).toContain(
+            api,
           )
         }
       },
     )
 
-
     it(
-      'fails closed for assessor and Provider-private note surfaces',
+      'preserves Provider Internal Notes without restoring assessor notes',
       () => {
-        expect(
-          objectiveSource,
-        ).toContain(
-          'isAxiosError',
-        )
-
-        expect(
-          objectiveSource,
-        ).toContain(
-          'status === 403',
-        )
-
-        expect(
-          objectiveSource,
-        ).toContain(
-          'status === 404',
-        )
-
-        expect(
-          objectiveSource,
-        ).toContain(
-          'assessorNotesAvailable ===',
-        )
-
-        expect(
-          objectiveSource,
-        ).toContain(
-          'providerNotesAvailable ===',
-        )
-
         expect(
           objectiveSource,
         ).toContain(
           'Provider Internal Notes',
         )
-      },
-    )
-
-
-    it(
-      'preserves canonical domain handoffs instead of creating duplicate records',
-      () => {
-        for (
-          const section
-          of [
-            "'evidence'",
-            "'documents'",
-            "'findings'",
-            "'tasks'",
-          ]
-        ) {
-          expect(
-            objectiveSource,
-          ).toContain(
-            `setSection(
-                  ${section}`,
-          )
-        }
 
         expect(
           objectiveSource,
-        ).not.toContain(
-          'ArtifactDefinition',
+        ).toContain(
+          'getAssessmentObjectiveProviderInternalNotes',
         )
 
         expect(
           objectiveSource,
         ).not.toContain(
-          'Artimation',
-        )
-      },
-    )
-
-
-    it(
-      'uses optimistic concurrency and keeps final determination governed separately',
-      () => {
-        expect(
-          objectiveSource,
-        ).toContain(
-          'expectedAssessmentConcurrencyToken',
-        )
-
-        expect(
-          objectiveSource,
-        ).toContain(
-          'expectedExecutionConcurrencyToken',
-        )
-
-        expect(
-          objectiveSource,
-        ).toContain(
-          'expectedProviderNoteConcurrencyToken',
-        )
-
-        expect(
-          objectiveSource,
-        ).toContain(
-          "responseStatus(",
-        )
-
-        expect(
-          objectiveSource,
-        ).toMatch(
-          /responseStatus\([\s\S]*?\)\s*===\s*409/,
-        )
-
-        expect(
-          objectiveSource,
-        ).not.toContain(
-          'updateAssessmentDetermination',
-        )
-      },
-    )
-
-
-    it(
-      'passes locked Organization and Assessment context without altering the hierarchy contract',
-      () => {
-        expect(
-          requirementsSource,
-        ).toContain(
-          "AssessmentObjectiveWorkspace",
-        )
-
-        expect(
-          requirementsSource,
-        ).toContain(
-          "organizationId={",
-        )
-
-        expect(
-          requirementsSource,
-        ).toContain(
-          "assessmentId={",
-        )
-
-        expect(
-          routerSource,
-        ).toContain(
-          'organizationId={organizationId}',
-        )
-
-        expect(
-          routerSource,
-        ).toContain(
-          'assessmentId={assessmentId}',
-        )
-
-        expect(
-          executionApiSource,
-        ).toContain(
-          '/nodes/${assessmentNodeId}/history',
+          'Assessor Notes',
         )
       },
     )

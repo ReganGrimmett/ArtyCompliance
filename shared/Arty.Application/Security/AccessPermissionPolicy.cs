@@ -31,6 +31,8 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Readiness.View,
 
                     ArtyPermissions.AssessmentExecution.View,
+                    ArtyPermissions.AssessmentObjective.View,
+                    ArtyPermissions.AssessmentObjective.ViewHistory,
                     ArtyPermissions.Applicability.View,
 
                     ArtyPermissions.Assurance.View,
@@ -55,6 +57,15 @@ public static class AccessPermissionPolicy
                             ArtyPermissions
                                 .AssessmentExecution
                                 .Determine,
+                            ArtyPermissions
+                                .AssessmentObjective
+                                .EditC3PaoEvidenceStatus,
+                            ArtyPermissions
+                                .AssessmentObjective
+                                .SetFinalDetermination,
+                            ArtyPermissions
+                                .AssessmentObjective
+                                .EditC3PaoAssessmentNotes,
 
                             ArtyPermissions
                                 .Assurance
@@ -118,7 +129,13 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Readiness.Recalculate,
 
                     ArtyPermissions.AssessmentExecution.View,
+                    ArtyPermissions.AssessmentObjective.View,
+                    ArtyPermissions.AssessmentObjective.ViewHistory,
                     ArtyPermissions.AssessmentExecution.Edit,
+                    ArtyPermissions.AssessmentObjective.EditPreparationStatus,
+                    ArtyPermissions.AssessmentObjective.EditTrendingDetermination,
+                    ArtyPermissions.AssessmentObjective.EditImplementationStatement,
+                    ArtyPermissions.AssessmentObjective.EditSummaryNotes,
 
                     ArtyPermissions.Applicability.View,
                     ArtyPermissions.Applicability.ManageScope,
@@ -170,6 +187,8 @@ public static class AccessPermissionPolicy
                     ArtyPermissions.Readiness.View,
 
                     ArtyPermissions.AssessmentExecution.View,
+                    ArtyPermissions.AssessmentObjective.View,
+                    ArtyPermissions.AssessmentObjective.ViewHistory,
                     ArtyPermissions.Applicability.View,
 
                     ArtyPermissions.Assurance.View,

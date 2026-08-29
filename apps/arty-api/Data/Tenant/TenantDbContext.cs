@@ -171,6 +171,9 @@ public partial class TenantDbContext : DbContext
         AssessmentExecutionModelConfiguration.Configure(
             modelBuilder);
 
+        AssessmentObjectiveOperationalModelConfiguration.Configure(
+            modelBuilder);
+
         ClosureReportingModelConfiguration.Configure(
             modelBuilder);
 

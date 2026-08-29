@@ -6684,6 +6684,198 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("assessment_execution_provider_internal_note_history", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Execution.AssessmentObjectiveC3PaoEvidenceStatus", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ObjectiveOperationalStateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ObjectiveOperationalStateId", "Status")
+                        .IsUnique()
+                        .HasDatabaseName("UX_assessment_objective_c3pao_evidence_status_state_value");
+
+                    b.ToTable("assessment_objective_c3pao_evidence_statuses", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_assessment_objective_c3pao_evidence_status_value", "\"Status\" IN ('Complete', 'NeedsDocumentation', 'NeedsTechnicalUpdate', 'NeedsArtifact', 'NeedMoreInformation')");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Execution.AssessmentObjectiveOperationalRevision", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AfterJson")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("AssessmentFrameworkNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BeforeJson")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ChangedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("ObjectiveOperationalStateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentFrameworkNodeId");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("ObjectiveOperationalStateId");
+
+                    b.HasIndex("AssessmentFrameworkNodeId", "OccurredAtUtc")
+                        .HasDatabaseName("IX_assessment_objective_operational_revisions_AssessmentFrame~1");
+
+                    b.HasIndex("TargetOrganizationId", "OccurredAtUtc");
+
+                    b.ToTable("assessment_objective_operational_revisions", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Execution.AssessmentObjectiveOperationalState", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentFrameworkNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("C3PaoAssessmentNotesJson")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("C3PaoAssessmentNotesSchemaVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ImplementationStatement")
+                        .HasMaxLength(16000)
+                        .HasColumnType("character varying(16000)");
+
+                    b.Property<string>("SummaryNotesJson")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("SummaryNotesSchemaVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TrendingDetermination")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentFrameworkNodeId");
+
+                    b.HasIndex("UpdatedAtUtc");
+
+                    b.HasIndex("AssessmentId", "AssessmentFrameworkNodeId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_assessment_objective_operational_state_assessment_node");
+
+                    b.ToTable("assessment_objective_operational_states", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_assessment_objective_operational_state_c3pao_notes_schema", "\"C3PaoAssessmentNotesSchemaVersion\" IS NULL OR \"C3PaoAssessmentNotesSchemaVersion\" > 0");
+
+                            t.HasCheckConstraint("CK_assessment_objective_operational_state_summary_schema", "\"SummaryNotesSchemaVersion\" IS NULL OR \"SummaryNotesSchemaVersion\" > 0");
+
+                            t.HasCheckConstraint("CK_assessment_objective_operational_state_trending", "\"TrendingDetermination\" IS NULL OR \"TrendingDetermination\" IN ('Met', 'NotMet', 'NotApplicable')");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Execution.AssessmentObjectivePreparationStatus", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ObjectiveOperationalStateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ObjectiveOperationalStateId", "Status")
+                        .IsUnique()
+                        .HasDatabaseName("UX_assessment_objective_preparation_status_state_value");
+
+                    b.ToTable("assessment_objective_preparation_statuses", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_assessment_objective_preparation_status_value", "\"Status\" IN ('Complete', 'NeedsDocumentation', 'NeedsTechnicalUpdate', 'NeedsArtifact', 'NeedMoreInformation')");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Findings.AssessmentFinding", b =>
                 {
                     b.Property<Guid>("Id")
@@ -10216,6 +10408,66 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Execution.AssessmentObjectiveC3PaoEvidenceStatus", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Execution.AssessmentObjectiveOperationalState", "ObjectiveOperationalState")
+                        .WithMany("C3PaoEvidenceStatuses")
+                        .HasForeignKey("ObjectiveOperationalStateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ObjectiveOperationalState");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Execution.AssessmentObjectiveOperationalRevision", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.AssessmentFrameworkNode", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentFrameworkNodeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Execution.AssessmentObjectiveOperationalState", "ObjectiveOperationalState")
+                        .WithMany("Revisions")
+                        .HasForeignKey("ObjectiveOperationalStateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ObjectiveOperationalState");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Execution.AssessmentObjectiveOperationalState", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.AssessmentFrameworkNode", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentFrameworkNodeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Execution.AssessmentObjectivePreparationStatus", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Execution.AssessmentObjectiveOperationalState", "ObjectiveOperationalState")
+                        .WithMany("PreparationStatuses")
+                        .HasForeignKey("ObjectiveOperationalStateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ObjectiveOperationalState");
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Findings.AssessmentFinding", b =>
                 {
                     b.HasOne("Arty.Api.Data.Tenant.Entities.AssessmentFrameworkNode", null)
@@ -10656,6 +10908,15 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Navigation("Nodes");
 
                     b.Navigation("ScoringProfile");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Execution.AssessmentObjectiveOperationalState", b =>
+                {
+                    b.Navigation("C3PaoEvidenceStatuses");
+
+                    b.Navigation("PreparationStatuses");
+
+                    b.Navigation("Revisions");
                 });
 #pragma warning restore 612, 618
         }
