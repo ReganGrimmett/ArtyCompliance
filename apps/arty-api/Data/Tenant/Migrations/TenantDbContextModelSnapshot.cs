@@ -6424,6 +6424,37 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("technology_taxonomy_values", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Execution.AssessmentExecutionAssessorNoteHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentFrameworkNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(16000)
+                        .HasColumnType("character varying(16000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("AssessmentFrameworkNodeId", "CreatedAtUtc");
+
+                    b.ToTable("assessment_execution_assessor_note_history", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Execution.AssessmentExecutionNodeHistory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -6502,9 +6533,19 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<Guid>("AssessmentId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AssessmentMethodsJson")
+                        .HasColumnType("jsonb");
+
                     b.Property<string>("AssessmentNotes")
                         .HasMaxLength(8000)
                         .HasColumnType("character varying(8000)");
+
+                    b.Property<string>("AssessorNotes")
+                        .HasMaxLength(16000)
+                        .HasColumnType("character varying(16000)");
+
+                    b.Property<Guid?>("AssignedAssessorUserId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid>("ConcurrencyToken")
                         .IsConcurrencyToken()
@@ -6517,9 +6558,20 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(8000)
                         .HasColumnType("character varying(8000)");
 
+                    b.Property<DateTime?>("DueDateUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("ImplementationStatement")
                         .HasMaxLength(16000)
                         .HasColumnType("character varying(16000)");
+
+                    b.Property<string>("OrganizationFacingNotes")
+                        .HasMaxLength(16000)
+                        .HasColumnType("character varying(16000)");
+
+                    b.Property<string>("TrendingDetermination")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -6535,7 +6587,101 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.HasIndex("AssessmentId");
 
+                    b.HasIndex("AssignedAssessorUserId");
+
+                    b.HasIndex("DueDateUtc");
+
+                    b.HasIndex("TrendingDetermination");
+
                     b.ToTable("assessment_execution_node_states", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Execution.AssessmentExecutionProviderInternalNote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentFrameworkNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(16000)
+                        .HasColumnType("character varying(16000)");
+
+                    b.Property<Guid>("ProviderOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("TargetOrganizationId");
+
+                    b.HasIndex("TargetOrganizationId", "AssessmentId", "AssessmentFrameworkNodeId", "ProviderOrganizationId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_assessment_execution_provider_note_target_assessment_node_provider");
+
+                    b.ToTable("assessment_execution_provider_internal_notes", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Execution.AssessmentExecutionProviderInternalNoteHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentFrameworkNodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(16000)
+                        .HasColumnType("character varying(16000)");
+
+                    b.Property<Guid>("ProviderOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("TargetOrganizationId");
+
+                    b.HasIndex("TargetOrganizationId", "AssessmentId", "AssessmentFrameworkNodeId", "ProviderOrganizationId", "CreatedAtUtc")
+                        .HasDatabaseName("IX_assessment_execution_provider_internal_note_history_Target~1");
+
+                    b.ToTable("assessment_execution_provider_internal_note_history", (string)null);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Findings.AssessmentFinding", b =>
@@ -10016,6 +10162,21 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasOne("Arty.Api.Data.Tenant.Entities.TechnologyDefinitionVersion", null)
                         .WithMany()
                         .HasForeignKey("TechnologyDefinitionVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Execution.AssessmentExecutionAssessorNoteHistory", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.AssessmentFrameworkNode", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentFrameworkNodeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

@@ -142,6 +142,8 @@ export default function AssessmentWorkspaceContentRouter({
   if (section === "requirements") {
     return (
       <AssessmentRequirementsWorkspace
+        organizationId={organizationId}
+        assessmentId={assessmentId}
         execution={execution}
       />
     )

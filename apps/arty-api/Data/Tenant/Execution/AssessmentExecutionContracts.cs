@@ -17,6 +17,29 @@ public sealed record
         string? SharedResponsibilityNotes,
         string? DeterminationRationale);
 
+public sealed record
+    UpdateAssessmentObjectiveWorkspaceRequest(
+        Guid ExpectedAssessmentConcurrencyToken,
+        Guid? ExpectedExecutionConcurrencyToken,
+        IReadOnlyList<string>? AssessmentMethods,
+        string? TrendingDetermination,
+        Guid? AssignedAssessorUserId,
+        DateTime? DueDateUtc,
+        string? ImplementationStatement,
+        string? OrganizationFacingNotes);
+
+public sealed record
+    UpdateAssessmentObjectiveAssessorNotesRequest(
+        Guid ExpectedAssessmentConcurrencyToken,
+        Guid? ExpectedExecutionConcurrencyToken,
+        string? AssessorNotes);
+
+public sealed record
+    UpdateAssessmentObjectiveProviderInternalNotesRequest(
+        Guid ExpectedAssessmentConcurrencyToken,
+        Guid? ExpectedProviderNoteConcurrencyToken,
+        string? Notes);
+
 public sealed record AssessmentExecutionNodeResult(
     Guid AssessmentFrameworkNodeId,
     Guid? ParentAssessmentNodeId,
@@ -47,7 +70,42 @@ public sealed record AssessmentExecutionNodeResult(
     int FindingCount,
     int WorkItemCount,
     int EvidenceRequirementCount,
-    int CollectedEvidenceCount);
+    int CollectedEvidenceCount)
+{
+    public IReadOnlyList<string>
+        AssessmentMethods { get; init; } =
+            Array.Empty<string>();
+
+    public string? TrendingDetermination
+    {
+        get;
+        init;
+    }
+
+    public Guid? AssignedAssessorUserId
+    {
+        get;
+        init;
+    }
+
+    public DateTime? DueDateUtc
+    {
+        get;
+        init;
+    }
+
+    public Guid? UpdatedByUserId
+    {
+        get;
+        init;
+    }
+
+    public DateTime? UpdatedAtUtc
+    {
+        get;
+        init;
+    }
+}
 
 public sealed record AssessmentExecutionWorkspaceResult(
     Guid AssessmentId,
@@ -93,3 +151,71 @@ public sealed record
         int AssessmentVersionNumber,
         Guid AssessmentConcurrencyToken,
         Guid ExecutionConcurrencyToken);
+
+public sealed record
+    AssessmentObjectiveWorkspaceResult(
+        Guid AssessmentId,
+        Guid AssessmentFrameworkNodeId,
+        Guid FrameworkNodeId,
+        Guid LogicalNodeId,
+        Guid? ParentAssessmentNodeId,
+        string ObjectiveId,
+        string ObjectiveTitle,
+        string? ObjectiveStatement,
+        string? ControlId,
+        string? ControlTitle,
+        string? ControlStatement,
+        string? AssessmentProcedureGuidance,
+        Guid? FrameworkVersionId,
+        string FrameworkSource,
+        string FrameworkLevel,
+        string FrameworkVersion,
+        IReadOnlyList<string> AssessmentMethods,
+        string WorkflowStatus,
+        string EvaluationState,
+        string? TrendingDetermination,
+        string? FinalDetermination,
+        Guid? AssignedAssessorUserId,
+        DateTime? DueDateUtc,
+        string? ImplementationStatement,
+        string? OrganizationFacingNotes,
+        Guid? UpdatedByUserId,
+        DateTime? UpdatedAtUtc,
+        int FindingCount,
+        int WorkItemCount,
+        int EvidenceRequirementCount,
+        int CollectedEvidenceCount,
+        int AssessmentVersionNumber,
+        Guid AssessmentConcurrencyToken,
+        Guid? ExecutionConcurrencyToken);
+
+public sealed record
+    AssessmentObjectiveAssessorNotesResult(
+        Guid AssessmentId,
+        Guid AssessmentFrameworkNodeId,
+        string? AssessorNotes,
+        Guid? UpdatedByUserId,
+        DateTime? UpdatedAtUtc,
+        int AssessmentVersionNumber,
+        Guid AssessmentConcurrencyToken,
+        Guid? ExecutionConcurrencyToken);
+
+public sealed record
+    AssessmentObjectiveProviderInternalNotesResult(
+        Guid TargetOrganizationId,
+        Guid AssessmentId,
+        Guid AssessmentFrameworkNodeId,
+        Guid ProviderOrganizationId,
+        string? Notes,
+        Guid? UpdatedByUserId,
+        DateTime? UpdatedAtUtc,
+        int AssessmentVersionNumber,
+        Guid AssessmentConcurrencyToken,
+        Guid? ProviderNoteConcurrencyToken);
+
+public sealed record
+    AssessmentObjectivePrivateNoteRevisionResult(
+        Guid RevisionId,
+        string? Notes,
+        Guid ActorUserId,
+        DateTime CreatedAtUtc);

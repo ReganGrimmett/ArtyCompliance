@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Arty.Api.Data.Tenant.Frameworks;
 namespace Arty.Api.Data.Tenant.Execution;
 
-public sealed class AssessmentExecutionTenantService
+public sealed partial class AssessmentExecutionTenantService
 {
     private readonly ICurrentSecurityContext
         _securityContext;
@@ -253,7 +253,32 @@ public sealed class AssessmentExecutionTenantService
                                 findingCount,
                                 workItemCount,
                                 requirementIds.Length,
-                                collectedCount);
+                                collectedCount)
+                            {
+                                AssessmentMethods =
+                                    ParseAssessmentMethods(
+                                        state?
+                                            .AssessmentMethodsJson),
+
+                                TrendingDetermination =
+                                    state?.TrendingDetermination,
+
+                                AssignedAssessorUserId =
+                                    state?
+                                        .AssignedAssessorUserId,
+
+                                DueDateUtc =
+                                    state?
+                                        .DueDateUtc,
+
+                                UpdatedByUserId =
+                                    state?
+                                        .UpdatedByUserId,
+
+                                UpdatedAtUtc =
+                                    state?
+                                        .UpdatedAtUtc
+                            };
                     })
                 .ToList();
 
@@ -1372,6 +1397,52 @@ public sealed class AssessmentExecutionTenantService
                 ExecutionConcurrencyToken =
                     state?.ConcurrencyToken
             });
+    }
+
+    private static IReadOnlyList<string>
+        ParseAssessmentMethods(
+            string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return Array.Empty<string>();
+        }
+
+        string[] values;
+
+        try
+        {
+            values =
+                JsonSerializer.Deserialize<
+                    string[]>(json) ??
+                Array.Empty<string>();
+        }
+        catch (JsonException exception)
+        {
+            throw new
+                AssessmentExecutionTenantException(
+                    StatusCodes
+                        .Status500InternalServerError,
+                    "Persisted Objective assessment methods contain invalid JSON.",
+                    exception);
+        }
+
+        if (
+            !AssessmentObjectiveWorkspaceRules
+                .TryNormalizeAssessmentMethods(
+                    values,
+                    out var normalized,
+                    out var error))
+        {
+            throw new
+                AssessmentExecutionTenantException(
+                    StatusCodes
+                        .Status500InternalServerError,
+                    error ??
+                    "Persisted Objective assessment methods are invalid.");
+        }
+
+        return normalized;
     }
 
     private static
