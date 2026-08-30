@@ -203,6 +203,7 @@ internal sealed class AssessmentConfigurationTenantService
             request.C3PaoOrganizationId;
 
         AdvanceAssessment(
+            db,
             assessment,
             current,
             AssessmentRevisionEventTypes
@@ -327,6 +328,7 @@ internal sealed class AssessmentConfigurationTenantService
         }
 
         AdvanceAssessment(
+            db,
             assessment,
             current,
             AssessmentRevisionEventTypes
@@ -392,6 +394,7 @@ internal sealed class AssessmentConfigurationTenantService
     }
 
     private static void AdvanceAssessment(
+        TenantDbContext db,
         Assessment assessment,
         ActiveSecurityContext current,
         string eventType,
@@ -411,7 +414,7 @@ internal sealed class AssessmentConfigurationTenantService
         assessment.UpdatedAtUtc =
             now;
 
-        assessment.Revisions.Add(
+        db.AssessmentRevisions.Add(
             new AssessmentRevision
             {
                 AssessmentId =

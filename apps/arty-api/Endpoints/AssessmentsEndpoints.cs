@@ -789,7 +789,7 @@ public static class AssessmentsEndpoints
                 AssessmentStatuses.InProgress,
                 StringComparison.Ordinal);
 
-        assessment.Revisions.Add(
+        tenantDb.AssessmentRevisions.Add(
             CreateRevision(
                 assessment,
                 current,
@@ -815,7 +815,6 @@ public static class AssessmentsEndpoints
                         "The assessment was modified by another operation. Reload it before retrying."
                 });
         }
-
         return Results.Ok(
             ToDetail(assessment));
     }
@@ -903,7 +902,7 @@ public static class AssessmentsEndpoints
             current.UserId,
             now);
 
-        assessment.Revisions.Add(
+        tenantDb.AssessmentRevisions.Add(
             CreateRevision(
                 assessment,
                 current,
@@ -1025,7 +1024,7 @@ public static class AssessmentsEndpoints
             current.UserId,
             now);
 
-        assessment.Revisions.Add(
+        tenantDb.AssessmentRevisions.Add(
             CreateRevision(
                 assessment,
                 current,
