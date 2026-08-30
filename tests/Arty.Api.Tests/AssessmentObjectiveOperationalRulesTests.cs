@@ -121,12 +121,16 @@ public sealed class
     [Fact]
     public void TrendingDetermination_AllowsUnset()
     {
-        Assert.Null(
+        Assert.Equal(
+            AssessmentObjectiveOperationalTrendingValues
+                .NotSet,
             AssessmentObjectiveOperationalRules
                 .NormalizeTrendingDetermination(
                     null));
 
-        Assert.Null(
+        Assert.Equal(
+            AssessmentObjectiveOperationalTrendingValues
+                .NotSet,
             AssessmentObjectiveOperationalRules
                 .NormalizeTrendingDetermination(
                     " "));

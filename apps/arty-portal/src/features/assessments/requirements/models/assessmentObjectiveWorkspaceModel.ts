@@ -64,6 +64,10 @@ export const objectiveStatusOptions:
     label: string
   }> = [
     {
+      value: 'NotSet',
+      label: 'Not Set',
+    },
+    {
       value: 'Complete',
       label: 'Complete',
     },
@@ -84,13 +88,15 @@ export const objectiveStatusOptions:
       label: 'Need More Information',
     },
   ]
-
 export const objectiveTrendingOptions:
   ReadonlyArray<{
-    value:
-      AssessmentObjectiveTrendingDetermination
+    value: AssessmentObjectiveTrendingDetermination
     label: string
   }> = [
+    {
+      value: 'NotSet',
+      label: 'Not Set',
+    },
     {
       value: 'Met',
       label: 'Met',
@@ -104,7 +110,6 @@ export const objectiveTrendingOptions:
       label: 'Not Applicable',
     },
   ]
-
 export const objectiveFinalOptions:
   ReadonlyArray<{
     value:
@@ -154,6 +159,27 @@ export function normalizeObjectiveStatusSelection(
     )
 
   if (
+    distinct.length ===
+    0
+  ) {
+    return [
+      'NotSet',
+    ]
+  }
+
+  if (
+    changedValue ===
+      'NotSet' &&
+    distinct.includes(
+      'NotSet',
+    )
+  ) {
+    return [
+      'NotSet',
+    ]
+  }
+
+  if (
     changedValue ===
       'Complete' &&
     distinct.includes(
@@ -165,19 +191,27 @@ export function normalizeObjectiveStatusSelection(
     ]
   }
 
-  if (
-    changedValue &&
-    changedValue !==
-      'Complete' &&
-    distinct.includes(
-      changedValue,
-    )
-  ) {
-    return statusOrder.filter(
+  const outstanding =
+    distinct.filter(
       value =>
         value !==
-          'Complete' &&
-        distinct.includes(
+          'NotSet' &&
+        value !==
+          'Complete',
+    )
+
+  if (
+    outstanding.length >
+    0
+  ) {
+    const outstandingSet =
+      new Set<AssessmentObjectiveStatus>(
+        outstanding,
+      )
+
+    return statusOrder.filter(
+      value =>
+        outstandingSet.has(
           value,
         ),
     )
@@ -186,34 +220,26 @@ export function normalizeObjectiveStatusSelection(
   if (
     distinct.includes(
       'Complete',
-    ) &&
-    distinct.length >
-      1
-  ) {
-    return statusOrder.filter(
-      value =>
-        value !==
-          'Complete' &&
-        distinct.includes(
-          value,
-        ),
     )
+  ) {
+    return [
+      'Complete',
+    ]
   }
 
-  return statusOrder.filter(
-    value =>
-      distinct.includes(
-        value,
-      ),
-  )
+  return [
+    'NotSet',
+  ]
 }
+
 
 export function toggleObjectiveStatus(
   current:
     readonly AssessmentObjectiveStatus[],
   value:
     AssessmentObjectiveStatus,
-  selected: boolean,
+  selected:
+    boolean,
 ) {
   const next =
     selected
@@ -224,7 +250,7 @@ export function toggleObjectiveStatus(
       : current.filter(
           item =>
             item !==
-              value,
+            value,
         )
 
   return normalizeObjectiveStatusSelection(
@@ -253,14 +279,9 @@ export function objectiveStatusSummary(
   values:
     readonly AssessmentObjectiveStatus[],
 ) {
-  if (
-    values.length ===
-    0
-  ) {
-    return 'Not set'
-  }
-
-  return values
+  return normalizeObjectiveStatusSelection(
+    values,
+  )
     .map(
       objectiveStatusLabel,
     )
@@ -275,7 +296,7 @@ export function objectiveTrendingLabel(
       | null,
 ) {
   if (!value) {
-    return 'Not set'
+    return 'Not Set'
   }
 
   return (
@@ -284,7 +305,7 @@ export function objectiveTrendingLabel(
         option.value ===
         value,
     )?.label ??
-    'Not set'
+    'Not Set'
   )
 }
 

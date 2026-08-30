@@ -38,6 +38,9 @@ public sealed class AssessmentObjectiveOperationalState
         get;
         set;
     }
+    public int? ImplementationStatementSchemaVersion { get; set; }
+
+    public string? ImplementationStatementJson { get; set; }
 
     /*
      * Governed rich-text payloads are reserved here as

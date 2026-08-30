@@ -82,7 +82,10 @@ export default function AssessmentWorkspaceContentRouter({
     permissionContext,
   } = useAssessmentWorkspace()
 
-  const lifecyclePresentation =
+    const {
+    focus,
+  } = useAssessmentWorkspace()
+const lifecyclePresentation =
     resolveAssessmentWorkspaceLifecyclePresentation(
       workspace.qaStatus,
     )
@@ -135,7 +138,11 @@ export default function AssessmentWorkspaceContentRouter({
       <AssessmentEvidenceWorkspace
         organizationId={organizationId}
         assessmentId={assessmentId}
-      />
+              initialArtifactId={
+          focus?.section === 'evidence'
+            ? focus.recordId
+            : null
+        }/>
     )
   }
 
@@ -155,7 +162,11 @@ export default function AssessmentWorkspaceContentRouter({
       <AssessmentDocumentsWorkspace
         organizationId={organizationId}
         assessmentId={assessmentId}
-      />
+              initialDocumentId={
+          focus?.section === 'documents'
+            ? focus.recordId
+            : null
+        }/>
     )
   }
 
@@ -176,7 +187,11 @@ export default function AssessmentWorkspaceContentRouter({
       <AssessmentFindingsWorkspace
         organizationId={organizationId}
         assessmentId={assessmentId}
-      />
+              initialFindingId={
+          focus?.section === 'findings'
+            ? focus.recordId
+            : null
+        }/>
     )
   }
 

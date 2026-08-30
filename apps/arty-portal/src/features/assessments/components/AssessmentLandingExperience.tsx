@@ -68,6 +68,10 @@ import {
 import {
   getAssessmentCardPresentation,
 } from '../models/assessmentCardPresentation'
+
+import {
+  subscribeAssessmentProjectionChanged,
+} from '../models/assessmentProjectionInvalidation'
 import type {
   AssessmentLandingCardSize,
   AssessmentLandingViewMode,
@@ -555,6 +559,37 @@ export default function AssessmentLandingExperience({
   ] =
     useState(false)
 
+
+  useEffect(
+    () => {
+      return subscribeAssessmentProjectionChanged(
+        detail => {
+          if (
+            detail.organizationId !==
+              organizationId
+          ) {
+            return
+          }
+
+          /*
+           * The landing query reads persisted Assessment progress
+           * and preliminary score. Incrementing the existing retry
+           * revision causes the current filtered/sorted view to
+           * refetch without resetting user preferences.
+           */
+          setRetryRevision(
+            current =>
+              current + 1,
+          )
+
+          void detail.assessmentId
+        },
+      )
+    },
+    [
+      organizationId,
+    ],
+  )
 
   useEffect(
     () => {

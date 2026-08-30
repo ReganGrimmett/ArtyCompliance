@@ -63,7 +63,6 @@ import type {
 import {
   activeAssessmentRequirementFilterCount,
   applyAssessmentRequirementFilters,
-  conciseObjectiveIdentifier,
   emptyAssessmentRequirementFilters,
 } from '../../requirements/models/assessmentRequirementFiltersModel'
 
@@ -817,7 +816,7 @@ function ContextNavigationCard({
               variant="caption"
               color="text.secondary"
             >
-              {rollup.progressPercent}% assessed
+              {rollup.progressPercent}% prepared
             </Typography>
           </>
         ) : null}
@@ -1675,54 +1674,16 @@ function requirementDisplayTitle(
   level:
     ListLevel,
 ) {
-  let title =
-    node.title.trim()
-
   if (
     level ===
-    'controls'
-  ) {
-    title =
-      title
-        .replace(
-          /^(?:requirements?|control)\s*[:–—-]\s*/i,
-          '',
-        )
-        .replace(
-          /\s+requirements?$/i,
-          '',
-        )
-        .trim()
-
-    return title ||
-      'Control details'
-  }
-
-  if (
+      'controls' ||
     level ===
-    'objectives'
+      'objectives'
   ) {
-    title =
-      title
-        .replace(
-          /^(?:assessment\s+objective|objective)\s*[:–—-]\s*/i,
-          '',
-        )
-        .trim()
-
-    if (
-      /^(?:assessment\s+objective|objective)$/i.test(
-        title,
-      )
-    ) {
-      return 'Objective details'
-    }
-
-    return title ||
-      'Objective details'
+    return ''
   }
 
-  return title
+  return node.title.trim()
 }
 
 
@@ -1732,12 +1693,24 @@ function requirementIdentifier(
   level:
     ListLevel,
 ) {
-  return level ===
+  if (
+    level ===
     'objectives'
-    ? conciseObjectiveIdentifier(
-        node.code,
-      )
-    : node.code
+  ) {
+    const objectiveIdentifier =
+      node.title
+        .trim()
+        .replace(
+          /^(?:assessment\s+)?objective\s+/i,
+          '',
+        )
+        .trim()
+
+    return objectiveIdentifier ||
+      node.code.trim()
+  }
+
+  return node.code.trim()
 }
 
 
@@ -3405,7 +3378,9 @@ function RequirementCard({
         onSelect
       }
       aria-label={
-        `Open ${identifier} ${title}`
+        title
+          ? `Open ${identifier} ${title}`
+          : `Open ${identifier}`
       }
       sx={{
         width:
@@ -3481,20 +3456,22 @@ function RequirementCard({
               {identifier}
             </Typography>
 
-            <Typography
-              variant={
-                size ===
-                  'large'
-                  ? 'h6'
-                  : 'subtitle2'
-              }
-              sx={{
-                fontWeight:
-                  800,
-              }}
-            >
-              {title}
-            </Typography>
+            {title ? (
+              <Typography
+                            variant={
+                              size ===
+                                'large'
+                                ? 'h6'
+                                : 'subtitle2'
+                            }
+                            sx={{
+                              fontWeight:
+                                800,
+                            }}
+                          >
+                            {title}
+                          </Typography>
+            ) : null}
           </Box>
 
           <StatusChip
@@ -4955,7 +4932,7 @@ export default function AssessmentRequirementsWorkspace({
             'objectives'
           ? (
               activeControl
-                ? `${activeControl.code} Objectives`
+                ? activeControl.code
                 : 'Objectives'
             )
           : (
@@ -4973,7 +4950,7 @@ export default function AssessmentRequirementsWorkspace({
         ? 'Select a Control to review its Objectives. Use the Domain navigator to switch laterally without navigating backward.'
         : level ===
             'objectives'
-          ? 'Select an Objective to open its focused assessment content. Domain and Control context remain available.'
+          ? ''
           : 'Work the selected Objective while retaining immediate access to its Domain, Control, and sibling Objectives.'
 
   const showNavigator =
@@ -5106,32 +5083,19 @@ export default function AssessmentRequirementsWorkspace({
           {heading}
         </Typography>
 
-        {activeControl &&
-        level !==
-          'controls' ? (
+
+        {description ? (
           <Typography
-            variant="subtitle1"
+            variant="body2"
+            color="text.secondary"
             sx={{
-              fontWeight:
-                700,
               mt:
                 0.5,
             }}
           >
-            {activeControl.title}
+            {description}
           </Typography>
         ) : null}
-
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{
-            mt:
-              0.5,
-          }}
-        >
-          {description}
-        </Typography>
       </Box>
 
       {showNavigator &&

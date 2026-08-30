@@ -92,7 +92,7 @@ describe(
             'NeedsTechnicalUpdate',
             false,
           ),
-        ).toEqual([])
+        ).toEqual(['NotSet'])
       },
     )
 

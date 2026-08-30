@@ -463,7 +463,13 @@ public sealed partial class AssessmentObjectiveOperationalTenantServiceTests
 		AssessmentExecutionTenantService service = CreateService(ProviderContext(fixture));
 		AssessmentObjectiveOperationalWorkspaceResult result = await service.GetObjectiveOperationalWorkspaceAsync(db, fixture.TargetOrganizationId, fixture.AssessmentId, fixture.NodeId);
 		Assert.Equal("Met", result.TrendingDetermination);
-		Assert.Equal("Legacy implementation statement.", result.ImplementationStatement);
+		Assert.NotNull(
+		    result.ImplementationStatement);
+
+		Assert.Contains(
+		    "Legacy implementation statement.",
+		    result.ImplementationStatement!
+		        .ContentJson);
 		Assert.Null(result.SummaryNotes);
 		Assert.Null(result.C3PaoAssessmentNotes);
 		Assert.Equal(0, await db.Set<AssessmentObjectiveOperationalState>().CountAsync());

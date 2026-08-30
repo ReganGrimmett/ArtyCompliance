@@ -281,6 +281,11 @@ public sealed partial class AssessmentExecutionTenantService
                             };
                     })
                 .ToList();
+        await OverlayObjectiveOperationalProjectionAsync(
+            db,
+            assessmentId,
+            nodes,
+            cancellationToken);
 
         return new(
             assessment.Id,

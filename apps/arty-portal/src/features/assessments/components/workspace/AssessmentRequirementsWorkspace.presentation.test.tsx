@@ -128,7 +128,7 @@ describe(
         expect(
           workspaceSource,
         ).toContain(
-          "conciseObjectiveIdentifier",
+          "requirementIdentifier",
         )
       },
     )
@@ -145,13 +145,13 @@ describe(
         expect(
           workspaceSource,
         ).toContain(
-          "assessment\\s+objective",
+          "(?:assessment\\s+)?objective\\s+",
         )
 
         expect(
           workspaceSource,
         ).toContain(
-          "requirements?",
+          "return ''",
         )
 
         expect(

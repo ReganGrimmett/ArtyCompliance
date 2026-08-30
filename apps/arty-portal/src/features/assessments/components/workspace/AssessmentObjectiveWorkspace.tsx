@@ -81,6 +81,10 @@ import AssessmentObjectiveRichTextEditor
   from './AssessmentObjectiveRichTextEditor'
 
 import {
+  publishAssessmentProjectionChanged,
+} from '../../models/assessmentProjectionInvalidation'
+
+import {
   useAssessmentWorkspace,
 } from './useAssessmentWorkspace'
 
@@ -184,13 +188,13 @@ function saveStateLabel(
     state
   ) {
     case 'saving':
-      return 'Saving…'
+      return 'Saving...'
 
     case 'error':
-      return 'Save failed'
+      return 'Save Failed'
 
     case 'conflict':
-      return 'Conflict detected'
+      return 'Conflict Detected'
 
     default:
       return 'Saved'
@@ -364,7 +368,7 @@ export default function AssessmentObjectiveWorkspace({
   onSelectObjective,
 }: Props) {
   const {
-    setSection,
+    openSection,
     refreshWorkspace,
   } =
     useAssessmentWorkspace()
@@ -462,14 +466,16 @@ export default function AssessmentObjectiveWorkspace({
       false,
     )
 
-  const [
+    const [
     preparationStatuses,
     setPreparationStatuses,
   ] =
     useState<
       AssessmentObjectiveStatus[]
     >(
-      [],
+      [
+        'NotSet',
+      ],
     )
 
   const [
@@ -479,17 +485,19 @@ export default function AssessmentObjectiveWorkspace({
     useState<
       AssessmentObjectiveTrendingDetermination | null
     >(
-      null,
+      'NotSet',
     )
 
-  const [
+    const [
     c3PaoEvidenceStatuses,
     setC3PaoEvidenceStatuses,
   ] =
     useState<
       AssessmentObjectiveStatus[]
     >(
-      [],
+      [
+        'NotSet',
+      ],
     )
 
   const [
@@ -506,13 +514,17 @@ export default function AssessmentObjectiveWorkspace({
     implementationDraft,
     setImplementationDraft,
   ] =
-    useState(
-      '',
+    useState<
+      AssessmentObjectiveRichTextDocument | null
+    >(
+      null,
     )
 
   const implementationDraftRef =
-    useRef(
-      '',
+    useRef<
+      AssessmentObjectiveRichTextDocument | null
+    >(
+      null,
     )
 
   const implementationQueuedRef =
@@ -521,7 +533,6 @@ export default function AssessmentObjectiveWorkspace({
     >(
       null,
     )
-
   const [
     summaryNotesDraft,
     setSummaryNotesDraft,
@@ -691,32 +702,32 @@ export default function AssessmentObjectiveWorkspace({
         )
 
         setPreparationStatuses(
-          next.preparationStatuses,
+          normalizeObjectiveStatusSelection(
+            next.preparationStatuses,
+          ),
         )
 
         setTrendingDetermination(
-          next.trendingDetermination,
+          next.trendingDetermination ??
+            'NotSet',
         )
 
         setC3PaoEvidenceStatuses(
-          next.c3PaoEvidenceStatuses,
+          normalizeObjectiveStatusSelection(
+            next.c3PaoEvidenceStatuses,
+          ),
         )
 
         setFinalDetermination(
           next.finalDetermination,
         )
 
-        const implementation =
-          next.implementationStatement ??
-          ''
-
         implementationDraftRef.current =
-          implementation
+          next.implementationStatement
 
         setImplementationDraft(
-          implementation,
+          next.implementationStatement,
         )
-
         summaryNotesDraftRef.current =
           next.summaryNotes
 
@@ -983,7 +994,19 @@ export default function AssessmentObjectiveWorkspace({
                 next,
               )
 
+              /*
+               * Refresh the active workspace immediately and notify
+               * every other mounted Assessment projection that its
+               * cached server projection is stale.
+               */
               void refreshWorkspace()
+
+              publishAssessmentProjectionChanged(
+                {
+                  organizationId,
+                  assessmentId,
+                },
+              )
             } catch (
               error
             ) {
@@ -1040,6 +1063,8 @@ export default function AssessmentObjectiveWorkspace({
       [
         acceptMutationWorkspace,
         refreshWorkspace,
+        organizationId,
+        assessmentId,
       ],
     )
 
@@ -1230,15 +1255,21 @@ export default function AssessmentObjectiveWorkspace({
         return
       }
 
-      const persisted =
-        workspace.implementationStatement ??
-        ''
+      const draftFingerprint =
+        richFingerprint(
+          implementationDraft,
+        )
+
+      const persistedFingerprint =
+        richFingerprint(
+          workspace.implementationStatement,
+        )
 
       if (
-        implementationDraft ===
-          persisted ||
+        draftFingerprint ===
+          persistedFingerprint ||
         implementationQueuedRef.current ===
-          implementationDraft
+          draftFingerprint
       ) {
         return
       }
@@ -1246,11 +1277,14 @@ export default function AssessmentObjectiveWorkspace({
       const timer =
         window.setTimeout(
           () => {
+            const queuedFingerprint =
+              draftFingerprint
+
             const queuedValue =
-              implementationDraft
+              implementationDraftRef.current
 
             implementationQueuedRef.current =
-              queuedValue
+              queuedFingerprint
 
             enqueueMutation(
               current =>
@@ -1262,31 +1296,27 @@ export default function AssessmentObjectiveWorkspace({
                     expectedOperationalConcurrencyToken:
                       current.operationalConcurrencyToken,
                     implementationStatement:
-                      queuedValue.trim()
-                        ? queuedValue
-                        : null,
+                      queuedValue,
                   },
                 ),
               result => {
                 if (
-                  implementationDraftRef.current ===
-                  queuedValue
+                  richFingerprint(
+                    implementationDraftRef.current,
+                  ) ===
+                    queuedFingerprint
                 ) {
-                  const canonical =
-                    result.implementationStatement ??
-                    ''
-
                   implementationDraftRef.current =
-                    canonical
+                    result.implementationStatement
 
                   setImplementationDraft(
-                    canonical,
+                    result.implementationStatement,
                   )
                 }
 
                 if (
                   implementationQueuedRef.current ===
-                  queuedValue
+                    queuedFingerprint
                 ) {
                   implementationQueuedRef.current =
                     null
@@ -1295,7 +1325,7 @@ export default function AssessmentObjectiveWorkspace({
               () => {
                 if (
                   implementationQueuedRef.current ===
-                  queuedValue
+                    queuedFingerprint
                 ) {
                   implementationQueuedRef.current =
                     null
@@ -1321,7 +1351,6 @@ export default function AssessmentObjectiveWorkspace({
       workspace,
     ],
   )
-
   useEffect(
     () => {
       if (
@@ -1798,7 +1827,8 @@ export default function AssessmentObjectiveWorkspace({
                     'anywhere',
                 }}
               >
-                {node.code}
+                {workspace?.objectiveCode ??
+                node.code}
               </Typography>
 
               <Typography
@@ -1813,7 +1843,8 @@ export default function AssessmentObjectiveWorkspace({
                     1.6,
                 }}
               >
-                {node.title}
+                {workspace?.objectiveStatement ??
+                  'Objective statement is unavailable.'}
               </Typography>
             </Box>
 
@@ -2046,28 +2077,30 @@ export default function AssessmentObjectiveWorkspace({
                         2,
                     }}
                   >
-                    <MetadataItem
-                      label="Objective ID"
-                      value={
-                        node.code
-                      }
-                    />
+                  <MetadataItem
+                    label="Objective ID"
+                    value={
+                      workspace?.objectiveCode ??
+                      node.code
+                    }
+                  />
 
-                    <MetadataItem
-                      label="Control"
-                      value={
-                        controlNode
-                          ?.code ??
-                        '—'
-                      }
-                    />
+                  <MetadataItem
+                    label="Control"
+                    value={
+                      workspace?.controlCode ??
+                      controlNode?.code ??
+                      '—'
+                    }
+                  />
 
-                    <MetadataItem
-                      label="Framework Source"
-                      value={
-                        frameworkSource
-                      }
-                    />
+                  <MetadataItem
+                    label="Framework Source"
+                    value={
+                      workspace?.frameworkSource ??
+                      frameworkSource
+                    }
+                  />
                   </Box>
                 </Stack>
               </Paper>
@@ -2113,8 +2146,7 @@ export default function AssessmentObjectiveWorkspace({
                       'pre-wrap',
                   }}
                 >
-                  {controlNode
-                    ?.title ??
+                  {workspace?.controlStatement ??
                     'Control statement is unavailable.'}
                 </Typography>
               </Paper>
@@ -2319,10 +2351,7 @@ export default function AssessmentObjectiveWorkspace({
                 </Stack>
               </Paper>
 
-              <TextField
-                fullWidth
-                multiline
-                minRows={8}
+              <AssessmentObjectiveRichTextEditor
                 label="Implementation Statement"
                 value={
                   implementationDraft
@@ -2331,12 +2360,11 @@ export default function AssessmentObjectiveWorkspace({
                   !capabilities
                     .canEditImplementationStatement
                 }
-                helperText="Organization and assessment-specific implementation narrative. Changes autosave."
+                minHeight={
+                  300
+                }
                 onChange={
-                  event => {
-                    const next =
-                      event.target.value
-
+                  next => {
                     implementationDraftRef.current =
                       next
 
@@ -2460,7 +2488,7 @@ export default function AssessmentObjectiveWorkspace({
                       params => (
                         <TextField
                           {...params}
-                          label="Evidence Status"
+                          label="C3PAO Evidence Status"
                           helperText="Formal C3PAO evidence status is separate from Preparation Status."
                         />
                       )
@@ -2557,11 +2585,15 @@ export default function AssessmentObjectiveWorkspace({
               setConnectedCounts
             }
             onOpenSection={
-              section =>
-                setSection(
+                (
                   section,
-                )
-            }
+                  recordId,
+                ) =>
+                  openSection(
+                    section,
+                    recordId,
+                  )
+              }
           />
 
           {activeTab ===

@@ -16,6 +16,10 @@ public sealed partial class
 {
     private const string
         ObjectiveDiscussionEmptyState =
+            "No Discussion is provided for this Objective.";
+
+    private const string
+        ObjectiveFurtherDiscussionEmptyState =
             "No Further Discussion is provided for this Objective.";
 
     public async Task<
@@ -68,6 +72,8 @@ public sealed partial class
             current.Permissions.Contains(
                 ArtyPermissions.Work.Create),
             current.Permissions.Contains(
+                ArtyPermissions.Work.Assign),
+            current.Permissions.Contains(
                 ArtyPermissions
                     .AssessmentObjective
                     .ViewHistory));
@@ -117,8 +123,12 @@ public sealed partial class
             SourceAvailable: false,
             Discussion: null,
             FurtherDiscussion: null,
+            DiscussionEmptyState:
+                ObjectiveDiscussionEmptyState,
+            FurtherDiscussionEmptyState:
+                ObjectiveFurtherDiscussionEmptyState,
             EmptyState:
-                ObjectiveDiscussionEmptyState);
+                ObjectiveFurtherDiscussionEmptyState);
     }
 
     public async Task<
@@ -228,6 +238,8 @@ public sealed partial class
                         item.ResponsibleUserId,
                         item.ResponsibleParty,
                         item.TargetCompletionDateUtc,
+                        item.ActualCompletionDateUtc,
+                        item.UpdatedAtUtc,
                         item.ConcurrencyToken)
             )
             .ToArrayAsync(
@@ -876,6 +888,20 @@ public sealed partial class
                 poamHistory);
         }
 
+        /*
+         * Step 234D.1S.E.3F.5E.3
+         *
+         * Objective History intentionally resolves both active
+         * and revoked canonical AssessmentNode work-item links.
+         *
+         * Revocation ends the live Tasks association but must
+         * not erase the historical LinkCreated/LinkRevoked and
+         * task activity that occurred while this Objective was
+         * the canonical relationship target.
+         *
+         * The live Objective Tasks projection remains
+         * active-link-only in the connected workspace service.
+         */
         var workItemIds =
             await db.Set<
                     AssessmentWorkItemLink>()
@@ -886,8 +912,7 @@ public sealed partial class
                             WorkItemLinkTypes
                                 .AssessmentNode &&
                         link.TargetId ==
-                            assessmentNodeId &&
-                        !link.IsRevoked)
+                            assessmentNodeId)
                 .Select(
                     link =>
                         link.WorkItemId)
@@ -1034,35 +1059,91 @@ public sealed partial class
                 ArtyPermissions.Artifact.View)
         )
         {
-            var artifactIds =
-                await (
-                    from relationship in
-                        db.Set<
-                                AssessmentArtifactRelationship>()
-                            .AsNoTracking()
-                    join requirement in
-                        db.Set<
-                                AssessmentArtifactRequirement>()
-                            .AsNoTracking()
-                        on relationship
-                            .AssessmentArtifactRequirementId
-                        equals requirement.Id
-                    where
-                        relationship.AssessmentId ==
-                            assessmentId &&
-                        relationship.LogicalNodeId ==
-                            context.Node.LogicalNodeId &&
-                        requirement.AssessmentId ==
-                            assessmentId &&
-                        requirement.ArtifactId.HasValue
-                    select
-                        requirement.ArtifactId!.Value
-                )
-                .Distinct()
-                .ToArrayAsync(
-                    cancellationToken);
+                        var artifactRequirementIds =
+                await db.Set<
+                        AssessmentArtifactRelationship>()
+                    .AsNoTracking()
+                    .Where(
+                        relationship =>
+                            relationship.AssessmentId ==
+                                assessmentId &&
+                            relationship.LogicalNodeId ==
+                                context.Node.LogicalNodeId)
+                    .Select(
+                        relationship =>
+                            relationship
+                                .AssessmentArtifactRequirementId)
+                    .Distinct()
+                    .ToArrayAsync(
+                        cancellationToken);
 
-            if (artifactIds.Length > 0)
+            /*
+             * Step 234D.1S.E.3F.5E.4
+             *
+             * Objective History is rooted in the immutable
+             * Objective-to-Artifact-Requirement relationship.
+             *
+             * Current Artifact associations remain part of the
+             * live projection, while durable version bindings
+             * preserve historical Artifact discovery after a
+             * requirement is rebound or otherwise advances.
+             *
+             * Do not infer historical Objective linkage only
+             * from AssessmentArtifactRequirement.ArtifactId.
+             */
+            var currentArtifactIds =
+                artifactRequirementIds.Length == 0
+                    ? Array.Empty<Guid>()
+                    : await db.Set<
+                            AssessmentArtifactRequirement>()
+                        .AsNoTracking()
+                        .Where(
+                            requirement =>
+                                requirement.AssessmentId ==
+                                    assessmentId &&
+                                artifactRequirementIds.Contains(
+                                    requirement.Id) &&
+                                requirement.ArtifactId
+                                    .HasValue)
+                        .Select(
+                            requirement =>
+                                requirement.ArtifactId!
+                                    .Value)
+                        .Distinct()
+                        .ToArrayAsync(
+                            cancellationToken);
+
+            var boundArtifactIds =
+                artifactRequirementIds.Length == 0
+                    ? Array.Empty<Guid>()
+                    : await db.Set<
+                            AssessmentArtifactVersionBinding>()
+                        .AsNoTracking()
+                        .Where(
+                            binding =>
+                                binding.AssessmentId ==
+                                    assessmentId &&
+                                binding
+                                    .AssessmentArtifactRequirementId
+                                    .HasValue &&
+                                artifactRequirementIds.Contains(
+                                    binding
+                                        .AssessmentArtifactRequirementId
+                                        .Value))
+                        .Select(
+                            binding =>
+                                binding.ArtifactId)
+                        .Distinct()
+                        .ToArrayAsync(
+                            cancellationToken);
+
+            var artifactIds =
+                currentArtifactIds
+                    .Concat(
+                        boundArtifactIds)
+                    .Distinct()
+                    .ToArray();
+if (artifactIds.Length > 0)
             {
                 var lifecycle =
                     await db.Set<

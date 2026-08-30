@@ -1,11 +1,20 @@
+import __artyRawSource0 from './assessmentObjectiveHistoryPresentation.ts?raw'
+
 import {
   describe,
   expect,
   it,
 } from 'vitest'
 
-import source
+import panelSource
   from './AssessmentObjectiveConnectedPanels.tsx?raw'
+
+import canonicalSectionsSource
+  from './AssessmentObjectiveCanonicalConnectedSections.tsx?raw'
+
+const source =
+  `${panelSource}
+${canonicalSectionsSource}`
 
 describe(
   'Assessment Objective connected panels',
@@ -14,13 +23,11 @@ describe(
       'permission-gates connected actions',
       () => {
         for (
-          const capability
-          of [
-            'canViewArtifacts',
-            'canViewDocumentation',
+          const capability of [
             'canCreateFinding',
             'canCreatePoam',
             'canCreateTask',
+            'canViewPoam',
             'canViewHistory',
           ]
         ) {
@@ -30,9 +37,29 @@ describe(
             capability,
           )
         }
+
+        expect(
+          canonicalSectionsSource,
+        ).toContain(
+          'section.canView',
+        )
+
+        for (
+          const connectedSection of [
+            /nextConnected\s*\.\s*artifacts/,
+            /nextConnected\s*\.\s*documentation/,
+            /nextConnected\s*\.\s*findings/,
+            /nextConnected\s*\.\s*tasks/,
+          ]
+        ) {
+          expect(
+            panelSource,
+          ).toMatch(
+            connectedSection,
+          )
+        }
       },
     )
-
     it(
       'creates canonical Finding POA&M and Task records',
       () => {
@@ -119,6 +146,38 @@ describe(
     it(
       'renders aggregate provenance in History',
       () => {
+        const historyPresentationSource =
+          __artyRawSource0
+
+        for (
+          const helper
+          of [
+            'objectiveHistoryActionLabel',
+            'objectiveHistoryActorLabel',
+            'objectiveHistoryOrganizationLabel',
+            'objectiveHistoryChangeRows',
+            'objectiveHistoryRawPayload',
+          ]
+        ) {
+          expect(
+            source,
+          ).toContain(
+            helper,
+          )
+        }
+
+        expect(
+          source,
+        ).toContain(
+          'Audit provenance',
+        )
+
+        expect(
+          source,
+        ).not.toContain(
+          "Actor: {item.actorUserId ?? '—'}",
+        )
+
         for (
           const field
           of [
@@ -130,10 +189,11 @@ describe(
             'accessGrantId',
             'beforeJson',
             'afterJson',
+            'detailJson',
           ]
         ) {
           expect(
-            source,
+            historyPresentationSource,
           ).toContain(
             field,
           )

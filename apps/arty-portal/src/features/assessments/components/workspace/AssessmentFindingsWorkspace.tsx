@@ -1,4 +1,5 @@
 import {
+  useRef,
   useEffect,
   useMemo,
   useState,
@@ -33,12 +34,14 @@ import AssessmentFindingDetailPanel from "./AssessmentFindingDetailPanel"
 interface Props {
   organizationId: string
   assessmentId: string
+  initialFindingId?: string | null
 }
 
 
 export default function AssessmentFindingsWorkspace({
   organizationId,
   assessmentId,
+  initialFindingId,
 }: Props) {
 
   const [findings, setFindings] =
@@ -69,7 +72,43 @@ export default function AssessmentFindingsWorkspace({
     useState(false)
 
 
+    const appliedInitialFindingIdRef =
+    useRef<string | null>(null)
+
+  /*
+   * Step 234D.1S.E.3F.5F.1
+   *
+   * Select only a Finding returned by the authorized
+   * Assessment Findings projection. Missing or inaccessible
+   * records fail closed without opening another record.
+   */
   useEffect(() => {
+    if (
+      !initialFindingId ||
+      loading ||
+      appliedInitialFindingIdRef.current ===
+        initialFindingId
+    ) {
+      return
+    }
+
+    appliedInitialFindingIdRef.current =
+      initialFindingId
+
+    setSelectedFinding(
+      findings.find(
+        finding =>
+          finding.id ===
+          initialFindingId,
+      ) ?? null,
+    )
+  }, [
+    findings,
+    initialFindingId,
+    loading,
+  ])
+
+useEffect(() => {
 
     let active = true
 

@@ -87,11 +87,34 @@ describe(
         ).toContain(
           'section={section}',
         )
-
         expect(
           containerSource,
         ).toContain(
-          'setSection={(nextSection)',
+          'interactionState.section',
+        )
+
+        expect(
+          containerSource,
+        ).toMatch(
+          /section=\{\s*section\s*\}/s,
+        )
+
+        expect(
+          containerSource,
+        ).toMatch(
+          /focus=\{\s*recordFocus\s*\}/s,
+        )
+
+        expect(
+          containerSource,
+        ).toMatch(
+          /openSection=\{\s*openSection\s*\}/s,
+        )
+
+        expect(
+          containerSource,
+        ).toMatch(
+          /setSection=\{\s*changeSection\s*\}/s,
         )
       },
     )

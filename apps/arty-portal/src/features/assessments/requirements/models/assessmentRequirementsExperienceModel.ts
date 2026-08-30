@@ -551,10 +551,66 @@ function normalizedState(
 }
 
 
+export function isRequirementPreparationComplete(
+  node:
+    AssessmentExecutionNode,
+) {
+  const statuses =
+    (
+      node.preparationStatuses ??
+      []
+    )
+      .map(
+        normalizedState,
+      )
+      .filter(
+        Boolean,
+      )
+
+  return (
+    statuses.length ===
+      1 &&
+    statuses[0] ===
+      'complete'
+  )
+}
+
+
+export function requirementPreparationProgress(
+  nodes:
+    AssessmentExecutionNode[],
+) {
+  if (
+    nodes.length ===
+    0
+  ) {
+    return 0
+  }
+
+  const completeCount =
+    nodes.filter(
+      isRequirementPreparationComplete,
+    ).length
+
+  return Math.round(
+    (
+      completeCount /
+      nodes.length
+    ) *
+      100,
+  )
+}
+
+
 export function resolveRequirementStatus(
   node:
     AssessmentExecutionNode,
 ): AssessmentRequirementStatusKey {
+  /*
+   * Formal determination is authoritative final truth.
+   * Trending is preparation/preliminary state and must never
+   * mask a formal C3PAO determination once one exists.
+   */
   const determination =
     normalizedState(
       node.determination,
@@ -583,6 +639,59 @@ export function resolveRequirementStatus(
     return 'met'
   }
 
+  const trending =
+    normalizedState(
+      node.trendingDetermination,
+    )
+
+  if (
+    trending ===
+      'notapplicable'
+  ) {
+    return 'not-applicable'
+  }
+
+  if (
+    trending ===
+      'notmet'
+  ) {
+    return 'trending-not-met'
+  }
+
+  if (
+    trending ===
+      'met'
+  ) {
+    return 'trending-met'
+  }
+
+  const preparationStatuses =
+    (
+      node.preparationStatuses ??
+      []
+    )
+      .map(
+        normalizedState,
+      )
+      .filter(
+        Boolean,
+      )
+
+  if (
+    preparationStatuses.length >
+      0
+  ) {
+    return isRequirementPreparationComplete(
+      node,
+    )
+      ? 'in-progress'
+      : 'needs-evidence'
+  }
+
+  /*
+   * Legacy state remains read-compatible only.
+   * It is not the authoritative preparation model.
+   */
   const states = [
     node.evaluationState,
     node.workflowState,
@@ -630,7 +739,6 @@ export function resolveRequirementStatus(
 
   return 'not-started'
 }
-
 
 export function requirementStatusLabel(
   status:
@@ -919,14 +1027,14 @@ export function getAssessmentRequirementRollup(
         statuses,
         status,
       )
-
-      if (
-        status !==
-        'not-started'
-      ) {
-        assessedObjectiveCount +=
-          1
-      }
+    if (
+      isRequirementPreparationComplete(
+        objective,
+      )
+    ) {
+      assessedObjectiveCount +=
+        1
+    }
 
       evidenceRequirementCount +=
         objective
@@ -953,19 +1061,14 @@ export function getAssessmentRequirementRollup(
     objectiveCount ===
     0
       ? (
-          resolveRequirementStatus(
+          isRequirementPreparationComplete(
             node,
-          ) ===
-          'not-started'
-            ? 0
-            : 100
+          )
+            ? 100
+            : 0
         )
-      : Math.round(
-          (
-            assessedObjectiveCount /
-            objectiveCount
-          ) *
-          100,
+      : requirementPreparationProgress(
+          objectives,
         )
 
   return {

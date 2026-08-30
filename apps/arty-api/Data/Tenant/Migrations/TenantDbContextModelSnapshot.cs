@@ -6712,7 +6712,7 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.ToTable("assessment_objective_c3pao_evidence_statuses", null, t =>
                         {
-                            t.HasCheckConstraint("CK_assessment_objective_c3pao_evidence_status_value", "\"Status\" IN ('Complete', 'NeedsDocumentation', 'NeedsTechnicalUpdate', 'NeedsArtifact', 'NeedMoreInformation')");
+                            t.HasCheckConstraint("CK_assessment_objective_c3pao_evidence_status_value", "\"Status\" IN ('NotSet', 'Complete', 'NeedsDocumentation', 'NeedsTechnicalUpdate', 'NeedsArtifact', 'NeedMoreInformation')");
                         });
                 });
 
@@ -6808,6 +6808,12 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(16000)
                         .HasColumnType("character varying(16000)");
 
+                    b.Property<string>("ImplementationStatementJson")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("ImplementationStatementSchemaVersion")
+                        .HasColumnType("integer");
+
                     b.Property<string>("SummaryNotesJson")
                         .HasColumnType("text");
 
@@ -6838,9 +6844,11 @@ namespace Arty.Api.Data.Tenant.Migrations
                         {
                             t.HasCheckConstraint("CK_assessment_objective_operational_state_c3pao_notes_schema", "\"C3PaoAssessmentNotesSchemaVersion\" IS NULL OR \"C3PaoAssessmentNotesSchemaVersion\" > 0");
 
+                            t.HasCheckConstraint("CK_assessment_objective_operational_state_implementation_schema", "\"ImplementationStatementSchemaVersion\" IS NULL OR \"ImplementationStatementSchemaVersion\" > 0");
+
                             t.HasCheckConstraint("CK_assessment_objective_operational_state_summary_schema", "\"SummaryNotesSchemaVersion\" IS NULL OR \"SummaryNotesSchemaVersion\" > 0");
 
-                            t.HasCheckConstraint("CK_assessment_objective_operational_state_trending", "\"TrendingDetermination\" IS NULL OR \"TrendingDetermination\" IN ('Met', 'NotMet', 'NotApplicable')");
+                            t.HasCheckConstraint("CK_assessment_objective_operational_state_trending", "\"TrendingDetermination\" IS NULL OR \"TrendingDetermination\" IN ('NotSet', 'Met', 'NotMet', 'NotApplicable')");
                         });
                 });
 
@@ -6872,7 +6880,7 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.ToTable("assessment_objective_preparation_statuses", null, t =>
                         {
-                            t.HasCheckConstraint("CK_assessment_objective_preparation_status_value", "\"Status\" IN ('Complete', 'NeedsDocumentation', 'NeedsTechnicalUpdate', 'NeedsArtifact', 'NeedMoreInformation')");
+                            t.HasCheckConstraint("CK_assessment_objective_preparation_status_value", "\"Status\" IN ('NotSet', 'Complete', 'NeedsDocumentation', 'NeedsTechnicalUpdate', 'NeedsArtifact', 'NeedMoreInformation')");
                         });
                 });
 

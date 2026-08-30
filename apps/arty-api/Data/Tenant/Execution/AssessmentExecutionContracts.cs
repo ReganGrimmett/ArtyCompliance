@@ -76,6 +76,9 @@ public sealed record AssessmentExecutionNodeResult(
         AssessmentMethods { get; init; } =
             Array.Empty<string>();
 
+    public IReadOnlyList<string>
+        PreparationStatuses { get; init; } =
+            Array.Empty<string>();
     public string? TrendingDetermination
     {
         get;

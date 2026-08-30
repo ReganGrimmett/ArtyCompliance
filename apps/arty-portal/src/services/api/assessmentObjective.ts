@@ -3,6 +3,7 @@ import {
 } from './client'
 
 export type AssessmentObjectiveStatus =
+  | 'NotSet'
   | 'Complete'
   | 'NeedsDocumentation'
   | 'NeedsTechnicalUpdate'
@@ -10,6 +11,7 @@ export type AssessmentObjectiveStatus =
   | 'NeedMoreInformation'
 
 export type AssessmentObjectiveTrendingDetermination =
+  | 'NotSet'
   | 'Met'
   | 'NotMet'
   | 'NotApplicable'
@@ -45,10 +47,16 @@ export type AssessmentObjectiveOperationalCapabilities = {
 export type AssessmentObjectiveOperationalWorkspace = {
   assessmentId: string
   assessmentFrameworkNodeId: string
+  objectiveCode: string
+  objectiveStatement: string | null
+  controlCode: string | null
+  controlStatement: string | null
+  frameworkSource: string
   preparationStatuses: AssessmentObjectiveStatus[]
   trendingDetermination:
     AssessmentObjectiveTrendingDetermination | null
-  implementationStatement: string | null
+  implementationStatement:
+    AssessmentObjectiveRichTextDocument | null
   summaryNotes:
     AssessmentObjectiveRichTextDocument | null
   c3PaoEvidenceStatuses: AssessmentObjectiveStatus[]
@@ -99,7 +107,7 @@ export type UpdateAssessmentObjectiveTrendingRequest =
 export type UpdateAssessmentObjectiveImplementationStatementRequest =
   OperationalConcurrencyRequest & {
     implementationStatement:
-      string | null
+      AssessmentObjectiveRichTextDocument | null
   }
 
 export type UpdateAssessmentObjectiveSummaryNotesRequest =

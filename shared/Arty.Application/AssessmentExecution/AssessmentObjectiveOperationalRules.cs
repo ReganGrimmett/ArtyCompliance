@@ -3,6 +3,9 @@ namespace Arty.Application.AssessmentExecution;
 public static class
     AssessmentObjectiveOperationalStatusValues
 {
+    public const string NotSet =
+        "NotSet";
+
     public const string Complete =
         "Complete";
 
@@ -22,6 +25,7 @@ public static class
         Ordered { get; } =
         new[]
         {
+            NotSet,
             Complete,
             NeedsDocumentation,
             NeedsTechnicalUpdate,
@@ -39,6 +43,9 @@ public static class
 public static class
     AssessmentObjectiveOperationalTrendingValues
 {
+    public const string NotSet =
+        "NotSet";
+
     public const string Met =
         "Met";
 
@@ -52,6 +59,7 @@ public static class
         Ordered { get; } =
         new[]
         {
+            NotSet,
             Met,
             NotMet,
             NotApplicable
@@ -99,41 +107,53 @@ public static class
         NormalizeStatusSelection(
             IEnumerable<string>? values)
     {
-        if (values is null)
-        {
-            return Array.Empty<string>();
-        }
-
         var normalized =
             new HashSet<string>(
                 StringComparer.Ordinal);
 
-        foreach (var raw in values)
+        if (values is not null)
         {
-            if (
-                string.IsNullOrWhiteSpace(
-                    raw))
+            foreach (var raw in values)
             {
-                continue;
+                if (
+                    string.IsNullOrWhiteSpace(
+                        raw))
+                {
+                    continue;
+                }
+
+                normalized.Add(
+                    ResolveStatus(
+                        raw));
             }
+        }
 
-            var canonical =
-                ResolveStatus(
-                    raw);
-
+        if (normalized.Count == 0)
+        {
             normalized.Add(
-                canonical);
+                AssessmentObjectiveOperationalStatusValues
+                    .NotSet);
+        }
+
+        if (
+            normalized.Contains(
+                AssessmentObjectiveOperationalStatusValues
+                    .NotSet) &&
+            normalized.Count > 1)
+        {
+            throw new ArgumentException(
+                "Not Set cannot be combined with another Objective preparation/evidence status.",
+                nameof(values));
         }
 
         if (
             normalized.Contains(
                 AssessmentObjectiveOperationalStatusValues
                     .Complete) &&
-            normalized.Count >
-                1)
+            normalized.Count > 1)
         {
             throw new ArgumentException(
-                "Complete cannot be combined with outstanding Objective status values.",
+                "Complete cannot be combined with outstanding Objective preparation/evidence status values.",
                 nameof(values));
         }
 
@@ -145,7 +165,7 @@ public static class
                 .ToArray();
     }
 
-    public static string?
+    public static string
         NormalizeTrendingDetermination(
             string? value)
     {
@@ -153,7 +173,9 @@ public static class
             string.IsNullOrWhiteSpace(
                 value))
         {
-            return null;
+            return
+                AssessmentObjectiveOperationalTrendingValues
+                    .NotSet;
         }
 
         var normalized =
@@ -180,9 +202,10 @@ public static class
             "Unknown Objective trending determination.");
     }
 
-    public static bool StatusSelectionsEqual(
-        IEnumerable<string>? left,
-        IEnumerable<string>? right)
+    public static bool
+        StatusSelectionsEqual(
+            IEnumerable<string>? left,
+            IEnumerable<string>? right)
     {
         var normalizedLeft =
             NormalizeStatusSelection(
@@ -192,10 +215,34 @@ public static class
             NormalizeStatusSelection(
                 right);
 
-        return normalizedLeft.SequenceEqual(
-            normalizedRight,
-            StringComparer.Ordinal);
+        return
+            normalizedLeft.SequenceEqual(
+                normalizedRight,
+                StringComparer.Ordinal);
     }
+
+    public static bool
+        IsPreparationComplete(
+            IEnumerable<string>? statuses)
+    {
+        var normalized =
+            NormalizeStatusSelection(
+                statuses);
+
+        return
+            normalized.Count == 1 &&
+            string.Equals(
+                normalized[0],
+                AssessmentObjectiveOperationalStatusValues
+                    .Complete,
+                StringComparison.Ordinal);
+    }
+
+    public static bool
+        NeedsEvidence(
+            IEnumerable<string>? statuses) =>
+        !IsPreparationComplete(
+            statuses);
 
     private static string ResolveStatus(
         string value)

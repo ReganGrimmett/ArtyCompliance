@@ -182,9 +182,9 @@ export default function AssessmentWorkspaceOverview({
         <AssessmentHomeCard
           title="Requirements"
           value={
-            `${workspace.requirements.determinedAssessableNodes} / ${workspace.requirements.totalAssessableNodes}`
+            `${workspace.requirements.completedObjectives} / ${workspace.requirements.totalObjectives}`
           }
-          description="Determined assessable objectives"
+          description="Prepared assessment objectives"
         >
           <Divider />
 

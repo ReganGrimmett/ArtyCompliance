@@ -19,9 +19,12 @@ public static class
                     {
                         table.HasCheckConstraint(
                             "CK_assessment_objective_operational_state_trending",
-                            "\"TrendingDetermination\" IS NULL OR \"TrendingDetermination\" IN ('Met', 'NotMet', 'NotApplicable')");
+                            "\"TrendingDetermination\" IS NULL OR \"TrendingDetermination\" IN ('NotSet', 'Met', 'NotMet', 'NotApplicable')");
 
-                        table.HasCheckConstraint(
+                table.HasCheckConstraint(
+                    "CK_assessment_objective_operational_state_implementation_schema",
+                    "\"ImplementationStatementSchemaVersion\" IS NULL OR \"ImplementationStatementSchemaVersion\" > 0");
+table.HasCheckConstraint(
                             "CK_assessment_objective_operational_state_summary_schema",
                             "\"SummaryNotesSchemaVersion\" IS NULL OR \"SummaryNotesSchemaVersion\" > 0");
 
@@ -45,6 +48,11 @@ public static class
                     .HasMaxLength(
                         16000);
 
+            entity.Property(
+                    x =>
+                        x.ImplementationStatementJson)
+                .HasColumnType(
+                    "text");
                 entity.Property(
                         x =>
                             x.SummaryNotesJson)
@@ -110,7 +118,7 @@ public static class
                     {
                         table.HasCheckConstraint(
                             "CK_assessment_objective_preparation_status_value",
-                            "\"Status\" IN ('Complete', 'NeedsDocumentation', 'NeedsTechnicalUpdate', 'NeedsArtifact', 'NeedMoreInformation')");
+                            "\"Status\" IN ('NotSet', 'Complete', 'NeedsDocumentation', 'NeedsTechnicalUpdate', 'NeedsArtifact', 'NeedMoreInformation')");
                     });
 
                 entity.HasKey(
@@ -156,7 +164,7 @@ public static class
                     {
                         table.HasCheckConstraint(
                             "CK_assessment_objective_c3pao_evidence_status_value",
-                            "\"Status\" IN ('Complete', 'NeedsDocumentation', 'NeedsTechnicalUpdate', 'NeedsArtifact', 'NeedMoreInformation')");
+                            "\"Status\" IN ('NotSet', 'Complete', 'NeedsDocumentation', 'NeedsTechnicalUpdate', 'NeedsArtifact', 'NeedMoreInformation')");
                     });
 
                 entity.HasKey(

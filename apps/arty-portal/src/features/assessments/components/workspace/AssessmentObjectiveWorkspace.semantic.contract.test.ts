@@ -10,6 +10,9 @@ import objectiveSource
 import connectedPanelsSource
   from './AssessmentObjectiveConnectedPanels.tsx?raw'
 
+import canonicalSectionsSource
+  from './AssessmentObjectiveCanonicalConnectedSections.tsx?raw'
+
 import modelSource
   from '../../requirements/models/assessmentObjectiveWorkspaceModel.ts?raw'
 
@@ -126,19 +129,19 @@ describe(
         expect(
           objectiveSource,
         ).toContain(
-          'Saving…',
+          'Saving...',
         )
 
         expect(
           objectiveSource,
         ).toContain(
-          'Save failed',
+          'Save Failed',
         )
 
         expect(
           objectiveSource,
         ).toContain(
-          'Conflict detected',
+          'Conflict Detected',
         )
 
         expect(
@@ -154,24 +157,37 @@ describe(
       () => {
         expect(
           connectedPanelsSource,
-        ).toMatch(
-          /discussion\s*\?\.\s*emptyState/,
+        ).toContain(
+          'getAssessmentObjectiveDiscussion',
         )
 
         expect(
-          connectedPanelsSource,
+          canonicalSectionsSource,
+        ).toContain(
+          'discussionEmptyState',
+        )
+
+        expect(
+          canonicalSectionsSource,
+        ).toContain(
+          'furtherDiscussionEmptyState',
+        )
+
+        expect(
+          canonicalSectionsSource,
+        ).toContain(
+          'No Discussion is provided for this Objective.',
+        )
+
+        expect(
+          canonicalSectionsSource,
         ).toContain(
           'No Further Discussion is provided for this Objective.',
         )
 
         expect(
-          connectedPanelsSource,
-        ).toContain(
-          'furtherDiscussion',
-        )
-
-        expect(
-          connectedPanelsSource,
+          `${connectedPanelsSource}
+${canonicalSectionsSource}`,
         ).not.toContain(
           'assessmentProcedureGuidance',
         )

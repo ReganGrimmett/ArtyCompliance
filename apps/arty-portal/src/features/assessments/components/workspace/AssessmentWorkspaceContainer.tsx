@@ -17,6 +17,10 @@ import type {
 } from "../../../../services/api/assessmentExecution"
 
 import {
+  getAssessmentExecution,
+} from "../../../../services/api/assessmentExecution"
+
+import {
   getAssessmentWorkspace,
 } from "../../../../services/api/assessmentWorkspace"
 
@@ -39,6 +43,14 @@ import {
 import AssessmentWorkspaceErrorBoundary from "./AssessmentWorkspaceErrorBoundary"
 
 import { AssessmentWorkspaceProvider } from "./AssessmentWorkspaceContext"
+
+import type {
+  AssessmentWorkspaceRecordFocus,
+} from "./AssessmentWorkspaceContextModel"
+
+import type {
+  AssessmentWorkspaceSection,
+} from "./AssessmentWorkspaceSection"
 interface Props {
   organizationId: string
   assessmentId: string
@@ -58,7 +70,17 @@ export default function AssessmentWorkspaceContainer({
   ] = useState<AssessmentWorkspaceReadModel | null>(null)
 
 
+
   const [
+    liveExecution,
+    setLiveExecution,
+  ] =
+    useState<
+      AssessmentExecutionWorkspace
+    >(
+      execution,
+    )
+const [
     error,
     setError,
   ] = useState<string | null>(null)
@@ -82,6 +104,112 @@ export default function AssessmentWorkspaceContainer({
 
   const section =
     interactionState.section
+
+
+
+  useEffect(
+    () => {
+      let active =
+        true
+
+      getAssessmentExecution(
+        organizationId,
+        assessmentId,
+      )
+        .then(
+          result => {
+            if (active) {
+              setLiveExecution(
+                result,
+              )
+            }
+          },
+        )
+        .catch(
+          () => {
+            if (active) {
+              setError(
+                'Unable to refresh assessment execution',
+              )
+            }
+          },
+        )
+
+      return () => {
+        active =
+          false
+      }
+    },
+    [
+      assessmentId,
+      organizationId,
+      workspaceRevision,
+    ],
+  )
+
+  const [
+    recordFocus,
+    setRecordFocus,
+  ] =
+    useState<
+      AssessmentWorkspaceRecordFocus | null
+    >(
+      null,
+    )
+
+  function changeSection(
+    nextSection:
+      AssessmentWorkspaceSection,
+  ) {
+    setRecordFocus(
+      null,
+    )
+
+    setInteractionState(
+      current =>
+        transitionAssessmentWorkspaceSection(
+          current,
+          nextSection,
+        ),
+    )
+  }
+
+  function openSection(
+    nextSection:
+      AssessmentWorkspaceSection,
+    recordId?:
+      string | null,
+  ) {
+    if (
+      recordId &&
+      (
+        nextSection ===
+          "evidence" ||
+        nextSection ===
+          "documents" ||
+        nextSection ===
+          "findings"
+      )
+    ) {
+      setRecordFocus({
+        section:
+          nextSection,
+        recordId,
+      })
+    } else {
+      setRecordFocus(
+        null,
+      )
+    }
+
+    setInteractionState(
+      current =>
+        transitionAssessmentWorkspaceSection(
+          current,
+          nextSection,
+        ),
+    )
+  }
 
 
   useEffect(() => {
@@ -142,16 +270,11 @@ export default function AssessmentWorkspaceContainer({
       workspace={workspace}
       organizationId={organizationId}
       assessmentId={assessmentId}
-      execution={execution}
+      execution={liveExecution}
       section={section}
-      setSection={(nextSection) =>
-        setInteractionState(current =>
-          transitionAssessmentWorkspaceSection(
-            current,
-            nextSection,
-          ),
-        )
-      }
+      focus={recordFocus}
+      setSection={changeSection}
+      openSection={openSection}
       refreshWorkspace={() =>
         setWorkspaceRevision(
           current =>
@@ -171,18 +294,11 @@ export default function AssessmentWorkspaceContainer({
             organizationId={organizationId}
             assessmentId={assessmentId}
             workspace={workspace}
-            execution={execution}
+            execution={liveExecution}
             overviewNavigation={
               <AssessmentWorkspaceNavigation
                 value={section}
-                onChange={(nextSection) =>
-                  setInteractionState(current =>
-                    transitionAssessmentWorkspaceSection(
-                      current,
-                      nextSection,
-                    ),
-                  )
-                }
+                onChange={changeSection}
               />
             }
           />
@@ -191,14 +307,7 @@ export default function AssessmentWorkspaceContainer({
         <>
           <AssessmentWorkspaceNavigation
             value={section}
-            onChange={(nextSection) =>
-              setInteractionState(current =>
-                transitionAssessmentWorkspaceSection(
-                  current,
-                  nextSection,
-                ),
-              )
-            }
+            onChange={changeSection}
           />
 
           <AssessmentWorkspaceErrorBoundary>
@@ -207,7 +316,7 @@ export default function AssessmentWorkspaceContainer({
               organizationId={organizationId}
               assessmentId={assessmentId}
               workspace={workspace}
-              execution={execution}
+              execution={liveExecution}
             />
           </AssessmentWorkspaceErrorBoundary>
         </>

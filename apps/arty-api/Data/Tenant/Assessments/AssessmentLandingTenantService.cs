@@ -1,4 +1,5 @@
 using Arty.Api.Data.Tenant.Entities;
+using Arty.Api.Data.Tenant.Execution;
 using Arty.Api.Data.Tenant.WorkManagement;
 using Microsoft.EntityFrameworkCore;
 
@@ -483,6 +484,14 @@ public sealed class AssessmentLandingTenantService
                 Array.Empty<
                     AssessmentLandingFrameworkNodeProjection>();
 
+        IReadOnlyDictionary<
+            Guid,
+            IReadOnlyCollection<string>>
+            preparationStatusesByNodeId =
+                new Dictionary<
+                    Guid,
+                    IReadOnlyCollection<string>>();
+
         IReadOnlyList<
             AssessmentLandingResourceProjection>
             resourceRows =
@@ -512,6 +521,42 @@ public sealed class AssessmentLandingTenantService
                                 node.Determination))
                     .ToListAsync(
                         cancellationToken);
+
+            /*
+             * Readiness is an Objective Preparation projection.
+             * Load canonical operational states for the current
+             * landing page in one query and reuse them for all
+             * Domain / Control / Objective readiness rollups.
+             */
+            var objectiveOperationalStates =
+                await _db.Set<
+                        AssessmentObjectiveOperationalState>()
+                    .AsNoTracking()
+                    .Include(
+                        state =>
+                            state.PreparationStatuses)
+                    .Where(
+                        state =>
+                            pageAssessmentIds
+                                .Contains(
+                                    state.AssessmentId))
+                    .ToListAsync(
+                        cancellationToken);
+
+            preparationStatusesByNodeId =
+                objectiveOperationalStates
+                    .ToDictionary(
+                        state =>
+                            state.AssessmentFrameworkNodeId,
+                        state =>
+                            (
+                                IReadOnlyCollection<string>
+                            )
+                            state.PreparationStatuses
+                                .Select(
+                                    status =>
+                                        status.Status)
+                                .ToArray());
 
             resourceRows =
                 await (
@@ -557,9 +602,9 @@ public sealed class AssessmentLandingTenantService
                     group =>
                         group.Key,
                     group =>
-                        BuildReadinessBreakdown(
-                            group.ToArray()));
-
+                        AssessmentLandingReadinessBuilder.Build(
+                            group.ToArray(),
+                            preparationStatusesByNodeId));
         var primaryResourcesByAssessment =
             resourceRows
                 .GroupBy(
@@ -1066,20 +1111,6 @@ public sealed class AssessmentLandingTenantService
                     char.ToLowerInvariant)
                 .ToArray());
     }
-
-    private sealed record AssessmentLandingReadinessBreakdown(
-        AssessmentLandingReadinessCounts Domains,
-        AssessmentLandingReadinessCounts Controls,
-        AssessmentLandingReadinessCounts Objectives);
-
-    private sealed record AssessmentLandingFrameworkNodeProjection(
-        Guid AssessmentId,
-        Guid Id,
-        Guid? ParentAssessmentNodeId,
-        string CanonicalType,
-        string DisplayType,
-        bool IsAssessable,
-        string? Determination);
 
     private sealed record AssessmentLandingResourceProjection(
         Guid AssessmentId,

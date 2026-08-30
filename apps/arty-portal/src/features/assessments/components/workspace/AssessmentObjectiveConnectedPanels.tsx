@@ -11,14 +11,14 @@ import {
   MenuItem,
   Paper,
   Stack,
+  TextField,
+  Typography,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  TextField,
-  Typography,
 } from '@mui/material'
 
 import {
@@ -53,6 +53,26 @@ import {
   getAssessmentObjectivePoamPlanOptions,
 } from '../../../../services/api/assessmentObjectiveConnected'
 
+import {
+  getAssessmentConfiguration,
+  type AssessmentConfigurationResource,
+} from '../../../../services/api/assessmentConfiguration'
+import {
+  ObjectiveArtifactsSection,
+  ObjectiveDiscussionSection,
+  ObjectiveDocumentationSection,
+  ObjectiveFindingsPoamSection,
+  ObjectiveTasksSection,
+} from './AssessmentObjectiveCanonicalConnectedSections'
+import {
+  objectiveHistoryActionLabel,
+  objectiveHistoryActorLabel,
+  objectiveHistoryChangeRows,
+  objectiveHistoryDetailLabel,
+  objectiveHistoryLabelToken,
+  objectiveHistoryOrganizationLabel,
+  objectiveHistoryRawPayload,
+} from './assessmentObjectiveHistoryPresentation'
 import type {
   AssessmentObjectiveWorkspaceTab,
 } from '../../requirements/models/assessmentObjectiveWorkspaceModel'
@@ -81,7 +101,9 @@ type Props = {
       | 'documents'
       | 'findings'
       | 'tasks',
-  ) => void
+      recordId?:
+      string | null,
+) => void
 }
 
 const connectedTabs =
@@ -503,6 +525,23 @@ export default function AssessmentObjectiveConnectedPanels({
     )
 
   const [
+    resources,
+    setResources,
+  ] =
+    useState<
+      AssessmentConfigurationResource[]
+    >(
+      [],
+    )
+
+  const [
+    taskOwnerAssignmentId,
+    setTaskOwnerAssignmentId,
+  ] =
+    useState(
+      '',
+    )
+  const [
     taskOpen,
     setTaskOpen,
   ] =
@@ -564,6 +603,66 @@ export default function AssessmentObjectiveConnectedPanels({
       null,
     )
 
+  useEffect(
+    () => {
+      let cancelled =
+        false
+
+      const loadAssessmentResources =
+        async () => {
+          try {
+            const configuration =
+              await getAssessmentConfiguration(
+                organizationId,
+                assessmentId,
+              )
+
+            if (cancelled) {
+              return
+            }
+
+            setResources(
+              configuration.resources,
+            )
+
+            setTaskOwnerAssignmentId(
+              current =>
+                current &&
+                configuration.resources.some(
+                  resource =>
+                    resource.assignmentId ===
+                    current,
+                )
+                  ? current
+                  : '',
+            )
+          } catch {
+            if (cancelled) {
+              return
+            }
+
+            setResources(
+              [],
+            )
+
+            setTaskOwnerAssignmentId(
+              '',
+            )
+          }
+        }
+
+      void loadAssessmentResources()
+
+      return () => {
+        cancelled =
+          true
+      }
+    },
+    [
+      organizationId,
+      assessmentId,
+    ],
+  )
   const load =
     useCallback(
       async () => {
@@ -975,6 +1074,27 @@ export default function AssessmentObjectiveConnectedPanels({
       return
     }
 
+    const taskOwner =
+      taskOwnerAssignmentId
+        ? resources.find(
+            resource =>
+              resource.assignmentId ===
+              taskOwnerAssignmentId,
+          ) ??
+          null
+        : null
+
+    if (
+      taskOwnerAssignmentId &&
+      !taskOwner
+    ) {
+      setTaskError(
+        'The selected assignee is no longer assigned to this Assessment. Select another assignee or leave the Task unassigned.',
+      )
+
+      return
+    }
+
     setTaskSubmitting(
       true,
     )
@@ -999,8 +1119,11 @@ export default function AssessmentObjectiveConnectedPanels({
           priority:
             taskPriority,
           ownerUserId:
+            taskOwner?.userId ??
             null,
           ownerResourceRoleDefinitionId:
+            taskOwner
+              ?.resourceRoleDefinitionId ??
             null,
           startAtUtc:
             null,
@@ -1030,6 +1153,11 @@ export default function AssessmentObjectiveConnectedPanels({
       )
 
       setTaskDueAt(
+        '',
+      )
+
+
+      setTaskOwnerAssignmentId(
         '',
       )
 
@@ -1122,896 +1250,112 @@ export default function AssessmentObjectiveConnectedPanels({
 
       {activeTab ===
         'artifacts' && (
-        <Paper
-          variant="outlined"
-          sx={{
-            p: {
-              xs:
-                2,
-              md:
-                2.5,
-            },
-          }}
-        >
-          <Stack
-            spacing={2}
-          >
-            <SectionHeader
-              title="Artifacts"
-              description="Canonical Assessment Artifacts associated with this Objective."
-              count={
-                connected
-                  .artifacts
-                  .canView
-                  ? connected
-                      .artifacts
-                      .items
-                      .length
-                  : undefined
-              }
-            >
-              {capabilities
-                .canViewArtifacts && (
-                <Button
-                  variant="outlined"
-                  onClick={() =>
-                    onOpenSection(
-                      'evidence',
-                    )
-                  }
-                >
-                  Open Assessment Artifacts
-                </Button>
-              )}
-            </SectionHeader>
-
-            {!connected
-              .artifacts
-              .canView ? (
-              <Alert
-                severity="info"
-              >
-                Artifact access is not available in the current security context.
-              </Alert>
-            ) : connected
-                .artifacts
-                .items
-                .length ===
-              0 ? (
-              <EmptyState>
-                No Artifacts are associated with this Objective.
-              </EmptyState>
-            ) : (
-              <TableContainer>
-                <Table
-                  size="small"
-                >
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>
-                        Artifact
-                      </TableCell>
-
-                      <TableCell>
-                        Type
-                      </TableCell>
-
-                      <TableCell>
-                        Relationship
-                      </TableCell>
-
-                      <TableCell>
-                        Reference
-                      </TableCell>
-
-                      <TableCell>
-                        Collection
-                      </TableCell>
-                    </TableRow>
-                  </TableHead>
-
-                  <TableBody>
-                    {connected
-                      .artifacts
-                      .items
-                      .map(
-                        item => (
-                          <TableRow
-                            key={
-                              item.relationshipId
-                            }
-                            hover
-                          >
-                            <TableCell>
-                              <Typography
-                                variant="body2"
-                                sx={{
-                                  fontWeight:
-                                    700,
-                                }}
-                              >
-                                {item.name}
-                              </Typography>
-                            </TableCell>
-
-                            <TableCell>
-                              {item.artifactType}
-                            </TableCell>
-
-                            <TableCell>
-                              {item.relationshipType}
-                            </TableCell>
-
-                            <TableCell>
-                              {item.referenceMode}
-                            </TableCell>
-
-                            <TableCell>
-                              <Chip
-                                size="small"
-                                variant="outlined"
-                                label={
-                                  item.isCollected
-                                    ? 'Collected'
-                                    : 'Not Collected'
-                                }
-                              />
-                            </TableCell>
-                          </TableRow>
-                        ),
-                      )}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            )}
-          </Stack>
-        </Paper>
+        <ObjectiveArtifactsSection
+          section={
+            connected.artifacts
+          }
+          onOpen={() =>
+            onOpenSection(
+              'evidence',
+            )
+          }
+          onOpenRecord={
+            artifactId =>
+              onOpenSection(
+                'evidence',
+                artifactId,
+              )
+          }        />
       )}
-
       {activeTab ===
         'documentation' && (
-        <Paper
-          variant="outlined"
-          sx={{
-            p: {
-              xs:
-                2,
-              md:
-                2.5,
-            },
-          }}
-        >
-          <Stack
-            spacing={2}
-          >
-            <SectionHeader
-              title="Documentation"
-              description="Canonical governed Documents mapped to this Objective. No Objective-local Document copy is created."
-              count={
-                connected
-                  .documentation
-                  .canView
-                  ? connected
-                      .documentation
-                      .items
-                      .length
-                  : undefined
-              }
-            >
-              {capabilities
-                .canViewDocumentation && (
-                <Button
-                  variant="outlined"
-                  onClick={() =>
-                    onOpenSection(
-                      'documents',
-                    )
-                  }
-                >
-                  Open Assessment Documents
-                </Button>
-              )}
-            </SectionHeader>
-
-            {!connected
-              .documentation
-              .canView ? (
-              <Alert
-                severity="info"
-              >
-                Document access is not available in the current security context.
-              </Alert>
-            ) : connected
-                .documentation
-                .items
-                .length ===
-              0 ? (
-              <EmptyState>
-                No Documentation is associated with this Objective.
-              </EmptyState>
-            ) : (
-              <TableContainer>
-                <Table
-                  size="small"
-                >
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>
-                        Document
-                      </TableCell>
-
-                      <TableCell>
-                        State
-                      </TableCell>
-
-                      <TableCell>
-                        Relationship
-                      </TableCell>
-
-                      <TableCell>
-                        Page
-                      </TableCell>
-                    </TableRow>
-                  </TableHead>
-
-                  <TableBody>
-                    {connected
-                      .documentation
-                      .items
-                      .map(
-                        item => (
-                          <TableRow
-                            key={
-                              item.mappingId
-                            }
-                            hover
-                          >
-                            <TableCell>
-                              <Typography
-                                variant="body2"
-                                sx={{
-                                  fontWeight:
-                                    700,
-                                }}
-                              >
-                                {item.title}
-                              </Typography>
-                            </TableCell>
-
-                            <TableCell>
-                              <Chip
-                                size="small"
-                                variant="outlined"
-                                label={
-                                  item.workflowState
-                                }
-                              />
-                            </TableCell>
-
-                            <TableCell>
-                              {item.relationshipType}
-                            </TableCell>
-
-                            <TableCell>
-                              {item.pageStart ??
-                                '—'}
-                            </TableCell>
-                          </TableRow>
-                        ),
-                      )}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            )}
-          </Stack>
-        </Paper>
+        <ObjectiveDocumentationSection
+          section={
+            connected.documentation
+          }
+          onOpen={() =>
+            onOpenSection(
+              'documents',
+            )
+          }
+          onOpenRecord={
+            managedDocumentId =>
+              onOpenSection(
+                'documents',
+                managedDocumentId,
+              )
+          }        />
       )}
-
       {activeTab ===
         'discussion' && (
-        <Paper
-          variant="outlined"
-          sx={{
-            p: {
-              xs:
-                2,
-              md:
-                3,
-            },
-          }}
-        >
-          <Stack
-            spacing={2}
-          >
-            <SectionHeader
-              title="Discussion"
-              description="Authoritative framework Discussion and Further Discussion source material."
-            />
-
-            {!discussion ||
-            !discussion
-              .sourceAvailable ? (
-              <EmptyState>
-                {discussion
-                  ?.emptyState ??
-                  'No Further Discussion is provided for this Objective.'}
-              </EmptyState>
-            ) : (
-              <>
-                {discussion
-                  .discussion && (
-                  <Box>
-                    <Typography
-                      variant="subtitle2"
-                      sx={{
-                        fontWeight:
-                          750,
-                      }}
-                    >
-                      Discussion
-                    </Typography>
-
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        mt:
-                          0.75,
-                        whiteSpace:
-                          'pre-wrap',
-                        lineHeight:
-                          1.7,
-                      }}
-                    >
-                      {discussion.discussion}
-                    </Typography>
-                  </Box>
-                )}
-
-                {discussion
-                  .furtherDiscussion && (
-                  <Box>
-                    <Typography
-                      variant="subtitle2"
-                      sx={{
-                        fontWeight:
-                          750,
-                      }}
-                    >
-                      Further Discussion
-                    </Typography>
-
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        mt:
-                          0.75,
-                        whiteSpace:
-                          'pre-wrap',
-                        lineHeight:
-                          1.7,
-                      }}
-                    >
-                      {discussion.furtherDiscussion}
-                    </Typography>
-                  </Box>
-                )}
-              </>
-            )}
-          </Stack>
-        </Paper>
+        <ObjectiveDiscussionSection
+          discussion={
+            discussion
+          }
+        />
       )}
-
       {activeTab ===
         'findings' && (
-        <Stack
-          spacing={2}
-        >
-          <Paper
-            variant="outlined"
-            sx={{
-              p: {
-                xs:
-                  2,
-                md:
-                  2.5,
-              },
-            }}
-          >
-            <Stack
-              spacing={2}
-            >
-              <SectionHeader
-                title="Findings / POA&M"
-                description="Canonical Findings and remediation records linked to this Objective."
-                count={
-                  (
-                    connected
-                      .findings
-                      .canView
-                      ? connected
-                          .findings
-                          .items
-                          .length
-                      : 0
-                  ) +
-                  (
-                    capabilities
-                      .canViewPoam
-                      ? poam.length
-                      : 0
-                  )
-                }
-              >
-                {capabilities
-                  .canCreateFinding && (
-                  <Button
-                    variant="contained"
-                    onClick={() =>
-                      setFindingOpen(
-                        true,
-                      )
-                    }
-                  >
-                    + Create Finding
-                  </Button>
-                )}
-
-                {capabilities
-                  .canCreatePoam && (
-                  <Button
-                    variant="outlined"
-                    disabled={
-                      poamPlans.length ===
-                      0
-                    }
-                    onClick={() =>
-                      setPoamOpen(
-                        true,
-                      )
-                    }
-                  >
-                    + Create POA&M
-                  </Button>
-                )}
-
-                <Button
-                  variant="text"
-                  onClick={() =>
-                    onOpenSection(
-                      'findings',
-                    )
-                  }
-                >
-                  Open Workspace
-                </Button>
-              </SectionHeader>
-
-              {capabilities
-                .canCreatePoam &&
-                poamPlans.length ===
-                  0 && (
-                  <Alert
-                    severity="info"
-                  >
-                    Create a canonical Assessment POA&M plan before adding an Objective POA&M item.
-                  </Alert>
-                )}
-            </Stack>
-          </Paper>
-
-          <Paper
-            variant="outlined"
-            sx={{
-              p: {
-                xs:
-                  2,
-                md:
-                  2.5,
-              },
-            }}
-          >
-            <Stack
-              spacing={1.5}
-            >
-              <Typography
-                variant="subtitle1"
-                sx={{
-                  fontWeight:
-                    750,
-                }}
-              >
-                Findings
-              </Typography>
-
-              {!connected
-                .findings
-                .canView ? (
-                <Alert
-                  severity="info"
-                >
-                  Finding access is not available in the current security context.
-                </Alert>
-              ) : connected
-                  .findings
-                  .items
-                  .length ===
-                0 ? (
-                <EmptyState>
-                  No Findings are linked to this Objective.
-                </EmptyState>
-              ) : (
-                <TableContainer>
-                  <Table
-                    size="small"
-                  >
-                    <TableHead>
-                      <TableRow>
-                        <TableCell>
-                          Reference
-                        </TableCell>
-
-                        <TableCell>
-                          Title
-                        </TableCell>
-
-                        <TableCell>
-                          Type
-                        </TableCell>
-
-                        <TableCell>
-                          Severity
-                        </TableCell>
-
-                        <TableCell>
-                          State
-                        </TableCell>
-                      </TableRow>
-                    </TableHead>
-
-                    <TableBody>
-                      {connected
-                        .findings
-                        .items
-                        .map(
-                          item => (
-                            <TableRow
-                              key={
-                                item.findingId
-                              }
-                              hover
-                            >
-                              <TableCell>
-                                {item.referenceCode}
-                              </TableCell>
-
-                              <TableCell>
-                                <Typography
-                                  variant="body2"
-                                  sx={{
-                                    fontWeight:
-                                      700,
-                                  }}
-                                >
-                                  {item.title}
-                                </Typography>
-                              </TableCell>
-
-                              <TableCell>
-                                {item.findingTypeKey}
-                              </TableCell>
-
-                              <TableCell>
-                                {item.severityKey ??
-                                  '—'}
-                              </TableCell>
-
-                              <TableCell>
-                                <Chip
-                                  size="small"
-                                  variant="outlined"
-                                  label={
-                                    item.lifecycleState
-                                  }
-                                />
-                              </TableCell>
-                            </TableRow>
-                          ),
-                        )}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
-              )}
-            </Stack>
-          </Paper>
-
-          {capabilities
-            .canViewPoam && (
-            <Paper
-              variant="outlined"
-              sx={{
-                p: {
-                  xs:
-                    2,
-                  md:
-                    2.5,
-                },
-              }}
-            >
-              <Stack
-                spacing={1.5}
-              >
-                <Typography
-                  variant="subtitle1"
-                  sx={{
-                    fontWeight:
-                      750,
-                  }}
-                >
-                  POA&M
-                </Typography>
-
-                {poam.length ===
-                  0 ? (
-                  <EmptyState>
-                    No POA&M items are linked to this Objective.
-                  </EmptyState>
-                ) : (
-                  <TableContainer>
-                    <Table
-                      size="small"
-                    >
-                      <TableHead>
-                        <TableRow>
-                          <TableCell>
-                            Plan
-                          </TableCell>
-
-                          <TableCell>
-                            Item
-                          </TableCell>
-
-                          <TableCell>
-                            Status
-                          </TableCell>
-
-                          <TableCell>
-                            Eligibility
-                          </TableCell>
-
-                          <TableCell>
-                            Target
-                          </TableCell>
-                        </TableRow>
-                      </TableHead>
-
-                      <TableBody>
-                        {poam.map(
-                          item => (
-                            <TableRow
-                              key={
-                                item.itemId
-                              }
-                              hover
-                            >
-                              <TableCell>
-                                {item.planKey}
-                              </TableCell>
-
-                              <TableCell>
-                                <Typography
-                                  variant="body2"
-                                  sx={{
-                                    fontWeight:
-                                      700,
-                                  }}
-                                >
-                                  {item.title}
-                                </Typography>
-                              </TableCell>
-
-                              <TableCell>
-                                <Chip
-                                  size="small"
-                                  variant="outlined"
-                                  label={
-                                    item.status
-                                  }
-                                />
-                              </TableCell>
-
-                              <TableCell>
-                                {item.eligibilityState}
-                              </TableCell>
-
-                              <TableCell>
-                                {formatDateTime(
-                                  item.targetCompletionDateUtc,
-                                )}
-                              </TableCell>
-                            </TableRow>
-                          ),
-                        )}
-                      </TableBody>
-                    </Table>
-                  </TableContainer>
-                )}
-              </Stack>
-            </Paper>
-          )}
-        </Stack>
+        <ObjectiveFindingsPoamSection
+          findings={
+            connected.findings
+          }
+          poam={
+            poam
+          }
+          capabilities={
+            capabilities
+          }
+          hasPoamPlans={
+            poamPlans.length >
+            0
+          }
+          onCreateFinding={() =>
+            setFindingOpen(
+              true,
+            )
+          }
+          onCreatePoam={() =>
+            setPoamOpen(
+              true,
+            )
+          }
+          onOpen={() =>
+            onOpenSection(
+              'findings',
+            )
+          }
+          onOpenRecord={
+            findingId =>
+              onOpenSection(
+                'findings',
+                findingId,
+              )
+          }        />
       )}
-
       {activeTab ===
         'tasks' && (
-        <Paper
-          variant="outlined"
-          sx={{
-            p: {
-              xs:
-                2,
-              md:
-                2.5,
-            },
-          }}
-        >
-          <Stack
-            spacing={2}
-          >
-            <SectionHeader
-              title="Tasks"
-              description="Canonical Work Items linked to this Assessment Objective."
-              count={
-                connected
-                  .tasks
-                  .canView
-                  ? connected
-                      .tasks
-                      .items
-                      .length
-                  : undefined
-              }
-            >
-              {capabilities
-                .canCreateTask && (
-                <Button
-                  variant="contained"
-                  onClick={() =>
-                    setTaskOpen(
-                      true,
-                    )
-                  }
-                >
-                  + Create Task
-                </Button>
-              )}
-
-              <Button
-                variant="text"
-                onClick={() =>
-                  onOpenSection(
-                    'tasks',
-                  )
-                }
-              >
-                Open Tasks
-              </Button>
-            </SectionHeader>
-
-            {!connected
-              .tasks
-              .canView ? (
-              <Alert
-                severity="info"
-              >
-                Task access is not available in the current security context.
-              </Alert>
-            ) : connected
-                .tasks
-                .items
-                .length ===
-              0 ? (
-              <EmptyState>
-                No Tasks are linked to this Objective.
-              </EmptyState>
-            ) : (
-              <TableContainer>
-                <Table
-                  size="small"
-                >
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>
-                        Task
-                      </TableCell>
-
-                      <TableCell>
-                        Status
-                      </TableCell>
-
-                      <TableCell>
-                        Priority
-                      </TableCell>
-
-                      <TableCell>
-                        Owner
-                      </TableCell>
-
-                      <TableCell>
-                        Due
-                      </TableCell>
-                    </TableRow>
-                  </TableHead>
-
-                  <TableBody>
-                    {connected
-                      .tasks
-                      .items
-                      .map(
-                        item => (
-                          <TableRow
-                            key={
-                              item.workItemId
-                            }
-                            hover
-                          >
-                            <TableCell>
-                              <Stack
-                                spacing={0.25}
-                              >
-                                <Typography
-                                  variant="body2"
-                                  sx={{
-                                    fontWeight:
-                                      700,
-                                  }}
-                                >
-                                  {item.title}
-                                </Typography>
-
-                                <Typography
-                                  variant="caption"
-                                  color="text.secondary"
-                                >
-                                  {item.workItemKey}
-                                </Typography>
-                              </Stack>
-                            </TableCell>
-
-                            <TableCell>
-                              <Chip
-                                size="small"
-                                variant="outlined"
-                                label={
-                                  item.status
-                                }
-                              />
-                            </TableCell>
-
-                            <TableCell>
-                              {item.priority}
-                            </TableCell>
-
-                            <TableCell>
-                              {item.ownerUserId ??
-                                'Unassigned'}
-                            </TableCell>
-
-                            <TableCell>
-                              {formatDateTime(
-                                item.dueAtUtc,
-                              )}
-                            </TableCell>
-                          </TableRow>
-                        ),
-                      )}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            )}
-          </Stack>
-        </Paper>
+        <ObjectiveTasksSection
+          section={
+            connected.tasks
+          }
+          capabilities={
+            capabilities
+          }
+          resources={
+            resources
+          }          onCreateTask={() =>
+            setTaskOpen(
+              true,
+            )
+          }
+          onOpen={() =>
+            onOpenSection(
+              'tasks',
+            )
+          }
+        />
       )}
-
       {activeTab ===
         'history' && (
         <Paper
@@ -2056,96 +1400,301 @@ export default function AssessmentObjectiveConnectedPanels({
                 spacing={1}
               >
                 {history.map(
-                  item => (
-                    <Paper
-                      key={
-                        item.id
-                      }
-                      variant="outlined"
-                      sx={{
-                        p:
-                          1.75,
-                      }}
-                    >
-                      <Stack
-                        spacing={0.75}
+                  item => {
+                    const changes =
+                      objectiveHistoryChangeRows(
+                        item,
+                      )
+
+                    return (
+                      <Paper
+                        key={
+                          item.id
+                        }
+                        variant="outlined"
+                        sx={{
+                          p:
+                            1.75,
+                        }}
                       >
                         <Stack
-                          direction={{
-                            xs:
-                              'column',
-                            sm:
-                              'row',
-                          }}
-                          spacing={1}
-                          sx={{
-                            justifyContent:
-                              'space-between',
-                          }}
+                          spacing={1.25}
                         >
-                          <Box>
-                            <Stack
-                              direction="row"
-                              spacing={0.75}
-                              sx={{
-                                alignItems:
-                                  'center',
-                                flexWrap:
-                                  'wrap',
-                              }}
-                            >
-                              <Chip
-                                size="small"
-                                label={
-                                  item.source
-                                }
-                              />
-
-                              <Typography
-                                variant="body2"
+                          <Stack
+                            direction={{
+                              xs:
+                                'column',
+                              sm:
+                                'row',
+                            }}
+                            spacing={1}
+                            sx={{
+                              justifyContent:
+                                'space-between',
+                              gap:
+                                1,
+                            }}
+                          >
+                            <Box>
+                              <Stack
+                                direction="row"
+                                spacing={0.75}
                                 sx={{
-                                  fontWeight:
-                                    750,
+                                  alignItems:
+                                    'center',
+                                  flexWrap:
+                                    'wrap',
                                 }}
                               >
-                                {item.action}
-                              </Typography>
-                            </Stack>
+                                <Chip
+                                  size="small"
+                                  label={
+                                    item.source
+                                  }
+                                />
+
+                                <Typography
+                                  variant="body2"
+                                  sx={{
+                                    fontWeight:
+                                      750,
+                                  }}
+                                >
+                                  {objectiveHistoryActionLabel(
+                                    item.action,
+                                  )}
+                                </Typography>
+                              </Stack>
+                            </Box>
 
                             <Typography
                               variant="caption"
                               color="text.secondary"
                             >
-                              {item.entityType} · {item.entityId}
+                              {formatDateTime(
+                                item.occurredAtUtc,
+                              )}
                             </Typography>
-                          </Box>
+                          </Stack>
 
-                          <Typography
-                            variant="caption"
-                            color="text.secondary"
+                          <Stack
+                            direction={{
+                              xs:
+                                'column',
+                              lg:
+                                'row',
+                            }}
+                            spacing={{
+                              xs:
+                                0.5,
+                              lg:
+                                2,
+                            }}
+                            sx={{
+                              flexWrap:
+                                'wrap',
+                            }}
                           >
-                            {formatDateTime(
-                              item.occurredAtUtc,
-                            )}
-                          </Typography>
-                        </Stack>
+                            <Typography
+                              variant="body2"
+                            >
+                              <Box
+                                component="span"
+                                sx={{
+                                  fontWeight:
+                                    700,
+                                }}
+                              >
+                                Actor:
+                              </Box>{' '}
+                              {objectiveHistoryActorLabel(
+                                item,
+                              )}
+                            </Typography>
 
-                        <Typography
-                          variant="caption"
-                          color="text.secondary"
-                        >
-                          Actor: {item.actorUserId ?? '—'} · Actor Organization: {item.actorOrganizationId ?? '—'} · Target Organization: {item.targetOrganizationId ?? '—'} · Access Path: {item.accessPath ?? '—'}
-                        </Typography>
+                            <Typography
+                              variant="body2"
+                            >
+                              <Box
+                                component="span"
+                                sx={{
+                                  fontWeight:
+                                    700,
+                                }}
+                              >
+                                Actor Organization:
+                              </Box>{' '}
+                              {objectiveHistoryOrganizationLabel(
+                                item.actorOrganizationName,
+                                item.actorOrganizationId,
+                              )}
+                            </Typography>
 
-                        {(item.beforeJson ||
-                          item.afterJson ||
-                          item.detailJson) && (
+                            <Typography
+                              variant="body2"
+                            >
+                              <Box
+                                component="span"
+                                sx={{
+                                  fontWeight:
+                                    700,
+                                }}
+                              >
+                                Target Organization:
+                              </Box>{' '}
+                              {objectiveHistoryOrganizationLabel(
+                                item.targetOrganizationName,
+                                item.targetOrganizationId,
+                              )}
+                            </Typography>
+                          </Stack>
+
+                          {(item.accessPath ||
+                            item.designation) && (
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                            >
+                              Access Path:{' '}
+                              {item.accessPath
+                                ? objectiveHistoryLabelToken(
+                                    item.accessPath,
+                                  )
+                                : '—'}
+                              {' · '}
+                              Designation:{' '}
+                              {item.designation
+                                ? objectiveHistoryLabelToken(
+                                    item.designation,
+                                  )
+                                : '—'}
+                            </Typography>
+                          )}
+
+                          {changes.length >
+                            0 && (
+                            <TableContainer
+                              sx={{
+                                border:
+                                  1,
+                                borderColor:
+                                  'divider',
+                                borderRadius:
+                                  1,
+                              }}
+                            >
+                              <Table
+                                size="small"
+                                aria-label="Objective History changes"
+                              >
+                                <TableHead>
+                                  <TableRow>
+                                    <TableCell>
+                                      Field
+                                    </TableCell>
+
+                                    <TableCell>
+                                      Previous
+                                    </TableCell>
+
+                                    <TableCell>
+                                      New
+                                    </TableCell>
+                                  </TableRow>
+                                </TableHead>
+
+                                <TableBody>
+                                  {changes.map(
+                                    (
+                                      change,
+                                      index,
+                                    ) => (
+                                      <TableRow
+                                        key={`${item.id}-${change.field}-${index}`}
+                                      >
+                                        <TableCell
+                                          sx={{
+                                            fontWeight:
+                                              700,
+                                            verticalAlign:
+                                              'top',
+                                            width:
+                                              '26%',
+                                          }}
+                                        >
+                                          {change.field}
+                                        </TableCell>
+
+                                        <TableCell
+                                          sx={{
+                                            verticalAlign:
+                                              'top',
+                                            overflowWrap:
+                                              'anywhere',
+                                          }}
+                                        >
+                                          {change.previous}
+                                        </TableCell>
+
+                                        <TableCell
+                                          sx={{
+                                            verticalAlign:
+                                              'top',
+                                            overflowWrap:
+                                              'anywhere',
+                                          }}
+                                        >
+                                          {change.next}
+                                        </TableCell>
+                                      </TableRow>
+                                    ),
+                                  )}
+                                </TableBody>
+                              </Table>
+                            </TableContainer>
+                          )}
+
+                          {item.detailJson && (
+                            <Box
+                              sx={{
+                                p:
+                                  1.25,
+                                bgcolor:
+                                  'action.hover',
+                                borderRadius:
+                                  1,
+                              }}
+                            >
+                              <Typography
+                                variant="caption"
+                                sx={{
+                                  display:
+                                    'block',
+                                  fontWeight:
+                                    700,
+                                  mb:
+                                    0.4,
+                                }}
+                              >
+                                Details
+                              </Typography>
+
+                              <Typography
+                                variant="body2"
+                                sx={{
+                                  overflowWrap:
+                                    'anywhere',
+                                }}
+                              >
+                                {objectiveHistoryDetailLabel(
+                                  item.detailJson,
+                                )}
+                              </Typography>
+                            </Box>
+                          )}
+
                           <Box
                             component="details"
-                            sx={{
-                              mt:
-                                0.5,
-                            }}
                           >
                             <Typography
                               component="summary"
@@ -2157,7 +1706,7 @@ export default function AssessmentObjectiveConnectedPanels({
                                   700,
                               }}
                             >
-                              Change details
+                              Audit provenance
                             </Typography>
 
                             <Box
@@ -2183,28 +1732,15 @@ export default function AssessmentObjectiveConnectedPanels({
                                   'anywhere',
                               }}
                             >
-                              {JSON.stringify(
-                                {
-                                  before:
-                                    item.beforeJson,
-                                  after:
-                                    item.afterJson,
-                                  detail:
-                                    item.detailJson,
-                                  designation:
-                                    item.designation,
-                                  accessGrantId:
-                                    item.accessGrantId,
-                                },
-                                null,
-                                2,
+                              {objectiveHistoryRawPayload(
+                                item,
                               )}
                             </Box>
                           </Box>
-                        )}
-                      </Stack>
-                    </Paper>
-                  ),
+                        </Stack>
+                      </Paper>
+                    )
+                  },
                 )}
               </Stack>
             )}
@@ -2630,6 +2166,50 @@ export default function AssessmentObjectiveConnectedPanels({
               }
             />
 
+            <TextField
+              select
+              label="Assignee"
+              value={
+                taskOwnerAssignmentId
+              }
+              onChange={
+                event =>
+                  setTaskOwnerAssignmentId(
+                    event.target.value,
+                  )
+              }
+              helperText={
+                resources.length > 0
+                  ? 'Optional. Assignees are limited to Assessment resource assignments.'
+                  : 'No Assessment resource assignments are currently available. The Task can remain unassigned.'
+              }
+            >
+              <MenuItem
+                value=""
+              >
+                Unassigned
+              </MenuItem>
+
+              {resources.map(
+                resource => (
+                  <MenuItem
+                    key={
+                      resource.assignmentId
+                    }
+                    value={
+                      resource.assignmentId
+                    }
+                  >
+                    {resource.displayName}
+                    {' · '}
+                    {resource.roleName}
+                    {resource.isPrimary
+                      ? ' · Primary'
+                      : ''}
+                  </MenuItem>
+                ),
+              )}
+            </TextField>
             <TextField
               select
               label="Priority"

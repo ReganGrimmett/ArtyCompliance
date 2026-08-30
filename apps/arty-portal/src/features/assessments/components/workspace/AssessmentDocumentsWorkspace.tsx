@@ -1,4 +1,5 @@
 import {
+  useRef,
   useEffect,
   useMemo,
   useState,
@@ -22,6 +23,7 @@ import AssessmentDocumentDetailPanel from "./AssessmentDocumentDetailPanel"
 interface Props {
   organizationId: string
   assessmentId: string
+  initialDocumentId?: string | null
 }
 
 
@@ -38,6 +40,7 @@ type AssessmentDocumentItem = {
 export default function AssessmentDocumentsWorkspace({
   organizationId,
   assessmentId,
+  initialDocumentId,
 }: Props) {
 
   const [
@@ -66,7 +69,48 @@ export default function AssessmentDocumentsWorkspace({
   ] = useState<string | null>(null)
 
 
+    const appliedInitialDocumentIdRef =
+    useRef<string | null>(null)
+
+  /*
+   * Step 234D.1S.E.3F.5F.1
+   *
+   * Consume record focus from the canonical Assessment
+   * Documents collection. Do not synthesize or fetch a record
+   * that the current Assessment projection did not authorize.
+   */
   useEffect(() => {
+    if (
+      !initialDocumentId ||
+      loading ||
+      appliedInitialDocumentIdRef.current ===
+        initialDocumentId
+    ) {
+      return
+    }
+
+    appliedInitialDocumentIdRef.current =
+      initialDocumentId
+
+    const availableDocuments =
+      (
+        workspace?.documents ?? []
+      ) as AssessmentDocumentItem[]
+
+    setSelectedDocument(
+      availableDocuments.find(
+        document =>
+          document.id ===
+          initialDocumentId,
+      ) ?? null,
+    )
+  }, [
+    initialDocumentId,
+    loading,
+    workspace,
+  ])
+
+useEffect(() => {
 
     let active = true
 

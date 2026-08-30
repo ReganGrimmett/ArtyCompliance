@@ -32,6 +32,7 @@ export type AssessmentExecutionNode = {
   evidenceRequirementCount: number
   collectedEvidenceCount: number
   assessmentMethods?: string[]
+  preparationStatuses?: string[]
   trendingDetermination?: string | null
   assignedAssessorUserId?: string | null
   dueDateUtc?: string | null

@@ -14,7 +14,13 @@ public sealed record
         string ArtifactType,
         string RelationshipType,
         string ReferenceMode,
-        bool IsCollected);
+        bool IsCollected,
+        int? VersionNumber,
+        string Status,
+        string? Source,
+        string? CreatedBy,
+        DateTime? CollectionDateUtc,
+        DateTime? UpdatedAtUtc);
 
 public sealed record
     AssessmentObjectiveDocumentProjectionResult(
@@ -22,10 +28,17 @@ public sealed record
         Guid ManagedDocumentId,
         Guid? ManagedDocumentVersionId,
         string Title,
+        string DocumentType,
+        Guid? OwnerOrganizationId,
+        int? VersionNumber,
         string WorkflowState,
         string RelationshipType,
         string? TargetStableKey,
         int? PageStart,
+        int? PageEnd,
+        string? SectionAnchor,
+        string BindingMode,
+        DateTime? UpdatedAtUtc,
         Guid ConcurrencyToken);
 
 public sealed record
@@ -34,8 +47,13 @@ public sealed record
         string ReferenceCode,
         string FindingTypeKey,
         string Title,
+        string Statement,
         string? SeverityKey,
         string LifecycleState,
+        DateTime CreatedAtUtc,
+        DateTime? UpdatedAtUtc,
+        DateTime? ResolvedAtUtc,
+        DateTime? ClosedAtUtc,
         Guid ConcurrencyToken);
 
 public sealed record
@@ -43,10 +61,16 @@ public sealed record
         Guid WorkItemId,
         string WorkItemKey,
         string Title,
+        string? Description,
         string Status,
         string Priority,
         Guid? OwnerUserId,
+        Guid? OwnerResourceRoleDefinitionId,
+        DateTime? StartAtUtc,
         DateTime? DueAtUtc,
+        DateTime? CompletedAtUtc,
+        DateTime CreatedAtUtc,
+        DateTime? UpdatedAtUtc,
         Guid ConcurrencyToken);
 
 public sealed record

@@ -1,4 +1,5 @@
 import {
+  useRef,
   useEffect,
   useState,
 } from "react"
@@ -30,12 +31,14 @@ import {
 interface Props {
   organizationId: string
   assessmentId: string
+  initialArtifactId?: string | null
 }
 
 
 export default function AssessmentEvidenceWorkspace({
   organizationId,
   assessmentId,
+  initialArtifactId,
 }: Props) {
 
   const [
@@ -86,7 +89,43 @@ export default function AssessmentEvidenceWorkspace({
   ] = useState(false)
 
 
+    const appliedInitialArtifactIdRef =
+    useRef<string | null>(null)
+
+  /*
+   * Step 234D.1S.E.3F.5F.1
+   *
+   * Consume Assessment workspace record focus exactly once
+   * after the authorized Artifact collection finishes loading.
+   * Missing or inaccessible records fail closed to no selection.
+   */
   useEffect(() => {
+    if (
+      !initialArtifactId ||
+      loading ||
+      appliedInitialArtifactIdRef.current ===
+        initialArtifactId
+    ) {
+      return
+    }
+
+    appliedInitialArtifactIdRef.current =
+      initialArtifactId
+
+    setSelectedArtifact(
+      artifacts.find(
+        artifact =>
+          artifact.id ===
+          initialArtifactId,
+      ) ?? null,
+    )
+  }, [
+    artifacts,
+    initialArtifactId,
+    loading,
+  ])
+
+useEffect(() => {
 
     let active = true
 

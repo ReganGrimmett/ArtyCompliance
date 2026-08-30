@@ -26,9 +26,15 @@ public sealed record
     AssessmentObjectiveOperationalWorkspaceResult(
         Guid AssessmentId,
         Guid AssessmentFrameworkNodeId,
+        string ObjectiveCode,
+        string? ObjectiveStatement,
+        string? ControlCode,
+        string? ControlStatement,
+        string FrameworkSource,
         IReadOnlyList<string> PreparationStatuses,
         string? TrendingDetermination,
-        string? ImplementationStatement,
+        AssessmentObjectiveRichTextDocument?
+            ImplementationStatement,
         AssessmentObjectiveRichTextDocument?
             SummaryNotes,
         IReadOnlyList<string> C3PaoEvidenceStatuses,
@@ -56,7 +62,8 @@ public sealed record
 public sealed record
     UpdateAssessmentObjectiveImplementationStatementRequest(
         Guid? ExpectedOperationalConcurrencyToken,
-        string? ImplementationStatement);
+        AssessmentObjectiveRichTextDocument?
+            ImplementationStatement);
 
 public sealed record
     UpdateAssessmentObjectiveSummaryNotesRequest(

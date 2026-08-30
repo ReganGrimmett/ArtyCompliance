@@ -16,6 +16,12 @@ export type AssessmentObjectiveArtifactProjection = {
   relationshipType: string
   referenceMode: string
   isCollected: boolean
+  versionNumber: number | null
+  status: string
+  source: string | null
+  createdBy: string | null
+  collectionDateUtc: string | null
+  updatedAtUtc: string | null
 }
 
 export type AssessmentObjectiveDocumentProjection = {
@@ -23,10 +29,17 @@ export type AssessmentObjectiveDocumentProjection = {
   managedDocumentId: string
   managedDocumentVersionId: string | null
   title: string
+  documentType: string
+  ownerOrganizationId: string | null
+  versionNumber: number | null
   workflowState: string
   relationshipType: string
   targetStableKey: string | null
   pageStart: number | null
+  pageEnd: number | null
+  sectionAnchor: string | null
+  bindingMode: string
+  updatedAtUtc: string | null
   concurrencyToken: string
 }
 
@@ -35,8 +48,13 @@ export type AssessmentObjectiveFindingProjection = {
   referenceCode: string
   findingTypeKey: string
   title: string
+  statement: string
   severityKey: string | null
   lifecycleState: string
+  createdAtUtc: string
+  updatedAtUtc: string | null
+  resolvedAtUtc: string | null
+  closedAtUtc: string | null
   concurrencyToken: string
 }
 
@@ -44,10 +62,16 @@ export type AssessmentObjectiveTaskProjection = {
   workItemId: string
   workItemKey: string
   title: string
+  description: string | null
   status: string
   priority: string
   ownerUserId: string | null
+  ownerResourceRoleDefinitionId: string | null
+  startAtUtc: string | null
   dueAtUtc: string | null
+  completedAtUtc: string | null
+  createdAtUtc: string
+  updatedAtUtc: string | null
   concurrencyToken: string
 }
 
@@ -91,6 +115,7 @@ export type AssessmentObjectiveConnectedCapabilities = {
   canCreatePoam: boolean
   canViewTasks: boolean
   canCreateTask: boolean
+  canAssignTask: boolean
   canViewHistory: boolean
 }
 
@@ -98,6 +123,8 @@ export type AssessmentObjectiveDiscussion = {
   sourceAvailable: boolean
   discussion: string | null
   furtherDiscussion: string | null
+  discussionEmptyState: string
+  furtherDiscussionEmptyState: string
   emptyState: string
 }
 
@@ -127,6 +154,8 @@ export type AssessmentObjectivePoamProjection = {
   responsibleUserId: string | null
   responsibleParty: string | null
   targetCompletionDateUtc: string | null
+  actualCompletionDateUtc: string | null
+  updatedAtUtc: string | null
   concurrencyToken: string
 }
 
@@ -140,8 +169,11 @@ export type AssessmentObjectiveAggregateHistoryItem = {
   afterJson: string | null
   detailJson: string | null
   actorUserId: string | null
+  actorDisplayName: string | null
   actorOrganizationId: string | null
+  actorOrganizationName: string | null
   targetOrganizationId: string | null
+  targetOrganizationName: string | null
   accessPath: string | null
   designation: string | null
   accessGrantId: string | null

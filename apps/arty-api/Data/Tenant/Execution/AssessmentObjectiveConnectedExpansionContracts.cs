@@ -27,6 +27,8 @@ public sealed record
         Guid? ResponsibleUserId,
         string? ResponsibleParty,
         DateTime? TargetCompletionDateUtc,
+        DateTime? ActualCompletionDateUtc,
+        DateTime? UpdatedAtUtc,
         Guid ConcurrencyToken);
 
 public sealed record
@@ -34,6 +36,8 @@ public sealed record
         bool SourceAvailable,
         string? Discussion,
         string? FurtherDiscussion,
+        string DiscussionEmptyState,
+        string FurtherDiscussionEmptyState,
         string EmptyState);
 
 public sealed record
@@ -46,6 +50,7 @@ public sealed record
         bool CanCreatePoam,
         bool CanViewTasks,
         bool CanCreateTask,
+        bool CanAssignTask,
         bool CanViewHistory);
 
 public sealed record
@@ -112,4 +117,19 @@ public sealed record
         string? AccessPath,
         string? Designation,
         Guid? AccessGrantId,
-        DateTime OccurredAtUtc);
+        DateTime OccurredAtUtc)
+{
+    /*
+     * Presentation-only identity enrichment.
+     *
+     * Tenant audit persistence intentionally retains stable
+     * canonical identifiers. Human-readable identity remains
+     * authoritative in the Arty control plane and is resolved
+     * when the authorized History response is projected.
+     */
+    public string? ActorDisplayName { get; init; }
+
+    public string? ActorOrganizationName { get; init; }
+
+    public string? TargetOrganizationName { get; init; }
+}

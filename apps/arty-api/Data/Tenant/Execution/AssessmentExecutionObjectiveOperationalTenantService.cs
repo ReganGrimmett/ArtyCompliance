@@ -225,7 +225,7 @@ public sealed partial class
             request);
 
         var value =
-            NormalizeImplementationStatement(
+            NormalizeRichText(
                 request
                     .ImplementationStatement);
 
@@ -249,17 +249,29 @@ public sealed partial class
                     legacy) =>
                 {
                     if (
-                        string.Equals(
+                        RichTextEquals(
                             state
-                                .ImplementationStatement,
-                            value,
-                            StringComparison.Ordinal))
+                                .ImplementationStatementSchemaVersion,
+                            state
+                                .ImplementationStatementJson,
+                            value) &&
+                        string.IsNullOrWhiteSpace(
+                            state
+                                .ImplementationStatement))
                     {
                         return false;
                     }
 
+                    state
+                        .ImplementationStatementSchemaVersion =
+                            value?.SchemaVersion;
+
+                    state
+                        .ImplementationStatementJson =
+                            value?.ContentJson;
+
                     state.ImplementationStatement =
-                        value;
+                        null;
 
                     return true;
                 },
@@ -962,7 +974,25 @@ public sealed partial class
                 finalDetermination),
             now);
 
-        await SaveOperationalAsync(
+                if (
+            string.Equals(
+                eventType,
+                AssessmentObjectiveOperationalEventTypes
+                    .PreparationUpdated,
+                StringComparison.Ordinal) ||
+            string.Equals(
+                eventType,
+                AssessmentObjectiveOperationalEventTypes
+                    .TrendingUpdated,
+                StringComparison.Ordinal))
+        {
+            await RecalculatePreparationProjectionAsync(
+                db,
+                assessmentId,
+                state,
+                cancellationToken);
+        }
+await SaveOperationalAsync(
             db,
             cancellationToken);
 
@@ -1147,35 +1177,44 @@ public sealed partial class
                                 .AssessmentObjective
                                 .ViewHistory));
 
+        var frameworkContext =
+            await LoadObjectiveFrameworkContextAsync(
+                db,
+                assessmentId,
+                assessmentNodeId,
+                cancellationToken);
         var preparationStatuses =
-            persisted is null
-                ? Array.Empty<string>()
-                : AssessmentObjectiveOperationalRules
-                    .NormalizeStatusSelection(
-                        projection
-                            .PreparationStatuses
-                            .Select(
-                                x => x.Status));
+            AssessmentObjectiveOperationalRules
+                .NormalizeStatusSelection(
+                    projection
+                        .PreparationStatuses
+                        .Select(
+                            x => x.Status));
 
         var c3PaoEvidenceStatuses =
-            persisted is null
-                ? Array.Empty<string>()
-                : AssessmentObjectiveOperationalRules
-                    .NormalizeStatusSelection(
-                        projection
-                            .C3PaoEvidenceStatuses
-                            .Select(
-                                x => x.Status));
+            AssessmentObjectiveOperationalRules
+                .NormalizeStatusSelection(
+                    projection
+                        .C3PaoEvidenceStatuses
+                        .Select(
+                            x => x.Status));
 
         return new
             AssessmentObjectiveOperationalWorkspaceResult(
                 assessmentId,
                 assessmentNodeId,
+                frameworkContext.ObjectiveCode,
+                frameworkContext.ObjectiveStatement,
+                frameworkContext.ControlCode,
+                frameworkContext.ControlStatement,
+                frameworkContext.FrameworkSource,
                 preparationStatuses,
-                projection
-                    .TrendingDetermination,
-                projection
-                    .ImplementationStatement,
+                AssessmentObjectiveOperationalRules
+                    .NormalizeTrendingDetermination(
+                        projection
+                            .TrendingDetermination),
+                ToImplementationRichTextContract(
+                    projection),
                 ToRichTextContract(
                     projection
                         .SummaryNotesSchemaVersion,
@@ -1336,6 +1375,9 @@ return new
                         legacy?
                             .ImplementationStatement),
 
+                ImplementationStatementSchemaVersion = null,
+
+                ImplementationStatementJson = null,
                 SummaryNotesSchemaVersion = null,
 
                 SummaryNotesJson = null,
@@ -1448,6 +1490,40 @@ return new
         }
     }
 
+    private static
+        AssessmentObjectiveRichTextDocument?
+        ToImplementationRichTextContract(
+            AssessmentObjectiveOperationalState
+                state)
+    {
+        if (
+            state
+                .ImplementationStatementSchemaVersion
+                .HasValue ||
+            !string.IsNullOrWhiteSpace(
+                state
+                    .ImplementationStatementJson))
+        {
+            return ToRichTextContract(
+                state
+                    .ImplementationStatementSchemaVersion,
+                state
+                    .ImplementationStatementJson);
+        }
+
+        var legacy =
+            AssessmentObjectiveRichTextRules
+                .FromPlainText(
+                    state
+                        .ImplementationStatement);
+
+        return legacy is null
+            ? null
+            : new
+                AssessmentObjectiveRichTextDocument(
+                    legacy.SchemaVersion,
+                    legacy.ContentJson);
+    }
     private static
         AssessmentObjectiveRichTextDocument?
         ToRichTextContract(
@@ -1906,7 +1982,12 @@ return new
                         .ToArray(),
 
                 state.TrendingDetermination,
-                state.ImplementationStatement,
+                state
+                    .ImplementationStatement,
+                state
+                    .ImplementationStatementSchemaVersion,
+                state
+                    .ImplementationStatementJson,
                 state.SummaryNotesSchemaVersion,
                 state.SummaryNotesJson,
 

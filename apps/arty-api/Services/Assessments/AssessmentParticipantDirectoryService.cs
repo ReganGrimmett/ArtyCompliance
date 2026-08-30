@@ -452,6 +452,46 @@ public sealed class AssessmentParticipantDirectoryService
         return result;
     }
 
+    public async Task<
+        IReadOnlyDictionary<Guid, string>>
+        ResolveOrganizationNamesAsync(
+            IEnumerable<Guid> organizationIds,
+            CancellationToken cancellationToken =
+                default)
+    {
+        ArgumentNullException.ThrowIfNull(
+            organizationIds);
+
+        var ids =
+            organizationIds
+                .Where(
+                    organizationId =>
+                        organizationId !=
+                        Guid.Empty)
+                .Distinct()
+                .ToArray();
+
+        if (ids.Length == 0)
+        {
+            return new Dictionary<
+                Guid,
+                string>();
+        }
+
+        return await _controlDb
+            .Organizations
+            .AsNoTracking()
+            .Where(
+                organization =>
+                    ids.Contains(
+                        organization.Id))
+            .ToDictionaryAsync(
+                organization =>
+                    organization.Id,
+                organization =>
+                    organization.Name,
+                cancellationToken);
+    }
     public async Task<string?>
         ResolveOrganizationNameAsync(
             Guid organizationId,

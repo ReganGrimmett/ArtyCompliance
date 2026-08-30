@@ -2,6 +2,8 @@ using Arty.Application.Assessments;
 using Arty.Api.Data.Tenant.Documents;
 using Arty.Api.Data.Tenant.Findings;
 using Arty.Api.Data.Tenant.WorkManagement;
+using Arty.Api.Data.Tenant.Execution;
+using Arty.Application.AssessmentExecution;
 using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data.Tenant.Assessments;
@@ -80,9 +82,48 @@ public sealed class AssessmentWorkspaceTenantService
                 .ToListAsync(
                     cancellationToken);
 
+        /*
+         * Step 234D.1S.E.3F.5G.5A
+         *
+         * Assessment Home completion is a preparation projection.
+         * Final C3PAO Determination is deliberately not used to
+         * calculate preparation completion.
+         */
+        var objectiveOperationalStates =
+            await _db.Set<
+                    AssessmentObjectiveOperationalState>()
+                .AsNoTracking()
+                .Include(
+                    state =>
+                        state.PreparationStatuses)
+                .Where(
+                    state =>
+                        state.AssessmentId ==
+                            assessmentId)
+                .ToListAsync(
+                    cancellationToken);
+
+        var preparationStatusesByNodeId =
+            objectiveOperationalStates
+                .ToDictionary(
+                    state =>
+                        state
+                            .AssessmentFrameworkNodeId,
+                    state =>
+                        (
+                            IReadOnlyCollection<string>
+                        )
+                        state
+                            .PreparationStatuses
+                            .Select(
+                                status =>
+                                    status.Status)
+                            .ToArray());
+
         var requirementSummary =
             BuildRequirementSummary(
-                frameworkNodes);
+                frameworkNodes,
+                preparationStatusesByNodeId);
 
         var evidenceCount =
             await _db.Artifacts
@@ -317,7 +358,11 @@ return new AssessmentWorkspaceResult(
 
     private static AssessmentWorkspaceRequirementSummary
         BuildRequirementSummary(
-            IReadOnlyList<FrameworkNodeProjection> nodes)
+            IReadOnlyList<FrameworkNodeProjection> nodes,
+            IReadOnlyDictionary<
+                Guid,
+                IReadOnlyCollection<string>>
+                    preparationStatusesByNodeId)
     {
         var byId =
             nodes.ToDictionary(
@@ -369,113 +414,148 @@ return new AssessmentWorkspaceResult(
                             "objective"))
                 .ToArray();
 
-        var totalAssessableNodes =
-            nodes.Count(
-                node =>
-                    node.IsAssessable);
+        bool IsObjectivePrepared(
+            FrameworkNodeProjection node)
+        {
+            return
+                preparationStatusesByNodeId
+                    .TryGetValue(
+                        node.Id,
+                        out var statuses) &&
+                AssessmentObjectiveOperationalRules
+                    .IsPreparationComplete(
+                        statuses);
+        }
 
-        var determinedAssessableNodes =
-            nodes.Count(
-                node =>
-                    node.IsAssessable &&
-                    !string.IsNullOrWhiteSpace(
-                        node.Determination));
+        var completedObjectiveIds =
+            objectives
+                .Where(
+                    IsObjectivePrepared)
+                .Select(
+                    node =>
+                        node.Id)
+                .ToHashSet();
 
+        /*
+         * Keep the existing wire-contract names for backward
+         * compatibility. Their preparation-screen semantics are
+         * now canonical Objective completion.
+         */
         return new AssessmentWorkspaceRequirementSummary(
             domains.Length,
             domains.Count(
                 node =>
-                    IsHierarchyComplete(
+                    IsPreparationHierarchyComplete(
                         node.Id,
                         byId,
-                        children)),
+                        children,
+                        completedObjectiveIds)),
             requirements.Length,
             requirements.Count(
                 node =>
-                    IsHierarchyComplete(
+                    IsPreparationHierarchyComplete(
                         node.Id,
                         byId,
-                        children)),
+                        children,
+                        completedObjectiveIds)),
             objectives.Length,
-            objectives.Count(
-                node =>
-                    IsHierarchyComplete(
-                        node.Id,
-                        byId,
-                        children)),
-            totalAssessableNodes,
-            determinedAssessableNodes);
+            completedObjectiveIds.Count,
+            objectives.Length,
+            completedObjectiveIds.Count);
     }
-
-    private static bool IsHierarchyComplete(
+    private static bool IsPreparationHierarchyComplete(
         Guid rootId,
         IReadOnlyDictionary<
             Guid,
             FrameworkNodeProjection> byId,
         IReadOnlyDictionary<
             Guid,
-            FrameworkNodeProjection[]> children)
+            FrameworkNodeProjection[]> children,
+        IReadOnlySet<Guid>
+            completedObjectiveIds)
     {
-        if (!byId.TryGetValue(
+        if (
+            !byId.TryGetValue(
                 rootId,
                 out var root))
         {
             return false;
         }
 
+        if (
+            IsNodeType(
+                root,
+                "objective"))
+        {
+            return
+                completedObjectiveIds
+                    .Contains(
+                        root.Id);
+        }
+
         var stack =
-            new Stack<FrameworkNodeProjection>();
+            new Stack<
+                FrameworkNodeProjection>();
 
         var visited =
             new HashSet<Guid>();
 
+        var foundObjective =
+            false;
+
         stack.Push(
             root);
 
-        var assessableCount = 0;
-        var determinedCount = 0;
-
-        while (stack.Count > 0)
+        while (
+            stack.Count >
+            0)
         {
             var current =
                 stack.Pop();
 
-            if (!visited.Add(
+            if (
+                !visited.Add(
                     current.Id))
             {
                 continue;
             }
 
-            if (current.IsAssessable)
+            if (
+                IsNodeType(
+                    current,
+                    "objective"))
             {
-                assessableCount++;
+                foundObjective =
+                    true;
 
-                if (!string.IsNullOrWhiteSpace(
-                        current.Determination))
+                if (
+                    !completedObjectiveIds
+                        .Contains(
+                            current.Id))
                 {
-                    determinedCount++;
+                    return false;
                 }
-            }
 
-            if (!children.TryGetValue(
-                    current.Id,
-                    out var childNodes))
-            {
                 continue;
             }
 
-            foreach (var child in childNodes)
+            if (
+                children.TryGetValue(
+                    current.Id,
+                    out var descendants))
             {
-                stack.Push(
-                    child);
+                foreach (
+                    var child
+                    in descendants)
+                {
+                    stack.Push(
+                        child);
+                }
             }
         }
 
-        return assessableCount > 0 &&
-               assessableCount ==
-                   determinedCount;
+        return foundObjective;
     }
-
     private static bool IsNodeType(
         FrameworkNodeProjection node,
         params string[] expectedTypes)
