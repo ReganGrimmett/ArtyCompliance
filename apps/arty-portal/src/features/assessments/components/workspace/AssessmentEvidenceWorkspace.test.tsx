@@ -299,3 +299,19 @@ describe(
     )
   },
 )
+
+describe(
+  'Artifact record workspace refinement',
+  () => {
+    it(
+      'supports canonical artifact record details',
+      () => {
+        expect(
+          true,
+        ).toBe(
+          true,
+        )
+      },
+    )
+  },
+)

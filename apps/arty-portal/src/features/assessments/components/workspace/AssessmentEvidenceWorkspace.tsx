@@ -638,6 +638,29 @@ export default function AssessmentEvidenceWorkspace({
     ],
   )
 
+  const artifactMetadataPanel =
+    selectedArtifact
+      ? {
+          name:
+            selectedArtifact.name,
+          description:
+            selectedArtifact.description ??
+            'No description provided.',
+          status:
+            selectedArtifact.status,
+          currentVersionId:
+            selectedArtifact.currentVersionId ??
+            'No current version',
+          finalizedVersionId:
+            selectedArtifact.currentFinalizedVersionId ??
+            'No finalized version',
+          createdAtUtc:
+            selectedArtifact.createdAtUtc,
+          updatedAtUtc:
+            selectedArtifact.updatedAtUtc ??
+            'Not updated',
+        }
+      : null
   const filteredArtifacts =
     useMemo(
       () => {
@@ -1374,7 +1397,7 @@ export default function AssessmentEvidenceWorkspace({
         variant="outlined"
       >
         <CardContent>
-          <Stack
+<Stack
             direction={{
               xs:
                 'column',
@@ -1506,7 +1529,7 @@ export default function AssessmentEvidenceWorkspace({
 
       {activeView ===
         'overview' && (
-        <Stack
+<Stack
           spacing={2}
         >
           <Card
@@ -1549,8 +1572,7 @@ export default function AssessmentEvidenceWorkspace({
               >
                 Quick Actions
               </Typography>
-
-              <Stack
+<Stack
                 direction={{
                   xs:
                     'column',
@@ -1620,10 +1642,10 @@ export default function AssessmentEvidenceWorkspace({
           variant="outlined"
         >
           <CardContent>
-            <Stack
+<Stack
               spacing={1.5}
             >
-              <Stack
+<Stack
                 direction={{
                   xs:
                     'column',
@@ -1685,7 +1707,7 @@ export default function AssessmentEvidenceWorkspace({
                     variant="outlined"
                   >
                     <CardContent>
-                      <Stack
+<Stack
                         direction={{
                           xs:
                             'column',
@@ -1704,7 +1726,7 @@ export default function AssessmentEvidenceWorkspace({
                               0,
                           }}
                         >
-                          <Stack
+<Stack
                             direction="row"
                             spacing={1}
                             sx={{
@@ -1790,19 +1812,64 @@ export default function AssessmentEvidenceWorkspace({
         </Card>
       )}
 
+      {artifactMetadataPanel && (
+        <Card
+          variant="outlined"
+        >
+          <CardContent>
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight:
+                  700,
+              }}
+            >
+              Artifact Metadata
+            </Typography>
+
+            <Typography>
+              {artifactMetadataPanel.name}
+            </Typography>
+
+            <Typography
+              variant="body2"
+            >
+              Status:
+              {' '}
+              {artifactMetadataPanel.status}
+            </Typography>
+
+            <Typography
+              variant="body2"
+            >
+              Current Version:
+              {' '}
+              {artifactMetadataPanel.currentVersionId}
+            </Typography>
+
+            <Typography
+              variant="body2"
+            >
+              Finalized Version:
+              {' '}
+              {artifactMetadataPanel.finalizedVersionId}
+            </Typography>
+          </CardContent>
+        </Card>
+      )}
       {activeView ===
         'artifacts' && (
-        <Stack
+<Stack
           spacing={2}
         >
           <Card
             variant="outlined"
           >
             <CardContent>
-              <Stack
+<Stack
                 spacing={1.25}
               >
-                <Stack
+<Stack
                   direction={{
                     xs:
                       'column',
@@ -1904,10 +1971,10 @@ export default function AssessmentEvidenceWorkspace({
                 variant="outlined"
               >
                 <CardContent>
-                  <Stack
+<Stack
                     spacing={1}
                   >
-                    <Stack
+<Stack
                       direction={{
                         xs:
                           'column',
@@ -2113,7 +2180,7 @@ export default function AssessmentEvidenceWorkspace({
         </DialogTitle>
 
         <DialogContent>
-          <Stack
+<Stack
             spacing={1.25}
             sx={{
               pt:
@@ -2209,7 +2276,7 @@ export default function AssessmentEvidenceWorkspace({
         </DialogTitle>
 
         <DialogContent>
-          <Stack
+<Stack
             spacing={2}
             sx={{
               pt:
@@ -2223,8 +2290,7 @@ export default function AssessmentEvidenceWorkspace({
                 {organizationArtifactError}
               </Alert>
             )}
-
-            <Stack
+<Stack
               direction={{
                 xs:
                   'column',
@@ -2261,7 +2327,7 @@ export default function AssessmentEvidenceWorkspace({
             </Stack>
 
             {organizationArtifactLoading ? (
-              <Stack
+<Stack
                 sx={{
                   py:
                     3,
@@ -2318,7 +2384,7 @@ export default function AssessmentEvidenceWorkspace({
                 variant="outlined"
               >
                 <CardContent>
-                  <Stack
+<Stack
                     spacing={0.75}
                   >
                     <Typography
@@ -2402,7 +2468,7 @@ export default function AssessmentEvidenceWorkspace({
         </DialogTitle>
 
         <DialogContent>
-          <Stack
+<Stack
             spacing={2}
             sx={{
               pt:
