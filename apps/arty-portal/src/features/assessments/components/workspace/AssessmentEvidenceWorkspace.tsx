@@ -181,6 +181,13 @@ export default function AssessmentEvidenceWorkspace({
   initialArtifactId,
 }: Props) {
   const [
+    selectedAcquisitionRoute,
+    setSelectedAcquisitionRoute,
+  ] =
+    useState<string | null>(
+      null,
+    )
+  const [
     activeView,
     setActiveView,
   ] =
@@ -1161,6 +1168,42 @@ export default function AssessmentEvidenceWorkspace({
       return route
     }
 
+  <Dialog
+    open={
+      selectedAcquisitionRoute !== null
+    }
+    onClose={() =>
+      setSelectedAcquisitionRoute(
+        null,
+      )
+    }
+  >
+    <DialogTitle>
+      Artifact Acquisition Workflow
+    </DialogTitle>
+
+    <DialogContent>
+      <Typography>
+        {
+          selectedAcquisitionRoute
+            ? `Route selected: ${selectedAcquisitionRoute}`
+            : ''
+        }
+      </Typography>
+    </DialogContent>
+
+    <DialogActions>
+      <Button
+        onClick={() =>
+          setSelectedAcquisitionRoute(
+            null,
+          )
+        }
+      >
+        Close
+      </Button>
+    </DialogActions>
+  </Dialog>
   return (
     <Stack
       spacing={2.5}
