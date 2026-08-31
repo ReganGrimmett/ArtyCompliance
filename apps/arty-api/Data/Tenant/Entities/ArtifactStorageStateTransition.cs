@@ -7,7 +7,7 @@ public class ArtifactStorageStateTransition
 
     public Guid OrganizationId { get; set; }
 
-    public Guid AssessmentId { get; set; }
+    public Guid? AssessmentId { get; set; }
 
     public Guid ArtifactId { get; set; }
 

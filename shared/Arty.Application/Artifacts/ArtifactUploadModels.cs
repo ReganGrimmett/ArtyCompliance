@@ -356,30 +356,37 @@ public static class ArtifactUploadValidator
             partCount,
             parts);
     }
-
     public static string CreateOpaqueStorageKey(
         Guid organizationId,
-        Guid assessmentId,
+        Guid? assessmentId,
         Guid artifactId,
         Guid uploadSessionId,
         Guid objectId)
     {
         if (
             organizationId == Guid.Empty ||
-            assessmentId == Guid.Empty ||
             artifactId == Guid.Empty ||
             uploadSessionId == Guid.Empty ||
-            objectId == Guid.Empty)
+            objectId == Guid.Empty ||
+            (
+                assessmentId.HasValue &&
+                assessmentId.Value == Guid.Empty
+            ))
         {
             throw new ArgumentException(
                 "Storage key identities must be non-empty.");
         }
 
+        var scopeSegment =
+            assessmentId.HasValue
+                ? assessmentId.Value.ToString("N")
+                : "library";
+
         return string.Join(
             "/",
             "quarantine",
             organizationId.ToString("N"),
-            assessmentId.ToString("N"),
+            scopeSegment,
             artifactId.ToString("N"),
             uploadSessionId.ToString("N"),
             objectId.ToString("N"));
@@ -434,7 +441,10 @@ public sealed record ArtifactObjectStorageCompletionRequest(
 public sealed record ArtifactStoredObjectInfo(
     string StorageObjectKey,
     long Bytes,
-    string Sha256);
+    string Sha256)
+{
+    public string? ObjectVersion { get; init; }
+}
 
 public sealed record ArtifactObjectStorageDownloadRequest(
     Guid OrganizationId,

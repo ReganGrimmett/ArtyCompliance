@@ -29,13 +29,14 @@ public sealed class ArtifactQuarantineTenantService
     public async Task<ArtifactQuarantineResult>
         GetAsync(
             Guid organizationId,
-            Guid assessmentId,
+            Guid? assessmentId,
             Guid artifactId,
             Guid artifactVersionId,
             CancellationToken cancellationToken = default)
     {
         var version =
             await GetVersionAsync(
+                organizationId,
                 assessmentId,
                 artifactId,
                 artifactVersionId,
@@ -82,6 +83,7 @@ public sealed class ArtifactQuarantineTenantService
 
         var version =
             await GetVersionAsync(
+                command.OrganizationId,
                 command.AssessmentId,
                 command.ArtifactId,
                 command.ArtifactVersionId,
@@ -266,6 +268,7 @@ public sealed class ArtifactQuarantineTenantService
 
         var version =
             await GetVersionAsync(
+                command.OrganizationId,
                 command.AssessmentId,
                 command.ArtifactId,
                 command.ArtifactVersionId,
@@ -538,16 +541,8 @@ public sealed class ArtifactQuarantineTenantService
 
             scan.ConcurrencyToken =
                 Guid.NewGuid();
-
             var artifact =
-                await _db.Artifacts
-                    .SingleAsync(
-                        x =>
-                            x.Id ==
-                                command.ArtifactId &&
-                            x.AssessmentId ==
-                                command.AssessmentId,
-                        cancellationToken);
+                version.Artifact;
 
             if (artifact.CurrentVersionId ==
                 version.Id)
@@ -716,6 +711,20 @@ public sealed class ArtifactQuarantineTenantService
     {
         var fromState =
             version.StorageState;
+        foreach (
+            var file
+            in version.Files)
+        {
+            if (
+                !string.Equals(
+                    file.StorageState,
+                    targetState,
+                    StringComparison.Ordinal))
+            {
+                file.StorageState =
+                    targetState;
+            }
+        }
 
         if (string.Equals(
                 fromState,
@@ -778,35 +787,37 @@ public sealed class ArtifactQuarantineTenantService
                     DateTime.UtcNow
             });
     }
-
     private async Task<ArtifactVersion>
         GetVersionAsync(
-            Guid assessmentId,
+            Guid organizationId,
+            Guid? assessmentId,
             Guid artifactId,
             Guid artifactVersionId,
             CancellationToken cancellationToken)
     {
-        var exists =
-            await _db.Artifacts
-                .AsNoTracking()
-                .AnyAsync(
-                    x =>
-                        x.Id ==
-                            artifactId &&
-                        x.AssessmentId ==
-                            assessmentId &&
-                        !x.IsDeleted,
-                    cancellationToken);
-
-        if (!exists)
+        if (
+            await ArtifactIngestionScopeQuery
+                .FindAsync(
+                    _db,
+                    organizationId,
+                    assessmentId,
+                    artifactId,
+                    cancellationToken)
+            is null)
         {
             throw Validation(
                 "artifact.quarantine.artifact_not_found",
-                "Artifact was not found.");
+                "Artifact was not found in the authorized Organization or Assessment ingestion scope.");
         }
 
         return
             await _db.ArtifactVersions
+                .Include(
+                    x =>
+                        x.Artifact)
+                .Include(
+                    x =>
+                        x.Files)
                 .SingleOrDefaultAsync(
                     x =>
                         x.Id ==
@@ -823,7 +834,7 @@ public sealed class ArtifactQuarantineTenantService
     private static ArtifactMalwareScanRequest
         ScannerRequest(
             Guid organizationId,
-            Guid assessmentId,
+            Guid? assessmentId,
             Guid artifactId,
             ArtifactVersion version,
             ArtifactMalwareScan scan)
@@ -841,7 +852,7 @@ public sealed class ArtifactQuarantineTenantService
     }
 
     private void AddLifecycleEvent(
-        Guid assessmentId,
+        Guid? assessmentId,
         Guid artifactId,
         Guid artifactVersionId,
         string eventType,

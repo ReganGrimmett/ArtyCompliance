@@ -70,12 +70,14 @@ public sealed class ArtifactUploadEndpointContractTests
     }
 
     [Fact]
-    public void UploadRoutes_AreTenantAssessmentAndArtifactScoped()
+    public void
+        UploadRoutes_AreTenantScopedWithExplicitAssessmentOrLibraryContext()
     {
         using var factory =
             new DefinitionSchemaApiFactory();
 
-        _ = factory.CreateClient();
+        _ =
+            factory.CreateClient();
 
         var source =
             factory.Services
@@ -86,22 +88,103 @@ public sealed class ArtifactUploadEndpointContractTests
             source.Endpoints
                 .OfType<RouteEndpoint>()
                 .Where(
-                    x =>
-                        x.RoutePattern.RawText?
+                    endpoint =>
+                        endpoint.RoutePattern
+                            .RawText?
+                            .Contains(
+                                "/artifacts/",
+                                StringComparison.Ordinal) ==
+                            true &&
+                        endpoint.RoutePattern
+                            .RawText?
                             .Contains(
                                 "/uploads",
                                 StringComparison.Ordinal) ==
                             true)
                 .ToArray();
 
-        Assert.NotEmpty(routes);
+        Assert.Equal(
+            12,
+            routes.Length);
+
+        var assessmentPrefix =
+            "/api/organizations/{organizationId:guid}/assessments/{assessmentId:guid}/artifacts/{artifactId:guid}/uploads";
+
+        var libraryPrefix =
+            "/api/organizations/{organizationId:guid}/artifacts/library/{artifactId:guid}/uploads";
+
+        var assessmentRoutes =
+            routes
+                .Where(
+                    endpoint =>
+                        endpoint.RoutePattern
+                            .RawText?
+                            .StartsWith(
+                                assessmentPrefix,
+                                StringComparison.Ordinal) ==
+                            true)
+                .ToArray();
+
+        var libraryRoutes =
+            routes
+                .Where(
+                    endpoint =>
+                        endpoint.RoutePattern
+                            .RawText?
+                            .StartsWith(
+                                libraryPrefix,
+                                StringComparison.Ordinal) ==
+                            true)
+                .ToArray();
+
+        Assert.Equal(
+            6,
+            assessmentRoutes.Length);
+
+        Assert.Equal(
+            6,
+            libraryRoutes.Length);
+
+        Assert.All(
+            assessmentRoutes,
+            endpoint =>
+                Assert.DoesNotContain(
+                    "/artifacts/library/",
+                    endpoint.RoutePattern
+                        .RawText!,
+                    StringComparison.Ordinal));
+
+        Assert.All(
+            libraryRoutes,
+            endpoint =>
+            {
+                Assert.DoesNotContain(
+                    "/assessments/",
+                    endpoint.RoutePattern
+                        .RawText!,
+                    StringComparison.Ordinal);
+
+                Assert.StartsWith(
+                    libraryPrefix,
+                    endpoint.RoutePattern
+                        .RawText!,
+                    StringComparison.Ordinal);
+            });
 
         Assert.All(
             routes,
             endpoint =>
-                Assert.StartsWith(
-                    "/api/organizations/{organizationId:guid}/assessments/{assessmentId:guid}/artifacts/{artifactId:guid}/uploads",
-                    endpoint.RoutePattern.RawText!,
-                    StringComparison.Ordinal));
+                Assert.True(
+                    endpoint.RoutePattern
+                        .RawText!
+                        .StartsWith(
+                            assessmentPrefix,
+                            StringComparison.Ordinal) ||
+                    endpoint.RoutePattern
+                        .RawText!
+                        .StartsWith(
+                            libraryPrefix,
+                            StringComparison.Ordinal),
+                    $"Unexpected Artifact upload route scope: {endpoint.RoutePattern.RawText}"));
     }
 }

@@ -15,7 +15,8 @@ public static class ArtifactLifecycleEndpoints
     {
         var group =
             app.MapGroup(
-                "/api/organizations/{organizationId:guid}/assessments/{assessmentId:guid}/artifacts/{artifactId:guid}");
+                    "/api/organizations/{organizationId:guid}/assessments/{assessmentId:guid}/artifacts/{artifactId:guid}")
+                .EnforceTargetOrganizationBoundary();
 
         group.MapGet(
             "/lifecycle",
@@ -105,12 +106,13 @@ group.MapPost(
         var artifact =
             await db.Artifacts
                 .AsNoTracking()
+                .ForAssessment(
+                    db,
+                    assessmentId)
                 .SingleOrDefaultAsync(
                     x =>
                         x.Id ==
-                            artifactId &&
-                        x.AssessmentId ==
-                            assessmentId,
+                            artifactId,
                     cancellationToken);
 
         if (artifact is null)
@@ -144,7 +146,7 @@ group.MapPost(
             new
             {
                 artifact.Id,
-                artifact.AssessmentId,
+                AssessmentId = assessmentId,
                 artifact.Name,
                 artifact.Status,
                 artifact.IsDeleted,

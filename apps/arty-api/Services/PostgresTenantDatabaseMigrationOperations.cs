@@ -101,5 +101,19 @@ public sealed class PostgresTenantDatabaseMigrationOperations
                 tenantDb,
                 organizationId,
                 cancellationToken);
+
+        /*
+         * EF applies the canonical schema first. The
+         * Organization ID itself remains authoritative in
+         * the control-plane tenant registration and is
+         * therefore supplied here rather than inferred from
+         * tenant data or a database name.
+         */
+        await Arty.Api.Data.Tenant.Artifacts
+            .CanonicalArtifactMigrationSynchronizer
+            .SynchronizeAsync(
+                tenantDb,
+                organizationId,
+                cancellationToken);
     }
 }

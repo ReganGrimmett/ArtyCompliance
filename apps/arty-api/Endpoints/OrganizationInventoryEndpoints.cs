@@ -560,7 +560,7 @@ public static class OrganizationInventoryEndpoints
             select new
             {
                 artifact.Id,
-                artifact.AssessmentId,
+                AssessmentId = assessment.Id,
                 AssessmentName =
                     assessment.Name,
                 artifact.Name,

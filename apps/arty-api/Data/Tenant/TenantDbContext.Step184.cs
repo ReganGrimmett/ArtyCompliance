@@ -101,6 +101,59 @@ public partial class TenantDbContext
                 .Entries<Artifact>()
                 .Where(x => Changed(x.State)))
         {
+            /*
+             * AssessmentId is the nullable legacy anchor.
+             * Canonical Organization Artifacts may have no
+             * direct Assessment ownership.
+             */
+            if (
+                entry.Entity.AssessmentId
+                    .HasValue)
+            {
+                assessmentIds.Add(
+                    entry.Entity
+                        .AssessmentId
+                        .Value);
+            }
+
+            /*
+             * An Artifact may support multiple Assessments.
+             * Existing canonical associations must therefore
+             * invalidate every affected Assessment projection.
+             */
+            var associatedAssessmentIds =
+                Set<AssessmentArtifactAssociation>()
+                    .AsNoTracking()
+                    .Where(
+                        association =>
+                            association.ArtifactId ==
+                                entry.Entity.Id &&
+                            association.IsActive)
+                    .Select(
+                        association =>
+                            association.AssessmentId)
+                    .ToArray();
+
+            foreach (
+                var associatedAssessmentId
+                in associatedAssessmentIds)
+            {
+                assessmentIds.Add(
+                    associatedAssessmentId);
+            }
+        }
+
+        /*
+         * Association changes are themselves Assessment
+         * readiness changes, even when the Artifact row is
+         * otherwise unchanged.
+         */
+        foreach (
+            var entry
+            in ChangeTracker
+                .Entries<AssessmentArtifactAssociation>()
+                .Where(x => Changed(x.State)))
+        {
             assessmentIds.Add(
                 entry.Entity.AssessmentId);
         }
@@ -178,27 +231,55 @@ public partial class TenantDbContext
                 if (
                     trackedArtifacts.TryGetValue(
                         artifactId,
-                        out var trackedArtifact))
+                        out var trackedArtifact) &&
+                    trackedArtifact.AssessmentId
+                        .HasValue)
                 {
                     assessmentIds.Add(
-                        trackedArtifact.AssessmentId);
+                        trackedArtifact
+                            .AssessmentId
+                            .Value);
+                }
+                else
+                {
+                    var assessmentId =
+                        Set<Artifact>()
+                            .AsNoTracking()
+                            .Where(
+                                x =>
+                                    x.Id ==
+                                        artifactId)
+                            .Select(
+                                x =>
+                                    x.AssessmentId)
+                            .SingleOrDefault();
 
-                    continue;
+                    if (assessmentId.HasValue)
+                    {
+                        assessmentIds.Add(
+                            assessmentId.Value);
+                    }
                 }
 
-                var assessmentId =
-                    Set<Artifact>()
+                var associatedAssessmentIds =
+                    Set<AssessmentArtifactAssociation>()
                         .AsNoTracking()
-                        .Where(x => x.Id == artifactId)
+                        .Where(
+                            association =>
+                                association.ArtifactId ==
+                                    artifactId &&
+                                association.IsActive)
                         .Select(
-                            x =>
-                                (Guid?)x.AssessmentId)
-                        .SingleOrDefault();
+                            association =>
+                                association.AssessmentId)
+                        .ToArray();
 
-                if (assessmentId.HasValue)
+                foreach (
+                    var associatedAssessmentId
+                    in associatedAssessmentIds)
                 {
                     assessmentIds.Add(
-                        assessmentId.Value);
+                        associatedAssessmentId);
                 }
             }
         }

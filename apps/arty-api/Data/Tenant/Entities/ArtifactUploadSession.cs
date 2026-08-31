@@ -11,10 +11,17 @@ public class ArtifactUploadSession
      */
     public Guid OrganizationId { get; set; }
 
-    public Guid AssessmentId { get; set; }
+    public Guid? AssessmentId { get; set; }
 
     public Guid ArtifactId { get; set; }
 
+
+    /*
+     * Stable caller-supplied identity for one logical
+     * upload-start operation. This is distinct from the
+     * generated upload session identity.
+     */
+    public Guid OperationId { get; set; }
     public Guid? BatchId { get; set; }
 
     public string Status { get; set; } =

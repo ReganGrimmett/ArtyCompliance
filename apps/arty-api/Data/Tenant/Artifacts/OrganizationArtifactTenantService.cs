@@ -1,0 +1,1581 @@
+using System.Text.Json;
+using Arty.Api.Data.Tenant.Definitions;
+using Arty.Api.Data.Tenant.Entities;
+using Arty.Application.Artifacts;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+
+namespace Arty.Api.Data.Tenant.Artifacts;
+
+public sealed class OrganizationArtifactTenantService
+{
+    private const string OrganizationOwnershipKind =
+        "Organization";
+
+    private const string StandardClassification =
+        "Standard";
+
+    private readonly TenantDbContext _db;
+
+    public OrganizationArtifactTenantService(
+        TenantDbContext db)
+    {
+        _db =
+            db ??
+            throw new ArgumentNullException(
+                nameof(db));
+    }
+
+    public async Task<OrganizationArtifactLibraryResult>
+        ListAsync(
+            OrganizationArtifactLibraryQuery request,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(
+            request);
+
+        ValidateTargetOrganization(
+            request.TargetOrganizationId);
+
+        if (request.Page <= 0)
+        {
+            throw Validation(
+                "artifact.library.page_invalid",
+                "Artifact Library page must be greater than zero.");
+        }
+
+        if (
+            request.PageSize <= 0 ||
+            request.PageSize > 100
+        )
+        {
+            throw Validation(
+                "artifact.library.page_size_invalid",
+                "Artifact Library page size must be between 1 and 100.");
+        }
+
+        var search =
+            Normalize(
+                request.Search);
+
+        if (search?.Length > 250)
+        {
+            throw Validation(
+                "artifact.library.search_too_long",
+                "Artifact Library search cannot exceed 250 characters.");
+        }
+
+        var query =
+            _db.Artifacts
+                .AsNoTracking()
+                .Where(
+                    artifact =>
+                        artifact.OwnerOrganizationId ==
+                            request.TargetOrganizationId &&
+                        artifact.OwnershipKind ==
+                            OrganizationOwnershipKind);
+
+        if (!request.IncludeArchived)
+        {
+            query =
+                query.Where(
+                    artifact =>
+                        !artifact.IsDeleted);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var searchLower =
+                search.ToLowerInvariant();
+
+            query =
+                query.Where(
+                    artifact =>
+                        artifact.Name
+                            .ToLower()
+                            .Contains(searchLower) ||
+                        (
+                            artifact.Description != null &&
+                            artifact.Description
+                                .ToLower()
+                                .Contains(searchLower)
+                        ) ||
+                        artifact.SourceType
+                            .ToLower()
+                            .Contains(searchLower) ||
+                        (
+                            artifact.SourceSystem != null &&
+                            artifact.SourceSystem
+                                .ToLower()
+                                .Contains(searchLower)
+                        ));
+        }
+
+        var totalCount =
+            await query.CountAsync(
+                cancellationToken);
+
+        var artifacts =
+            await query
+                .OrderBy(
+                    artifact =>
+                        artifact.Name)
+                .ThenBy(
+                    artifact =>
+                        artifact.Id)
+                .Skip(
+                    (request.Page - 1) *
+                    request.PageSize)
+                .Take(
+                    request.PageSize)
+                .ToListAsync(
+                    cancellationToken);
+
+        if (artifacts.Count == 0)
+        {
+            return new OrganizationArtifactLibraryResult(
+                Array.Empty<
+                    OrganizationArtifactLibraryItemResult>(),
+                totalCount,
+                request.Page,
+                request.PageSize);
+        }
+
+        var artifactIds =
+            artifacts
+                .Select(
+                    artifact =>
+                        artifact.Id)
+                .ToArray();
+
+        var versionCounts =
+            await _db.ArtifactVersions
+                .AsNoTracking()
+                .Where(
+                    version =>
+                        artifactIds.Contains(
+                            version.ArtifactId))
+                .GroupBy(
+                    version =>
+                        version.ArtifactId)
+                .ToDictionaryAsync(
+                    group =>
+                        group.Key,
+                    group =>
+                        group.Count(),
+                    cancellationToken);
+
+        var assessmentUseCounts =
+            await _db.AssessmentArtifactAssociations
+                .AsNoTracking()
+                .Where(
+                    association =>
+                        artifactIds.Contains(
+                            association.ArtifactId) &&
+                        association
+                            .ArtifactOwnerOrganizationId ==
+                            request.TargetOrganizationId &&
+                        association.IsActive)
+                .GroupBy(
+                    association =>
+                        association.ArtifactId)
+                .ToDictionaryAsync(
+                    group =>
+                        group.Key,
+                    group =>
+                        group.Count(),
+                    cancellationToken);
+
+        var items =
+            artifacts
+                .Select(
+                    artifact =>
+                        ToItem(
+                            artifact,
+                            versionCounts.TryGetValue(
+                                artifact.Id,
+                                out var versionCount)
+                                ? versionCount
+                                : 0,
+                            assessmentUseCounts.TryGetValue(
+                                artifact.Id,
+                                out var assessmentUseCount)
+                                ? assessmentUseCount
+                                : 0))
+                .ToArray();
+
+        return new OrganizationArtifactLibraryResult(
+            items,
+            totalCount,
+            request.Page,
+            request.PageSize);
+    }
+
+    public async Task<OrganizationArtifactDetailResult?>
+        GetAsync(
+            Guid targetOrganizationId,
+            Guid artifactId,
+            CancellationToken cancellationToken = default)
+    {
+        ValidateTargetOrganization(
+            targetOrganizationId);
+
+        if (artifactId == Guid.Empty)
+        {
+            throw Validation(
+                "artifact.library.artifact_required",
+                "Artifact identifier is required.");
+        }
+
+        var artifact =
+            await _db.Artifacts
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    item =>
+                        item.Id ==
+                            artifactId &&
+                        item.OwnerOrganizationId ==
+                            targetOrganizationId &&
+                        item.OwnershipKind ==
+                            OrganizationOwnershipKind,
+                    cancellationToken);
+
+        if (artifact is null)
+        {
+            return null;
+        }
+
+        var item =
+            await ProjectItemAsync(
+                artifact,
+                cancellationToken);
+
+        var associations =
+            await _db.AssessmentArtifactAssociations
+                .AsNoTracking()
+                .Where(
+                    association =>
+                        association.ArtifactId ==
+                            artifact.Id &&
+                        association
+                            .ArtifactOwnerOrganizationId ==
+                            targetOrganizationId)
+                .OrderByDescending(
+                    association =>
+                        association.LinkedAtUtc)
+                .ThenBy(
+                    association =>
+                        association.Id)
+                .ToListAsync(
+                    cancellationToken);
+
+        if (associations.Count == 0)
+        {
+            return new OrganizationArtifactDetailResult(
+                item,
+                Array.Empty<
+                    OrganizationArtifactAssessmentUseResult>());
+        }
+
+        var associationIds =
+            associations
+                .Select(
+                    association =>
+                        association.Id)
+                .ToArray();
+
+        var objectiveLinks =
+            await _db
+                .AssessmentObjectiveArtifactAssociations
+                .AsNoTracking()
+                .Where(
+                    association =>
+                        associationIds.Contains(
+                            association
+                                .AssessmentArtifactAssociationId))
+                .ToListAsync(
+                    cancellationToken);
+
+        var objectiveLookup =
+            objectiveLinks
+                .GroupBy(
+                    association =>
+                        association
+                            .AssessmentArtifactAssociationId)
+                .ToDictionary(
+                    group =>
+                        group.Key,
+                    group =>
+                        (
+                            IReadOnlyList<Guid>
+                        )
+                        group
+                            .OrderBy(
+                                association =>
+                                    association
+                                        .AssessmentFrameworkNodeId)
+                            .Select(
+                                association =>
+                                    association
+                                        .AssessmentFrameworkNodeId)
+                            .ToArray());
+
+        var uses =
+            associations
+                .Select(
+                    association =>
+                        new OrganizationArtifactAssessmentUseResult(
+                            association.Id,
+                            association.AssessmentId,
+                            association.ArtifactVersionId,
+                            association.IsActive,
+                            objectiveLookup.TryGetValue(
+                                association.Id,
+                                out var objectiveIds)
+                                ? objectiveIds
+                                : Array.Empty<Guid>(),
+                            association.LinkedAtUtc))
+                .ToArray();
+
+        return new OrganizationArtifactDetailResult(
+            item,
+            uses);
+    }
+
+    public async Task<OrganizationArtifactLibraryItemResult>
+        CreateAsync(
+            CreateOrganizationArtifactCommand command,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(
+            command);
+
+        ValidateTargetOrganization(
+            command.TargetOrganizationId);
+
+        ValidateActor(
+            command.Actor);
+
+        var name =
+            NormalizeRequired(
+                command.Name,
+                "artifact.library.name_required",
+                "Artifact name is required.");
+
+        if (name.Length > 250)
+        {
+            throw Validation(
+                "artifact.library.name_too_long",
+                "Artifact name cannot exceed 250 characters.");
+        }
+
+        var description =
+            Normalize(
+                command.Description);
+
+        if (description?.Length > 2000)
+        {
+            throw Validation(
+                "artifact.library.description_too_long",
+                "Artifact description cannot exceed 2000 characters.");
+        }
+
+        var artifactType =
+            Normalize(
+                command.ArtifactType) ??
+            "Evidence";
+
+        ValidateLength(
+            artifactType,
+            100,
+            "Artifact type");
+
+        var collectionMethod =
+            NormalizeCollectionMethod(
+                command.CollectionMethod);
+
+        var sourceType =
+            Normalize(
+                command.SourceType) ??
+            "Manual";
+
+        ValidateLength(
+            sourceType,
+            100,
+            "Artifact source type");
+
+        var sourceSystem =
+            Normalize(
+                command.SourceSystem);
+
+        ValidateLength(
+            sourceSystem,
+            250,
+            "Artifact source system");
+
+        if (
+            command.ArtifactDefinitionVersionId.HasValue &&
+            !command.ArtifactDefinitionId.HasValue
+        )
+        {
+            throw Validation(
+                "artifact.library.definition_identity_invalid",
+                "Artifact Definition Version requires an Artifact Definition identifier.");
+        }
+
+        var metadataJson =
+            NormalizeJsonObject(
+                command.MetadataJson,
+                "Artifact metadata");
+
+        var provenanceJson =
+            NormalizeJsonObject(
+                command.ProvenanceJson,
+                "Artifact provenance");
+
+        if (command.OriginOperationId.HasValue)
+        {
+            if (
+                command.OriginOperationId.Value ==
+                    Guid.Empty
+            )
+            {
+                throw Validation(
+                    "artifact.library.operation_id_invalid",
+                    "Origin operation identifier cannot be empty.");
+            }
+
+            var existing =
+                await FindByOperationAsync(
+                    command.TargetOrganizationId,
+                    command.OriginOperationId.Value,
+                    cancellationToken);
+
+            if (existing is not null)
+            {
+                EnsureCreateIntentMatches(
+                    existing,
+                    name,
+                    description,
+                    artifactType,
+                    collectionMethod,
+                    sourceType,
+                    sourceSystem,
+                    command.ArtifactDefinitionId,
+                    command.ArtifactDefinitionVersionId,
+                    metadataJson,
+                    provenanceJson);
+
+                return await ProjectItemAsync(
+                    existing,
+                    cancellationToken);
+            }
+        }
+
+        var now =
+            DateTime.UtcNow;
+
+        var artifact =
+            new Artifact
+            {
+                AssessmentId =
+                    null,
+
+                OwnerOrganizationId =
+                    command.TargetOrganizationId,
+
+                OwnershipKind =
+                    OrganizationOwnershipKind,
+
+                AccessClassification =
+                    StandardClassification,
+
+                ArtifactDefinitionId =
+                    command.ArtifactDefinitionId,
+
+                ArtifactDefinitionVersionId =
+                    command.ArtifactDefinitionVersionId,
+
+                ArtifactType =
+                    artifactType,
+
+                SourceType =
+                    sourceType,
+
+                CollectionMethod =
+                    collectionMethod,
+
+                SourceSystem =
+                    sourceSystem,
+
+                OriginOperationId =
+                    command.OriginOperationId,
+
+                MetadataJson =
+                    metadataJson,
+
+                ProvenanceJson =
+                    provenanceJson,
+
+                Name =
+                    name,
+
+                Description =
+                    description,
+
+                Status =
+                    "Pending",
+
+                IsDeleted =
+                    false,
+
+                CreatedAtUtc =
+                    now,
+
+                ConcurrencyToken =
+                    Guid.NewGuid()
+            };
+
+        _db.Artifacts.Add(
+            artifact);
+
+        AddAudit(
+            command.TargetOrganizationId,
+            null,
+            artifact.Id,
+            null,
+            "artifact.organization.created",
+            command.Actor,
+            new
+            {
+                artifact.Name,
+                artifact.ArtifactType,
+                artifact.CollectionMethod,
+                artifact.SourceType,
+                artifact.SourceSystem,
+                artifact.ArtifactDefinitionId,
+                artifact.ArtifactDefinitionVersionId,
+                artifact.OriginOperationId,
+                OwnershipKind =
+                    artifact.OwnershipKind
+            },
+            now);
+
+        try
+        {
+            await _db.SaveChangesAsync(
+                cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw Conflict(
+                "artifact.library.persistence_concurrency",
+                "Artifact state changed concurrently.",
+                exception);
+        }
+        catch (
+            DbUpdateException exception)
+            when (
+                command.OriginOperationId.HasValue)
+        {
+            /*
+             * A concurrent retry can race the unique
+             * Organization + OriginOperationId index.
+             * Reload the winning row and only treat it as
+             * idempotent when the request intent matches.
+             */
+            _db.ChangeTracker.Clear();
+
+            var raced =
+                await FindByOperationAsync(
+                    command.TargetOrganizationId,
+                    command.OriginOperationId.Value,
+                    cancellationToken);
+
+            if (raced is not null)
+            {
+                EnsureCreateIntentMatches(
+                    raced,
+                    name,
+                    description,
+                    artifactType,
+                    collectionMethod,
+                    sourceType,
+                    sourceSystem,
+                    command.ArtifactDefinitionId,
+                    command.ArtifactDefinitionVersionId,
+                    metadataJson,
+                    provenanceJson);
+
+                return await ProjectItemAsync(
+                    raced,
+                    cancellationToken);
+            }
+
+            throw Conflict(
+                "artifact.library.persistence_conflict",
+                "Artifact creation violated a persistence constraint.",
+                exception);
+        }
+        catch (DbUpdateException exception)
+        {
+            throw Conflict(
+                "artifact.library.persistence_conflict",
+                "Artifact creation violated a persistence constraint.",
+                exception);
+        }
+
+        return await ProjectItemAsync(
+            artifact,
+            cancellationToken);
+    }
+
+    public async Task<OrganizationArtifactAssessmentLinkResult>
+        LinkToAssessmentAsync(
+            LinkOrganizationArtifactToAssessmentCommand command,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(
+            command);
+
+        ValidateTargetOrganization(
+            command.TargetOrganizationId);
+
+        ValidateActor(
+            command.Actor);
+
+        if (
+            command.AssessmentId ==
+                Guid.Empty ||
+            command.ArtifactId ==
+                Guid.Empty
+        )
+        {
+            throw Validation(
+                "artifact.association.identity_required",
+                "Assessment and Artifact identifiers are required.");
+        }
+
+        if (
+            command.ArtifactVersionId.HasValue &&
+            command.ArtifactVersionId.Value ==
+                Guid.Empty
+        )
+        {
+            throw Validation(
+                "artifact.association.version_invalid",
+                "Artifact Version identifier cannot be empty.");
+        }
+
+        var assessment =
+            await _db.Assessments
+                .AsNoTracking()
+                .Where(
+                    item =>
+                        item.Id ==
+                            command.AssessmentId)
+                .Select(
+                    item =>
+                        new
+                        {
+                            item.Id,
+                            item.IsFinalized
+                        })
+                .SingleOrDefaultAsync(
+                    cancellationToken)
+            ??
+            throw NotFound(
+                "artifact.association.assessment_not_found",
+                "Assessment was not found.");
+
+        if (assessment.IsFinalized)
+        {
+            throw Conflict(
+                "artifact.association.assessment_finalized",
+                "Finalized Assessments cannot accept new Artifact associations.");
+        }
+
+        var artifact =
+            await _db.Artifacts
+                .SingleOrDefaultAsync(
+                    item =>
+                        item.Id ==
+                            command.ArtifactId &&
+                        item.OwnerOrganizationId ==
+                            command.TargetOrganizationId &&
+                        item.OwnershipKind ==
+                            OrganizationOwnershipKind &&
+                        !item.IsDeleted,
+                    cancellationToken)
+            ??
+            throw NotFound(
+                "artifact.association.artifact_not_found",
+                "Artifact was not found in the target Organization Artifact Library.");
+
+        if (command.ArtifactVersionId.HasValue)
+        {
+            var versionExists =
+                await _db.ArtifactVersions
+                    .AsNoTracking()
+                    .AnyAsync(
+                        version =>
+                            version.Id ==
+                                command
+                                    .ArtifactVersionId
+                                    .Value &&
+                            version.ArtifactId ==
+                                artifact.Id,
+                        cancellationToken);
+
+            if (!versionExists)
+            {
+                throw NotFound(
+                    "artifact.association.version_not_found",
+                    "Artifact Version was not found for the canonical Artifact.");
+            }
+        }
+
+        var requestedNodeIds =
+            (
+                command.AssessmentFrameworkNodeIds ??
+                Array.Empty<Guid>()
+            )
+            .Where(
+                nodeId =>
+                    nodeId != Guid.Empty)
+            .Distinct()
+            .ToArray();
+
+        var nodes =
+            requestedNodeIds.Length == 0
+                ? new List<AssessmentFrameworkNode>()
+                : await _db.AssessmentFrameworkNodes
+                    .AsNoTracking()
+                    .Where(
+                        node =>
+                            node.AssessmentId ==
+                                command.AssessmentId &&
+                            requestedNodeIds.Contains(
+                                node.Id))
+                    .ToListAsync(
+                        cancellationToken);
+
+        if (
+            nodes.Count !=
+                requestedNodeIds.Length
+        )
+        {
+            throw Validation(
+                "artifact.association.objective_scope_invalid",
+                "One or more requested Objective identifiers do not belong to this Assessment.");
+        }
+
+        if (
+            nodes.Any(
+                node =>
+                    !node.IsAssessable ||
+                    !string.Equals(
+                        node.CanonicalType,
+                        "Objective",
+                        StringComparison.OrdinalIgnoreCase))
+        )
+        {
+            throw Validation(
+                "artifact.association.objective_type_invalid",
+                "Artifact Objective associations require assessable Objective nodes.");
+        }
+
+        var parentIds =
+            nodes
+                .Where(
+                    node =>
+                        node.ParentAssessmentNodeId
+                            .HasValue)
+                .Select(
+                    node =>
+                        node.ParentAssessmentNodeId!
+                            .Value)
+                .Distinct()
+                .ToArray();
+
+        var parents =
+            parentIds.Length == 0
+                ? new List<AssessmentFrameworkNode>()
+                : await _db.AssessmentFrameworkNodes
+                    .AsNoTracking()
+                    .Where(
+                        node =>
+                            node.AssessmentId ==
+                                command.AssessmentId &&
+                            parentIds.Contains(
+                                node.Id))
+                    .ToListAsync(
+                        cancellationToken);
+
+        if (
+            parents.Count !=
+                parentIds.Length
+        )
+        {
+            throw Conflict(
+                "artifact.association.assessment_hierarchy_invalid",
+                "Assessment Objective hierarchy is incomplete.");
+        }
+
+        var parentLookup =
+            parents.ToDictionary(
+                parent =>
+                    parent.Id);
+
+        var linkReason =
+            Normalize(
+                command.LinkReason);
+
+        if (linkReason?.Length > 2000)
+        {
+            throw Validation(
+                "artifact.association.reason_too_long",
+                "Artifact association reason cannot exceed 2000 characters.");
+        }
+
+        var existing =
+            await _db
+                .AssessmentArtifactAssociations
+                .SingleOrDefaultAsync(
+                    association =>
+                        association.AssessmentId ==
+                            command.AssessmentId &&
+                        association.ArtifactId ==
+                            artifact.Id &&
+                        association
+                            .ArtifactOwnerOrganizationId ==
+                            command.TargetOrganizationId,
+                    cancellationToken);
+
+        var now =
+            DateTime.UtcNow;
+
+        var createdAssociation =
+            false;
+
+        var reactivatedAssociation =
+            false;
+
+        AssessmentArtifactAssociation association;
+
+        if (existing is null)
+        {
+            association =
+                new AssessmentArtifactAssociation
+                {
+                    AssessmentId =
+                        command.AssessmentId,
+
+                    ArtifactId =
+                        artifact.Id,
+
+                    ArtifactVersionId =
+                        command.ArtifactVersionId,
+
+                    ArtifactOwnerOrganizationId =
+                        command.TargetOrganizationId,
+
+                    ArtifactSourceDataInstanceId =
+                        artifact.SourceDataInstanceId,
+
+                    OwnershipKindSnapshot =
+                        artifact.OwnershipKind,
+
+                    ArtifactNameSnapshot =
+                        artifact.Name,
+
+                    RelationshipType =
+                        "AssessmentEvidence",
+
+                    IsActive =
+                        true,
+
+                    LinkReason =
+                        linkReason,
+
+                    LinkedByUserId =
+                        command.Actor.UserId!.Value,
+
+                    ActorOrganizationId =
+                        command.Actor
+                            .ActorOrganizationId,
+
+                    AccessPath =
+                        command.Actor.AccessPath,
+
+                    Designation =
+                        command.Actor.Designation,
+
+                    AccessGrantId =
+                        command.Actor.AccessGrantId,
+
+                    LinkedAtUtc =
+                        now,
+
+                    ConcurrencyToken =
+                        Guid.NewGuid()
+                };
+
+            _db.AssessmentArtifactAssociations.Add(
+                association);
+
+            createdAssociation =
+                true;
+        }
+        else
+        {
+            association =
+                existing;
+
+            if (
+                association.ArtifactVersionId !=
+                    command.ArtifactVersionId
+            )
+            {
+                throw Conflict(
+                    "artifact.association.version_conflict",
+                    "The Artifact is already associated to this Assessment with a different version boundary.");
+            }
+
+            if (
+                association.IsActive &&
+                linkReason is not null &&
+                !string.Equals(
+                    association.LinkReason,
+                    linkReason,
+                    StringComparison.Ordinal)
+            )
+            {
+                throw Conflict(
+                    "artifact.association.intent_conflict",
+                    "The active Artifact association already exists with different relationship metadata.");
+            }
+
+            if (!association.IsActive)
+            {
+                association.IsActive =
+                    true;
+
+                association.LinkReason =
+                    linkReason;
+
+                association.ArtifactNameSnapshot =
+                    artifact.Name;
+
+                association.LinkedByUserId =
+                    command.Actor.UserId!.Value;
+
+                association.ActorOrganizationId =
+                    command.Actor
+                        .ActorOrganizationId;
+
+                association.AccessPath =
+                    command.Actor.AccessPath;
+
+                association.Designation =
+                    command.Actor.Designation;
+
+                association.AccessGrantId =
+                    command.Actor.AccessGrantId;
+
+                association.LinkedAtUtc =
+                    now;
+
+                association.UpdatedAtUtc =
+                    now;
+
+                association.ConcurrencyToken =
+                    Guid.NewGuid();
+
+                reactivatedAssociation =
+                    true;
+            }
+        }
+
+        var existingObjectiveIds =
+            await _db
+                .AssessmentObjectiveArtifactAssociations
+                .AsNoTracking()
+                .Where(
+                    objectiveAssociation =>
+                        objectiveAssociation
+                            .AssessmentArtifactAssociationId ==
+                            association.Id)
+                .Select(
+                    objectiveAssociation =>
+                        objectiveAssociation
+                            .AssessmentFrameworkNodeId)
+                .ToListAsync(
+                    cancellationToken);
+
+        var existingObjectiveSet =
+            existingObjectiveIds.ToHashSet();
+
+        var createdObjectiveLinks =
+            0;
+
+        foreach (
+            var node
+            in nodes
+                .OrderBy(
+                    node =>
+                        node.SortOrder)
+                .ThenBy(
+                    node =>
+                        node.Code))
+        {
+            if (
+                existingObjectiveSet.Contains(
+                    node.Id)
+            )
+            {
+                continue;
+            }
+
+            AssessmentFrameworkNode? parent =
+                null;
+
+            if (
+                node.ParentAssessmentNodeId
+                    .HasValue
+            )
+            {
+                parentLookup.TryGetValue(
+                    node.ParentAssessmentNodeId
+                        .Value,
+                    out parent);
+            }
+
+            _db
+                .AssessmentObjectiveArtifactAssociations
+                .Add(
+                    new AssessmentObjectiveArtifactAssociation
+                    {
+                        AssessmentArtifactAssociationId =
+                            association.Id,
+
+                        AssessmentId =
+                            command.AssessmentId,
+
+                        AssessmentFrameworkNodeId =
+                            node.Id,
+
+                        ParentRequirementNodeId =
+                            node.ParentAssessmentNodeId,
+
+                        ObjectiveCodeSnapshot =
+                            node.Code,
+
+                        RequirementCodeSnapshot =
+                            parent?.Code,
+
+                        CreatedByUserId =
+                            command.Actor.UserId!.Value,
+
+                        ActorOrganizationId =
+                            command.Actor
+                                .ActorOrganizationId,
+
+                        AccessPath =
+                            command.Actor.AccessPath,
+
+                        Designation =
+                            command.Actor.Designation,
+
+                        AccessGrantId =
+                            command.Actor.AccessGrantId,
+
+                        CreatedAtUtc =
+                            now
+                    });
+
+            createdObjectiveLinks++;
+        }
+
+        if (
+            createdAssociation ||
+            reactivatedAssociation ||
+            createdObjectiveLinks > 0
+        )
+        {
+            AddAudit(
+                command.TargetOrganizationId,
+                command.AssessmentId,
+                artifact.Id,
+                command.ArtifactVersionId,
+                "artifact.assessment.linked",
+                command.Actor,
+                new
+                {
+                    AssociationId =
+                        association.Id,
+
+                    command.ArtifactVersionId,
+
+                    AssessmentFrameworkNodeIds =
+                        requestedNodeIds,
+
+                    CreatedAssociation =
+                        createdAssociation,
+
+                    ReactivatedAssociation =
+                        reactivatedAssociation,
+
+                    CreatedObjectiveLinks =
+                        createdObjectiveLinks
+                },
+                now);
+
+            await SaveAsync(
+                cancellationToken);
+        }
+
+        var allObjectiveIds =
+            await _db
+                .AssessmentObjectiveArtifactAssociations
+                .AsNoTracking()
+                .Where(
+                    objectiveAssociation =>
+                        objectiveAssociation
+                            .AssessmentArtifactAssociationId ==
+                            association.Id)
+                .Select(
+                    objectiveAssociation =>
+                        objectiveAssociation
+                            .AssessmentFrameworkNodeId)
+                .OrderBy(
+                    nodeId =>
+                        nodeId)
+                .ToArrayAsync(
+                    cancellationToken);
+
+        return new OrganizationArtifactAssessmentLinkResult(
+            association.Id,
+            association.AssessmentId,
+            association.ArtifactId,
+            association.ArtifactVersionId,
+            allObjectiveIds,
+            createdAssociation,
+            reactivatedAssociation,
+            createdObjectiveLinks);
+    }
+
+    private async Task<Artifact?>
+        FindByOperationAsync(
+            Guid targetOrganizationId,
+            Guid operationId,
+            CancellationToken cancellationToken)
+    {
+        return await _db.Artifacts
+            .AsNoTracking()
+            .SingleOrDefaultAsync(
+                artifact =>
+                    artifact.OwnerOrganizationId ==
+                        targetOrganizationId &&
+                    artifact.OwnershipKind ==
+                        OrganizationOwnershipKind &&
+                    artifact.OriginOperationId ==
+                        operationId,
+                cancellationToken);
+    }
+
+    private async Task<OrganizationArtifactLibraryItemResult>
+        ProjectItemAsync(
+            Artifact artifact,
+            CancellationToken cancellationToken)
+    {
+        var versionCount =
+            await _db.ArtifactVersions
+                .AsNoTracking()
+                .CountAsync(
+                    version =>
+                        version.ArtifactId ==
+                            artifact.Id,
+                    cancellationToken);
+
+        var assessmentUseCount =
+            await _db
+                .AssessmentArtifactAssociations
+                .AsNoTracking()
+                .CountAsync(
+                    association =>
+                        association.ArtifactId ==
+                            artifact.Id &&
+                        association.IsActive,
+                    cancellationToken);
+
+        return ToItem(
+            artifact,
+            versionCount,
+            assessmentUseCount);
+    }
+
+    private static OrganizationArtifactLibraryItemResult
+        ToItem(
+            Artifact artifact,
+            int versionCount,
+            int assessmentUseCount)
+    {
+        var ownerOrganizationId =
+            artifact.OwnerOrganizationId
+            ??
+            throw new InvalidOperationException(
+                "Canonical Organization Artifact is missing its owner Organization.");
+
+        return new OrganizationArtifactLibraryItemResult(
+            artifact.Id,
+            ownerOrganizationId,
+            artifact.OwnershipKind,
+            artifact.AccessClassification,
+            artifact.Name,
+            artifact.Description,
+            artifact.ArtifactType,
+            artifact.Status,
+            artifact.CollectionMethod,
+            artifact.SourceType,
+            artifact.SourceSystem,
+            artifact.ArtifactDefinitionId,
+            artifact.ArtifactDefinitionVersionId,
+            artifact.CurrentVersionId,
+            artifact.CurrentFinalizedVersionId,
+            versionCount,
+            assessmentUseCount,
+            artifact.CreatedAtUtc,
+            artifact.UpdatedAtUtc,
+            artifact.ConcurrencyToken);
+    }
+
+    private static void EnsureCreateIntentMatches(
+        Artifact artifact,
+        string name,
+        string? description,
+        string artifactType,
+        string collectionMethod,
+        string sourceType,
+        string? sourceSystem,
+        Guid? artifactDefinitionId,
+        Guid? artifactDefinitionVersionId,
+        string metadataJson,
+        string provenanceJson)
+    {
+        if (
+            !string.Equals(
+                artifact.Name,
+                name,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                artifact.Description,
+                description,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                artifact.ArtifactType,
+                artifactType,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                artifact.CollectionMethod,
+                collectionMethod,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                artifact.SourceType,
+                sourceType,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                artifact.SourceSystem,
+                sourceSystem,
+                StringComparison.Ordinal) ||
+            artifact.ArtifactDefinitionId !=
+                artifactDefinitionId ||
+            artifact.ArtifactDefinitionVersionId !=
+                artifactDefinitionVersionId ||
+            !string.Equals(
+                artifact.MetadataJson,
+                metadataJson,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                artifact.ProvenanceJson,
+                provenanceJson,
+                StringComparison.Ordinal)
+        )
+        {
+            throw Conflict(
+                "artifact.library.operation_reused",
+                "Origin operation identifier was already used for a different Artifact creation intent.");
+        }
+    }
+
+    private void AddAudit(
+        Guid targetOrganizationId,
+        Guid? assessmentId,
+        Guid artifactId,
+        Guid? artifactVersionId,
+        string eventType,
+        DefinitionActorContext actor,
+        object details,
+        DateTime occurredAtUtc)
+    {
+        _db.Set<
+                ArtifactEvidenceGovernanceAuditEvent>()
+            .Add(
+                new ArtifactEvidenceGovernanceAuditEvent
+                {
+                    EventType =
+                        eventType,
+
+                    AssessmentId =
+                        assessmentId,
+
+                    ArtifactId =
+                        artifactId,
+
+                    ArtifactVersionId =
+                        artifactVersionId,
+
+                    UserId =
+                        actor.UserId!.Value,
+
+                    ActorOrganizationId =
+                        actor.ActorOrganizationId!.Value,
+
+                    TargetOrganizationId =
+                        targetOrganizationId,
+
+                    AccessPath =
+                        actor.AccessPath!,
+
+                    Designation =
+                        actor.Designation,
+
+                    AccessGrantId =
+                        actor.AccessGrantId,
+
+                    DetailsJson =
+                        JsonSerializer.Serialize(
+                            details),
+
+                    OccurredAtUtc =
+                        occurredAtUtc
+                });
+    }
+
+    private async Task SaveAsync(
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _db.SaveChangesAsync(
+                cancellationToken);
+        }
+        catch (
+            DbUpdateConcurrencyException exception)
+        {
+            throw Conflict(
+                "artifact.library.persistence_concurrency",
+                "Artifact relationship state changed concurrently.",
+                exception);
+        }
+        catch (DbUpdateException exception)
+        {
+            throw Conflict(
+                "artifact.library.persistence_conflict",
+                "Artifact relationship state violated a persistence constraint.",
+                exception);
+        }
+    }
+
+    private static string NormalizeCollectionMethod(
+        string? value)
+    {
+        var requested =
+            Normalize(value) ??
+            "Manual";
+
+        var canonical =
+            ArtifactCollectionMethods.All
+                .FirstOrDefault(
+                    candidate =>
+                        string.Equals(
+                            candidate,
+                            requested,
+                            StringComparison.OrdinalIgnoreCase));
+
+        return canonical
+            ??
+            throw Validation(
+                "artifact.library.collection_method_invalid",
+                "Artifact collection method is invalid.");
+    }
+
+    private static string NormalizeJsonObject(
+        string? value,
+        string field)
+    {
+        var normalized =
+            string.IsNullOrWhiteSpace(value)
+                ? "{}"
+                : value.Trim();
+
+        try
+        {
+            using var document =
+                JsonDocument.Parse(
+                    normalized);
+
+            if (
+                document.RootElement.ValueKind !=
+                    JsonValueKind.Object
+            )
+            {
+                throw Validation(
+                    "artifact.library.json_invalid",
+                    $"{field} must be a JSON object.");
+            }
+
+            return JsonSerializer.Serialize(
+                document.RootElement);
+        }
+        catch (
+            JsonException exception)
+        {
+            throw new OrganizationArtifactTenantException(
+                StatusCodes.Status400BadRequest,
+                "artifact.library.json_invalid",
+                $"{field} is not valid JSON.",
+                exception);
+        }
+    }
+
+    private static void ValidateActor(
+        DefinitionActorContext actor)
+    {
+        ArgumentNullException.ThrowIfNull(
+            actor);
+
+        if (
+            !actor.UserId.HasValue ||
+            actor.UserId.Value ==
+                Guid.Empty ||
+            !actor.ActorOrganizationId
+                .HasValue ||
+            actor.ActorOrganizationId
+                .Value ==
+                Guid.Empty ||
+            string.IsNullOrWhiteSpace(
+                actor.AccessPath)
+        )
+        {
+            throw Forbidden(
+                "artifact.library.actor_invalid",
+                "Artifact operations require an attributed actor security context.");
+        }
+
+        if (
+            string.Equals(
+                actor.AccessPath,
+                "ExternalGrant",
+                StringComparison.OrdinalIgnoreCase)
+        )
+        {
+            throw Forbidden(
+                "artifact.library.external_grant_denied",
+                "External grants cannot operate on the Organization Artifact Library.");
+        }
+    }
+
+    private static void ValidateTargetOrganization(
+        Guid targetOrganizationId)
+    {
+        if (targetOrganizationId == Guid.Empty)
+        {
+            throw Validation(
+                "artifact.library.target_required",
+                "Target Organization identifier is required.");
+        }
+    }
+
+    private static string NormalizeRequired(
+        string? value,
+        string code,
+        string message)
+    {
+        return Normalize(value)
+            ??
+            throw Validation(
+                code,
+                message);
+    }
+
+    private static string? Normalize(
+        string? value)
+    {
+        return string.IsNullOrWhiteSpace(value)
+            ? null
+            : value.Trim();
+    }
+
+    private static void ValidateLength(
+        string? value,
+        int maximumLength,
+        string field)
+    {
+        if (
+            value is not null &&
+            value.Length > maximumLength
+        )
+        {
+            throw Validation(
+                "artifact.library.value_too_long",
+                $"{field} cannot exceed {maximumLength} characters.");
+        }
+    }
+
+    private static OrganizationArtifactTenantException
+        Validation(
+            string code,
+            string message)
+    {
+        return new OrganizationArtifactTenantException(
+            StatusCodes.Status400BadRequest,
+            code,
+            message);
+    }
+
+    private static OrganizationArtifactTenantException
+        Forbidden(
+            string code,
+            string message)
+    {
+        return new OrganizationArtifactTenantException(
+            StatusCodes.Status403Forbidden,
+            code,
+            message);
+    }
+
+    private static OrganizationArtifactTenantException
+        NotFound(
+            string code,
+            string message)
+    {
+        return new OrganizationArtifactTenantException(
+            StatusCodes.Status404NotFound,
+            code,
+            message);
+    }
+
+    private static OrganizationArtifactTenantException
+        Conflict(
+            string code,
+            string message,
+            Exception? innerException = null)
+    {
+        return new OrganizationArtifactTenantException(
+            StatusCodes.Status409Conflict,
+            code,
+            message,
+            innerException);
+    }
+}

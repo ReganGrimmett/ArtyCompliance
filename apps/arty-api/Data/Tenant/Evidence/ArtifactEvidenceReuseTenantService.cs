@@ -139,15 +139,25 @@ public sealed class ArtifactEvidenceReuseTenantService
                             command.SourceArtifactVersionId &&
                         x.ArtifactId ==
                             command.SourceArtifactId &&
-                        x.Artifact.AssessmentId ==
-                            command.SourceAssessmentId &&
+                        (
+                            x.Artifact.AssessmentId ==
+                                command.SourceAssessmentId ||
+                            _db.AssessmentArtifactAssociations
+                                .Any(
+                                    association =>
+                                        association.AssessmentId ==
+                                            command.SourceAssessmentId &&
+                                        association.ArtifactId ==
+                                            x.ArtifactId &&
+                                        association.IsActive)
+                        ) &&
                         !x.Artifact.IsDeleted)
                 .Select(
                     x =>
                         new SourceEvidence(
                             x.Id,
                             x.ArtifactId,
-                            x.Artifact.AssessmentId,
+                            command.SourceAssessmentId,
                             x.Artifact.Status,
                             x.LifecycleState,
                             x.StorageState,

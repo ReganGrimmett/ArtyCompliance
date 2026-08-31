@@ -26,6 +26,63 @@ public sealed class ArtifactUploadModelTests
     }
 
     [Fact]
+    public void
+        UploadOperationIdentity_IsUniqueWithoutNullableAssessment()
+    {
+        using var db =
+            CreateDb();
+
+        var entity =
+            db.Model.FindEntityType(
+                typeof(ArtifactUploadSession))!;
+
+        Assert.Contains(
+            entity.GetIndexes(),
+            index =>
+                index.IsUnique &&
+                index.Properties
+                    .Select(
+                        property =>
+                            property.Name)
+                    .SequenceEqual(
+                        new[]
+                        {
+                            nameof(
+                                ArtifactUploadSession
+                                    .OrganizationId),
+
+                            nameof(
+                                ArtifactUploadSession
+                                    .ArtifactId),
+
+                            nameof(
+                                ArtifactUploadSession
+                                    .OperationId)
+                        }));
+
+        Assert.DoesNotContain(
+            entity.GetIndexes()
+                .Where(
+                    index =>
+                        index.IsUnique),
+            index =>
+                index.Properties
+                    .Any(
+                        property =>
+                            property.Name ==
+                                nameof(
+                                    ArtifactUploadSession
+                                        .AssessmentId)) &&
+                index.Properties
+                    .Any(
+                        property =>
+                            property.Name ==
+                                nameof(
+                                    ArtifactUploadSession
+                                        .OperationId)));
+    }
+
+    [Fact]
     public void StorageObjectKey_IsUnique()
     {
         using var db =
@@ -130,6 +187,9 @@ public sealed class ArtifactUploadModelTests
                 Guid.NewGuid(),
 
             ArtifactId =
+                Guid.NewGuid(),
+
+            OperationId =
                 Guid.NewGuid(),
 
             Status =

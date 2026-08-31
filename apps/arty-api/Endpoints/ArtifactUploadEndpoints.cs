@@ -92,6 +92,7 @@ public static class ArtifactUploadEndpoints
                         organizationId,
                         assessmentId,
                         artifactId,
+                        request.OperationId,
                         request.BatchId,
                         request.FileName,
                         request.ContentType,
@@ -400,6 +401,7 @@ public static class ArtifactUploadEndpoints
 }
 
 public sealed record StartArtifactUploadRequest(
+    Guid OperationId,
     Guid? BatchId,
     string FileName,
     string ContentType,

@@ -1236,15 +1236,20 @@ var hasReuseReferences =
             settings.ConcurrencyToken,
             settings.UpdatedAtUtc);
     }
-
     private static ArtifactEvidenceRetentionResult
         RetentionResult(
-            ArtifactEvidenceRetentionPolicy
-                retention,
+            ArtifactEvidenceRetentionPolicy retention,
             bool hasExplicitPolicy)
     {
+        var assessmentId =
+            retention.AssessmentId
+            ??
+            throw Validation(
+                "artifact.evidence.retention_assessment_scope_required",
+                "Assessment-scoped retention projection requires an Assessment association.");
+
         return new(
-            retention.AssessmentId,
+            assessmentId,
             retention.ArtifactId,
             retention.ArtifactVersionId,
             retention.RetainUntilUtc,

@@ -60,11 +60,31 @@ internal static class ArtifactUploadModelConfiguration
                 entity.Property(x => x.Designation)
                     .HasMaxLength(50);
 
+                entity.Property(x => x.OperationId)
+                    .IsRequired();
+
                 entity.Property(x => x.ConcurrencyToken)
                     .IsConcurrencyToken()
                     .IsRequired();
 
                 entity.HasIndex(x => x.StorageObjectKey)
+                    .IsUnique();
+
+                /*
+                 * Stable logical upload identity.
+                 *
+                 * AssessmentId is deliberately excluded because
+                 * Organization Library ingestion has a null
+                 * AssessmentId. Database uniqueness must not rely
+                 * on provider-specific null semantics.
+                 */
+                entity.HasIndex(
+                        x => new
+                        {
+                            x.OrganizationId,
+                            x.ArtifactId,
+                            x.OperationId
+                        })
                     .IsUnique();
 
                 entity.HasIndex(

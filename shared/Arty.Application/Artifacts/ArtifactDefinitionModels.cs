@@ -62,9 +62,24 @@ public static class ArtifactCollectionMethods
             new[]
             {
                 Manual,
-                Automatic
+                Automatic,
+                Upload,
+                Artimation,
+                Integration,
+                ComplianceOperations,
+                ProviderDelivered
             },
             StringComparer.Ordinal);
+    public const string Upload =
+        "Upload";
+    public const string Artimation =
+        "Artimation";
+    public const string Integration =
+        "Integration";
+    public const string ComplianceOperations =
+        "ComplianceOperations";
+    public const string ProviderDelivered =
+        "ProviderDelivered";
 }
 
 public static class ArtifactDefinitionMappingScopes

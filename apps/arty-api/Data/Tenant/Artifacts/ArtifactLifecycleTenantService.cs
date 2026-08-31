@@ -81,6 +81,7 @@ public sealed class ArtifactLifecycleTenantService
             artifact);
 
         AddEvent(
+            command.AssessmentId,
             artifact,
             null,
             "artifact.state_changed",
@@ -157,6 +158,7 @@ public sealed class ArtifactLifecycleTenantService
             command.ExpiresAtUtc;
 
         AddEvent(
+            command.AssessmentId,
             artifact,
             version.Id,
             "artifact.version_freshness_set",
@@ -324,6 +326,7 @@ public sealed class ArtifactLifecycleTenantService
             artifact);
 
         AddEvent(
+            command.AssessmentId,
             artifact,
             replacement.Id,
             "artifact.version_replaced",
@@ -478,6 +481,7 @@ public sealed class ArtifactLifecycleTenantService
                 artifact);
 
             AddEvent(
+                command.AssessmentId,
                 artifact,
                 version.Id,
                 "artifact.version_finalized",
@@ -574,6 +578,7 @@ public sealed class ArtifactLifecycleTenantService
             artifact);
 
         AddEvent(
+            command.AssessmentId,
             artifact,
             artifact.CurrentVersionId,
             "artifact.archived",
@@ -646,6 +651,7 @@ public sealed class ArtifactLifecycleTenantService
             artifact);
 
         AddEvent(
+            command.AssessmentId,
             artifact,
             artifact.CurrentVersionId,
             "artifact.restored",
@@ -837,6 +843,7 @@ public sealed class ArtifactLifecycleTenantService
             binding);
 
         AddEvent(
+            command.AssessmentId,
             artifact,
             version.Id,
             "artifact.version_bound",
@@ -866,18 +873,21 @@ public sealed class ArtifactLifecycleTenantService
             CancellationToken cancellationToken)
     {
         var query =
-            _db.Artifacts.Where(
-                x =>
-                    x.Id ==
-                        artifactId &&
-                    x.AssessmentId ==
-                        assessmentId);
+            _db.Artifacts
+                .ForAssessment(
+                    _db,
+                    assessmentId)
+                .Where(
+                    artifact =>
+                        artifact.Id ==
+                            artifactId);
 
         if (!includeArchived)
         {
             query =
                 query.Where(
-                    x => !x.IsDeleted);
+                    artifact =>
+                        !artifact.IsDeleted);
         }
 
         return
@@ -911,6 +921,7 @@ public sealed class ArtifactLifecycleTenantService
     }
 
     private void AddEvent(
+        Guid assessmentId,
         Artifact artifact,
         Guid? versionId,
         string eventType,
@@ -924,7 +935,7 @@ public sealed class ArtifactLifecycleTenantService
             new ArtifactLifecycleEvent
             {
                 AssessmentId =
-                    artifact.AssessmentId,
+                    assessmentId,
 
                 ArtifactId =
                     artifact.Id,

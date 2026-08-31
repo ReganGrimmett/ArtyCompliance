@@ -5,7 +5,7 @@ public class ArtifactLifecycleEvent
     public Guid Id { get; set; } =
         Guid.NewGuid();
 
-    public Guid AssessmentId { get; set; }
+    public Guid? AssessmentId { get; set; }
 
     public Guid ArtifactId { get; set; }
 

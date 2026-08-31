@@ -4,8 +4,9 @@ namespace Arty.Api.Data.Tenant.Artifacts;
 
 public sealed record StartArtifactUploadCommand(
     Guid OrganizationId,
-    Guid AssessmentId,
+    Guid? AssessmentId,
     Guid ArtifactId,
+    Guid OperationId,
     Guid? BatchId,
     string FileName,
     string ContentType,
@@ -15,7 +16,7 @@ public sealed record StartArtifactUploadCommand(
 
 public sealed record AuthorizeArtifactUploadPartCommand(
     Guid OrganizationId,
-    Guid AssessmentId,
+    Guid? AssessmentId,
     Guid ArtifactId,
     Guid UploadSessionId,
     int PartNumber,
@@ -23,7 +24,7 @@ public sealed record AuthorizeArtifactUploadPartCommand(
 
 public sealed record RecordArtifactUploadPartCommand(
     Guid OrganizationId,
-    Guid AssessmentId,
+    Guid? AssessmentId,
     Guid ArtifactId,
     Guid UploadSessionId,
     int PartNumber,
@@ -34,7 +35,7 @@ public sealed record RecordArtifactUploadPartCommand(
 
 public sealed record CompleteArtifactUploadCommand(
     Guid OrganizationId,
-    Guid AssessmentId,
+    Guid? AssessmentId,
     Guid ArtifactId,
     Guid UploadSessionId,
     Guid ExpectedConcurrencyToken,
@@ -42,7 +43,7 @@ public sealed record CompleteArtifactUploadCommand(
 
 public sealed record AbortArtifactUploadCommand(
     Guid OrganizationId,
-    Guid AssessmentId,
+    Guid? AssessmentId,
     Guid ArtifactId,
     Guid UploadSessionId,
     Guid ExpectedConcurrencyToken,
@@ -52,8 +53,9 @@ public sealed record ArtifactUploadSessionResult(
     Guid UploadSessionId,
     string Status,
     Guid OrganizationId,
-    Guid AssessmentId,
+    Guid? AssessmentId,
     Guid ArtifactId,
+    Guid OperationId,
     Guid? BatchId,
     string FileName,
     string ContentType,

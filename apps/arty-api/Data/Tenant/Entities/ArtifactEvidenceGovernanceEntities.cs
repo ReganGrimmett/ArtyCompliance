@@ -52,7 +52,7 @@ public sealed class ArtifactEvidenceRetentionPolicy
      * assessment -> artifact -> version chain
      * before writing.
      */
-    public Guid AssessmentId { get; set; }
+    public Guid? AssessmentId { get; set; }
 
     public Guid ArtifactId { get; set; }
 

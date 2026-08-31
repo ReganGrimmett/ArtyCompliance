@@ -181,6 +181,7 @@ public partial class TenantDbContext : DbContext
         modelBuilder.ConfigureArtifactDefinitionAuditPersistence();
         modelBuilder.ConfigureArtifactRelationshipPersistence();
         modelBuilder.ConfigureArtifactLifecyclePersistence();
+        modelBuilder.ConfigureArtifactWorkspacePersistence();
         modelBuilder.ConfigureArtifactUploadPersistence();
         modelBuilder.ConfigureAssessmentWorkflowPersistence();
         modelBuilder.ConfigureArtifactQuarantinePersistence();
@@ -760,6 +761,15 @@ public partial class TenantDbContext : DbContext
                 .IsRequired();
 
             entity.HasIndex(x => x.AssessmentId);
+
+            entity.HasIndex(
+                    x => new
+                    {
+                        x.OwnerOrganizationId,
+                        x.OriginOperationId
+                    })
+                .IsUnique();
+
             entity.HasIndex(x => x.CurrentVersionId);
             entity.HasIndex(x => x.IsDeleted);
 

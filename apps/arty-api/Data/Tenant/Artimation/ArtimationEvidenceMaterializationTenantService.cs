@@ -976,6 +976,7 @@ public sealed class
                             .TargetOrganizationId,
                         materialization.AssessmentId,
                         output.ArtifactId,
+                        output.Id,
                         materialization.Id,
                         output.FileName,
                         output.ContentType,

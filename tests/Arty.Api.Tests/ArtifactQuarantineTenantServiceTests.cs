@@ -378,6 +378,7 @@ public sealed class ArtifactQuarantineTenantServiceTests
                     organizationId,
                     assessment.Id,
                     artifact.Id,
+                    Guid.NewGuid(),
                     null,
                     "evidence.pdf",
                     "application/pdf",

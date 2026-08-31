@@ -4,14 +4,14 @@ namespace Arty.Api.Data.Tenant.Artifacts;
 
 public sealed record StartArtifactMalwareScanCommand(
     Guid OrganizationId,
-    Guid AssessmentId,
+    Guid? AssessmentId,
     Guid ArtifactId,
     Guid ArtifactVersionId,
     DefinitionActorContext Actor);
 
 public sealed record RefreshArtifactMalwareScanCommand(
     Guid OrganizationId,
-    Guid AssessmentId,
+    Guid? AssessmentId,
     Guid ArtifactId,
     Guid ArtifactVersionId,
     DefinitionActorContext Actor);

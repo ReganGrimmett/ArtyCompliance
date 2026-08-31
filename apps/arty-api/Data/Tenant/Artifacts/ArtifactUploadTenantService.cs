@@ -50,6 +50,13 @@ public sealed class ArtifactUploadTenantService
         ValidateActor(
             command.Actor);
 
+        if (command.OperationId == Guid.Empty)
+        {
+            throw Validation(
+                "artifact.upload.operation_id_required",
+                "A non-empty upload operation ID is required.");
+        }
+
         var plan =
             ArtifactUploadValidator.CreatePlan(
                 command.FileName,
@@ -60,9 +67,64 @@ public sealed class ArtifactUploadTenantService
 
         var artifact =
             await GetArtifactAsync(
+                command.OrganizationId,
                 command.AssessmentId,
                 command.ArtifactId,
                 cancellationToken);
+
+        var existing =
+            await FindOperationSessionAsync(
+                command.OrganizationId,
+                artifact.Id,
+                command.OperationId,
+                cancellationToken);
+
+        if (existing is not null)
+        {
+            EnsureOperationMatches(
+                existing,
+                command,
+                plan.NormalizedExtension,
+                plan.NormalizedContentType,
+                plan.NormalizedSha256);
+
+            /*
+             * An exact replay of a failed start whose provider
+             * session was never established may safely retry the
+             * same generated session and storage key.
+             *
+             * If storage already returned a provider session, do
+             * not create or replace it implicitly.
+             */
+            if (
+                existing.Status ==
+                    ArtifactUploadSessionStates.Failed &&
+                string.IsNullOrWhiteSpace(
+                    existing.ProviderSessionId) &&
+                !existing.ArtifactVersionId.HasValue)
+            {
+                existing.Status =
+                    ArtifactUploadSessionStates.Created;
+
+                existing.ExpiresAtUtc =
+                    DateTime.UtcNow.Add(
+                        _limits.SessionLifetime);
+
+                existing.ConcurrencyToken =
+                    Guid.NewGuid();
+
+                await SaveAsync(
+                    cancellationToken);
+
+                return await BeginStorageSessionAsync(
+                    existing,
+                    cancellationToken);
+            }
+
+            return await ResultAsync(
+                existing,
+                cancellationToken);
+        }
 
         await EnsureQuotaAsync(
             command.OrganizationId,
@@ -81,6 +143,9 @@ public sealed class ArtifactUploadTenantService
 
                 ArtifactId =
                     artifact.Id,
+
+                OperationId =
+                    command.OperationId,
 
                 BatchId =
                     command.BatchId,
@@ -148,6 +213,7 @@ public sealed class ArtifactUploadTenantService
             session);
 
         AddEvent(
+            command.AssessmentId,
             artifact,
             null,
             "artifact.upload.started",
@@ -156,70 +222,64 @@ public sealed class ArtifactUploadTenantService
             {
                 UploadSessionId =
                     session.Id,
+                command.OperationId,
                 command.BatchId,
                 session.ExpectedBytes,
                 session.PartCount,
                 session.ExpiresAtUtc
             });
 
-        await SaveAsync(
-            cancellationToken);
-
         try
         {
-            var provider =
-                await _storage.BeginAsync(
-                    new ArtifactObjectStorageSessionRequest(
-                        command.OrganizationId,
-                        session.Id,
-                        session.StorageObjectKey,
-                        session.ExpectedBytes,
-                        session.ExpectedSha256,
-                        session.PartCount),
+            await SaveAsync(
+                cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            /*
+             * Another request may have won the unique
+             * Organization + Artifact + OperationId insert race.
+             *
+             * Clear the failed insert graph before loading the
+             * persisted winner. If no exact winner exists, this
+             * was not an idempotency race and the original
+             * database exception must propagate.
+             */
+            _db.ChangeTracker.Clear();
+
+            var raced =
+                await FindOperationSessionAsync(
+                    command.OrganizationId,
+                    artifact.Id,
+                    command.OperationId,
                     cancellationToken);
 
-            if (string.IsNullOrWhiteSpace(
-                    provider.ProviderSessionId))
+            if (raced is null)
             {
-                throw new ArtifactObjectStorageUnavailableException(
-                    "Object storage returned an invalid upload session.");
+                throw;
             }
 
-            session.ProviderSessionId =
-                provider.ProviderSessionId;
-
-            session.Status =
-                ArtifactUploadSessionStates.Uploading;
-
-            session.ConcurrencyToken =
-                Guid.NewGuid();
-
-            await SaveAsync(
-                cancellationToken);
+            EnsureOperationMatches(
+                raced,
+                command,
+                plan.NormalizedExtension,
+                plan.NormalizedContentType,
+                plan.NormalizedSha256);
 
             return await ResultAsync(
-                session,
+                raced,
                 cancellationToken);
         }
-        catch
-        {
-            session.Status =
-                ArtifactUploadSessionStates.Failed;
 
-            session.ConcurrencyToken =
-                Guid.NewGuid();
-
-            await SaveAsync(
-                cancellationToken);
-
-            throw;
-        }
+        return await BeginStorageSessionAsync(
+            session,
+            cancellationToken);
     }
 
     public async Task<ArtifactUploadSessionResult>
         GetAsync(
             Guid organizationId,
-            Guid assessmentId,
+            Guid? assessmentId,
             Guid artifactId,
             Guid uploadSessionId,
             CancellationToken cancellationToken = default)
@@ -435,8 +495,9 @@ public sealed class ArtifactUploadTenantService
 
             var completedArtifact =
                 await GetArtifactAsync(
-                    command.AssessmentId,
-                    command.ArtifactId,
+                command.OrganizationId,
+                command.AssessmentId,
+                command.ArtifactId,
                     cancellationToken);
 
             return CompletionResult(
@@ -581,6 +642,7 @@ public sealed class ArtifactUploadTenantService
 
         var artifact =
             await GetArtifactAsync(
+                command.OrganizationId,
                 command.AssessmentId,
                 command.ArtifactId,
                 cancellationToken);
@@ -621,6 +683,11 @@ public sealed class ArtifactUploadTenantService
                 StorageObjectKey =
                     session.StorageObjectKey,
 
+
+
+                ObjectVersion =
+
+                    storedObject.ObjectVersion,
                 ContentType =
                     session.ContentType,
 
@@ -640,6 +707,39 @@ public sealed class ArtifactUploadTenantService
 
         _db.ArtifactVersions.Add(
             version);
+        _db.ArtifactFiles.Add(
+            new ArtifactFile
+            {
+                ArtifactVersionId =
+                    version.Id,
+
+                Ordinal =
+                    1,
+
+                FileName =
+                    session.OriginalFileName,
+
+                StorageObjectKey =
+                    session.StorageObjectKey,
+
+                ObjectVersion =
+                    storedObject.ObjectVersion,
+
+                ContentType =
+                    session.ContentType,
+
+                FileSizeBytes =
+                    session.ExpectedBytes,
+
+                Sha256Hash =
+                    session.ExpectedSha256,
+
+                StorageState =
+                    ArtifactStorageStates.Quarantined,
+
+                CreatedAtUtc =
+                    version.CreatedAtUtc
+            });
 
         artifact.CurrentVersionId =
             version.Id;
@@ -709,6 +809,7 @@ public sealed class ArtifactUploadTenantService
             });
 
         AddEvent(
+            command.AssessmentId,
             artifact,
             version.Id,
             "artifact.upload.quarantined",
@@ -793,11 +894,13 @@ public sealed class ArtifactUploadTenantService
 
         var artifact =
             await GetArtifactAsync(
+                command.OrganizationId,
                 command.AssessmentId,
                 command.ArtifactId,
                 cancellationToken);
 
         AddEvent(
+            command.AssessmentId,
             artifact,
             null,
             "artifact.upload.aborted",
@@ -813,6 +916,127 @@ public sealed class ArtifactUploadTenantService
 
         return Result(
             session);
+    }
+
+    private async Task<ArtifactUploadSession?>
+        FindOperationSessionAsync(
+            Guid organizationId,
+            Guid artifactId,
+            Guid operationId,
+            CancellationToken cancellationToken)
+    {
+        return await _db.ArtifactUploadSessions
+            .Include(x => x.Parts)
+            .SingleOrDefaultAsync(
+                x =>
+                    x.OrganizationId ==
+                        organizationId &&
+                    x.ArtifactId ==
+                        artifactId &&
+                    x.OperationId ==
+                        operationId,
+                cancellationToken);
+    }
+
+    private static void EnsureOperationMatches(
+        ArtifactUploadSession session,
+        StartArtifactUploadCommand command,
+        string normalizedExtension,
+        string normalizedContentType,
+        string normalizedSha256)
+    {
+        var matches =
+            session.OrganizationId ==
+                command.OrganizationId &&
+            session.AssessmentId ==
+                command.AssessmentId &&
+            session.ArtifactId ==
+                command.ArtifactId &&
+            session.OperationId ==
+                command.OperationId &&
+            session.BatchId ==
+                command.BatchId &&
+            string.Equals(
+                session.OriginalFileName,
+                command.FileName.Trim(),
+                StringComparison.Ordinal) &&
+            string.Equals(
+                session.NormalizedExtension,
+                normalizedExtension,
+                StringComparison.Ordinal) &&
+            string.Equals(
+                session.ContentType,
+                normalizedContentType,
+                StringComparison.OrdinalIgnoreCase) &&
+            session.ExpectedBytes ==
+                command.FileSizeBytes &&
+            string.Equals(
+                session.ExpectedSha256,
+                normalizedSha256,
+                StringComparison.OrdinalIgnoreCase);
+
+        if (!matches)
+        {
+            throw Validation(
+                "artifact.upload.operation_reuse_conflict",
+                "The upload operation ID is already bound to different upload parameters.");
+        }
+    }
+
+    private async Task<ArtifactUploadSessionResult>
+        BeginStorageSessionAsync(
+            ArtifactUploadSession session,
+            CancellationToken cancellationToken)
+    {
+        try
+        {
+            var provider =
+                await _storage.BeginAsync(
+                    new ArtifactObjectStorageSessionRequest(
+                        session.OrganizationId,
+                        session.Id,
+                        session.StorageObjectKey,
+                        session.ExpectedBytes,
+                        session.ExpectedSha256,
+                        session.PartCount),
+                    cancellationToken);
+
+            if (string.IsNullOrWhiteSpace(
+                    provider.ProviderSessionId))
+            {
+                throw new ArtifactObjectStorageUnavailableException(
+                    "Object storage returned an invalid upload session.");
+            }
+
+            session.ProviderSessionId =
+                provider.ProviderSessionId;
+
+            session.Status =
+                ArtifactUploadSessionStates.Uploading;
+
+            session.ConcurrencyToken =
+                Guid.NewGuid();
+
+            await SaveAsync(
+                cancellationToken);
+
+            return await ResultAsync(
+                session,
+                cancellationToken);
+        }
+        catch
+        {
+            session.Status =
+                ArtifactUploadSessionStates.Failed;
+
+            session.ConcurrencyToken =
+                Guid.NewGuid();
+
+            await SaveAsync(
+                cancellationToken);
+
+            throw;
+        }
     }
 
     private async Task EnsureQuotaAsync(
@@ -905,33 +1129,31 @@ public sealed class ArtifactUploadTenantService
             }
         }
     }
-
     private async Task<Artifact>
         GetArtifactAsync(
-            Guid assessmentId,
+            Guid organizationId,
+            Guid? assessmentId,
             Guid artifactId,
             CancellationToken cancellationToken)
     {
         return
-            await _db.Artifacts
-                .SingleOrDefaultAsync(
-                    x =>
-                        x.Id ==
-                            artifactId &&
-                        x.AssessmentId ==
-                            assessmentId &&
-                        !x.IsDeleted,
+            await ArtifactIngestionScopeQuery
+                .FindAsync(
+                    _db,
+                    organizationId,
+                    assessmentId,
+                    artifactId,
                     cancellationToken)
             ??
             throw Validation(
                 "artifact.upload.artifact_not_found",
-                "Artifact was not found in the target assessment.");
+                "Artifact was not found in the authorized Organization or Assessment ingestion scope.");
     }
 
     private async Task<ArtifactUploadSession>
         GetSessionAsync(
             Guid organizationId,
-            Guid assessmentId,
+            Guid? assessmentId,
             Guid artifactId,
             Guid uploadSessionId,
             bool includeParts,
@@ -1050,6 +1272,7 @@ public sealed class ArtifactUploadTenantService
     }
 
     private void AddEvent(
+        Guid? assessmentId,
         Artifact artifact,
         Guid? versionId,
         string eventType,
@@ -1060,7 +1283,7 @@ public sealed class ArtifactUploadTenantService
             new ArtifactLifecycleEvent
             {
                 AssessmentId =
-                    artifact.AssessmentId,
+                    assessmentId,
 
                 ArtifactId =
                     artifact.Id,
@@ -1137,6 +1360,7 @@ public sealed class ArtifactUploadTenantService
             session.OrganizationId,
             session.AssessmentId,
             session.ArtifactId,
+            session.OperationId,
             session.BatchId,
             session.OriginalFileName,
             session.ContentType,

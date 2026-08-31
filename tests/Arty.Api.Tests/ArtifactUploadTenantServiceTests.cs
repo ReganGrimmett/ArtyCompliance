@@ -45,6 +45,146 @@ public sealed class ArtifactUploadTenantServiceTests
     }
 
     [Fact]
+    public async Task
+        Start_ReplayWithSameOperationId_ReturnsSameSession()
+    {
+        await using var db = CreateDb();
+
+        var setup =
+            await SetupAsync(db);
+
+        var storage =
+            new FakeStorage();
+
+        var service =
+            new ArtifactUploadTenantService(
+                db,
+                storage,
+                Limits());
+
+        var operationId =
+            Guid.NewGuid();
+
+        var command =
+            StartCommand(
+                setup,
+                bytes:
+                    10,
+                operationId:
+                    operationId);
+
+        var first =
+            await service.StartAsync(
+                command);
+
+        var second =
+            await service.StartAsync(
+                command);
+
+        Assert.Equal(
+            first.UploadSessionId,
+            second.UploadSessionId);
+
+        Assert.Equal(
+            operationId,
+            first.OperationId);
+
+        Assert.Equal(
+            operationId,
+            second.OperationId);
+
+        Assert.Single(
+            db.ArtifactUploadSessions);
+
+        Assert.Equal(
+            1,
+            storage.BeginCount);
+    }
+
+    [Fact]
+    public async Task
+        Start_ReusedOperationIdWithDifferentParameters_FailsClosed()
+    {
+        await using var db = CreateDb();
+
+        var setup =
+            await SetupAsync(db);
+
+        var storage =
+            new FakeStorage();
+
+        var service =
+            new ArtifactUploadTenantService(
+                db,
+                storage,
+                Limits());
+
+        var operationId =
+            Guid.NewGuid();
+
+        await service.StartAsync(
+            StartCommand(
+                setup,
+                bytes:
+                    10,
+                operationId:
+                    operationId));
+
+        var exception =
+            await Assert.ThrowsAsync<
+                ArtifactUploadValidationException>(
+                    () =>
+                        service.StartAsync(
+                            StartCommand(
+                                setup,
+                                bytes:
+                                    20,
+                                operationId:
+                                    operationId)));
+
+        Assert.Equal(
+            "artifact.upload.operation_reuse_conflict",
+            exception.Code);
+
+        Assert.Single(
+            db.ArtifactUploadSessions);
+
+        Assert.Equal(
+            1,
+            storage.BeginCount);
+    }
+
+    [Fact]
+    public async Task
+        Start_RejectsEmptyOperationId()
+    {
+        await using var db = CreateDb();
+
+        var setup =
+            await SetupAsync(db);
+
+        var service =
+            new ArtifactUploadTenantService(
+                db,
+                new FakeStorage(),
+                Limits());
+
+        var exception =
+            await Assert.ThrowsAsync<
+                ArtifactUploadValidationException>(
+                    () =>
+                        service.StartAsync(
+                            StartCommand(
+                                setup,
+                                operationId:
+                                    Guid.Empty)));
+
+        Assert.Equal(
+            "artifact.upload.operation_id_required",
+            exception.Code);
+    }
+
+    [Fact]
     public async Task ActiveSessions_ReserveTenantQuota()
     {
         await using var db = CreateDb();
@@ -452,12 +592,14 @@ public sealed class ArtifactUploadTenantServiceTests
 
     private static StartArtifactUploadCommand StartCommand(
         Setup setup,
-        long bytes = 10)
+        long bytes = 10,
+        Guid? operationId = null)
     {
         return new StartArtifactUploadCommand(
             setup.OrganizationId,
             setup.Assessment.Id,
             setup.Artifact.Id,
+            operationId ?? Guid.NewGuid(),
             null,
             "evidence.pdf",
             "application/pdf",
@@ -563,6 +705,8 @@ public sealed class ArtifactUploadTenantServiceTests
     private sealed class FakeStorage
         : IArtifactObjectStorage
     {
+        public int BeginCount { get; private set; }
+
         public string CompletionSha256 { get; set; } =
             new string('a', 64);
 
@@ -571,6 +715,8 @@ public sealed class ArtifactUploadTenantServiceTests
                 ArtifactObjectStorageSessionRequest request,
                 CancellationToken cancellationToken = default)
         {
+            BeginCount++;
+
             return Task.FromResult(
                 new ArtifactObjectStorageSession(
                     $"provider-{request.UploadSessionId:N}"));
