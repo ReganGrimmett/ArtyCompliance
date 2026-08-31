@@ -286,7 +286,7 @@ export function ObjectiveArtifactsSection({
                 onOpen
               }
             >
-              Open in Artifacts
+              Open Assessment Artifacts
             </Button>
           )}
         </SurfaceHeader>

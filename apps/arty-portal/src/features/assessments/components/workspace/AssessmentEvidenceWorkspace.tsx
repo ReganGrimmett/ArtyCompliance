@@ -1,32 +1,61 @@
 import {
-  useRef,
   useEffect,
+  useMemo,
+  useRef,
   useState,
-} from "react"
+} from 'react'
 
 import {
+  Alert,
+  Box,
+  Button,
   Card,
   CardContent,
+  Chip,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Divider,
+  MenuItem,
   Stack,
-  Typography,
-  Button,
+  Tab,
+  Tabs,
   TextField,
-} from "@mui/material"
+  Typography,
+} from '@mui/material'
 
 import {
-  listArtifacts,
   getArtifactLifecycle,
+  listArtifacts,
   type Artifact,
   type ArtifactLifecycle,
-} from "../../../../services/api/artifacts"
+} from '../../../../services/api/artifacts'
 
 import {
   getAssessmentEvidenceQaPolicy,
   listEvidenceReuses,
-} from "../../../../services/api/evidence"
+} from '../../../../services/api/evidence'
 
+import {
+  linkArtifactToEvidenceRequest,
+  listArtifactEvidenceRequests,
+  type ArtifactEvidenceRequestRecord,
+} from '../../../../services/api/artifactEvidenceRequests'
+
+import {
+  linkOrganizationArtifactToAssessment,
+  listOrganizationArtifacts,
+  type OrganizationArtifactLibraryItem,
+} from '../../../../services/api/organizationArtifacts'
+
+import {
+  assessmentArtifactAddMethods,
+  assessmentArtifactEvidenceViews,
+  type AssessmentArtifactAddMethod,
+  type AssessmentArtifactEvidenceView,
+} from '../../models/assessmentArtifactEvidenceModel'
 
 interface Props {
   organizationId: string
@@ -34,355 +63,2324 @@ interface Props {
   initialArtifactId?: string | null
 }
 
+const requestStatusOptions = [
+  'All',
+  'Open',
+  'Assigned',
+  'In Progress',
+  'Evidence Submitted',
+  'Under Review',
+  'Update Requested',
+  'Accepted',
+  'Cancelled',
+  'Not Applicable',
+] as const
+
+function formatDate(
+  value?: string | null,
+) {
+  if (!value) {
+    return 'Not set'
+  }
+
+  const date =
+    new Date(
+      value,
+    )
+
+  if (
+    Number.isNaN(
+      date.getTime(),
+    )
+  ) {
+    return value
+  }
+
+  return date.toLocaleDateString()
+}
+
+function isTerminalRequest(
+  status: string,
+) {
+  return (
+    status ===
+      'Accepted' ||
+    status ===
+      'Cancelled' ||
+    status ===
+      'Not Applicable'
+  )
+}
+
+function SummaryCard({
+  label,
+  value,
+  detail,
+}: {
+  label: string
+  value: number | string
+  detail?: string
+}) {
+  return (
+    <Card
+      variant="outlined"
+      sx={{
+        height:
+          '100%',
+      }}
+    >
+      <CardContent>
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{
+            fontWeight:
+              650,
+          }}
+        >
+          {label}
+        </Typography>
+
+        <Typography
+          variant="h5"
+          sx={{
+            mt:
+              0.5,
+            fontWeight:
+              750,
+          }}
+        >
+          {value}
+        </Typography>
+
+        {detail && (
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{
+              mt:
+                0.5,
+            }}
+          >
+            {detail}
+          </Typography>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
 
 export default function AssessmentEvidenceWorkspace({
   organizationId,
   assessmentId,
   initialArtifactId,
 }: Props) {
+  const [
+    activeView,
+    setActiveView,
+  ] =
+    useState<
+      AssessmentArtifactEvidenceView
+    >(
+      'overview',
+    )
 
   const [
     artifacts,
     setArtifacts,
-  ] = useState<Artifact[]>([])
+  ] =
+    useState<
+      Artifact[]
+    >(
+      [],
+    )
 
+  const [
+    evidenceRequests,
+    setEvidenceRequests,
+  ] =
+    useState<
+      ArtifactEvidenceRequestRecord[]
+    >(
+      [],
+    )
+
+  const [
+    totalEvidenceRequests,
+    setTotalEvidenceRequests,
+  ] =
+    useState(
+      0,
+    )
+
+  const [
+    activeEvidenceRequestCount,
+    setActiveEvidenceRequestCount,
+  ] =
+    useState(
+      0,
+    )
 
   const [
     selectedArtifact,
     setSelectedArtifact,
-  ] = useState<Artifact | null>(null)
-
+  ] =
+    useState<
+      Artifact | null
+    >(
+      null,
+    )
 
   const [
     lifecycle,
     setLifecycle,
-  ] = useState<ArtifactLifecycle | null>(null)
-
+  ] =
+    useState<
+      ArtifactLifecycle | null
+    >(
+      null,
+    )
 
   const [
     qaRequired,
     setQaRequired,
-  ] = useState(false)
-
+  ] =
+    useState(
+      false,
+    )
 
   const [
     reuseCount,
     setReuseCount,
-  ] = useState(0)
-
+  ] =
+    useState(
+      0,
+    )
 
   const [
     search,
     setSearch,
-  ] = useState("")
+  ] =
+    useState(
+      '',
+    )
 
+  const [
+    requestStatus,
+    setRequestStatus,
+  ] =
+    useState<
+      typeof requestStatusOptions[number]
+    >(
+      'All',
+    )
 
   const [
     loading,
     setLoading,
-  ] = useState(true)
-
+  ] =
+    useState(
+      true,
+    )
 
   const [
     error,
     setError,
-  ] = useState(false)
+  ] =
+    useState<
+      string | null
+    >(
+      null,
+    )
 
+  const [
+    success,
+    setSuccess,
+  ] =
+    useState<
+      string | null
+    >(
+      null,
+    )
 
-    const appliedInitialArtifactIdRef =
-    useRef<string | null>(null)
+  const [
+    workflowNotice,
+    setWorkflowNotice,
+  ] =
+    useState<
+      string | null
+    >(
+      null,
+    )
+
+  const [
+    addOpen,
+    setAddOpen,
+  ] =
+    useState(
+      false,
+    )
+
+  const [
+    existingOpen,
+    setExistingOpen,
+  ] =
+    useState(
+      false,
+    )
+
+  const [
+    organizationArtifacts,
+    setOrganizationArtifacts,
+  ] =
+    useState<
+      OrganizationArtifactLibraryItem[]
+    >(
+      [],
+    )
+
+  const [
+    organizationArtifactSearch,
+    setOrganizationArtifactSearch,
+  ] =
+    useState(
+      '',
+    )
+
+  const [
+    selectedOrganizationArtifactId,
+    setSelectedOrganizationArtifactId,
+  ] =
+    useState(
+      '',
+    )
+
+  const [
+    organizationArtifactLoading,
+    setOrganizationArtifactLoading,
+  ] =
+    useState(
+      false,
+    )
+
+  const [
+    organizationArtifactError,
+    setOrganizationArtifactError,
+  ] =
+    useState<
+      string | null
+    >(
+      null,
+    )
+
+  const [
+    responseOpen,
+    setResponseOpen,
+  ] =
+    useState(
+      false,
+    )
+
+  const [
+    responseRequest,
+    setResponseRequest,
+  ] =
+    useState<
+      ArtifactEvidenceRequestRecord | null
+    >(
+      null,
+    )
+
+  const [
+    responseArtifactId,
+    setResponseArtifactId,
+  ] =
+    useState(
+      '',
+    )
+
+  const [
+    mutationBusy,
+    setMutationBusy,
+  ] =
+    useState(
+      false,
+    )
+
+  const appliedInitialArtifactIdRef =
+    useRef<
+      string | null
+    >(
+      null,
+    )
+
+  useEffect(
+    () => {
+      let active =
+        true
+
+      Promise.all([
+        listArtifacts(
+          organizationId,
+          assessmentId,
+        ),
+        listArtifactEvidenceRequests(
+          organizationId,
+          assessmentId,
+          {
+            page:
+              1,
+            pageSize:
+              100,
+          },
+        ),
+        listArtifactEvidenceRequests(
+          organizationId,
+          assessmentId,
+          {
+            statuses: [
+              'Open',
+              'Assigned',
+              'In Progress',
+              'Evidence Submitted',
+              'Under Review',
+              'Update Requested',
+            ],
+            page:
+              1,
+            pageSize:
+              1,
+          },
+        ),
+        getAssessmentEvidenceQaPolicy(
+          organizationId,
+          assessmentId,
+        ),
+        listEvidenceReuses(
+          organizationId,
+          assessmentId,
+        ),
+      ])
+        .then(
+          ([
+            artifactResult,
+            requestResult,
+            activeRequestResult,
+            policyResult,
+            reuseResult,
+          ]) => {
+            if (!active) {
+              return
+            }
+
+            setArtifacts(
+              artifactResult ??
+                [],
+            )
+
+            setEvidenceRequests(
+              requestResult.items ??
+                [],
+            )
+
+            setTotalEvidenceRequests(
+              requestResult.totalCount ??
+                0,
+            )
+
+            setActiveEvidenceRequestCount(
+              activeRequestResult.totalCount ??
+                0,
+            )
+
+            setQaRequired(
+              Boolean(
+                policyResult
+                  ?.requireQaApproval,
+              ),
+            )
+
+            setReuseCount(
+              Array.isArray(
+                reuseResult,
+              )
+                ? reuseResult.length
+                : 0,
+            )
+
+            setError(
+              null,
+            )
+          },
+        )
+        .catch(
+          () => {
+            if (active) {
+              setError(
+                'Artifact and Evidence Request data could not be loaded for the current Assessment context.',
+              )
+            }
+          },
+        )
+        .finally(
+          () => {
+            if (active) {
+              setLoading(
+                false,
+              )
+            }
+          },
+        )
+
+      return () => {
+        active =
+          false
+      }
+    },
+    [
+      organizationId,
+      assessmentId,
+    ],
+  )
 
   /*
-   * Step 234D.1S.E.3F.5F.1
-   *
-   * Consume Assessment workspace record focus exactly once
-   * after the authorized Artifact collection finishes loading.
-   * Missing or inaccessible records fail closed to no selection.
+   * Assessment record focus remains exact and one-time.
+   * Missing or unauthorized Artifact IDs fail closed to no selection.
    */
-  useEffect(() => {
-    if (
-      !initialArtifactId ||
-      loading ||
-      appliedInitialArtifactIdRef.current ===
+  useEffect(
+    () => {
+      if (
+        !initialArtifactId ||
+        loading ||
+        appliedInitialArtifactIdRef.current ===
+          initialArtifactId
+      ) {
+        return
+      }
+
+      appliedInitialArtifactIdRef.current =
         initialArtifactId
+
+      setSelectedArtifact(
+        artifacts.find(
+          artifact =>
+            artifact.id ===
+            initialArtifactId,
+        ) ??
+          null,
+      )
+
+      setActiveView(
+        'artifacts',
+      )
+    },
+    [
+      artifacts,
+      initialArtifactId,
+      loading,
+    ],
+  )
+
+  useEffect(
+    () => {
+      if (!selectedArtifact) {
+        return
+      }
+
+      let active =
+        true
+
+      getArtifactLifecycle(
+        organizationId,
+        assessmentId,
+        selectedArtifact.id,
+      )
+        .then(
+          result => {
+            if (active) {
+              setLifecycle(
+                result,
+              )
+            }
+          },
+        )
+        .catch(
+          () => {
+            if (active) {
+              setLifecycle(
+                null,
+              )
+            }
+          },
+        )
+
+      return () => {
+        active =
+          false
+      }
+    },
+    [
+      organizationId,
+      assessmentId,
+      selectedArtifact,
+    ],
+  )
+
+  const filteredArtifacts =
+    useMemo(
+      () => {
+        const normalized =
+          search
+            .trim()
+            .toLowerCase()
+
+        if (!normalized) {
+          return artifacts
+        }
+
+        return artifacts.filter(
+          artifact =>
+            artifact.name
+              .toLowerCase()
+              .includes(
+                normalized,
+              ) ||
+            artifact.status
+              .toLowerCase()
+              .includes(
+                normalized,
+              ),
+        )
+      },
+      [
+        artifacts,
+        search,
+      ],
+    )
+
+  const finalizedArtifacts =
+    useMemo(
+      () =>
+        artifacts.filter(
+          artifact =>
+            Boolean(
+              artifact
+                .currentFinalizedVersionId,
+            ),
+        ),
+      [
+        artifacts,
+      ],
+    )
+
+  const selectedOrganizationArtifact =
+    useMemo(
+      () =>
+        organizationArtifacts.find(
+          artifact =>
+            artifact.artifactId ===
+              selectedOrganizationArtifactId,
+        ) ??
+        null,
+      [
+        organizationArtifacts,
+        selectedOrganizationArtifactId,
+      ],
+    )
+
+  async function reloadAssessmentArtifacts() {
+    const result =
+      await listArtifacts(
+        organizationId,
+        assessmentId,
+      )
+
+    setArtifacts(
+      result ??
+        [],
+    )
+
+    if (
+      selectedArtifact
+    ) {
+      setSelectedArtifact(
+        (
+          result ??
+          []
+        ).find(
+          artifact =>
+            artifact.id ===
+            selectedArtifact.id,
+        ) ??
+          null,
+      )
+    }
+  }
+
+  async function reloadEvidenceRequests() {
+    const [
+      requestResult,
+      activeRequestResult,
+    ] =
+      await Promise.all([
+        listArtifactEvidenceRequests(
+          organizationId,
+          assessmentId,
+          {
+            search:
+              search.trim() ||
+              undefined,
+            statuses:
+              requestStatus ===
+                'All'
+                ? undefined
+                : [
+                    requestStatus,
+                  ],
+            page:
+              1,
+            pageSize:
+              100,
+          },
+        ),
+        listArtifactEvidenceRequests(
+          organizationId,
+          assessmentId,
+          {
+            statuses: [
+              'Open',
+              'Assigned',
+              'In Progress',
+              'Evidence Submitted',
+              'Under Review',
+              'Update Requested',
+            ],
+            page:
+              1,
+            pageSize:
+              1,
+          },
+        ),
+      ])
+
+    setEvidenceRequests(
+      requestResult.items ??
+        [],
+    )
+
+    setTotalEvidenceRequests(
+      requestResult.totalCount ??
+        0,
+    )
+
+    setActiveEvidenceRequestCount(
+      activeRequestResult.totalCount ??
+        0,
+    )
+  }
+
+  async function loadOrganizationArtifactChoices() {
+    setOrganizationArtifactLoading(
+      true,
+    )
+
+    setOrganizationArtifactError(
+      null,
+    )
+
+    try {
+      const result =
+        await listOrganizationArtifacts(
+          organizationId,
+          {
+            search:
+              organizationArtifactSearch.trim() ||
+              undefined,
+            page:
+              1,
+            pageSize:
+              50,
+          },
+        )
+
+      setOrganizationArtifacts(
+        result.items ??
+          [],
+      )
+
+      setSelectedOrganizationArtifactId(
+        current =>
+          result.items.some(
+            artifact =>
+              artifact.artifactId ===
+                current &&
+              Boolean(
+                artifact
+                  .currentFinalizedVersionId,
+              ),
+          )
+            ? current
+            : '',
+      )
+    } catch (
+      loadError
+    ) {
+      setOrganizationArtifacts(
+        [],
+      )
+
+      setSelectedOrganizationArtifactId(
+        '',
+      )
+
+      setOrganizationArtifactError(
+        loadError instanceof
+          Error
+          ? loadError.message
+          : 'Organization Artifact Library access is unavailable in this security context.',
+      )
+    } finally {
+      setOrganizationArtifactLoading(
+        false,
+      )
+    }
+  }
+
+  async function handleAddMethod(
+    method:
+      AssessmentArtifactAddMethod,
+  ) {
+    setWorkflowNotice(
+      null,
+    )
+
+    setSuccess(
+      null,
+    )
+
+    if (
+      method ===
+      'existing'
+    ) {
+      setAddOpen(
+        false,
+      )
+
+      setExistingOpen(
+        true,
+      )
+
+      await loadOrganizationArtifactChoices()
+
+      return
+    }
+
+    if (
+      method ===
+      'evidenceRequest'
+    ) {
+      setAddOpen(
+        false,
+      )
+
+      setActiveView(
+        'evidenceRequests',
+      )
+
+      setWorkflowNotice(
+        'Select an Evidence Request and respond with an exact trusted Artifact Version.',
+      )
+
+      return
+    }
+
+    const notices:
+      Record<
+        Exclude<
+          AssessmentArtifactAddMethod,
+          'existing' |
+          'evidenceRequest'
+        >,
+        string
+      > = {
+        upload:
+          'Upload New Artifact uses Arty secure direct-storage authorization, quarantine, malware scanning, integrity verification, and trusted promotion. No generic file upload is permitted.',
+        artimation:
+          'Collect Using Artimation requires an eligible versioned collection definition, Target Organization connection, immutable execution binding, and governed evidence materialization.',
+        integration:
+          'Import From Integration requires an authorized Target Organization connection and immutable integration provenance before evidence can enter the Artifact pipeline.',
+        complianceOperations:
+          'Generate From Compliance Operations requires a point-in-time governed snapshot. Mutable live operational state cannot be linked as Assessment evidence.',
+      }
+
+    setAddOpen(
+      false,
+    )
+
+    setWorkflowNotice(
+      notices[
+        method
+      ],
+    )
+  }
+
+  async function linkExistingOrganizationArtifact() {
+    if (
+      !selectedOrganizationArtifact ||
+      !selectedOrganizationArtifact
+        .currentFinalizedVersionId
+    ) {
+      setOrganizationArtifactError(
+        'Select an Organization Artifact with a current finalized version.',
+      )
+
+      return
+    }
+
+    setMutationBusy(
+      true,
+    )
+
+    setOrganizationArtifactError(
+      null,
+    )
+
+    try {
+      await linkOrganizationArtifactToAssessment(
+        organizationId,
+        selectedOrganizationArtifact
+          .artifactId,
+        assessmentId,
+        {
+          artifactVersionId:
+            selectedOrganizationArtifact
+              .currentFinalizedVersionId,
+          assessmentFrameworkNodeIds:
+            [],
+          linkReason:
+            'Linked from Assessment Artifacts / Evidence workspace.',
+        },
+      )
+
+      await reloadAssessmentArtifacts()
+
+      setExistingOpen(
+        false,
+      )
+
+      setSuccess(
+        'Existing Organization Artifact linked to this Assessment without creating a duplicate Artifact.',
+      )
+
+      setActiveView(
+        'artifacts',
+      )
+    } catch (
+      linkError
+    ) {
+      setOrganizationArtifactError(
+        linkError instanceof
+          Error
+          ? linkError.message
+          : 'The Organization Artifact could not be linked to this Assessment.',
+      )
+    } finally {
+      setMutationBusy(
+        false,
+      )
+    }
+  }
+
+  function openEvidenceRequestResponse(
+    request:
+      ArtifactEvidenceRequestRecord,
+  ) {
+    setResponseRequest(
+      request,
+    )
+
+    setResponseArtifactId(
+      '',
+    )
+
+    setResponseOpen(
+      true,
+    )
+
+    setSuccess(
+      null,
+    )
+  }
+
+  async function linkEvidenceRequestArtifact() {
+    if (
+      !responseRequest
     ) {
       return
     }
 
-    appliedInitialArtifactIdRef.current =
-      initialArtifactId
-
-    setSelectedArtifact(
+    const artifact =
       artifacts.find(
-        artifact =>
-          artifact.id ===
-          initialArtifactId,
-      ) ?? null,
-    )
-  }, [
-    artifacts,
-    initialArtifactId,
-    loading,
-  ])
-
-useEffect(() => {
-
-    let active = true
-
-    Promise.all([
-      listArtifacts(
-        organizationId,
-        assessmentId,
-      ),
-      getAssessmentEvidenceQaPolicy(
-        organizationId,
-        assessmentId,
-      ),
-      listEvidenceReuses(
-        organizationId,
-        assessmentId,
-      ),
-    ])
-      .then(
-        ([
-          artifactResult,
-          policyResult,
-          reuseResult,
-        ]) => {
-
-          if (!active) {
-            return
-          }
-
-          setArtifacts(
-            artifactResult ?? [],
-          )
-
-          setQaRequired(
-            Boolean(
-              policyResult?.requireQaApproval,
-            ),
-          )
-
-          setReuseCount(
-            Array.isArray(reuseResult)
-              ? reuseResult.length
-              : 0,
-          )
-
-        },
-
+        candidate =>
+          candidate.id ===
+            responseArtifactId,
       )
-      .catch(() => {
 
-        if (active) {
-          setError(true)
-        }
+    if (
+      !artifact ||
+      !artifact
+        .currentFinalizedVersionId
+    ) {
+      setError(
+        'Select an Assessment Artifact with a finalized trusted version.',
+      )
 
-      })
-      .finally(() => {
-
-        if (active) {
-          setLoading(false)
-        }
-
-      })
-
-
-    return () => {
-      active = false
-    }
-
-  }, [
-    organizationId,
-    assessmentId,
-  ])
-
-
-  useEffect(() => {
-
-    if (!selectedArtifact) {
       return
     }
 
-    getArtifactLifecycle(
-      organizationId,
-      assessmentId,
-      selectedArtifact.id,
-    )
-      .then(result => {
-
-        setLifecycle(result)
-
-      })
-      .catch(() => {
-
-        setLifecycle(null)
-
-      })
-
-  }, [
-    organizationId,
-    assessmentId,
-    selectedArtifact,
-  ])
-
-
-  const filteredArtifacts =
-    artifacts.filter(
-      artifact =>
-        !search ||
-        artifact.name
-          .toLowerCase()
-          .includes(
-            search.toLowerCase(),
-          ),
+    setMutationBusy(
+      true,
     )
 
+    setError(
+      null,
+    )
 
-  if (loading) {
-    return <CircularProgress />
+    try {
+      await linkArtifactToEvidenceRequest(
+        organizationId,
+        assessmentId,
+        responseRequest.id,
+        artifact.id,
+        {
+          artifactVersionId:
+            artifact
+              .currentFinalizedVersionId,
+          expectedConcurrencyToken:
+            responseRequest
+              .concurrencyToken,
+        },
+      )
+
+      await reloadEvidenceRequests()
+
+      setResponseOpen(
+        false,
+      )
+
+      setSuccess(
+        'Trusted Artifact Version linked to the Evidence Request.',
+      )
+    } catch (
+      responseError
+    ) {
+      setError(
+        responseError instanceof
+          Error
+          ? responseError.message
+          : 'The Artifact could not be linked to the Evidence Request.',
+      )
+    } finally {
+      setMutationBusy(
+        false,
+      )
+    }
   }
 
+  async function applyRequestFilters() {
+    setError(
+      null,
+    )
 
-  return (
+    try {
+      await reloadEvidenceRequests()
+    } catch (
+      requestError
+    ) {
+      setError(
+        requestError instanceof
+          Error
+          ? requestError.message
+          : 'Evidence Request filters could not be applied.',
+      )
+    }
+  }
 
-    <Stack spacing={2}>
-
-      <Typography
-        variant="h6"
+  if (loading) {
+    return (
+      <Stack
         sx={{
-          fontWeight: 700,
+          py:
+            4,
+          alignItems:
+            'center',
         }}
       >
-        Evidence Workspace
-      </Typography>
+        <CircularProgress />
+      </Stack>
+    )
+  }
 
-
-      <Card variant="outlined">
-
-        <CardContent>
-
-          <Stack spacing={1}>
-
-            <Typography>
-              Evidence Health
-            </Typography>
-
-            <Typography color="text.secondary">
-              QA Approval Required:
-              {" "}
-              {qaRequired ? "Yes" : "No"}
-            </Typography>
-
-            <Typography color="text.secondary">
-              Evidence Reuse Relationships:
-              {" "}
-              {reuseCount}
-            </Typography>
-
-            {
-              error &&
-              <Typography color="error">
-                Evidence data unavailable.
-              </Typography>
-            }
-
-          </Stack>
-
-        </CardContent>
-
-      </Card>
-
-
-      <TextField
-        label="Search evidence"
-        value={search}
-        onChange={(event) =>
-          setSearch(
-            event.target.value,
-          )
-        }
-      />
-
-
-      <Card variant="outlined">
-
-        <CardContent>
-
-          <Typography>
-            Evidence Inventory
+  return (
+    <Stack
+      spacing={2.5}
+    >
+      <Stack
+        direction={{
+          xs:
+            'column',
+          md:
+            'row',
+        }}
+        spacing={2}
+        sx={{
+          alignItems: {
+            xs:
+              'stretch',
+            md:
+              'flex-start',
+          },
+          justifyContent:
+            'space-between',
+        }}
+      >
+        <Box>
+          <Typography
+            variant="h5"
+            sx={{
+              fontWeight:
+                750,
+            }}
+          >
+            Artifacts / Evidence
           </Typography>
 
-          <Stack spacing={1} sx={{ mt: 2 }}>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{
+              mt:
+                0.5,
+              maxWidth:
+                820,
+            }}
+          >
+            Assessment-scoped projection of canonical Organization Artifacts, Evidence Requests, collection activity, review state, and package history.
+          </Typography>
+        </Box>
 
-            {
-              filteredArtifacts.map(
-                artifact => (
+        <Button
+          variant="contained"
+          onClick={() =>
+            setAddOpen(
+              true,
+            )
+          }
+        >
+          + Add Artifact / Evidence
+        </Button>
+      </Stack>
 
-                  <Button
-                    key={artifact.id}
-                    variant={
-                      selectedArtifact?.id === artifact.id
-                        ? "contained"
-                        : "outlined"
+      {error && (
+        <Alert
+          severity="error"
+          onClose={() =>
+            setError(
+              null,
+            )
+          }
+        >
+          {error}
+        </Alert>
+      )}
+
+      {success && (
+        <Alert
+          severity="success"
+          onClose={() =>
+            setSuccess(
+              null,
+            )
+          }
+        >
+          {success}
+        </Alert>
+      )}
+
+      {workflowNotice && (
+        <Alert
+          severity="info"
+          onClose={() =>
+            setWorkflowNotice(
+              null,
+            )
+          }
+        >
+          {workflowNotice}
+        </Alert>
+      )}
+
+      <Box
+        sx={{
+          display:
+            'grid',
+          gridTemplateColumns: {
+            xs:
+              '1fr',
+            sm:
+              'repeat(2, minmax(0, 1fr))',
+            xl:
+              'repeat(6, minmax(0, 1fr))',
+          },
+          gap:
+            1.5,
+        }}
+      >
+        <SummaryCard
+          label="Total Artifacts"
+          value={
+            artifacts.length
+          }
+          detail="Assessment relationships"
+        />
+
+        <SummaryCard
+          label="Trusted Versions"
+          value={
+            finalizedArtifacts.length
+          }
+          detail="Current finalized versions"
+        />
+
+        <SummaryCard
+          label="Evidence Requests"
+          value={
+            totalEvidenceRequests
+          }
+          detail="Current filtered count"
+        />
+
+        <SummaryCard
+          label="Active Requests"
+          value={
+            activeEvidenceRequestCount
+          }
+          detail="Work still in progress"
+        />
+
+        <SummaryCard
+          label="QA Approval"
+          value={
+            qaRequired
+              ? 'Required'
+              : 'Not Required'
+          }
+          detail="Assessment evidence policy"
+        />
+
+        <SummaryCard
+          label="Reuse Relationships"
+          value={
+            reuseCount
+          }
+          detail="Existing governed reuse"
+        />
+      </Box>
+
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Stack
+            direction={{
+              xs:
+                'column',
+              lg:
+                'row',
+            }}
+            spacing={1.25}
+            sx={{
+              alignItems: {
+                xs:
+                  'stretch',
+                lg:
+                  'center',
+              },
+            }}
+          >
+            <TextField
+              size="small"
+              label="Search Artifacts / Evidence"
+              value={
+                search
+              }
+              fullWidth
+              onChange={
+                event =>
+                  setSearch(
+                    event.target.value,
+                  )
+              }
+            />
+
+            <TextField
+              select
+              size="small"
+              label="Evidence Request Status"
+              value={
+                requestStatus
+              }
+              sx={{
+                minWidth:
+                  220,
+              }}
+              onChange={
+                event =>
+                  setRequestStatus(
+                    event.target.value as
+                      typeof requestStatusOptions[number],
+                  )
+              }
+            >
+              {requestStatusOptions.map(
+                status => (
+                  <MenuItem
+                    key={
+                      status
                     }
-                    onClick={() =>
-                      setSelectedArtifact(
-                        artifact,
-                      )
+                    value={
+                      status
                     }
                   >
-
-                    {artifact.name}
-
-                  </Button>
-
+                    {status}
+                  </MenuItem>
                 ),
-              )
-            }
+              )}
+            </TextField>
 
+            <Button
+              variant="outlined"
+              onClick={() =>
+                void applyRequestFilters()
+              }
+            >
+              Apply
+            </Button>
+
+            <Button
+              onClick={() => {
+                setSearch(
+                  '',
+                )
+
+                setRequestStatus(
+                  'All',
+                )
+              }}
+            >
+              Clear
+            </Button>
           </Stack>
-
         </CardContent>
-
       </Card>
 
+      <Card
+        variant="outlined"
+      >
+        <Tabs
+          value={
+            activeView
+          }
+          onChange={(
+            _event,
+            value:
+              AssessmentArtifactEvidenceView,
+          ) =>
+            setActiveView(
+              value,
+            )
+          }
+          variant="scrollable"
+          scrollButtons="auto"
+        >
+          {assessmentArtifactEvidenceViews.map(
+            view => (
+              <Tab
+                key={
+                  view.id
+                }
+                value={
+                  view.id
+                }
+                label={
+                  view.label
+                }
+              />
+            ),
+          )}
+        </Tabs>
+      </Card>
 
-      {
-        selectedArtifact &&
-        <>
-
-          <Divider />
-
-          <Card variant="outlined">
-
+      {activeView ===
+        'overview' && (
+        <Stack
+          spacing={2}
+        >
+          <Card
+            variant="outlined"
+          >
             <CardContent>
-
-              <Typography>
-                Evidence Details
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight:
+                    700,
+                }}
+              >
+                Evidence Health
               </Typography>
 
-              <Typography color="text.secondary">
-                Status:
-                {" "}
-                {selectedArtifact.status}
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{
+                  mt:
+                    1,
+                }}
+              >
+                Summary values are derived from the current Assessment Artifact relationships, canonical Evidence Requests, QA policy, and reuse state. They are not editable counters.
               </Typography>
-
-              <Typography color="text.secondary">
-                Lifecycle:
-                {" "}
-                {lifecycle?.currentVersion?.lifecycleState ?? "Unavailable"}
-              </Typography>
-
             </CardContent>
-
           </Card>
 
-        </>
-      }
+          <Card
+            variant="outlined"
+          >
+            <CardContent>
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight:
+                    700,
+                }}
+              >
+                Quick Actions
+              </Typography>
 
+              <Stack
+                direction={{
+                  xs:
+                    'column',
+                  sm:
+                    'row',
+                }}
+                spacing={1}
+                sx={{
+                  mt:
+                    1.5,
+                  flexWrap:
+                    'wrap',
+                }}
+              >
+                <Button
+                  variant="outlined"
+                  onClick={() =>
+                    setAddOpen(
+                      true,
+                    )
+                  }
+                >
+                  Add Artifact / Evidence
+                </Button>
+
+                <Button
+                  variant="outlined"
+                  onClick={() =>
+                    setActiveView(
+                      'evidenceRequests',
+                    )
+                  }
+                >
+                  View Evidence Requests
+                </Button>
+
+                <Button
+                  variant="outlined"
+                  onClick={() =>
+                    setActiveView(
+                      'artifacts',
+                    )
+                  }
+                >
+                  View Artifacts
+                </Button>
+
+                <Button
+                  variant="outlined"
+                  onClick={() =>
+                    setActiveView(
+                      'evidencePackage',
+                    )
+                  }
+                >
+                  View Evidence Package
+                </Button>
+              </Stack>
+            </CardContent>
+          </Card>
+        </Stack>
+      )}
+
+      {activeView ===
+        'evidenceRequests' && (
+        <Card
+          variant="outlined"
+        >
+          <CardContent>
+            <Stack
+              spacing={1.5}
+            >
+              <Stack
+                direction={{
+                  xs:
+                    'column',
+                  sm:
+                    'row',
+                }}
+                spacing={1}
+                sx={{
+                  justifyContent:
+                    'space-between',
+                  alignItems: {
+                    xs:
+                      'stretch',
+                    sm:
+                      'center',
+                  },
+                }}
+              >
+                <Box>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      fontWeight:
+                        700,
+                    }}
+                  >
+                    Evidence Requests
+                  </Typography>
+
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                  >
+                    Canonical Assessment requests. Statuses are filters, not navigation destinations.
+                  </Typography>
+                </Box>
+
+                <Chip
+                  label={`${totalEvidenceRequests} matching`}
+                  variant="outlined"
+                />
+              </Stack>
+
+              {evidenceRequests.length ===
+                0 && (
+                <Alert
+                  severity="info"
+                >
+                  No Evidence Requests match the current filters.
+                </Alert>
+              )}
+
+              {evidenceRequests.map(
+                request => (
+                  <Card
+                    key={
+                      request.id
+                    }
+                    variant="outlined"
+                  >
+                    <CardContent>
+                      <Stack
+                        direction={{
+                          xs:
+                            'column',
+                          md:
+                            'row',
+                        }}
+                        spacing={1.5}
+                        sx={{
+                          justifyContent:
+                            'space-between',
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            minWidth:
+                              0,
+                          }}
+                        >
+                          <Stack
+                            direction="row"
+                            spacing={1}
+                            sx={{
+                              alignItems:
+                                'center',
+                              flexWrap:
+                                'wrap',
+                            }}
+                          >
+                            <Typography
+                              variant="subtitle1"
+                              sx={{
+                                fontWeight:
+                                  700,
+                              }}
+                            >
+                              {request.title}
+                            </Typography>
+
+                            <Chip
+                              size="small"
+                              label={
+                                request.status
+                              }
+                            />
+
+                            <Chip
+                              size="small"
+                              variant="outlined"
+                              label={
+                                request.priority ||
+                                'Normal'
+                              }
+                            />
+                          </Stack>
+
+                          <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{
+                              mt:
+                                0.75,
+                            }}
+                          >
+                            {request.evidenceNeeded}
+                          </Typography>
+
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{
+                              display:
+                                'block',
+                              mt:
+                                0.75,
+                            }}
+                          >
+                            Request {request.requestNumber} - Due {formatDate(request.dueAtUtc)} - Updated {formatDate(request.updatedAtUtc)}
+                          </Typography>
+                        </Box>
+
+                        {!isTerminalRequest(
+                          request.status,
+                        ) && (
+                          <Button
+                            variant="outlined"
+                            onClick={() =>
+                              openEvidenceRequestResponse(
+                                request,
+                              )
+                            }
+                          >
+                            Respond
+                          </Button>
+                        )}
+                      </Stack>
+                    </CardContent>
+                  </Card>
+                ),
+              )}
+            </Stack>
+          </CardContent>
+        </Card>
+      )}
+
+      {activeView ===
+        'artifacts' && (
+        <Stack
+          spacing={2}
+        >
+          <Card
+            variant="outlined"
+          >
+            <CardContent>
+              <Stack
+                spacing={1.25}
+              >
+                <Stack
+                  direction={{
+                    xs:
+                      'column',
+                    sm:
+                      'row',
+                  }}
+                  spacing={1}
+                  sx={{
+                    justifyContent:
+                      'space-between',
+                    alignItems: {
+                      xs:
+                        'stretch',
+                      sm:
+                        'center',
+                    },
+                  }}
+                >
+                  <Box>
+                    <Typography
+                      variant="h6"
+                      sx={{
+                        fontWeight:
+                          700,
+                      }}
+                    >
+                      Assessment Artifacts
+                    </Typography>
+
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                    >
+                      Authorized Assessment projection of canonical evidence relationships.
+                    </Typography>
+                  </Box>
+
+                  <Chip
+                    variant="outlined"
+                    label={`${filteredArtifacts.length} shown`}
+                  />
+                </Stack>
+
+                {filteredArtifacts.length ===
+                  0 && (
+                  <Alert
+                    severity="info"
+                  >
+                    No Artifacts match the current search.
+                  </Alert>
+                )}
+
+                {filteredArtifacts.map(
+                  artifact => (
+                    <Button
+                      key={
+                        artifact.id
+                      }
+                      variant={
+                        selectedArtifact
+                          ?.id ===
+                        artifact.id
+                          ? 'contained'
+                          : 'outlined'
+                      }
+                      sx={{
+                        justifyContent:
+                          'space-between',
+                        textAlign:
+                          'left',
+                        py:
+                          1.25,
+                      }}
+                      onClick={() =>
+                        setSelectedArtifact(
+                          artifact,
+                        )
+                      }
+                    >
+                      <span>
+                        {artifact.name}
+                      </span>
+
+                      <span>
+                        {artifact.status}
+                      </span>
+                    </Button>
+                  ),
+                )}
+              </Stack>
+            </CardContent>
+          </Card>
+
+          {selectedArtifact && (
+            <>
+              <Divider />
+
+              <Card
+                variant="outlined"
+              >
+                <CardContent>
+                  <Stack
+                    spacing={1}
+                  >
+                    <Stack
+                      direction={{
+                        xs:
+                          'column',
+                        sm:
+                          'row',
+                      }}
+                      spacing={1}
+                      sx={{
+                        justifyContent:
+                          'space-between',
+                      }}
+                    >
+                      <Box>
+                        <Typography
+                          variant="h6"
+                          sx={{
+                            fontWeight:
+                              700,
+                          }}
+                        >
+                          {selectedArtifact.name}
+                        </Typography>
+
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                        >
+                          Exact Assessment Artifact record
+                        </Typography>
+                      </Box>
+
+                      <Chip
+                        label={
+                          selectedArtifact.status
+                        }
+                      />
+                    </Stack>
+
+                    <Typography
+                      variant="body2"
+                    >
+                      Current lifecycle:{' '}
+                      <strong>
+                        {lifecycle
+                          ?.currentVersion
+                          ?.lifecycleState ??
+                          'Unavailable'}
+                      </strong>
+                    </Typography>
+
+                    <Typography
+                      variant="body2"
+                    >
+                      Current finalized version:{' '}
+                      <strong>
+                        {selectedArtifact
+                          .currentFinalizedVersionId
+                          ? 'Available'
+                          : 'None'}
+                      </strong>
+                    </Typography>
+
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                    >
+                      Last updated {formatDate(selectedArtifact.updatedAtUtc ?? selectedArtifact.createdAtUtc)}
+                    </Typography>
+                  </Stack>
+                </CardContent>
+              </Card>
+            </>
+          )}
+        </Stack>
+      )}
+
+      {activeView ===
+        'collections' && (
+        <Card
+          variant="outlined"
+        >
+          <CardContent>
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight:
+                  700,
+              }}
+            >
+              Collections
+            </Typography>
+
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{
+                mt:
+                  1,
+              }}
+            >
+              Governed collection activity for this Assessment is surfaced here. Artimation jobs, integration imports, and generated evidence must retain exact Target Organization, Assessment, source, version, and provenance boundaries.
+            </Typography>
+
+            <Alert
+              severity="info"
+              sx={{
+                mt:
+                  2,
+              }}
+            >
+              Collection execution is never treated as trusted evidence until its outputs complete the canonical validation and promotion pipeline.
+            </Alert>
+          </CardContent>
+        </Card>
+      )}
+
+      {activeView ===
+        'evidencePackage' && (
+        <Card
+          variant="outlined"
+        >
+          <CardContent>
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight:
+                  700,
+              }}
+            >
+              Evidence Package
+            </Typography>
+
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{
+                mt:
+                  1,
+              }}
+            >
+              Preparation and formal Assessment packages pin exact Artifact Version identities. Later live Artifact versions must not rewrite historical package truth.
+            </Typography>
+          </CardContent>
+        </Card>
+      )}
+
+      {activeView ===
+        'history' && (
+        <Card
+          variant="outlined"
+        >
+          <CardContent>
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight:
+                  700,
+              }}
+            >
+              History
+            </Typography>
+
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{
+                mt:
+                  1,
+              }}
+            >
+              Artifact creation, relationship changes, Evidence Request transitions, collection activity, review decisions, trusted promotion, and package pinning are governed audit events rather than mutable timeline notes.
+            </Typography>
+
+            {selectedArtifact && (
+              <Typography
+                variant="body2"
+                sx={{
+                  mt:
+                    2,
+                }}
+              >
+                Selected Artifact: <strong>{selectedArtifact.name}</strong>
+              </Typography>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      <Dialog
+        open={
+          addOpen
+        }
+        onClose={() =>
+          setAddOpen(
+            false,
+          )
+        }
+        fullWidth
+        maxWidth="md"
+      >
+        <DialogTitle>
+          Add Artifact / Evidence
+        </DialogTitle>
+
+        <DialogContent>
+          <Stack
+            spacing={1.25}
+            sx={{
+              pt:
+                1,
+            }}
+          >
+            {assessmentArtifactAddMethods.map(
+              method => (
+                <Button
+                  key={
+                    method.id
+                  }
+                  variant="outlined"
+                  sx={{
+                    justifyContent:
+                      'flex-start',
+                    textAlign:
+                      'left',
+                    py:
+                      1.5,
+                  }}
+                  onClick={() =>
+                    void handleAddMethod(
+                      method.id,
+                    )
+                  }
+                >
+                  <Box>
+                    <Typography
+                      variant="subtitle2"
+                      sx={{
+                        fontWeight:
+                          700,
+                      }}
+                    >
+                      {method.label}
+                    </Typography>
+
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                    >
+                      {method.description}
+                    </Typography>
+                  </Box>
+                </Button>
+              ),
+            )}
+          </Stack>
+        </DialogContent>
+
+        <DialogActions>
+          <Button
+            onClick={() =>
+              setAddOpen(
+                false,
+              )
+            }
+          >
+            Close
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={
+          existingOpen
+        }
+        onClose={() =>
+          !mutationBusy &&
+          setExistingOpen(
+            false,
+          )
+        }
+        fullWidth
+        maxWidth="md"
+      >
+        <DialogTitle>
+          Select Existing Organization Artifact
+        </DialogTitle>
+
+        <DialogContent>
+          <Stack
+            spacing={2}
+            sx={{
+              pt:
+                1,
+            }}
+          >
+            {organizationArtifactError && (
+              <Alert
+                severity="error"
+              >
+                {organizationArtifactError}
+              </Alert>
+            )}
+
+            <Stack
+              direction={{
+                xs:
+                  'column',
+                sm:
+                  'row',
+              }}
+              spacing={1}
+            >
+              <TextField
+                label="Search Organization Artifact Library"
+                value={
+                  organizationArtifactSearch
+                }
+                fullWidth
+                onChange={
+                  event =>
+                    setOrganizationArtifactSearch(
+                      event.target.value,
+                    )
+                }
+              />
+
+              <Button
+                variant="outlined"
+                disabled={
+                  organizationArtifactLoading
+                }
+                onClick={() =>
+                  void loadOrganizationArtifactChoices()
+                }
+              >
+                Search
+              </Button>
+            </Stack>
+
+            {organizationArtifactLoading ? (
+              <Stack
+                sx={{
+                  py:
+                    3,
+                  alignItems:
+                    'center',
+                }}
+              >
+                <CircularProgress
+                  size={28}
+                />
+              </Stack>
+            ) : (
+              <TextField
+                select
+                label="Organization Artifact"
+                value={
+                  selectedOrganizationArtifactId
+                }
+                onChange={
+                  event =>
+                    setSelectedOrganizationArtifactId(
+                      event.target.value,
+                    )
+                }
+                helperText="Only a current finalized Artifact Version can be linked. Existing evidence is associated, not cloned."
+              >
+                {organizationArtifacts
+                  .filter(
+                    artifact =>
+                      Boolean(
+                        artifact
+                          .currentFinalizedVersionId,
+                      ),
+                  )
+                  .map(
+                    artifact => (
+                      <MenuItem
+                        key={
+                          artifact.artifactId
+                        }
+                        value={
+                          artifact.artifactId
+                        }
+                      >
+                        {artifact.name} - {artifact.status} - {artifact.sourceType}
+                      </MenuItem>
+                    ),
+                  )}
+              </TextField>
+            )}
+
+            {selectedOrganizationArtifact && (
+              <Card
+                variant="outlined"
+              >
+                <CardContent>
+                  <Stack
+                    spacing={0.75}
+                  >
+                    <Typography
+                      variant="subtitle2"
+                      sx={{
+                        fontWeight:
+                          700,
+                      }}
+                    >
+                      {selectedOrganizationArtifact.name}
+                    </Typography>
+
+                    <Typography
+                      variant="body2"
+                    >
+                      Owner: Organization Owned
+                    </Typography>
+
+                    <Typography
+                      variant="body2"
+                    >
+                      Source: {selectedOrganizationArtifact.sourceSystem ?? selectedOrganizationArtifact.sourceType}
+                    </Typography>
+
+                    <Typography
+                      variant="body2"
+                    >
+                      Existing Assessment uses: {selectedOrganizationArtifact.assessmentUseCount}
+                    </Typography>
+                  </Stack>
+                </CardContent>
+              </Card>
+            )}
+          </Stack>
+        </DialogContent>
+
+        <DialogActions>
+          <Button
+            disabled={
+              mutationBusy
+            }
+            onClick={() =>
+              setExistingOpen(
+                false,
+              )
+            }
+          >
+            Cancel
+          </Button>
+
+          <Button
+            variant="contained"
+            disabled={
+              mutationBusy ||
+              !selectedOrganizationArtifactId
+            }
+            onClick={() =>
+              void linkExistingOrganizationArtifact()
+            }
+          >
+            Link Artifact
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={
+          responseOpen
+        }
+        onClose={() =>
+          !mutationBusy &&
+          setResponseOpen(
+            false,
+          )
+        }
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>
+          Respond to Evidence Request
+        </DialogTitle>
+
+        <DialogContent>
+          <Stack
+            spacing={2}
+            sx={{
+              pt:
+                1,
+            }}
+          >
+            {responseRequest && (
+              <Alert
+                severity="info"
+              >
+                {responseRequest.title}: {responseRequest.evidenceNeeded}
+              </Alert>
+            )}
+
+            <TextField
+              select
+              label="Trusted Assessment Artifact"
+              value={
+                responseArtifactId
+              }
+              helperText="The backend revalidates the exact finalized Artifact Version before accepting the relationship."
+              onChange={
+                event =>
+                  setResponseArtifactId(
+                    event.target.value,
+                  )
+              }
+            >
+              {finalizedArtifacts.map(
+                artifact => (
+                  <MenuItem
+                    key={
+                      artifact.id
+                    }
+                    value={
+                      artifact.id
+                    }
+                  >
+                    {artifact.name}
+                  </MenuItem>
+                ),
+              )}
+            </TextField>
+          </Stack>
+        </DialogContent>
+
+        <DialogActions>
+          <Button
+            disabled={
+              mutationBusy
+            }
+            onClick={() =>
+              setResponseOpen(
+                false,
+              )
+            }
+          >
+            Cancel
+          </Button>
+
+          <Button
+            variant="contained"
+            disabled={
+              mutationBusy ||
+              !responseArtifactId
+            }
+            onClick={() =>
+              void linkEvidenceRequestArtifact()
+            }
+          >
+            Link Evidence
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Stack>
-
   )
 }

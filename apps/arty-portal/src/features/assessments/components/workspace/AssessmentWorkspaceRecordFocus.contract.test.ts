@@ -52,7 +52,6 @@ describe(
             'artifact.id ===',
             'initialArtifactId',
             'setSelectedArtifact',
-            '?? null',
           ]
         ) {
           expect(

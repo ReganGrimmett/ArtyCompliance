@@ -64,6 +64,9 @@ import {
   ObjectiveFindingsPoamSection,
   ObjectiveTasksSection,
 } from './AssessmentObjectiveCanonicalConnectedSections'
+
+import AssessmentObjectiveArtifactActions
+  from './AssessmentObjectiveArtifactActions'
 import {
   objectiveHistoryActionLabel,
   objectiveHistoryActorLabel,
@@ -89,6 +92,8 @@ type Props = {
   organizationId: string
   assessmentId: string
   assessmentNodeId: string
+  requirementNodeId: string | null
+  objectiveCode: string
   activeTab:
     AssessmentObjectiveWorkspaceTab
   onCountsChange: (
@@ -310,6 +315,8 @@ export default function AssessmentObjectiveConnectedPanels({
   organizationId,
   assessmentId,
   assessmentNodeId,
+  requirementNodeId,
+  objectiveCode,
   activeTab,
   onCountsChange,
   onOpenSection,
@@ -1250,22 +1257,52 @@ export default function AssessmentObjectiveConnectedPanels({
 
       {activeTab ===
         'artifacts' && (
-        <ObjectiveArtifactsSection
-          section={
-            connected.artifacts
-          }
-          onOpen={() =>
-            onOpenSection(
-              'evidence',
-            )
-          }
-          onOpenRecord={
-            artifactId =>
+        <Stack
+          spacing={2}
+        >
+          <AssessmentObjectiveArtifactActions
+            organizationId={
+              organizationId
+            }
+            assessmentId={
+              assessmentId
+            }
+            requirementNodeId={
+              requirementNodeId
+            }
+            objectiveNodeId={
+              assessmentNodeId
+            }
+            objectiveCode={
+              objectiveCode
+            }
+            canView={
+              connected.artifacts
+                .canView
+            }
+            onChanged={
+              load
+            }
+          />
+
+          <ObjectiveArtifactsSection
+            section={
+              connected.artifacts
+            }
+            onOpen={() =>
               onOpenSection(
                 'evidence',
-                artifactId,
               )
-          }        />
+            }
+            onOpenRecord={
+              artifactId =>
+                onOpenSection(
+                  'evidence',
+                  artifactId,
+                )
+            }
+          />
+        </Stack>
       )}
       {activeTab ===
         'documentation' && (

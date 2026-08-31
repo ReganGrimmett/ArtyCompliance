@@ -79,8 +79,8 @@ operational:true,
 
 {
 id:"evidence",
-label:"Evidence",
-description:"Evidence relationships and readiness",
+label:"Artifacts / Evidence",
+description:"Canonical Artifact relationships, Evidence Requests, collection readiness, and package state",
 operational:true,
 },
 

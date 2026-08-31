@@ -2,19 +2,240 @@ import {
   describe,
   expect,
   it,
-} from "vitest"
+} from 'vitest'
+
+import workspaceSource
+  from './AssessmentEvidenceWorkspace.tsx?raw'
+
+import {
+  assessmentArtifactAddMethods,
+} from '../../models/assessmentArtifactEvidenceModel'
 
 describe(
-  "AssessmentEvidenceWorkspace",
+  'Assessment Artifacts / Evidence workspace',
   () => {
-
     it(
-      "defines evidence workspace coverage",
+      'uses the approved Assessment workspace title',
       () => {
-        expect(true)
-          .toBe(true)
+        expect(
+          workspaceSource,
+        ).toContain(
+          'Artifacts / Evidence',
+        )
+
+        expect(
+          workspaceSource,
+        ).not.toContain(
+          '>Evidence Workspace<',
+        )
       },
     )
 
+    it(
+      'renders the canonical six-view model',
+      () => {
+        expect(
+          workspaceSource,
+        ).toContain(
+          'assessmentArtifactEvidenceViews.map',
+        )
+
+        for (
+          const view of [
+            "'overview'",
+            "'evidenceRequests'",
+            "'artifacts'",
+            "'collections'",
+            "'evidencePackage'",
+            "'history'",
+          ]
+        ) {
+          expect(
+            workspaceSource,
+          ).toContain(
+            view,
+          )
+        }
+      },
+    )
+
+    it(
+      'uses canonical Evidence Requests',
+      () => {
+        expect(
+          workspaceSource,
+        ).toContain(
+          'listArtifactEvidenceRequests(',
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          'linkArtifactToEvidenceRequest(',
+        )
+      },
+    )
+
+    it(
+      'links existing Organization Artifacts without cloning',
+      () => {
+        expect(
+          workspaceSource,
+        ).toContain(
+          'listOrganizationArtifacts(',
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          'linkOrganizationArtifactToAssessment(',
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          'assessmentFrameworkNodeIds:',
+        )
+
+        expect(
+          workspaceSource,
+        ).not.toContain(
+          'createOrganizationArtifact(',
+        )
+      },
+    )
+
+    it(
+      'preserves the authorized Assessment Artifact projection',
+      () => {
+        expect(
+          workspaceSource,
+        ).toContain(
+          'listArtifacts(',
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          'getArtifactLifecycle(',
+        )
+      },
+    )
+
+    it(
+      'preserves exact one-time Artifact record focus',
+      () => {
+        for (
+          const marker of [
+            'initialArtifactId',
+            'appliedInitialArtifactIdRef',
+            'artifact.id ===',
+            'setSelectedArtifact(',
+          ]
+        ) {
+          expect(
+            workspaceSource,
+          ).toContain(
+            marker,
+          )
+        }
+      },
+    )
+
+    it(
+      'exposes all six approved Add Artifact methods',
+      () => {
+        expect(
+          workspaceSource,
+        ).toContain(
+          'assessmentArtifactAddMethods.map',
+        )
+
+        expect(
+          assessmentArtifactAddMethods.map(
+            method =>
+              method.id,
+          ),
+        ).toEqual([
+          'upload',
+          'existing',
+          'artimation',
+          'integration',
+          'complianceOperations',
+          'evidenceRequest',
+        ])
+      },
+    )
+
+    it(
+      'does not fake secure upload or external evidence creation',
+      () => {
+        expect(
+          workspaceSource,
+        ).not.toContain(
+          'createArtifact(',
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          'quarantine',
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          'trusted promotion',
+        )
+      },
+    )
+
+    it(
+      'keeps request status as a filter instead of navigation',
+      () => {
+        expect(
+          workspaceSource,
+        ).toContain(
+          'Evidence Request Status',
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          'requestStatusOptions',
+        )
+
+        expect(
+          workspaceSource,
+        ).not.toContain(
+          "section: 'accepted'",
+        )
+
+        expect(
+          workspaceSource,
+        ).not.toContain(
+          "section: 'updateRequested'",
+        )
+      },
+    )
+
+    it(
+      'does not mutate Objective determination state',
+      () => {
+        for (
+          const forbidden of [
+            'updateAssessmentObjectivePreparationStatuses',
+            'updateAssessmentObjectiveTrending',
+            'updateAssessmentObjectiveFinalDetermination',
+          ]
+        ) {
+          expect(
+            workspaceSource,
+          ).not.toContain(
+            forbidden,
+          )
+        }
+      },
+    )
   },
 )

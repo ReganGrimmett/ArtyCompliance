@@ -2578,6 +2578,12 @@ export default function AssessmentObjectiveWorkspace({
             assessmentNodeId={
               node.assessmentFrameworkNodeId
             }
+            requirementNodeId={
+              node.parentAssessmentNodeId
+            }
+            objectiveCode={
+              node.code
+            }
             activeTab={
               activeTab
             }

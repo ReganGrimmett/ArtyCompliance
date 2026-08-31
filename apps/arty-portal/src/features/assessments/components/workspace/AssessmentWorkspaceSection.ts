@@ -1,4 +1,4 @@
-﻿export type AssessmentWorkspaceSection =
+export type AssessmentWorkspaceSection =
   | "overview"
   | "requirements"
   | "documents"
@@ -17,7 +17,7 @@ export const assessmentWorkspaceSections: {
   { id: "requirements", label: "Requirements" },
   { id: "documents", label: "Documents" },
   { id: "ssp", label: "SSP" },
-  { id: "evidence", label: "Evidence" },
+  { id: "evidence", label: "Artifacts / Evidence" },
   { id: "findings", label: "Findings / POA&M" },
   { id: "tasks", label: "Tasks" },
   { id: "history", label: "History" },
