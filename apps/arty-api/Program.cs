@@ -1020,6 +1020,7 @@ app.MapAssessmentFrameworkEndpoints();
 // Artifact endpoints
 app.MapArtifactsEndpoints();
 app.MapOrganizationArtifactLibraryEndpoints();
+app.MapArtifactEvidenceRequestEndpoints();
 app.MapOrganizationArtifactIngestionEndpoints();
 
 app.MapArtifactVersionsEndpoints();
