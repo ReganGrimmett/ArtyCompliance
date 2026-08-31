@@ -649,6 +649,21 @@ export default function AssessmentEvidenceWorkspace({
             lifecycle.currentFinalizedVersion,
         }
       : null
+  const artifactEvidenceTraceability =
+    selectedArtifact
+      ? {
+          artifactId:
+            selectedArtifact.id,
+          artifactName:
+            selectedArtifact.name,
+          evidenceRequests:
+            evidenceRequests.filter(
+              request =>
+                request.artifactId ===
+                selectedArtifact.id,
+            ),
+        }
+      : null
   const artifactVersionHistory =
     lifecycle
       ? {
@@ -1871,6 +1886,39 @@ export default function AssessmentEvidenceWorkspace({
               {' '}
               {artifactLifecycleVisibility.finalizedVersion?.versionNumber ??
                 'None'}
+            </Typography>
+          </CardContent>
+        </Card>
+      )}
+      {artifactEvidenceTraceability && (
+        <Card
+          variant="outlined"
+        >
+          <CardContent>
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight:
+                  700,
+              }}
+            >
+              Evidence Traceability
+            </Typography>
+
+            <Typography
+              variant="body2"
+            >
+              Artifact:
+              {' '}
+              {artifactEvidenceTraceability.artifactName}
+            </Typography>
+
+            <Typography
+              variant="body2"
+            >
+              Linked Evidence Requests:
+              {' '}
+              {artifactEvidenceTraceability.evidenceRequests.length}
             </Typography>
           </CardContent>
         </Card>

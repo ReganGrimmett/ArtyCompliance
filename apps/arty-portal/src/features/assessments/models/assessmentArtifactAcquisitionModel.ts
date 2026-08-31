@@ -40,6 +40,12 @@ export const assessmentArtifactAcquisitionMethods = [
 export type AssessmentArtifactAcquisitionMethod =
   typeof assessmentArtifactAcquisitionMethods[number]['id']
 
+export type AssessmentArtifactAcquisitionWorkflowState =
+  | 'Available'
+  | 'Started'
+  | 'Pending'
+  | 'Completed'
+  | 'Failed'
 export interface AssessmentArtifactAcquisitionCommand {
   readonly method:
     AssessmentArtifactAcquisitionMethod
