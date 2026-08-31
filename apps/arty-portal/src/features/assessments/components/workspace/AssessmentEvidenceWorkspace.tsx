@@ -649,6 +649,27 @@ export default function AssessmentEvidenceWorkspace({
             lifecycle.currentFinalizedVersion,
         }
       : null
+  const evidenceWorkflowSummary =
+    {
+      totalRequests:
+        evidenceRequests.length,
+
+      openRequests:
+        evidenceRequests.filter(
+          request =>
+            !isTerminalRequest(
+              request.status,
+            ),
+        ).length,
+
+      completedRequests:
+        evidenceRequests.filter(
+          request =>
+            isTerminalRequest(
+              request.status,
+            ),
+        ).length,
+    }
   const artifactEvidenceTraceability =
     selectedArtifact
       ? {
@@ -1924,6 +1945,45 @@ export default function AssessmentEvidenceWorkspace({
           </CardContent>
         </Card>
       )}
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Evidence Workflow
+          </Typography>
+
+          <Typography
+            variant="body2"
+          >
+            Total Evidence Requests:
+            {' '}
+            {evidenceWorkflowSummary.totalRequests}
+          </Typography>
+
+          <Typography
+            variant="body2"
+          >
+            Active Requests:
+            {' '}
+            {evidenceWorkflowSummary.openRequests}
+          </Typography>
+
+          <Typography
+            variant="body2"
+          >
+            Completed Requests:
+            {' '}
+            {evidenceWorkflowSummary.completedRequests}
+          </Typography>
+        </CardContent>
+      </Card>
       {artifactEvidenceTraceability && (
         <Card
           variant="outlined"
