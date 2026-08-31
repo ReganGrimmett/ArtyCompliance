@@ -1176,6 +1176,40 @@ export default function AssessmentEvidenceWorkspace({
     }
   }
 
+  if (!loading && artifacts.length === 0 && evidenceRequests.length === 0) {
+    return (
+      <Stack
+        spacing={2}
+        sx={{
+          py:
+            4,
+        }}
+      >
+        <Card
+          variant="outlined"
+        >
+          <CardContent>
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight:
+                  700,
+              }}
+            >
+              Evidence workspace is ready
+            </Typography>
+
+            <Typography
+              variant="body2"
+              color="text.secondary"
+            >
+              No Artifacts or Evidence Requests are currently available for this Assessment.
+            </Typography>
+          </CardContent>
+        </Card>
+      </Stack>
+    )
+  }
   if (loading) { return (
       <Stack
         sx={{
