@@ -57,6 +57,11 @@ import {
   type AssessmentArtifactEvidenceView,
 } from '../../models/assessmentArtifactEvidenceModel'
 
+import {
+  assessmentArtifactAcquisitionRoutes,
+  createAssessmentArtifactAcquisitionRoute,
+} from '../../models/assessmentArtifactAcquisitionCommands'
+
 interface Props {
   organizationId: string
   assessmentId: string
@@ -1106,8 +1111,7 @@ export default function AssessmentEvidenceWorkspace({
     }
   }
 
-  if (loading) {
-    return (
+  if (loading) { return (
       <Stack
         sx={{
           py:
@@ -1120,6 +1124,24 @@ export default function AssessmentEvidenceWorkspace({
       </Stack>
     )
   }
+
+  const handleAcquisitionMethod =
+    (
+      method:
+        typeof assessmentArtifactAcquisitionRoutes[number]['method'],
+    ) => {
+      const route =
+        createAssessmentArtifactAcquisitionRoute({
+          method,
+          organizationId,
+          assessmentId,
+          requirementNodeId: null,
+          objectiveNodeId: null,
+          requestedByUserId: 'current-user',
+        })
+
+      return route
+    }
 
   return (
     <Stack
@@ -2052,11 +2074,24 @@ export default function AssessmentEvidenceWorkspace({
                     py:
                       1.5,
                   }}
-                  onClick={() =>
-                    void handleAddMethod(
-                      method.id,
-                    )
-                  }
+                  onClick={() => {
+                      const acquisitionRoute =
+                        assessmentArtifactAcquisitionRoutes.find(
+                          route =>
+                            route.method ===
+                            method.id,
+                        )
+
+                      if (acquisitionRoute) {
+                        handleAcquisitionMethod(
+                          acquisitionRoute.method,
+                        )
+                      }
+
+                      void handleAddMethod(
+                        method.id,
+                      )
+                    }}
                 >
                   <Box>
                     <Typography

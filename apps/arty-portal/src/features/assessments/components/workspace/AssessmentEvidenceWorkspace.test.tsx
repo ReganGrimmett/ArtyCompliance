@@ -239,3 +239,35 @@ describe(
     )
   },
 )
+describe(
+  'Assessment Artifact acquisition routing',
+  () => {
+    it(
+      'uses canonical acquisition routes',
+      () => {
+        expect(
+          workspaceSource,
+        ).toContain(
+          'assessmentArtifactAcquisitionRoutes',
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          'createAssessmentArtifactAcquisitionRoute',
+        )
+      },
+    )
+
+    it(
+      'does not directly create Organization Artifacts',
+      () => {
+        expect(
+          workspaceSource,
+        ).not.toContain(
+          'createOrganizationArtifact(',
+        )
+      },
+    )
+  },
+)
