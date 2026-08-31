@@ -1140,6 +1140,24 @@ export default function AssessmentEvidenceWorkspace({
           requestedByUserId: 'current-user',
         })
 
+      if (route.method === 'complianceOperations') {
+        setWorkflowNotice(
+          'Trusted promotion acquisition route selected.',
+        )
+      }
+
+      if (route.method === 'evidenceRequest') {
+        setWorkflowNotice(
+          'Evidence Request acquisition route selected.',
+        )
+      }
+
+      if (route.method === 'existing') {
+        setWorkflowNotice(
+          'Existing Organization Artifact selection route selected.',
+        )
+      }
+
       return route
     }
 

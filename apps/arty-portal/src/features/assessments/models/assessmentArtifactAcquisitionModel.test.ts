@@ -20,6 +20,8 @@ describe(
           'upload',
           'artimation',
           'integration',
+          'existing',
+          'evidenceRequest',
           'complianceOperations',
         ])
       },

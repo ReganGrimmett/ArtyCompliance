@@ -271,3 +271,31 @@ describe(
     )
   },
 )
+import {
+  assessmentArtifactAcquisitionActions,
+} from '../../models/assessmentArtifactAcquisitionModel'
+
+describe(
+  'Assessment Artifact acquisition action surface',
+  () => {
+    it(
+      'exposes all canonical acquisition actions',
+      () => {
+        expect(
+          assessmentArtifactAcquisitionActions.map(
+            action => action.method,
+          ),
+        ).toEqual(
+          [
+            'upload',
+            'existing',
+            'artimation',
+            'integration',
+            'complianceOperations',
+            'evidenceRequest',
+          ],
+        )
+      },
+    )
+  },
+)

@@ -18,6 +18,18 @@ export const assessmentArtifactAcquisitionMethods = [
       'Import an Artifact candidate from an authorized integration source.',
   },
   {
+    id: 'existing',
+    label: 'Select Existing Organization Artifact',
+    description:
+      'Reuse an existing Organization Artifact without cloning.',
+  },
+  {
+    id: 'evidenceRequest',
+    label: 'Create Evidence Request',
+    description:
+      'Create an Evidence Request workflow for Artifact acquisition.',
+  },
+  {
     id: 'complianceOperations',
     label: 'Generate From Compliance Operations',
     description:
@@ -48,3 +60,62 @@ export const createsTrustedEvidenceImmediately =
 
 export const requiresArtifactLifecyclePromotion =
   true
+export interface AssessmentArtifactAcquisitionAction {
+  method:
+    AssessmentArtifactAcquisitionMethod
+  label:
+    string
+  description:
+    string
+  requiresArtifactSelection:
+    boolean
+  requiresEvidenceRequest:
+    boolean
+}
+
+export const assessmentArtifactAcquisitionActions:
+  AssessmentArtifactAcquisitionAction[] =
+[
+  {
+    method: 'upload',
+    label: 'Upload Artifact',
+    description: 'Upload a governed Artifact through the approved acquisition workflow.',
+    requiresArtifactSelection: false,
+    requiresEvidenceRequest: false,
+  },
+  {
+    method: 'existing',
+    label: 'Select Existing Organization Artifact',
+    description: 'Reuse an existing Organization Artifact without cloning.',
+    requiresArtifactSelection: true,
+    requiresEvidenceRequest: false,
+  },
+  {
+    method: 'artimation',
+    label: 'Artimation',
+    description: 'Acquire Artifact through Artimation automation.',
+    requiresArtifactSelection: false,
+    requiresEvidenceRequest: false,
+  },
+  {
+    method: 'integration',
+    label: 'Integration',
+    description: 'Acquire Artifact through approved integration providers.',
+    requiresArtifactSelection: false,
+    requiresEvidenceRequest: false,
+  },
+  {
+    method: 'complianceOperations',
+    label: 'Compliance Operations',
+    description: 'Route Artifact acquisition through Compliance Operations.',
+    requiresArtifactSelection: false,
+    requiresEvidenceRequest: false,
+  },
+  {
+    method: 'evidenceRequest',
+    label: 'Evidence Request',
+    description: 'Create an Evidence Request workflow.',
+    requiresArtifactSelection: false,
+    requiresEvidenceRequest: true,
+  },
+]
