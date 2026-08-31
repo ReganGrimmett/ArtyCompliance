@@ -649,6 +649,15 @@ export default function AssessmentEvidenceWorkspace({
             lifecycle.currentFinalizedVersion,
         }
       : null
+  const artifactVersionHistory =
+    lifecycle
+      ? {
+          currentVersion:
+            lifecycle.currentVersion,
+          finalizedVersion:
+            lifecycle.currentFinalizedVersion,
+        }
+      : null
   const artifactMetadataPanel =
     selectedArtifact
       ? {
@@ -1861,6 +1870,59 @@ export default function AssessmentEvidenceWorkspace({
               Finalized Version:
               {' '}
               {artifactLifecycleVisibility.finalizedVersion?.versionNumber ??
+                'None'}
+            </Typography>
+          </CardContent>
+        </Card>
+      )}
+      {artifactVersionHistory && (
+        <Card
+          variant="outlined"
+        >
+          <CardContent>
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight:
+                  700,
+              }}
+            >
+              Version History
+            </Typography>
+
+            <Typography
+              variant="body2"
+            >
+              Current Version:
+              {' '}
+              {artifactVersionHistory.currentVersion?.versionNumber ??
+                'None'}
+            </Typography>
+
+            <Typography
+              variant="body2"
+            >
+              Current File:
+              {' '}
+              {artifactVersionHistory.currentVersion?.fileName ??
+                'None'}
+            </Typography>
+
+            <Typography
+              variant="body2"
+            >
+              Finalized Version:
+              {' '}
+              {artifactVersionHistory.finalizedVersion?.versionNumber ??
+                'None'}
+            </Typography>
+
+            <Typography
+              variant="body2"
+            >
+              Finalized File:
+              {' '}
+              {artifactVersionHistory.finalizedVersion?.fileName ??
                 'None'}
             </Typography>
           </CardContent>
