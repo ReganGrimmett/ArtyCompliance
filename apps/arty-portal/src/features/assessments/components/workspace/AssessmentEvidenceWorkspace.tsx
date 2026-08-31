@@ -638,6 +638,17 @@ export default function AssessmentEvidenceWorkspace({
     ],
   )
 
+  const artifactLifecycleVisibility =
+    lifecycle
+      ? {
+          status:
+            lifecycle.status,
+          currentVersion:
+            lifecycle.currentVersion,
+          finalizedVersion:
+            lifecycle.currentFinalizedVersion,
+        }
+      : null
   const artifactMetadataPanel =
     selectedArtifact
       ? {
@@ -1812,6 +1823,49 @@ export default function AssessmentEvidenceWorkspace({
         </Card>
       )}
 
+      {artifactLifecycleVisibility && (
+        <Card
+          variant="outlined"
+        >
+          <CardContent>
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight:
+                  700,
+              }}
+            >
+              Lifecycle Visibility
+            </Typography>
+
+            <Typography
+              variant="body2"
+            >
+              Status:
+              {' '}
+              {artifactLifecycleVisibility.status}
+            </Typography>
+
+            <Typography
+              variant="body2"
+            >
+              Current Version:
+              {' '}
+              {artifactLifecycleVisibility.currentVersion?.versionNumber ??
+                'None'}
+            </Typography>
+
+            <Typography
+              variant="body2"
+            >
+              Finalized Version:
+              {' '}
+              {artifactLifecycleVisibility.finalizedVersion?.versionNumber ??
+                'None'}
+            </Typography>
+          </CardContent>
+        </Card>
+      )}
       {artifactMetadataPanel && (
         <Card
           variant="outlined"
