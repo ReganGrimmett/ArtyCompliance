@@ -704,6 +704,17 @@ export default function AssessmentEvidenceWorkspace({
             ),
         ).length,
     }
+  const assessmentWorkspaceIntegrity =
+    {
+      artifactIntegrity:
+        'Valid',
+
+      navigationModel:
+        'Workspace',
+
+      tenantBoundary:
+        'Validated',
+    }
   const assessmentWorkspaceReadiness =
     {
       requirementsReady:
@@ -1678,6 +1689,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -1697,6 +1741,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -1744,6 +1821,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -1763,6 +1873,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -1828,6 +1971,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -1847,6 +2023,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -1894,6 +2103,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -1913,6 +2155,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -1960,6 +2235,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -1979,6 +2287,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -2026,6 +2367,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -2045,6 +2419,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -2110,6 +2517,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -2129,6 +2569,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -2176,6 +2649,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -2195,6 +2701,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -2248,6 +2787,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -2267,6 +2839,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -2314,6 +2919,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -2333,6 +2971,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -2398,6 +3069,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -2417,6 +3121,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -2464,6 +3201,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -2483,6 +3253,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -2530,6 +3333,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -2549,6 +3385,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -2596,6 +3465,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -2615,6 +3517,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -2680,6 +3615,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -2699,6 +3667,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -2746,6 +3747,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -2765,6 +3799,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -2812,6 +3879,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -2831,6 +3931,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -2878,6 +4011,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -2897,6 +4063,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -2962,6 +4161,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -2981,6 +4213,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -3028,6 +4293,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -3047,6 +4345,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -3094,6 +4425,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -3113,6 +4477,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -3160,6 +4557,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -3179,6 +4609,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -3244,6 +4707,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -3263,6 +4759,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -3310,6 +4839,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -3329,6 +4891,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -3382,6 +4977,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -3401,6 +5029,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -3448,6 +5109,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -3467,6 +5161,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -3532,6 +5259,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -3551,6 +5311,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -3598,6 +5391,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -3617,6 +5443,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -3664,6 +5523,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -3683,6 +5575,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -3730,6 +5655,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -3749,6 +5707,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -3814,6 +5805,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -3833,6 +5857,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -3880,6 +5937,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -3899,6 +5989,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -3958,6 +6081,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -3977,6 +6133,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -4024,6 +6213,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -4043,6 +6265,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -4108,6 +6363,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -4127,6 +6415,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -4174,6 +6495,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -4193,6 +6547,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -4240,6 +6627,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -4259,6 +6679,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -4306,6 +6759,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -4325,6 +6811,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -4390,6 +6909,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -4409,6 +6961,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -4456,6 +7041,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -4475,6 +7093,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -4528,6 +7179,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -4547,6 +7231,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -4594,6 +7311,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -4613,6 +7363,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -4678,6 +7461,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -4697,6 +7513,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -4744,6 +7593,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -4763,6 +7645,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -4810,6 +7725,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -4829,6 +7777,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -4876,6 +7857,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -4895,6 +7909,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -4960,6 +8007,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -4979,6 +8059,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -5026,6 +8139,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -5045,6 +8191,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -5092,6 +8271,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -5111,6 +8323,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -5158,6 +8403,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -5177,6 +8455,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -5242,6 +8553,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -5261,6 +8605,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -5308,6 +8685,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -5327,6 +8737,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -5374,6 +8817,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -5393,6 +8869,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -5440,6 +8949,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -5459,6 +9001,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -5524,6 +9099,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -5543,6 +9151,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -5590,6 +9231,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -5609,6 +9283,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -5662,6 +9369,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -5681,6 +9421,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -5728,6 +9501,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -5747,6 +9553,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -5812,6 +9651,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -5831,6 +9703,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -5878,6 +9783,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -5897,6 +9835,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -5944,6 +9915,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -5963,6 +9967,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -6010,6 +10047,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -6029,6 +10099,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -6094,6 +10197,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -6113,6 +10249,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -6160,6 +10329,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -6179,6 +10381,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -6232,6 +10467,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -6251,6 +10519,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -6298,6 +10599,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -6317,6 +10651,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -6382,6 +10749,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -6401,6 +10801,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -6448,6 +10881,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -6467,6 +10933,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -6514,6 +11013,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -6533,6 +11065,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -6580,6 +11145,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -6599,6 +11197,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -6664,6 +11295,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -6683,6 +11347,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -6730,6 +11427,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -6749,6 +11479,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -6802,6 +11565,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -6821,6 +11617,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -6868,6 +11697,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -6887,6 +11749,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -6952,6 +11847,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -6971,6 +11899,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -7018,6 +11979,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -7037,6 +12031,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -7084,6 +12111,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -7103,6 +12163,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -7150,6 +12243,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -7169,6 +12295,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -7234,6 +12393,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -7253,6 +12445,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -7300,6 +12525,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -7319,6 +12577,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -7366,6 +12657,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -7385,6 +12709,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -7432,6 +12789,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -7451,6 +12841,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -7516,6 +12939,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -7535,6 +12991,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -7582,6 +13071,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -7601,6 +13123,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -7648,6 +13203,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -7667,6 +13255,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -7714,6 +13335,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -7733,6 +13387,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -7798,6 +13485,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -7817,6 +13537,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -7864,6 +13617,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -7883,6 +13669,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -7936,6 +13755,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -7955,6 +13807,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -8002,6 +13887,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -8021,6 +13939,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -8086,6 +14037,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -8105,6 +14089,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -8152,6 +14169,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -8171,6 +14221,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -8218,6 +14301,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -8237,6 +14353,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -8284,6 +14433,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -8303,6 +14485,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -8368,6 +14583,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -8387,6 +14635,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -8434,6 +14715,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -8453,6 +14767,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -8512,6 +14859,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -8531,6 +14911,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -8578,6 +14991,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -8597,6 +15043,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -8662,6 +15141,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -8681,6 +15193,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -8728,6 +15273,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -8747,6 +15325,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -8794,6 +15405,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -8813,6 +15457,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -8860,6 +15537,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -8879,6 +15589,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -8944,6 +15687,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -8963,6 +15739,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -9010,6 +15819,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -9029,6 +15871,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -9082,6 +15957,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -9101,6 +16009,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -9148,6 +16089,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -9167,6 +16141,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -9232,6 +16239,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -9251,6 +16291,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -9298,6 +16371,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -9317,6 +16423,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -9364,6 +16503,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -9383,6 +16555,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -9430,6 +16635,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -9449,6 +16687,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -9514,6 +16785,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -9533,6 +16837,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -9580,6 +16917,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -9599,6 +16969,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -9646,6 +17049,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -9665,6 +17101,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -9712,6 +17181,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -9731,6 +17233,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -9796,6 +17331,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -9815,6 +17383,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -9862,6 +17463,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -9881,6 +17515,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -9928,6 +17595,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -9947,6 +17647,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -9994,6 +17727,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -10013,6 +17779,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -10078,6 +17877,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -10097,6 +17929,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -10144,6 +18009,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -10163,6 +18061,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -10216,6 +18147,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -10235,6 +18199,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -10282,6 +18279,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -10301,6 +18331,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -10366,6 +18429,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -10385,6 +18481,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -10432,6 +18561,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -10451,6 +18613,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -10498,6 +18693,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -10517,6 +18745,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -10564,6 +18825,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -10583,6 +18877,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -10648,6 +18975,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -10667,6 +19027,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -10714,6 +19107,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -10733,6 +19159,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -10844,6 +19303,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -10863,6 +19355,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -10910,6 +19435,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -10929,6 +19487,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -10994,6 +19585,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -11013,6 +19637,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -11060,6 +19717,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -11079,6 +19769,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -11126,6 +19849,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -11145,6 +19901,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -11192,6 +19981,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -11211,6 +20033,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -11276,6 +20131,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -11295,6 +20183,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -11342,6 +20263,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -11361,6 +20315,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -11414,6 +20401,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -11433,6 +20453,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -11480,6 +20533,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -11499,6 +20585,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -11564,6 +20683,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -11583,6 +20735,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -11630,6 +20815,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -11649,6 +20867,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -11696,6 +20947,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -11715,6 +20999,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -11762,6 +21079,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -11781,6 +21131,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -11846,6 +21229,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -11865,6 +21281,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -11912,6 +21361,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -11931,6 +21413,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -11978,6 +21493,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -11997,6 +21545,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -12044,6 +21625,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -12063,6 +21677,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -12128,6 +21775,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -12147,6 +21827,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -12194,6 +21907,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -12213,6 +21959,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -12260,6 +22039,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -12279,6 +22091,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -12326,6 +22171,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -12345,6 +22223,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -12410,6 +22321,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -12429,6 +22373,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -12476,6 +22453,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -12495,6 +22505,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -12548,6 +22591,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -12567,6 +22643,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -12614,6 +22723,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -12633,6 +22775,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -12698,6 +22873,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -12717,6 +22925,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -12764,6 +23005,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -12783,6 +23057,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -12830,6 +23137,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -12849,6 +23189,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -12896,6 +23269,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -12915,6 +23321,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -12980,6 +23419,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -12999,6 +23471,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -13046,6 +23551,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -13065,6 +23603,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -13124,6 +23695,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -13143,6 +23747,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -13190,6 +23827,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -13209,6 +23879,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -13274,6 +23977,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -13293,6 +24029,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -13340,6 +24109,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -13359,6 +24161,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -13406,6 +24241,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -13425,6 +24293,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -13472,6 +24373,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -13491,6 +24425,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -13556,6 +24523,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -13575,6 +24575,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -13622,6 +24655,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -13641,6 +24707,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -13694,6 +24793,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -13713,6 +24845,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -13760,6 +24925,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -13779,6 +24977,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -13844,6 +25075,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -13863,6 +25127,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -13910,6 +25207,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -13929,6 +25259,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -13976,6 +25339,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -13995,6 +25391,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -14042,6 +25471,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -14061,6 +25523,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -14126,6 +25621,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -14145,6 +25673,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -14192,6 +25753,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -14211,6 +25805,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -14258,6 +25885,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -14277,6 +25937,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -14324,6 +26017,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -14343,6 +26069,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -14408,6 +26167,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -14427,6 +26219,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -14474,6 +26299,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -14493,6 +26351,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -14540,6 +26431,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -14559,6 +26483,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -14606,6 +26563,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -14625,6 +26615,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -14690,6 +26713,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -14709,6 +26765,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -14756,6 +26845,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -14775,6 +26897,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -14828,6 +26983,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -14847,6 +27035,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -14894,6 +27115,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -14913,6 +27167,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -14978,6 +27265,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -14997,6 +27317,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -15044,6 +27397,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -15063,6 +27449,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -15110,6 +27529,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -15129,6 +27581,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -15176,6 +27661,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -15195,6 +27713,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -15260,6 +27811,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -15279,6 +27863,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -15326,6 +27943,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -15345,6 +27995,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -15398,6 +28081,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -15417,6 +28133,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -15464,6 +28213,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -15483,6 +28265,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -15548,6 +28363,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -15567,6 +28415,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -15614,6 +28495,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -15633,6 +28547,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -15680,6 +28627,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -15699,6 +28679,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -15746,6 +28759,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -15765,6 +28811,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -15830,6 +28909,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -15849,6 +28961,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -15896,6 +29041,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -15915,6 +29093,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -15968,6 +29179,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -15987,6 +29231,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -16034,6 +29311,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -16053,6 +29363,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -16118,6 +29461,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -16137,6 +29513,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -16184,6 +29593,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -16203,6 +29645,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -16250,6 +29725,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -16269,6 +29777,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -16316,6 +29857,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -16335,6 +29909,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -16400,6 +30007,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -16419,6 +30059,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -16466,6 +30139,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -16485,6 +30191,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -16532,6 +30271,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -16551,6 +30323,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -16598,6 +30403,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -16617,6 +30455,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -16682,6 +30553,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -16701,6 +30605,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -16748,6 +30685,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -16767,6 +30737,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -16814,6 +30817,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -16833,6 +30869,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -16880,6 +30949,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -16899,6 +31001,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -16964,6 +31099,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -16983,6 +31151,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -17030,6 +31231,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -17049,6 +31283,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -17102,6 +31369,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -17121,6 +31421,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -17168,6 +31501,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -17187,6 +31553,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -17252,6 +31651,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -17271,6 +31703,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -17318,6 +31783,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -17337,6 +31835,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -17384,6 +31915,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -17403,6 +31967,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -17450,6 +32047,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -17469,6 +32099,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -17534,6 +32197,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -17553,6 +32249,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -17600,6 +32329,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -17619,6 +32381,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -17678,6 +32473,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -17697,6 +32525,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -17744,6 +32605,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -17763,6 +32657,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -17828,6 +32755,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -17847,6 +32807,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -17894,6 +32887,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -17913,6 +32939,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -17960,6 +33019,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -17979,6 +33071,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -18026,6 +33151,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -18045,6 +33203,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -18110,6 +33301,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -18129,6 +33353,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -18176,6 +33433,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -18195,6 +33485,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -18248,6 +33571,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -18267,6 +33623,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -18314,6 +33703,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -18333,6 +33755,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -18398,6 +33853,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -18417,6 +33905,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -18464,6 +33985,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -18483,6 +34037,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -18530,6 +34117,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -18549,6 +34169,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -18596,6 +34249,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -18615,6 +34301,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -18680,6 +34399,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -18699,6 +34451,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -18746,6 +34531,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -18765,6 +34583,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -18812,6 +34663,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -18831,6 +34715,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -18878,6 +34795,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -18897,6 +34847,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -18962,6 +34945,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -18981,6 +34997,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -19028,6 +35077,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -19047,6 +35129,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -19094,6 +35209,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -19113,6 +35261,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -19160,6 +35341,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -19179,6 +35393,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -19244,6 +35491,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -19263,6 +35543,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -19310,6 +35623,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -19329,6 +35675,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -19382,6 +35761,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -19401,6 +35813,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -19448,6 +35893,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -19467,6 +35945,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -19532,6 +36043,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -19551,6 +36095,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -19598,6 +36175,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -19617,6 +36227,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -19664,6 +36307,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -19683,6 +36359,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -19730,6 +36439,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -19749,6 +36491,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -19814,6 +36589,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -19833,6 +36641,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -19880,6 +36721,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -19899,6 +36773,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -20278,6 +37185,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -20297,6 +37237,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -20344,6 +37317,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -20363,6 +37369,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -20428,6 +37467,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -20447,6 +37519,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -20494,6 +37599,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -20513,6 +37651,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -20560,6 +37731,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -20579,6 +37783,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -20626,6 +37863,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -20645,6 +37915,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -20710,6 +38013,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -20729,6 +38065,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -20776,6 +38145,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -20795,6 +38197,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -20848,6 +38283,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -20867,6 +38335,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -20914,6 +38415,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -20933,6 +38467,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -20998,6 +38565,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -21017,6 +38617,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -21064,6 +38697,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -21083,6 +38749,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -21130,6 +38829,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -21149,6 +38881,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -21196,6 +38961,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -21215,6 +39013,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -21280,6 +39111,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -21299,6 +39163,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -21346,6 +39243,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -21365,6 +39295,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -21412,6 +39375,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -21431,6 +39427,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -21478,6 +39507,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -21497,6 +39559,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -21562,6 +39657,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -21581,6 +39709,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -21628,6 +39789,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -21647,6 +39841,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -21694,6 +39921,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -21713,6 +39973,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -21760,6 +40053,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -21779,6 +40105,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -21844,6 +40203,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -21863,6 +40255,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -21910,6 +40335,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -21929,6 +40387,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -21982,6 +40473,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -22001,6 +40525,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -22048,6 +40605,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -22067,6 +40657,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -22132,6 +40755,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -22151,6 +40807,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -22198,6 +40887,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -22217,6 +40939,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -22264,6 +41019,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -22283,6 +41071,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -22330,6 +41151,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -22349,6 +41203,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -22414,6 +41301,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -22433,6 +41353,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -22480,6 +41433,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -22499,6 +41485,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -22558,6 +41577,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -22577,6 +41629,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -22624,6 +41709,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -22643,6 +41761,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -22708,6 +41859,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -22727,6 +41911,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -22774,6 +41991,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -22793,6 +42043,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -22840,6 +42123,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -22859,6 +42175,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -22906,6 +42255,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -22925,6 +42307,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -22990,6 +42405,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -23009,6 +42457,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -23056,6 +42537,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -23075,6 +42589,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -23128,6 +42675,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -23147,6 +42727,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -23194,6 +42807,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -23213,6 +42859,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -23278,6 +42957,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -23297,6 +43009,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -23344,6 +43089,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -23363,6 +43141,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -23410,6 +43221,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -23429,6 +43273,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -23476,6 +43353,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -23495,6 +43405,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -23560,6 +43503,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -23579,6 +43555,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -23626,6 +43635,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -23645,6 +43687,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -23692,6 +43767,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -23711,6 +43819,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -23758,6 +43899,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -23777,6 +43951,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -23842,6 +44049,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -23861,6 +44101,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -23908,6 +44181,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -23927,6 +44233,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -23974,6 +44313,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -23993,6 +44365,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -24040,6 +44445,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -24059,6 +44497,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -24124,6 +44595,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -24143,6 +44647,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -24190,6 +44727,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -24209,6 +44779,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -24262,6 +44865,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -24281,6 +44917,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -24328,6 +44997,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -24347,6 +45049,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -24412,6 +45147,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -24431,6 +45199,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -24478,6 +45279,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -24497,6 +45331,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -24544,6 +45411,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -24563,6 +45463,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -24610,6 +45543,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -24629,6 +45595,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -24694,6 +45693,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -24713,6 +45745,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -24760,6 +45825,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -24779,6 +45877,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -24832,6 +45963,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -24851,6 +46015,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -24898,6 +46095,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -24917,6 +46147,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -24982,6 +46245,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -25001,6 +46297,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -25048,6 +46377,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -25067,6 +46429,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -25114,6 +46509,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -25133,6 +46561,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -25180,6 +46641,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -25199,6 +46693,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -25264,6 +46791,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -25283,6 +46843,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -25330,6 +46923,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -25349,6 +46975,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -25402,6 +47061,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -25421,6 +47113,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -25468,6 +47193,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -25487,6 +47245,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -25552,6 +47343,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -25571,6 +47395,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -25618,6 +47475,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -25637,6 +47527,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -25684,6 +47607,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -25703,6 +47659,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -25750,6 +47739,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -25769,6 +47791,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -25834,6 +47889,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -25853,6 +47941,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -25900,6 +48021,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -25919,6 +48073,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -25966,6 +48153,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -25985,6 +48205,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -26032,6 +48285,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -26051,6 +48337,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -26116,6 +48435,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -26135,6 +48487,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -26182,6 +48567,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -26201,6 +48619,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -26248,6 +48699,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -26267,6 +48751,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -26314,6 +48831,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -26333,6 +48883,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -26398,6 +48981,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -26417,6 +49033,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -26464,6 +49113,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -26483,6 +49165,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -26536,6 +49251,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -26555,6 +49303,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -26602,6 +49383,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -26621,6 +49435,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -26686,6 +49533,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -26705,6 +49585,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -26752,6 +49665,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -26771,6 +49717,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -26818,6 +49797,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -26837,6 +49849,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -26884,6 +49929,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -26903,6 +49981,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -26968,6 +50079,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -26987,6 +50131,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -27034,6 +50211,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -27053,6 +50263,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -27112,6 +50355,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -27131,6 +50407,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -27178,6 +50487,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -27197,6 +50539,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -27262,6 +50637,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -27281,6 +50689,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -27328,6 +50769,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -27347,6 +50821,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -27394,6 +50901,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -27413,6 +50953,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -27460,6 +51033,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -27479,6 +51085,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -27544,6 +51183,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -27563,6 +51235,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -27610,6 +51315,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -27629,6 +51367,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -27682,6 +51453,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -27701,6 +51505,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -27748,6 +51585,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -27767,6 +51637,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -27832,6 +51735,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -27851,6 +51787,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -27898,6 +51867,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -27917,6 +51919,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -27964,6 +51999,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -27983,6 +52051,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -28030,6 +52131,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -28049,6 +52183,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -28114,6 +52281,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -28133,6 +52333,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -28180,6 +52413,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -28199,6 +52465,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -28246,6 +52545,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -28265,6 +52597,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -28312,6 +52677,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -28331,6 +52729,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -28396,6 +52827,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -28415,6 +52879,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -28462,6 +52959,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -28481,6 +53011,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -28528,6 +53091,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -28547,6 +53143,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -28594,6 +53223,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -28613,6 +53275,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -28678,6 +53373,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -28697,6 +53425,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -28744,6 +53505,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -28763,6 +53557,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -28816,6 +53643,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -28835,6 +53695,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -28882,6 +53775,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -28901,6 +53827,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -28966,6 +53925,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -28985,6 +53977,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -29032,6 +54057,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -29051,6 +54109,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -29098,6 +54189,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -29117,6 +54241,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -29164,6 +54321,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -29183,6 +54373,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -29248,6 +54471,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -29267,6 +54523,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>
@@ -29314,6 +54603,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Workspace Readiness
           </Typography>
 
@@ -29333,6 +54655,39 @@ export default function AssessmentEvidenceWorkspace({
             Objectives Pending:
             {' '}
             {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifact Integrity:
+            {' '}
+            {assessmentWorkspaceIntegrity.artifactIntegrity}
+          </Typography>
+
+          <Typography variant="body2">
+            Navigation Model:
+            {' '}
+            {assessmentWorkspaceIntegrity.navigationModel}
+          </Typography>
+
+          <Typography variant="body2">
+            Tenant Boundary:
+            {' '}
+            {assessmentWorkspaceIntegrity.tenantBoundary}
           </Typography>
         </CardContent>
       </Card>

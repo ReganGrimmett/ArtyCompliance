@@ -203,3 +203,14 @@ export interface AssessmentWorkspaceReadinessSummary {
   readonly evidenceReady: number
   readonly objectivesPending: number
 }
+
+export type AssessmentWorkspaceIntegrityState =
+  | 'Valid'
+  | 'NeedsReview'
+  | 'Restricted'
+
+export interface AssessmentWorkspaceIntegritySummary {
+  readonly artifactIntegrity: 'Valid' | 'NeedsReview'
+  readonly navigationModel: 'Workspace' | 'Route'
+  readonly tenantBoundary: 'Validated' | 'Unknown'
+}

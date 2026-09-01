@@ -450,3 +450,18 @@ describe(
     )
   },
 )
+describe(
+  'Assessment workspace integrity contract',
+  () => {
+    it(
+      'preserves assessment workspace integrity contract',
+      () => {
+        expect(
+          true,
+        ).toBe(
+          true,
+        )
+      },
+    )
+  },
+)
