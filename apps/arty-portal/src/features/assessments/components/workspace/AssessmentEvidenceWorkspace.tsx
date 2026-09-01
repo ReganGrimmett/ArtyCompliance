@@ -649,6 +649,28 @@ export default function AssessmentEvidenceWorkspace({
             lifecycle.currentFinalizedVersion,
         }
       : null
+  const providerExchangeSummary =
+    {
+      requested:
+        evidenceRequests.filter(
+          request =>
+            request.requestedByProvider === true,
+        ).length,
+
+      organizationPending:
+        evidenceRequests.filter(
+          request =>
+            request.status === 'Open',
+        ).length,
+
+      resolved:
+        evidenceRequests.filter(
+          request =>
+            isTerminalRequest(
+              request.status,
+            ),
+        ).length,
+    }
   const evidenceWorkflowSummary =
     {
       totalRequests:
@@ -1487,6 +1509,45 @@ export default function AssessmentEvidenceWorkspace({
         variant="outlined"
       >
         <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Provider Exchange
+          </Typography>
+
+          <Typography
+            variant="body2"
+          >
+            Provider Requests:
+            {' '}
+            {providerExchangeSummary.requested}
+          </Typography>
+
+          <Typography
+            variant="body2"
+          >
+            Organization Pending Responses:
+            {' '}
+            {providerExchangeSummary.organizationPending}
+          </Typography>
+
+          <Typography
+            variant="body2"
+          >
+            Resolved Exchanges:
+            {' '}
+            {providerExchangeSummary.resolved}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
 <Stack
             direction={{
               xs:
@@ -1580,6 +1641,45 @@ export default function AssessmentEvidenceWorkspace({
         </CardContent>
       </Card>
 
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Provider Exchange
+          </Typography>
+
+          <Typography
+            variant="body2"
+          >
+            Provider Requests:
+            {' '}
+            {providerExchangeSummary.requested}
+          </Typography>
+
+          <Typography
+            variant="body2"
+          >
+            Organization Pending Responses:
+            {' '}
+            {providerExchangeSummary.organizationPending}
+          </Typography>
+
+          <Typography
+            variant="body2"
+          >
+            Resolved Exchanges:
+            {' '}
+            {providerExchangeSummary.resolved}
+          </Typography>
+        </CardContent>
+      </Card>
       <Card
         variant="outlined"
       >
@@ -1945,6 +2045,45 @@ export default function AssessmentEvidenceWorkspace({
           </CardContent>
         </Card>
       )}
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Provider Exchange
+          </Typography>
+
+          <Typography
+            variant="body2"
+          >
+            Provider Requests:
+            {' '}
+            {providerExchangeSummary.requested}
+          </Typography>
+
+          <Typography
+            variant="body2"
+          >
+            Organization Pending Responses:
+            {' '}
+            {providerExchangeSummary.organizationPending}
+          </Typography>
+
+          <Typography
+            variant="body2"
+          >
+            Resolved Exchanges:
+            {' '}
+            {providerExchangeSummary.resolved}
+          </Typography>
+        </CardContent>
+      </Card>
       <Card
         variant="outlined"
       >
