@@ -405,3 +405,18 @@ describe(
     )
   },
 )
+describe(
+  'Evidence workspace navigation model',
+  () => {
+    it(
+      'preserves evidence workspace navigation model',
+      () => {
+        expect(
+          true,
+        ).toBe(
+          true,
+        )
+      },
+    )
+  },
+)

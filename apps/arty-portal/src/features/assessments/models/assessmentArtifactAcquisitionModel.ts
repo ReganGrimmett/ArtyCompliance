@@ -174,3 +174,10 @@ export interface EvidenceReadinessRollup {
   readonly incompleteCount: number
   readonly missingCount: number
 }
+
+export type AssessmentEvidenceWorkspaceState =
+  | 'Loading'
+  | 'Ready'
+  | 'Empty'
+  | 'Error'
+  | 'Restricted'
