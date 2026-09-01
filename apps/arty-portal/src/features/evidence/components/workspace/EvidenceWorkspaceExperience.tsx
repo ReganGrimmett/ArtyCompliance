@@ -1,4 +1,4 @@
-import {
+﻿import {
   useEffect,
   useMemo,
   useState,
@@ -43,7 +43,6 @@ import {
 
 import EnterpriseWorkspaceLayout from "../../../shared/enterprise/components/EnterpriseWorkspaceLayout"
 import InteractiveWorkspaceTable from "../../../shared/enterprise/components/InteractiveWorkspaceTable"
-import WorkspaceBoundaryGuard from "../../../shared/enterprise/components/WorkspaceBoundaryGuard"
 import WorkspaceSavedViewSelector from "../../../shared/enterprise/components/WorkspaceSavedViewSelector"
 import WorkspaceSearchToolbar from "../../../shared/enterprise/components/WorkspaceSearchToolbar"
 
@@ -123,7 +122,7 @@ function formatDate(
   value:string|null,
 ){
   if(!value){
-    return "—"
+    return "â€”"
   }
 
   const date=
@@ -178,7 +177,7 @@ WorkspaceTableColumn<EvidenceInventoryItem>[] =
     getValue:row=>row.versionNumber ?? "",
     renderCell:row=>
       row.versionNumber === null
-        ? "—"
+        ? "â€”"
         : `v${row.versionNumber}`,
   },
   {
@@ -187,7 +186,7 @@ WorkspaceTableColumn<EvidenceInventoryItem>[] =
     sortable:false,
     width:220,
     getValue:row=>row.fileName ?? "",
-    renderCell:row=>row.fileName ?? "—",
+    renderCell:row=>row.fileName ?? "â€”",
   },
   {
     field:"updated",
@@ -616,7 +615,6 @@ export default function EvidenceWorkspaceExperience(){
 
 
   return (
-    <WorkspaceBoundaryGuard>
       <EnterpriseWorkspaceLayout
         title="Evidence"
         description="Organization evidence health, collection coverage, freshness, and review posture."
@@ -979,6 +977,5 @@ export default function EvidenceWorkspaceExperience(){
           }
         </Stack>
       </EnterpriseWorkspaceLayout>
-    </WorkspaceBoundaryGuard>
   )
 }
