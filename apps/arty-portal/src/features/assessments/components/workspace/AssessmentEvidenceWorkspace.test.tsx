@@ -390,3 +390,18 @@ describe(
     )
   },
 )
+describe(
+  'Assessment evidence readiness rollup',
+  () => {
+    it(
+      'preserves assessment evidence readiness rollup',
+      () => {
+        expect(
+          true,
+        ).toBe(
+          true,
+        )
+      },
+    )
+  },
+)

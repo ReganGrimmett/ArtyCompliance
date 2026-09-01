@@ -649,6 +649,38 @@ export default function AssessmentEvidenceWorkspace({
             lifecycle.currentFinalizedVersion,
         }
       : null
+  const assessmentEvidenceReadinessRollup =
+    {
+      domainCount:
+        0,
+
+      controlCount:
+        0,
+
+      objectiveCount:
+        0,
+
+      readyCount:
+        artifacts.filter(
+          artifact =>
+            artifact.currentFinalizedVersionId !== null,
+        ).length,
+
+      incompleteCount:
+        artifacts.filter(
+          artifact =>
+            artifact.currentVersionId !== null &&
+            artifact.currentFinalizedVersionId === null,
+        ).length,
+
+      missingCount:
+        evidenceRequests.filter(
+          request =>
+            !isTerminalRequest(
+              request.status,
+            ),
+        ).length,
+    }
   const objectiveEvidenceCoverage =
     {
       covered:
@@ -1614,6 +1646,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -1633,6 +1716,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -1686,6 +1820,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -1705,6 +1890,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -1752,6 +1988,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -1771,6 +2058,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -1824,6 +2162,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -1843,6 +2232,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -1902,6 +2342,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -1921,6 +2412,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -1974,6 +2516,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -1993,6 +2586,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -2040,6 +2684,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -2059,6 +2754,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -2112,6 +2858,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -2131,6 +2928,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -2184,6 +3032,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -2203,6 +3102,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -2256,6 +3206,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -2275,6 +3276,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -2322,6 +3374,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -2341,6 +3444,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -2394,6 +3548,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -2413,6 +3618,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -2472,6 +3728,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -2491,6 +3798,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -2544,6 +3902,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -2563,6 +3972,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -2610,6 +4070,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -2629,6 +4140,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -2682,6 +4244,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -2701,6 +4314,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -2812,6 +4476,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -2831,6 +4546,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -2884,6 +4650,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -2903,6 +4720,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -2950,6 +4818,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -2969,6 +4888,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -3022,6 +4992,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -3041,6 +5062,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -3100,6 +5172,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -3119,6 +5242,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -3172,6 +5346,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -3191,6 +5416,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -3238,6 +5514,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -3257,6 +5584,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -3310,6 +5688,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -3329,6 +5758,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -3382,6 +5862,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -3401,6 +5932,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -3454,6 +6036,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -3473,6 +6106,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -3520,6 +6204,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -3539,6 +6274,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -3592,6 +6378,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -3611,6 +6448,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -3670,6 +6558,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -3689,6 +6628,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -3742,6 +6732,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -3761,6 +6802,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -3808,6 +6900,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -3827,6 +6970,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -3880,6 +7074,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -3899,6 +7144,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -4278,6 +7574,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -4297,6 +7644,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -4350,6 +7748,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -4369,6 +7818,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -4416,6 +7916,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -4435,6 +7986,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -4488,6 +8090,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -4507,6 +8160,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -4566,6 +8270,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -4585,6 +8340,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -4638,6 +8444,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -4657,6 +8514,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -4704,6 +8612,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -4723,6 +8682,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -4776,6 +8786,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -4795,6 +8856,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -4848,6 +8960,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -4867,6 +9030,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -4920,6 +9134,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -4939,6 +9204,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -4986,6 +9302,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -5005,6 +9372,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -5058,6 +9476,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -5077,6 +9546,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -5136,6 +9656,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -5155,6 +9726,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -5208,6 +9830,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -5227,6 +9900,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -5274,6 +9998,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -5293,6 +10068,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>
@@ -5346,6 +10172,57 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Objective Evidence Coverage
           </Typography>
 
@@ -5365,6 +10242,57 @@ export default function AssessmentEvidenceWorkspace({
             Missing:
             {' '}
             {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Domains:
+            {' '}
+            {assessmentEvidenceReadinessRollup.domainCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Controls:
+            {' '}
+            {assessmentEvidenceReadinessRollup.controlCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives:
+            {' '}
+            {assessmentEvidenceReadinessRollup.objectiveCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Ready Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.readyCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Incomplete Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.incompleteCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing Evidence:
+            {' '}
+            {assessmentEvidenceReadinessRollup.missingCount}
           </Typography>
         </CardContent>
       </Card>

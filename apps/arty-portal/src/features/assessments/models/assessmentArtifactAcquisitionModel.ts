@@ -159,3 +159,18 @@ export type ObjectiveEvidenceCoverageState =
   | 'Partial'
   | 'Missing'
   | 'NeedsReview'
+
+export type EvidenceReadinessRollupState =
+  | 'Ready'
+  | 'AtRisk'
+  | 'Incomplete'
+  | 'Missing'
+
+export interface EvidenceReadinessRollup {
+  readonly domainCount: number
+  readonly controlCount: number
+  readonly objectiveCount: number
+  readonly readyCount: number
+  readonly incompleteCount: number
+  readonly missingCount: number
+}
