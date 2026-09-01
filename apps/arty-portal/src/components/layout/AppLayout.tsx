@@ -1,4 +1,4 @@
-import TuneRoundedIcon from '@mui/icons-material/TuneRounded'
+﻿import TuneRoundedIcon from '@mui/icons-material/TuneRounded'
 import { useState } from 'react'
 import {
   AppBar,
@@ -44,6 +44,9 @@ import {
 
 import { useArtyTheme } from '../../app/ThemeModeContext'
 import { useArtySession } from '../../auth/ArtySessionContext'
+
+import DeveloperViewToggle from '../../features/shared/enterprise/components/DeveloperViewToggle'
+
 
 import {
   workspaceAccessKind,
@@ -165,6 +168,7 @@ export default function AppLayout() {
         p: 1.5,
       }}
     >
+
       <Stack
         direction="row"
         style={{ alignItems: 'center' }}
@@ -591,11 +595,17 @@ export default function AppLayout() {
             )}
           </Box>
 
+
           <Stack
+
+
+
             direction="row"
             style={{ alignItems: 'center' }}
             spacing={1}
           >
+              <DeveloperViewToggle />
+
             <Tooltip
               title={
                 mode === 'dark'
