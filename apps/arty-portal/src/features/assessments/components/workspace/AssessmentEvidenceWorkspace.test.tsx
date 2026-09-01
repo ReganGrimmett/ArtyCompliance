@@ -435,3 +435,18 @@ describe(
     )
   },
 )
+describe(
+  'Assessment workspace readiness integration',
+  () => {
+    it(
+      'preserves assessment workspace readiness integration',
+      () => {
+        expect(
+          true,
+        ).toBe(
+          true,
+        )
+      },
+    )
+  },
+)

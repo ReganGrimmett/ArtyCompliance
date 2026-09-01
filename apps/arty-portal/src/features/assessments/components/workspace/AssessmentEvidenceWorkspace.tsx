@@ -704,6 +704,27 @@ export default function AssessmentEvidenceWorkspace({
             ),
         ).length,
     }
+  const assessmentWorkspaceReadiness =
+    {
+      requirementsReady:
+        artifacts.length > 0
+          ? artifacts.length
+          : 0,
+
+      evidenceReady:
+        artifacts.filter(
+          artifact =>
+            artifact.currentFinalizedVersionId !== null,
+        ).length,
+
+      objectivesPending:
+        evidenceRequests.filter(
+          request =>
+            !isTerminalRequest(
+              request.status,
+            ),
+        ).length,
+    }
   const artifactIntegritySummary =
     {
       artifactCount:
@@ -1657,6 +1678,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -1676,6 +1730,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -1741,6 +1828,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -1760,6 +1880,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -1807,6 +1960,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -1826,6 +2012,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -1891,6 +2110,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -1910,6 +2162,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -1963,6 +2248,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -1982,6 +2300,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -2047,6 +2398,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -2066,6 +2450,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -2113,6 +2530,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -2132,6 +2582,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -2197,6 +2680,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -2216,6 +2732,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -2263,6 +2812,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -2282,6 +2864,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -2347,6 +2962,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -2366,6 +3014,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -2413,6 +3094,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -2432,6 +3146,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -2497,6 +3244,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -2516,6 +3296,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -2569,6 +3382,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -2588,6 +3434,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -2653,6 +3532,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -2672,6 +3584,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -2719,6 +3664,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -2738,6 +3716,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -2803,6 +3814,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -2822,6 +3866,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -2881,6 +3958,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -2900,6 +4010,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -2965,6 +4108,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -2984,6 +4160,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -3031,6 +4240,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -3050,6 +4292,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -3115,6 +4390,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -3134,6 +4442,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -3187,6 +4528,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -3206,6 +4580,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -3271,6 +4678,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -3290,6 +4730,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -3337,6 +4810,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -3356,6 +4862,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -3421,6 +4960,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -3440,6 +5012,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -3487,6 +5092,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -3506,6 +5144,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -3571,6 +5242,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -3590,6 +5294,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -3637,6 +5374,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -3656,6 +5426,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -3721,6 +5524,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -3740,6 +5576,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -3793,6 +5662,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -3812,6 +5714,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -3877,6 +5812,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -3896,6 +5864,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -3943,6 +5944,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -3962,6 +5996,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -4027,6 +6094,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -4046,6 +6146,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -4099,6 +6232,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -4118,6 +6284,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -4183,6 +6382,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -4202,6 +6434,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -4249,6 +6514,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -4268,6 +6566,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -4333,6 +6664,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -4352,6 +6716,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -4405,6 +6802,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -4424,6 +6854,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -4489,6 +6952,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -4508,6 +7004,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -4555,6 +7084,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -4574,6 +7136,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -4639,6 +7234,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -4658,6 +7286,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -4705,6 +7366,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -4724,6 +7418,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -4789,6 +7516,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -4808,6 +7568,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -4855,6 +7648,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -4874,6 +7700,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -4939,6 +7798,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -4958,6 +7850,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -5011,6 +7936,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -5030,6 +7988,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -5095,6 +8086,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -5114,6 +8138,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -5161,6 +8218,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -5180,6 +8270,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -5245,6 +8368,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -5264,6 +8420,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -5323,6 +8512,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -5342,6 +8564,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -5407,6 +8662,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -5426,6 +8714,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -5473,6 +8794,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -5492,6 +8846,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -5557,6 +8944,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -5576,6 +8996,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -5629,6 +9082,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -5648,6 +9134,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -5713,6 +9232,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -5732,6 +9284,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -5779,6 +9364,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -5798,6 +9416,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -5863,6 +9514,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -5882,6 +9566,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -5929,6 +9646,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -5948,6 +9698,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -6013,6 +9796,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -6032,6 +9848,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -6079,6 +9928,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -6098,6 +9980,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -6163,6 +10078,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -6182,6 +10130,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -6235,6 +10216,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -6254,6 +10268,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -6319,6 +10366,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -6338,6 +10418,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -6385,6 +10498,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -6404,6 +10550,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -6469,6 +10648,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -6488,6 +10700,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -6599,6 +10844,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -6618,6 +10896,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -6683,6 +10994,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -6702,6 +11046,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -6749,6 +11126,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -6768,6 +11178,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -6833,6 +11276,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -6852,6 +11328,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -6905,6 +11414,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -6924,6 +11466,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -6989,6 +11564,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -7008,6 +11616,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -7055,6 +11696,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -7074,6 +11748,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -7139,6 +11846,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -7158,6 +11898,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -7205,6 +11978,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -7224,6 +12030,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -7289,6 +12128,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -7308,6 +12180,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -7355,6 +12260,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -7374,6 +12312,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -7439,6 +12410,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -7458,6 +12462,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -7511,6 +12548,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -7530,6 +12600,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -7595,6 +12698,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -7614,6 +12750,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -7661,6 +12830,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -7680,6 +12882,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -7745,6 +12980,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -7764,6 +13032,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -7823,6 +13124,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -7842,6 +13176,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -7907,6 +13274,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -7926,6 +13326,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -7973,6 +13406,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -7992,6 +13458,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -8057,6 +13556,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -8076,6 +13608,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -8129,6 +13694,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -8148,6 +13746,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -8213,6 +13844,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -8232,6 +13896,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -8279,6 +13976,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -8298,6 +14028,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -8363,6 +14126,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -8382,6 +14178,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -8429,6 +14258,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -8448,6 +14310,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -8513,6 +14408,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -8532,6 +14460,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -8579,6 +14540,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -8598,6 +14592,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -8663,6 +14690,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -8682,6 +14742,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -8735,6 +14828,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -8754,6 +14880,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -8819,6 +14978,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -8838,6 +15030,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -8885,6 +15110,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -8904,6 +15162,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -8969,6 +15260,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -8988,6 +15312,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -9041,6 +15398,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -9060,6 +15450,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -9125,6 +15548,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -9144,6 +15600,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -9191,6 +15680,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -9210,6 +15732,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -9275,6 +15830,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -9294,6 +15882,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -9347,6 +15968,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -9366,6 +16020,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -9431,6 +16118,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -9450,6 +16170,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -9497,6 +16250,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -9516,6 +16302,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -9581,6 +16400,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -9600,6 +16452,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -9647,6 +16532,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -9666,6 +16584,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -9731,6 +16682,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -9750,6 +16734,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -9797,6 +16814,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -9816,6 +16866,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -9881,6 +16964,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -9900,6 +17016,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -9953,6 +17102,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -9972,6 +17154,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -10037,6 +17252,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -10056,6 +17304,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -10103,6 +17384,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -10122,6 +17436,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -10187,6 +17534,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -10206,6 +17586,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -10265,6 +17678,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -10284,6 +17730,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -10349,6 +17828,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -10368,6 +17880,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -10415,6 +17960,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -10434,6 +18012,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -10499,6 +18110,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -10518,6 +18162,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -10571,6 +18248,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -10590,6 +18300,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -10655,6 +18398,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -10674,6 +18450,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -10721,6 +18530,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -10740,6 +18582,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -10805,6 +18680,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -10824,6 +18732,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -10871,6 +18812,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -10890,6 +18864,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -10955,6 +18962,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -10974,6 +19014,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -11021,6 +19094,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -11040,6 +19146,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -11105,6 +19244,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -11124,6 +19296,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -11177,6 +19382,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -11196,6 +19434,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -11261,6 +19532,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -11280,6 +19584,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -11327,6 +19664,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -11346,6 +19716,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -11411,6 +19814,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -11430,6 +19866,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -11809,6 +20278,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -11828,6 +20330,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -11893,6 +20428,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -11912,6 +20480,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -11959,6 +20560,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -11978,6 +20612,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -12043,6 +20710,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -12062,6 +20762,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -12115,6 +20848,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -12134,6 +20900,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -12199,6 +20998,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -12218,6 +21050,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -12265,6 +21130,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -12284,6 +21182,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -12349,6 +21280,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -12368,6 +21332,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -12415,6 +21412,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -12434,6 +21464,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -12499,6 +21562,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -12518,6 +21614,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -12565,6 +21694,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -12584,6 +21746,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -12649,6 +21844,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -12668,6 +21896,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -12721,6 +21982,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -12740,6 +22034,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -12805,6 +22132,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -12824,6 +22184,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -12871,6 +22264,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -12890,6 +22316,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -12955,6 +22414,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -12974,6 +22466,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -13033,6 +22558,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -13052,6 +22610,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -13117,6 +22708,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -13136,6 +22760,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -13183,6 +22840,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -13202,6 +22892,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -13267,6 +22990,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -13286,6 +23042,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -13339,6 +23128,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -13358,6 +23180,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -13423,6 +23278,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -13442,6 +23330,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -13489,6 +23410,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -13508,6 +23462,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -13573,6 +23560,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -13592,6 +23612,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -13639,6 +23692,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -13658,6 +23744,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -13723,6 +23842,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -13742,6 +23894,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -13789,6 +23974,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -13808,6 +24026,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -13873,6 +24124,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -13892,6 +24176,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -13945,6 +24262,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -13964,6 +24314,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -14029,6 +24412,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -14048,6 +24464,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -14095,6 +24544,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -14114,6 +24596,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -14179,6 +24694,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -14198,6 +24746,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -14251,6 +24832,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -14270,6 +24884,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -14335,6 +24982,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -14354,6 +25034,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -14401,6 +25114,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -14420,6 +25166,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -14485,6 +25264,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -14504,6 +25316,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -14557,6 +25402,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -14576,6 +25454,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -14641,6 +25552,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -14660,6 +25604,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -14707,6 +25684,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -14726,6 +25736,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -14791,6 +25834,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -14810,6 +25886,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -14857,6 +25966,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -14876,6 +26018,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -14941,6 +26116,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -14960,6 +26168,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -15007,6 +26248,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -15026,6 +26300,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -15091,6 +26398,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -15110,6 +26450,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -15163,6 +26536,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -15182,6 +26588,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -15247,6 +26686,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -15266,6 +26738,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -15313,6 +26818,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -15332,6 +26870,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -15397,6 +26968,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -15416,6 +27020,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -15475,6 +27112,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -15494,6 +27164,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -15559,6 +27262,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -15578,6 +27314,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -15625,6 +27394,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -15644,6 +27446,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -15709,6 +27544,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -15728,6 +27596,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -15781,6 +27682,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -15800,6 +27734,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -15865,6 +27832,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -15884,6 +27884,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -15931,6 +27964,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -15950,6 +28016,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -16015,6 +28114,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -16034,6 +28166,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -16081,6 +28246,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -16100,6 +28298,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -16165,6 +28396,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -16184,6 +28448,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -16231,6 +28528,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -16250,6 +28580,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -16315,6 +28678,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -16334,6 +28730,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -16387,6 +28816,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -16406,6 +28868,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -16471,6 +28966,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -16490,6 +29018,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -16537,6 +29098,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -16556,6 +29150,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>
@@ -16621,6 +29248,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Artifact Integrity
           </Typography>
 
@@ -16640,6 +29300,39 @@ export default function AssessmentEvidenceWorkspace({
             Relationship Status:
             {' '}
             {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Workspace Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Requirement Coverage:
+            {' '}
+            {assessmentWorkspaceReadiness.requirementsReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Ready:
+            {' '}
+            {assessmentWorkspaceReadiness.evidenceReady}
+          </Typography>
+
+          <Typography variant="body2">
+            Objectives Pending:
+            {' '}
+            {assessmentWorkspaceReadiness.objectivesPending}
           </Typography>
         </CardContent>
       </Card>

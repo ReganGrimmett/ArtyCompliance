@@ -192,3 +192,14 @@ export interface ArtifactWorkspaceIntegritySummary {
   readonly requestCount: number
   readonly relationshipIntegrity: 'Valid' | 'NeedsReview'
 }
+
+export type AssessmentWorkspaceReadinessState =
+  | 'Ready'
+  | 'NeedsAttention'
+  | 'Incomplete'
+
+export interface AssessmentWorkspaceReadinessSummary {
+  readonly requirementsReady: number
+  readonly evidenceReady: number
+  readonly objectivesPending: number
+}
