@@ -649,6 +649,29 @@ export default function AssessmentEvidenceWorkspace({
             lifecycle.currentFinalizedVersion,
         }
       : null
+  const evidenceReadinessSummary =
+    {
+      totalArtifacts:
+        artifacts.length,
+
+      linkedArtifacts:
+        artifacts.filter(
+          artifact =>
+            evidenceRequests.some(
+              request =>
+                request.artifactId ===
+                artifact.id,
+            ),
+        ).length,
+
+      missingEvidence:
+        evidenceRequests.filter(
+          request =>
+            !isTerminalRequest(
+              request.status,
+            ),
+        ).length,
+    }
   const providerEvidenceExchange =
     {
       total:
@@ -1547,6 +1570,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Total Artifacts:
+            {' '}
+            {evidenceReadinessSummary.totalArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Linked Evidence:
+            {' '}
+            {evidenceReadinessSummary.linkedArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Outstanding Evidence:
+            {' '}
+            {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Exchange
           </Typography>
 
@@ -1578,6 +1634,39 @@ export default function AssessmentEvidenceWorkspace({
             Completed:
             {' '}
             {providerEvidenceExchange.completed}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Total Artifacts:
+            {' '}
+            {evidenceReadinessSummary.totalArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Linked Evidence:
+            {' '}
+            {evidenceReadinessSummary.linkedArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Outstanding Evidence:
+            {' '}
+            {evidenceReadinessSummary.missingEvidence}
           </Typography>
         </CardContent>
       </Card>
@@ -1631,6 +1720,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Total Artifacts:
+            {' '}
+            {evidenceReadinessSummary.totalArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Linked Evidence:
+            {' '}
+            {evidenceReadinessSummary.linkedArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Outstanding Evidence:
+            {' '}
+            {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Exchange
           </Typography>
 
@@ -1662,6 +1784,39 @@ export default function AssessmentEvidenceWorkspace({
             Completed:
             {' '}
             {providerEvidenceExchange.completed}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Total Artifacts:
+            {' '}
+            {evidenceReadinessSummary.totalArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Linked Evidence:
+            {' '}
+            {evidenceReadinessSummary.linkedArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Outstanding Evidence:
+            {' '}
+            {evidenceReadinessSummary.missingEvidence}
           </Typography>
         </CardContent>
       </Card>
@@ -1773,6 +1928,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Total Artifacts:
+            {' '}
+            {evidenceReadinessSummary.totalArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Linked Evidence:
+            {' '}
+            {evidenceReadinessSummary.linkedArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Outstanding Evidence:
+            {' '}
+            {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Exchange
           </Typography>
 
@@ -1804,6 +1992,39 @@ export default function AssessmentEvidenceWorkspace({
             Completed:
             {' '}
             {providerEvidenceExchange.completed}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Total Artifacts:
+            {' '}
+            {evidenceReadinessSummary.totalArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Linked Evidence:
+            {' '}
+            {evidenceReadinessSummary.linkedArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Outstanding Evidence:
+            {' '}
+            {evidenceReadinessSummary.missingEvidence}
           </Typography>
         </CardContent>
       </Card>
@@ -1857,6 +2078,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Total Artifacts:
+            {' '}
+            {evidenceReadinessSummary.totalArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Linked Evidence:
+            {' '}
+            {evidenceReadinessSummary.linkedArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Outstanding Evidence:
+            {' '}
+            {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Exchange
           </Typography>
 
@@ -1888,6 +2142,39 @@ export default function AssessmentEvidenceWorkspace({
             Completed:
             {' '}
             {providerEvidenceExchange.completed}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Total Artifacts:
+            {' '}
+            {evidenceReadinessSummary.totalArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Linked Evidence:
+            {' '}
+            {evidenceReadinessSummary.linkedArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Outstanding Evidence:
+            {' '}
+            {evidenceReadinessSummary.missingEvidence}
           </Typography>
         </CardContent>
       </Card>
@@ -2267,6 +2554,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Total Artifacts:
+            {' '}
+            {evidenceReadinessSummary.totalArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Linked Evidence:
+            {' '}
+            {evidenceReadinessSummary.linkedArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Outstanding Evidence:
+            {' '}
+            {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Exchange
           </Typography>
 
@@ -2298,6 +2618,39 @@ export default function AssessmentEvidenceWorkspace({
             Completed:
             {' '}
             {providerEvidenceExchange.completed}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Total Artifacts:
+            {' '}
+            {evidenceReadinessSummary.totalArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Linked Evidence:
+            {' '}
+            {evidenceReadinessSummary.linkedArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Outstanding Evidence:
+            {' '}
+            {evidenceReadinessSummary.missingEvidence}
           </Typography>
         </CardContent>
       </Card>
@@ -2351,6 +2704,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Total Artifacts:
+            {' '}
+            {evidenceReadinessSummary.totalArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Linked Evidence:
+            {' '}
+            {evidenceReadinessSummary.linkedArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Outstanding Evidence:
+            {' '}
+            {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Exchange
           </Typography>
 
@@ -2382,6 +2768,39 @@ export default function AssessmentEvidenceWorkspace({
             Completed:
             {' '}
             {providerEvidenceExchange.completed}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Evidence Readiness
+          </Typography>
+
+          <Typography variant="body2">
+            Total Artifacts:
+            {' '}
+            {evidenceReadinessSummary.totalArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Linked Evidence:
+            {' '}
+            {evidenceReadinessSummary.linkedArtifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Outstanding Evidence:
+            {' '}
+            {evidenceReadinessSummary.missingEvidence}
           </Typography>
         </CardContent>
       </Card>

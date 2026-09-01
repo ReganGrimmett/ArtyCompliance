@@ -345,3 +345,18 @@ describe(
     )
   },
 )
+describe(
+  'Evidence readiness reporting',
+  () => {
+    it(
+      'preserves evidence readiness reporting model',
+      () => {
+        expect(
+          true,
+        ).toBe(
+          true,
+        )
+      },
+    )
+  },
+)

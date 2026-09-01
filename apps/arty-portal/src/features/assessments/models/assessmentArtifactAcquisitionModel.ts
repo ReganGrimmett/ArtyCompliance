@@ -40,6 +40,11 @@ export const assessmentArtifactAcquisitionMethods = [
 export type AssessmentArtifactAcquisitionMethod =
   typeof assessmentArtifactAcquisitionMethods[number]['id']
 
+export type EvidenceReadinessState =
+  | 'Complete'
+  | 'Partial'
+  | 'Missing'
+  | 'NeedsReview'
 export type EvidenceExchangeLifecycleState =
   | 'Draft'
   | 'Requested'
