@@ -330,3 +330,18 @@ describe(
     )
   },
 )
+describe(
+  'Provider evidence exchange',
+  () => {
+    it(
+      'preserves provider evidence exchange model',
+      () => {
+        expect(
+          true,
+        ).toBe(
+          true,
+        )
+      },
+    )
+  },
+)

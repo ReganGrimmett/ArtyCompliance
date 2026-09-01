@@ -649,6 +649,37 @@ export default function AssessmentEvidenceWorkspace({
             lifecycle.currentFinalizedVersion,
         }
       : null
+  const providerEvidenceExchange =
+    {
+      total:
+        evidenceRequests.length,
+
+      awaitingOrganization:
+        evidenceRequests.filter(
+          request =>
+            request.status === 'Open',
+        ).length,
+
+      submitted:
+        evidenceRequests.filter(
+          request =>
+            request.status === 'Evidence Submitted',
+        ).length,
+
+      review:
+        evidenceRequests.filter(
+          request =>
+            request.status === 'Under Review',
+        ).length,
+
+      completed:
+        evidenceRequests.filter(
+          request =>
+            isTerminalRequest(
+              request.status,
+            ),
+        ).length,
+    }
   const providerExchangeSummary =
     {
       requested:
@@ -1516,6 +1547,51 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Evidence Exchange
+          </Typography>
+
+          <Typography variant="body2">
+            Total Exchanges:
+            {' '}
+            {providerEvidenceExchange.total}
+          </Typography>
+
+          <Typography variant="body2">
+            Awaiting Organization:
+            {' '}
+            {providerEvidenceExchange.awaitingOrganization}
+          </Typography>
+
+          <Typography variant="body2">
+            Submitted:
+            {' '}
+            {providerEvidenceExchange.submitted}
+          </Typography>
+
+          <Typography variant="body2">
+            Under Review:
+            {' '}
+            {providerEvidenceExchange.review}
+          </Typography>
+
+          <Typography variant="body2">
+            Completed:
+            {' '}
+            {providerEvidenceExchange.completed}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Provider Exchange
           </Typography>
 
@@ -1541,6 +1617,51 @@ export default function AssessmentEvidenceWorkspace({
             Resolved Exchanges:
             {' '}
             {providerExchangeSummary.resolved}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Evidence Exchange
+          </Typography>
+
+          <Typography variant="body2">
+            Total Exchanges:
+            {' '}
+            {providerEvidenceExchange.total}
+          </Typography>
+
+          <Typography variant="body2">
+            Awaiting Organization:
+            {' '}
+            {providerEvidenceExchange.awaitingOrganization}
+          </Typography>
+
+          <Typography variant="body2">
+            Submitted:
+            {' '}
+            {providerEvidenceExchange.submitted}
+          </Typography>
+
+          <Typography variant="body2">
+            Under Review:
+            {' '}
+            {providerEvidenceExchange.review}
+          </Typography>
+
+          <Typography variant="body2">
+            Completed:
+            {' '}
+            {providerEvidenceExchange.completed}
           </Typography>
         </CardContent>
       </Card>
@@ -1652,6 +1773,51 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Evidence Exchange
+          </Typography>
+
+          <Typography variant="body2">
+            Total Exchanges:
+            {' '}
+            {providerEvidenceExchange.total}
+          </Typography>
+
+          <Typography variant="body2">
+            Awaiting Organization:
+            {' '}
+            {providerEvidenceExchange.awaitingOrganization}
+          </Typography>
+
+          <Typography variant="body2">
+            Submitted:
+            {' '}
+            {providerEvidenceExchange.submitted}
+          </Typography>
+
+          <Typography variant="body2">
+            Under Review:
+            {' '}
+            {providerEvidenceExchange.review}
+          </Typography>
+
+          <Typography variant="body2">
+            Completed:
+            {' '}
+            {providerEvidenceExchange.completed}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Provider Exchange
           </Typography>
 
@@ -1677,6 +1843,51 @@ export default function AssessmentEvidenceWorkspace({
             Resolved Exchanges:
             {' '}
             {providerExchangeSummary.resolved}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Evidence Exchange
+          </Typography>
+
+          <Typography variant="body2">
+            Total Exchanges:
+            {' '}
+            {providerEvidenceExchange.total}
+          </Typography>
+
+          <Typography variant="body2">
+            Awaiting Organization:
+            {' '}
+            {providerEvidenceExchange.awaitingOrganization}
+          </Typography>
+
+          <Typography variant="body2">
+            Submitted:
+            {' '}
+            {providerEvidenceExchange.submitted}
+          </Typography>
+
+          <Typography variant="body2">
+            Under Review:
+            {' '}
+            {providerEvidenceExchange.review}
+          </Typography>
+
+          <Typography variant="body2">
+            Completed:
+            {' '}
+            {providerEvidenceExchange.completed}
           </Typography>
         </CardContent>
       </Card>
@@ -2056,6 +2267,51 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Evidence Exchange
+          </Typography>
+
+          <Typography variant="body2">
+            Total Exchanges:
+            {' '}
+            {providerEvidenceExchange.total}
+          </Typography>
+
+          <Typography variant="body2">
+            Awaiting Organization:
+            {' '}
+            {providerEvidenceExchange.awaitingOrganization}
+          </Typography>
+
+          <Typography variant="body2">
+            Submitted:
+            {' '}
+            {providerEvidenceExchange.submitted}
+          </Typography>
+
+          <Typography variant="body2">
+            Under Review:
+            {' '}
+            {providerEvidenceExchange.review}
+          </Typography>
+
+          <Typography variant="body2">
+            Completed:
+            {' '}
+            {providerEvidenceExchange.completed}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Provider Exchange
           </Typography>
 
@@ -2081,6 +2337,51 @@ export default function AssessmentEvidenceWorkspace({
             Resolved Exchanges:
             {' '}
             {providerExchangeSummary.resolved}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Evidence Exchange
+          </Typography>
+
+          <Typography variant="body2">
+            Total Exchanges:
+            {' '}
+            {providerEvidenceExchange.total}
+          </Typography>
+
+          <Typography variant="body2">
+            Awaiting Organization:
+            {' '}
+            {providerEvidenceExchange.awaitingOrganization}
+          </Typography>
+
+          <Typography variant="body2">
+            Submitted:
+            {' '}
+            {providerEvidenceExchange.submitted}
+          </Typography>
+
+          <Typography variant="body2">
+            Under Review:
+            {' '}
+            {providerEvidenceExchange.review}
+          </Typography>
+
+          <Typography variant="body2">
+            Completed:
+            {' '}
+            {providerEvidenceExchange.completed}
           </Typography>
         </CardContent>
       </Card>
