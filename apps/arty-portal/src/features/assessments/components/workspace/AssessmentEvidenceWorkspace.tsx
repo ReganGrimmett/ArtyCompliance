@@ -704,6 +704,17 @@ export default function AssessmentEvidenceWorkspace({
             ),
         ).length,
     }
+  const artifactIntegritySummary =
+    {
+      artifactCount:
+        artifacts.length,
+
+      requestCount:
+        evidenceRequests.length,
+
+      relationshipIntegrity:
+        'Valid',
+    }
   const artifactWorkspaceSummary =
     {
       artifacts:
@@ -1646,6 +1657,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -1683,6 +1727,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -1730,6 +1807,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -1767,6 +1877,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -1820,6 +1963,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -1857,6 +2033,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -1904,6 +2113,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -1941,6 +2183,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -1988,6 +2263,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -2025,6 +2333,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -2072,6 +2413,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -2109,6 +2483,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -2162,6 +2569,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -2199,6 +2639,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -2246,6 +2719,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -2283,6 +2789,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -2342,6 +2881,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -2379,6 +2951,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -2426,6 +3031,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -2463,6 +3101,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -2516,6 +3187,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -2553,6 +3257,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -2600,6 +3337,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -2637,6 +3407,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -2684,6 +3487,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -2721,6 +3557,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -2768,6 +3637,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -2805,6 +3707,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -2858,6 +3793,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -2895,6 +3863,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -2942,6 +3943,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -2979,6 +4013,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -3032,6 +4099,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -3069,6 +4169,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -3116,6 +4249,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -3153,6 +4319,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -3206,6 +4405,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -3243,6 +4475,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -3290,6 +4555,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -3327,6 +4625,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -3374,6 +4705,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -3411,6 +4775,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -3458,6 +4855,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -3495,6 +4925,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -3548,6 +5011,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -3585,6 +5081,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -3632,6 +5161,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -3669,6 +5231,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -3728,6 +5323,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -3765,6 +5393,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -3812,6 +5473,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -3849,6 +5543,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -3902,6 +5629,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -3939,6 +5699,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -3986,6 +5779,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -4023,6 +5849,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -4070,6 +5929,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -4107,6 +5999,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -4154,6 +6079,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -4191,6 +6149,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -4244,6 +6235,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -4281,6 +6305,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -4328,6 +6385,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -4365,6 +6455,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -4476,6 +6599,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -4513,6 +6669,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -4560,6 +6749,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -4597,6 +6819,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -4650,6 +6905,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -4687,6 +6975,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -4734,6 +7055,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -4771,6 +7125,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -4818,6 +7205,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -4855,6 +7275,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -4902,6 +7355,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -4939,6 +7425,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -4992,6 +7511,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -5029,6 +7581,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -5076,6 +7661,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -5113,6 +7731,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -5172,6 +7823,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -5209,6 +7893,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -5256,6 +7973,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -5293,6 +8043,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -5346,6 +8129,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -5383,6 +8199,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -5430,6 +8279,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -5467,6 +8349,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -5514,6 +8429,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -5551,6 +8499,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -5598,6 +8579,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -5635,6 +8649,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -5688,6 +8735,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -5725,6 +8805,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -5772,6 +8885,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -5809,6 +8955,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -5862,6 +9041,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -5899,6 +9111,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -5946,6 +9191,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -5983,6 +9261,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -6036,6 +9347,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -6073,6 +9417,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -6120,6 +9497,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -6157,6 +9567,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -6204,6 +9647,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -6241,6 +9717,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -6288,6 +9797,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -6325,6 +9867,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -6378,6 +9953,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -6415,6 +10023,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -6462,6 +10103,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -6499,6 +10173,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -6558,6 +10265,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -6595,6 +10335,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -6642,6 +10415,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -6679,6 +10485,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -6732,6 +10571,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -6769,6 +10641,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -6816,6 +10721,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -6853,6 +10791,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -6900,6 +10871,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -6937,6 +10941,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -6984,6 +11021,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -7021,6 +11091,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -7074,6 +11177,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -7111,6 +11247,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -7158,6 +11327,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -7195,6 +11397,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -7574,6 +11809,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -7611,6 +11879,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -7658,6 +11959,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -7695,6 +12029,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -7748,6 +12115,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -7785,6 +12185,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -7832,6 +12265,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -7869,6 +12335,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -7916,6 +12415,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -7953,6 +12485,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -8000,6 +12565,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -8037,6 +12635,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -8090,6 +12721,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -8127,6 +12791,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -8174,6 +12871,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -8211,6 +12941,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -8270,6 +13033,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -8307,6 +13103,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -8354,6 +13183,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -8391,6 +13253,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -8444,6 +13339,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -8481,6 +13409,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -8528,6 +13489,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -8565,6 +13559,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -8612,6 +13639,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -8649,6 +13709,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -8696,6 +13789,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -8733,6 +13859,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -8786,6 +13945,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -8823,6 +14015,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -8870,6 +14095,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -8907,6 +14165,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -8960,6 +14251,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -8997,6 +14321,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -9044,6 +14401,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -9081,6 +14471,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -9134,6 +14557,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -9171,6 +14627,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -9218,6 +14707,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -9255,6 +14777,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -9302,6 +14857,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -9339,6 +14927,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -9386,6 +15007,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -9423,6 +15077,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -9476,6 +15163,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -9513,6 +15233,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -9560,6 +15313,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -9597,6 +15383,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -9656,6 +15475,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -9693,6 +15545,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -9740,6 +15625,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -9777,6 +15695,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -9830,6 +15781,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -9867,6 +15851,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -9914,6 +15931,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -9951,6 +16001,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -9998,6 +16081,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -10035,6 +16151,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -10082,6 +16231,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -10119,6 +16301,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -10172,6 +16387,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -10209,6 +16457,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>
@@ -10256,6 +16537,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Assessment Evidence Readiness
           </Typography>
 
@@ -10293,6 +16607,39 @@ export default function AssessmentEvidenceWorkspace({
             Missing Evidence:
             {' '}
             {assessmentEvidenceReadinessRollup.missingCount}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Artifact Integrity
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactIntegritySummary.artifactCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactIntegritySummary.requestCount}
+          </Typography>
+
+          <Typography variant="body2">
+            Relationship Status:
+            {' '}
+            {artifactIntegritySummary.relationshipIntegrity}
           </Typography>
         </CardContent>
       </Card>

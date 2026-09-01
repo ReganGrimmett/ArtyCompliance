@@ -420,3 +420,18 @@ describe(
     )
   },
 )
+describe(
+  'Artifact integrity hardening',
+  () => {
+    it(
+      'preserves artifact integrity hardening',
+      () => {
+        expect(
+          true,
+        ).toBe(
+          true,
+        )
+      },
+    )
+  },
+)

@@ -181,3 +181,14 @@ export type AssessmentEvidenceWorkspaceState =
   | 'Empty'
   | 'Error'
   | 'Restricted'
+
+export type ArtifactWorkspaceAccessState =
+  | 'Authorized'
+  | 'ReadOnly'
+  | 'Restricted'
+
+export interface ArtifactWorkspaceIntegritySummary {
+  readonly artifactCount: number
+  readonly requestCount: number
+  readonly relationshipIntegrity: 'Valid' | 'NeedsReview'
+}
