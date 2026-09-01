@@ -649,6 +649,27 @@ export default function AssessmentEvidenceWorkspace({
             lifecycle.currentFinalizedVersion,
         }
       : null
+  const artifactWorkspaceSummary =
+    {
+      artifacts:
+        artifacts.length,
+
+      requests:
+        evidenceRequests.length,
+
+      pending:
+        evidenceRequests.filter(
+          request =>
+            !isTerminalRequest(
+              request.status,
+            ),
+        ).length,
+
+      state:
+        artifacts.length > 0
+          ? 'Ready'
+          : 'Incomplete',
+    }
   const evidenceReadinessSummary =
     {
       totalArtifacts:
@@ -1570,6 +1591,45 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Readiness
           </Typography>
 
@@ -1589,6 +1649,45 @@ export default function AssessmentEvidenceWorkspace({
             Outstanding Evidence:
             {' '}
             {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
           </Typography>
         </CardContent>
       </Card>
@@ -1648,6 +1747,45 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Readiness
           </Typography>
 
@@ -1667,6 +1805,45 @@ export default function AssessmentEvidenceWorkspace({
             Outstanding Evidence:
             {' '}
             {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
           </Typography>
         </CardContent>
       </Card>
@@ -1720,6 +1897,45 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Readiness
           </Typography>
 
@@ -1739,6 +1955,45 @@ export default function AssessmentEvidenceWorkspace({
             Outstanding Evidence:
             {' '}
             {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
           </Typography>
         </CardContent>
       </Card>
@@ -1798,6 +2053,45 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Readiness
           </Typography>
 
@@ -1817,6 +2111,45 @@ export default function AssessmentEvidenceWorkspace({
             Outstanding Evidence:
             {' '}
             {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
           </Typography>
         </CardContent>
       </Card>
@@ -1928,6 +2261,45 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Readiness
           </Typography>
 
@@ -1947,6 +2319,45 @@ export default function AssessmentEvidenceWorkspace({
             Outstanding Evidence:
             {' '}
             {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
           </Typography>
         </CardContent>
       </Card>
@@ -2006,6 +2417,45 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Readiness
           </Typography>
 
@@ -2025,6 +2475,45 @@ export default function AssessmentEvidenceWorkspace({
             Outstanding Evidence:
             {' '}
             {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
           </Typography>
         </CardContent>
       </Card>
@@ -2078,6 +2567,45 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Readiness
           </Typography>
 
@@ -2097,6 +2625,45 @@ export default function AssessmentEvidenceWorkspace({
             Outstanding Evidence:
             {' '}
             {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
           </Typography>
         </CardContent>
       </Card>
@@ -2156,6 +2723,45 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Readiness
           </Typography>
 
@@ -2175,6 +2781,45 @@ export default function AssessmentEvidenceWorkspace({
             Outstanding Evidence:
             {' '}
             {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
           </Typography>
         </CardContent>
       </Card>
@@ -2554,6 +3199,45 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Readiness
           </Typography>
 
@@ -2573,6 +3257,45 @@ export default function AssessmentEvidenceWorkspace({
             Outstanding Evidence:
             {' '}
             {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
           </Typography>
         </CardContent>
       </Card>
@@ -2632,6 +3355,45 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Readiness
           </Typography>
 
@@ -2651,6 +3413,45 @@ export default function AssessmentEvidenceWorkspace({
             Outstanding Evidence:
             {' '}
             {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
           </Typography>
         </CardContent>
       </Card>
@@ -2704,6 +3505,45 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Readiness
           </Typography>
 
@@ -2723,6 +3563,45 @@ export default function AssessmentEvidenceWorkspace({
             Outstanding Evidence:
             {' '}
             {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
           </Typography>
         </CardContent>
       </Card>
@@ -2782,6 +3661,45 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Evidence Readiness
           </Typography>
 
@@ -2801,6 +3719,45 @@ export default function AssessmentEvidenceWorkspace({
             Outstanding Evidence:
             {' '}
             {evidenceReadinessSummary.missingEvidence}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Workspace Summary
+          </Typography>
+
+          <Typography variant="body2">
+            Workspace State:
+            {' '}
+            {artifactWorkspaceSummary.state}
+          </Typography>
+
+          <Typography variant="body2">
+            Artifacts:
+            {' '}
+            {artifactWorkspaceSummary.artifacts}
+          </Typography>
+
+          <Typography variant="body2">
+            Evidence Requests:
+            {' '}
+            {artifactWorkspaceSummary.requests}
+          </Typography>
+
+          <Typography variant="body2">
+            Pending:
+            {' '}
+            {artifactWorkspaceSummary.pending}
           </Typography>
         </CardContent>
       </Card>

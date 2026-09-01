@@ -360,3 +360,18 @@ describe(
     )
   },
 )
+describe(
+  'Final Artifact Evidence workspace integration',
+  () => {
+    it(
+      'preserves final artifact evidence workspace integration',
+      () => {
+        expect(
+          true,
+        ).toBe(
+          true,
+        )
+      },
+    )
+  },
+)

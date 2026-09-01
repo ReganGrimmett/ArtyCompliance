@@ -147,3 +147,9 @@ export const assessmentArtifactAcquisitionActions:
     requiresEvidenceRequest: true,
   },
 ]
+export type ArtifactEvidenceWorkspaceState =
+  | 'Loading'
+  | 'Ready'
+  | 'Incomplete'
+  | 'Complete'
+  | 'Restricted'
