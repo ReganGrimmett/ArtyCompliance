@@ -837,6 +837,8 @@ builder.Services
                     false
             });
 
+builder.Services.AddScoped<Arty.Application.Evidence.IEvidenceWorkspaceProjectionReader, Arty.Api.Data.Tenant.Evidence.EvidenceWorkspaceProjectionReader>();
+
 var app = builder.Build();
 
 

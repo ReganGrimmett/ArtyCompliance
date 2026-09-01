@@ -1,98 +1,73 @@
 using Arty.Application.Evidence.Authorization;
 using Arty.Application.Evidence.Contracts;
 
-
 namespace Arty.Application.Evidence;
-
 
 public sealed class EvidenceWorkspaceReadService :
     IEvidenceWorkspaceReadService
 {
-
     private readonly IEvidenceAccessGuard _accessGuard;
-
-
+    private readonly IEvidenceWorkspaceProjectionReader
+        _projectionReader;
 
     public EvidenceWorkspaceReadService(
-        IEvidenceAccessGuard accessGuard)
+        IEvidenceAccessGuard accessGuard,
+        IEvidenceWorkspaceProjectionReader projectionReader)
     {
-        _accessGuard = accessGuard;
+        _accessGuard =
+            accessGuard ??
+            throw new ArgumentNullException(
+                nameof(accessGuard));
+
+        _projectionReader =
+            projectionReader ??
+            throw new ArgumentNullException(
+                nameof(projectionReader));
     }
 
-
-
-    public Task<EvidenceWorkspaceReadModel> GetAsync(
+    public async Task<EvidenceWorkspaceReadModel> GetAsync(
         GetEvidenceWorkspaceRequest request,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(
+            request);
 
         var context =
             new EvidenceAccessContext
             {
-
                 ActorOrganizationId =
                     request.ActorOrganizationId,
-
 
                 TargetOrganizationId =
                     request.TargetOrganizationId,
 
-
                 IsProviderAccess =
                     request.IsProviderAccess,
-
 
                 CanViewOrganizationEvidence =
                     true,
 
-
                 CanViewProviderOwnedDefinitions =
                     request.IsProviderAccess
-
             };
-
 
         _accessGuard.Validate(
             context);
 
-
-
         var model =
-            new EvidenceWorkspaceReadModel
-            {
+            await _projectionReader.ReadAsync(
+                request.TargetOrganizationId,
+                cancellationToken);
 
-                OrganizationId =
-                    request.TargetOrganizationId,
+        if (
+            model.OrganizationId !=
+                request.TargetOrganizationId
+        )
+        {
+            throw new InvalidOperationException(
+                "Evidence workspace projection returned data outside the requested target Organization boundary.");
+        }
 
-
-                TotalEvidenceItems =
-                    0,
-
-
-                ApprovedEvidenceItems =
-                    0,
-
-
-                PendingReviewItems =
-                    0,
-
-
-                MissingEvidenceItems =
-                    0,
-
-
-                EvidenceHealthPercent =
-                    0,
-
-
-                GeneratedAtUtc =
-                    DateTime.UtcNow
-
-            };
-
-
-        return Task.FromResult(model);
-
+        return model;
     }
-
 }
