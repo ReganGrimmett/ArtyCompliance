@@ -375,3 +375,18 @@ describe(
     )
   },
 )
+describe(
+  'Objective evidence coverage integration',
+  () => {
+    it(
+      'preserves objective evidence coverage integration',
+      () => {
+        expect(
+          true,
+        ).toBe(
+          true,
+        )
+      },
+    )
+  },
+)

@@ -153,3 +153,9 @@ export type ArtifactEvidenceWorkspaceState =
   | 'Incomplete'
   | 'Complete'
   | 'Restricted'
+
+export type ObjectiveEvidenceCoverageState =
+  | 'Covered'
+  | 'Partial'
+  | 'Missing'
+  | 'NeedsReview'

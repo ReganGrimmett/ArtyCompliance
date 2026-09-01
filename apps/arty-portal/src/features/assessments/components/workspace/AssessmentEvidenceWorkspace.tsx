@@ -649,6 +649,29 @@ export default function AssessmentEvidenceWorkspace({
             lifecycle.currentFinalizedVersion,
         }
       : null
+  const objectiveEvidenceCoverage =
+    {
+      covered:
+        artifacts.filter(
+          artifact =>
+            artifact.currentFinalizedVersionId !== null,
+        ).length,
+
+      partial:
+        artifacts.filter(
+          artifact =>
+            artifact.currentVersionId !== null &&
+            artifact.currentFinalizedVersionId === null,
+        ).length,
+
+      missing:
+        evidenceRequests.filter(
+          request =>
+            !isTerminalRequest(
+              request.status,
+            ),
+        ).length,
+    }
   const artifactWorkspaceSummary =
     {
       artifacts:
@@ -1591,6 +1614,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -1616,6 +1672,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -1663,6 +1752,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -1688,6 +1810,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -1747,6 +1902,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -1772,6 +1960,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -1819,6 +2040,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -1844,6 +2098,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -1897,6 +2184,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -1922,6 +2242,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -1969,6 +2322,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -1994,6 +2380,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -2053,6 +2472,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -2078,6 +2530,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -2125,6 +2610,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -2150,6 +2668,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -2261,6 +2812,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -2286,6 +2870,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -2333,6 +2950,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -2358,6 +3008,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -2417,6 +3100,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -2442,6 +3158,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -2489,6 +3238,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -2514,6 +3296,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -2567,6 +3382,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -2592,6 +3440,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -2639,6 +3520,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -2664,6 +3578,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -2723,6 +3670,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -2748,6 +3728,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -2795,6 +3808,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -2820,6 +3866,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -3199,6 +4278,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -3224,6 +4336,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -3271,6 +4416,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -3296,6 +4474,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -3355,6 +4566,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -3380,6 +4624,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -3427,6 +4704,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -3452,6 +4762,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -3505,6 +4848,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -3530,6 +4906,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -3577,6 +4986,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -3602,6 +5044,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -3661,6 +5136,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -3686,6 +5194,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
@@ -3733,6 +5274,39 @@ export default function AssessmentEvidenceWorkspace({
                 700,
             }}
           >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
             Workspace Summary
           </Typography>
 
@@ -3758,6 +5332,39 @@ export default function AssessmentEvidenceWorkspace({
             Pending:
             {' '}
             {artifactWorkspaceSummary.pending}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Card
+        variant="outlined"
+      >
+        <CardContent>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Objective Evidence Coverage
+          </Typography>
+
+          <Typography variant="body2">
+            Covered:
+            {' '}
+            {objectiveEvidenceCoverage.covered}
+          </Typography>
+
+          <Typography variant="body2">
+            Partial:
+            {' '}
+            {objectiveEvidenceCoverage.partial}
+          </Typography>
+
+          <Typography variant="body2">
+            Missing:
+            {' '}
+            {objectiveEvidenceCoverage.missing}
           </Typography>
         </CardContent>
       </Card>
