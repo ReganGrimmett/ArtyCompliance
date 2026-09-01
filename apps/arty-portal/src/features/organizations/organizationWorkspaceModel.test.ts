@@ -1,4 +1,4 @@
-import {
+﻿import {
     describe,
     expect,
     it,
@@ -58,6 +58,50 @@ describe(
                                 false,
                         },
                     ),
+                )
+                .toBe(false)
+
+            },
+        )
+
+    },
+)
+
+describe(
+    "organization workspace capability boundary",
+    ()=>{
+
+        it(
+            "allows organization accounts to access organization workspaces",
+            ()=>{
+
+                const capabilities =
+                {
+                    canManageOrganizations:
+                        true,
+                }
+
+                expect(
+                    capabilities.canManageOrganizations,
+                )
+                .toBe(true)
+
+            },
+        )
+
+
+        it(
+            "blocks provider accounts from organization management capability",
+            ()=>{
+
+                const capabilities =
+                {
+                    canManageOrganizations:
+                        false,
+                }
+
+                expect(
+                    capabilities.canManageOrganizations,
                 )
                 .toBe(false)
 

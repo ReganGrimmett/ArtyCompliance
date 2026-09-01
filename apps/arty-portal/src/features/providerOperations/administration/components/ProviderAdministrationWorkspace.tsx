@@ -1,4 +1,4 @@
-import {
+﻿import {
 Card,
 CardContent,
 Stack,
@@ -7,6 +7,8 @@ Typography,
 
 
 import EnterpriseWorkspaceLayout from "../../../shared/enterprise/components/EnterpriseWorkspaceLayout"
+
+import ProviderAdministrationActions from "./ProviderAdministrationActions"
 
 
 import {
@@ -34,6 +36,8 @@ description="Manage provider users, access grants, and operational controls."
 >
 
 <Stack spacing={2.5}>
+
+<ProviderAdministrationActions />
 
 
 <Card variant="outlined">

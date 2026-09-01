@@ -1,4 +1,4 @@
-import type {
+﻿import type {
 WorkspacePermission,
 } from "./workspacePermissionModel"
 
@@ -12,6 +12,8 @@ label:string
 requiredPermission:WorkspacePermission
 
 providerOnly?:boolean
+
+requiredCapability?:string
 
 }
 
@@ -29,6 +31,7 @@ action:WorkspaceAction,
 context:{
 permissions:WorkspacePermission[]
 actorType:string
+capabilities?:Record<string,boolean>
 }
 ):WorkspaceActionState {
 
@@ -36,6 +39,19 @@ actorType:string
 if(
 action.providerOnly &&
 context.actorType !== "Provider"
+){
+
+return {
+visible:false,
+enabled:false,
+}
+
+}
+
+
+if(
+action.requiredCapability &&
+context.capabilities?.[action.requiredCapability] !== true
 ){
 
 return {

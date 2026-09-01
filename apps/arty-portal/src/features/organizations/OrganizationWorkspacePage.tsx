@@ -1,4 +1,4 @@
-import {
+﻿import {
     useEffect,
     useState,
 } from "react"
@@ -25,6 +25,10 @@ import {
     useArtySession,
 } from "../../auth/ArtySessionContext"
 
+import {
+    useWorkspaceCapabilities,
+} from "../shared/enterprise/hooks/useWorkspaceCapabilities"
+
 
 
 export default function OrganizationWorkspacePage(){
@@ -33,6 +37,29 @@ const {
     context,
 } =
 useArtySession()
+
+ const {
+    can,
+ } = useWorkspaceCapabilities()
+
+ if(!can("canManageOrganizations")){
+
+ return (
+
+ <Stack spacing={2}>
+
+ <Alert severity="warning">
+
+ You do not have access to this workspace.
+
+ </Alert>
+
+ </Stack>
+
+ )
+
+ }
+
 
 
 const [

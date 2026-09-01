@@ -1,4 +1,4 @@
-import {
+﻿import {
   useState,
 } from 'react'
 
@@ -21,6 +21,10 @@ import {
   useAssessmentWorkspace,
 } from './useAssessmentWorkspace'
 
+import {
+  useWorkspaceCapabilities,
+} from '../../../shared/enterprise/hooks/useWorkspaceCapabilities'
+
 type PendingAction =
   | 'start'
   | 'qa'
@@ -35,6 +39,12 @@ export default function AssessmentWorkspaceActionToolbar() {
     refreshWorkspace,
   } =
     useAssessmentWorkspace()
+
+  const {
+    can,
+  } =
+    useWorkspaceCapabilities()
+
 
   const [
     pendingAction,
@@ -155,6 +165,10 @@ export default function AssessmentWorkspaceActionToolbar() {
       )
     }
 
+  const canManageAssessments =
+    can('canManageAssessments')
+
+
   return (
     <>
       <Stack
@@ -170,6 +184,7 @@ export default function AssessmentWorkspaceActionToolbar() {
         <Button
           variant="contained"
           disabled={
+            !canManageAssessments ||
             !workspace.actions
               .canStartAssessment ||
             pendingAction !==
@@ -189,6 +204,7 @@ export default function AssessmentWorkspaceActionToolbar() {
         <Button
           variant="outlined"
           disabled={
+            !canManageAssessments ||
             !workspace.actions
               .canSendToQa ||
             pendingAction !==
@@ -208,6 +224,7 @@ export default function AssessmentWorkspaceActionToolbar() {
         <Button
           variant="outlined"
           disabled={
+            !canManageAssessments ||
             !workspace.actions
               .canCloseAssessment ||
             pendingAction !==

@@ -1,5 +1,4 @@
-﻿import TuneRoundedIcon from '@mui/icons-material/TuneRounded'
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import {
   AppBar,
   Avatar,
@@ -23,11 +22,21 @@ import {
 import { useTheme } from '@mui/material/styles'
 
 import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded'
-import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded'
 import AssignmentRoundedIcon from '@mui/icons-material/AssignmentRounded'
 import Inventory2RoundedIcon from '@mui/icons-material/Inventory2Rounded'
 import AnalyticsRoundedIcon from '@mui/icons-material/AnalyticsRounded'
 import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded'
+import HomeRoundedIcon from '@mui/icons-material/HomeRounded'
+import BusinessRoundedIcon from '@mui/icons-material/BusinessRounded'
+import AccountTreeRoundedIcon from '@mui/icons-material/AccountTreeRounded'
+import DescriptionRoundedIcon from '@mui/icons-material/DescriptionRounded'
+import VerifiedUserRoundedIcon from '@mui/icons-material/VerifiedUserRounded'
+import TaskAltRoundedIcon from '@mui/icons-material/TaskAltRounded'
+import ReportProblemRoundedIcon from '@mui/icons-material/ReportProblemRounded'
+import HandshakeRoundedIcon from '@mui/icons-material/HandshakeRounded'
+import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded'
+import AutoModeRoundedIcon from '@mui/icons-material/AutoModeRounded'
+import HubRoundedIcon from '@mui/icons-material/HubRounded'
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded'
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded'
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined'
@@ -46,7 +55,7 @@ import { useArtyTheme } from '../../app/ThemeModeContext'
 import { useArtySession } from '../../auth/ArtySessionContext'
 
 import DeveloperViewToggle from '../../features/shared/enterprise/components/DeveloperViewToggle'
-
+import { useAccountCapabilities } from '../../features/shared/enterprise/hooks/useAccountCapabilities'
 
 import {
   workspaceAccessKind,
@@ -56,7 +65,7 @@ import {
 
 import {
   navigationForPermissions,
-  primaryNavigation,
+  navigationForAccountType,
   settingsNavigation,
 } from '../../app/navigation'
 const expandedWidth = 232
@@ -65,36 +74,73 @@ const collapsedWidth = 68
 const largeCollapsedWidth = 72
 
 function navigationIcon(
-  path: string,
+  icon:
+    | 'home'
+    | 'assessment'
+    | 'organization'
+    | 'framework'
+    | 'document'
+    | 'artifact'
+    | 'compliance'
+    | 'task'
+    | 'finding'
+    | 'report'
+    | 'agreement'
+    | 'calendar'
+    | 'automation'
+    | 'provider'
+    | 'admin',
 ) {
-  switch (path) {
-    case '/dashboard':
-      return (
-        <DashboardRoundedIcon />
-      )
 
-    case '/assessments':
-      return (
-        <AssignmentRoundedIcon />
-      )
+  switch(icon){
 
-    case '/artifacts':
-      return (
-        <Inventory2RoundedIcon />
-      )
+    case 'home':
+      return <HomeRoundedIcon />
 
-    case '/applicability':
-      return (
-        <TuneRoundedIcon />
-      )
-    case '/reports':
-      return (
-        <AnalyticsRoundedIcon />
-      )
+    case 'assessment':
+      return <AssignmentRoundedIcon />
 
-    default:
-      return null
+    case 'organization':
+      return <BusinessRoundedIcon />
+
+    case 'framework':
+      return <AccountTreeRoundedIcon />
+
+    case 'document':
+      return <DescriptionRoundedIcon />
+
+    case 'artifact':
+      return <Inventory2RoundedIcon />
+
+    case 'compliance':
+      return <VerifiedUserRoundedIcon />
+
+    case 'task':
+      return <TaskAltRoundedIcon />
+
+    case 'finding':
+      return <ReportProblemRoundedIcon />
+
+    case 'report':
+      return <AnalyticsRoundedIcon />
+
+    case 'agreement':
+      return <HandshakeRoundedIcon />
+
+    case 'calendar':
+      return <CalendarMonthRoundedIcon />
+
+    case 'automation':
+      return <AutoModeRoundedIcon />
+
+    case 'provider':
+      return <HubRoundedIcon />
+
+    case 'admin':
+      return <SettingsRoundedIcon />
+
   }
+
 }
 
 export default function AppLayout() {
@@ -134,16 +180,25 @@ export default function AppLayout() {
     signOut,
   } = useArtySession()
 
+  const {
+    mode: developerViewMode,
+    capabilities: accountCapabilities,
+  } = useAccountCapabilities()
+
   const visibleNavigation =
     navigationForPermissions(
-      primaryNavigation,
+      navigationForAccountType(
+        developerViewMode,
+      ),
       context?.permissions,
+      accountCapabilities,
     )
 
   const settingsVisible =
     navigationForPermissions(
       settingsNavigation,
       context?.permissions,
+      accountCapabilities,
     ).length > 0
 
   const width =
@@ -391,7 +446,7 @@ export default function AppLayout() {
                   }}
                 >
                   {navigationIcon(
-                    item.path,
+                    item.icon,
                   )}
                 </ListItemIcon>
 
@@ -605,6 +660,12 @@ export default function AppLayout() {
             spacing={1}
           >
               <DeveloperViewToggle />
+
+              <Chip
+                size="small"
+                label={`DEV: ${developerViewMode === 'provider' ? 'Provider View' : 'Organization View'}`}
+                variant="outlined"
+              />
 
             <Tooltip
               title={

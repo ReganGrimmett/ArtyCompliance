@@ -1,9 +1,11 @@
-import {
+﻿import {
 Card,
 CardContent,
 Stack,
 Typography,
 } from "@mui/material"
+
+import ProviderRelationshipActions from "./ProviderRelationshipActions"
 
 
 import EnterpriseWorkspaceLayout from "../../../shared/enterprise/components/EnterpriseWorkspaceLayout"
@@ -33,6 +35,8 @@ description="Manage organization relationships, service agreements, and access b
 >
 
 <Stack spacing={2.5}>
+
+<ProviderRelationshipActions />
 
 
 <Card variant="outlined">

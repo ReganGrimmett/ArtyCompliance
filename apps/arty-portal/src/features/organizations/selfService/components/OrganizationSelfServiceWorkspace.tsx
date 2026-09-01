@@ -1,4 +1,4 @@
-import {
+﻿import {
 Card,
 CardContent,
 Stack,
@@ -7,6 +7,8 @@ Typography,
 
 
 import EnterpriseWorkspaceLayout from "../../../shared/enterprise/components/EnterpriseWorkspaceLayout"
+
+import OrganizationSelfServiceActions from "./OrganizationSelfServiceActions"
 
 
 import {
@@ -36,6 +38,10 @@ description="Manage organization users, evidence submissions, tasks, and audit a
 >
 
 <Stack spacing={2.5}>
+
+<OrganizationSelfServiceActions />
+
+<OrganizationSelfServiceActions />
 
 
 <Card variant="outlined">

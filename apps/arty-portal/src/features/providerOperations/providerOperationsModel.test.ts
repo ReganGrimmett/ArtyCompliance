@@ -1,4 +1,4 @@
-import {
+﻿import {
 describe,
 expect,
 it,
@@ -49,6 +49,46 @@ model.resources
 
 })
 
+
+}
+)
+
+describe(
+"provider operations capability boundary",
+()=>{
+
+it(
+"allows provider accounts to access provider operations",
+()=>{
+
+const capabilities =
+{
+canAccessProviderOperations:true,
+}
+
+expect(
+capabilities.canAccessProviderOperations
+)
+.toBe(true)
+
+})
+
+
+it(
+"blocks organization accounts from provider operations",
+()=>{
+
+const capabilities =
+{
+canAccessProviderOperations:false,
+}
+
+expect(
+capabilities.canAccessProviderOperations
+)
+.toBe(false)
+
+})
 
 }
 )

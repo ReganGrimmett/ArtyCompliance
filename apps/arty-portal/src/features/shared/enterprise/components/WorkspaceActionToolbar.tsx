@@ -1,4 +1,4 @@
-import {
+﻿import {
 Button,
 Stack,
 } from "@mui/material"
@@ -16,12 +16,14 @@ export default function WorkspaceActionToolbar(
 props?:{
 actorType?:string
 permissions?:("View"|"Edit"|"Manage")[]
+capabilities?:Record<string,boolean>
 }
 ){
 
 const context = {
 actorType: props?.actorType ?? "Organization",
 permissions: props?.permissions ?? ["View"],
+capabilities: props?.capabilities,
 }
 
 const actions:WorkspaceAction[]=[
