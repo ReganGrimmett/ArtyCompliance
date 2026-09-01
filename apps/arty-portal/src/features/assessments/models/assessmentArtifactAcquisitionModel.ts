@@ -214,3 +214,9 @@ export interface AssessmentWorkspaceIntegritySummary {
   readonly navigationModel: 'Workspace' | 'Route'
   readonly tenantBoundary: 'Validated' | 'Unknown'
 }
+
+export interface ArtifactGuiHardeningSummary {
+  readonly lifecycleVisibility: 'Visible' | 'Restricted'
+  readonly evidenceRelationship: 'Linked' | 'Pending'
+  readonly tenantBoundary: 'Validated' | 'Restricted'
+}
