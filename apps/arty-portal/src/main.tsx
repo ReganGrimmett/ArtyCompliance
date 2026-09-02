@@ -18,6 +18,7 @@ import './index.css'
 import { router } from './app/router'
 import { ArtyThemeProvider } from './app/ThemeModeProvider'
 import { ArtySessionProvider } from './auth/ArtySessionProvider'
+import { DeveloperViewModeProvider } from './features/shared/enterprise/hooks/useDeveloperViewMode'
 import { msalInstance } from './auth/msal'
 
 async function bootstrap() {
@@ -60,11 +61,13 @@ async function bootstrap() {
     <StrictMode>
       <MsalProvider instance={msalInstance}>
         <ArtyThemeProvider>
-          <ArtySessionProvider>
-            <RouterProvider
-              router={router}
-            />
-          </ArtySessionProvider>
+          <DeveloperViewModeProvider>
+            <ArtySessionProvider>
+              <RouterProvider
+                router={router}
+              />
+            </ArtySessionProvider>
+          </DeveloperViewModeProvider>
         </ArtyThemeProvider>
       </MsalProvider>
     </StrictMode>,

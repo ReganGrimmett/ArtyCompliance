@@ -1,4 +1,6 @@
-﻿import {
+import React from "react"
+
+import {
   useState,
 } from "react"
 
@@ -50,5 +52,19 @@ export function useDeveloperViewMode(){
     mode,
     setMode,
   }
+
+}
+
+export function DeveloperViewModeProvider(
+  props:{
+    children:React.ReactNode
+  },
+){
+
+  return React.createElement(
+    React.Fragment,
+    null,
+    props.children,
+  )
 
 }

@@ -1,14 +1,32 @@
-export type ArtifactWorkspaceItem = {
+﻿export type ArtifactWorkspaceItem = {
 
-id:string
+  id:string
 
-name:string
+  name:string
 
-status:string
+  status:string
 
-owner:string
+  owner:string
 
-evidenceCount:number
+  evidenceCount:number
+
+  artifactType?:string
+
+  lifecycleState?:string
+
+  description?:string
+
+  applicability?:string
+
+  version?:string
+
+  frameworkMappings?:string[]
+
+  uploadReady?:boolean
+
+  reviewState?:string
+
+  lastUpdated?:string
 
 }
 
