@@ -1,18 +1,44 @@
-import {
+﻿import {
   createArtifactDefinition,
+  saveArtifactDefinitionDraft,
   retireArtifactDefinition,
 } from "../../../services/api/artifactDefinitions"
 
 export async function createArtifactWorkspaceDefinition(
   organizationId:string,
-  request:unknown,
+  request:any,
 ){
-  return createArtifactDefinition(
-    organizationId,
-    request as any,
-  )
-}
 
+  const registry =
+    await createArtifactDefinition(
+      organizationId,
+      {
+        key:
+          request.name
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g,"-")
+            .replace(/^-|-$/g,""),
+
+        sourceType:
+          "Customer",
+
+        sourceOrganizationId:
+          organizationId,
+      },
+    )
+
+
+  await saveArtifactDefinitionDraft(
+    organizationId,
+    registry.id,
+    registry.concurrencyToken,
+    request,
+  )
+
+
+  return registry
+
+}
 
 export type ArtifactWorkspaceUploadRequest = {
 
@@ -22,49 +48,124 @@ export type ArtifactWorkspaceUploadRequest = {
 
   file:File
 
-  version:string
-
   notes:string
 
 }
 
 
-export type ArtifactWorkspaceUploadResult = {
+export type ArtifactUploadIntentRequest = {
 
-  uploadSessionRequired:boolean
+  organizationId:string
 
   artifactDefinitionId:string
 
   fileName:string
 
-  version:string
+  contentType:string
+
+  fileSize:number
 
   notes:string
 
 }
 
 
+export type ArtifactUploadIntentResult = {
+
+  uploadSessionRequired?:boolean
+
+  artifactDefinitionId?:string
+
+  fileName?:string
+
+  uploadIntentId:string
+
+  uploadUrl:string | null
+
+  expiresAtUtc:string
+
+  artifactId:string | null
+
+  artifactVersionId:string | null
+
+  state:
+    | "PendingUpload"
+    | "Uploading"
+    | "Scanning"
+    | "Trusted"
+    | "Rejected"
+
+}
+
+
+export async function createArtifactUploadIntent(
+  input:ArtifactUploadIntentRequest,
+):Promise<ArtifactUploadIntentResult>{
+
+  void input
+
+  /*
+   * Temporary command boundary.
+   *
+   * The API implementation will connect this
+   * contract to:
+   *
+   * upload authorization
+   * target storage resolution
+   * quarantine creation
+   * scan workflow
+   * artifact registration
+   *
+   */
+
+  return {
+
+    uploadIntentId:
+      crypto.randomUUID(),
+
+    uploadUrl:null,
+
+    expiresAtUtc:
+      new Date(
+        Date.now() + 15 * 60 * 1000,
+      ).toISOString(),
+
+    artifactId:null,
+
+    artifactVersionId:null,
+
+    state:"PendingUpload",
+
+  }
+
+}
+
 
 export async function createArtifactWorkspaceArtifact(
   input?:ArtifactWorkspaceUploadRequest,
-):Promise<ArtifactWorkspaceUploadResult>{
+){
 
-  if (!input) {
+  if(!input){
 
     return {
       uploadSessionRequired:true,
       artifactDefinitionId:"",
       fileName:"",
-      version:"",
-      notes:"",
+      uploadIntentId:"",
+      uploadUrl:null,
+      expiresAtUtc:"",
+      artifactId:null,
+      artifactVersionId:null,
+      state:"PendingUpload",
     }
 
   }
 
 
-  return {
+  return createArtifactUploadIntent({
 
-    uploadSessionRequired:true,
+    organizationId:
+      input.organizationId,
 
     artifactDefinitionId:
       input.artifactDefinitionId,
@@ -72,13 +173,16 @@ export async function createArtifactWorkspaceArtifact(
     fileName:
       input.file.name,
 
-    version:
-      input.version,
+    contentType:
+      input.file.type,
+
+    fileSize:
+      input.file.size,
 
     notes:
       input.notes,
 
-  }
+  })
 
 }
 
@@ -148,3 +252,4 @@ export async function deleteArtifactWorkspaceDefinition(
   )
 
 }
+

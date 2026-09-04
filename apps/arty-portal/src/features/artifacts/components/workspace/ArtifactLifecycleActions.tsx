@@ -12,7 +12,6 @@ type Props = {
 
   onRetire:()=>void
 
-  onDelete:()=>void
 
 }
 
@@ -49,17 +48,10 @@ export default function ArtifactLifecycleActions(
       </Button>
 
 
-      <Button
-        color="error"
-        variant="outlined"
-        disabled={props.disabled}
-        onClick={props.onDelete}
-      >
-        Delete Definition
-      </Button>
 
     </Stack>
 
   )
 
 }
+

@@ -1,4 +1,4 @@
-import {
+﻿import {
   isAxiosError,
 } from 'axios'
 
@@ -217,17 +217,31 @@ export async function createArtifactDefinition(
     sourceOrganizationId: string | null
   },
 ) {
-  const response =
-    await apiClient.post<
-      ArtifactDefinitionRegistryState
-    >(
-      artifactDefinitionBase(
-        organizationId,
-      ),
-      request,
+  try {
+
+    const response =
+      await apiClient.post<
+        ArtifactDefinitionRegistryState
+      >(
+        artifactDefinitionBase(
+          organizationId,
+        ),
+        request,
+      )
+
+    return response.data
+
+  }
+  catch(error:any){
+
+    console.error(
+      "CREATE ARTIFACT DEFINITION API ERROR",
+      JSON.stringify(error.response?.data ?? error, null, 2),
     )
 
-  return response.data
+    throw error
+
+  }
 }
 
 export async function saveArtifactDefinitionDraft(
@@ -291,3 +305,4 @@ export async function retireArtifactDefinition(
 
   return response.data
 }
+

@@ -1,60 +1,74 @@
-export interface ArtifactRelationships {
+﻿export type ArtifactRelationship = {
 
-artifactId?: string
+  id:string
 
-requirementCount?: number
+  artifactId:string
 
-documentCount?: number
-evidenceCount?: number
+  name:string
 
-assessmentCount?: number
+  details:string
 
-requirements?:string[]
+  type:string
 
-objectives?:string[]
+  relationshipType?:string
 
-evidence?:string[]
+  framework?:string
 
-assessments?:string[]
+  controlId?:string
 
-findings?:string[]
+  objectiveId?:string
 
-}
+  assessmentId?:string
 
-
-export function hasRelationships(
-value:ArtifactRelationships
-){
-
-return (
-(value.requirements?.length ?? 0) > 0 ||
-(value.evidence?.length ?? 0) > 0 ||
-(value.assessments?.length ?? 0) > 0 ||
-(value.findings?.length ?? 0) > 0 ||
-(value.requirementCount ?? 0) > 0 ||
-(value.documentCount ?? 0) > 0 ||
-(value.evidenceCount ?? 0) > 0 ||
-(value.assessmentCount ?? 0) > 0
-)
+  status:string
 
 }
+
+
+export const artifactRelationshipPreview:
+ArtifactRelationship[] = [
+
+  {
+    id:
+      "relationship-1",
+
+    artifactId:
+      "artifact-1",
+
+    name:
+      "CMMC Assessment A",
+
+    details:
+      "Linked assessment relationship.",
+
+    type:
+      "Framework",
+
+    relationshipType:
+      "Framework Mapping",
+
+    framework:
+      "CMMC",
+
+    controlId:
+      "AC.L2-3.1.1",
+
+    objectiveId:
+      "AC.L2-3.1.1[a]",
+
+    status:
+      "Active",
+
+  },
+
+]
 
 
 export function hasArtifactRelationships(
-value: ArtifactRelationships
-){
+relationships:ArtifactRelationship[],
+):boolean {
 
-return (
-(value.requirements?.length ?? 0) > 0 ||
-(value.objectives?.length ?? 0) > 0 ||
-(value.evidence?.length ?? 0) > 0 ||
-(value.assessments?.length ?? 0) > 0 ||
-(value.findings?.length ?? 0) > 0 ||
-(value.requirementCount ?? 0) > 0 ||
-(value.documentCount ?? 0) > 0 ||
-(value.evidenceCount ?? 0) > 0 ||
-(value.assessmentCount ?? 0) > 0 ||
-Boolean(value.artifactId)
-)
+return relationships.length > 0
 
 }
+

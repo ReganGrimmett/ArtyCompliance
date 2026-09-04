@@ -1,4 +1,4 @@
-import {
+﻿import {
   Button,
   Dialog,
   DialogActions,
@@ -6,6 +6,9 @@ import {
   DialogTitle,
   Stack,
   TextField,
+  Typography,
+  MenuItem,
+
 } from "@mui/material"
 
 import {
@@ -36,7 +39,7 @@ props:Props,
     useState("")
 
   const [sourceType,setSourceType] =
-    useState("Tenant")
+    useState("Provider")
 
 
   const submit = async () => {
@@ -80,8 +83,15 @@ props:Props,
 
         <Stack spacing={2} sx={{ mt: 1 }}>
 
+          <Typography
+            variant="body2"
+            color="text.secondary"
+          >
+            Create a governed artifact definition for the workspace.
+          </Typography>
+
           <TextField
-            label="Definition Key"
+            label="Definition Name"
             value={key}
             onChange={
               event =>
@@ -94,7 +104,8 @@ props:Props,
 
 
           <TextField
-            label="Source Type"
+            select
+            label="Artifact Source"
             value={sourceType}
             onChange={
               event =>
@@ -102,7 +113,21 @@ props:Props,
                   event.target.value
                 )
             }
-          />
+          >
+
+            <MenuItem value="Provider">
+              Provider
+            </MenuItem>
+
+            <MenuItem value="Provider">
+              Provider
+            </MenuItem>
+
+            <MenuItem value="Customer">
+              Customer
+            </MenuItem>
+
+          </TextField>
 
         </Stack>
 
@@ -133,3 +158,4 @@ props:Props,
   )
 
 }
+

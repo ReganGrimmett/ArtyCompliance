@@ -1,4 +1,4 @@
-import {
+﻿import {
  describe,
  expect,
  test,
@@ -19,13 +19,16 @@ describe(
 
    expect(
     hasArtifactRelationships(
-     {
-      artifactId:"1",
-      requirementCount:1,
-      documentCount:0,
-      evidenceCount:0,
-      assessmentCount:0,
-     },
+     [
+      {
+       id:"relationship-001",
+       artifactId:"1",
+       type:"Assessment",
+       name:"Assessment A",
+       details:"Linked assessment relationship.",
+       status:"Active",
+      },
+     ],
     ),
    )
    .toBe(true)
@@ -35,3 +38,4 @@ describe(
 
  },
 )
+

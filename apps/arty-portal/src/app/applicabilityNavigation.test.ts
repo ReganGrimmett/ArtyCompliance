@@ -1,4 +1,4 @@
-import {
+﻿import {
   describe,
   expect,
   it,
@@ -39,7 +39,7 @@ describe(
     )
 
     it(
-      'shows Applicability with applicability.view',
+      'does not expose Applicability as navigation when it is not a workspace domain',
       () => {
         const visible =
           navigationForPermissions(
@@ -56,8 +56,9 @@ describe(
               item.path ===
               '/applicability',
           ),
-        ).toBe(true)
+        ).toBe(false)
       },
     )
   },
 )
+

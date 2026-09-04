@@ -1,4 +1,4 @@
-import {
+﻿import {
   useCallback,
   useEffect,
   useMemo,
@@ -13,10 +13,7 @@ import {
   CardContent,
   Chip,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
+
   Divider,
   IconButton,
   MenuItem,
@@ -48,7 +45,7 @@ import {
 import {
   artifactCollectionMethods,
   artifactRequirementLevels,
-  createArtifactDefinition,
+
   getArtifactDefinitionVersion,
   listArtifactDefinitions,
   listArtifactDefinitionVersions,
@@ -80,10 +77,6 @@ import ArtifactDefinitionLibrary from
 
 import ArtifactDefinitionAdvancedEvidenceMetadata from
   './ArtifactDefinitionAdvancedEvidenceMetadata'
-
-import {
-  deriveArtifactDefinitionKey,
-} from './artifactDefinitionIdentityModel'
 
 import {
   artifactDefinitionDirectMappingScope,
@@ -633,17 +626,6 @@ export default function ArtifactsPage() {
   ] =
     useState<string | null>(null)
 
-  const [
-    createOpen,
-    setCreateOpen,
-  ] =
-    useState(false)
-
-  const [
-    newDefinitionName,
-    setNewDefinitionName,
-  ] =
-    useState('')
 
   const writable =
     Boolean(
@@ -1073,77 +1055,6 @@ export default function ArtifactsPage() {
       setBusy(false)
     }
   }
-
-  async function handleCreate() {
-    if (
-      !organizationId ||
-      !source ||
-      !canManage ||
-      !newDefinitionName.trim()
-    ) {
-      return
-    }
-
-    setBusy(true)
-    setError(null)
-
-    try {
-      const definitionName =
-        newDefinitionName.trim()
-
-      const created =
-        await createArtifactDefinition(
-          organizationId,
-          {
-            key:
-              deriveArtifactDefinitionKey(
-                definitionName,
-                definitions.map(
-                  definition =>
-                    definition.key,
-                ),
-              ),
-
-            sourceType:
-              source.sourceType,
-
-            sourceOrganizationId:
-              source
-                .sourceOrganizationId,
-          },
-        )
-
-      setNewDefinitionName('')
-      setCreateOpen(false)
-
-      setNotice(
-        'Artifact Definition created. Complete the remaining definition details and save the draft.',
-      )
-
-      await load(
-        created.id,
-      )
-      setDraft(
-        current =>
-          current
-            ? {
-                ...current,
-                name:
-                  definitionName,
-              }
-            : current,
-      )
-
-      setDirty(true)
-    } catch (caught) {
-      setError(
-        errorMessage(caught),
-      )
-    } finally {
-      setBusy(false)
-    }
-  }
-
   async function handleSave() {
     if (
       !organizationId ||
@@ -1633,21 +1544,7 @@ export default function ArtifactsPage() {
             Refresh
           </Button>
 
-          {canManage &&
-            source && (
-            <Button
-              variant="contained"
-              startIcon={
-                <AddRoundedIcon />
-              }
-              disabled={busy}
-              onClick={() =>
-                setCreateOpen(true)
-              }
-            >
-              New definition
-            </Button>
-          )}
+
         </Stack>
       </Stack>
 
@@ -2766,78 +2663,8 @@ export default function ArtifactsPage() {
         )}
       </Box>
 
-      <Dialog
-        open={createOpen}
-        onClose={() =>
-          !busy &&
-          setCreateOpen(false)
-        }
-        fullWidth
-        maxWidth="sm"
-      >
-        <DialogTitle>
-          Create Artifact Definition
-        </DialogTitle>
 
-        <DialogContent>
-          <Stack
-            spacing={2}
-            sx={{ pt: 1 }}
-          >
-            <TextField
-              autoFocus
-              label="Definition name"
-              value={newDefinitionName}
-              helperText="Use a durable lowercase key such as entra-access-review-export."
-              onChange={event =>
-                setNewDefinitionName(
-                  event.target.value,
-                )
-              }
-            />
-
-            {source && (
-              <Alert severity="info">
-                This definition will be
-                created as a{' '}
-                <strong>
-                  {sourceLabel(
-                    source.sourceType,
-                  )}
-                </strong>{' '}
-                definition based on the
-                active actor/target security
-                context.
-              </Alert>
-            )}
-          </Stack>
-        </DialogContent>
-
-        <DialogActions>
-          <Button
-            disabled={busy}
-            onClick={() =>
-              setCreateOpen(false)
-            }
-          >
-            Cancel
-          </Button>
-
-          <Button
-            variant="contained"
-            disabled={
-              busy ||
-              !newDefinitionName.trim() ||
-              !source
-            }
-            onClick={() =>
-              void handleCreate()
-            }
-          >
-            Create definition
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Stack>
   )
 }
+

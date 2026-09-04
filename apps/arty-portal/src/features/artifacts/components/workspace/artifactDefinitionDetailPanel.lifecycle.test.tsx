@@ -4,8 +4,9 @@
   it,
 } from "vitest"
 
-
 import ArtifactDefinitionDetailPanel from "./ArtifactDefinitionDetailPanel"
+
+import React from "react"
 
 
 
@@ -19,22 +20,25 @@ describe(
       () => {
 
         const component =
-          ArtifactDefinitionDetailPanel({
+          React.createElement(
+            ArtifactDefinitionDetailPanel,
+            {
+              organizationId:"test-org",
 
-            artifact:{
-              id:"artifact-001",
-              name:"Security Policy Artifact",
-              status:"Active",
-              owner:"Provider",
+              artifact:{
+                id:"artifact-001",
+                key:"security-policy-artifact",
+                status:"Active",
+                sourceType:"Provider",
+              },
+
+              onEdit:()=>{},
+
+              onRetire:()=>{},
+
+              onPublish:()=>{},
             },
-
-            onEdit:()=>{},
-
-            onRetire:()=>{},
-
-            onDelete:()=>{},
-
-          })
+          )
 
 
         expect(component)
@@ -46,3 +50,4 @@ describe(
 
   },
 )
+

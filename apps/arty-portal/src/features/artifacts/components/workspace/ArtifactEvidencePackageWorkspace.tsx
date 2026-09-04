@@ -1,13 +1,52 @@
-import {
+﻿import {
 Card,
 CardContent,
 Typography,
+Stack,
 } from "@mui/material"
 
+import {
+ArtifactHistoricalPackageViewer,
+} from "./ArtifactHistoricalPackageViewer"
 
-export default function ArtifactEvidencePackageWorkspace(){
+import {
+createHistoricalArtifactPackageView,
+type HistoricalArtifactPackageView,
+} from "../../models/artifactHistoricalPackageViewerModel"
+
+import {
+type ArtifactEvidencePackage,
+} from "../../models/artifactEvidencePackageModel"
+
+
+type Props = {
+
+package:
+ArtifactEvidencePackage
+
+historicalPackage?:
+HistoricalArtifactPackageView
+
+}
+
+
+export default function ArtifactEvidencePackageWorkspace(
+props:Props,
+){
+
+const historicalPackage =
+props.historicalPackage
+?
+createHistoricalArtifactPackageView(
+props.historicalPackage
+)
+:
+null
+
 
 return (
+
+<Stack spacing={2}>
 
 <Card variant="outlined">
 
@@ -25,6 +64,24 @@ Required evidence, collection, validation, and assessment usage.
 
 </Card>
 
+
+{
+historicalPackage && (
+
+<ArtifactHistoricalPackageViewer
+
+packageView={
+historicalPackage
+}
+
+/>
+
+)
+}
+
+</Stack>
+
 )
 
 }
+

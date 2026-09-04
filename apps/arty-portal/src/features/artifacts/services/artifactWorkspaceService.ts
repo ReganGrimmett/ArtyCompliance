@@ -1,4 +1,4 @@
-import {
+﻿import {
   listOrganizationArtifacts,
 } from "../../../services/api/organizationArtifacts"
 
@@ -36,6 +36,8 @@ export class ArtifactWorkspaceService {
         organizationId,
       )
 
+    console.log("ARTIFACT INVENTORY RESULT", result)
+
     return result.items
   }
 
@@ -71,3 +73,4 @@ export class ArtifactWorkspaceService {
   }
 
 }
+

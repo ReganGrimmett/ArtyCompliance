@@ -1,4 +1,4 @@
-import CreateArtifactDefinitionDialog from "./CreateArtifactDefinitionDialog"
+﻿
 import {
   useState,
 } from "react"
@@ -8,23 +8,24 @@ import {
   Stack,
   Snackbar,
   Alert,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
+
 } from "@mui/material"
 
 import {
   createArtifactWorkspaceDefinition,
   createArtifactWorkspaceArtifact,
-  retireArtifactWorkspaceDefinition,
 } from "../../models/artifactWorkspaceCommands"
+
+import {
+  retireArtifactDefinition,
+} from "../../../../services/api/artifactDefinitions"
+
 
 
 type PendingAction =
   | "create"
   | "upload"
-  | "delete"
+  | "retire"
   | null
 
 
@@ -59,20 +60,6 @@ export default function ArtifactWorkspaceActionToolbar(
     setError,
   ] =
   useState<string | null>(null)
-
-
-  const [
-    confirmRetire,
-    setConfirmRetire,
-  ] =
-  useState(false)
-
-
-  const [
-    createDialogOpen,
-    setCreateDialogOpen,
-  ] =
-  useState(false)
 
 
   const execute =
@@ -125,21 +112,34 @@ export default function ArtifactWorkspaceActionToolbar(
 
 
         if (
-          action === "delete"
+          action === "retire"
         ){
 
-          if (
+          if(
+            !props.organizationId ||
             !props.selectedDefinitionId ||
             !props.selectedConcurrencyToken
           ){
 
             throw new Error(
-              "Select an artifact definition before retiring.",
+              "Select an artifact definition before retiring."
             )
 
           }
 
-          await retireArtifactWorkspaceDefinition(
+
+          const confirmed =
+            window.confirm(
+              "Retire this artifact definition?"
+            )
+
+
+          if(!confirmed){
+            return
+          }
+
+
+          await retireArtifactDefinition(
             props.organizationId,
             props.selectedDefinitionId,
             props.selectedConcurrencyToken,
@@ -180,18 +180,6 @@ export default function ArtifactWorkspaceActionToolbar(
         }}
       >
 
-        <Button
-          variant="contained"
-          disabled={
-            pendingAction !== null
-          }
-          onClick={() =>
-            setCreateDialogOpen(true)
-          }
-        >
-          Create Definition
-        </Button>
-
 
         <Button
           variant="outlined"
@@ -212,7 +200,7 @@ export default function ArtifactWorkspaceActionToolbar(
             pendingAction !== null
           }
           onClick={() =>
-            setConfirmRetire(true)
+            execute("retire")
           }
         >
           Retire Definition
@@ -221,35 +209,7 @@ export default function ArtifactWorkspaceActionToolbar(
       </Stack>
 
 
-      <CreateArtifactDefinitionDialog
 
-        open={
-          createDialogOpen
-        }
-
-        onClose={() =>
-          setCreateDialogOpen(false)
-        }
-
-        onCreate={
-          async (draft) => {
-
-            await createArtifactWorkspaceDefinition(
-              props.organizationId,
-              {
-                sourceType:
-                  "Provider",
-
-                draft,
-              },
-            )
-
-            await props.onRefresh?.()
-
-          }
-        }
-
-      />
 
 
       <Snackbar
@@ -273,54 +233,8 @@ export default function ArtifactWorkspaceActionToolbar(
 
       </Snackbar>
 
-
-      <Dialog
-        open={confirmRetire}
-        onClose={() =>
-          setConfirmRetire(false)
-        }
-      >
-
-        <DialogTitle>
-          Retire Artifact Definition?
-        </DialogTitle>
-
-
-        <DialogContent>
-          This will retire the definition while preserving
-          historical references and audit history.
-        </DialogContent>
-
-
-        <DialogActions>
-
-          <Button
-            onClick={() =>
-              setConfirmRetire(false)
-            }
-          >
-            Cancel
-          </Button>
-
-
-          <Button
-            variant="contained"
-            onClick={() => {
-
-              setConfirmRetire(false)
-
-              execute("delete")
-
-            }}
-          >
-            Retire
-          </Button>
-
-        </DialogActions>
-
-      </Dialog>
-
     </>
   )
 
 }
+

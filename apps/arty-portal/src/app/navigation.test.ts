@@ -1,4 +1,4 @@
-import {
+﻿import {
   describe,
   expect,
   test,
@@ -29,6 +29,8 @@ describe(
           ),
         ).toEqual([
           '/dashboard',
+          '/calendar',
+          '/notifications',
         ])
       },
     )
@@ -51,10 +53,13 @@ describe(
         ).toEqual([
           '/dashboard',
           '/assessments',
+          '/documents',
+          '/compliance',
+          '/tasks',
           '/findings',
-          '/poam',
-          '/ssp',
           '/reports',
+          '/calendar',
+          '/notifications',
         ])
       },
     )
@@ -89,3 +94,4 @@ describe(
     )
   },
 )
+

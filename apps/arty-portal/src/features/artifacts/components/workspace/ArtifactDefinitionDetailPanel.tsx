@@ -1,57 +1,102 @@
-import {
+﻿import {
+  Button,
   Card,
   CardContent,
+  Chip,
   Divider,
   Stack,
+  Tabs,
+  Tab,
   Typography,
 } from "@mui/material"
 
-import ArtifactUploadSurface from "./ArtifactUploadSurface"
+import {
+  useState,
+} from "react"
 
-
+import ArtifactDefinitionVersionHistory from "./ArtifactDefinitionVersionHistory"
+import ArtifactDefinitionStudio from "./ArtifactDefinitionStudio"
+import ArtifactRelationshipPanel from "./ArtifactRelationshipPanel"
+import ArtifactWorkspaceSummaryHeader from "./ArtifactWorkspaceSummaryHeader"
+import ArtifactWorkspaceContextBar from "./ArtifactWorkspaceContextBar"
+import ArtifactEvidenceWorkspaceExperience from "./ArtifactEvidenceWorkspaceExperience"
 type ArtifactDetail = {
 
   id:string
 
-  name:string
+  key:string
 
   status:string
 
-  owner:string
-
-  artifactType?:string
-
-  lifecycleState?:string
+  sourceType:string
 
   version?:string
 
   frameworkMappings?:string[]
 
-  evidenceCount?:number
+  createdAtUtc?:string
+
+  updatedAtUtc?:string
+
+  concurrencyToken?:string
 
 }
 
 
 type Props = {
 
+  organizationId?:string
+
   artifact?:ArtifactDetail
 
   actions?:React.ReactNode
-
-  onUpload?:
-    (
-      input:{
-        file:File
-        version:string
-        notes:string
-      }
-    )=>Promise<void>
 
   onEdit?:()=>void
 
   onRetire?:()=>void
 
-  onDelete?:()=>void
+  onPublish?:()=>void
+
+}
+
+
+function MetadataCard(
+props:{
+title:string
+children:React.ReactNode
+}
+){
+
+return (
+
+<Card
+variant="outlined"
+>
+
+<CardContent>
+
+<Stack spacing={1}>
+
+<Typography
+variant="subtitle2"
+sx={{
+fontWeight:700,
+}}
+>
+
+{props.title}
+
+</Typography>
+
+{props.children}
+
+</Stack>
+
+</CardContent>
+
+</Card>
+
+)
 
 }
 
@@ -60,20 +105,32 @@ export default function ArtifactDefinitionDetailPanel(
 props:Props,
 ){
 
+const [
+tab,
+setTab,
+] = useState(0)
+
+
 const artifact =
 props.artifact
 
 
-if (!artifact){
+if(!artifact){
 
 return (
 
-<Card variant="outlined">
+<Card
+variant="outlined"
+>
 
 <CardContent>
 
-<Typography>
-Select an artifact definition to view details.
+<Typography
+color="text.secondary"
+>
+
+Select an artifact definition to view governance details.
+
 </Typography>
 
 </CardContent>
@@ -87,90 +144,123 @@ Select an artifact definition to view details.
 
 return (
 
+<Stack spacing={3} sx={{ width:"100%" }}>
+
+
+<Card
+variant="outlined"
+>
+
+<CardContent>
+
 <Stack spacing={2}>
+
+
+<Stack
+direction="row"
+sx={{
+justifyContent:"space-between",
+alignItems:"flex-start",
+}}
+>
+
+
+<ArtifactWorkspaceContextBar
+
+artifactName={
+artifact.key
+}
+
+artifactStatus={
+artifact.status
+}
+
+/>
+
+<ArtifactWorkspaceSummaryHeader
+
+name={
+artifact.key
+}
+
+status={
+artifact.status
+}
+
+sourceType={
+artifact.sourceType
+}
+
+version={
+artifact.version
+}
+
+/>
+
+
+<Stack
+direction="row"
+spacing={1}
+>
+
+{
+props.onEdit &&
+
+<Button
+variant="outlined"
+size="small"
+onClick={props.onEdit}
+>
+Edit
+</Button>
+
+}
 
 
 {
-props.actions && (
-<Stack>
-{props.actions}
-</Stack>
-)
+props.onPublish &&
+
+<Button
+variant="contained"
+size="small"
+onClick={props.onPublish}
+>
+Publish
+</Button>
+
 }
 
 
-<Card variant="outlined">
+{
+props.onRetire &&
 
-<CardContent>
+<Button
+variant="outlined"
+color="warning"
+size="small"
+onClick={props.onRetire}
+>
+Retire
+</Button>
 
-<Stack spacing={2}>
+}
+
+</Stack>
 
 
-<Typography variant="h5">
-{artifact.name}
-</Typography>
-
-
-<Typography color="text.secondary">
-Artifact definition details
-</Typography>
+</Stack>
 
 
 <Divider />
 
 
-<Typography>
-Owner: {artifact.owner}
-</Typography>
-
-
-<Typography>
-Type: {artifact.artifactType ?? "Artifact"}
-</Typography>
-
-
-<Typography>
-Lifecycle: {artifact.lifecycleState ?? artifact.status}
-</Typography>
-
-
-<Typography>
-Version: {artifact.version ?? "1.0"}
-</Typography>
-
-
-</Stack>
-
-</CardContent>
-
-</Card>
-
-
-<Card variant="outlined">
-
-<CardContent>
-
-<Stack spacing={2}>
-
-
-<Typography variant="h6">
-Artifact Files
-</Typography>
-
-
-<Divider />
-
-
-<ArtifactUploadSurface
-
-artifactDefinitionId={
-artifact.id
+<Chip
+label={
+artifact.status
 }
-
-onUpload={
-props.onUpload
-}
-
+sx={{
+width:"fit-content",
+}}
 />
 
 
@@ -181,46 +271,187 @@ props.onUpload
 </Card>
 
 
-<Card variant="outlined">
 
-<CardContent>
+<Tabs
+value={tab}
+onChange={
+(_,value)=>
+setTab(value)
+}
+>
+
+<Tab label="Overview" />
+
+<Tab label="Evidence" />
+
+<Tab label="Relationships" />
+
+<Tab label="Versions" />
+
+<Tab label="Assessments" />
+
+<Tab label="Activity" />
+
+</Tabs>
+
+
+
+{
+tab === 0 &&
 
 <Stack spacing={2}>
 
 
-<Typography variant="h6">
-Framework Relationships
+<MetadataCard
+title="Definition Identity"
+>
+
+<Typography>
+Key: {artifact.key}
 </Typography>
+
+
+<Typography>
+Source: {artifact.sourceType}
+</Typography>
+
+
+</MetadataCard>
+
+
+
+<MetadataCard
+title="Governance State"
+>
+
+<Typography>
+Status: {artifact.status}
+</Typography>
+
+
+<Typography>
+Current Version: {artifact.version ?? "Not published"}
+</Typography>
+
+</MetadataCard>
+
+
+</Stack>
+
+}
+
 
 
 {
-artifact.frameworkMappings?.length
-?
-artifact.frameworkMappings.map(
-mapping => (
+tab === 1 &&
 
-<Typography key={mapping}>
-{mapping}
+<ArtifactEvidenceWorkspaceExperience
+
+organizationId={
+props.organizationId
+}
+
+artifactDefinitionId={
+  artifact.id
+}
+
+/>
+
+}
+
+
+
+{
+tab === 2 &&
+
+<ArtifactRelationshipPanel />
+
+}
+
+
+
+{
+tab === 3 &&
+
+<ArtifactDefinitionVersionHistory
+
+organizationId={
+  props.organizationId ?? ""
+}
+
+artifactDefinitionId={
+  artifact.id
+}
+
+/>
+
+}
+
+
+
+{
+tab === 4 &&
+
+<MetadataCard
+title="Assessment Usage"
+>
+
+<Typography
+color="text.secondary"
+>
+
+Assessment references will appear here.
+
 </Typography>
 
-)
-)
-:
-<Typography color="text.secondary">
-No framework mappings configured.
+</MetadataCard>
+
+}
+
+
+
+{
+tab === 5 &&
+
+<MetadataCard
+title="Activity History"
+>
+
+<Typography
+color="text.secondary"
+>
+
+Audit activity timeline foundation.
+
 </Typography>
+
+</MetadataCard>
+
+}
+
+
+{
+tab === 6 &&
+
+<ArtifactDefinitionStudio
+
+initialValue={{
+name:
+artifact.key,
+
+artifactType:
+artifact.sourceType,
+
+}}
+
+ />
+
 }
 
 
 </Stack>
 
-</CardContent>
-
-</Card>
-
-
-</Stack>
-
 )
 
 }
+

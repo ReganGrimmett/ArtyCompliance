@@ -28,6 +28,8 @@
 
   lastUpdated?:string
 
+  concurrencyToken?:string
+
 }
 
 
@@ -44,3 +46,4 @@ version?:string
 return artifact.ownership === "Provider"
 
 }
+

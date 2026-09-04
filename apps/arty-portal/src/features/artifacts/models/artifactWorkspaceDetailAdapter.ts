@@ -20,6 +20,8 @@
 
   evidenceCount:number
 
+  concurrencyToken?:string
+
 }
 
 
@@ -70,6 +72,12 @@ export function mapArtifactWorkspaceDetail(
         0,
       ),
 
+    concurrencyToken:
+      object.metadata?.concurrencyToken ??
+      object.concurrencyToken ??
+      undefined,
+
   }
 
 }
+

@@ -1,96 +1,83 @@
-export type ArtifactOwnership =
-"organization"
-|
-"provider"
+﻿export type ArtifactEvidenceStatus =
+  | "Requested"
+  | "Uploaded"
+  | "Under Review"
+  | "Accepted"
+  | "Rejected"
 
 
-export type ArtifactLifecycleState =
-"draft"
-|
-"available"
-|
-"linked"
-|
-"archived"
+export type ArtifactEvidenceItem = {
 
+  id:string
 
-export interface ArtifactWorkspaceItem {
+  artifactDefinitionId:string
 
-id:string
+  name:string
 
-name:string
+  status:ArtifactEvidenceStatus
 
-type:string
+  source:string
 
-ownership:ArtifactOwnership
+  uploadedBy:string
 
-state:ArtifactLifecycleState
+  uploadedAtUtc:string
 
-relationships:number
+  notes?:string
 
 }
 
 
-export const artifactWorkspacePreview:
+export function createLocalEvidenceItem(
+  input:{
+    artifactDefinitionId:string
+    name:string
+  }
+):ArtifactEvidenceItem {
 
-ArtifactWorkspaceItem[]=[
+  return {
 
-{
-id:"artifact-001",
-name:"Access Control Policy",
-type:"Evidence Artifact",
-ownership:"organization",
-state:"linked",
-relationships:3,
-},
+    id:
+      crypto.randomUUID(),
 
-{
-id:"artifact-002",
-name:"Security Control Template",
-type:"Provider Artifact",
-ownership:"provider",
-state:"available",
-relationships:12,
-},
+    artifactDefinitionId:
+      input.artifactDefinitionId,
 
-{
-id:"artifact-003",
-name:"User Access Review",
-type:"Evidence Artifact",
-ownership:"organization",
-state:"draft",
-relationships:1,
-},
+    name:
+      input.name,
 
-]
+    status:
+      "Uploaded",
 
+    source:
+      "Artifact Workspace Upload",
 
-export interface EvidenceHealthIndicator {
+    uploadedBy:
+      "Current User",
 
-label:string
+    uploadedAtUtc:
+      new Date().toISOString(),
 
-value:string
+  }
 
 }
 
 
-export const evidenceHealthPreview:
+export const evidencePackagePreview = {
 
-EvidenceHealthIndicator[]=[
+  required:
+    0,
 
-{
-label:"Linked Evidence",
-value:"86%",
-},
+  collected:
+    0,
 
-{
-label:"Missing Evidence",
-value:"7",
-},
+  validated:
+    0,
 
-{
-label:"Review Required",
-value:"4",
-},
+  missing:
+    0,
 
-]
+  state:
+    "Requested",
+
+}
+

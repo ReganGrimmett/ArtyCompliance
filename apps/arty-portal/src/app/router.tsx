@@ -1,4 +1,4 @@
-import {
+﻿import {
   createBrowserRouter,
   Navigate,
 } from 'react-router-dom'
@@ -14,8 +14,8 @@ import {
 
 import DashboardPage from '../features/dashboard/DashboardPage'
 import OrganizationWorkspacePage from '../features/organizations/OrganizationWorkspacePage'
-import ArtifactsPage from '../features/artifacts/ArtifactsPage'
 import ArtifactWorkspacePage from '../features/artifacts/components/workspace/ArtifactWorkspacePage'
+import ArtifactCreationPage from '../features/artifacts/components/workspace/ArtifactCreationPage'
 import ApplicabilityPage from '../features/applicability/ApplicabilityPage'
 import AssessmentsPage from '../features/assessments/AssessmentsPage'
 import AssessmentWorkspacePage from '../features/assessments/AssessmentWorkspacePage'
@@ -146,7 +146,7 @@ export const router =
                   .artifactView
               }
             >
-              <ArtifactsPage />
+              <ArtifactWorkspacePage />
             </PermissionRoute>
           ),
         },
@@ -162,7 +162,19 @@ export const router =
             </PermissionRoute>
           ),
         },
-        {
+           {
+          path: 'artifacts/create',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions.artifactView
+              }
+            >
+              <ArtifactCreationPage />
+            </PermissionRoute>
+          ),
+        },
+     {
           path: 'evidence',
           element: (
             <PermissionRoute
@@ -347,3 +359,4 @@ export const router =
       ],
     },
   ])
+

@@ -1,5 +1,7 @@
 ﻿import {
-  Stack,
+  Box,
+  Divider,
+  Paper,
 } from "@mui/material"
 
 
@@ -8,6 +10,8 @@ type Props = {
   inventory:React.ReactNode
 
   detail:React.ReactNode
+
+  context?:React.ReactNode
 
 }
 
@@ -18,38 +22,115 @@ props:Props,
 
 return (
 
-<Stack
-  direction={{
-    xs:"column",
-    lg:"row",
-  }}
-  spacing={3}
+<Box
+sx={{
+display:"flex",
+flexDirection:{
+xs:"column",
+lg:"row",
+},
+gap:2,
+width:"100%",
+alignItems:"stretch",
+}}
 >
 
-  <Stack
-    sx={{
-      flex:1,
-    }}
-  >
 
-    {props.inventory}
+<Paper
+variant="outlined"
+sx={{
+flex:{
+lg:"0 0 25%",
+},
+minHeight:{
+xs:"auto",
+lg:700,
+},
+overflow:"auto",
+p:2,
+}}
+>
 
-  </Stack>
+{props.inventory}
+
+</Paper>
 
 
-  <Stack
-    sx={{
-      flex:1,
-    }}
-  >
+<Divider
+orientation="vertical"
+flexItem
+sx={{
+display:{
+xs:"none",
+lg:"block",
+},
+}}
+/>
 
-    {props.detail}
 
-  </Stack>
+<Paper
+variant="outlined"
+sx={{
+flex:{
+lg:"1 1 auto",
+},
+minHeight:{
+xs:"auto",
+lg:700,
+},
+overflow:"auto",
+p:3,
+}}
+>
+
+{props.detail}
+
+</Paper>
 
 
-</Stack>
+{
+props.context &&
+<>
+
+<Divider
+orientation="vertical"
+flexItem
+sx={{
+display:{
+xs:"none",
+lg:"block",
+},
+}}
+/>
+
+
+<Paper
+variant="outlined"
+sx={{
+flex:{
+lg:"0 0 25%",
+},
+minHeight:{
+xs:"auto",
+lg:700,
+},
+overflow:"auto",
+p:2,
+}}
+>
+
+{props.context}
+
+</Paper>
+
+</>
+
+}
+
+
+</Box>
 
 )
 
 }
+

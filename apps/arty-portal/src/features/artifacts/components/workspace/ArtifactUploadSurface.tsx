@@ -1,4 +1,4 @@
-import {
+﻿import {
   Stack,
   Button,
   Typography,
@@ -20,7 +20,6 @@ type Props = {
     (
       input:{
         file:File
-        version:string
         notes:string
       }
     )=>Promise<void>
@@ -38,12 +37,6 @@ setSelectedFile,
 ] =
 useState<File | null>(null)
 
-
-const [
-version,
-setVersion,
-] =
-useState("1.0")
 
 
 const [
@@ -94,8 +87,6 @@ await props.onUpload?.({
 
 file:selectedFile,
 
-version,
-
 notes,
 
 })
@@ -133,51 +124,61 @@ return (
 <Stack spacing={2}>
 
 
-<Typography variant="subtitle1">
-Artifact File
+<Typography variant="h6">
+Artifact Version Upload
 </Typography>
 
 
-<Typography variant="body2">
-Upload a new immutable artifact version.
+<Typography variant="body2" color="text.secondary">
+Upload a governed artifact version and maintain immutable version history.
 </Typography>
 
+
+<Stack spacing={1}>
+
+<Button
+variant="outlined"
+component="label"
+>
+Select Artifact File
 
 <input
-
+hidden
 type="file"
-
 onChange={
 event =>
 setSelectedFile(
 event.target.files?.[0] ?? null
 )
 }
-
 />
 
+</Button>
 
-<TextField
 
-label="Version"
+<Typography variant="body2">
 
-size="small"
-
-value={version}
-
-onChange={
-event =>
-setVersion(
-event.target.value
-)
+{
+selectedFile
+  ? selectedFile.name
+  : "No file selected."
 }
 
-/>
+</Typography>
+
+</Stack>
+
+
+<Typography variant="body2" color="text.secondary">
+
+Version number will be generated automatically from the artifact version history.
+
+</Typography>
 
 
 <TextField
 
-label="Upload Notes"
+label="Release Notes"
 
 size="small"
 
@@ -234,3 +235,4 @@ Upload
 )
 
 }
+

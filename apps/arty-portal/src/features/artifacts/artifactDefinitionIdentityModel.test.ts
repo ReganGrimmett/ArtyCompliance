@@ -1,4 +1,4 @@
-import {
+﻿import {
   describe,
   expect,
   it,
@@ -29,7 +29,7 @@ describe(
       () => {
         expect(
           deriveArtifactDefinitionKey(
-            'Configuração & Segurança',
+            'ConfiguraÃ§Ã£o & SeguranÃ§a',
           ),
         ).toBe(
           'configuracao_and_seguranca',
@@ -84,3 +84,4 @@ describe(
     )
   },
 )
+

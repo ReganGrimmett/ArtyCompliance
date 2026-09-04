@@ -1,6 +1,18 @@
-import { Stack, Typography, Button, Tabs, Tab, Alert, CircularProgress } from "@mui/material"
+﻿import { Stack, Typography, Button, Tabs, Tab, Alert, CircularProgress } from "@mui/material"
 
 import { useEffect, useState } from "react"
+import { useNavigate, useSearchParams } from "react-router-dom"
+
+import {
+  listArtifactDefinitions,
+  publishArtifactDefinition,
+  retireArtifactDefinition,
+  type ArtifactDefinitionRegistryState,
+} from "../../../../services/api/artifactDefinitions"
+
+import {
+  useArtySession,
+} from "../../../../auth/ArtySessionContext"
 
 import EnterpriseWorkspaceLayout from "../../../shared/enterprise/components/EnterpriseWorkspaceLayout"
 import WorkspaceToolbar from "../../../shared/enterprise/components/WorkspaceToolbar"
@@ -12,23 +24,32 @@ import { useWorkspacePreferences } from "../../../shared/enterprise/hooks/useWor
 import { useWorkspaceCapability } from "../../../shared/enterprise/hooks/useWorkspaceCapability"
 
 import ArtifactWorkspaceActionToolbar from "./ArtifactWorkspaceActionToolbar"
+import ArtifactWorkspaceCommandSurface from "./ArtifactWorkspaceCommandSurface"
 import ArtifactDefinitionDetailPanel from "./ArtifactDefinitionDetailPanel"
-import ArtifactWorkspaceInventory from "./ArtifactWorkspaceInventory"
-import ArtifactWorkspaceSurface from "./ArtifactWorkspaceSurface"
+
+
+import ArtifactDefinitionInventory from "./ArtifactDefinitionInventory"
+
 import ArtifactWorkspaceOverview from "./ArtifactWorkspaceOverview"
 import ArtifactEvidenceWorkspaceExperience from "./ArtifactEvidenceWorkspaceExperience"
 import ArtifactGovernancePanel from "./ArtifactGovernancePanel"
-import CreateArtifactDefinitionDialog from "./CreateArtifactDefinitionDialog"
-
 import { ArtifactWorkspaceService } from "../../services/artifactWorkspaceService"
-import {
-  createArtifactWorkspaceDefinition,
-  createArtifactWorkspaceArtifact,
-  deleteArtifactWorkspaceDefinition,
-} from "../../models/artifactWorkspaceCommands"
+import { type OrganizationArtifactLibraryItem } from "../../../../services/api/organizationArtifacts"
+import { artifactLibraryItemToWorkspaceObject } from "../../models/artifactWorkspaceAdapters"
+
 export default function ArtifactWorkspaceExperience() {
 
-  const organizationId = ""
+  const navigate = useNavigate()
+
+  const [searchParams, setSearchParams] =
+    useSearchParams()
+
+  const {
+    context,
+  } = useArtySession()
+
+  const organizationId =
+    context?.targetOrganizationId ?? ""
 
   const artifactWorkspaceService =
     new ArtifactWorkspaceService()
@@ -42,12 +63,16 @@ export default function ArtifactWorkspaceExperience() {
     viewMode,
     setViewMode,
   ] = useState<"table"|"card">("card")
-
-  const [createDialogOpen,setCreateDialogOpen] = useState(false)
-  const [workspaceSection,setWorkspaceSection] = useState(0)
+const [workspaceSection,setWorkspaceSection] = useState(0)
 
   const [workspaceDefinitions, setWorkspaceDefinitions] =
-    useState<any[]>([])
+    useState<OrganizationArtifactLibraryItem[]>([])
+
+
+  const [
+    definitionInventory,
+    setDefinitionInventory,
+  ] = useState<ArtifactDefinitionRegistryState[]>([])
 
 
   const [workspaceLoading,setWorkspaceLoading] =
@@ -58,7 +83,12 @@ export default function ArtifactWorkspaceExperience() {
     useState<string | null>(null)
 
 
-  const refreshWorkspace = () => {
+    const [
+    selectedWorkspaceArtifact,
+    setSelectedWorkspaceArtifact,
+  ] = useState<ArtifactDefinitionRegistryState | undefined>(undefined)
+
+const refreshWorkspace = async () => {
 
     if (!organizationId) {
       return
@@ -68,50 +98,95 @@ export default function ArtifactWorkspaceExperience() {
 
     setWorkspaceError(null)
 
-    artifactWorkspaceService
-      .loadInventory(organizationId)
-      .then(
-        result => {
+    try {
 
-          setWorkspaceDefinitions(
-            result,
-          )
+      const [
+        workspaceResult,
+        definitionResult,
+      ] = await Promise.all([
 
-        },
+        artifactWorkspaceService
+          .loadInventory(
+            organizationId,
+          ),
+
+        listArtifactDefinitions(
+          organizationId,
+        ),
+
+      ])
+
+
+      setWorkspaceDefinitions(
+        workspaceResult,
       )
-      .catch(
-        error => {
 
-          console.error(
-            "Artifact workspace inventory loading failed",
-            error,
+
+      setDefinitionInventory(
+        definitionResult,
+      )
+
+
+      if(selectedWorkspaceArtifact){
+
+        const refreshed =
+          definitionResult.find(
+            definition =>
+              definition.id ===
+              selectedWorkspaceArtifact.id,
           )
 
-          setWorkspaceError(
-            "Unable to load artifact workspace inventory.",
-          )
 
-          setWorkspaceDefinitions(
-            [],
-          )
+        if(refreshed){
 
           setSelectedWorkspaceArtifact(
-            undefined,
+            refreshed,
           )
 
-        },
-      )
-      .finally(
-        () => {
+        }
 
-          setWorkspaceLoading(false)
+      }
 
-        },
+
+    } catch(error) {
+
+      console.error(
+        "Artifact workspace inventory loading failed",
+        error,
       )
+
+
+      setWorkspaceError(
+        "Unable to load artifact workspace inventory.",
+      )
+
+
+      setWorkspaceDefinitions(
+        [],
+      )
+
+
+      setDefinitionInventory(
+        [],
+      )
+
+
+      setSelectedWorkspaceArtifact(
+        undefined,
+      )
+
+
+    } finally {
+
+      setWorkspaceLoading(
+        false,
+      )
+
+    }
 
   }
 
-  useEffect(() => {
+    useEffect(() => {
 
     if (!organizationId) {
       return
@@ -121,18 +196,68 @@ export default function ArtifactWorkspaceExperience() {
 
   }, [organizationId])
 
-  const {
-    objects,
-  } = useWorkspaceQuery(workspaceDefinitions)
+
+  useEffect(() => {
+
+    if(searchParams.get("refresh") === "true"){
+
+      refreshWorkspace()
+
+      setSearchParams(
+        {},
+        {
+          replace:true,
+        },
+      )
+
+    }
+
+  }, [searchParams])
+
+
+  useEffect(() => {
+
+    if(!organizationId){
+      return
+    }
+
+    listArtifactDefinitions(
+      organizationId,
+    )
+    .then(
+      result => {
+
+
+
+        setDefinitionInventory(
+          result,
+        )
+
+      },
+    )
+    .catch(
+      error => {
+
+        console.error(
+          "Artifact definition inventory loading failed",
+          error,
+        )
+
+      },
+    )
+
+  }, [organizationId])
+
+
+  useWorkspaceQuery(
+    workspaceDefinitions.map(
+      artifactLibraryItemToWorkspaceObject,
+    ),
+  )
 
   useWorkspacePreferences()
 
   useWorkspaceCapability("artifacts")
-
-  const [
-    selectedWorkspaceArtifact,
-    setSelectedWorkspaceArtifact,
-  ] = useState<any>(undefined)
 
   return (
 
@@ -141,13 +266,8 @@ export default function ArtifactWorkspaceExperience() {
       description="Manage artifact definitions, evidence relationships, ownership, versions, and lifecycle."
     >
 
-      <Stack spacing={3}>
-
-        <Typography variant="h6">
-          Artifact Workspace
-        </Typography>
-
-        <WorkspaceToolbar />
+      <Stack spacing={3} sx={{ width:"100%" }}>
+<WorkspaceToolbar />
 
         <Tabs
           value={workspaceSection}
@@ -157,72 +277,125 @@ export default function ArtifactWorkspaceExperience() {
           }
         >
           <Tab label="Overview" />
-          <Tab label="Library" />
+          <Tab label="Definitions" />
           <Tab label="Evidence" />
           <Tab label="Governance" />
         </Tabs>
 
-        <WorkspaceSearchToolbar
-  search={search}
-  onSearch={setSearch}
+        <Stack
+  direction={{
+    xs:"column",
+    lg:"row",
+  }}
+  spacing={2}
+  sx={{
+    justifyContent:"space-between",
+    alignItems:{
+      xs:"stretch",
+      lg:"center",
+    },
+  }}
+>
+
+  <ArtifactWorkspaceCommandSurface
+
+selected={
+!!selectedWorkspaceArtifact
+}
+
+onCreate={() =>
+navigate("/artifacts/create")
+}
+
+onUpload={() =>
+navigate(
+selectedWorkspaceArtifact
+?
+`/artifacts/create?definitionId=${selectedWorkspaceArtifact.id}`
+:
+"/artifacts/create"
+)
+}
+
+onPublish={async () => {
+
+if(
+organizationId &&
+selectedWorkspaceArtifact?.id &&
+selectedWorkspaceArtifact?.concurrencyToken
+){
+
+await publishArtifactDefinition(
+organizationId,
+selectedWorkspaceArtifact.id,
+selectedWorkspaceArtifact.concurrencyToken,
+)
+
+await refreshWorkspace()
+
+}
+
+}}
+
+onRetire={async () => {
+
+if(
+organizationId &&
+selectedWorkspaceArtifact?.id &&
+selectedWorkspaceArtifact?.concurrencyToken
+){
+
+await retireArtifactDefinition(
+organizationId,
+selectedWorkspaceArtifact.id,
+selectedWorkspaceArtifact.concurrencyToken,
+)
+
+await refreshWorkspace()
+
+}
+
+}}
+
 />
 
-        <WorkspaceViewSelector
-  viewMode={viewMode}
-  onChange={setViewMode}
-/>
+<ArtifactWorkspaceActionToolbar
+    organizationId={organizationId}
+    assessmentId={undefined}
+    selectedDefinitionId={selectedWorkspaceArtifact?.id}
+    selectedConcurrencyToken={selectedWorkspaceArtifact?.concurrencyToken}
+  />
 
-        <ArtifactWorkspaceActionToolbar
-          organizationId={organizationId}
-          assessmentId={undefined}
-          selectedDefinitionId={selectedWorkspaceArtifact?.id}
-          selectedConcurrencyToken={undefined}
-        />
+  <Stack
+    direction="row"
+    spacing={2}
+  >
 
+    <WorkspaceSearchToolbar
+      search={search}
+      onSearch={setSearch}
+    />
 
-        <Button
-          variant="contained"
-          onClick={() => setCreateDialogOpen(true)}
-        >
-          Create Artifact Definition
-        </Button>
+    <WorkspaceViewSelector
+      viewMode={viewMode}
+      onChange={setViewMode}
+    />
 
+  </Stack>
 
-        <CreateArtifactDefinitionDialog
+  <Button
+    variant="contained"
+    onClick={() => navigate("/artifacts/create")}
+  >
+    Create Artifact Definition
+  </Button>
 
-          open={createDialogOpen}
-
-          onClose={() =>
-            setCreateDialogOpen(false)
-          }
-
-          onCreate={
-            async input => {
-
-              if (!organizationId) {
-                return
-              }
+</Stack>
 
 
-              const created =
-                await createArtifactWorkspaceDefinition(
-                  organizationId,
-                  input,
-                )
 
 
-              setCreateDialogOpen(false)
 
-              refreshWorkspace()
-
-              setSelectedWorkspaceArtifact(
-                created,
-              )
-
-            }
-          }
-
-        />
 
         {
           workspaceSection === 0 && (
@@ -262,129 +435,114 @@ export default function ArtifactWorkspaceExperience() {
         {
           !workspaceLoading &&
           !workspaceError &&
-          objects.length === 0 && (
+          definitionInventory.length === 0 && (
             <Alert
               severity="info"
             >
-              No artifact definitions are available. Create an artifact definition to begin managing governed artifacts.
+              No governed artifacts are available. Create an artifact definition to begin managing evidence, relationships, and lifecycle governance.
             </Alert>
           )
         }
 
         {
           workspaceSection === 1 && (
-<ArtifactWorkspaceSurface
 
-          inventory={
-            <ArtifactWorkspaceInventory
-              artifacts={
-                objects.map((object:any)=> ({
-                  id: object.id,
-                  name: object.name,
-                  owner:
-                    object.owner ??
-                    object.organizationName ??
-                    "Unknown",
+            <Stack spacing={2}>
 
-                  artifactType:
-                    object.artifactType ??
-                    "Artifact",
+              <ArtifactDefinitionInventory
 
-                  lifecycleState:
-                    object.lifecycleState ??
-                    object.status ??
-                    "Draft",
-
-                  version:
-                    object.version ??
-                    "1.0",
-
-                  frameworkMappings:
-                    object.frameworkMappings ??
-                    [],
-
-                  assessmentUsageCount:
-                    object.assessmentUsageCount ??
-                    0,
-                }))
-              }
-              onSelect={
-                setSelectedWorkspaceArtifact
-              }
-            />
-          }
-
-          detail={
-            <ArtifactDefinitionDetailPanel
-              artifact={
-                selectedWorkspaceArtifact
-              }
-
-              onUpload={
-                async input => {
-
-                  if (!selectedWorkspaceArtifact?.id) {
-                    return
-                  }
-
-                  if (!organizationId) {
-                    return
-                  }
-
-                  await createArtifactWorkspaceArtifact({
-                    organizationId,
-                    artifactDefinitionId:
-                      selectedWorkspaceArtifact.id,
-                    file:
-                      input.file,
-                    version:
-                      input.version,
-                    notes:
-                      input.notes,
-                  })
-
-                  refreshWorkspace()
-
+                definitions={
+                  definitionInventory
                 }
-              }
 
-              onDelete={
-                async () => {
-
-                  if (!selectedWorkspaceArtifact?.id) {
-                    return
-                  }
-
-                  if (!organizationId) {
-                    return
-                  }
-
-                  await deleteArtifactWorkspaceDefinition(
-                    organizationId,
-                    selectedWorkspaceArtifact.id,
-                    "workspace",
-                  )
-
-                  setSelectedWorkspaceArtifact(
-                    undefined,
-                  )
-
-                  refreshWorkspace()
-
+                onSelect={
+                  setSelectedWorkspaceArtifact
                 }
+
+              />
+
+              {
+                selectedWorkspaceArtifact && (
+
+                  <ArtifactDefinitionDetailPanel
+
+                    artifact={
+                      selectedWorkspaceArtifact
+                    }
+
+
+                    onEdit={
+                      () => {
+
+                        navigate(
+                          `/artifacts/create?definitionId=${selectedWorkspaceArtifact.id}`,
+                        )
+
+                      }
+                    }
+
+
+                    onPublish={
+                      async () => {
+
+                        if(
+                          !organizationId ||
+                          !selectedWorkspaceArtifact?.id ||
+                          !selectedWorkspaceArtifact?.concurrencyToken
+                        ){
+                          return
+                        }
+
+
+                        await publishArtifactDefinition(
+                          organizationId,
+                          selectedWorkspaceArtifact.id,
+                          selectedWorkspaceArtifact.concurrencyToken,
+                        )
+
+
+                        await refreshWorkspace()
+
+                      }
+                    }
+
+
+                    onRetire={
+                      async () => {
+
+                        if(
+                          !organizationId ||
+                          !selectedWorkspaceArtifact?.id ||
+                          !selectedWorkspaceArtifact?.concurrencyToken
+                        ){
+                          return
+                        }
+
+
+                        await retireArtifactDefinition(
+                          organizationId,
+                          selectedWorkspaceArtifact.id,
+                          selectedWorkspaceArtifact.concurrencyToken,
+                        )
+
+
+                        await refreshWorkspace()
+
+                      }
+                    }
+
+                  />
+
+                )
               }
 
-            />
-          }
-
-        />
+            </Stack>
 
           )
         }
 
 
-        {
-          workspaceSection === 2 && (
+        {workspaceSection === 2 && (
             <ArtifactEvidenceWorkspaceExperience />
           )
         }
@@ -404,3 +562,4 @@ export default function ArtifactWorkspaceExperience() {
   )
 
 }
+

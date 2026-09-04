@@ -39,8 +39,12 @@ export async function loadArtifactWorkspaceObjects(
           artifact.status,
         lastUpdated:
           artifact.updatedAtUtc ?? "",
+
+        concurrencyToken:
+          artifact.concurrencyToken ?? undefined,
       }),
     ),
   )
 
 }
+

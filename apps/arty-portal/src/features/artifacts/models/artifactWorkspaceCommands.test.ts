@@ -1,4 +1,4 @@
-import {
+﻿import {
   describe,
   expect,
   it,
@@ -61,9 +61,6 @@ describe(
 
             file,
 
-            version:
-              "1.0",
-
             notes:
               "Initial upload",
           })
@@ -83,15 +80,11 @@ describe(
         )
 
 
-        expect(
-          result.version,
-        )
-        .toBe(
-          "1.0",
-        )
+
 
       },
     )
 
   },
 )
+

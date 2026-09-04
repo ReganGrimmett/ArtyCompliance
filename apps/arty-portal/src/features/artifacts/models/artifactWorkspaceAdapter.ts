@@ -44,8 +44,12 @@ export function artifactWorkspaceObjects(
 
           lastUpdated:
             item.lastUpdated ?? "",
+
+          concurrencyToken:
+            item.concurrencyToken ?? "",
         },
       ),
   )
 
 }
+
