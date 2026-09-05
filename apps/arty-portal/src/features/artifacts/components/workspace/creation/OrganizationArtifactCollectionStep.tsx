@@ -50,7 +50,7 @@ export default function OrganizationArtifactCollectionStep(
           variant="body2"
           color="text.secondary"
         >
-          Define how evidence is expected to be collected and reviewed. Actual file uploads remain subject to Arty's server-side upload policy.
+          Define the Artifact's collection intent and evidence expectations. Actual uploads remain subject to Arty's server-side upload policy.
         </Typography>
       </div>
 
@@ -79,9 +79,17 @@ export default function OrganizationArtifactCollectionStep(
         </MenuItem>
 
         <MenuItem value="Automatic">
-          Automatic / Artimation
+          Automatic
         </MenuItem>
       </TextField>
+
+      {props.draft
+        .collectionMethod ===
+        'Automatic' && (
+        <Alert severity="info">
+          Automatic collection will be marked as the Artifact's collection intent. After the Artifact is created, use its Automation workspace to configure the connector, immutable Artimation recipe/version, collection steps, validation, schedule, retry behavior, and execution settings.
+        </Alert>
+      )}
 
       <TextField
         fullWidth
@@ -174,6 +182,13 @@ export default function OrganizationArtifactCollectionStep(
               12000,
           },
         }}
+        helperText={
+          props.draft
+            .collectionMethod ===
+          'Automatic'
+            ? 'Describe the intended evidence outcome. Automation implementation details are configured after creation.'
+            : undefined
+        }
         onChange={
           event =>
             props.onChange({
@@ -210,41 +225,6 @@ export default function OrganizationArtifactCollectionStep(
             })
         }
       />
-
-      {props.draft
-        .collectionMethod ===
-        'Automatic' && (
-        <>
-          <Alert severity="info">
-            The Artifact will be created with Automatic collection intent. Governed Artimation recipe, version, runner, and integration bindings are managed from the Artifact Automation workspace so creation does not manufacture an automation identity.
-          </Alert>
-
-          <TextField
-            fullWidth
-            label="Schedule Expression"
-            placeholder="Optional schedule expression"
-            value={
-              props.draft
-                .scheduleExpression
-            }
-            slotProps={{
-          htmlInput: {
-            maxLength:
-              500,
-          },
-        }}
-            onChange={
-              event =>
-                props.onChange({
-                  ...props.draft,
-
-                  scheduleExpression:
-                    event.target.value,
-                })
-            }
-          />
-        </>
-      )}
     </Stack>
   )
 }

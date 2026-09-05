@@ -6,75 +6,134 @@ import {
 
 import source from './organizationArtifacts.ts?raw'
 
+function typeBlock(
+  typeName: string,
+) {
+  const expression =
+    new RegExp(
+      `export type ${typeName} = \\{[\\s\\S]*?\\n\\}`,
+    )
+
+  const match =
+    source.match(
+      expression,
+    )
+
+  expect(
+    match,
+  ).not.toBeNull()
+
+  return match?.[0] ??
+    ''
+}
+
 describe(
   'canonical Organization Artifact creation API',
   () => {
     it(
-      'exposes Objective mappings, configuration, applicability, and Assessment relationships on create',
+      'exposes mappings, applicability, and creation-owned configuration',
       () => {
-        expect(
-          source,
-        ).toContain(
-          'OrganizationArtifactObjectiveMappingInput',
-        )
+        const createRequest =
+          typeBlock(
+            'CreateOrganizationArtifactRequest',
+          )
 
         expect(
-          source,
-        ).toContain(
-          'OrganizationArtifactConfigurationInput',
-        )
-
-        expect(
-          source,
-        ).toContain(
-          'OrganizationArtifactAssessmentAssociationInput',
-        )
-
-        expect(
-          source,
+          createRequest,
         ).toContain(
           'objectiveMappings?:',
         )
 
         expect(
-          source,
+          createRequest,
         ).toContain(
           'configuration?:',
         )
 
         expect(
-          source,
+          createRequest,
         ).toContain(
-          'assessmentAssociations?:',
+          'applicabilitySelections?:',
         )
 
         expect(
-          source,
-        ).toContain(
-          'applicabilitySelections?:',
+          createRequest,
+        ).not.toContain(
+          'assessmentAssociations',
         )
       },
     )
 
     it(
-      'projects persisted mappings and configuration from canonical Artifact detail',
+      'keeps automation execution binding out of creation input',
       () => {
+        const configuration =
+          typeBlock(
+            'OrganizationArtifactConfigurationInput',
+          )
+
         expect(
-          source,
+          configuration,
         ).toContain(
-          'objectiveMappings?:',
+          'expectedFileNamePattern',
         )
 
         expect(
-          source,
+          configuration,
         ).toContain(
-          'OrganizationArtifactObjectiveMapping[]',
+          'collectionInstructions',
         )
 
         expect(
-          source,
+          configuration,
+        ).not.toContain(
+          'artimationDefinitionId',
+        )
+
+        expect(
+          configuration,
+        ).not.toContain(
+          'artimationVersionId',
+        )
+
+        expect(
+          configuration,
+        ).not.toContain(
+          'integrationConnectionId',
+        )
+
+        expect(
+          configuration,
+        ).not.toContain(
+          'scheduleExpression',
+        )
+      },
+    )
+
+    it(
+      'still projects later automation state from canonical Artifact detail',
+      () => {
+        const configuration =
+          typeBlock(
+            'OrganizationArtifactConfiguration',
+          )
+
+        expect(
+          configuration,
         ).toContain(
-          'OrganizationArtifactConfiguration | null',
+          'artimationVersionId',
+        )
+
+        expect(
+          configuration,
+        ).toContain(
+          'integrationConnectionId',
+        )
+
+        expect(
+          configuration,
+        ).toContain(
+          'scheduleExpression',
         )
       },
     )

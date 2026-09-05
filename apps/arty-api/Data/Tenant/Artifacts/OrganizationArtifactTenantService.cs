@@ -988,9 +988,6 @@ public sealed partial class OrganizationArtifactTenantService
             NormalizeCreationConfiguration(
                 command.Configuration);
 
-        var assessmentAssociationIntent =
-            NormalizeAssessmentAssociationInputs(
-                command.AssessmentAssociations);
 
         if (command.OriginOperationId.HasValue)
         {
@@ -1039,12 +1036,6 @@ public sealed partial class OrganizationArtifactTenantService
                     configurationIntent,
                     cancellationToken);
 
-                await EnsureAssessmentAssociationIntentMatchesAsync(
-                    existing.Id,
-                    command.TargetOrganizationId,
-                    assessmentAssociationIntent,
-                    objectiveMappingIntent,
-                    cancellationToken);
 
                 return await ProjectItemAsync(
                     existing,
@@ -1063,15 +1054,7 @@ public sealed partial class OrganizationArtifactTenantService
                 objectiveMappingIntent,
                 cancellationToken);
 
-        await ValidateCreationConfigurationAsync(
-            configurationIntent,
-            cancellationToken);
 
-        var assessmentAssociationPlan =
-            await ResolveAssessmentAssociationsAsync(
-                assessmentAssociationIntent,
-                objectiveMappingPlan,
-                cancellationToken);
 
         var now =
             DateTime.UtcNow;
@@ -1161,12 +1144,6 @@ public sealed partial class OrganizationArtifactTenantService
             command.Actor,
             now);
 
-        AddAssessmentAssociationRows(
-            artifact,
-            command.TargetOrganizationId,
-            assessmentAssociationPlan,
-            command.Actor,
-            now);
 
         AddAudit(
             command.TargetOrganizationId,
@@ -1192,8 +1169,6 @@ public sealed partial class OrganizationArtifactTenantService
                 ObjectiveMappingCount =
                     objectiveMappingPlan.Count,
 
-                AssessmentAssociationCount =
-                    assessmentAssociationPlan.Count,
 
                 Configuration =
                     configurationIntent is null
@@ -1206,19 +1181,14 @@ public sealed partial class OrganizationArtifactTenantService
                             configurationIntent
                                 .ExpectedFileExtensions,
 
-                            configurationIntent
-                                .ArtimationDefinitionId,
+                            HasCollectionInstructions =
+                                configurationIntent
+                                    .CollectionInstructions is not null,
 
-                            configurationIntent
-                                .ArtimationVersionId,
-
-                            configurationIntent
-                                .IntegrationConnectionId,
-
-                            configurationIntent
-                                .ScheduleExpression
+                            HasReviewerGuidance =
+                                configurationIntent
+                                    .ReviewerGuidance is not null
                         },
-
                 Applicability =
                     ToApplicabilityAuditDetails(
                         applicabilityPlan)
@@ -1286,12 +1256,6 @@ public sealed partial class OrganizationArtifactTenantService
                     configurationIntent,
                     cancellationToken);
 
-                await EnsureAssessmentAssociationIntentMatchesAsync(
-                    raced.Id,
-                    command.TargetOrganizationId,
-                    assessmentAssociationIntent,
-                    objectiveMappingIntent,
-                    cancellationToken);
 
                 return await ProjectItemAsync(
                     raced,

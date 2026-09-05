@@ -1,3 +1,7 @@
+import type {
+  ReactNode,
+} from 'react'
+
 import {
   Alert,
   Box,
@@ -7,10 +11,6 @@ import {
   Stack,
   Typography,
 } from '@mui/material'
-
-import type {
-  AssessmentSummary,
-} from '../../../../../services/api/assessments'
 
 import type {
   ArtifactApplicabilityDefinition,
@@ -29,15 +29,12 @@ type Props = {
     OrganizationArtifactCreationDraft
   applicabilityDefinitions:
     readonly ArtifactApplicabilityDefinition[]
-  assessments:
-    readonly AssessmentSummary[]
 }
 
 function Row(
   props: {
     label: string
-    value:
-      React.ReactNode
+    value: ReactNode
   },
 ) {
   return (
@@ -67,16 +64,6 @@ function Row(
 export default function OrganizationArtifactReviewStep(
   props: Props,
 ) {
-  const selectedAssessments =
-    props.assessments.filter(
-      assessment =>
-        props.draft
-          .assessmentIds
-          .includes(
-            assessment.id,
-          ),
-    )
-
   const applicability =
     props.applicabilityDefinitions
       .map(
@@ -125,7 +112,7 @@ export default function OrganizationArtifactReviewStep(
           variant="body2"
           color="text.secondary"
         >
-          Confirm the canonical Artifact, mappings, applicability, collection configuration, and initial relationships.
+          Confirm the canonical Artifact, Objective mappings, applicability, and collection configuration.
         </Typography>
       </div>
 
@@ -312,62 +299,20 @@ export default function OrganizationArtifactReviewStep(
               'Not specified'
             }
           />
-
-          <Divider />
-
-          <Box>
-            <Typography
-              variant="caption"
-              color="text.secondary"
-            >
-              Assessments Using
-            </Typography>
-
-            {selectedAssessments.length ===
-              0 ? (
-              <Typography
-                variant="body2"
-                sx={{
-                  mt:
-                    0.5,
-                }}
-              >
-                No initial Assessment relationships
-              </Typography>
-            ) : (
-              <Stack
-                direction="row"
-                spacing={0.75}
-                useFlexGap
-                sx={{
-                  flexWrap:
-                    'wrap',
-                  mt:
-                    0.75,
-                }}
-              >
-                {selectedAssessments.map(
-                  assessment => (
-                    <Chip
-                      key={
-                        assessment.id
-                      }
-                      size="small"
-                      label={
-                        assessment.name
-                      }
-                    />
-                  ),
-                )}
-              </Stack>
-            )}
-          </Box>
         </Stack>
       </Paper>
 
-      <Alert severity="info">
-        Create is atomic. The Artifact, Objective mappings, applicability, collection configuration, and selected Assessment relationships are persisted as one canonical creation intent.
-      </Alert>
+      {props.draft
+        .collectionMethod ===
+        'Automatic' ? (
+        <Alert severity="info">
+          This Artifact will be created with Automatic collection intent. Configure its actual collection workflow in the Artifact Automation workspace after creation.
+        </Alert>
+      ) : (
+        <Alert severity="info">
+          The Artifact, Objective mappings, applicability, and collection expectations will be persisted as one canonical creation intent.
+        </Alert>
+      )}
     </Stack>
   )
 }

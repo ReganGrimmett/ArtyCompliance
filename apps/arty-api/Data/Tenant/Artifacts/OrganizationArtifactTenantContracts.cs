@@ -32,17 +32,7 @@ public sealed record
         string? ExpectedFileNamePattern,
         IReadOnlyList<string>? ExpectedFileExtensions,
         string? CollectionInstructions,
-        string? ReviewerGuidance,
-        Guid? ArtimationDefinitionId,
-        Guid? ArtimationVersionId,
-        Guid? IntegrationConnectionId,
-        string? ScheduleExpression,
-        string? AutomationConfigurationJson);
-
-public sealed record
-    OrganizationArtifactAssessmentAssociationInput(
-        Guid AssessmentId,
-        string? LinkReason);
+        string? ReviewerGuidance);
 
 public sealed record CreateOrganizationArtifactCommand(
     Guid TargetOrganizationId,
@@ -65,10 +55,7 @@ public sealed record CreateOrganizationArtifactCommand(
         OrganizationArtifactObjectiveMappingInput>?
         ObjectiveMappings = null,
     OrganizationArtifactConfigurationInput?
-        Configuration = null,
-    IReadOnlyList<
-        OrganizationArtifactAssessmentAssociationInput>?
-        AssessmentAssociations = null);
+        Configuration = null);
 
 public sealed record LinkOrganizationArtifactToAssessmentCommand(
     Guid TargetOrganizationId,

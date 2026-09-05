@@ -12,7 +12,7 @@ public sealed class
 {
     [Fact]
     public async Task
-        Create_PersistsCanonicalObjectiveMappingAndConfiguration()
+        Create_PersistsCanonicalObjectiveMappingAndCreationConfiguration()
     {
         await using var db =
             CreateDb();
@@ -50,12 +50,7 @@ public sealed class
                                 ".pdf"
                             },
                             "Collect the current approved report.",
-                            "Confirm scope and report date.",
-                            null,
-                            null,
-                            null,
-                            null,
-                            "{}")));
+                            "Confirm scope and report date.")));
 
         var detail =
             await service.GetAsync(
@@ -97,6 +92,27 @@ public sealed class
             "security-report-*",
             detail.Configuration
                 .ExpectedFileNamePattern);
+
+        Assert.Null(
+            detail.Configuration
+                .ArtimationDefinitionId);
+
+        Assert.Null(
+            detail.Configuration
+                .ArtimationVersionId);
+
+        Assert.Null(
+            detail.Configuration
+                .IntegrationConnectionId);
+
+        Assert.Null(
+            detail.Configuration
+                .ScheduleExpression);
+
+        Assert.Equal(
+            "{}",
+            detail.Configuration
+                .AutomationConfigurationJson);
 
         Assert.Equal(
             1,
@@ -217,153 +233,6 @@ public sealed class
 
     [Fact]
     public async Task
-        Create_AssociationResolvesLogicalObjectiveInsideAssessment()
-    {
-        await using var db =
-            CreateDb();
-
-        var target =
-            Guid.NewGuid();
-
-        var actor =
-            DirectActor(
-                target);
-
-        var framework =
-            await SeedFrameworkAsync(
-                db);
-
-        var assessment =
-            new Assessment
-            {
-                Id =
-                    Guid.NewGuid(),
-
-                Name =
-                    "Assessment",
-
-                FrameworkId =
-                    framework.FrameworkId,
-
-                FrameworkVersionId =
-                    framework.FrameworkVersionId,
-
-                Framework =
-                    "Test Framework",
-
-                Level =
-                    "Level 2",
-
-                Revision =
-                    "1",
-
-                AssessmentType =
-                    "Readiness",
-
-                Status =
-                    "In Progress",
-
-                IsFinalized =
-                    false
-            };
-
-        var assessmentObjective =
-            new AssessmentFrameworkNode
-            {
-                Id =
-                    Guid.NewGuid(),
-
-                AssessmentId =
-                    assessment.Id,
-
-                FrameworkVersionId =
-                    framework.FrameworkVersionId,
-
-                FrameworkNodeId =
-                    framework.Objective.Id,
-
-                LogicalNodeId =
-                    framework.Objective.LogicalNodeId,
-
-                NodeKey =
-                    framework.Objective.Key,
-
-                CanonicalType =
-                    framework.Objective.CanonicalType,
-
-                DisplayType =
-                    framework.Objective.DisplayType,
-
-                Code =
-                    framework.Objective.Code,
-
-                Title =
-                    framework.Objective.Title,
-
-                SortOrder =
-                    1,
-
-                IsAssessable =
-                    true
-            };
-
-        db.Assessments.Add(
-            assessment);
-
-        db.AssessmentFrameworkNodes.Add(
-            assessmentObjective);
-
-        await db.SaveChangesAsync();
-
-        var service =
-            new OrganizationArtifactTenantService(
-                db);
-
-        var command =
-            Command(
-                target,
-                actor,
-                framework);
-
-        command =
-            command with
-            {
-                AssessmentAssociations =
-                    new[]
-                    {
-                        new OrganizationArtifactAssessmentAssociationInput(
-                            assessment.Id,
-                            "Initial Artifact relationship")
-                    }
-            };
-
-        var created =
-            await service.CreateAsync(
-                command);
-
-        var association =
-            Assert.Single(
-                db.AssessmentArtifactAssociations);
-
-        Assert.Equal(
-            created.ArtifactId,
-            association.ArtifactId);
-
-        Assert.Equal(
-            assessment.Id,
-            association.AssessmentId);
-
-        var objectiveLink =
-            Assert.Single(
-                db.AssessmentObjectiveArtifactAssociations);
-
-        Assert.Equal(
-            assessmentObjective.Id,
-            objectiveLink.AssessmentFrameworkNodeId);
-    }
-
-    [Fact]
-    public async Task
         IdempotentRetry_RejectsChangedMappingRationale()
     {
         await using var db =
@@ -423,6 +292,88 @@ public sealed class
             exception.Code);
     }
 
+    [Fact]
+    public async Task
+        IdempotentRetry_IgnoresAutomationStateConfiguredAfterCreation()
+    {
+        await using var db =
+            CreateDb();
+
+        var target =
+            Guid.NewGuid();
+
+        var actor =
+            DirectActor(
+                target);
+
+        var framework =
+            await SeedFrameworkAsync(
+                db);
+
+        var service =
+            new OrganizationArtifactTenantService(
+                db);
+
+        var operationId =
+            Guid.NewGuid();
+
+        var command =
+            Command(
+                target,
+                actor,
+                framework,
+                configuration:
+                    new(
+                        "report-*",
+                        new[]
+                        {
+                            ".pdf"
+                        },
+                        "Collect report.",
+                        "Review report."),
+                operationId:
+                    operationId);
+
+        var created =
+            await service.CreateAsync(
+                command);
+
+        var configuration =
+            await db
+                .OrganizationArtifactConfigurations
+                .SingleAsync(
+                    value =>
+                        value.ArtifactId ==
+                            created.ArtifactId);
+
+        /*
+         * Represents future Step 236J automation state.
+         * A retry of the original creation operation must
+         * remain idempotent.
+         */
+        configuration.ScheduleExpression =
+            "0 6 * * *";
+
+        configuration.AutomationConfigurationJson =
+            "{\"configured\":true}";
+
+        configuration.UpdatedAtUtc =
+            DateTime.UtcNow;
+
+        configuration.ConcurrencyToken =
+            Guid.NewGuid();
+
+        await db.SaveChangesAsync();
+
+        var retried =
+            await service.CreateAsync(
+                command);
+
+        Assert.Equal(
+            created.ArtifactId,
+            retried.ArtifactId);
+    }
+
     private static CreateOrganizationArtifactCommand
         Command(
             Guid targetOrganizationId,
@@ -457,8 +408,7 @@ public sealed class
                     framework.Objective.LogicalNodeId,
                     mappingRationale)
             },
-            configuration,
-            null);
+            configuration);
     }
 
     private static

@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -32,14 +31,6 @@ import {
 import type {
   FrameworkSummary,
 } from '../../../../../services/api/frameworks'
-
-import {
-  listAssessments,
-} from '../../../../../services/api/assessments'
-
-import type {
-  AssessmentSummary,
-} from '../../../../../services/api/assessments'
 
 import type {
   ArtifactApplicabilityDefinition,
@@ -78,7 +69,6 @@ import type {
 } from './ArtifactObjectiveSelectorModel'
 
 import OrganizationArtifactApplicabilityStep from './OrganizationArtifactApplicabilityStep'
-import OrganizationArtifactAssessmentsStep from './OrganizationArtifactAssessmentsStep'
 import OrganizationArtifactBasicDetailsStep from './OrganizationArtifactBasicDetailsStep'
 import OrganizationArtifactCollectionStep from './OrganizationArtifactCollectionStep'
 import OrganizationArtifactMappingsStep from './OrganizationArtifactMappingsStep'
@@ -271,24 +261,19 @@ function SummaryCard(
             </Typography>
           </div>
 
-          <div>
-            <Typography
-              variant="caption"
-              color="text.secondary"
-            >
-              Assessments
-            </Typography>
-
-            <Typography
-              variant="body2"
+          {props.draft
+            .collectionMethod ===
+            'Automatic' && (
+            <Alert
+              severity="info"
               sx={{
-                fontWeight:
-                  700,
+                mt:
+                  0.5,
               }}
             >
-              {props.draft.assessmentIds.length} selected
-            </Typography>
-          </div>
+              Automation configuration required after creation.
+            </Alert>
+          )}
         </Stack>
       </CardContent>
     </Card>
@@ -338,14 +323,6 @@ export default function OrganizationArtifactCreationWizard(
   ] =
     useState<
       ArtifactApplicabilityDefinition[]
-    >([])
-
-  const [
-    assessments,
-    setAssessments,
-  ] =
-    useState<
-      AssessmentSummary[]
     >([])
 
   const [
@@ -449,7 +426,6 @@ export default function OrganizationArtifactCreationWizard(
                     loadedTypes,
                     loadedFrameworks,
                     loadedApplicability,
-                    loadedAssessments,
                   ] =
                     await Promise.all([
                       ArtifactTypeSettingsService
@@ -467,10 +443,6 @@ export default function OrganizationArtifactCreationWizard(
                           false,
                           false,
                         ),
-
-                      listAssessments(
-                        props.organizationId,
-                      ),
                     ])
 
                   if (cancelled) {
@@ -491,10 +463,6 @@ export default function OrganizationArtifactCreationWizard(
 
                   setApplicabilityDefinitions(
                     loadedApplicability,
-                  )
-
-                  setAssessments(
-                    loadedAssessments,
                   )
                 } catch (
                   caught
@@ -570,41 +538,6 @@ export default function OrganizationArtifactCreationWizard(
           ),
       )
 
-  const eligibleAssessments =
-    useMemo(
-      () =>
-        assessments
-          .filter(
-            assessment =>
-              !assessment
-                .isFinalized &&
-              Boolean(
-                draft.frameworkId,
-              ) &&
-              Boolean(
-                draft.frameworkVersionId,
-              ) &&
-              assessment.frameworkId ===
-                draft.frameworkId &&
-              assessment.frameworkVersionId ===
-                draft.frameworkVersionId,
-          )
-          .sort(
-            (
-              left,
-              right,
-            ) =>
-              left.name.localeCompare(
-                right.name,
-              ),
-          ),
-      [
-        assessments,
-        draft.frameworkId,
-        draft.frameworkVersionId,
-      ],
-    )
-
   async function changeFramework(
     frameworkId:
       string | null,
@@ -646,9 +579,6 @@ export default function OrganizationArtifactCreationWizard(
           '',
 
         objectives:
-          [],
-
-        assessmentIds:
           [],
       }),
     )
@@ -731,9 +661,6 @@ export default function OrganizationArtifactCreationWizard(
             version.versionLabel,
 
           objectives:
-            [],
-
-          assessmentIds:
             [],
         }),
       )
@@ -955,21 +882,6 @@ export default function OrganizationArtifactCreationWizard(
           />
         )
 
-      case 'Assessments Using':
-        return (
-          <OrganizationArtifactAssessmentsStep
-            draft={
-              draft
-            }
-            eligibleAssessments={
-              eligibleAssessments
-            }
-            onChange={
-              setDraft
-            }
-          />
-        )
-
       case 'Review & Create':
         return (
           <OrganizationArtifactReviewStep
@@ -978,9 +890,6 @@ export default function OrganizationArtifactCreationWizard(
             }
             applicabilityDefinitions={
               applicabilityDefinitions
-            }
-            assessments={
-              assessments
             }
           />
         )

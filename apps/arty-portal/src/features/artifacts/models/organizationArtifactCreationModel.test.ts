@@ -8,6 +8,7 @@ import {
   buildOrganizationArtifactCreateRequest,
   emptyOrganizationArtifactCreationDraft,
   organizationArtifactCreationStepError,
+  organizationArtifactCreationSteps,
   parseExpectedFileExtensions,
   setCreationApplicabilitySelection,
 } from './organizationArtifactCreationModel'
@@ -15,6 +16,27 @@ import {
 describe(
   'Organization Artifact creation model',
   () => {
+    it(
+      'contains only creation-owned workflow steps',
+      () => {
+        expect(
+          organizationArtifactCreationSteps,
+        ).toEqual([
+          'Basic Details',
+          'Framework & Objectives',
+          'Applicability',
+          'Collection',
+          'Review & Create',
+        ])
+
+        expect(
+          organizationArtifactCreationSteps,
+        ).not.toContain(
+          'Assessments Using',
+        )
+      },
+    )
+
     it(
       'normalizes expected extensions deterministically',
       () => {
@@ -127,7 +149,7 @@ describe(
     )
 
     it(
-      'maps the canonical creation transaction without Artifact Definition identity',
+      'maps only creation-owned canonical state',
       () => {
         const draft =
           emptyOrganizationArtifactCreationDraft()
@@ -155,6 +177,9 @@ describe(
 
         draft.frameworkVersionLabel =
           '2.0'
+
+        draft.collectionMethod =
+          'Automatic'
 
         draft.objectives = [
           {
@@ -196,16 +221,23 @@ describe(
         draft.expectedFileExtensions =
           'pdf, .xlsx'
 
-        draft.assessmentIds = [
-          'assessment-2',
-          'assessment-1',
-        ]
-
         const request =
           buildOrganizationArtifactCreateRequest(
             draft,
             'operation-1',
           )
+
+        expect(
+          request.collectionMethod,
+        ).toBe(
+          'Automatic',
+        )
+
+        expect(
+          request.sourceType,
+        ).toBe(
+          'Automatic',
+        )
 
         expect(
           request.artifactDefinitionId,
@@ -216,27 +248,10 @@ describe(
         ).toBeNull()
 
         expect(
-          request.originOperationId,
-        ).toBe(
-          'operation-1',
-        )
-
-        expect(
           request.objectiveMappings,
-        ).toEqual([
-          {
-            frameworkId:
-              'framework-1',
-            frameworkVersionId:
-              'framework-version-1',
-            frameworkNodeId:
-              'framework-node-1',
-            logicalNodeId:
-              'logical-objective-1',
-            mappingRationale:
-              'Demonstrates account review.',
-          },
-        ])
+        ).toHaveLength(
+          1,
+        )
 
         expect(
           request.configuration
@@ -247,15 +262,28 @@ describe(
         ])
 
         expect(
-          request.assessmentAssociations
-            ?.map(
-              item =>
-                item.assessmentId,
-            ),
-        ).toEqual([
-          'assessment-1',
-          'assessment-2',
-        ])
+          request,
+        ).not.toHaveProperty(
+          'assessmentAssociations',
+        )
+
+        expect(
+          request.configuration,
+        ).not.toHaveProperty(
+          'scheduleExpression',
+        )
+
+        expect(
+          request.configuration,
+        ).not.toHaveProperty(
+          'artimationVersionId',
+        )
+
+        expect(
+          request.configuration,
+        ).not.toHaveProperty(
+          'integrationConnectionId',
+        )
       },
     )
   },

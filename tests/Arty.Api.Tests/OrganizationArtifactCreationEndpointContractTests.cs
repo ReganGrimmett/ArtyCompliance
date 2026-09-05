@@ -8,10 +8,10 @@ public sealed class
 {
     [Fact]
     public void
-        CreateBoundaryAcceptsCanonicalCreationRelationships()
+        CreateBoundaryAcceptsArtifactIdentityMappingsAndCreationConfiguration()
     {
         var source =
-            Read();
+            ReadEndpoint();
 
         Assert.Contains(
             "OrganizationArtifactObjectiveMappingInput",
@@ -23,16 +23,16 @@ public sealed class
             source,
             StringComparison.Ordinal);
 
-        Assert.Contains(
-            "OrganizationArtifactAssessmentAssociationInput",
-            source,
-            StringComparison.Ordinal);
-
         Assert.Matches(
             new Regex(
-                @"request\.ObjectiveMappings\s*,\s*request\.Configuration\s*,\s*request\.AssessmentAssociations",
+                @"request\.ObjectiveMappings\s*,\s*request\.Configuration\s*\)",
                 RegexOptions.Singleline),
             source);
+
+        Assert.DoesNotContain(
+            "request.AssessmentAssociations",
+            source,
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public sealed class
         CreateRemainsTargetScopedAndArtifactUploadProtected()
     {
         var source =
-            Read();
+            ReadEndpoint();
 
         Assert.Contains(
             ".EnforceTargetOrganizationBoundary()",
@@ -54,7 +54,70 @@ public sealed class
             source);
     }
 
-    private static string Read()
+    [Fact]
+    public void
+        CreateContractDoesNotOwnAssessmentUsageOrAutomationExecutionBinding()
+    {
+        var source =
+            ReadContracts();
+
+        Assert.DoesNotContain(
+            "OrganizationArtifactAssessmentAssociationInput",
+            source,
+            StringComparison.Ordinal);
+
+        var configuration =
+            Regex.Match(
+                source,
+                @"OrganizationArtifactConfigurationInput\(.*?\);",
+                RegexOptions.Singleline);
+
+        Assert.True(
+            configuration.Success);
+
+        Assert.DoesNotContain(
+            "ArtimationDefinitionId",
+            configuration.Value,
+            StringComparison.Ordinal);
+
+        Assert.DoesNotContain(
+            "ArtimationVersionId",
+            configuration.Value,
+            StringComparison.Ordinal);
+
+        Assert.DoesNotContain(
+            "IntegrationConnectionId",
+            configuration.Value,
+            StringComparison.Ordinal);
+
+        Assert.DoesNotContain(
+            "ScheduleExpression",
+            configuration.Value,
+            StringComparison.Ordinal);
+    }
+
+    private static string ReadEndpoint()
+    {
+        return ReadRepositoryFile(
+            "apps",
+            "arty-api",
+            "Endpoints",
+            "OrganizationArtifactLibraryEndpoints.cs");
+    }
+
+    private static string ReadContracts()
+    {
+        return ReadRepositoryFile(
+            "apps",
+            "arty-api",
+            "Data",
+            "Tenant",
+            "Artifacts",
+            "OrganizationArtifactTenantContracts.cs");
+    }
+
+    private static string ReadRepositoryFile(
+        params string[] parts)
     {
         DirectoryInfo? directory =
             new(
@@ -63,12 +126,9 @@ public sealed class
         while (directory is not null)
         {
             var path =
-                Path.Combine(
+                parts.Aggregate(
                     directory.FullName,
-                    "apps",
-                    "arty-api",
-                    "Endpoints",
-                    "OrganizationArtifactLibraryEndpoints.cs");
+                    Path.Combine);
 
             if (File.Exists(path))
             {

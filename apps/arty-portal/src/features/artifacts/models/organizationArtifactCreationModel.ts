@@ -15,7 +15,6 @@ export type OrganizationArtifactCreationStep =
   | 'Framework & Objectives'
   | 'Applicability'
   | 'Collection'
-  | 'Assessments Using'
   | 'Review & Create'
 
 export const organizationArtifactCreationSteps:
@@ -24,7 +23,6 @@ export const organizationArtifactCreationSteps:
     'Framework & Objectives',
     'Applicability',
     'Collection',
-    'Assessments Using',
     'Review & Create',
   ]
 
@@ -59,10 +57,6 @@ export type OrganizationArtifactCreationDraft = {
   expectedFileExtensions: string
   collectionInstructions: string
   reviewerGuidance: string
-  scheduleExpression: string
-
-  assessmentIds: string[]
-  assessmentLinkReason: string
 }
 
 export function emptyOrganizationArtifactCreationDraft():
@@ -105,13 +99,6 @@ export function emptyOrganizationArtifactCreationDraft():
     collectionInstructions:
       '',
     reviewerGuidance:
-      '',
-    scheduleExpression:
-      '',
-
-    assessmentIds:
-      [],
-    assessmentLinkReason:
       '',
   }
 }
@@ -318,6 +305,7 @@ function collectionError(
 
   return null
 }
+
 export function organizationArtifactCreationStepError(
   draft:
     OrganizationArtifactCreationDraft,
@@ -405,23 +393,6 @@ export function buildOrganizationArtifactCreateRequest(
         }),
       )
 
-  const assessmentAssociations =
-    Array.from(
-      new Set(
-        draft.assessmentIds,
-      ),
-    )
-      .sort()
-      .map(
-        assessmentId => ({
-          assessmentId,
-          linkReason:
-            draft.assessmentLinkReason
-              .trim() ||
-            null,
-        }),
-      )
-
   return {
     name:
       draft.name.trim(),
@@ -438,10 +409,14 @@ export function buildOrganizationArtifactCreateRequest(
     collectionMethod:
       draft.collectionMethod,
 
+    /*
+     * Automatic is an intent at creation time. The actual
+     * automation source is bound later in Artifact Automation.
+     */
     sourceType:
       draft.collectionMethod ===
       'Automatic'
-        ? 'Artimation'
+        ? 'Automatic'
         : 'Manual',
 
     sourceSystem:
@@ -511,36 +486,6 @@ export function buildOrganizationArtifactCreateRequest(
         draft.reviewerGuidance
           .trim() ||
         null,
-
-      /*
-       * Recipe and integration binding are configured through
-       * the Artifact Automation workspace. Step 236J owns that
-       * richer lifecycle. Creation stores the collection intent
-       * without manufacturing an automation identity.
-       */
-      artimationDefinitionId:
-        null,
-
-      artimationVersionId:
-        null,
-
-      integrationConnectionId:
-        null,
-
-      scheduleExpression:
-        draft.collectionMethod ===
-          'Automatic'
-          ? (
-              draft.scheduleExpression
-                .trim() ||
-              null
-            )
-          : null,
-
-      automationConfigurationJson:
-        '{}',
     },
-
-    assessmentAssociations,
   }
 }

@@ -11,9 +11,6 @@ public sealed partial class OrganizationArtifactTenantService
     private const int MaximumObjectiveMappingsPerArtifact =
         500;
 
-    private const int MaximumAssessmentAssociationsPerArtifact =
-        100;
-
     private const int MaximumExpectedFileExtensions =
         25;
 
@@ -36,23 +33,7 @@ public sealed partial class OrganizationArtifactTenantService
         IReadOnlyList<string> ExpectedFileExtensions,
         string ExpectedFileExtensionsJson,
         string? CollectionInstructions,
-        string? ReviewerGuidance,
-        Guid? ArtimationDefinitionId,
-        Guid? ArtimationVersionId,
-        Guid? IntegrationConnectionId,
-        string? ScheduleExpression,
-        string AutomationConfigurationJson);
-
-    private sealed record NormalizedAssessmentAssociation(
-        Guid AssessmentId,
-        string? LinkReason);
-
-    private sealed record ResolvedAssessmentAssociation(
-        Assessment Assessment,
-        string? LinkReason,
-        IReadOnlyList<AssessmentFrameworkNode>
-            ObjectiveNodes);
-
+        string? ReviewerGuidance);
     private sealed record OrganizationArtifactMappingProjection(
         Guid? FrameworkId,
         string? FrameworkName,
@@ -386,16 +367,11 @@ public sealed partial class OrganizationArtifactTenantService
         if (
             expectedFileNamePattern is not null &&
             (
-                expectedFileNamePattern.Contains(
-                    '/') ||
-                expectedFileNamePattern.Contains(
-                    '\\') ||
-                expectedFileNamePattern.Contains(
-                    '\0') ||
-                expectedFileNamePattern.Contains(
-                    '\r') ||
-                expectedFileNamePattern.Contains(
-                    '\n')
+                expectedFileNamePattern.Contains('/') ||
+                expectedFileNamePattern.Contains('\\') ||
+                expectedFileNamePattern.Contains('\0') ||
+                expectedFileNamePattern.Contains('\r') ||
+                expectedFileNamePattern.Contains('\n')
             ))
         {
             throw Validation(
@@ -446,352 +422,14 @@ public sealed partial class OrganizationArtifactTenantService
             12000,
             "Artifact reviewer guidance");
 
-        var artimationDefinitionId =
-            NormalizeOptionalGuid(
-                configuration.ArtimationDefinitionId,
-                "Artimation Definition");
-
-        var artimationVersionId =
-            NormalizeOptionalGuid(
-                configuration.ArtimationVersionId,
-                "Artimation Version");
-
-        if (
-            artimationDefinitionId.HasValue !=
-            artimationVersionId.HasValue)
-        {
-            throw Validation(
-                "artifact.creation.artimation_binding_incomplete",
-                "Artimation automation requires both an Artimation Definition and an immutable Artimation Version.");
-        }
-
-        var integrationConnectionId =
-            NormalizeOptionalGuid(
-                configuration.IntegrationConnectionId,
-                "Integration connection");
-
-        var scheduleExpression =
-            Normalize(
-                configuration.ScheduleExpression);
-
-        ValidateLength(
-            scheduleExpression,
-            500,
-            "Artifact automation schedule");
-
-        var automationConfigurationJson =
-            NormalizeJsonObject(
-                configuration.AutomationConfigurationJson,
-                "Artifact automation configuration");
-
         return new(
             expectedFileNamePattern,
             expectedExtensions,
             JsonSerializer.Serialize(
                 expectedExtensions),
             collectionInstructions,
-            reviewerGuidance,
-            artimationDefinitionId,
-            artimationVersionId,
-            integrationConnectionId,
-            scheduleExpression,
-            automationConfigurationJson);
+            reviewerGuidance);
     }
-
-    private async Task
-        ValidateCreationConfigurationAsync(
-            NormalizedArtifactConfiguration?
-                configuration,
-            CancellationToken cancellationToken)
-    {
-        if (
-            configuration is null ||
-            !configuration.ArtimationVersionId
-                .HasValue)
-        {
-            return;
-        }
-
-        var exists =
-            await _db.ArtimationVersions
-                .AsNoTracking()
-                .AnyAsync(
-                    version =>
-                        version.Id ==
-                            configuration
-                                .ArtimationVersionId
-                                .Value &&
-                        version.ArtimationDefinitionId ==
-                            configuration
-                                .ArtimationDefinitionId!
-                                .Value,
-                    cancellationToken);
-
-        if (!exists)
-        {
-            throw Validation(
-                "artifact.creation.artimation_binding_invalid",
-                "The selected Artimation Version does not belong to the selected Artimation Definition in this tenant data instance.");
-        }
-    }
-
-    private static IReadOnlyList<
-        NormalizedAssessmentAssociation>
-        NormalizeAssessmentAssociationInputs(
-            IReadOnlyList<
-                OrganizationArtifactAssessmentAssociationInput>?
-                associations)
-    {
-        if (
-            associations is null ||
-            associations.Count == 0)
-        {
-            return Array.Empty<
-                NormalizedAssessmentAssociation>();
-        }
-
-        if (
-            associations.Count >
-            MaximumAssessmentAssociationsPerArtifact)
-        {
-            throw Validation(
-                "artifact.creation.assessment_limit",
-                $"An Artifact cannot be associated to more than {MaximumAssessmentAssociationsPerArtifact} Assessments during creation.");
-        }
-
-        var seen =
-            new HashSet<Guid>();
-
-        var normalized =
-            new List<
-                NormalizedAssessmentAssociation>(
-                associations.Count);
-
-        foreach (var association in associations)
-        {
-            if (
-                association.AssessmentId ==
-                    Guid.Empty ||
-                !seen.Add(
-                    association.AssessmentId))
-            {
-                throw Validation(
-                    "artifact.creation.assessment_identity_invalid",
-                    "Assessment associations require unique, non-empty Assessment identifiers.");
-            }
-
-            var reason =
-                Normalize(
-                    association.LinkReason);
-
-            ValidateLength(
-                reason,
-                2000,
-                "Artifact Assessment association reason");
-
-            normalized.Add(
-                new(
-                    association.AssessmentId,
-                    reason));
-        }
-
-        return normalized
-            .OrderBy(
-                value =>
-                    value.AssessmentId)
-            .ToArray();
-    }
-
-    private async Task<
-        IReadOnlyList<
-            ResolvedAssessmentAssociation>>
-        ResolveAssessmentAssociationsAsync(
-            IReadOnlyList<
-                NormalizedAssessmentAssociation>
-                associations,
-            IReadOnlyList<
-                ResolvedObjectiveMapping>
-                mappings,
-            CancellationToken cancellationToken)
-    {
-        if (associations.Count == 0)
-        {
-            return Array.Empty<
-                ResolvedAssessmentAssociation>();
-        }
-
-        var assessmentIds =
-            associations
-                .Select(
-                    value =>
-                        value.AssessmentId)
-                .ToArray();
-
-        var assessments =
-            await _db.Assessments
-                .AsNoTracking()
-                .Where(
-                    assessment =>
-                        assessmentIds.Contains(
-                            assessment.Id))
-                .ToListAsync(
-                    cancellationToken);
-
-        if (
-            assessments.Count !=
-            assessmentIds.Length)
-        {
-            throw Validation(
-                "artifact.creation.assessment_not_found",
-                "One or more selected Assessments were not found.");
-        }
-
-        if (
-            assessments.Any(
-                assessment =>
-                    assessment.IsFinalized))
-        {
-            throw Conflict(
-                "artifact.creation.assessment_finalized",
-                "Finalized Assessments cannot receive a new Artifact association.");
-        }
-
-        var associationLookup =
-            associations.ToDictionary(
-                association =>
-                    association.AssessmentId);
-
-        if (mappings.Count == 0)
-        {
-            return assessments
-                .OrderBy(
-                    assessment =>
-                        assessment.Id)
-                .Select(
-                    assessment =>
-                        new ResolvedAssessmentAssociation(
-                            assessment,
-                            associationLookup[
-                                assessment.Id]
-                                .LinkReason,
-                            Array.Empty<
-                                AssessmentFrameworkNode>()))
-                .ToArray();
-        }
-
-        var frameworkId =
-            mappings[0]
-                .Requested
-                .FrameworkId;
-
-        var frameworkVersionId =
-            mappings[0]
-                .Requested
-                .FrameworkVersionId;
-
-        if (
-            assessments.Any(
-                assessment =>
-                    assessment.FrameworkId !=
-                        frameworkId ||
-                    assessment.FrameworkVersionId !=
-                        frameworkVersionId))
-        {
-            throw Validation(
-                "artifact.creation.assessment_framework_mismatch",
-                "Assessment associations must use the same Framework and exact Framework Version as the Artifact Objective mappings.");
-        }
-
-        var logicalIds =
-            mappings
-                .Select(
-                    mapping =>
-                        mapping.Requested.LogicalNodeId)
-                .ToArray();
-
-        var assessmentNodes =
-            await _db.AssessmentFrameworkNodes
-                .AsNoTracking()
-                .Where(
-                    node =>
-                        assessmentIds.Contains(
-                            node.AssessmentId) &&
-                        node.FrameworkVersionId ==
-                            frameworkVersionId &&
-                        logicalIds.Contains(
-                            node.LogicalNodeId))
-                .ToListAsync(
-                    cancellationToken);
-
-        var resolved =
-            new List<
-                ResolvedAssessmentAssociation>(
-                assessments.Count);
-
-        foreach (
-            var assessment
-            in assessments.OrderBy(
-                value =>
-                    value.Id))
-        {
-            var nodes =
-                assessmentNodes
-                    .Where(
-                        node =>
-                            node.AssessmentId ==
-                                assessment.Id)
-                    .OrderBy(
-                        node =>
-                            node.SortOrder)
-                    .ThenBy(
-                        node =>
-                            node.Code)
-                    .ToArray();
-
-            if (
-                nodes.Length !=
-                logicalIds.Length ||
-                nodes
-                    .Select(
-                        node =>
-                            node.LogicalNodeId)
-                    .Distinct()
-                    .Count() !=
-                    logicalIds.Length)
-            {
-                throw Validation(
-                    "artifact.creation.assessment_objective_resolution_failed",
-                    "A selected Assessment does not contain every mapped logical Objective from the Artifact Framework Version.");
-            }
-
-            if (
-                nodes.Any(
-                    node =>
-                        !node.IsAssessable ||
-                        (
-                            node.CanonicalType !=
-                                FrameworkNodeTypes.Objective &&
-                            node.CanonicalType !=
-                                FrameworkNodeTypes.SubObjective
-                        )))
-            {
-                throw Validation(
-                    "artifact.creation.assessment_objective_type_invalid",
-                    "Artifact Assessment associations require assessable Objective or SubObjective nodes.");
-            }
-
-            resolved.Add(
-                new(
-                    assessment,
-                    associationLookup[
-                        assessment.Id]
-                        .LinkReason,
-                    nodes));
-        }
-
-        return resolved;
-    }
-
     private void AddObjectiveMappingRows(
         Guid artifactId,
         Guid targetOrganizationId,
@@ -906,24 +544,19 @@ public sealed partial class OrganizationArtifactTenantService
                             .ReviewerGuidance,
 
                     ArtimationDefinitionId =
-                        configuration
-                            .ArtimationDefinitionId,
+                        null,
 
                     ArtimationVersionId =
-                        configuration
-                            .ArtimationVersionId,
+                        null,
 
                     IntegrationConnectionId =
-                        configuration
-                            .IntegrationConnectionId,
+                        null,
 
                     ScheduleExpression =
-                        configuration
-                            .ScheduleExpression,
+                        null,
 
                     AutomationConfigurationJson =
-                        configuration
-                            .AutomationConfigurationJson,
+                        "{}",
 
                     CreatedByUserId =
                         actor.UserId!.Value,
@@ -947,126 +580,6 @@ public sealed partial class OrganizationArtifactTenantService
                         Guid.NewGuid()
                 });
     }
-
-    private void AddAssessmentAssociationRows(
-        Artifact artifact,
-        Guid targetOrganizationId,
-        IReadOnlyList<
-            ResolvedAssessmentAssociation>
-            associations,
-        DefinitionActorContext actor,
-        DateTime createdAtUtc)
-    {
-        foreach (var resolved in associations)
-        {
-            var association =
-                new AssessmentArtifactAssociation
-                {
-                    AssessmentId =
-                        resolved.Assessment.Id,
-
-                    ArtifactId =
-                        artifact.Id,
-
-                    ArtifactVersionId =
-                        null,
-
-                    ArtifactOwnerOrganizationId =
-                        targetOrganizationId,
-
-                    ArtifactSourceDataInstanceId =
-                        artifact.SourceDataInstanceId,
-
-                    OwnershipKindSnapshot =
-                        artifact.OwnershipKind,
-
-                    ArtifactNameSnapshot =
-                        artifact.Name,
-
-                    RelationshipType =
-                        "AssessmentEvidence",
-
-                    IsActive =
-                        true,
-
-                    LinkReason =
-                        resolved.LinkReason,
-
-                    LinkedByUserId =
-                        actor.UserId!.Value,
-
-                    ActorOrganizationId =
-                        actor.ActorOrganizationId,
-
-                    AccessPath =
-                        actor.AccessPath,
-
-                    Designation =
-                        actor.Designation,
-
-                    AccessGrantId =
-                        actor.AccessGrantId,
-
-                    LinkedAtUtc =
-                        createdAtUtc,
-
-                    ConcurrencyToken =
-                        Guid.NewGuid()
-                };
-
-            _db.AssessmentArtifactAssociations
-                .Add(
-                    association);
-
-            foreach (
-                var node
-                in resolved.ObjectiveNodes)
-            {
-                _db
-                    .AssessmentObjectiveArtifactAssociations
-                    .Add(
-                        new AssessmentObjectiveArtifactAssociation
-                        {
-                            AssessmentArtifactAssociationId =
-                                association.Id,
-
-                            AssessmentId =
-                                resolved.Assessment.Id,
-
-                            AssessmentFrameworkNodeId =
-                                node.Id,
-
-                            ParentRequirementNodeId =
-                                node.ParentAssessmentNodeId,
-
-                            ObjectiveCodeSnapshot =
-                                node.Code,
-
-                            RequirementCodeSnapshot =
-                                null,
-
-                            CreatedByUserId =
-                                actor.UserId!.Value,
-
-                            ActorOrganizationId =
-                                actor.ActorOrganizationId,
-
-                            AccessPath =
-                                actor.AccessPath,
-
-                            Designation =
-                                actor.Designation,
-
-                            AccessGrantId =
-                                actor.AccessGrantId,
-
-                            CreatedAtUtc =
-                                createdAtUtc
-                        });
-            }
-        }
-    }
-
     private async Task EnsureObjectiveMappingIntentMatchesAsync(
         Guid artifactId,
         IReadOnlyList<
@@ -1165,6 +678,10 @@ public sealed partial class OrganizationArtifactTenantService
             return;
         }
 
+        /*
+         * Automation can be configured after creation.
+         * Creation retries compare only creation-owned state.
+         */
         if (
             expected is null ||
             actual is null ||
@@ -1183,20 +700,6 @@ public sealed partial class OrganizationArtifactTenantService
             !string.Equals(
                 actual.ReviewerGuidance,
                 expected.ReviewerGuidance,
-                StringComparison.Ordinal) ||
-            actual.ArtimationDefinitionId !=
-                expected.ArtimationDefinitionId ||
-            actual.ArtimationVersionId !=
-                expected.ArtimationVersionId ||
-            actual.IntegrationConnectionId !=
-                expected.IntegrationConnectionId ||
-            !string.Equals(
-                actual.ScheduleExpression,
-                expected.ScheduleExpression,
-                StringComparison.Ordinal) ||
-            !string.Equals(
-                actual.AutomationConfigurationJson,
-                expected.AutomationConfigurationJson,
                 StringComparison.Ordinal)
         )
         {
@@ -1205,143 +708,6 @@ public sealed partial class OrganizationArtifactTenantService
                 "Origin operation identifier was already used for a different Artifact creation intent.");
         }
     }
-
-    private async Task
-        EnsureAssessmentAssociationIntentMatchesAsync(
-            Guid artifactId,
-            Guid targetOrganizationId,
-            IReadOnlyList<
-                NormalizedAssessmentAssociation>
-                expectedAssociations,
-            IReadOnlyList<
-                NormalizedObjectiveMapping>
-                expectedMappings,
-            CancellationToken cancellationToken)
-    {
-        var actual =
-            await _db.AssessmentArtifactAssociations
-                .AsNoTracking()
-                .Where(
-                    association =>
-                        association.ArtifactId ==
-                            artifactId &&
-                        association
-                            .ArtifactOwnerOrganizationId ==
-                            targetOrganizationId)
-                .ToListAsync(
-                    cancellationToken);
-
-        if (
-            actual.Count !=
-            expectedAssociations.Count)
-        {
-            throw Conflict(
-                "artifact.library.operation_reused",
-                "Origin operation identifier was already used for a different Artifact creation intent.");
-        }
-
-        var expectedLookup =
-            expectedAssociations.ToDictionary(
-                association =>
-                    association.AssessmentId);
-
-        foreach (var association in actual)
-        {
-            if (
-                !association.IsActive ||
-                !expectedLookup.TryGetValue(
-                    association.AssessmentId,
-                    out var expected) ||
-                !string.Equals(
-                    association.LinkReason,
-                    expected.LinkReason,
-                    StringComparison.Ordinal))
-            {
-                throw Conflict(
-                    "artifact.library.operation_reused",
-                    "Origin operation identifier was already used for a different Artifact creation intent.");
-            }
-        }
-
-        if (actual.Count == 0)
-        {
-            return;
-        }
-
-        var associationIds =
-            actual
-                .Select(
-                    association =>
-                        association.Id)
-                .ToArray();
-
-        var linkedLogicalIds =
-            await _db
-                .AssessmentObjectiveArtifactAssociations
-                .AsNoTracking()
-                .Where(
-                    link =>
-                        associationIds.Contains(
-                            link
-                                .AssessmentArtifactAssociationId))
-                .Join(
-                    _db.AssessmentFrameworkNodes
-                        .AsNoTracking(),
-                    link =>
-                        link.AssessmentFrameworkNodeId,
-                    node =>
-                        node.Id,
-                    (
-                        link,
-                        node
-                    ) =>
-                        new
-                        {
-                            link.AssessmentArtifactAssociationId,
-                            node.LogicalNodeId
-                        })
-                .ToListAsync(
-                    cancellationToken);
-
-        var expectedLogicalIds =
-            expectedMappings
-                .Select(
-                    mapping =>
-                        mapping.LogicalNodeId)
-                .OrderBy(
-                    value =>
-                        value)
-                .ToArray();
-
-        foreach (var association in actual)
-        {
-            var actualLogicalIds =
-                linkedLogicalIds
-                    .Where(
-                        value =>
-                            value
-                                .AssessmentArtifactAssociationId ==
-                            association.Id)
-                    .Select(
-                        value =>
-                            value.LogicalNodeId)
-                    .Distinct()
-                    .OrderBy(
-                        value =>
-                            value)
-                    .ToArray();
-
-            if (
-                !actualLogicalIds.SequenceEqual(
-                    expectedLogicalIds))
-            {
-                throw Conflict(
-                    "artifact.library.operation_reused",
-                    "Origin operation identifier was already used for a different Artifact creation intent.");
-            }
-        }
-    }
-
     private async Task<
         IReadOnlyList<
             OrganizationArtifactObjectiveMappingResult>>

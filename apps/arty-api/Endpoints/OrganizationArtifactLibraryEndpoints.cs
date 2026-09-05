@@ -211,8 +211,8 @@ public static class OrganizationArtifactLibraryEndpoints
                             actor.Actor,
                             request.ApplicabilitySelections,
                             request.ObjectiveMappings,
-                            request.Configuration,
-                            request.AssessmentAssociations),
+                            request.Configuration),
+
                         cancellationToken);
 
                 return Results.Created(
@@ -450,10 +450,7 @@ public sealed record CreateOrganizationArtifactRequest(
         OrganizationArtifactObjectiveMappingInput>?
         ObjectiveMappings = null,
     OrganizationArtifactConfigurationInput?
-        Configuration = null,
-    IReadOnlyList<
-        OrganizationArtifactAssessmentAssociationInput>?
-        AssessmentAssociations = null);
+        Configuration = null);
 public sealed record LinkOrganizationArtifactRequest(
     Guid? ArtifactVersionId,
     IReadOnlyList<Guid>? AssessmentFrameworkNodeIds,

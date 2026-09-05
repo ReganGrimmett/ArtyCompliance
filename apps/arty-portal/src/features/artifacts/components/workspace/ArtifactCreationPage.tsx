@@ -99,7 +99,7 @@ export default function ArtifactCreationPage() {
                 900,
             }}
           >
-            Create one canonical Organization-owned Artifact with Objective mappings, applicability, collection configuration, and optional Assessment relationships.
+            Create one canonical Organization-owned Artifact with Objective mappings, applicability, and collection configuration.
           </Typography>
         </div>
 

@@ -107,17 +107,8 @@ export type OrganizationArtifactConfigurationInput = {
   expectedFileExtensions?: readonly string[]
   collectionInstructions?: string | null
   reviewerGuidance?: string | null
-  artimationDefinitionId?: string | null
-  artimationVersionId?: string | null
-  integrationConnectionId?: string | null
-  scheduleExpression?: string | null
-  automationConfigurationJson?: string | null
 }
 
-export type OrganizationArtifactAssessmentAssociationInput = {
-  assessmentId: string
-  linkReason?: string | null
-}
 
 export type OrganizationArtifactObjectiveMapping = {
   mappingId: string
@@ -164,8 +155,6 @@ export type CreateOrganizationArtifactRequest = {
     readonly OrganizationArtifactObjectiveMappingInput[]
   configuration?:
     OrganizationArtifactConfigurationInput | null
-  assessmentAssociations?:
-    readonly OrganizationArtifactAssessmentAssociationInput[]
 }
 
 export type OrganizationArtifactDetail = {

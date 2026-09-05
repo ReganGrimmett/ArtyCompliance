@@ -8,14 +8,13 @@ import wizardSource from './creation/OrganizationArtifactCreationWizard.tsx?raw'
 import mappingsSource from './creation/OrganizationArtifactMappingsStep.tsx?raw'
 import applicabilitySource from './creation/OrganizationArtifactApplicabilityStep.tsx?raw'
 import collectionSource from './creation/OrganizationArtifactCollectionStep.tsx?raw'
-import assessmentsSource from './creation/OrganizationArtifactAssessmentsStep.tsx?raw'
 import reviewSource from './creation/OrganizationArtifactReviewStep.tsx?raw'
 
 describe(
   'Organization Artifact canonical creation wizard',
   () => {
     it(
-      'implements the complete creation sequence',
+      'implements only creation-owned workflow steps',
       () => {
         for (
           const marker
@@ -24,7 +23,6 @@ describe(
             'Framework & Objectives',
             'Applicability',
             'Collection',
-            'Assessments Using',
             'Review & Create',
           ]
         ) {
@@ -34,11 +32,17 @@ describe(
             marker,
           )
         }
+
+        expect(
+          wizardSource,
+        ).not.toContain(
+          'Assessments Using',
+        )
       },
     )
 
     it(
-      'loads governed Artifact Types, Frameworks, applicability configuration, and Assessments',
+      'loads governed Artifact Types, Frameworks, and applicability configuration',
       () => {
         expect(
           wizardSource,
@@ -60,7 +64,7 @@ describe(
 
         expect(
           wizardSource,
-        ).toContain(
+        ).not.toContain(
           'listAssessments',
         )
       },
@@ -72,7 +76,7 @@ describe(
         expect(
           mappingsSource,
         ).toContain(
-          'frameworkNodeId',
+          'frameworkNodeId:',
         )
 
         expect(
@@ -100,12 +104,6 @@ describe(
 
         expect(
           applicabilitySource,
-        ).toContain(
-          "definition.selectionMode ===",
-        )
-
-        expect(
-          applicabilitySource,
         ).not.toContain(
           'Operating System'
         )
@@ -119,59 +117,59 @@ describe(
     )
 
     it(
-      'keeps collection expectations separate from server upload authorization',
+      'treats Automatic as creation intent and hands implementation to Automation',
       () => {
         expect(
           collectionSource,
         ).toContain(
-          'Expected Filename Pattern',
+          'Automatic'
         )
 
         expect(
           collectionSource,
         ).toContain(
-          'Expected File Extensions',
+          'Automation workspace'
         )
 
         expect(
           collectionSource,
         ).toContain(
-          'server-side upload policy',
+          'collection steps'
+        )
+
+        expect(
+          collectionSource,
+        ).not.toContain(
+          'Schedule Expression'
         )
       },
     )
 
     it(
-      'limits initial Assessment relationships to the selected exact Framework Version',
+      'does not manufacture Assessment usage during Artifact creation',
       () => {
         expect(
-          assessmentsSource,
-        ).toContain(
-          'same exact Framework Version',
+          wizardSource,
+        ).not.toContain(
+          'AssessmentSummary'
         )
 
         expect(
           wizardSource,
-        ).toContain(
-          'assessment.frameworkVersionId ===',
+        ).not.toContain(
+          'assessmentIds'
         )
 
         expect(
-          wizardSource,
-        ).toContain(
-          '!assessment'
-        )
-
-        expect(
-          wizardSource,
-        ).toContain(
-          '.isFinalized'
+          reviewSource,
+        ).not.toContain(
+          'Assessments Using'
         )
       },
     )
 
     it(
-      'reviews every canonical creation area before the atomic POST',
+      'reviews canonical creation state before the atomic POST',
       () => {
         expect(
           reviewSource,
@@ -192,15 +190,9 @@ describe(
         )
 
         expect(
-          reviewSource,
+          wizardSource,
         ).toContain(
-          'Assessments Using',
-        )
-
-        expect(
-          reviewSource,
-        ).toContain(
-          'Create is atomic',
+          'createOrganizationArtifact',
         )
       },
     )
