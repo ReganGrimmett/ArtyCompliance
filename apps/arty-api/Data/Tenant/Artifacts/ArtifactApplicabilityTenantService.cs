@@ -48,10 +48,10 @@ public sealed partial class ArtifactApplicabilityTenantService
         {
             throw Validation(
                 "artifact_applicability.mapping_required",
-                "Artifact Definitions must map directly to at least one framework control or requirement.");
+                "Artifact Definitions must map directly to at least one framework Objective or SubObjective.");
         }
 
-        await ValidateControlMappingsAsync(
+        await ValidateObjectiveMappingsAsync(
             mappings,
             cancellationToken);
 
@@ -851,7 +851,7 @@ public sealed partial class ArtifactApplicabilityTenantService
                 assessmentServiceAgreementIds));
     }
 
-    private async Task ValidateControlMappingsAsync(
+    private async Task ValidateObjectiveMappingsAsync(
         IReadOnlyList<
             ArtifactDefinitionFrameworkMappingInput> mappings,
         CancellationToken cancellationToken)
@@ -868,7 +868,7 @@ public sealed partial class ArtifactApplicabilityTenantService
             {
                 throw Validation(
                     "artifact_applicability.mapping_invalid",
-                    "Artifact Definitions may map only to exact control or requirement nodes.");
+                    "Artifact Definitions may map only to exact assessable Objective or SubObjective nodes.");
             }
         }
 
@@ -948,14 +948,14 @@ public sealed partial class ArtifactApplicabilityTenantService
                 !node.IsAssessable ||
                 (
                     node.CanonicalType !=
-                        FrameworkNodeTypes.Control &&
+                        FrameworkNodeTypes.Objective &&
                     node.CanonicalType !=
-                        FrameworkNodeTypes.Requirement
+                        FrameworkNodeTypes.SubObjective
                 ))
             {
                 throw Validation(
-                    "artifact_applicability.control_required",
-                    "Artifact Definition mappings must reference an assessable Control or Requirement. Domains, families, objectives, and other hierarchy nodes are not valid Artifact Definition mapping targets.");
+                    "artifact_applicability.objective_required",
+                    "Artifact Definition mappings must reference an assessable Objective or SubObjective. Domains, families, controls, requirements, and other hierarchy nodes are not valid Artifact Definition mapping targets.");
             }
         }
     }

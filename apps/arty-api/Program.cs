@@ -1002,6 +1002,7 @@ app.MapFrameworksEndpoints();
 app.MapDefinitionSchemasEndpoints();
 app.MapArtifactDefinitionsEndpoints();
 app.MapArtifactApplicabilityEndpoints();
+app.MapArtifactTypeEndpoints();
 app.MapArtifactEvidenceGovernanceEndpoints();
 app.MapArtifactEvidenceDownloadEndpoints();
 app.MapArtifactEvidencePurgeEndpoints();

@@ -27,6 +27,32 @@ public sealed record RetireArtifactDefinitionCommand(
     Guid ExpectedConcurrencyToken,
     DefinitionActorContext Actor);
 
+public sealed record DeleteArtifactDefinitionCommand(
+    Guid ArtifactDefinitionId,
+    Guid ExpectedConcurrencyToken,
+    DefinitionActorContext Actor);
+
+public static class ArtifactDefinitionRemovalActions
+{
+    public const string Delete =
+        "Delete";
+
+    public const string Retire =
+        "Retire";
+
+    public const string None =
+        "None";
+}
+
+public sealed record ArtifactDefinitionRemovalPlan(
+    Guid ArtifactDefinitionId,
+    string Action,
+    string Reason);
+
+public sealed record ArtifactDefinitionDeletionResult(
+    Guid ArtifactDefinitionId,
+    string Key,
+    DateTime DeletedAtUtc);
 public sealed record MaterializeArtifactRequirementsCommand(
     Guid AssessmentId,
     Guid FrameworkVersionId,

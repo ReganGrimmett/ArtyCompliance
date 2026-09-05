@@ -78,6 +78,17 @@ public static class ArtifactDefinitionsEndpoints
             PublishAsync)
             .RequirePermission(
                 ArtifactDefinitionPermissions.Publish);
+        definitions.MapGet(
+            "/{definitionId:guid}/removal-plan",
+            GetRemovalPlanAsync)
+            .RequirePermission(
+                ArtifactDefinitionPermissions.Manage);
+
+        definitions.MapDelete(
+            "/{definitionId:guid}",
+            DeleteAsync)
+            .RequirePermission(
+                ArtifactDefinitionPermissions.Manage);
 
         definitions.MapPost(
             "/{definitionId:guid}/retire",
@@ -581,6 +592,69 @@ public static class ArtifactDefinitionsEndpoints
                         organizationId),
                     cancellationToken),
 
+            Results.Ok);
+    }
+    private static async Task<IResult>
+        GetRemovalPlanAsync(
+            Guid organizationId,
+            Guid definitionId,
+            TenantDbContextResolver resolver,
+            CancellationToken cancellationToken)
+    {
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var service =
+            new ArtifactDefinitionTenantService(
+                db);
+
+        return await ExecuteAsync(
+            () =>
+                service.GetRemovalPlanAsync(
+                    definitionId,
+                    cancellationToken),
+            Results.Ok);
+    }
+
+    private static async Task<IResult>
+        DeleteAsync(
+            Guid organizationId,
+            Guid definitionId,
+            Guid expectedConcurrencyToken,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            CancellationToken cancellationToken)
+    {
+        var actor =
+            await ResolveActorAsync(
+                organizationId,
+                securityContext,
+                cancellationToken);
+
+        if (actor.Actor is null)
+        {
+            return actor.Failure!;
+        }
+
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var service =
+            new ArtifactDefinitionTenantService(
+                db);
+
+        return await ExecuteAsync(
+            () =>
+                service.DeleteUnusedDraftAsync(
+                    new DeleteArtifactDefinitionCommand(
+                        definitionId,
+                        expectedConcurrencyToken,
+                        actor.Actor),
+                    cancellationToken),
             Results.Ok);
     }
 

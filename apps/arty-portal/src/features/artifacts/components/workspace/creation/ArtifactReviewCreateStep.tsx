@@ -1,163 +1,265 @@
-﻿import {
+import {
+  Alert,
   Box,
+  Chip,
   Divider,
+  Paper,
+  Stack,
   Typography,
-} from "@mui/material"
+} from '@mui/material'
 
 import type {
   ArtifactDefinitionCreationDraft,
-} from "../../../models/artifactDefinitionCreationWizardModel"
+} from '../../../models/artifactDefinitionCreationWizardModel'
 
+import {
+  automaticCollectionCreationBlocker,
+} from '../../../models/artifactDefinitionCreationWizardModel'
+
+import type {
+  ArtifactTypeDefinition,
+} from '../../../models/artifactTypeSettingsModel'
+
+import type {
+  ArtifactFrameworkOption,
+} from './ArtifactObjectiveSelectorModel'
 
 type Props = {
-
-  values:ArtifactDefinitionCreationDraft
-
+  values:
+    ArtifactDefinitionCreationDraft
+  artifactType:
+    ArtifactTypeDefinition | null
+  framework:
+    ArtifactFrameworkOption | null
 }
 
+function ReviewRow(
+  props: {
+    label: string
+    value: string
+  },
+) {
+  return (
+    <Box>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+      >
+        {props.label}
+      </Typography>
+
+      <Typography
+        variant="body2"
+        sx={{
+          fontWeight:
+            650,
+          mt:
+            0.25,
+        }}
+      >
+        {props.value}
+      </Typography>
+    </Box>
+  )
+}
 
 export default function ArtifactReviewCreateStep(
-{
-values,
-}:Props
-){
+  props: Props,
+) {
+  const {
+    values,
+  } = props
 
+  return (
+    <Stack spacing={2}>
+      <div>
+        <Typography
+          variant="h6"
+          sx={{
+            fontWeight:
+              750,
+          }}
+        >
+          Review &amp; Create
+        </Typography>
 
-return (
+        <Typography
+          variant="body2"
+          color="text.secondary"
+        >
+          Review the Organization Artifact definition before creating its governed draft.
+        </Typography>
+      </div>
 
-<Box
-sx={{
-display:"grid",
-gap:2,
-}}
->
+      {values.collection.mode ===
+        'automatic' && (
+        <Alert severity="warning">
+          {automaticCollectionCreationBlocker}
+        </Alert>
+      )}
 
+      <Paper
+        variant="outlined"
+        sx={{
+          p:
+            2.25,
+        }}
+      >
+        <Stack spacing={2}>
+          <ReviewRow
+            label="Artifact Name"
+            value={
+              values.identity.name ||
+              'Not set'
+            }
+          />
 
-<Typography variant="h6">
-Review Artifact Definition
-</Typography>
+          <ReviewRow
+            label="Artifact Type"
+            value={
+              props.artifactType
+                ? `${props.artifactType.name} (${props.artifactType.stableKey})`
+                : (
+                    values.identity
+                      .artifactTypeName ||
+                    values.identity
+                      .artifactTypeKey ||
+                    'Not set'
+                  )
+            }
+          />
 
+          <ReviewRow
+            label="Description"
+            value={
+              values.identity
+                .description ||
+              'No description'
+            }
+          />
 
-<Typography>
-Name: {values.identity.name || "Not provided"}
-</Typography>
+          <Divider />
 
+          <ReviewRow
+            label="Framework"
+            value={
+              props.framework
+                ? (
+                    props.framework
+                      .versionLabel
+                      ? `${props.framework.name} · ${props.framework.versionLabel}`
+                      : props.framework
+                          .name
+                  )
+                : 'Not selected'
+            }
+          />
 
-<Typography>
-Type: {values.identity.artifactType || "Not provided"}
-</Typography>
+          <Box>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+            >
+              Mapped Objectives
+            </Typography>
 
+            <Typography
+              variant="body2"
+              sx={{
+                fontWeight:
+                  650,
+                mt:
+                  0.25,
+              }}
+            >
+              {
+                values.mappings
+                  .objectiveMappings
+                  .length
+              } selected
+            </Typography>
 
-<Typography>
-Description:
-</Typography>
+            <Stack
+              direction="row"
+              spacing={1}
+              useFlexGap
+              sx={{
+                flexWrap:
+                  'wrap',
+                mt:
+                  1,
+              }}
+            >
+              {values.mappings
+                .objectiveMappings
+                .map(
+                  objective => (
+                    <Chip
+                      key={
+                        objective
+                          .objectiveNodeId
+                      }
+                      label={
+                        objective.code
+                      }
+                      variant="outlined"
+                    />
+                  ),
+                )}
+            </Stack>
+          </Box>
 
+          <Divider />
 
-<Typography color="text.secondary">
-{values.identity.description || "No description provided."}
-</Typography>
+          <ReviewRow
+            label="Collection Method"
+            value={
+              values.collection.mode ===
+              'automatic'
+                ? 'Automatic / Artimation'
+                : 'Manual'
+            }
+          />
 
+          {values.collection.mode ===
+            'automatic' && (
+            <>
+              <ReviewRow
+                label="Collection Target"
+                value={
+                  values.collection
+                    .automatic
+                    .target ||
+                  'Not configured'
+                }
+              />
 
-<Divider />
+              <ReviewRow
+                label="Collection Instructions"
+                value={
+                  values.collection
+                    .automatic
+                    .playwrightInstructions ||
+                  'Not configured'
+                }
+              />
+            </>
+          )}
 
-
-<Typography variant="subtitle1">
-Framework Mapping
-</Typography>
-
-
-<Typography>
-Frameworks:
-{
-values.mappings.frameworks.length > 0
-?
-values.mappings.frameworks.join(", ")
-:
-"No frameworks selected."
+          {values.collection.mode ===
+            'manual' && (
+            <ReviewRow
+              label="Collection Instructions"
+              value={
+                values.collection
+                  .manual
+                  .instructions ||
+                'No instructions'
+              }
+            />
+          )}
+        </Stack>
+      </Paper>
+    </Stack>
+  )
 }
-</Typography>
-
-
-<Typography>
-Controls:
-{
-values.mappings.controls.length > 0
-?
-values.mappings.controls.join(", ")
-:
-"No controls selected."
-}
-</Typography>
-
-
-<Divider />
-
-
-<Typography variant="subtitle1">
-Collection Configuration
-</Typography>
-
-
-<Typography>
-Mode:
-{
-values.collection.mode === "automatic"
-?
-"Automatic"
-:
-"Manual"
-}
-</Typography>
-
-
-
-{
-values.collection.mode === "automatic" &&
-
-<>
-
-<Typography>
-Target:
-{
-values.collection.automatic.target || "Not configured"
-}
-</Typography>
-
-
-<Typography>
-Playwright Instructions:
-</Typography>
-
-
-<Typography color="text.secondary">
-{
-values.collection.automatic.playwrightInstructions ||
-"No Artimation instructions configured."
-}
-</Typography>
-
-
-<Typography>
-Validation Rules:
-</Typography>
-
-
-<Typography color="text.secondary">
-{
-values.collection.automatic.validationRules ||
-"No validation rules configured."
-}
-</Typography>
-
-</>
-
-}
-
-
-
-</Box>
-
-)
-
-}
-

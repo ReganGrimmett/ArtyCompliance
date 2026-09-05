@@ -172,7 +172,7 @@ public sealed class ArtifactDefinitionTenantServiceTests
         var logicalNodeId =
             Guid.NewGuid();
 
-        await SeedPublishedRequirementAsync(
+        await SeedPublishedObjectiveAsync(
             db,
             targetOrganizationId,
             frameworkId,
@@ -304,7 +304,7 @@ public sealed class ArtifactDefinitionTenantServiceTests
         var logicalNodeId =
             Guid.NewGuid();
 
-        await SeedPublishedRequirementAsync(
+        await SeedPublishedObjectiveAsync(
             db,
             targetOrganizationId,
             frameworkId,
@@ -408,7 +408,7 @@ public sealed class ArtifactDefinitionTenantServiceTests
         var logicalNodeId =
             Guid.NewGuid();
 
-        await SeedPublishedRequirementAsync(
+        await SeedPublishedObjectiveAsync(
             db,
             targetOrganizationId,
             frameworkId,
@@ -516,7 +516,7 @@ public sealed class ArtifactDefinitionTenantServiceTests
         var logicalNodeId =
             Guid.NewGuid();
 
-        await SeedPublishedRequirementAsync(
+        await SeedPublishedObjectiveAsync(
             db,
             targetOrganizationId,
             frameworkId,
@@ -676,7 +676,7 @@ public sealed class ArtifactDefinitionTenantServiceTests
     }
 
     private static async Task
-        SeedPublishedRequirementAsync(
+        SeedPublishedObjectiveAsync(
             TenantDbContext db,
             Guid organizationId,
             Guid frameworkId,
@@ -766,21 +766,21 @@ public sealed class ArtifactDefinitionTenantServiceTests
                     frameworkVersionId,
 
                 Key =
-                    $"requirement:{logicalNodeId:N}",
+                    $"objective:{logicalNodeId:N}",
 
                 CanonicalType =
                     Arty.Application.Frameworks
                         .FrameworkNodeTypes
-                        .Requirement,
+                        .Objective,
 
                 DisplayType =
-                    "Requirement",
+                    "Objective",
 
                 Code =
                     "TEST.1",
 
                 Title =
-                    "Test Requirement",
+                    "Test Objective",
 
                 SortOrder =
                     1,

@@ -1,4 +1,4 @@
-﻿import {
+import {
     useEffect,
     useState,
 } from "react"
@@ -40,27 +40,14 @@ useArtySession()
 
  const {
     can,
- } = useWorkspaceCapabilities()
-
- if(!can("canManageOrganizations")){
-
- return (
-
- <Stack spacing={2}>
-
- <Alert severity="warning">
-
- You do not have access to this workspace.
-
- </Alert>
-
- </Stack>
-
- )
-
- }
+} =
+useWorkspaceCapabilities()
 
 
+const canManageOrganizations =
+    can(
+        "canManageOrganizations",
+    )
 
 const [
     workspace,
@@ -94,7 +81,10 @@ const organizationId =
 
 useEffect(()=>{
 
-if(!organizationId){
+if(
+    !canManageOrganizations ||
+    !organizationId
+){
     return
 }
 
@@ -152,9 +142,29 @@ active=false
 }
 
 },[
+canManageOrganizations,
 organizationId,
 ])
 
+
+
+if(!canManageOrganizations){
+
+return (
+
+<Stack spacing={2}>
+
+<Alert severity="warning">
+
+You do not have access to this workspace.
+
+</Alert>
+
+</Stack>
+
+)
+
+}
 
 
 if(loading){

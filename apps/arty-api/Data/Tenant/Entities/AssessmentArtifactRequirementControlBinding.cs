@@ -1,5 +1,11 @@
 namespace Arty.Api.Data.Tenant.Entities;
 
+/*
+ * Legacy type/table name retained for migration compatibility.
+ * Each row snapshots one exact assessable Artifact Definition
+ * framework-node binding for an Assessment. The current mapping
+ * contract resolves Objective/SubObjective nodes by LogicalNodeId.
+ */
 public sealed class AssessmentArtifactRequirementControlBinding
 {
     public Guid Id { get; set; } =

@@ -48,6 +48,15 @@ public static class OrganizationArtifactLibraryEndpoints
         bool? includeArchived,
         int? page,
         int? pageSize,
+        string? status,
+        string? artifactType,
+        string? framework,
+        string? collectionMethod,
+        string? assessmentUsage,
+        int? updatedWithinDays,
+        string? sourceType,
+        string? sortField,
+        string? sortDirection,
         TenantDbContextResolver resolver,
         ICurrentSecurityContext securityContext,
         CancellationToken cancellationToken)
@@ -85,7 +94,16 @@ public static class OrganizationArtifactLibraryEndpoints
                             includeArchived ??
                                 false,
                             page ?? 1,
-                            pageSize ?? 50),
+                            pageSize ?? 50,
+                            status,
+                            artifactType,
+                            framework,
+                            collectionMethod,
+                            assessmentUsage,
+                            updatedWithinDays,
+                            sourceType,
+                            sortField,
+                            sortDirection),
                         cancellationToken)));
     }
 

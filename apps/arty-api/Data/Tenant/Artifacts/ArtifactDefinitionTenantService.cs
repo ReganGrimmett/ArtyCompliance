@@ -646,6 +646,100 @@ public sealed class ArtifactDefinitionTenantService
         return State(
             definition);
     }
+    public async Task<ArtifactDefinitionRemovalPlan>
+        GetRemovalPlanAsync(
+            Guid artifactDefinitionId,
+            CancellationToken cancellationToken = default)
+    {
+        if (artifactDefinitionId == Guid.Empty)
+        {
+            throw ValidationFailure(
+                "artifact_definition.identity.invalid",
+                "$.artifactDefinitionId",
+                "Artifact Definition identifier is required.");
+        }
+
+        var definition =
+            await GetDefinitionAsync(
+                artifactDefinitionId,
+                cancellationToken);
+
+        return await BuildRemovalPlanAsync(
+            definition,
+            cancellationToken);
+    }
+
+    public async Task<ArtifactDefinitionDeletionResult>
+        DeleteUnusedDraftAsync(
+            DeleteArtifactDefinitionCommand command,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(
+            command);
+
+        ValidateActor(
+            command.Actor);
+
+        var definition =
+            await GetDefinitionAsync(
+                command.ArtifactDefinitionId,
+                cancellationToken);
+
+        EnsureToken(
+            definition.ConcurrencyToken,
+            command.ExpectedConcurrencyToken);
+
+        var removalPlan =
+            await BuildRemovalPlanAsync(
+                definition,
+                cancellationToken);
+
+        if (
+            !string.Equals(
+                removalPlan.Action,
+                ArtifactDefinitionRemovalActions.Delete,
+                StringComparison.Ordinal)
+        )
+        {
+            throw new InvalidOperationException(
+                removalPlan.Reason);
+        }
+
+        var deletedAtUtc =
+            DateTime.UtcNow;
+
+        AddAudit(
+            "artifact_definition.deleted",
+            definition.Id,
+            null,
+            null,
+            command.Actor,
+            new
+            {
+                definition.Key,
+                definition.SourceType,
+                definition.SourceOrganizationId,
+                DeletedAtUtc =
+                    deletedAtUtc,
+                RemovalReason =
+                    removalPlan.Reason
+            });
+
+        _db.AuthorizeArtifactDefinitionDraftDeletion(
+            definition.Id);
+
+        _db.ArtifactDefinitions.Remove(
+            definition);
+
+        await SaveChangesAsync(
+            cancellationToken);
+
+        return
+            new ArtifactDefinitionDeletionResult(
+                definition.Id,
+                definition.Key,
+                deletedAtUtc);
+    }
 
     public async Task<ArtifactRequirementMaterializationResult>
         MaterializeAssessmentRequirementsAsync(
@@ -775,7 +869,7 @@ public sealed class ArtifactDefinitionTenantService
                 new ArtifactApplicabilityTenantService(
                     _db);
 
-            var applicableControlsByVersion =
+            var applicableObjectivesByVersion =
                 await applicabilityService
                     .GetApplicableAssessmentControlsAsync(
                         command.AssessmentId,
@@ -804,11 +898,11 @@ public sealed class ArtifactDefinitionTenantService
                 }
 
                 if (
-                    !applicableControlsByVersion
+                    !applicableObjectivesByVersion
                         .TryGetValue(
                             version.Id,
-                            out var applicableControls) ||
-                    applicableControls.Count == 0)
+                            out var applicableObjectives) ||
+                    applicableObjectives.Count == 0)
                 {
                     continue;
                 }
@@ -870,8 +964,8 @@ public sealed class ArtifactDefinitionTenantService
                 _db.AssessmentArtifactRequirements.Add(
                     requirement);
                 foreach (
-                    var control
-                    in applicableControls)
+                    var objective
+                    in applicableObjectives)
                 {
                     _db.Set<
                             AssessmentArtifactRequirementControlBinding>()
@@ -885,26 +979,26 @@ public sealed class ArtifactDefinitionTenantService
                                     requirement.Id,
 
                                 AssessmentFrameworkNodeId =
-                                    control
+                                    objective
                                         .AssessmentFrameworkNodeId,
 
                                 ArtifactDefinitionVersionId =
                                     version.Id,
 
                                 FrameworkVersionIdSnapshot =
-                                    control.FrameworkVersionId,
+                                    objective.FrameworkVersionId,
 
                                 LogicalNodeIdSnapshot =
-                                    control.LogicalNodeId,
+                                    objective.LogicalNodeId,
 
                                 NodeKeySnapshot =
-                                    control.NodeKey,
+                                    objective.NodeKey,
 
                                 CodeSnapshot =
-                                    control.Code,
+                                    objective.Code,
 
                                 TitleSnapshot =
-                                    control.Title,
+                                    objective.Title,
 
                                 CreatedAtUtc =
                                     DateTime.UtcNow
@@ -1024,6 +1118,213 @@ public sealed class ArtifactDefinitionTenantService
                 await transaction.DisposeAsync();
             }
         }
+    }
+    private async Task<ArtifactDefinitionRemovalPlan>
+        BuildRemovalPlanAsync(
+            ArtifactDefinition definition,
+            CancellationToken cancellationToken)
+    {
+        if (
+            string.Equals(
+                definition.Status,
+                DefinitionLifecycleStatuses.Retired,
+                StringComparison.Ordinal)
+        )
+        {
+            return
+                new ArtifactDefinitionRemovalPlan(
+                    definition.Id,
+                    ArtifactDefinitionRemovalActions.None,
+                    "Artifact Definition is already retired.");
+        }
+
+        if (
+            definition.CurrentPublishedVersionNumber
+                .HasValue
+        )
+        {
+            return
+                new ArtifactDefinitionRemovalPlan(
+                    definition.Id,
+                    ArtifactDefinitionRemovalActions.Retire,
+                    "Artifact Definition has published history and must be retired so immutable version history remains available.");
+        }
+
+        if (
+            !string.Equals(
+                definition.Status,
+                DefinitionLifecycleStatuses.Draft,
+                StringComparison.Ordinal)
+        )
+        {
+            return
+                new ArtifactDefinitionRemovalPlan(
+                    definition.Id,
+                    ArtifactDefinitionRemovalActions.Retire,
+                    "Artifact Definition is not an unused Draft and cannot be physically deleted.");
+        }
+
+        var referenceEntities =
+            await FindArtifactDefinitionReferenceEntitiesAsync(
+                definition.Id,
+                cancellationToken);
+
+        if (referenceEntities.Count > 0)
+        {
+            return
+                new ArtifactDefinitionRemovalPlan(
+                    definition.Id,
+                    ArtifactDefinitionRemovalActions.Retire,
+                    "Artifact Definition has historical or operational references and must be retired instead of deleted.");
+        }
+
+        return
+            new ArtifactDefinitionRemovalPlan(
+                definition.Id,
+                ArtifactDefinitionRemovalActions.Delete,
+                "Artifact Definition is an unused, never-published Draft and can be permanently deleted while retaining its audit trail.");
+    }
+
+    private async Task<IReadOnlyList<string>>
+        FindArtifactDefinitionReferenceEntitiesAsync(
+            Guid artifactDefinitionId,
+            CancellationToken cancellationToken)
+    {
+        var referenceEntityNames =
+            new List<string>();
+
+        var entityTypes =
+            _db.Model
+                .GetEntityTypes()
+                .Where(
+                    entityType =>
+                        entityType.ClrType !=
+                            typeof(ArtifactDefinition) &&
+                        entityType.ClrType !=
+                            typeof(ArtifactDefinitionAuditEvent) &&
+                        entityType.FindOwnership() is null &&
+                        entityType.FindProperty(
+                            "ArtifactDefinitionId") is not null)
+                .OrderBy(
+                    entityType =>
+                        entityType.ClrType.FullName)
+                .ToArray();
+
+        foreach (
+            var entityType
+            in entityTypes)
+        {
+            var property =
+                entityType.FindProperty(
+                    "ArtifactDefinitionId");
+
+            if (property is null)
+            {
+                continue;
+            }
+
+            if (
+                property.ClrType !=
+                    typeof(Guid) &&
+                property.ClrType !=
+                    typeof(Guid?)
+            )
+            {
+                continue;
+            }
+
+            var hasReference =
+                await HasArtifactDefinitionReferenceAsync(
+                    entityType.ClrType,
+                    property.ClrType,
+                    artifactDefinitionId,
+                    cancellationToken);
+
+            if (hasReference)
+            {
+                referenceEntityNames.Add(
+                    entityType.ClrType.Name);
+            }
+        }
+
+        return referenceEntityNames
+            .Distinct(
+                StringComparer.Ordinal)
+            .OrderBy(
+                value =>
+                    value,
+                StringComparer.Ordinal)
+            .ToArray();
+    }
+
+    private async Task<bool>
+        HasArtifactDefinitionReferenceAsync(
+            Type entityClrType,
+            Type propertyClrType,
+            Guid artifactDefinitionId,
+            CancellationToken cancellationToken)
+    {
+        var method =
+            typeof(ArtifactDefinitionTenantService)
+                .GetMethod(
+                    nameof(
+                        HasArtifactDefinitionReferenceGenericAsync),
+                    System.Reflection.BindingFlags.Instance |
+                    System.Reflection.BindingFlags.NonPublic)
+            ??
+            throw new InvalidOperationException(
+                "Artifact Definition reference inspection method is unavailable.");
+
+        var closedMethod =
+            method.MakeGenericMethod(
+                entityClrType);
+
+        var task =
+            closedMethod.Invoke(
+                this,
+                new object[]
+                {
+                    artifactDefinitionId,
+                    propertyClrType,
+                    cancellationToken
+                })
+            as Task<bool>
+            ??
+            throw new InvalidOperationException(
+                "Artifact Definition reference inspection could not be executed.");
+
+        return await task;
+    }
+
+    private Task<bool>
+        HasArtifactDefinitionReferenceGenericAsync<TEntity>(
+            Guid artifactDefinitionId,
+            Type propertyClrType,
+            CancellationToken cancellationToken)
+        where TEntity : class
+    {
+        if (propertyClrType == typeof(Guid?))
+        {
+            return _db.Set<TEntity>()
+                .AsNoTracking()
+                .AnyAsync(
+                    entity =>
+                        EF.Property<Guid?>(
+                            entity,
+                            "ArtifactDefinitionId") ==
+                        artifactDefinitionId,
+                    cancellationToken);
+        }
+
+        return _db.Set<TEntity>()
+            .AsNoTracking()
+            .AnyAsync(
+                entity =>
+                    EF.Property<Guid>(
+                        entity,
+                        "ArtifactDefinitionId") ==
+                    artifactDefinitionId,
+                cancellationToken);
     }
 
     private async Task ValidateCustomFieldSchemaAsync(

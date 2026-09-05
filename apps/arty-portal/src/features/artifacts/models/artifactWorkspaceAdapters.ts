@@ -1,16 +1,19 @@
-﻿import {
-  type WorkspaceObject,
+import type {
+  WorkspaceObject,
 } from "../../shared/enterprise/models/domainWorkspaceAdapters"
 
-
-import {
-  type ArtifactDefinitionRegistryState,
+import type {
+  ArtifactDefinitionRegistryState,
 } from "../../../services/api/artifactDefinitions"
+
+import type {
+  OrganizationArtifactLibraryItem,
+} from "../../../services/api/organizationArtifacts"
 
 
 export function artifactDefinitionToWorkspaceObject(
-  definition: ArtifactDefinitionRegistryState,
-): WorkspaceObject {
+  definition:ArtifactDefinitionRegistryState,
+):WorkspaceObject {
 
   return {
     id:
@@ -46,28 +49,18 @@ export function artifactDefinitionToWorkspaceObject(
 
 
 export function artifactLibraryItemToWorkspaceObject(
-  item: any,
-): WorkspaceObject {
+  item:OrganizationArtifactLibraryItem,
+):WorkspaceObject {
 
   return {
     id:
-      String(
-        item.artifactId ??
-        item.id ??
-        item.key ??
-        "artifact",
-      ),
+      item.artifactId,
 
     name:
-      item.name ??
-      item.artifactName ??
-      item.key ??
-      "Artifact",
+      item.name,
 
     status:
-      item.status ??
-      "Unknown",
+      item.status,
   }
 
 }
-

@@ -1,264 +1,251 @@
-﻿import {
-  Box,
-  Card,
-  CardContent,
+import {
+  Alert,
   Divider,
   MenuItem,
   Stack,
   TextField,
   Typography,
-} from "@mui/material"
+} from '@mui/material'
 
 import type {
-  ArtifactDefinitionCreationDraft,
-} from "../../../models/artifactDefinitionCreationWizardModel"
+  ArtifactTypeDefinition,
+} from '../../../models/artifactTypeSettingsModel'
 
+import type {
+  ArtifactCollectionMode,
+  ArtifactDefinitionCreationDraft,
+} from '../../../models/artifactDefinitionCreationWizardModel'
+
+import ArtifactTypeSelector from './ArtifactTypeSelector'
 
 type Props = {
-
-  values:ArtifactDefinitionCreationDraft
-
-  onChange:(value:ArtifactDefinitionCreationDraft)=>void
-
+  values:
+    ArtifactDefinitionCreationDraft
+  artifactTypes:
+    readonly ArtifactTypeDefinition[]
+  artifactTypesLoading: boolean
+  onChange: (
+    values:
+      ArtifactDefinitionCreationDraft,
+  ) => void
+  onCollectionModeRequest: (
+    mode:
+      ArtifactCollectionMode,
+  ) => void
 }
-
 
 export default function ArtifactBasicDetailsStep(
-{
-values,
-onChange,
-}:Props
-){
+  props: Props,
+) {
+  const {
+    values,
+  } = props
 
-const updateIdentity = (
-key:"name"|"description"|"artifactType"|"owner",
-value:string,
-) => {
+  return (
+    <Stack spacing={2.25}>
+      <div>
+        <Typography
+          variant="h6"
+          sx={{
+            fontWeight:
+              750,
+          }}
+        >
+          Basic Details
+        </Typography>
 
-  onChange({
+        <Typography
+          variant="body2"
+          color="text.secondary"
+        >
+          Define the Artifact identity, governed type, and collection approach.
+        </Typography>
+      </div>
 
-    ...values,
+      <TextField
+        fullWidth
+        required
+        label="Artifact Name"
+        value={
+          values.identity.name
+        }
+        onChange={event =>
+          props.onChange({
+            ...values,
+            identity: {
+              ...values.identity,
+              name:
+                event.target.value,
+            },
+          })
+        }
+      />
 
-    identity:{
+      <ArtifactTypeSelector
+        value={
+          values.identity
+            .artifactTypeKey
+        }
+        artifactTypes={
+          props.artifactTypes
+        }
+        loading={
+          props.artifactTypesLoading
+        }
+        onChange={(
+          stableKey,
+          artifactType,
+        ) =>
+          props.onChange({
+            ...values,
+            identity: {
+              ...values.identity,
+              artifactTypeKey:
+                stableKey,
+              artifactTypeName:
+                artifactType?.name ??
+                '',
+            },
+          })
+        }
+      />
 
-      ...values.identity,
+      <TextField
+        fullWidth
+        multiline
+        minRows={4}
+        label="Description"
+        value={
+          values.identity
+            .description
+        }
+        onChange={event =>
+          props.onChange({
+            ...values,
+            identity: {
+              ...values.identity,
+              description:
+                event.target.value,
+            },
+          })
+        }
+      />
 
-      [key]:value,
+      <Divider />
 
-    },
+      <TextField
+        select
+        fullWidth
+        label="Collection Method"
+        value={
+          values.collection.mode
+        }
+        onChange={event =>
+          props.onCollectionModeRequest(
+            event.target
+              .value as
+              ArtifactCollectionMode,
+          )
+        }
+      >
+        <MenuItem value="manual">
+          Manual
+        </MenuItem>
 
-  })
+        <MenuItem value="automatic">
+          Automatic / Artimation
+        </MenuItem>
+      </TextField>
 
+      {values.collection.mode ===
+        'manual' && (
+        <Stack spacing={2}>
+          <TextField
+            fullWidth
+            multiline
+            minRows={4}
+            label="Collection Instructions"
+            value={
+              values.collection
+                .manual
+                .instructions
+            }
+            onChange={event =>
+              props.onChange({
+                ...values,
+                collection: {
+                  ...values.collection,
+                  manual: {
+                    ...values.collection
+                      .manual,
+                    instructions:
+                      event.target.value,
+                  },
+                },
+              })
+            }
+          />
+
+          <TextField
+            fullWidth
+            multiline
+            minRows={3}
+            label="Required Metadata"
+            value={
+              values.collection
+                .manual
+                .requiredMetadata
+            }
+            onChange={event =>
+              props.onChange({
+                ...values,
+                collection: {
+                  ...values.collection,
+                  manual: {
+                    ...values.collection
+                      .manual,
+                    requiredMetadata:
+                      event.target.value,
+                  },
+                },
+              })
+            }
+          />
+
+          <TextField
+            fullWidth
+            multiline
+            minRows={3}
+            label="Reviewer Guidance"
+            value={
+              values.collection
+                .manual
+                .reviewerGuidance
+            }
+            onChange={event =>
+              props.onChange({
+                ...values,
+                collection: {
+                  ...values.collection,
+                  manual: {
+                    ...values.collection
+                      .manual,
+                    reviewerGuidance:
+                      event.target.value,
+                  },
+                },
+              })
+            }
+          />
+        </Stack>
+      )}
+
+      {values.collection.mode ===
+        'automatic' && (
+        <Alert severity="info">
+          Automatic / Artimation adds an Automatic Collection Setup step before Review &amp; Create.
+        </Alert>
+      )}
+    </Stack>
+  )
 }
-
-
-const updateCollectionMode = (
-value:"manual"|"automatic",
-) => {
-
-  onChange({
-
-    ...values,
-
-    collection:{
-
-      ...values.collection,
-
-      mode:value,
-
-    },
-
-  })
-
-}
-
-
-return (
-
-<Stack
-spacing={3}
->
-
-
-<Card
-sx={{
-borderRadius:3,
-}}
->
-
-<CardContent>
-
-<Stack spacing={3}>
-
-<Box>
-
-<Typography
-variant="h6"
-sx={{fontWeight:700}}
->
-Basic Information
-</Typography>
-
-<Typography
-variant="body2"
-color="text.secondary"
->
-Define the artifact identity and ownership details.
-</Typography>
-
-</Box>
-
-
-<Divider />
-
-
-<TextField
-label="Artifact Name"
-fullWidth
-value={values.identity.name}
-onChange={
-e =>
-updateIdentity(
-"name",
-e.target.value,
-)
-}
-/>
-
-
-<TextField
-label="Artifact Type"
-select
-fullWidth
-value={values.identity.artifactType}
-onChange={
-e =>
-updateIdentity(
-"artifactType",
-e.target.value,
-)
-}
->
-
-<MenuItem value="Document">
-Document
-</MenuItem>
-
-<MenuItem value="Configuration Baseline">
-Configuration Baseline
-</MenuItem>
-
-<MenuItem value="Diagram">
-Diagram
-</MenuItem>
-
-<MenuItem value="Evidence Package">
-Evidence Package
-</MenuItem>
-
-</TextField>
-
-
-<TextField
-label="Owner / Responsible Party"
-fullWidth
-value={values.identity.owner ?? ""}
-onChange={
-e =>
-updateIdentity(
-"owner",
-e.target.value,
-)
-}
-/>
-
-
-<TextField
-label="Description"
-fullWidth
-multiline
-minRows={5}
-value={values.identity.description}
-onChange={
-e =>
-updateIdentity(
-"description",
-e.target.value,
-)
-}
-/>
-
-
-</Stack>
-
-</CardContent>
-
-</Card>
-
-
-
-<Card
-sx={{
-borderRadius:3,
-}}
->
-
-<CardContent>
-
-<Stack spacing={2}>
-
-<Typography
-variant="h6"
-sx={{fontWeight:700}}
->
-Collection Configuration
-</Typography>
-
-
-<Typography
-variant="body2"
-color="text.secondary"
->
-Select how evidence will be collected.
-</Typography>
-
-
-<TextField
-label="Collection Method"
-select
-fullWidth
-value={values.collection.mode}
-onChange={
-e =>
-updateCollectionMode(
-e.target.value as "manual"|"automatic",
-)
-}
->
-
-<MenuItem value="manual">
-Manual Collection
-</MenuItem>
-
-
-<MenuItem value="automatic">
-Automated Collection
-</MenuItem>
-
-
-</TextField>
-
-
-</Stack>
-
-</CardContent>
-
-</Card>
-
-
-</Stack>
-
-)
-
-}
-

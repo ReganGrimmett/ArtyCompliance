@@ -88,6 +88,11 @@ public sealed class ArtifactApplicabilityConcurrencyException
     {
     }
 }
+/*
+ * Legacy snapshot type name retained for compatibility.
+ * It represents an exact assessable Objective/SubObjective
+ * mapping resolved into an Assessment by stable logical identity.
+ */
 public sealed record ApplicableAssessmentControlSnapshot(
     Guid AssessmentFrameworkNodeId,
     Guid FrameworkVersionId,

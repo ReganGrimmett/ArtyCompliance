@@ -1,4 +1,15 @@
-﻿export type ArtifactWorkspaceDetail = {
+import type {
+  WorkspaceObject,
+} from "../../shared/enterprise/models/domainWorkspaceAdapters"
+
+
+type ArtifactWorkspaceDetailSource =
+  WorkspaceObject & {
+    concurrencyToken?:string
+  }
+
+
+export type ArtifactWorkspaceDetail = {
 
   id:string
 
@@ -26,58 +37,73 @@
 
 
 export function mapArtifactWorkspaceDetail(
-  object:any,
+  object:
+    ArtifactWorkspaceDetailSource |
+    null |
+    undefined,
 ):ArtifactWorkspaceDetail | undefined {
 
-  if (!object) {
+  if(!object){
     return undefined
   }
 
 
+  const metadata =
+    object.metadata
+
+
   return {
 
-    id: object.id,
+    id:
+      object.id,
 
-    name: object.name,
+    name:
+      object.name,
 
-    status: object.status,
+    status:
+      object.status,
 
     owner:
-      object.metadata?.owner ??
+      metadata?.owner ??
       "Unknown",
 
     artifactType:
-      object.metadata?.artifactType,
+      metadata?.artifactType,
 
     lifecycleState:
-      object.metadata?.lifecycleState,
+      metadata?.lifecycleState,
 
     version:
-      object.metadata?.version,
+      metadata?.version,
 
     applicability:
-      object.metadata?.applicability,
+      metadata?.applicability,
 
     frameworkMappings:
-      object.metadata?.frameworkMappings
-        ? String(
-            object.metadata.frameworkMappings,
-          )
-          .split(",")
+      metadata?.frameworkMappings
+        ? metadata.frameworkMappings
+            .split(",")
+            .map(
+              value =>
+                value.trim(),
+            )
+            .filter(
+              value =>
+                value.length > 0,
+            )
         : [],
 
     evidenceCount:
       Number(
-        object.metadata?.evidenceCount ??
+        metadata?.evidenceCount ??
         0,
       ),
 
     concurrencyToken:
-      object.metadata?.concurrencyToken ??
-      object.concurrencyToken ??
+      metadata?.concurrencyToken ||
+      object.concurrencyToken ||
       undefined,
 
   }
 
 }
-

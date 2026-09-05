@@ -212,7 +212,7 @@ public sealed class ArtifactRelationshipMaterializationTests
         var logicalNodeId =
             Guid.NewGuid();
 
-        await SeedPublishedRequirementAsync(
+        await SeedPublishedObjectiveAsync(
             db,
             organizationId,
             frameworkId,
@@ -300,7 +300,7 @@ public sealed class ArtifactRelationshipMaterializationTests
             frameworkVersionId);
     }
     private static async Task
-        SeedPublishedRequirementAsync(
+        SeedPublishedObjectiveAsync(
             TenantDbContext db,
             Guid organizationId,
             Guid frameworkId,
@@ -390,21 +390,21 @@ public sealed class ArtifactRelationshipMaterializationTests
                     frameworkVersionId,
 
                 Key =
-                    $"requirement:{logicalNodeId:N}",
+                    $"objective:{logicalNodeId:N}",
 
                 CanonicalType =
                     Arty.Application.Frameworks
                         .FrameworkNodeTypes
-                        .Requirement,
+                        .Objective,
 
                 DisplayType =
-                    "Requirement",
+                    "Objective",
 
                 Code =
                     "TEST.1",
 
                 Title =
-                    "Test Requirement",
+                    "Test Objective",
 
                 SortOrder =
                     1,

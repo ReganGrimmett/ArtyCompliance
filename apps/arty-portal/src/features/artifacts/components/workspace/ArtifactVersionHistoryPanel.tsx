@@ -1,4 +1,4 @@
-﻿import {
+import {
   Card,
   CardContent,
   Chip,
@@ -47,25 +47,81 @@ useState(false)
 
 useEffect(()=>{
 
+const organizationId =
+props.organizationId
+
+const artifactDefinitionId =
+props.artifactDefinitionId
+
+
 if(
-!props.organizationId ||
-!props.artifactDefinitionId
+!organizationId ||
+!artifactDefinitionId
 ){
 return
 }
 
+
+let active =
+true
+
+
+const timerId =
+window.setTimeout(
+()=>{
+
+if(!active){
+return
+}
+
+
 setLoading(true)
 
-listArtifactDefinitionVersions(
-  props.organizationId,
-  props.artifactDefinitionId,
+
+void listArtifactDefinitionVersions(
+organizationId,
+artifactDefinitionId,
 )
 .then(
-  setVersions,
+result => {
+
+if(active){
+
+setVersions(
+result,
+)
+
+}
+
+},
 )
 .finally(
-  () => setLoading(false),
+()=>{
+
+if(active){
+
+setLoading(false)
+
+}
+
+},
 )
+
+},
+0,
+)
+
+
+return ()=>{
+
+active =
+false
+
+window.clearTimeout(
+timerId,
+)
+
+}
 
 },[
 props.organizationId,
@@ -214,4 +270,3 @@ Published:
 )
 
 }
-

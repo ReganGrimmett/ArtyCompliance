@@ -5,6 +5,23 @@ namespace Arty.Api.Data.Tenant;
 
 public partial class TenantDbContext
 {
+    private readonly HashSet<Guid>
+        _authorizedArtifactDefinitionDraftDeletions =
+            new();
+
+    internal void AuthorizeArtifactDefinitionDraftDeletion(
+        Guid artifactDefinitionId)
+    {
+        if (artifactDefinitionId == Guid.Empty)
+        {
+            throw new ArgumentException(
+                "Artifact Definition identifier is required.",
+                nameof(artifactDefinitionId));
+        }
+
+        _authorizedArtifactDefinitionDraftDeletions.Add(
+            artifactDefinitionId);
+    }
     private void EnforceArtifactDefinitionHistoryInvariants()
     {
         RejectArtifactDefinitionVersionMutation();
@@ -13,7 +30,8 @@ public partial class TenantDbContext
         RejectArtifactDefinitionDeletion();
         RejectPublishedArtifactDefinitionIdentityMutation();
         RejectRetiredArtifactDefinitionReactivation();
-        RejectAssessmentRequirementRetargeting();        RejectArtifactDefinitionAuditMutation();
+        RejectAssessmentRequirementRetargeting();
+        RejectArtifactDefinitionAuditMutation();
         RejectArtifactRelationshipHistoryMutation();
         RejectArtifactLifecycleHistoryMutation();
         RejectArtifactUploadHistoryMutation();
@@ -70,22 +88,51 @@ public partial class TenantDbContext
                 "Published Artifact Definition relationships are immutable.");
         }
     }
-
     private void RejectArtifactDefinitionDeletion()
     {
-        if (ChangeTracker
-            .Entries<ArtifactDefinition>()
-            .Any(
-                x =>
-                    x.State ==
-                    EntityState.Deleted))
+        foreach (
+            var entry
+            in ChangeTracker
+                .Entries<ArtifactDefinition>()
+                .Where(
+                    x =>
+                        x.State ==
+                            EntityState.Deleted))
         {
-            throw new InvalidOperationException(
-                "Artifact Definitions cannot be deleted. Retire the definition instead.");
+            if (
+                !_authorizedArtifactDefinitionDraftDeletions
+                    .Remove(
+                        entry.Entity.Id)
+            )
+            {
+                throw new InvalidOperationException(
+                    "Artifact Definitions cannot be deleted directly. Use the governed Artifact Definition deletion workflow.");
+            }
+
+            var originalStatus =
+                entry.Property(x => x.Status)
+                    .OriginalValue;
+
+            var originalPublishedVersion =
+                entry.Property(
+                        x =>
+                            x.CurrentPublishedVersionNumber)
+                    .OriginalValue;
+
+            if (
+                !string.Equals(
+                    originalStatus,
+                    "Draft",
+                    StringComparison.Ordinal) ||
+                originalPublishedVersion.HasValue
+            )
+            {
+                throw new InvalidOperationException(
+                    "Only an explicitly authorized, never-published Draft Artifact Definition can be deleted.");
+            }
         }
     }
-
-    private void RejectPublishedArtifactDefinitionIdentityMutation()
+private void RejectPublishedArtifactDefinitionIdentityMutation()
     {
         foreach (
             var entry

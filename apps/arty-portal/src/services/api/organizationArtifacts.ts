@@ -2,6 +2,20 @@ import {
   apiClient,
 } from './client'
 
+export type OrganizationArtifactLibrarySortField =
+  | 'name'
+  | 'artifactType'
+  | 'framework'
+  | 'objectiveMappingCount'
+  | 'assessmentUseCount'
+  | 'collectionMethod'
+  | 'lastUpdated'
+  | 'status'
+
+export type OrganizationArtifactLibrarySortDirection =
+  'asc' |
+  'desc'
+
 export type OrganizationArtifactLibraryItem = {
   artifactId: string
   ownerOrganizationId: string
@@ -23,6 +37,10 @@ export type OrganizationArtifactLibraryItem = {
   createdAtUtc: string
   updatedAtUtc: string | null
   concurrencyToken: string
+  frameworkId: string | null
+  frameworkName: string | null
+  frameworkVersionId: string | null
+  objectiveMappingCount: number
 }
 
 export type OrganizationArtifactLibraryResult = {
@@ -52,6 +70,15 @@ export type OrganizationArtifactLibraryQuery = {
   includeArchived?: boolean
   page?: number
   pageSize?: number
+  status?: string
+  artifactType?: string
+  framework?: string
+  collectionMethod?: string
+  assessmentUsage?: 'used' | 'unused'
+  updatedWithinDays?: number
+  sourceType?: string
+  sortField?: OrganizationArtifactLibrarySortField
+  sortDirection?: OrganizationArtifactLibrarySortDirection
 }
 
 export type LinkOrganizationArtifactToAssessmentRequest = {
@@ -89,21 +116,33 @@ export function organizationArtifactLibraryItemRoute(
   )
 }
 
+function setTextQueryParameter(
+  params: URLSearchParams,
+  key: string,
+  value: string | undefined,
+) {
+  const normalized =
+    value?.trim()
+
+  if (normalized) {
+    params.set(
+      key,
+      normalized,
+    )
+  }
+}
+
 export function buildOrganizationArtifactLibraryQuery(
   query: OrganizationArtifactLibraryQuery,
 ) {
   const params =
     new URLSearchParams()
 
-  const search =
-    query.search?.trim()
-
-  if (search) {
-    params.set(
-      'search',
-      search,
-    )
-  }
+  setTextQueryParameter(
+    params,
+    'search',
+    query.search,
+  )
 
   if (
     query.includeArchived !== undefined
@@ -131,6 +170,63 @@ export function buildOrganizationArtifactLibraryQuery(
       String(query.pageSize),
     )
   }
+
+  setTextQueryParameter(
+    params,
+    'status',
+    query.status,
+  )
+
+  setTextQueryParameter(
+    params,
+    'artifactType',
+    query.artifactType,
+  )
+
+  setTextQueryParameter(
+    params,
+    'framework',
+    query.framework,
+  )
+
+  setTextQueryParameter(
+    params,
+    'collectionMethod',
+    query.collectionMethod,
+  )
+
+  setTextQueryParameter(
+    params,
+    'assessmentUsage',
+    query.assessmentUsage,
+  )
+
+  if (
+    query.updatedWithinDays !== undefined
+  ) {
+    params.set(
+      'updatedWithinDays',
+      String(query.updatedWithinDays),
+    )
+  }
+
+  setTextQueryParameter(
+    params,
+    'sourceType',
+    query.sourceType,
+  )
+
+  setTextQueryParameter(
+    params,
+    'sortField',
+    query.sortField,
+  )
+
+  setTextQueryParameter(
+    params,
+    'sortDirection',
+    query.sortDirection,
+  )
 
   return params
 }

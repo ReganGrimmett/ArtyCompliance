@@ -7,7 +7,16 @@ public sealed record OrganizationArtifactLibraryQuery(
     string? Search,
     bool IncludeArchived,
     int Page,
-    int PageSize);
+    int PageSize,
+    string? Status = null,
+    string? ArtifactType = null,
+    string? Framework = null,
+    string? CollectionMethod = null,
+    string? AssessmentUsage = null,
+    int? UpdatedWithinDays = null,
+    string? SourceType = null,
+    string? SortField = null,
+    string? SortDirection = null);
 
 public sealed record CreateOrganizationArtifactCommand(
     Guid TargetOrganizationId,
@@ -53,7 +62,11 @@ public sealed record OrganizationArtifactLibraryItemResult(
     int AssessmentUseCount,
     DateTime CreatedAtUtc,
     DateTime? UpdatedAtUtc,
-    Guid ConcurrencyToken);
+    Guid ConcurrencyToken,
+    Guid? FrameworkId = null,
+    string? FrameworkName = null,
+    Guid? FrameworkVersionId = null,
+    int ObjectiveMappingCount = 0);
 
 public sealed record OrganizationArtifactLibraryResult(
     IReadOnlyList<OrganizationArtifactLibraryItemResult>

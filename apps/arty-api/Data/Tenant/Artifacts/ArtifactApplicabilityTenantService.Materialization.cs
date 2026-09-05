@@ -7,6 +7,11 @@ namespace Arty.Api.Data.Tenant.Artifacts;
 
 public sealed partial class ArtifactApplicabilityTenantService
 {
+    /*
+     * Legacy resolver name retained for persistence and call-site compatibility.
+     * Returned rows now represent exact assessable Objective/SubObjective
+     * mappings resolved through stable FrameworkNode.LogicalNodeId identity.
+     */
     public async Task<
         IReadOnlyDictionary<
             Guid,
@@ -115,9 +120,9 @@ public sealed partial class ArtifactApplicabilityTenantService
                         x.IsAssessable &&
                         (
                             x.CanonicalType ==
-                                FrameworkNodeTypes.Control ||
+                                FrameworkNodeTypes.Objective ||
                             x.CanonicalType ==
-                                FrameworkNodeTypes.Requirement
+                                FrameworkNodeTypes.SubObjective
                         ))
                 .ToListAsync(
                     cancellationToken);
@@ -300,7 +305,7 @@ public sealed partial class ArtifactApplicabilityTenantService
                     /*
                      * A published mapping that cannot resolve
                      * to exactly one assessable assessment
-                     * Control/Requirement is invalid for this
+                     * Objective/SubObjective is invalid for this
                      * assessment and fails the entire version
                      * closed.
                      */

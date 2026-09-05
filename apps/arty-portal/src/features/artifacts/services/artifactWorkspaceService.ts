@@ -1,5 +1,6 @@
-﻿import {
+import {
   listOrganizationArtifacts,
+  type OrganizationArtifactLibraryQuery,
 } from "../../../services/api/organizationArtifacts"
 
 import {
@@ -29,16 +30,14 @@ export class ArtifactWorkspaceService {
 
   async loadInventory(
     organizationId:string,
+    query:OrganizationArtifactLibraryQuery = {},
   ){
 
-    const result =
-      await listOrganizationArtifacts(
-        organizationId,
-      )
+    return await listOrganizationArtifacts(
+      organizationId,
+      query,
+    )
 
-    console.log("ARTIFACT INVENTORY RESULT", result)
-
-    return result.items
   }
 
 

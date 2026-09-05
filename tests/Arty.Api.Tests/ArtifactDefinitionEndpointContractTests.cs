@@ -48,6 +48,13 @@ public sealed class ArtifactDefinitionEndpointContractTests
         ArtifactDefinitionPermissions.Manage)]
     [InlineData(
         "GET",
+        "/api/organizations/{organizationId:guid}/artifact-definitions/{definitionId:guid}/removal-plan",
+        ArtifactDefinitionPermissions.Manage)]
+    [InlineData(
+        "DELETE",
+        "/api/organizations/{organizationId:guid}/artifact-definitions/{definitionId:guid}",
+        ArtifactDefinitionPermissions.Manage)]    [InlineData(
+        "GET",
         "/api/organizations/{organizationId:guid}/assessments/{assessmentId:guid}/artifact-requirements",
         ArtifactDefinitionPermissions.View)]
     [InlineData(

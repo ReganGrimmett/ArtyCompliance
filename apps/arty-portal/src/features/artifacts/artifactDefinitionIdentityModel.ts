@@ -1,11 +1,27 @@
 const maximumArtifactDefinitionKeyLength =
   120
 
+function repairArtifactEncoding(
+  value:string,
+){
+
+  return value
+    .replaceAll("Ã§","ç")
+    .replaceAll("Ã£","ã")
+    .replaceAll("Ã¡","á")
+    .replaceAll("Ã©","é")
+    .replaceAll("Ãª","ê")
+    .replaceAll("Ã³","ó")
+    .replaceAll("Ãº","ú")
+
+}
+
+
 function normalizeArtifactDefinitionKeyBase(
   name: string,
 ) {
   const normalized =
-    name
+    repairArtifactEncoding(name)
       .normalize('NFKD')
       .replace(
         /[\u0300-\u036f]/g,

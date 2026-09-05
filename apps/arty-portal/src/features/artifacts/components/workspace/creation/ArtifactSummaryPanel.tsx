@@ -1,151 +1,159 @@
-﻿import {
-  Box,
+import {
   Card,
   CardContent,
+  Chip,
   Divider,
+  Stack,
   Typography,
-} from "@mui/material"
+} from '@mui/material'
 
 import type {
   ArtifactDefinitionCreationDraft,
-} from "../../../models/artifactDefinitionCreationWizardModel"
+} from '../../../models/artifactDefinitionCreationWizardModel'
 
+import type {
+  ArtifactFrameworkOption,
+} from './ArtifactObjectiveSelectorModel'
 
 type Props = {
-
-  values:ArtifactDefinitionCreationDraft
-
+  values:
+    ArtifactDefinitionCreationDraft
+  framework:
+    ArtifactFrameworkOption | null
 }
-
 
 export default function ArtifactSummaryPanel(
-{
-values,
-}:Props
-){
+  props: Props,
+) {
+  const {
+    values,
+  } = props
 
+  return (
+    <Card
+      variant="outlined"
+      sx={{
+        position: {
+          lg:
+            'sticky',
+        },
+        top: {
+          lg:
+            16,
+        },
+      }}
+    >
+      <CardContent>
+        <Stack spacing={1.5}>
+          <Typography
+            variant="overline"
+            color="text.secondary"
+          >
+            Artifact Summary
+          </Typography>
 
-return (
+          <Typography
+            variant="subtitle1"
+            sx={{
+              fontWeight:
+                750,
+            }}
+          >
+            {
+              values.identity.name ||
+              'New Organization Artifact'
+            }
+          </Typography>
 
-<Card variant="outlined">
+          <Chip
+            size="small"
+            variant="outlined"
+            label={
+              values.identity
+                .artifactTypeName ||
+              values.identity
+                .artifactTypeKey ||
+              'Artifact type not selected'
+            }
+            sx={{
+              alignSelf:
+                'flex-start',
+            }}
+          />
 
-<CardContent>
+          <Divider />
 
+          <div>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+            >
+              Framework
+            </Typography>
 
-<Typography variant="h6">
-Artifact Summary
-</Typography>
+            <Typography
+              variant="body2"
+              sx={{
+                fontWeight:
+                  650,
+              }}
+            >
+              {
+                props.framework
+                  ?.name ??
+                'Not selected'
+              }
+            </Typography>
+          </div>
 
+          <div>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+            >
+              Objectives
+            </Typography>
 
-<Box
-sx={{
-mt:2,
-display:"grid",
-gap:1,
-}}
->
+            <Typography
+              variant="body2"
+              sx={{
+                fontWeight:
+                  650,
+              }}
+            >
+              {
+                values.mappings
+                  .objectiveMappings
+                  .length
+              } mapped
+            </Typography>
+          </div>
 
+          <div>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+            >
+              Collection
+            </Typography>
 
-<Typography>
-Name:
-{" "}
-{values.identity.name || "Not provided"}
-</Typography>
-
-
-<Typography>
-Type:
-{" "}
-{values.identity.artifactType || "Not provided"}
-</Typography>
-
-
-<Typography>
-Collection:
-{" "}
-{
-values.collection.mode === "automatic"
-?
-"Automatic"
-:
-"Manual"
+            <Typography
+              variant="body2"
+              sx={{
+                fontWeight:
+                  650,
+              }}
+            >
+              {
+                values.collection.mode ===
+                'automatic'
+                  ? 'Automatic / Artimation'
+                  : 'Manual'
+              }
+            </Typography>
+          </div>
+        </Stack>
+      </CardContent>
+    </Card>
+  )
 }
-</Typography>
-
-
-<Divider sx={{my:1}} />
-
-
-<Typography variant="subtitle2">
-Framework Mapping
-</Typography>
-
-
-<Typography>
-Frameworks:
-{" "}
-{
-values.mappings.frameworks.length
-}
-</Typography>
-
-
-<Typography>
-Controls:
-{" "}
-{
-values.mappings.controls.length
-}
-</Typography>
-
-
-<Typography>
-Objectives:
-{" "}
-{
-values.mappings.objectives.length
-}
-</Typography>
-
-
-{
-values.collection.mode === "automatic" &&
-
-<>
-
-<Divider sx={{my:1}} />
-
-
-<Typography variant="subtitle2">
-Artimation
-</Typography>
-
-
-<Typography>
-Configured:
-{" "}
-{
-values.collection.automatic.playwrightInstructions
-?
-"Yes"
-:
-"No"
-}
-</Typography>
-
-</>
-
-}
-
-
-</Box>
-
-
-</CardContent>
-
-</Card>
-
-)
-
-}
-

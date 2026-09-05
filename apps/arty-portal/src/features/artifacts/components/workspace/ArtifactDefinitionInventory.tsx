@@ -1,164 +1,207 @@
-﻿import {
-  Stack,
-  Card,
-  CardContent,
-  Typography,
-  Chip,
-  Box,
+import {
+ Stack,
+ TablePagination,
+ Typography,
 } from "@mui/material"
 
-import {
-  type ArtifactDefinitionRegistryState,
+import type {
+ ArtifactDefinitionRegistryState,
 } from "../../../../services/api/artifactDefinitions"
+
+import ArtifactInventoryCardGrid from "./ArtifactInventoryCardGrid"
+
+import type {
+ ArtifactInventoryItem,
+} from "./ArtifactInventoryItemModel"
+
+import type {
+ ArtifactInventorySort,
+} from "./ArtifactInventoryFilterModel"
+
+import ArtifactInventoryTable from "./ArtifactInventoryTable"
+
+import type {
+ ArtifactWorkspaceTab,
+} from "../../models/artifactWorkspaceRouteModel"
 
 
 type Props = {
-  definitions: ArtifactDefinitionRegistryState[]
-  viewMode?: "card" | "table"
-  onSelect?:
-    (
-      definition: ArtifactDefinitionRegistryState
-    ) => void
+
+ items:
+  ArtifactInventoryItem[]
+
+ viewMode:
+  "table" | "card"
+
+ density:
+  "small" | "medium" | "large"
+
+ sort:
+  ArtifactInventorySort
+
+ onSortChange:
+  (value:ArtifactInventorySort)=>void
+
+ totalCount:number
+
+ page:number
+
+ pageSize:number
+
+ onPageChange:
+  (page:number)=>void
+
+ onPageSizeChange:
+  (pageSize:number)=>void
+
+ onOpen?:
+  (
+   item:ArtifactInventoryItem
+  )=>void
+
+ onOpenTab?:
+  (
+   item:ArtifactInventoryItem,
+   tab:ArtifactWorkspaceTab,
+  )=>void
+
+ onEdit?:
+  (
+   definition:ArtifactDefinitionRegistryState
+  )=>void
+
+ onDelete?:
+  (
+   definition:ArtifactDefinitionRegistryState
+  )=>void
+
+ onSelect?:
+  (
+   item:ArtifactInventoryItem
+  )=>void
+
 }
 
 
 export default function ArtifactDefinitionInventory(
-  props: Props,
+ props:Props,
 ){
 
-  if(props.definitions.length === 0){
-
-    return (
-      <Typography
-        color="text.secondary"
-      >
-        No artifact definitions available.
-      </Typography>
-    )
-
-  }
-
-
+ if(
+  props.items.length === 0
+ ){
   return (
 
-    <Stack spacing={2}>
-
-      {
-        props.definitions.map(
-          definition => (
-
-            <Card
-              key={
-                definition.id
-              }
-              onClick={() =>
-                props.onSelect?.(
-                  definition,
-                )
-              }
-              sx={{
-                cursor:"pointer",
-                transition:"0.2s",
-                "&:hover":{
-                  boxShadow:4,
-                },
-              }}
-            >
-
-              <CardContent>
-
-                <Stack spacing={2}>
-
-                  <Box>
-
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        fontWeight:700,
-                      }}
-                    >
-                      {
-                        definition.key
-                      }
-                    </Typography>
-
-
-                    <Typography
-                      variant="body2"
-                      color="text.secondary"
-                    >
-                      Governed evidence definition
-                    </Typography>
-
-                  </Box>
-
-
-                  <Stack
-                    direction="row"
-                    spacing={1}
-                  >
-
-                    <Chip
-                      label={
-                        definition.status
-                      }
-                      size="small"
-                    />
-
-
-                    <Chip
-                      label={
-                        definition.sourceType
-                      }
-                      variant="outlined"
-                      size="small"
-                    />
-
-                  </Stack>
-
-
-                  <Box>
-
-                    <Typography
-                      variant="body2"
-                    >
-                      Published Version:
-                      {" "}
-                      {
-                        definition.currentPublishedVersionNumber
-                          ??
-                          "None"
-                      }
-                    </Typography>
-
-
-                    <Typography
-                      variant="body2"
-                    >
-                      Draft Base:
-                      {" "}
-                      {
-                        definition.draftBaseVersionNumber
-                          ??
-                          "None"
-                      }
-                    </Typography>
-
-                  </Box>
-
-
-                </Stack>
-
-              </CardContent>
-
-            </Card>
-
-          )
-        )
-      }
-
-    </Stack>
+   <Typography
+    color="text.secondary"
+   >
+    No organization artifacts found.
+   </Typography>
 
   )
+ }
+
+
+ return (
+
+  <Stack spacing={1.5}>
+
+   {
+    props.viewMode ===
+     "table"
+     ? (
+
+       <ArtifactInventoryTable
+        items={
+         props.items
+        }
+        sort={
+         props.sort
+        }
+        onSortChange={
+         props.onSortChange
+        }
+        onOpen={
+         props.onOpen
+        }
+        onOpenTab={
+         props.onOpenTab
+        }
+        onEdit={
+         props.onEdit
+        }
+        onDelete={
+         props.onDelete
+        }
+        onSelect={
+         props.onSelect
+        }
+       />
+
+      )
+     : (
+
+       <ArtifactInventoryCardGrid
+        items={
+         props.items
+        }
+        density={
+         props.density
+        }
+        onOpen={
+         props.onOpen
+        }
+        onOpenTab={
+         props.onOpenTab
+        }
+        onEdit={
+         props.onEdit
+        }
+        onDelete={
+         props.onDelete
+        }
+       />
+
+      )
+   }
+
+
+   <TablePagination
+    component="div"
+    count={
+     props.totalCount
+    }
+    page={
+     props.page
+    }
+    rowsPerPage={
+     props.pageSize
+    }
+    rowsPerPageOptions={[
+     10,
+     25,
+     50,
+     100,
+    ]}
+    onPageChange={
+     (_,page) =>
+      props.onPageChange(
+       page,
+      )
+    }
+    onRowsPerPageChange={
+     event =>
+      props.onPageSizeChange(
+       Number(
+        event.target.value,
+       ),
+      )
+    }
+    labelRowsPerPage="Artifacts per page"
+   />
+
+  </Stack>
+
+ )
 
 }

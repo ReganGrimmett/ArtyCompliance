@@ -1,42 +1,208 @@
-﻿import {
-  createArtifactDefinition,
-  saveArtifactDefinitionDraft,
-  retireArtifactDefinition,
+import {
+ createArtifactDefinition,
+ saveArtifactDefinitionDraft,
+ retireArtifactDefinition,
+ deleteArtifactDefinition,
 } from "../../../services/api/artifactDefinitions"
 
-export async function createArtifactWorkspaceDefinition(
-  organizationId:string,
-  request:any,
+import type {
+ ArtifactDefinitionDraft,
+} from "../../../services/api/artifactDefinitions"
+
+
+type ArtifactWorkspaceMinimalDraft =
+ Pick<
+  ArtifactDefinitionDraft,
+  "name"
+ >
+
+
+type ArtifactWorkspaceRegistryCreateRequest = {
+
+ key:string
+
+ sourceType?:string
+
+ sourceOrganizationId?:string | null
+
+}
+
+
+type ArtifactWorkspaceNestedDraftCreateRequest = {
+
+ key?:string
+
+ sourceType?:string
+
+ sourceOrganizationId?:string | null
+
+ draft:
+  ArtifactDefinitionDraft |
+  ArtifactWorkspaceMinimalDraft
+
+}
+
+
+export type ArtifactWorkspaceDefinitionRequest =
+ ArtifactDefinitionDraft |
+ ArtifactWorkspaceRegistryCreateRequest |
+ ArtifactWorkspaceNestedDraftCreateRequest
+
+
+function createArtifactWorkspaceKey(
+ value:string,
 ){
 
-  const registry =
-    await createArtifactDefinition(
-      organizationId,
-      {
-        key:
-          request.name
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g,"-")
-            .replace(/^-|-$/g,""),
-
-        sourceType:
-          "Customer",
-
-        sourceOrganizationId:
-          organizationId,
-      },
-    )
+ const key =
+  value
+   .trim()
+   .toLowerCase()
+   .replace(
+    /[^a-z0-9]+/g,
+    "-",
+   )
+   .replace(
+    /^-|-$/g,
+    "",
+   )
 
 
-  await saveArtifactDefinitionDraft(
-    organizationId,
-    registry.id,
-    registry.concurrencyToken,
-    request,
+ if(!key){
+
+  throw new Error(
+   "Artifact definition requires a valid name or key.",
+  )
+
+ }
+
+
+ return key
+
+}
+
+
+function isCompleteArtifactDefinitionDraft(
+ draft:
+  ArtifactDefinitionDraft |
+  ArtifactWorkspaceMinimalDraft,
+):draft is ArtifactDefinitionDraft {
+
+ return "artifactType" in draft
+
+}
+
+
+export async function createArtifactWorkspaceDefinition(
+ organizationId:string,
+ request:ArtifactWorkspaceDefinitionRequest,
+){
+
+ if(!organizationId.trim()){
+
+  throw new Error(
+   "Organization context is required.",
+  )
+
+ }
+
+
+ const requestedKey =
+  "key" in request
+   ? request.key
+   : undefined
+
+
+ const requestName =
+  "name" in request
+   ? request.name
+   :
+  "draft" in request
+   ? request.draft.name
+   : requestedKey
+
+
+ if(
+  !requestedKey?.trim() &&
+  !requestName?.trim()
+ ){
+
+  throw new Error(
+   "Artifact definition requires a name or key.",
+  )
+
+ }
+
+
+ let draft:
+  ArtifactDefinitionDraft |
+  undefined
+
+
+ if("name" in request){
+
+  draft =
+   request
+
+ }
+ else if("draft" in request){
+
+  if(
+   !isCompleteArtifactDefinitionDraft(
+    request.draft,
+   )
+  ){
+
+   throw new Error(
+    "Artifact definition draft is incomplete.",
+   )
+
+  }
+
+
+  draft =
+   request.draft
+
+ }
+
+
+ const registry =
+  await createArtifactDefinition(
+   organizationId,
+   {
+    key:
+     requestedKey?.trim() ||
+     createArtifactWorkspaceKey(
+      requestName!,
+     ),
+
+    sourceType:
+     "sourceType" in request
+      ? request.sourceType ??
+        "Customer"
+      : "Customer",
+
+    sourceOrganizationId:
+     "sourceOrganizationId" in request
+      ? request.sourceOrganizationId ??
+        organizationId
+      : organizationId,
+   },
   )
 
 
-  return registry
+ if(draft){
+
+  await saveArtifactDefinitionDraft(
+   organizationId,
+   registry.id,
+   registry.concurrencyToken,
+   draft,
+  )
+
+ }
+
+
+ return registry
 
 }
 
@@ -119,6 +285,14 @@ export async function createArtifactUploadIntent(
    */
 
   return {
+
+    uploadSessionRequired:true,
+
+    artifactDefinitionId:
+      input.artifactDefinitionId,
+
+    fileName:
+      input.fileName,
 
     uploadIntentId:
       crypto.randomUUID(),
@@ -211,21 +385,14 @@ export async function updateArtifactWorkspaceDefinition(
   organizationId:string,
   definitionId:string,
   concurrencyToken:string,
-  draft:unknown,
+  draft:ArtifactDefinitionDraft,
 ){
-
-  const {
-    saveArtifactDefinitionDraft,
-  } = await import(
-    "../../../services/api/artifactDefinitions"
-  )
-
 
   return saveArtifactDefinitionDraft(
     organizationId,
     definitionId,
     concurrencyToken,
-    draft as any,
+    draft,
   )
 
 }
@@ -238,18 +405,10 @@ export async function deleteArtifactWorkspaceDefinition(
   concurrencyToken:string,
 ){
 
-  const {
-    retireArtifactDefinition,
-  } = await import(
-    "../../../services/api/artifactDefinitions"
-  )
-
-
-  return retireArtifactDefinition(
+  return deleteArtifactDefinition(
     organizationId,
     definitionId,
     concurrencyToken,
   )
 
 }
-

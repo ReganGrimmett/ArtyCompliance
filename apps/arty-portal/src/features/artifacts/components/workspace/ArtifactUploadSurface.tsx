@@ -1,4 +1,4 @@
-﻿import {
+import {
   Stack,
   Button,
   Typography,
@@ -96,7 +96,7 @@ setUploadMessage(
 )
 
 }
-catch(error){
+catch {
 
 setUploadError(
 "Artifact upload failed.",
@@ -235,4 +235,3 @@ Upload
 )
 
 }
-

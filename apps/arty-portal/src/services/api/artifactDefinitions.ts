@@ -1,4 +1,4 @@
-﻿import {
+import {
   isAxiosError,
 } from 'axios'
 
@@ -218,7 +218,6 @@ export async function createArtifactDefinition(
   },
 ) {
   try {
-
     const response =
       await apiClient.post<
         ArtifactDefinitionRegistryState
@@ -230,17 +229,19 @@ export async function createArtifactDefinition(
       )
 
     return response.data
-
-  }
-  catch(error:any){
+  } catch (error: unknown) {
+    const diagnostic =
+      isAxiosError(error)
+        ? error.response?.data ??
+          error.message
+        : error
 
     console.error(
-      "CREATE ARTIFACT DEFINITION API ERROR",
-      JSON.stringify(error.response?.data ?? error, null, 2),
+      'CREATE ARTIFACT DEFINITION API ERROR',
+      diagnostic,
     )
 
     throw error
-
   }
 }
 
@@ -306,3 +307,61 @@ export async function retireArtifactDefinition(
   return response.data
 }
 
+export type ArtifactDefinitionRemovalAction =
+  | "Delete"
+  | "Retire"
+  | "None"
+
+
+export type ArtifactDefinitionRemovalPlan = {
+  artifactDefinitionId:string
+  action:ArtifactDefinitionRemovalAction
+  reason:string
+}
+
+
+export type ArtifactDefinitionDeletionResult = {
+  artifactDefinitionId:string
+  key:string
+  deletedAtUtc:string
+}
+
+
+export async function getArtifactDefinitionRemovalPlan(
+  organizationId:string,
+  definitionId:string,
+){
+  const response =
+    await apiClient.get<
+      ArtifactDefinitionRemovalPlan
+    >(
+      `${artifactDefinitionBase(
+        organizationId,
+      )}/${definitionId}/removal-plan`,
+    )
+
+  return response.data
+}
+
+
+export async function deleteArtifactDefinition(
+  organizationId:string,
+  definitionId:string,
+  expectedConcurrencyToken:string,
+){
+  const response =
+    await apiClient.delete<
+      ArtifactDefinitionDeletionResult
+    >(
+      `${artifactDefinitionBase(
+        organizationId,
+      )}/${definitionId}`,
+      {
+        params:{
+          expectedConcurrencyToken,
+        },
+      },
+    )
+
+  return response.data
+}

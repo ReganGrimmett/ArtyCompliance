@@ -250,7 +250,7 @@ public sealed class
         {
             throw Conflict(
                 "artimation.evidence.resolved_mapping_missing",
-                "The assessment requirement has no resolved control or requirement associations.");
+                "The assessment requirement has no resolved Objective/SubObjective associations.");
         }
 
         var collectionVersionNumber =
