@@ -19,16 +19,12 @@ export type ArtifactTypeDefinition = {
   name: string
   description: string | null
   isActive: boolean
-  createdByUserId: string
   createdAtUtc: string
-  updatedByUserId: string | null
-  updatedAtUtc: string | null
+  updatedAtUtc: string
   concurrencyToken: string
 }
 
 export type CreateArtifactTypeRequest = {
-  scope: ArtifactTypeScope
-  stableKey: string
   name: string
   description: string | null
 }

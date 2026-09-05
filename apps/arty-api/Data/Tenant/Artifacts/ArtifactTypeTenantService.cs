@@ -163,52 +163,49 @@ public sealed class ArtifactTypeTenantService
         ArgumentNullException.ThrowIfNull(
             command);
 
-
         EnsureTarget(
             command.TargetOrganizationId);
-
 
         ValidateActor(
             command.Actor);
 
-
         ValidateScope(
             command.Scope);
-
-
-        var stableKey =
-            NormalizeStableKey(
-                command.StableKey);
-
 
         var name =
             NormalizeRequiredName(
                 command.Name);
 
-
         var description =
             NormalizeDescription(
                 command.Description);
 
+        var normalizedName =
+            name.ToUpperInvariant();
 
-        var duplicate =
+        var duplicateName =
             await _db.ArtifactTypeDefinitions
+                .AsNoTracking()
                 .AnyAsync(
                     x =>
                         x.TargetOrganizationId ==
                             command.TargetOrganizationId &&
-                        x.StableKey ==
-                            stableKey,
+                        x.Name.ToUpper() ==
+                            normalizedName,
                     cancellationToken);
 
-
-        if (duplicate)
+        if (duplicateName)
         {
             throw Validation(
-                "artifact_type.stable_key_conflict",
-                "An Artifact Type with this stable key already exists. Reactivate the existing type instead of creating a duplicate.");
+                "artifact_type.name_conflict",
+                "An Artifact Type with this name already exists. Reactivate or rename the existing type instead of creating a duplicate.");
         }
 
+        var stableKey =
+            await GenerateStableKeyAsync(
+                command.TargetOrganizationId,
+                name,
+                cancellationToken);
 
         var ownerOrganizationId =
             ResolveOwnerOrganizationId(
@@ -216,15 +213,12 @@ public sealed class ArtifactTypeTenantService
                 command.Scope,
                 command.Actor);
 
-
         var userId =
             RequireUserId(
                 command.Actor);
 
-
         var now =
             DateTime.UtcNow;
-
 
         var value =
             new ArtifactTypeDefinition
@@ -266,14 +260,11 @@ public sealed class ArtifactTypeTenantService
                     Guid.NewGuid()
             };
 
-
         EnsureOwnershipConsistency(
             value);
 
-
         _db.ArtifactTypeDefinitions.Add(
             value);
-
 
         AddAudit(
             value,
@@ -285,18 +276,20 @@ public sealed class ArtifactTypeTenantService
                 value.Name,
                 value.Scope,
                 value.OwnerOrganizationId,
-                value.IsActive
+                value.IsActive,
+                StableKeyGeneratedByServer =
+                    true
             },
             now);
-
 
         await SaveAsync(
             cancellationToken);
 
-
         return Project(
             value);
     }
+
+
 
 
     public async Task<ArtifactTypeDefinitionResult>
@@ -767,20 +760,32 @@ public sealed class ArtifactTypeTenantService
         ArgumentNullException.ThrowIfNull(
             actor);
 
-
         if (
             !actor.UserId.HasValue ||
             actor.UserId.Value ==
                 Guid.Empty ||
             string.IsNullOrWhiteSpace(
-                actor.AccessPath)
-        )
+                actor.AccessPath))
         {
             throw Validation(
                 "artifact_type.actor_invalid",
                 "Artifact Type operations require an attributed security context.");
         }
+
+        if (
+            string.Equals(
+                actor.AccessPath,
+                "ExternalGrant",
+                StringComparison.Ordinal))
+        {
+            throw Validation(
+                "artifact_type.external_grant_denied",
+                "External grants cannot manage Artifact Type configuration.");
+        }
     }
+
+
+
 
 
     private static Guid RequireUserId(
@@ -791,6 +796,63 @@ public sealed class ArtifactTypeTenantService
 
 
         return actor.UserId!.Value;
+    }
+
+
+    private async Task<string> GenerateStableKeyAsync(
+        Guid targetOrganizationId,
+        string displayName,
+        CancellationToken cancellationToken)
+    {
+        var baseKey =
+            GovernedStableKeyGenerator.CreateBase(
+                displayName,
+                128);
+
+        var existing =
+            await _db.ArtifactTypeDefinitions
+                .AsNoTracking()
+                .Where(
+                    x =>
+                        x.TargetOrganizationId ==
+                            targetOrganizationId)
+                .Select(
+                    x => x.StableKey)
+                .ToListAsync(
+                    cancellationToken);
+
+        var reserved =
+            existing.ToHashSet(
+                StringComparer.Ordinal);
+
+        if (!reserved.Contains(
+                baseKey))
+        {
+            return baseKey;
+        }
+
+        for (
+            var ordinal = 2;
+            ordinal < int.MaxValue;
+            ordinal++)
+        {
+            var candidate =
+                GovernedStableKeyGenerator
+                    .WithOrdinalSuffix(
+                        baseKey,
+                        ordinal,
+                        128);
+
+            if (!reserved.Contains(
+                    candidate))
+            {
+                return candidate;
+            }
+        }
+
+        throw Validation(
+            "artifact_type.stable_key_exhausted",
+            "A unique Artifact Type stable key could not be generated.");
     }
 
 

@@ -59,10 +59,63 @@ export type OrganizationArtifactAssessmentUse = {
   linkedAtUtc: string
 }
 
+export type OrganizationArtifactApplicabilityValueSelection = {
+  valueId: string
+  stableKey: string
+  name: string
+}
+
+export type OrganizationArtifactApplicabilitySelection = {
+  definitionId: string
+  stableKey: string
+  name: string
+  selectionMode:
+    | 'Single'
+    | 'Multiple'
+  values:
+    OrganizationArtifactApplicabilityValueSelection[]
+}
+
+export type OrganizationArtifactApplicabilitySelectionInput = {
+  definitionId: string
+  valueIds: readonly string[]
+}
+
+export type ReplaceOrganizationArtifactApplicabilityRequest = {
+  expectedConcurrencyToken: string
+  selections:
+    readonly OrganizationArtifactApplicabilitySelectionInput[]
+}
+
+export type OrganizationArtifactApplicabilityMutationResult = {
+  artifactId: string
+  concurrencyToken: string
+  applicability:
+    OrganizationArtifactApplicabilitySelection[]
+}
+
+export type CreateOrganizationArtifactRequest = {
+  name: string
+  description?: string | null
+  artifactType?: string | null
+  collectionMethod?: string | null
+  sourceType?: string | null
+  sourceSystem?: string | null
+  artifactDefinitionId?: string | null
+  artifactDefinitionVersionId?: string | null
+  originOperationId?: string | null
+  metadataJson?: string | null
+  provenanceJson?: string | null
+  applicabilitySelections?:
+    readonly OrganizationArtifactApplicabilitySelectionInput[]
+}
+
 export type OrganizationArtifactDetail = {
   artifact: OrganizationArtifactLibraryItem
   assessmentUses:
     OrganizationArtifactAssessmentUse[]
+  applicability?:
+    OrganizationArtifactApplicabilitySelection[]
 }
 
 export type OrganizationArtifactLibraryQuery = {
@@ -77,6 +130,8 @@ export type OrganizationArtifactLibraryQuery = {
   assessmentUsage?: 'used' | 'unused'
   updatedWithinDays?: number
   sourceType?: string
+  applicability?: readonly string[]
+
   sortField?: OrganizationArtifactLibrarySortField
   sortDirection?: OrganizationArtifactLibrarySortDirection
 }
@@ -216,6 +271,21 @@ export function buildOrganizationArtifactLibraryQuery(
     query.sourceType,
   )
 
+  for (
+    const applicabilityFilter
+    of query.applicability ?? []
+  ) {
+    const normalized =
+      applicabilityFilter.trim()
+
+    if (normalized) {
+      params.append(
+        'applicability',
+        normalized,
+      )
+    }
+  }
+
   setTextQueryParameter(
     params,
     'sortField',
@@ -253,6 +323,24 @@ export async function listOrganizationArtifacts(
   return response.data
 }
 
+export async function createOrganizationArtifact(
+  organizationId: string,
+  request:
+    CreateOrganizationArtifactRequest,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactLibraryItem
+    >(
+      organizationArtifactLibraryBase(
+        organizationId,
+      ),
+      request,
+    )
+
+  return response.data
+}
+
 export async function getOrganizationArtifact(
   organizationId: string,
   artifactId: string,
@@ -265,6 +353,26 @@ export async function getOrganizationArtifact(
         organizationId,
         artifactId,
       ),
+    )
+
+  return response.data
+}
+
+export async function replaceOrganizationArtifactApplicability(
+  organizationId: string,
+  artifactId: string,
+  request:
+    ReplaceOrganizationArtifactApplicabilityRequest,
+) {
+  const response =
+    await apiClient.put<
+      OrganizationArtifactApplicabilityMutationResult
+    >(
+      `${organizationArtifactLibraryItemRoute(
+        organizationId,
+        artifactId,
+      )}/applicability`,
+      request,
     )
 
   return response.data

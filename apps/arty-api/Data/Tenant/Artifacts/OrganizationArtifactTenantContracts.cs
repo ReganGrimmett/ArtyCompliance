@@ -16,7 +16,8 @@ public sealed record OrganizationArtifactLibraryQuery(
     int? UpdatedWithinDays = null,
     string? SourceType = null,
     string? SortField = null,
-    string? SortDirection = null);
+    string? SortDirection = null,
+    IReadOnlyList<string>? ApplicabilityFilters = null);
 
 public sealed record CreateOrganizationArtifactCommand(
     Guid TargetOrganizationId,
@@ -31,7 +32,10 @@ public sealed record CreateOrganizationArtifactCommand(
     Guid? OriginOperationId,
     string? MetadataJson,
     string? ProvenanceJson,
-    DefinitionActorContext Actor);
+    DefinitionActorContext Actor,
+    IReadOnlyList<
+        OrganizationArtifactApplicabilitySelectionInput>?
+        ApplicabilitySelections = null);
 
 public sealed record LinkOrganizationArtifactToAssessmentCommand(
     Guid TargetOrganizationId,
@@ -86,7 +90,10 @@ public sealed record OrganizationArtifactAssessmentUseResult(
 public sealed record OrganizationArtifactDetailResult(
     OrganizationArtifactLibraryItemResult Artifact,
     IReadOnlyList<OrganizationArtifactAssessmentUseResult>
-        AssessmentUses);
+        AssessmentUses,
+    IReadOnlyList<
+        OrganizationArtifactApplicabilitySelectionResult>?
+        Applicability = null);
 
 public sealed record OrganizationArtifactAssessmentLinkResult(
     Guid AssociationId,

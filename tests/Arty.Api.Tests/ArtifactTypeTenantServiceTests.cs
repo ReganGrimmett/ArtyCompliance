@@ -216,11 +216,9 @@ public sealed class ArtifactTypeTenantServiceTests
             actor.AccessGrantId,
             audit.AccessGrantId);
     }
-
-
     [Fact]
     public async Task
-        DuplicateStableKey_RemainsReservedAfterDeactivation()
+        GeneratedStableKey_RemainsReservedAfterDeactivation()
     {
         await using var db =
             CreateDb();
@@ -236,17 +234,15 @@ public sealed class ArtifactTypeTenantServiceTests
             new ArtifactTypeTenantService(
                 db);
 
-
         var created =
             await service.CreateAsync(
                 new CreateArtifactTypeCommand(
                     targetOrganizationId,
                     ArtifactTypeScopes.Organization,
-                    "security-export",
+                    "legacy-caller-value-is-ignored",
                     "Security Export",
                     null,
                     actor));
-
 
         _ =
             await service.SetActiveAsync(
@@ -257,28 +253,31 @@ public sealed class ArtifactTypeTenantServiceTests
                     false,
                     actor));
 
-
-        var exception =
-            await Assert.ThrowsAsync<
-                ArtifactTypeValidationException>(
-                () =>
-                    service.CreateAsync(
-                        new CreateArtifactTypeCommand(
-                            targetOrganizationId,
-                            ArtifactTypeScopes.Organization,
-                            "security-export",
-                            "Replacement Security Export",
-                            null,
-                            actor)));
-
+        var replacement =
+            await service.CreateAsync(
+                new CreateArtifactTypeCommand(
+                    targetOrganizationId,
+                    ArtifactTypeScopes.Organization,
+                    "security-export",
+                    "Security-Export",
+                    null,
+                    actor));
 
         Assert.Equal(
-            "artifact_type.stable_key_conflict",
-            exception.Code);
+            "security-export",
+            created.StableKey);
 
-        Assert.Single(
-            db.ArtifactTypeDefinitions);
+        Assert.Equal(
+            "security-export-2",
+            replacement.StableKey);
+
+        Assert.Equal(
+            2,
+            await db.ArtifactTypeDefinitions
+                .CountAsync());
     }
+
+
 
 
     [Fact]

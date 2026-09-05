@@ -1693,6 +1693,126 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("artifacts", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactApplicabilityConfigurationAuditEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtifactApplicabilityDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ArtifactApplicabilityValueId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArtifactApplicabilityValueId");
+
+                    b.HasIndex("ArtifactApplicabilityDefinitionId", "OccurredAtUtc")
+                        .HasDatabaseName("IX_artifact_applicability_configuration_audit_events_Artifact~1");
+
+                    b.HasIndex("TargetOrganizationId", "OccurredAtUtc");
+
+                    b.ToTable("artifact_applicability_configuration_audit_events", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactApplicabilityDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("SelectionMode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("StableKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TargetOrganizationId", "StableKey")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "IsArchived", "IsActive", "DisplayOrder");
+
+                    b.ToTable("artifact_applicability_definitions", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactApplicabilitySettings", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1723,6 +1843,67 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsUnique();
 
                     b.ToTable("artifact_applicability_settings", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactApplicabilityValue", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtifactApplicabilityDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("StableKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArtifactApplicabilityDefinitionId", "StableKey")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "ArtifactApplicabilityDefinitionId", "IsArchived", "IsActive", "DisplayOrder");
+
+                    b.ToTable("artifact_applicability_values", (string)null);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactCollection", b =>
@@ -6913,6 +7094,88 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("in_scope_technology_definitions", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.OrganizationArtifactApplicabilitySelection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AddedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("AddedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtifactApplicabilityDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtifactApplicabilityValueId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtifactId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DefinitionNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("DefinitionStableKeySnapshot")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("SelectionModeSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ValueNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ValueStableKeySnapshot")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArtifactApplicabilityDefinitionId");
+
+                    b.HasIndex("ArtifactApplicabilityValueId")
+                        .HasDatabaseName("IX_organization_artifact_applicability_selections_ArtifactApp~1");
+
+                    b.HasIndex("ArtifactId", "ArtifactApplicabilityDefinitionId", "ArtifactApplicabilityValueId")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "ArtifactApplicabilityDefinitionId", "ArtifactApplicabilityValueId", "ArtifactId");
+
+                    b.HasIndex("TargetOrganizationId", "DefinitionStableKeySnapshot", "ValueStableKeySnapshot", "ArtifactId")
+                        .HasDatabaseName("IX_organization_artifact_applicability_selections_TargetOrgan~1");
+
+                    b.ToTable("organization_artifact_applicability_selections", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.OrganizationContact", b =>
                 {
                     b.Property<Guid>("Id")
@@ -10539,6 +10802,30 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Navigation("Assessment");
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactApplicabilityConfigurationAuditEvent", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactApplicabilityDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("ArtifactApplicabilityDefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactApplicabilityValue", null)
+                        .WithMany()
+                        .HasForeignKey("ArtifactApplicabilityValueId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_artifact_applicability_configuration_audit_events_artifact~1");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactApplicabilityValue", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactApplicabilityDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("ArtifactApplicabilityDefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactCollection", b =>
                 {
                     b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
@@ -11466,6 +11753,28 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired();
 
                     b.Navigation("Framework");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.OrganizationArtifactApplicabilitySelection", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactApplicabilityDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("ArtifactApplicabilityDefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactApplicabilityValue", null)
+                        .WithMany()
+                        .HasForeignKey("ArtifactApplicabilityValueId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_organization_artifact_applicability_selections_artifact_ap~1");
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Artifact", null)
+                        .WithMany()
+                        .HasForeignKey("ArtifactId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.TechnologyConnectorCapability", b =>

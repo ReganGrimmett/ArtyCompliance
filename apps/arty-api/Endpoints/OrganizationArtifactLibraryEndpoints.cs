@@ -35,6 +35,12 @@ public static class OrganizationArtifactLibraryEndpoints
             .RequirePermission(
                 ArtyPermissions.Artifact.View);
 
+        group.MapPut(
+                "/{artifactId:guid}/applicability",
+                ReplaceApplicabilityAsync)
+            .RequirePermission(
+                ArtyPermissions.Artifact.Upload);
+
         group.MapPost(
                 "/{artifactId:guid}/assessments/{assessmentId:guid}/link",
                 LinkToAssessmentAsync)
@@ -57,6 +63,7 @@ public static class OrganizationArtifactLibraryEndpoints
         string? sourceType,
         string? sortField,
         string? sortDirection,
+        string[]? applicability,
         TenantDbContextResolver resolver,
         ICurrentSecurityContext securityContext,
         CancellationToken cancellationToken)
@@ -103,7 +110,8 @@ public static class OrganizationArtifactLibraryEndpoints
                             updatedWithinDays,
                             sourceType,
                             sortField,
-                            sortDirection),
+                            sortDirection,
+                            applicability),
                         cancellationToken)));
     }
 
@@ -200,13 +208,61 @@ public static class OrganizationArtifactLibraryEndpoints
                             request.OriginOperationId,
                             request.MetadataJson,
                             request.ProvenanceJson,
-                            actor.Actor),
+                            actor.Actor,
+                            request.ApplicabilitySelections),
                         cancellationToken);
 
                 return Results.Created(
                     $"/api/organizations/{organizationId}/artifacts/library/{result.ArtifactId}",
                     result);
             });
+    }
+
+    private static async Task<IResult>
+        ReplaceApplicabilityAsync(
+            Guid organizationId,
+            Guid artifactId,
+            ReplaceOrganizationArtifactApplicabilityRequest request,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            CancellationToken cancellationToken)
+    {
+        var actor =
+            await ResolveActorAsync(
+                organizationId,
+                null,
+                allowAssessmentScope:
+                    false,
+                securityContext,
+                cancellationToken);
+
+        if (actor.Actor is null)
+        {
+            return actor.Failure!;
+        }
+
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var service =
+            new OrganizationArtifactTenantService(
+                db);
+
+        return await ExecuteAsync(
+            async () =>
+                Results.Ok(
+                    await service.ReplaceApplicabilityAsync(
+                        new ReplaceOrganizationArtifactApplicabilityCommand(
+                            organizationId,
+                            artifactId,
+                            request.ExpectedConcurrencyToken,
+                            request.Selections ??
+                                Array.Empty<
+                                    OrganizationArtifactApplicabilitySelectionInput>(),
+                            actor.Actor),
+                        cancellationToken)));
     }
 
     private static async Task<IResult>
@@ -383,9 +439,20 @@ public sealed record CreateOrganizationArtifactRequest(
     Guid? ArtifactDefinitionVersionId,
     Guid? OriginOperationId,
     string? MetadataJson,
-    string? ProvenanceJson);
+    string? ProvenanceJson,
+    IReadOnlyList<
+        OrganizationArtifactApplicabilitySelectionInput>?
+        ApplicabilitySelections = null);
 
 public sealed record LinkOrganizationArtifactRequest(
     Guid? ArtifactVersionId,
     IReadOnlyList<Guid>? AssessmentFrameworkNodeIds,
     string? LinkReason);
+
+
+public sealed record
+    ReplaceOrganizationArtifactApplicabilityRequest(
+        Guid ExpectedConcurrencyToken,
+        IReadOnlyList<
+            OrganizationArtifactApplicabilitySelectionInput>?
+            Selections);

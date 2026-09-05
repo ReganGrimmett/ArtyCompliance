@@ -1,8 +1,6 @@
 using Arty.Api.Data.Tenant.Definitions;
 
-
 namespace Arty.Api.Data.Tenant.Artifacts;
-
 
 public static class ArtifactTypeScopes
 {
@@ -11,7 +9,6 @@ public static class ArtifactTypeScopes
 
     public const string Provider =
         "Provider";
-
 
     public static bool IsSupported(
         string? value) =>
@@ -25,15 +22,80 @@ public static class ArtifactTypeScopes
             StringComparison.Ordinal);
 }
 
+public sealed record CreateArtifactTypeCommand
+{
+    public CreateArtifactTypeCommand(
+        Guid targetOrganizationId,
+        string name,
+        string? description,
+        DefinitionActorContext actor)
+    {
+        TargetOrganizationId =
+            targetOrganizationId;
 
-public sealed record CreateArtifactTypeCommand(
-    Guid TargetOrganizationId,
-    string Scope,
-    string StableKey,
-    string Name,
-    string? Description,
-    DefinitionActorContext Actor);
+        Scope =
+            ArtifactTypeScopes.Organization;
 
+        Name =
+            name;
+
+        Description =
+            description;
+
+        Actor =
+            actor;
+    }
+
+    /*
+     * Internal compatibility constructor.
+     *
+     * Provider scope remains a supported persistence/security
+     * boundary for previously established provider-managed
+     * definitions. StableKey is intentionally ignored by the
+     * service because identity is now generated server-side.
+     *
+     * The public Artifact Settings API does not expose either
+     * Scope or StableKey.
+     */
+    public CreateArtifactTypeCommand(
+        Guid targetOrganizationId,
+        string scope,
+        string stableKey,
+        string name,
+        string? description,
+        DefinitionActorContext actor)
+    {
+        TargetOrganizationId =
+            targetOrganizationId;
+
+        Scope =
+            scope;
+
+        LegacyStableKey =
+            stableKey;
+
+        Name =
+            name;
+
+        Description =
+            description;
+
+        Actor =
+            actor;
+    }
+
+    public Guid TargetOrganizationId { get; init; }
+
+    public string Scope { get; init; }
+
+    public string? LegacyStableKey { get; init; }
+
+    public string Name { get; init; }
+
+    public string? Description { get; init; }
+
+    public DefinitionActorContext Actor { get; init; }
+}
 
 public sealed record UpdateArtifactTypeCommand(
     Guid TargetOrganizationId,
@@ -43,14 +105,12 @@ public sealed record UpdateArtifactTypeCommand(
     string? Description,
     DefinitionActorContext Actor);
 
-
 public sealed record SetArtifactTypeActiveCommand(
     Guid TargetOrganizationId,
     Guid ArtifactTypeDefinitionId,
     Guid ExpectedConcurrencyToken,
     bool IsActive,
     DefinitionActorContext Actor);
-
 
 public sealed record ArtifactTypeDefinitionResult(
     Guid Id,
@@ -65,7 +125,6 @@ public sealed record ArtifactTypeDefinitionResult(
     DateTime UpdatedAtUtc,
     Guid ConcurrencyToken);
 
-
 public sealed record ArtifactTypeAuditResult(
     Guid Id,
     Guid TargetOrganizationId,
@@ -79,7 +138,6 @@ public sealed record ArtifactTypeAuditResult(
     string MetadataJson,
     DateTime OccurredAtUtc);
 
-
 public sealed class ArtifactTypeValidationException
     : Exception
 {
@@ -92,10 +150,8 @@ public sealed class ArtifactTypeValidationException
             code;
     }
 
-
     public string Code { get; }
 }
-
 
 public sealed class ArtifactTypeNotFoundException
     : Exception
@@ -106,7 +162,6 @@ public sealed class ArtifactTypeNotFoundException
     {
     }
 }
-
 
 public sealed class ArtifactTypeConcurrencyException
     : Exception

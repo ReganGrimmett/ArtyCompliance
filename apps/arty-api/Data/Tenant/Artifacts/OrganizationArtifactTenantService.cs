@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data.Tenant.Artifacts;
 
-public sealed class OrganizationArtifactTenantService
+public sealed partial class OrganizationArtifactTenantService
 {
     private const string OrganizationOwnershipKind =
         "Organization";
@@ -193,6 +193,12 @@ public sealed class OrganizationArtifactTenantService
                     artifact =>
                         !artifact.IsDeleted);
         }
+
+        artifactQuery =
+            ApplyApplicabilityFilters(
+                artifactQuery,
+                request.TargetOrganizationId,
+                request.ApplicabilityFilters);
 
         var query =
             artifactQuery
@@ -764,6 +770,12 @@ public sealed class OrganizationArtifactTenantService
                 artifact,
                 cancellationToken);
 
+        var applicability =
+            await LoadArtifactApplicabilityAsync(
+                targetOrganizationId,
+                artifact.Id,
+                cancellationToken);
+
         var associations =
             await _db.AssessmentArtifactAssociations
                 .AsNoTracking()
@@ -788,7 +800,8 @@ public sealed class OrganizationArtifactTenantService
             return new OrganizationArtifactDetailResult(
                 item,
                 Array.Empty<
-                    OrganizationArtifactAssessmentUseResult>());
+                    OrganizationArtifactAssessmentUseResult>(),
+                applicability);
         }
 
         var associationIds =
@@ -853,7 +866,8 @@ public sealed class OrganizationArtifactTenantService
 
         return new OrganizationArtifactDetailResult(
             item,
-            uses);
+            uses,
+            applicability);
     }
 
     public async Task<OrganizationArtifactLibraryItemResult>
@@ -947,6 +961,10 @@ public sealed class OrganizationArtifactTenantService
                 command.ProvenanceJson,
                 "Artifact provenance");
 
+        var applicabilityIntent =
+            NormalizeApplicabilitySelectionInputs(
+                command.ApplicabilitySelections);
+
         if (command.OriginOperationId.HasValue)
         {
             if (
@@ -980,11 +998,22 @@ public sealed class OrganizationArtifactTenantService
                     metadataJson,
                     provenanceJson);
 
+                await EnsureApplicabilityIntentMatchesAsync(
+                    existing.Id,
+                    applicabilityIntent,
+                    cancellationToken);
+
+
                 return await ProjectItemAsync(
                     existing,
                     cancellationToken);
             }
         }
+        var applicabilityPlan =
+            await ValidateApplicabilitySelectionsAsync(
+                command.TargetOrganizationId,
+                applicabilityIntent,
+                cancellationToken);
 
         var now =
             DateTime.UtcNow;
@@ -1053,6 +1082,13 @@ public sealed class OrganizationArtifactTenantService
         _db.Artifacts.Add(
             artifact);
 
+        AddApplicabilitySelectionRows(
+            artifact.Id,
+            command.TargetOrganizationId,
+            applicabilityPlan,
+            command.Actor,
+            now);
+
         AddAudit(
             command.TargetOrganizationId,
             null,
@@ -1071,7 +1107,11 @@ public sealed class OrganizationArtifactTenantService
                 artifact.ArtifactDefinitionVersionId,
                 artifact.OriginOperationId,
                 OwnershipKind =
-                    artifact.OwnershipKind
+                    artifact.OwnershipKind,
+
+                Applicability =
+                    ToApplicabilityAuditDetails(
+                        applicabilityPlan)
             },
             now);
 
@@ -1120,6 +1160,12 @@ public sealed class OrganizationArtifactTenantService
                     command.ArtifactDefinitionVersionId,
                     metadataJson,
                     provenanceJson);
+
+                await EnsureApplicabilityIntentMatchesAsync(
+                    raced.Id,
+                    applicabilityIntent,
+                    cancellationToken);
+
 
                 return await ProjectItemAsync(
                     raced,

@@ -5,10 +5,6 @@ import {
   updateArtifactType,
 } from '../../../services/api/artifactTypes'
 
-import type {
-  ArtifactTypeScope,
-} from '../../../services/api/artifactTypes'
-
 export class ArtifactTypeSettingsService {
   static async listAvailableArtifactTypes(
     organizationId: string,
@@ -32,8 +28,6 @@ export class ArtifactTypeSettingsService {
   static async createArtifactType(
     organizationId: string,
     request: {
-      scope: ArtifactTypeScope
-      stableKey: string
       name: string
       description: string | null
     },

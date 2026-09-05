@@ -31,6 +31,10 @@ import type {
  OrganizationArtifactLibraryItem,
 } from "../../../../services/api/organizationArtifacts"
 
+import type {
+ ArtifactApplicabilityDefinition,
+} from "../../../../services/api/artifactApplicabilityConfiguration"
+
 import {
  useArtySession,
 } from "../../../../auth/ArtySessionContext"
@@ -62,6 +66,10 @@ import {
 } from "../../services/artifactWorkspaceService"
 
 import {
+ ArtifactApplicabilitySettingsService,
+} from "../../services/artifactApplicabilitySettingsService"
+
+import {
  deleteArtifactWorkspaceDefinition,
  retireArtifactWorkspaceDefinition,
 } from "../../models/artifactWorkspaceCommands"
@@ -87,6 +95,7 @@ import {
 import ArtifactInventoryFilters from "./ArtifactInventoryFilters"
 
 import {
+ buildArtifactApplicabilityFilterTokens,
  defaultArtifactInventorySort,
  emptyOrganizationArtifactFilters,
  type ArtifactInventorySort,
@@ -148,20 +157,14 @@ export default function ArtifactWorkspaceExperience(){
    : "inventory"
 
 
- const providerActorOrganizationId =
-  context?.accessPath ===
-    "ProviderDelegated" &&
-  context.actorOrganizationId &&
-  context.actorOrganizationId !==
-    organizationId
-   ? context.actorOrganizationId
-   : null
-
-
- const canCreateProviderScope =
-  Boolean(
-   providerActorOrganizationId,
-  )
+  const providerActorOrganizationId =
+   context?.accessPath ===
+     "ProviderDelegated" &&
+   context?.actorOrganizationId &&
+   context.actorOrganizationId !==
+     organizationId
+    ? context.actorOrganizationId
+    : null
 
 
  const [
@@ -273,6 +276,16 @@ export default function ArtifactWorkspaceExperience(){
 
 
  const [
+  applicabilityDefinitions,
+  setApplicabilityDefinitions,
+ ] = useState<
+  ArtifactApplicabilityDefinition[]
+ >(
+  [],
+ )
+
+
+ const [
   workspaceDefinitions,
   setWorkspaceDefinitions,
  ] = useState<OrganizationArtifactLibraryItem[]>(
@@ -358,6 +371,10 @@ export default function ArtifactWorkspaceExperience(){
       [],
      )
 
+     setApplicabilityDefinitions(
+      [],
+     )
+
      setArtifactTotalCount(
       0,
      )
@@ -396,9 +413,16 @@ export default function ArtifactWorkspaceExperience(){
        : undefined
 
 
+     const applicabilityFilterTokens =
+      buildArtifactApplicabilityFilterTokens(
+       artifactFilters,
+      )
+
+
      const [
       workspaceResult,
       definitionResult,
+      applicabilityDefinitionResult,
      ] = await Promise.all([
       artifactWorkspaceService.loadInventory(
        organizationId,
@@ -427,7 +451,10 @@ export default function ArtifactWorkspaceExperience(){
         updatedWithinDays,
 
         sourceType:
-         artifactFilters.sourceType,
+          artifactFilters.sourceType,
+
+         applicability:
+          applicabilityFilterTokens,
 
         sortField:
          artifactSort.field,
@@ -445,8 +472,15 @@ export default function ArtifactWorkspaceExperience(){
       ),
 
       listArtifactDefinitions(
-       organizationId,
-      ),
+        organizationId,
+       ),
+
+       ArtifactApplicabilitySettingsService
+        .listDefinitions(
+         organizationId,
+         false,
+         false,
+        ),
      ])
 
 
@@ -456,7 +490,11 @@ export default function ArtifactWorkspaceExperience(){
 
 
      setDefinitionInventory(
-      definitionResult,
+       definitionResult,
+      )
+
+     setApplicabilityDefinitions(
+      applicabilityDefinitionResult,
      )
 
 
@@ -509,6 +547,10 @@ export default function ArtifactWorkspaceExperience(){
      )
 
      setDefinitionInventory(
+      [],
+     )
+
+     setApplicabilityDefinitions(
       [],
      )
 
@@ -931,15 +973,30 @@ const filterOptions =
  const filteredInventoryItems =
   inventoryItems
 
- const filterCount =
-  Object.values(
-   artifactFilters,
-  )
-  .filter(
-   value =>
-    Boolean(value),
-  )
-  .length
+ const {
+   applicability:
+    activeApplicabilityFilters,
+   ...fixedArtifactFilters
+  } = artifactFilters
+
+  const filterCount =
+   Object.values(
+    fixedArtifactFilters,
+   )
+   .filter(
+    value =>
+     Boolean(value),
+   )
+   .length +
+   Object.values(
+    activeApplicabilityFilters ??
+    {},
+   )
+   .filter(
+    values =>
+     values.length > 0,
+   )
+   .length
 
 
  return (
@@ -1067,12 +1124,8 @@ const filterOptions =
            canManageArtifactSettings
           }
           actorOrganizationId={
-           context?.actorOrganizationId ??
-           null
-          }
-          canCreateProviderScope={
-           canCreateProviderScope
-          }
+            providerActorOrganizationId
+           }
          />
 
         )
@@ -1214,6 +1267,9 @@ const filterOptions =
            options={
             filterOptions
            }
+            applicabilityDefinitions={
+             applicabilityDefinitions
+            }
            onChange={
             value => {
 

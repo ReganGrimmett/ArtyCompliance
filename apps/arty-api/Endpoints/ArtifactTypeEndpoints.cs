@@ -155,8 +155,6 @@ public static class ArtifactTypeEndpoints
                 service.CreateAsync(
                     new CreateArtifactTypeCommand(
                         organizationId,
-                        request.Scope,
-                        request.StableKey,
                         request.Name,
                         request.Description,
                         actor.Actor),
@@ -425,6 +423,10 @@ public static class ArtifactTypeEndpoints
             string.Equals(
                 exception.Code,
                 "artifact_type.provider_owner_mismatch",
+                StringComparison.Ordinal) ||
+            string.Equals(
+                exception.Code,
+                "artifact_type.external_grant_denied",
                 StringComparison.Ordinal)
         )
         {
@@ -461,8 +463,6 @@ public static class ArtifactTypeEndpoints
 
 
 public sealed record CreateArtifactTypeRequest(
-    string Scope,
-    string StableKey,
     string Name,
     string? Description);
 

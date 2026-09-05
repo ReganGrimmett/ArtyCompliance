@@ -180,6 +180,8 @@ public partial class TenantDbContext : DbContext
         modelBuilder.ConfigureArtifactDefinitionPersistence();
 
         modelBuilder.ConfigureArtifactTypePersistence();
+        modelBuilder.ConfigureArtifactApplicabilityConfigurationPersistence();
+        modelBuilder.ConfigureOrganizationArtifactApplicabilitySelectionPersistence();
         modelBuilder.ConfigureArtifactDefinitionAuditPersistence();
         modelBuilder.ConfigureArtifactRelationshipPersistence();
         modelBuilder.ConfigureArtifactLifecyclePersistence();

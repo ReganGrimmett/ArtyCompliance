@@ -34,14 +34,10 @@ function artifactType(
       null,
     isActive:
       true,
-    createdByUserId:
-      'user-1',
     createdAtUtc:
       '2026-09-05T00:00:00Z',
-    updatedByUserId:
-      null,
     updatedAtUtc:
-      null,
+      '2026-09-05T00:00:00Z',
     concurrencyToken:
       'token-1',
     ...overrides,

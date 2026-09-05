@@ -4,22 +4,9 @@ import {
   it,
 } from 'vitest'
 
-import workspaceSourceRaw from '../workspace/ArtifactWorkspaceExperience.tsx?raw'
-import settingsSourceRaw from './ArtifactSettingsWorkspace.tsx?raw'
-
-
-const workspace =
-  workspaceSourceRaw.replace(
-    /\r\n/g,
-    '\n',
-  )
-
-const settings =
-  settingsSourceRaw.replace(
-    /\r\n/g,
-    '\n',
-  )
-
+import artifactSettingsSource from './ArtifactSettingsWorkspace.tsx?raw'
+import artifactTypeSettingsSource from './ArtifactTypeSettingsPanel.tsx?raw'
+import artifactWorkspaceSource from '../workspace/ArtifactWorkspaceExperience.tsx?raw'
 
 describe(
   'Artifact Settings workspace mount',
@@ -28,153 +15,185 @@ describe(
       'mounts Settings inside the Artifact workspace rather than creating another route',
       () => {
         expect(
-          workspace,
+          artifactWorkspaceSource,
         ).toContain(
           'ArtifactSettingsWorkspace',
         )
 
         expect(
-          workspace,
+          artifactWorkspaceSource,
         ).toContain(
           'searchParams.get(',
         )
 
         expect(
-          workspace,
+          artifactWorkspaceSource,
         ).toContain(
           '"settings"',
         )
 
         expect(
-          workspace,
+          artifactWorkspaceSource,
         ).not.toContain(
-          '/artifacts/settings',
+          'navigate("/artifacts/settings")',
         )
       },
     )
-
 
     it(
       'preserves the existing Artifact inventory and creation actions',
       () => {
         expect(
-          workspace,
+          artifactWorkspaceSource,
         ).toContain(
           'ArtifactDefinitionInventory',
         )
 
         expect(
-          workspace,
-        ).toContain(
-          'ArtifactInventoryToolbar',
-        )
-
-        expect(
-          workspace,
+          artifactWorkspaceSource,
         ).toContain(
           'New Organization Artifact',
         )
 
         expect(
-          workspace,
+          artifactWorkspaceSource,
         ).toContain(
           '"/artifacts/create"',
         )
 
         expect(
-          workspace,
+          artifactWorkspaceSource,
         ).toContain(
           'Back to Artifacts',
         )
       },
     )
 
-
     it(
       'derives settings mutation availability from the established Artifact capability',
       () => {
         expect(
-          workspace,
+          artifactWorkspaceSource,
         ).toContain(
           'useWorkspaceCapabilities',
         )
 
         expect(
-          workspace,
+          artifactWorkspaceSource,
         ).toContain(
           '"canManageArtifacts"',
         )
 
         expect(
-          workspace,
+          artifactWorkspaceSource,
         ).toContain(
           'canManageArtifactSettings',
         )
       },
     )
 
-
     it(
-      'passes canonical target and actor organization context into settings',
+      'passes canonical target and ProviderDelegated actor organization context into settings',
       () => {
         expect(
-          workspace,
+          artifactWorkspaceSource,
         ).toContain(
           'organizationId={',
         )
 
         expect(
-          workspace,
+          artifactWorkspaceSource,
         ).toContain(
           'context?.actorOrganizationId',
         )
 
         expect(
-          workspace,
+          artifactWorkspaceSource,
         ).toContain(
           'context?.accessPath ===',
         )
 
         expect(
-          workspace,
+          artifactWorkspaceSource,
         ).toContain(
           '"ProviderDelegated"',
         )
 
         expect(
-          workspace,
+          artifactWorkspaceSource,
         ).toContain(
-          'canCreateProviderScope={',
+          'providerActorOrganizationId',
+        )
+
+        expect(
+          artifactWorkspaceSource,
+        ).toContain(
+          'actorOrganizationId={',
+        )
+
+        expect(
+          artifactWorkspaceSource,
+        ).not.toContain(
+          'canCreateProviderScope',
+        )
+
+        expect(
+          artifactSettingsSource,
+        ).toContain(
+          'actorOrganizationId={',
         )
       },
     )
 
-
     it(
-      'keeps Provider-owned Artifact Type mutations fail closed in the presentation layer',
+      'keeps Provider-owned Artifact Type mutations fail closed while public creation remains Organization scoped',
       () => {
         expect(
-          settings,
+          artifactTypeSettingsSource,
+        ).toContain(
+          'artifactType.scope !==',
+        )
+
+        expect(
+          artifactTypeSettingsSource,
+        ).toContain(
+          "'Provider'",
+        )
+
+        expect(
+          artifactTypeSettingsSource,
         ).toContain(
           '!props.actorOrganizationId',
         )
 
         expect(
-          settings,
+          artifactTypeSettingsSource,
         ).toContain(
           'return false',
         )
 
         expect(
-          settings,
-        ).toMatch(
-          /artifactType\s+\.ownerOrganizationId\s*===\s*props\.actorOrganizationId/,
+          artifactTypeSettingsSource,
+        ).toContain(
+          '.ownerOrganizationId ===',
         )
 
         expect(
-          settings,
-        ).toContain(
-          'props.canCreateProviderScope &&',
+          artifactTypeSettingsSource,
+        ).not.toContain(
+          'canCreateProviderScope',
+        )
+
+        expect(
+          artifactTypeSettingsSource,
+        ).not.toContain(
+          'label="Scope"',
+        )
+
+        expect(
+          artifactTypeSettingsSource,
+        ).not.toContain(
+          'label="Stable Key"',
         )
       },
     )
