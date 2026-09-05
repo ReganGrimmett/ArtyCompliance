@@ -209,7 +209,10 @@ public static class OrganizationArtifactLibraryEndpoints
                             request.MetadataJson,
                             request.ProvenanceJson,
                             actor.Actor,
-                            request.ApplicabilitySelections),
+                            request.ApplicabilitySelections,
+                            request.ObjectiveMappings,
+                            request.Configuration,
+                            request.AssessmentAssociations),
                         cancellationToken);
 
                 return Results.Created(
@@ -442,8 +445,15 @@ public sealed record CreateOrganizationArtifactRequest(
     string? ProvenanceJson,
     IReadOnlyList<
         OrganizationArtifactApplicabilitySelectionInput>?
-        ApplicabilitySelections = null);
-
+        ApplicabilitySelections = null,
+    IReadOnlyList<
+        OrganizationArtifactObjectiveMappingInput>?
+        ObjectiveMappings = null,
+    OrganizationArtifactConfigurationInput?
+        Configuration = null,
+    IReadOnlyList<
+        OrganizationArtifactAssessmentAssociationInput>?
+        AssessmentAssociations = null);
 public sealed record LinkOrganizationArtifactRequest(
     Guid? ArtifactVersionId,
     IReadOnlyList<Guid>? AssessmentFrameworkNodeIds,

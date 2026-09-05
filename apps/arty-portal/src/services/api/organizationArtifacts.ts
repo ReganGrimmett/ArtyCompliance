@@ -94,6 +94,58 @@ export type OrganizationArtifactApplicabilityMutationResult = {
     OrganizationArtifactApplicabilitySelection[]
 }
 
+export type OrganizationArtifactObjectiveMappingInput = {
+  frameworkId: string
+  frameworkVersionId: string
+  frameworkNodeId: string
+  logicalNodeId: string
+  mappingRationale?: string | null
+}
+
+export type OrganizationArtifactConfigurationInput = {
+  expectedFileNamePattern?: string | null
+  expectedFileExtensions?: readonly string[]
+  collectionInstructions?: string | null
+  reviewerGuidance?: string | null
+  artimationDefinitionId?: string | null
+  artimationVersionId?: string | null
+  integrationConnectionId?: string | null
+  scheduleExpression?: string | null
+  automationConfigurationJson?: string | null
+}
+
+export type OrganizationArtifactAssessmentAssociationInput = {
+  assessmentId: string
+  linkReason?: string | null
+}
+
+export type OrganizationArtifactObjectiveMapping = {
+  mappingId: string
+  frameworkId: string
+  frameworkVersionId: string
+  frameworkNodeId: string
+  logicalNodeId: string
+  objectiveCode: string
+  objectiveTitle: string
+  controlCode: string | null
+  controlTitle: string | null
+  domainTitle: string | null
+  mappingRationale: string | null
+}
+
+export type OrganizationArtifactConfiguration = {
+  expectedFileNamePattern: string | null
+  expectedFileExtensions: string[]
+  collectionInstructions: string | null
+  reviewerGuidance: string | null
+  artimationDefinitionId: string | null
+  artimationVersionId: string | null
+  integrationConnectionId: string | null
+  scheduleExpression: string | null
+  automationConfigurationJson: string
+  concurrencyToken: string
+}
+
 export type CreateOrganizationArtifactRequest = {
   name: string
   description?: string | null
@@ -108,6 +160,12 @@ export type CreateOrganizationArtifactRequest = {
   provenanceJson?: string | null
   applicabilitySelections?:
     readonly OrganizationArtifactApplicabilitySelectionInput[]
+  objectiveMappings?:
+    readonly OrganizationArtifactObjectiveMappingInput[]
+  configuration?:
+    OrganizationArtifactConfigurationInput | null
+  assessmentAssociations?:
+    readonly OrganizationArtifactAssessmentAssociationInput[]
 }
 
 export type OrganizationArtifactDetail = {
@@ -116,6 +174,10 @@ export type OrganizationArtifactDetail = {
     OrganizationArtifactAssessmentUse[]
   applicability?:
     OrganizationArtifactApplicabilitySelection[]
+  objectiveMappings?:
+    OrganizationArtifactObjectiveMapping[]
+  configuration?:
+    OrganizationArtifactConfiguration | null
 }
 
 export type OrganizationArtifactLibraryQuery = {

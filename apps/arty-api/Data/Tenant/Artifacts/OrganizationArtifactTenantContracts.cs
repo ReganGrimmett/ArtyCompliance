@@ -19,6 +19,31 @@ public sealed record OrganizationArtifactLibraryQuery(
     string? SortDirection = null,
     IReadOnlyList<string>? ApplicabilityFilters = null);
 
+public sealed record
+    OrganizationArtifactObjectiveMappingInput(
+        Guid FrameworkId,
+        Guid FrameworkVersionId,
+        Guid FrameworkNodeId,
+        Guid LogicalNodeId,
+        string? MappingRationale);
+
+public sealed record
+    OrganizationArtifactConfigurationInput(
+        string? ExpectedFileNamePattern,
+        IReadOnlyList<string>? ExpectedFileExtensions,
+        string? CollectionInstructions,
+        string? ReviewerGuidance,
+        Guid? ArtimationDefinitionId,
+        Guid? ArtimationVersionId,
+        Guid? IntegrationConnectionId,
+        string? ScheduleExpression,
+        string? AutomationConfigurationJson);
+
+public sealed record
+    OrganizationArtifactAssessmentAssociationInput(
+        Guid AssessmentId,
+        string? LinkReason);
+
 public sealed record CreateOrganizationArtifactCommand(
     Guid TargetOrganizationId,
     string Name,
@@ -35,7 +60,15 @@ public sealed record CreateOrganizationArtifactCommand(
     DefinitionActorContext Actor,
     IReadOnlyList<
         OrganizationArtifactApplicabilitySelectionInput>?
-        ApplicabilitySelections = null);
+        ApplicabilitySelections = null,
+    IReadOnlyList<
+        OrganizationArtifactObjectiveMappingInput>?
+        ObjectiveMappings = null,
+    OrganizationArtifactConfigurationInput?
+        Configuration = null,
+    IReadOnlyList<
+        OrganizationArtifactAssessmentAssociationInput>?
+        AssessmentAssociations = null);
 
 public sealed record LinkOrganizationArtifactToAssessmentCommand(
     Guid TargetOrganizationId,
@@ -87,13 +120,45 @@ public sealed record OrganizationArtifactAssessmentUseResult(
     IReadOnlyList<Guid> AssessmentFrameworkNodeIds,
     DateTime LinkedAtUtc);
 
+public sealed record
+    OrganizationArtifactObjectiveMappingResult(
+        Guid MappingId,
+        Guid FrameworkId,
+        Guid FrameworkVersionId,
+        Guid FrameworkNodeId,
+        Guid LogicalNodeId,
+        string ObjectiveCode,
+        string ObjectiveTitle,
+        string? ControlCode,
+        string? ControlTitle,
+        string? DomainTitle,
+        string? MappingRationale);
+
+public sealed record
+    OrganizationArtifactConfigurationResult(
+        string? ExpectedFileNamePattern,
+        IReadOnlyList<string> ExpectedFileExtensions,
+        string? CollectionInstructions,
+        string? ReviewerGuidance,
+        Guid? ArtimationDefinitionId,
+        Guid? ArtimationVersionId,
+        Guid? IntegrationConnectionId,
+        string? ScheduleExpression,
+        string AutomationConfigurationJson,
+        Guid ConcurrencyToken);
+
 public sealed record OrganizationArtifactDetailResult(
     OrganizationArtifactLibraryItemResult Artifact,
     IReadOnlyList<OrganizationArtifactAssessmentUseResult>
         AssessmentUses,
     IReadOnlyList<
         OrganizationArtifactApplicabilitySelectionResult>?
-        Applicability = null);
+        Applicability = null,
+    IReadOnlyList<
+        OrganizationArtifactObjectiveMappingResult>?
+        ObjectiveMappings = null,
+    OrganizationArtifactConfigurationResult?
+        Configuration = null);
 
 public sealed record OrganizationArtifactAssessmentLinkResult(
     Guid AssociationId,

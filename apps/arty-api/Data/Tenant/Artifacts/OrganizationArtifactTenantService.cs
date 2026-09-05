@@ -776,6 +776,18 @@ public sealed partial class OrganizationArtifactTenantService
                 artifact.Id,
                 cancellationToken);
 
+        var objectiveMappings =
+            await LoadObjectiveMappingsAsync(
+                targetOrganizationId,
+                artifact.Id,
+                cancellationToken);
+
+        var configuration =
+            await LoadCreationConfigurationAsync(
+                targetOrganizationId,
+                artifact.Id,
+                cancellationToken);
+
         var associations =
             await _db.AssessmentArtifactAssociations
                 .AsNoTracking()
@@ -801,7 +813,9 @@ public sealed partial class OrganizationArtifactTenantService
                 item,
                 Array.Empty<
                     OrganizationArtifactAssessmentUseResult>(),
-                applicability);
+                applicability,
+                objectiveMappings,
+                configuration);
         }
 
         var associationIds =
@@ -867,7 +881,9 @@ public sealed partial class OrganizationArtifactTenantService
         return new OrganizationArtifactDetailResult(
             item,
             uses,
-            applicability);
+            applicability,
+            objectiveMappings,
+            configuration);
     }
 
     public async Task<OrganizationArtifactLibraryItemResult>
@@ -943,8 +959,7 @@ public sealed partial class OrganizationArtifactTenantService
 
         if (
             command.ArtifactDefinitionVersionId.HasValue &&
-            !command.ArtifactDefinitionId.HasValue
-        )
+            !command.ArtifactDefinitionId.HasValue)
         {
             throw Validation(
                 "artifact.library.definition_identity_invalid",
@@ -965,12 +980,23 @@ public sealed partial class OrganizationArtifactTenantService
             NormalizeApplicabilitySelectionInputs(
                 command.ApplicabilitySelections);
 
+        var objectiveMappingIntent =
+            NormalizeObjectiveMappingInputs(
+                command.ObjectiveMappings);
+
+        var configurationIntent =
+            NormalizeCreationConfiguration(
+                command.Configuration);
+
+        var assessmentAssociationIntent =
+            NormalizeAssessmentAssociationInputs(
+                command.AssessmentAssociations);
+
         if (command.OriginOperationId.HasValue)
         {
             if (
                 command.OriginOperationId.Value ==
-                    Guid.Empty
-            )
+                    Guid.Empty)
             {
                 throw Validation(
                     "artifact.library.operation_id_invalid",
@@ -1003,16 +1029,48 @@ public sealed partial class OrganizationArtifactTenantService
                     applicabilityIntent,
                     cancellationToken);
 
+                await EnsureObjectiveMappingIntentMatchesAsync(
+                    existing.Id,
+                    objectiveMappingIntent,
+                    cancellationToken);
+
+                await EnsureCreationConfigurationIntentMatchesAsync(
+                    existing.Id,
+                    configurationIntent,
+                    cancellationToken);
+
+                await EnsureAssessmentAssociationIntentMatchesAsync(
+                    existing.Id,
+                    command.TargetOrganizationId,
+                    assessmentAssociationIntent,
+                    objectiveMappingIntent,
+                    cancellationToken);
 
                 return await ProjectItemAsync(
                     existing,
                     cancellationToken);
             }
         }
+
         var applicabilityPlan =
             await ValidateApplicabilitySelectionsAsync(
                 command.TargetOrganizationId,
                 applicabilityIntent,
+                cancellationToken);
+
+        var objectiveMappingPlan =
+            await ResolveObjectiveMappingsAsync(
+                objectiveMappingIntent,
+                cancellationToken);
+
+        await ValidateCreationConfigurationAsync(
+            configurationIntent,
+            cancellationToken);
+
+        var assessmentAssociationPlan =
+            await ResolveAssessmentAssociationsAsync(
+                assessmentAssociationIntent,
+                objectiveMappingPlan,
                 cancellationToken);
 
         var now =
@@ -1089,6 +1147,27 @@ public sealed partial class OrganizationArtifactTenantService
             command.Actor,
             now);
 
+        AddObjectiveMappingRows(
+            artifact.Id,
+            command.TargetOrganizationId,
+            objectiveMappingPlan,
+            command.Actor,
+            now);
+
+        AddCreationConfigurationRow(
+            artifact.Id,
+            command.TargetOrganizationId,
+            configurationIntent,
+            command.Actor,
+            now);
+
+        AddAssessmentAssociationRows(
+            artifact,
+            command.TargetOrganizationId,
+            assessmentAssociationPlan,
+            command.Actor,
+            now);
+
         AddAudit(
             command.TargetOrganizationId,
             null,
@@ -1106,8 +1185,39 @@ public sealed partial class OrganizationArtifactTenantService
                 artifact.ArtifactDefinitionId,
                 artifact.ArtifactDefinitionVersionId,
                 artifact.OriginOperationId,
+
                 OwnershipKind =
                     artifact.OwnershipKind,
+
+                ObjectiveMappingCount =
+                    objectiveMappingPlan.Count,
+
+                AssessmentAssociationCount =
+                    assessmentAssociationPlan.Count,
+
+                Configuration =
+                    configurationIntent is null
+                        ? null
+                        : new
+                        {
+                            configurationIntent
+                                .ExpectedFileNamePattern,
+
+                            configurationIntent
+                                .ExpectedFileExtensions,
+
+                            configurationIntent
+                                .ArtimationDefinitionId,
+
+                            configurationIntent
+                                .ArtimationVersionId,
+
+                            configurationIntent
+                                .IntegrationConnectionId,
+
+                            configurationIntent
+                                .ScheduleExpression
+                        },
 
                 Applicability =
                     ToApplicabilityAuditDetails(
@@ -1120,7 +1230,8 @@ public sealed partial class OrganizationArtifactTenantService
             await _db.SaveChangesAsync(
                 cancellationToken);
         }
-        catch (DbUpdateConcurrencyException exception)
+        catch (
+            DbUpdateConcurrencyException exception)
         {
             throw Conflict(
                 "artifact.library.persistence_concurrency",
@@ -1133,10 +1244,9 @@ public sealed partial class OrganizationArtifactTenantService
                 command.OriginOperationId.HasValue)
         {
             /*
-             * A concurrent retry can race the unique
-             * Organization + OriginOperationId index.
-             * Reload the winning row and only treat it as
-             * idempotent when the request intent matches.
+             * Concurrent retries race the unique operation
+             * identity. The winner is idempotent only when
+             * every canonical creation intent matches.
              */
             _db.ChangeTracker.Clear();
 
@@ -1166,6 +1276,22 @@ public sealed partial class OrganizationArtifactTenantService
                     applicabilityIntent,
                     cancellationToken);
 
+                await EnsureObjectiveMappingIntentMatchesAsync(
+                    raced.Id,
+                    objectiveMappingIntent,
+                    cancellationToken);
+
+                await EnsureCreationConfigurationIntentMatchesAsync(
+                    raced.Id,
+                    configurationIntent,
+                    cancellationToken);
+
+                await EnsureAssessmentAssociationIntentMatchesAsync(
+                    raced.Id,
+                    command.TargetOrganizationId,
+                    assessmentAssociationIntent,
+                    objectiveMappingIntent,
+                    cancellationToken);
 
                 return await ProjectItemAsync(
                     raced,
@@ -1189,6 +1315,7 @@ public sealed partial class OrganizationArtifactTenantService
             artifact,
             cancellationToken);
     }
+
 
     public async Task<OrganizationArtifactAssessmentLinkResult>
         LinkToAssessmentAsync(
@@ -1777,7 +1904,30 @@ public sealed partial class OrganizationArtifactTenantService
         Guid? frameworkVersionId = null;
         var objectiveMappingCount = 0;
 
+        var directMappingProjection =
+            await LoadOrganizationArtifactMappingProjectionAsync(
+                artifact.Id,
+                cancellationToken);
+
         if (
+            directMappingProjection
+                .ObjectiveMappingCount >
+            0)
+        {
+            frameworkId =
+                directMappingProjection.FrameworkId;
+
+            frameworkName =
+                directMappingProjection.FrameworkName;
+
+            frameworkVersionId =
+                directMappingProjection.FrameworkVersionId;
+
+            objectiveMappingCount =
+                directMappingProjection
+                    .ObjectiveMappingCount;
+        }
+        else if (
             artifact.ArtifactDefinitionVersionId
                 .HasValue
         )

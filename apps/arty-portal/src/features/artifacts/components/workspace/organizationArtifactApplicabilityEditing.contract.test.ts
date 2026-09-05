@@ -7,6 +7,7 @@ import {
 import detailSource from './ArtifactDetailWorkspacePage.tsx?raw'
 import editorSource from './OrganizationArtifactApplicabilityEditor.tsx?raw'
 import creationSource from './ArtifactCreationPage.tsx?raw'
+import definitionWizardSource from './creation/ArtifactDefinitionCreationWizard.tsx?raw'
 import definitionModelSource from '../../models/artifactDefinitionCreationWizardModel.ts?raw'
 
 describe(
@@ -100,25 +101,30 @@ describe(
     )
 
     it(
-      'does not contaminate Artifact Definition applicability semantics',
+      'keeps canonical Artifact applicability separate from Artifact Definition applicability semantics',
       () => {
         expect(
           creationSource,
         ).toContain(
-          'ArtifactDefinitionCreationWizard',
+          'OrganizationArtifactCreationWizard',
         )
 
         expect(
           creationSource,
         ).not.toContain(
-          'OrganizationArtifactApplicabilityEditor',
+          'ArtifactDefinitionCreationWizard',
+        )
+
+        expect(
+          definitionWizardSource,
+        ).toContain(
+          'ArtifactDefinitionCreationDraft',
         )
 
         expect(
           definitionModelSource,
-        ).toContain(
-          'applicability:' +
-            '\n      null',
+        ).toMatch(
+          /applicability:\s*null/,
         )
       },
     )

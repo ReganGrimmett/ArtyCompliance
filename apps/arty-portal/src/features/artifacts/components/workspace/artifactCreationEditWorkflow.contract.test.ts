@@ -5,77 +5,71 @@ import {
 } from 'vitest'
 
 import creationPageSource from './ArtifactCreationPage.tsx?raw'
-import wizardSource from './creation/ArtifactDefinitionCreationWizard.tsx?raw'
-import basicDetailsSource from './creation/ArtifactBasicDetailsStep.tsx?raw'
+import canonicalWizardSource from './creation/OrganizationArtifactCreationWizard.tsx?raw'
+import routerSource from '../../../../app/router.tsx?raw'
 
 describe(
-  'Artifact create/edit workflow contract',
+  'canonical Organization Artifact creation route',
   () => {
     it(
-      'loads existing drafts or published versions when definitionId is supplied',
+      'does not masquerade Artifact Definition authoring as Organization Artifact creation',
       () => {
         expect(
           creationPageSource,
-        ).toContain(
-          "searchParams",
+        ).not.toContain(
+          'ArtifactDefinitionCreationWizard',
+        )
+
+        expect(
+          creationPageSource,
+        ).not.toContain(
+          'createArtifactWorkspaceDefinition',
+        )
+
+        expect(
+          creationPageSource,
+        ).not.toContain(
+          'definitionId',
         )
 
         expect(
           creationPageSource,
         ).toContain(
-          "tryGetArtifactDefinitionDraft",
-        )
-
-        expect(
-          creationPageSource,
-        ).toContain(
-          "getArtifactDefinitionVersion",
-        )
-
-        expect(
-          creationPageSource,
-        ).toContain(
-          "updateArtifactWorkspaceDefinition",
+          'OrganizationArtifactCreationWizard',
         )
       },
     )
 
     it(
-      'does not use the old Automatic configuration popup',
+      'creates the canonical Artifact transaction',
       () => {
         expect(
-          wizardSource,
-        ).not.toContain(
-          'ArtifactAutomaticCollectionDialog',
+          canonicalWizardSource,
+        ).toContain(
+          'createOrganizationArtifact',
         )
 
         expect(
-          wizardSource,
-        ).not.toContain(
-          'automaticDialogOpen',
+          canonicalWizardSource,
+        ).toContain(
+          'buildOrganizationArtifactCreateRequest',
         )
 
         expect(
-          basicDetailsSource,
-        ).not.toContain(
-          'Configure Automatic Collection',
+          canonicalWizardSource,
+        ).toContain(
+          'crypto.randomUUID()',
         )
       },
     )
 
     it(
-      'renders Automatic Collection Setup as a wizard step',
+      'requires Artifact upload permission at the creation route',
       () => {
         expect(
-          wizardSource,
-        ).toContain(
-          "'Automatic Collection Setup'",
-        )
-
-        expect(
-          wizardSource,
-        ).toContain(
-          '<ArtifactAutomaticCollectionStep',
+          routerSource,
+        ).toMatch(
+          /path:\s*['"]artifacts\/create['"][\s\S]*?artyPermissions\.artifactUpload[\s\S]*?<ArtifactCreationPage\s*\/>/,
         )
       },
     )

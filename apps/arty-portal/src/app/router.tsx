@@ -168,7 +168,7 @@ export const router =
           element: (
             <PermissionRoute
               permission={
-                artyPermissions.artifactView
+                artyPermissions.artifactUpload
               }
             >
               <ArtifactCreationPage />
@@ -372,4 +372,3 @@ export const router =
       ],
     },
   ])
-
