@@ -11,9 +11,7 @@ import {
   Button,
   Card,
   CardContent,
-  Chip,
   CircularProgress,
-  Divider,
   Link,
   Stack,
   Tab,
@@ -54,7 +52,7 @@ import {
 
 import type {
   OrganizationArtifactDetail,
-  OrganizationArtifactApplicabilitySelection,
+  OrganizationArtifactLibraryItem,
 } from '../../../../services/api/organizationArtifacts'
 
 import {
@@ -62,8 +60,8 @@ import {
 } from '../../../shared/enterprise/hooks/useWorkspaceCapabilities'
 
 import {
-  artifactWorkspaceTabs,
   buildArtifactWorkspaceRoute,
+  getArtifactWorkspaceTabs,
   resolveArtifactWorkspaceTab,
 } from '../../models/artifactWorkspaceRouteModel'
 
@@ -72,6 +70,9 @@ import type {
 } from '../../models/artifactWorkspaceRouteModel'
 
 import OrganizationArtifactApplicabilityEditor from './OrganizationArtifactApplicabilityEditor'
+import ArtifactWorkspaceHeader from './ArtifactWorkspaceHeader'
+import ArtifactWorkspaceOverview from './ArtifactWorkspaceOverview'
+import ArtifactControlMappingsShell from './ArtifactControlMappingsShell'
 import OrganizationArtifactDuplicateDialog from './OrganizationArtifactDuplicateDialog'
 
 import OrganizationArtifactLifecycleDialog from './OrganizationArtifactLifecycleDialog'
@@ -141,16 +142,27 @@ function formatDate(
 function tabLabel(
   tab:
     ArtifactWorkspaceTab,
+  artifact:
+    OrganizationArtifactLibraryItem,
 ) {
   switch (tab) {
+    case 'control-mappings':
+      return `Control Mappings (${artifact.objectiveMappingCount})`
+
     case 'assessments-using':
-      return 'Assessments Using'
+      return `Assessments Using (${artifact.assessmentUseCount})`
 
     case 'details':
       return 'Details'
 
     case 'versions':
       return 'Versions'
+
+    case 'automation':
+      return 'Automation'
+
+    case 'history':
+      return 'History'
 
     default:
       return 'Overview'
@@ -194,80 +206,6 @@ function MetadataItem(
   )
 }
 
-function ApplicabilitySummary(
-  props: {
-    applicability:
-      readonly OrganizationArtifactApplicabilitySelection[]
-  },
-) {
-  if (
-    props.applicability.length ===
-    0
-  ) {
-    return (
-      <Typography
-        variant="body2"
-        color="text.secondary"
-      >
-        No applicability assigned.
-      </Typography>
-    )
-  }
-
-  return (
-    <Stack spacing={1.25}>
-      {props.applicability.map(
-        selection => (
-          <Box
-            key={
-              selection.definitionId
-            }
-          >
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{
-                display:
-                  'block',
-                mb:
-                  0.5,
-                fontWeight:
-                  700,
-              }}
-            >
-              {selection.name}
-            </Typography>
-
-            <Stack
-              direction="row"
-              spacing={0.75}
-              useFlexGap
-              sx={{
-                flexWrap:
-                  'wrap',
-              }}
-            >
-              {selection.values.map(
-                value => (
-                  <Chip
-                    key={
-                      value.valueId
-                    }
-                    size="small"
-                    variant="outlined"
-                    label={
-                      value.name
-                    }
-                  />
-                ),
-              )}
-            </Stack>
-          </Box>
-        ),
-      )}
-    </Stack>
-  )
-}
 
 export default function ArtifactDetailWorkspacePage() {
   const navigate =
@@ -404,6 +342,8 @@ const [
       searchParams.get(
         'tab',
       ),
+      detail?.artifact
+        .collectionMethod,
     )
 
   const refresh =
@@ -593,7 +533,11 @@ const [
   const artifact =
     detail?.artifact
 
-
+  const workspaceTabs =
+    getArtifactWorkspaceTabs(
+      artifact
+        ?.collectionMethod,
+    )
 
   const duplicateRequested =
     searchParams.get(
@@ -999,170 +943,14 @@ const [
           </Stack>
         )}
 
-        {artifact && (
+        {artifact && detail && (
           <>
-            <Card variant="outlined">
-              <CardContent>
-                <Stack spacing={2}>
-                  <Stack
-                    direction={{
-                      xs:
-                        'column',
-                      lg:
-                        'row',
-                    }}
-                    spacing={2}
-                    sx={{
-                      alignItems: {
-                        lg:
-                          'flex-start',
-                      },
-                      justifyContent:
-                        'space-between',
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        minWidth:
-                          0,
-                        flex:
-                          1,
-                      }}
-                    >
-                      <Stack
-                        direction="row"
-                        spacing={1}
-                        useFlexGap
-                        sx={{
-                          alignItems:
-                            'center',
-                          flexWrap:
-                            'wrap',
-                        }}
-                      >
-                        <Typography
-                          variant="h4"
-                          sx={{
-                            fontWeight:
-                              800,
-                            overflowWrap:
-                              'anywhere',
-                          }}
-                        >
-                          {artifact.name}
-                        </Typography>
-
-                        <Chip
-                          size="small"
-                          label={
-                            artifact.status
-                          }
-                        />
-
-                        <Chip
-                          size="small"
-                          variant="outlined"
-                          label={
-                            artifact.artifactType
-                          }
-                        />
-                      </Stack>
-
-                      <Typography
-                        color="text.secondary"
-                        sx={{
-                          mt:
-                            0.75,
-                          maxWidth:
-                            1000,
-                        }}
-                      >
-                        {
-                          artifact.description ??
-                          'No description has been provided for this Artifact.'
-                        }
-                      </Typography>
-                    </Box>
-
-                    <Stack
-                      direction="row"
-                      spacing={1}
-                      useFlexGap
-                      sx={{
-                        flexWrap:
-                          'wrap',
-                      }}
-                    >
-                      <Chip
-                        size="small"
-                        variant="outlined"
-                        label={
-                          `Collection: ${artifact.collectionMethod}`
-                        }
-                      />
-
-                      <Chip
-                        size="small"
-                        variant="outlined"
-                        label={
-                          `Source: ${artifact.sourceType}`
-                        }
-                      />
-                    </Stack>
-                  </Stack>
-
-                  <Divider />
-
-                  <Box
-                    sx={{
-                      display:
-                        'grid',
-                      gridTemplateColumns: {
-                        xs:
-                          '1fr',
-                        sm:
-                          'repeat(2,minmax(0,1fr))',
-                        xl:
-                          'repeat(4,minmax(0,1fr))',
-                      },
-                      gap:
-                        2,
-                    }}
-                  >
-                    <MetadataItem
-                      label="Artifact ID"
-                      value={
-                        artifact.artifactId
-                      }
-                    />
-
-                    <MetadataItem
-                      label="Framework"
-                      value={
-                        artifact.frameworkName ??
-                        'Not mapped'
-                      }
-                    />
-
-                    <MetadataItem
-                      label="Objective Mappings"
-                      value={
-                        artifact.objectiveMappingCount
-                      }
-                    />
-
-                    <MetadataItem
-                      label="Assessment Uses"
-                      value={
-                        artifact.assessmentUseCount
-                      }
-                    />
-                  </Box>
-                </Stack>
-              </CardContent>
-            </Card>
-
-            <Tabs
+            <ArtifactWorkspaceHeader
+              artifact={
+                artifact
+              }
+            />
+<Tabs
               value={
                 activeTab
               }
@@ -1179,7 +967,7 @@ const [
               variant="scrollable"
               scrollButtons="auto"
             >
-              {artifactWorkspaceTabs.map(
+              {workspaceTabs.map(
                 tab => (
                   <Tab
                     key={tab}
@@ -1187,105 +975,35 @@ const [
                     label={
                       tabLabel(
                         tab,
+                        artifact,
                       )
                     }
                   />
                 ),
               )}
             </Tabs>
-
             {activeTab ===
               'overview' && (
-              <Stack spacing={2}>
-                <Box
-                  sx={{
-                    display:
-                      'grid',
-                    gridTemplateColumns: {
-                      xs:
-                        '1fr',
-                      md:
-                        'repeat(2,minmax(0,1fr))',
-                      xl:
-                        'repeat(4,minmax(0,1fr))',
-                    },
-                    gap:
-                      1.5,
-                  }}
-                >
-                  <Card variant="outlined">
-                    <CardContent>
-                      <MetadataItem
-                        label="Versions"
-                        value={
-                          artifact.versionCount
-                        }
-                      />
-                    </CardContent>
-                  </Card>
-
-                  <Card variant="outlined">
-                    <CardContent>
-                      <MetadataItem
-                        label="Assessments Using"
-                        value={
-                          artifact.assessmentUseCount
-                        }
-                      />
-                    </CardContent>
-                  </Card>
-
-                  <Card variant="outlined">
-                    <CardContent>
-                      <MetadataItem
-                        label="Mapped Objectives"
-                        value={
-                          artifact.objectiveMappingCount
-                        }
-                      />
-                    </CardContent>
-                  </Card>
-
-                  <Card variant="outlined">
-                    <CardContent>
-                      <MetadataItem
-                        label="Last Updated"
-                        value={
-                          formatDate(
-                            artifact.updatedAtUtc ??
-                            artifact.createdAtUtc,
-                          )
-                        }
-                      />
-                    </CardContent>
-                  </Card>
-                </Box>
-
-                <Card variant="outlined">
-                  <CardContent>
-                    <Stack spacing={1.5}>
-                      <Typography
-                        variant="h6"
-                        sx={{
-                          fontWeight:
-                            800,
-                        }}
-                      >
-                        Applicability Summary
-                      </Typography>
-
-                      <ApplicabilitySummary
-                        applicability={
-                          applicability
-                        }
-                      />
-                    </Stack>
-                  </CardContent>
-                </Card>
-              </Stack>
+              <ArtifactWorkspaceOverview
+                detail={detail}
+                onNavigateTab={
+                  selectTab
+                }
+              />
             )}
-
             {activeTab ===
+              'control-mappings' && (
+              <ArtifactControlMappingsShell
+                count={
+                  artifact.objectiveMappingCount
+                }
+                mappings={
+                  detail.objectiveMappings ??
+                  []
+                }
+              />
+            )}
+{activeTab ===
               'assessments-using' && (
               <Card variant="outlined">
                 <CardContent>
@@ -1480,6 +1198,154 @@ const [
               </Stack>
             )}
 
+            {activeTab ===
+              'automation' &&
+              artifact.collectionMethod ===
+                'Automatic' && (
+              <Card variant="outlined">
+                <CardContent>
+                  <Stack spacing={2}>
+                    <Typography
+                      variant="h6"
+                      sx={{
+                        fontWeight:
+                          800,
+                      }}
+                    >
+                      Automation
+                    </Typography>
+
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                    >
+                      Automation configuration for this Organization Artifact. Collection execution remains outside the generic Artifact workspace.
+                    </Typography>
+
+                    <Box
+                      sx={{
+                        display:
+                          'grid',
+                        gridTemplateColumns: {
+                          xs:
+                            '1fr',
+                          md:
+                            'repeat(3,minmax(0,1fr))',
+                        },
+                        gap:
+                          2,
+                      }}
+                    >
+                      <MetadataItem
+                        label="Recipe Binding"
+                        value={
+                          detail.configuration
+                            ?.artimationVersionId
+                            ? 'Configured'
+                            : 'Not configured'
+                        }
+                      />
+
+                      <MetadataItem
+                        label="Integration Connection"
+                        value={
+                          detail.configuration
+                            ?.integrationConnectionId
+                            ? 'Configured'
+                            : 'Not configured'
+                        }
+                      />
+
+                      <MetadataItem
+                        label="Schedule"
+                        value={
+                          detail.configuration
+                            ?.scheduleExpression
+                            ? 'Configured'
+                            : 'Not configured'
+                        }
+                      />
+                    </Box>
+
+                    <Alert
+                      severity="info"
+                      variant="outlined"
+                    >
+                      Connector credentials, immutable recipe/version selection, ordered collection steps, processing, validation, retry policy, and execution behavior remain governed by the dedicated Automation configuration workflow.
+                    </Alert>
+                  </Stack>
+                </CardContent>
+              </Card>
+            )}
+
+            {activeTab ===
+              'history' && (
+              <Card variant="outlined">
+                <CardContent>
+                  <Stack spacing={2}>
+                    <Typography
+                      variant="h6"
+                      sx={{
+                        fontWeight:
+                          800,
+                      }}
+                    >
+                      History
+                    </Typography>
+
+                    <Alert
+                      severity="info"
+                      variant="outlined"
+                    >
+                      Arty preserves Artifact governance and lifecycle audit events. This workspace does not fabricate timeline entries when the Artifact-scoped history projection is not yet available.
+                    </Alert>
+
+                    <Box
+                      sx={{
+                        display:
+                          'grid',
+                        gridTemplateColumns: {
+                          xs:
+                            '1fr',
+                          md:
+                            'repeat(3,minmax(0,1fr))',
+                        },
+                        gap:
+                          2,
+                      }}
+                    >
+                      <MetadataItem
+                        label="Created"
+                        value={
+                          formatDate(
+                            artifact.createdAtUtc,
+                          )
+                        }
+                      />
+
+                      <MetadataItem
+                        label="Last Updated"
+                        value={
+                          formatDate(
+                            artifact.updatedAtUtc ??
+                            artifact.createdAtUtc,
+                          )
+                        }
+                      />
+
+                      <MetadataItem
+                        label="Last Restored"
+                        value={
+                          formatDate(
+                            artifact.restoredAtUtc,
+                          )
+                        }
+                      />
+                    </Box>
+                  </Stack>
+                </CardContent>
+              </Card>
+            )}
             {activeTab ===
               'versions' && (
               <Card variant="outlined">

@@ -210,7 +210,7 @@ describe(
      detailSource,
     )
     .toContain(
-     "artifact.name",
+     "ArtifactWorkspaceHeader",
     )
 
     expect(
