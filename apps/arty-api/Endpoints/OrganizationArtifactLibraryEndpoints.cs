@@ -1,10 +1,13 @@
 using Arty.Api.Authorization;
+using Arty.Api.Data;
 using Arty.Api.Data.Tenant.Artifacts;
 using Arty.Api.Data.Tenant.Definitions;
 using Arty.Api.Services;
 using Arty.Application.Security;
 
 using Arty.Domain.Security;
+using Microsoft.EntityFrameworkCore;
+
 namespace Arty.Api.Endpoints;
 
 public static class OrganizationArtifactLibraryEndpoints
@@ -208,6 +211,7 @@ group.MapPost(
     private static async Task<IResult> GetAsync(
         Guid organizationId,
         Guid artifactId,
+        ArtyDbContext controlDb,
         TenantDbContextResolver resolver,
         ICurrentSecurityContext securityContext,
         CancellationToken cancellationToken)
@@ -244,12 +248,107 @@ group.MapPost(
                         artifactId,
                         cancellationToken);
 
-                return result is null
-                    ? Results.NotFound()
-                    : Results.Ok(result);
+                if (result is null)
+                {
+                    return Results.NotFound();
+                }
+
+                var enriched =
+                    await EnrichAssessmentUsageDisplayNamesAsync(
+                        result,
+                        controlDb,
+                        cancellationToken);
+
+                return Results.Ok(
+                    enriched);
             });
     }
 
+    private static async Task<OrganizationArtifactDetailResult>
+        EnrichAssessmentUsageDisplayNamesAsync(
+            OrganizationArtifactDetailResult detail,
+            ArtyDbContext controlDb,
+            CancellationToken cancellationToken)
+    {
+        var assignedUserIds =
+            detail.AssessmentUses
+                .SelectMany(
+                    usage =>
+                        usage.PrimaryResources ??
+                        Array.Empty<
+                            OrganizationArtifactAssessmentPrimaryResourceResult>())
+                .Select(
+                    resource =>
+                        resource
+                            .AssignedUserId
+                            .ToString())
+                .Distinct(
+                    StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+        if (assignedUserIds.Length == 0)
+        {
+            return detail;
+        }
+
+        var userRows =
+            await controlDb.Users
+                .AsNoTracking()
+                .Where(
+                    user =>
+                        user.IsActive &&
+                        assignedUserIds.Contains(
+                            user.Id))
+                .Select(
+                    user =>
+                        new
+                        {
+                            user.Id,
+                            user.DisplayName
+                        })
+                .ToArrayAsync(
+                    cancellationToken);
+
+        var displayNames =
+            userRows.ToDictionary(
+                user =>
+                    user.Id,
+                user =>
+                    user.DisplayName,
+                StringComparer.OrdinalIgnoreCase);
+
+        return detail with
+        {
+            AssessmentUses =
+                detail.AssessmentUses
+                    .Select(
+                        usage =>
+                            usage with
+                            {
+                                PrimaryResources =
+                                    (
+                                        usage.PrimaryResources ??
+                                        Array.Empty<
+                                            OrganizationArtifactAssessmentPrimaryResourceResult>()
+                                    )
+                                    .Select(
+                                        resource =>
+                                            resource with
+                                            {
+                                                DisplayName =
+                                                    displayNames.TryGetValue(
+                                                        resource
+                                                            .AssignedUserId
+                                                            .ToString(),
+                                                        out var displayName)
+                                                        ? displayName
+                                                        : null
+                                            })
+                                    .ToArray()
+                            })
+                    .ToArray()
+        };
+    }
     private static async Task<IResult> CreateAsync(
         Guid organizationId,
         CreateOrganizationArtifactRequest request,

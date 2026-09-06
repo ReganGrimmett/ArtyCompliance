@@ -1,116 +1,53 @@
-﻿import {
-Card,
-CardContent,
-Chip,
-Divider,
-Stack,
-Typography,
-} from "@mui/material"
-
-
-
 import {
-artifactAssessmentUsagePreview,
-} from "../../models/artifactAssessmentUsageModel"
-
+  Alert,
+  Card,
+  CardContent,
+  Stack,
+  Typography,
+} from '@mui/material'
 
 type Props = {
-
- artifactId?:string
-
+  artifactId?: string
 }
-
 
 export default function ArtifactAssessmentUsagePanel(
+  props: Props,
+) {
+  const hasArtifactContext =
+    Boolean(
+      props.artifactId,
+    )
 
-props:Props,
+  return (
+    <Card variant="outlined">
+      <CardContent>
+        <Stack spacing={1.5}>
+          <Typography
+            sx={{
+              fontWeight:
+                700,
+            }}
+          >
+            Assessment Usage
+          </Typography>
 
-){
+          <Typography
+            variant="body2"
+            color="text.secondary"
+          >
+            Assessment usage is derived from canonical Organization Artifact relationships rather than Artifact Definition preview data.
+          </Typography>
 
-const visibleAssessmentUsage =
-artifactAssessmentUsagePreview.filter(
-usage =>
-!props.artifactId ||
-usage.artifactId === props.artifactId
-)
-
-
-return (
-
-<Card variant="outlined">
-
-<CardContent>
-
-<Stack spacing={2}>
-
-
-<Typography
-sx={{fontWeight:700}}
->
-Assessment Usage
-</Typography>
-
-
-<Typography color="text.secondary">
-Assessments, controls, and objectives consuming this artifact.
-</Typography>
-
-
-<Divider />
-
-
-{
-visibleAssessmentUsage.map(
-usage=>(
-
-<Stack
-key={usage.assessmentId}
-spacing={1}
->
-
-
-<Typography>
-{usage.assessmentName}
-</Typography>
-
-
-<Typography variant="body2">
-Framework: {usage.framework}
-</Typography>
-
-
-<Typography variant="body2">
-Control: {usage.controlId}
-</Typography>
-
-
-<Typography variant="body2">
-Objective: {usage.objectiveId}
-</Typography>
-
-
-<Chip
-label={usage.status}
-variant="outlined"
-/>
-
-
-</Stack>
-
-)
-
-)
-
+          <Alert
+            severity="info"
+            variant="outlined"
+          >
+            {hasArtifactContext
+              ? 'Open the corresponding Organization Artifact to review the Assessments currently using it.'
+              : 'Open an Organization Artifact to review its current Assessment usage.'}
+          </Alert>
+        </Stack>
+      </CardContent>
+    </Card>
+  )
 }
-
-
-</Stack>
-
-</CardContent>
-
-</Card>
-
-)
-
-}
-

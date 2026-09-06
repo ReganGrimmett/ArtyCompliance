@@ -185,6 +185,14 @@ public sealed record OrganizationArtifactLibraryResult(
     int PageSize);
 
 public sealed record
+    OrganizationArtifactAssessmentPrimaryResourceResult(
+        Guid AssignmentId,
+        string RoleKey,
+        string RoleName,
+        Guid AssignedUserId,
+        string? DisplayName = null);
+
+public sealed record
     OrganizationArtifactAssessmentUseResult(
         Guid AssociationId,
         Guid AssessmentId,
@@ -196,7 +204,12 @@ public sealed record
         string? AssessmentType = null,
         string? AssessmentStatus = null,
         DateTime? ArtifactDueDate = null,
-        DateTime? LastActivityAtUtc = null);
+        DateTime? LastActivityAtUtc = null,
+        IReadOnlyList<
+            OrganizationArtifactAssessmentPrimaryResourceResult>?
+            PrimaryResources = null,
+        string? SubmissionStatus = null,
+        int EvidenceRequestCount = 0);
 
 public sealed record
     OrganizationArtifactRecentActivityResult(

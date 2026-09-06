@@ -73,6 +73,7 @@ import OrganizationArtifactApplicabilityEditor from './OrganizationArtifactAppli
 import ArtifactWorkspaceHeader from './ArtifactWorkspaceHeader'
 import ArtifactWorkspaceOverview from './ArtifactWorkspaceOverview'
 import ArtifactControlMappingsShell from './ArtifactControlMappingsShell'
+import ArtifactAssessmentsUsingWorkspace from './ArtifactAssessmentsUsingWorkspace'
 import OrganizationArtifactDuplicateDialog from './OrganizationArtifactDuplicateDialog'
 
 import OrganizationArtifactLifecycleDialog from './OrganizationArtifactLifecycleDialog'
@@ -1019,76 +1020,15 @@ const [
             )}
 {activeTab ===
               'assessments-using' && (
-              <Card variant="outlined">
-                <CardContent>
-                  <Stack spacing={2}>
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        fontWeight:
-                          800,
-                      }}
-                    >
-                      Assessments Using
-                    </Typography>
-
-                    {detail.assessmentUses.length ===
-                      0 ? (
-                      <Alert severity="info">
-                        This Artifact is not currently linked to an Assessment.
-                      </Alert>
-                    ) : (
-                      <Stack spacing={1}>
-                        {detail.assessmentUses.map(
-                          usage => (
-                            <Box
-                              key={
-                                usage.associationId
-                              }
-                              sx={{
-                                p:
-                                  1.5,
-                                border:
-                                  1,
-                                borderColor:
-                                  'divider',
-                                borderRadius:
-                                  1.5,
-                              }}
-                            >
-                              <Stack spacing={0.5}>
-                                <Typography
-                                  variant="body2"
-                                  sx={{
-                                    fontWeight:
-                                      750,
-                                  }}
-                                >
-                                  Assessment {usage.assessmentId}
-                                </Typography>
-
-                                <Typography
-                                  variant="caption"
-                                  color="text.secondary"
-                                >
-                                  Linked {formatDate(usage.linkedAtUtc)}
-                                </Typography>
-
-                                <Typography
-                                  variant="caption"
-                                  color="text.secondary"
-                                >
-                                  {usage.assessmentFrameworkNodeIds.length} mapped assessment Objective reference{usage.assessmentFrameworkNodeIds.length === 1 ? '' : 's'}
-                                </Typography>
-                              </Stack>
-                            </Box>
-                          ),
-                        )}
-                      </Stack>
-                    )}
-                  </Stack>
-                </CardContent>
-              </Card>
+              <ArtifactAssessmentsUsingWorkspace
+                artifactName={
+                  artifact.name
+                }
+                assessmentUses={
+                  detail.assessmentUses ??
+                  []
+                }
+              />
             )}
 
             {activeTab ===

@@ -913,6 +913,13 @@ public sealed partial class OrganizationArtifactTenantService
                 assessmentIds,
                 cancellationToken);
 
+        var usageMetadata =
+            await LoadAssessmentUsageDerivedMetadataAsync(
+                targetOrganizationId,
+                artifact.Id,
+                assessmentIds,
+                cancellationToken);
+
         var uses =
             associations
                 .Select(
@@ -922,20 +929,60 @@ public sealed partial class OrganizationArtifactTenantService
                             association.AssessmentId,
                             out var assessment);
 
+                        usageMetadata.TryGetValue(
+                            association.AssessmentId,
+                            out var usage);
+
                         var relationshipActivityAtUtc =
                             association.UpdatedAtUtc ??
                             association.LinkedAtUtc;
+
+                        var lastActivityAtUtc =
+                            relationshipActivityAtUtc;
 
                         var assessmentActivityAtUtc =
                             assessment?.UpdatedAtUtc ??
                             assessment?.CreatedAtUtc;
 
-                        var lastActivityAtUtc =
+                        if (
                             assessmentActivityAtUtc.HasValue &&
                             assessmentActivityAtUtc.Value >
-                                relationshipActivityAtUtc
-                                ? assessmentActivityAtUtc.Value
-                                : relationshipActivityAtUtc;
+                                lastActivityAtUtc
+                        )
+                        {
+                            lastActivityAtUtc =
+                                assessmentActivityAtUtc.Value;
+                        }
+
+                        if (
+                            usage?.EvidenceRequestActivityAtUtc
+                                .HasValue ==
+                            true &&
+                            usage
+                                .EvidenceRequestActivityAtUtc
+                                .Value >
+                                lastActivityAtUtc
+                        )
+                        {
+                            lastActivityAtUtc =
+                                usage
+                                    .EvidenceRequestActivityAtUtc
+                                    .Value;
+                        }
+
+                        var artifactDueDate =
+                            usage?.EvidenceRequestDueAtUtc ??
+                            assessment?.ArtifactDueDate;
+
+                        var submissionStatus =
+                            usage?.SubmissionStatus ??
+                            (
+                                association
+                                    .ArtifactVersionId
+                                    .HasValue
+                                    ? "Version Linked"
+                                    : "Associated"
+                            );
 
                         return new OrganizationArtifactAssessmentUseResult(
                             association.Id,
@@ -951,11 +998,16 @@ public sealed partial class OrganizationArtifactTenantService
                             assessment?.Name,
                             assessment?.AssessmentType,
                             assessment?.Status,
-                            assessment?.ArtifactDueDate,
-                            lastActivityAtUtc);
+                            artifactDueDate,
+                            lastActivityAtUtc,
+                            usage?.PrimaryResources ??
+                                Array.Empty<
+                                    OrganizationArtifactAssessmentPrimaryResourceResult>(),
+                            submissionStatus,
+                            usage?.EvidenceRequestCount ??
+                                0);
                     })
                 .ToArray();
-
         return new OrganizationArtifactDetailResult(
             item,
             uses,

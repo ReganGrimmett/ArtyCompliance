@@ -56,6 +56,14 @@ export type OrganizationArtifactLibraryResult = {
   pageSize: number
 }
 
+export type OrganizationArtifactAssessmentPrimaryResource = {
+  assignmentId: string
+  roleKey: string
+  roleName: string
+  assignedUserId: string
+  displayName?: string | null
+}
+
 export type OrganizationArtifactAssessmentUse = {
   associationId: string
   assessmentId: string
@@ -68,8 +76,11 @@ export type OrganizationArtifactAssessmentUse = {
   assessmentStatus?: string | null
   artifactDueDate?: string | null
   lastActivityAtUtc?: string | null
+  primaryResources?:
+    OrganizationArtifactAssessmentPrimaryResource[]
+  submissionStatus?: string | null
+  evidenceRequestCount?: number
 }
-
 export type OrganizationArtifactRecentActivity = {
   auditEventId: string
   eventType: string
