@@ -8,6 +8,7 @@ import controlMappingsSource from './ArtifactControlMappingsShell.tsx?raw'
 import detailSource from './ArtifactDetailWorkspacePage.tsx?raw'
 import headerSource from './ArtifactWorkspaceHeader.tsx?raw'
 import overviewSource from './ArtifactWorkspaceOverview.tsx?raw'
+import assessmentPreviewSource from './ArtifactAssessmentUsagePreview.tsx?raw'
 import routeSource from '../../models/artifactWorkspaceRouteModel.ts?raw'
 
 describe(
@@ -193,35 +194,65 @@ describe(
     )
 
     it(
-      'does not invent Assessment display metadata absent from the current canonical projection',
+      'delegates Assessment display metadata to the server-backed canonical preview',
       () => {
         expect(
           overviewSource,
-        ).not.toContain(
-          'assessmentName',
-        )
-
-        expect(
-          overviewSource,
-        ).not.toContain(
-          'assessmentType',
-        )
-
-        expect(
-          overviewSource,
         ).toContain(
-          'Linked Assessment',
+          'ArtifactAssessmentUsagePreview',
+        )
+
+        expect(
+          assessmentPreviewSource,
+        ).toContain(
+          'usage.assessmentName',
+        )
+
+        expect(
+          assessmentPreviewSource,
+        ).toContain(
+          'usage.assessmentType',
+        )
+
+        expect(
+          assessmentPreviewSource,
+        ).toContain(
+          'usage.assessmentStatus',
+        )
+
+        expect(
+          assessmentPreviewSource,
+        ).not.toContain(
+          'Linked Assessment {index + 1}',
         )
       },
     )
 
     it(
-      'does not manufacture immutable audit events for the Overview preview',
+      'uses the canonical governance audit stream without manufacturing local activity',
       () => {
         expect(
           overviewSource,
         ).toContain(
-          'canonical Artifact timestamps',
+          'ArtifactRecentActivityPreview',
+        )
+
+        expect(
+          overviewSource,
+        ).toContain(
+          '.recentActivity',
+        )
+
+        expect(
+          overviewSource,
+        ).toContain(
+          'Recent immutable Artifact activity from the canonical governance audit stream.',
+        )
+
+        expect(
+          overviewSource,
+        ).not.toContain(
+          'const activity =',
         )
 
         expect(

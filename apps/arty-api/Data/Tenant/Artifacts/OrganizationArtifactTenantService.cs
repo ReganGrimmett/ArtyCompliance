@@ -820,6 +820,12 @@ public sealed partial class OrganizationArtifactTenantService
                 artifact.Id,
                 cancellationToken);
 
+        var recentActivity =
+            await LoadArtifactRecentActivityAsync(
+                targetOrganizationId,
+                artifact.Id,
+                cancellationToken);
+
         var associations =
             await _db.AssessmentArtifactAssociations
                 .AsNoTracking()
@@ -847,7 +853,8 @@ public sealed partial class OrganizationArtifactTenantService
                     OrganizationArtifactAssessmentUseResult>(),
                 applicability,
                 objectiveMappings,
-                configuration);
+                configuration,
+                recentActivity);
         }
 
         var associationIds =
@@ -893,11 +900,44 @@ public sealed partial class OrganizationArtifactTenantService
                                         .AssessmentFrameworkNodeId)
                             .ToArray());
 
+        var assessmentIds =
+            associations
+                .Select(
+                    association =>
+                        association.AssessmentId)
+                .Distinct()
+                .ToArray();
+
+        var assessmentMetadata =
+            await LoadAssessmentOverviewMetadataAsync(
+                assessmentIds,
+                cancellationToken);
+
         var uses =
             associations
                 .Select(
                     association =>
-                        new OrganizationArtifactAssessmentUseResult(
+                    {
+                        assessmentMetadata.TryGetValue(
+                            association.AssessmentId,
+                            out var assessment);
+
+                        var relationshipActivityAtUtc =
+                            association.UpdatedAtUtc ??
+                            association.LinkedAtUtc;
+
+                        var assessmentActivityAtUtc =
+                            assessment?.UpdatedAtUtc ??
+                            assessment?.CreatedAtUtc;
+
+                        var lastActivityAtUtc =
+                            assessmentActivityAtUtc.HasValue &&
+                            assessmentActivityAtUtc.Value >
+                                relationshipActivityAtUtc
+                                ? assessmentActivityAtUtc.Value
+                                : relationshipActivityAtUtc;
+
+                        return new OrganizationArtifactAssessmentUseResult(
                             association.Id,
                             association.AssessmentId,
                             association.ArtifactVersionId,
@@ -907,7 +947,13 @@ public sealed partial class OrganizationArtifactTenantService
                                 out var objectiveIds)
                                 ? objectiveIds
                                 : Array.Empty<Guid>(),
-                            association.LinkedAtUtc))
+                            association.LinkedAtUtc,
+                            assessment?.Name,
+                            assessment?.AssessmentType,
+                            assessment?.Status,
+                            assessment?.ArtifactDueDate,
+                            lastActivityAtUtc);
+                    })
                 .ToArray();
 
         return new OrganizationArtifactDetailResult(
@@ -915,7 +961,8 @@ public sealed partial class OrganizationArtifactTenantService
             uses,
             applicability,
             objectiveMappings,
-            configuration);
+            configuration,
+            recentActivity);
     }
 
     public async Task<OrganizationArtifactLibraryItemResult>

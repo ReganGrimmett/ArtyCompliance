@@ -63,6 +63,23 @@ export type OrganizationArtifactAssessmentUse = {
   isActive: boolean
   assessmentFrameworkNodeIds: string[]
   linkedAtUtc: string
+  assessmentName?: string | null
+  assessmentType?: string | null
+  assessmentStatus?: string | null
+  artifactDueDate?: string | null
+  lastActivityAtUtc?: string | null
+}
+
+export type OrganizationArtifactRecentActivity = {
+  auditEventId: string
+  eventType: string
+  assessmentId: string | null
+  artifactVersionId: string | null
+  userId: string
+  actorOrganizationId: string
+  accessPath: string
+  designation: string | null
+  occurredAtUtc: string
 }
 
 export type OrganizationArtifactApplicabilityValueSelection = {
@@ -203,6 +220,8 @@ export type OrganizationArtifactDetail = {
     OrganizationArtifactObjectiveMapping[]
   configuration?:
     OrganizationArtifactConfiguration | null
+  recentActivity?:
+    OrganizationArtifactRecentActivity[]
 }
 
 export type OrganizationArtifactLibraryQuery = {

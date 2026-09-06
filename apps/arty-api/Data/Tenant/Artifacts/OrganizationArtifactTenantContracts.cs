@@ -165,8 +165,24 @@ public sealed record
         Guid? ArtifactVersionId,
         bool IsActive,
         IReadOnlyList<Guid> AssessmentFrameworkNodeIds,
-        DateTime LinkedAtUtc);
+        DateTime LinkedAtUtc,
+        string? AssessmentName = null,
+        string? AssessmentType = null,
+        string? AssessmentStatus = null,
+        DateTime? ArtifactDueDate = null,
+        DateTime? LastActivityAtUtc = null);
 
+public sealed record
+    OrganizationArtifactRecentActivityResult(
+        Guid AuditEventId,
+        string EventType,
+        Guid? AssessmentId,
+        Guid? ArtifactVersionId,
+        Guid UserId,
+        Guid ActorOrganizationId,
+        string AccessPath,
+        string? Designation,
+        DateTime OccurredAtUtc);
 public sealed record
     OrganizationArtifactObjectiveMappingResult(
         Guid MappingId,
@@ -205,7 +221,10 @@ public sealed record OrganizationArtifactDetailResult(
         OrganizationArtifactObjectiveMappingResult>?
         ObjectiveMappings = null,
     OrganizationArtifactConfigurationResult?
-        Configuration = null);
+        Configuration = null,
+    IReadOnlyList<
+        OrganizationArtifactRecentActivityResult>?
+        RecentActivity = null);
 
 public sealed record
     OrganizationArtifactLifecycleMutationResult(

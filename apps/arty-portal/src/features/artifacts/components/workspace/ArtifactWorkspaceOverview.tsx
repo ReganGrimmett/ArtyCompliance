@@ -1,5 +1,4 @@
 import {
-  Alert,
   Box,
   Button,
   Card,
@@ -20,6 +19,9 @@ import type {
   ArtifactWorkspaceTab,
 } from '../../models/artifactWorkspaceRouteModel'
 
+import ArtifactAssessmentUsagePreview from './ArtifactAssessmentUsagePreview'
+import ArtifactRecentActivityPreview from './ArtifactRecentActivityPreview'
+
 type Props = {
   detail:
     OrganizationArtifactDetail
@@ -27,44 +29,6 @@ type Props = {
     tab:
       ArtifactWorkspaceTab,
   ) => void
-}
-
-function formatTimestamp(
-  value:
-    string |
-    null |
-    undefined,
-) {
-  if (!value) {
-    return 'Not available'
-  }
-
-  const date =
-    new Date(value)
-
-  if (
-    Number.isNaN(
-      date.getTime(),
-    )
-  ) {
-    return value
-  }
-
-  return new Intl.DateTimeFormat(
-    undefined,
-    {
-      year:
-        'numeric',
-      month:
-        'short',
-      day:
-        'numeric',
-      hour:
-        'numeric',
-      minute:
-        '2-digit',
-    },
-  ).format(date)
 }
 
 function SectionTitle(
@@ -207,67 +171,6 @@ export default function ArtifactWorkspaceOverview(
       'Automatic'
       ? 'Automation Collection Instructions'
       : 'Collection Instructions'
-
-  const activity =
-    [
-      artifact.restoredAtUtc
-        ? {
-            key:
-              `restored:${artifact.restoredAtUtc}`,
-            label:
-              'Artifact restored',
-            at:
-              artifact.restoredAtUtc,
-          }
-        : null,
-
-      artifact.updatedAtUtc
-        ? {
-            key:
-              `updated:${artifact.updatedAtUtc}`,
-            label:
-              'Artifact updated',
-            at:
-              artifact.updatedAtUtc,
-          }
-        : null,
-
-      {
-        key:
-          `created:${artifact.createdAtUtc}`,
-        label:
-          'Artifact created',
-        at:
-          artifact.createdAtUtc,
-      },
-    ]
-      .filter(
-        (
-          value,
-        ): value is {
-          key: string
-          label: string
-          at: string
-        } =>
-          value !==
-          null,
-      )
-      .sort(
-        (
-          left,
-          right,
-        ) =>
-          new Date(
-            right.at,
-          ).getTime() -
-          new Date(
-            left.at,
-          ).getTime(),
-      )
-      .slice(
-        0,
-        5,
-      )
 
   return (
     <Stack spacing={2}>
@@ -455,7 +358,7 @@ export default function ArtifactWorkspaceOverview(
               >
                 <SectionTitle
                   title="Control Mappings"
-                  description="Canonical Objective relationships grouped by available framework snapshots."
+                  description="Canonical Objective relationships summarized by Domain / Family snapshots."
                 />
 
                 <Chip
@@ -570,97 +473,11 @@ export default function ArtifactWorkspaceOverview(
                 />
               </Stack>
 
-              {assessmentUses.length ===
-                0 ? (
-                <EmptyText>
-                  This Artifact is not currently associated with an Assessment.
-                </EmptyText>
-              ) : (
-                <Stack spacing={1}>
-                  {assessmentUses
-                    .slice(
-                      0,
-                      5,
-                    )
-                    .map(
-                      (
-                        usage,
-                        index,
-                      ) => (
-                        <Box
-                          key={
-                            usage.associationId
-                          }
-                          sx={{
-                            p:
-                              1.25,
-                            border:
-                              1,
-                            borderColor:
-                              'divider',
-                            borderRadius:
-                              1.5,
-                          }}
-                        >
-                          <Stack
-                            direction={{
-                              xs:
-                                'column',
-                              sm:
-                                'row',
-                            }}
-                            spacing={1}
-                            sx={{
-                              alignItems: {
-                                sm:
-                                  'center',
-                              },
-                              justifyContent:
-                                'space-between',
-                            }}
-                          >
-                            <Box
-                              sx={{
-                                minWidth:
-                                  0,
-                              }}
-                            >
-                              <Typography
-                                variant="body2"
-                                sx={{
-                                  fontWeight:
-                                    750,
-                                }}
-                              >
-                                Linked Assessment {index + 1}
-                              </Typography>
-
-                              <Typography
-                                variant="caption"
-                                color="text.secondary"
-                              >
-                                Linked {
-                                  formatTimestamp(
-                                    usage.linkedAtUtc,
-                                  )
-                                }
-                              </Typography>
-                            </Box>
-
-                            <Chip
-                              size="small"
-                              variant="outlined"
-                              label={
-                                `${usage.assessmentFrameworkNodeIds.length} Objective reference${usage.assessmentFrameworkNodeIds.length === 1 ? '' : 's'}`
-                              }
-                            />
-                          </Stack>
-                        </Box>
-                      ),
-                    )}
-                </Stack>
-              )}
-
+              <ArtifactAssessmentUsagePreview
+                assessmentUses={
+                  assessmentUses
+                }
+              />
               <Button
                 size="small"
                 endIcon={
@@ -889,72 +706,19 @@ export default function ArtifactWorkspaceOverview(
             <Stack spacing={1.5}>
               <SectionTitle
                 title="Recent Activity"
-                description="Derived only from canonical Artifact timestamps available in the current projection."
+                description="Recent immutable Artifact activity from the canonical governance audit stream."
               />
 
-              {activity.map(
-                event => (
-                  <Stack
-                    key={
-                      event.key
-                    }
-                    direction="row"
-                    spacing={1.5}
-                    sx={{
-                      alignItems:
-                        'flex-start',
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        width:
-                          8,
-                        height:
-                          8,
-                        borderRadius:
-                          '50%',
-                        bgcolor:
-                          'text.secondary',
-                        mt:
-                          0.75,
-                        flexShrink:
-                          0,
-                      }}
-                    />
-
-                    <Box>
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          fontWeight:
-                            700,
-                        }}
-                      >
-                        {event.label}
-                      </Typography>
-
-                      <Typography
-                        variant="caption"
-                        color="text.secondary"
-                      >
-                        {
-                          formatTimestamp(
-                            event.at,
-                          )
-                        }
-                      </Typography>
-                    </Box>
-                  </Stack>
-                ),
-              )}
-
-              <Alert
-                severity="info"
-                variant="outlined"
-              >
-                Full immutable audit activity remains distinct from this timestamp summary and is surfaced through the History workspace.
-              </Alert>
-
+              <ArtifactRecentActivityPreview
+                activity={
+                  props.detail
+                    .recentActivity ??
+                  []
+                }
+                assessmentUses={
+                  assessmentUses
+                }
+              />
               <Button
                 size="small"
                 endIcon={
