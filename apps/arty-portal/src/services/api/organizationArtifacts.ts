@@ -145,6 +145,8 @@ export type OrganizationArtifactObjectiveMapping = {
   controlTitle: string | null
   domainTitle: string | null
   mappingRationale: string | null
+  createdAtUtc: string
+  updatedAtUtc: string | null
 }
 
 export type OrganizationArtifactConfiguration = {
@@ -648,6 +650,96 @@ export async function linkOrganizationArtifactToAssessment(
         artifactId,
       )}/assessments/${assessmentId}/link`,
       request,
+    )
+
+  return response.data
+}
+
+export type OrganizationArtifactObjectiveMappingMutationInput = {
+  frameworkId: string
+  frameworkVersionId: string
+  frameworkNodeId: string
+  logicalNodeId: string
+  mappingRationale?: string | null
+}
+
+export type OrganizationArtifactObjectiveMappingMutationResult = {
+  artifactId: string
+  concurrencyToken: string
+  objectiveMappingCount: number
+  mappings:
+    OrganizationArtifactObjectiveMapping[]
+}
+
+export async function addOrganizationArtifactObjectiveMappings(
+  organizationId: string,
+  artifactId: string,
+  expectedConcurrencyToken: string,
+  mappings:
+    readonly OrganizationArtifactObjectiveMappingMutationInput[],
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactObjectiveMappingMutationResult
+    >(
+      `${organizationArtifactLibraryItemRoute(
+        organizationId,
+        artifactId,
+      )}/objective-mappings`,
+      {
+        expectedConcurrencyToken,
+        mappings,
+      },
+    )
+
+  return response.data
+}
+
+export async function updateOrganizationArtifactObjectiveMappingRationale(
+  organizationId: string,
+  artifactId: string,
+  mappingId: string,
+  expectedConcurrencyToken: string,
+  mappingRationale: string | null,
+) {
+  const response =
+    await apiClient.put<
+      OrganizationArtifactObjectiveMappingMutationResult
+    >(
+      `${organizationArtifactLibraryItemRoute(
+        organizationId,
+        artifactId,
+      )}/objective-mappings/${encodeURIComponent(
+        mappingId,
+      )}/rationale`,
+      {
+        expectedConcurrencyToken,
+        mappingRationale,
+      },
+    )
+
+  return response.data
+}
+
+export async function removeOrganizationArtifactObjectiveMapping(
+  organizationId: string,
+  artifactId: string,
+  mappingId: string,
+  expectedConcurrencyToken: string,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactObjectiveMappingMutationResult
+    >(
+      `${organizationArtifactLibraryItemRoute(
+        organizationId,
+        artifactId,
+      )}/objective-mappings/${encodeURIComponent(
+        mappingId,
+      )}/remove`,
+      {
+        expectedConcurrencyToken,
+      },
     )
 
   return response.data

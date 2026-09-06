@@ -744,7 +744,9 @@ public sealed partial class OrganizationArtifactTenantService
                         mapping.ControlCodeSnapshot,
                         mapping.ControlTitleSnapshot,
                         mapping.DomainTitleSnapshot,
-                        mapping.MappingRationale))
+                        mapping.MappingRationale,
+                        mapping.CreatedAtUtc,
+                        mapping.UpdatedAtUtc))
             .ToArrayAsync(
                 cancellationToken);
     }

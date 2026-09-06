@@ -79,7 +79,24 @@ public static class OrganizationArtifactLibraryEndpoints
             .RequirePermission(
                 ArtyPermissions.Artifact.Upload);
 
+                group.MapPost(
+                "/{artifactId:guid}/objective-mappings",
+                AddObjectiveMappingsAsync)
+            .RequirePermission(
+                ArtyPermissions.Artifact.Upload);
+
+        group.MapPut(
+                "/{artifactId:guid}/objective-mappings/{mappingId:guid}/rationale",
+                UpdateObjectiveMappingRationaleAsync)
+            .RequirePermission(
+                ArtyPermissions.Artifact.Upload);
+
         group.MapPost(
+                "/{artifactId:guid}/objective-mappings/{mappingId:guid}/remove",
+                RemoveObjectiveMappingAsync)
+            .RequirePermission(
+                ArtyPermissions.Artifact.Upload);
+group.MapPost(
                 "/{artifactId:guid}/assessments/{assessmentId:guid}/link",
                 LinkToAssessmentAsync)
             .RequirePermission(
@@ -627,7 +644,148 @@ public static class OrganizationArtifactLibraryEndpoints
                             actor.Actor),
                         cancellationToken)));
     }
+        private static async Task<IResult>
+        AddObjectiveMappingsAsync(
+            Guid organizationId,
+            Guid artifactId,
+            AddOrganizationArtifactObjectiveMappingsRequest request,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            CancellationToken cancellationToken)
+    {
+        var actor =
+            await ResolveActorAsync(
+                organizationId,
+                null,
+                allowAssessmentScope:
+                    false,
+                securityContext,
+                cancellationToken);
+
+        if (actor.Actor is null)
+        {
+            return actor.Failure!;
+        }
+
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var service =
+            new OrganizationArtifactTenantService(
+                db);
+
+        return await ExecuteAsync(
+            async () =>
+                Results.Ok(
+                    await service.AddObjectiveMappingsAsync(
+                        new AddOrganizationArtifactObjectiveMappingsCommand(
+                            organizationId,
+                            artifactId,
+                            request.ExpectedConcurrencyToken,
+                            request.Mappings ??
+                                Array.Empty<
+                                    OrganizationArtifactObjectiveMappingInput>(),
+                            actor.Actor),
+                        cancellationToken)));
+    }
+
     private static async Task<IResult>
+        UpdateObjectiveMappingRationaleAsync(
+            Guid organizationId,
+            Guid artifactId,
+            Guid mappingId,
+            UpdateOrganizationArtifactObjectiveMappingRationaleRequest
+                request,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            CancellationToken cancellationToken)
+    {
+        var actor =
+            await ResolveActorAsync(
+                organizationId,
+                null,
+                allowAssessmentScope:
+                    false,
+                securityContext,
+                cancellationToken);
+
+        if (actor.Actor is null)
+        {
+            return actor.Failure!;
+        }
+
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var service =
+            new OrganizationArtifactTenantService(
+                db);
+
+        return await ExecuteAsync(
+            async () =>
+                Results.Ok(
+                    await service
+                        .UpdateObjectiveMappingRationaleAsync(
+                            new UpdateOrganizationArtifactObjectiveMappingRationaleCommand(
+                                organizationId,
+                                artifactId,
+                                mappingId,
+                                request.ExpectedConcurrencyToken,
+                                request.MappingRationale,
+                                actor.Actor),
+                            cancellationToken)));
+    }
+
+    private static async Task<IResult>
+        RemoveObjectiveMappingAsync(
+            Guid organizationId,
+            Guid artifactId,
+            Guid mappingId,
+            RemoveOrganizationArtifactObjectiveMappingRequest request,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            CancellationToken cancellationToken)
+    {
+        var actor =
+            await ResolveActorAsync(
+                organizationId,
+                null,
+                allowAssessmentScope:
+                    false,
+                securityContext,
+                cancellationToken);
+
+        if (actor.Actor is null)
+        {
+            return actor.Failure!;
+        }
+
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var service =
+            new OrganizationArtifactTenantService(
+                db);
+
+        return await ExecuteAsync(
+            async () =>
+                Results.Ok(
+                    await service.RemoveObjectiveMappingAsync(
+                        new RemoveOrganizationArtifactObjectiveMappingCommand(
+                            organizationId,
+                            artifactId,
+                            mappingId,
+                            request.ExpectedConcurrencyToken,
+                            actor.Actor),
+                        cancellationToken)));
+    }
+private static async Task<IResult>
         LinkToAssessmentAsync(
             Guid organizationId,
             Guid artifactId,
@@ -839,6 +997,21 @@ public sealed record CreateOrganizationArtifactRequest(
         ObjectiveMappings = null,
     OrganizationArtifactConfigurationInput?
         Configuration = null);
+public sealed record
+    AddOrganizationArtifactObjectiveMappingsRequest(
+        Guid ExpectedConcurrencyToken,
+        IReadOnlyList<
+            OrganizationArtifactObjectiveMappingInput>?
+            Mappings);
+
+public sealed record
+    UpdateOrganizationArtifactObjectiveMappingRationaleRequest(
+        Guid ExpectedConcurrencyToken,
+        string? MappingRationale);
+
+public sealed record
+    RemoveOrganizationArtifactObjectiveMappingRequest(
+        Guid ExpectedConcurrencyToken);
 public sealed record LinkOrganizationArtifactRequest(
     Guid? ArtifactVersionId,
     IReadOnlyList<Guid>? AssessmentFrameworkNodeIds,

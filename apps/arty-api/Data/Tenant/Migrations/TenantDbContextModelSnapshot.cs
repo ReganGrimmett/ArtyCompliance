@@ -7338,6 +7338,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<Guid>("TargetOrganizationId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ArtifactId");

@@ -30,6 +30,32 @@ public sealed record
         string? MappingRationale);
 
 public sealed record
+    AddOrganizationArtifactObjectiveMappingsCommand(
+        Guid TargetOrganizationId,
+        Guid ArtifactId,
+        Guid ExpectedConcurrencyToken,
+        IReadOnlyList<
+            OrganizationArtifactObjectiveMappingInput>
+            Mappings,
+        DefinitionActorContext Actor);
+
+public sealed record
+    UpdateOrganizationArtifactObjectiveMappingRationaleCommand(
+        Guid TargetOrganizationId,
+        Guid ArtifactId,
+        Guid MappingId,
+        Guid ExpectedConcurrencyToken,
+        string? MappingRationale,
+        DefinitionActorContext Actor);
+
+public sealed record
+    RemoveOrganizationArtifactObjectiveMappingCommand(
+        Guid TargetOrganizationId,
+        Guid ArtifactId,
+        Guid MappingId,
+        Guid ExpectedConcurrencyToken,
+        DefinitionActorContext Actor);
+public sealed record
     OrganizationArtifactConfigurationInput(
         string? ExpectedFileNamePattern,
         IReadOnlyList<string>? ExpectedFileExtensions,
@@ -195,8 +221,18 @@ public sealed record
         string? ControlCode,
         string? ControlTitle,
         string? DomainTitle,
-        string? MappingRationale);
+        string? MappingRationale,
+        DateTime CreatedAtUtc,
+        DateTime? UpdatedAtUtc);
 
+public sealed record
+    OrganizationArtifactObjectiveMappingMutationResult(
+        Guid ArtifactId,
+        Guid ConcurrencyToken,
+        int ObjectiveMappingCount,
+        IReadOnlyList<
+            OrganizationArtifactObjectiveMappingResult>
+            Mappings);
 public sealed record
     OrganizationArtifactConfigurationResult(
         string? ExpectedFileNamePattern,

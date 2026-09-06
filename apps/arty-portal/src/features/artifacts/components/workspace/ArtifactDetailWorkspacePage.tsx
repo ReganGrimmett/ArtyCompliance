@@ -994,12 +994,26 @@ const [
             {activeTab ===
               'control-mappings' && (
               <ArtifactControlMappingsShell
+                organizationId={
+                  organizationId
+                }
+                artifact={
+                  artifact
+                }
                 count={
                   artifact.objectiveMappingCount
                 }
                 mappings={
                   detail.objectiveMappings ??
                   []
+                }
+                canManage={
+                  canMutateArtifact &&
+                  !artifact.isArchived &&
+                  !artifact.isDeleted
+                }
+                onSaved={
+                  refresh
                 }
               />
             )}

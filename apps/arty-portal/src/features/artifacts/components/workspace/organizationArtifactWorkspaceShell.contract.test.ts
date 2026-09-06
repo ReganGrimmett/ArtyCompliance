@@ -165,7 +165,7 @@ describe(
     )
 
     it(
-      'installs the read-only Control Mappings workspace shell',
+      'installs the governed Control Mappings workspace',
       () => {
         expect(
           detailSource,
