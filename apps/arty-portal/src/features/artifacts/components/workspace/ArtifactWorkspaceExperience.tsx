@@ -22,13 +22,16 @@ import {
 } from "react-router-dom"
 
 import {
- getArtifactDefinitionRemovalPlan,
  listArtifactDefinitions,
  type ArtifactDefinitionRegistryState,
- type ArtifactDefinitionRemovalPlan,
 } from "../../../../services/api/artifactDefinitions"
-import type {
- OrganizationArtifactLibraryItem,
+
+import {
+ archiveOrganizationArtifact,
+ deleteOrganizationArtifact,
+ restoreDeletedOrganizationArtifact,
+ restoreOrganizationArtifact,
+ type OrganizationArtifactLibraryItem,
 } from "../../../../services/api/organizationArtifacts"
 
 import type {
@@ -38,6 +41,11 @@ import type {
 import {
  useArtySession,
 } from "../../../../auth/ArtySessionContext"
+
+import {
+ artyPermissions,
+ hasPermission,
+} from "../../../../auth/permissions"
 
 import EnterpriseWorkspaceLayout from "../../../shared/enterprise/components/EnterpriseWorkspaceLayout"
 
@@ -69,14 +77,16 @@ import {
  ArtifactApplicabilitySettingsService,
 } from "../../services/artifactApplicabilitySettingsService"
 
-import {
- deleteArtifactWorkspaceDefinition,
- retireArtifactWorkspaceDefinition,
-} from "../../models/artifactWorkspaceCommands"
+
 import ArtifactDefinitionInventory from "./ArtifactDefinitionInventory"
 
-import ArtifactDefinitionRemovalDialog from "./ArtifactDefinitionRemovalDialog"
 import ArtifactSettingsWorkspace from "../settings/ArtifactSettingsWorkspace"
+
+import OrganizationArtifactLifecycleDialog from './OrganizationArtifactLifecycleDialog'
+
+import type {
+ OrganizationArtifactLifecycleDialogAction,
+} from './OrganizationArtifactLifecycleDialog'
 
 import {
  createArtifactInventoryItems,
@@ -146,6 +156,18 @@ export default function ArtifactWorkspaceExperience(){
  const canManageArtifactSettings =
   can(
    "canManageArtifacts",
+  )
+
+ const canMutateArtifacts =
+  hasPermission(
+   context?.permissions,
+   artyPermissions.artifactUpload,
+  )
+
+ const canGovernArtifacts =
+  hasPermission(
+   context?.permissions,
+   artyPermissions.artifactGovernanceManage,
   )
 
 
@@ -314,42 +336,37 @@ export default function ArtifactWorkspaceExperience(){
   null,
  )
  const [
-  removalDefinition,
-  setRemovalDefinition,
+  showDeleted,
+  setShowDeleted,
+ ] = useState(false)
+
+ const [
+  lifecycleTarget,
+  setLifecycleTarget,
  ] = useState<
-  ArtifactDefinitionRegistryState |
+  ArtifactInventoryItem |
   null
  >(null)
 
-
  const [
-  removalPlan,
-  setRemovalPlan,
+  inventoryLifecycleAction,
+  setInventoryLifecycleAction,
  ] = useState<
-  ArtifactDefinitionRemovalPlan |
+  OrganizationArtifactLifecycleDialogAction |
   null
  >(null)
 
-
  const [
-  removalLoading,
-  setRemovalLoading,
+  lifecycleBusy,
+  setLifecycleBusy,
  ] = useState(false)
 
-
  const [
-  removalBusy,
-  setRemovalBusy,
- ] = useState(false)
-
-
- const [
-  removalError,
-  setRemovalError,
+  lifecycleError,
+  setLifecycleError,
  ] = useState<string | null>(
   null,
  )
-
 
  const [
   lifecycleMessage,
@@ -357,6 +374,11 @@ export default function ArtifactWorkspaceExperience(){
  ] = useState<string | null>(
   null,
  )
+
+ const recoveryView =
+  canGovernArtifacts &&
+  showDeleted
+
  const refreshWorkspace =
   useCallback(
    async () => {
@@ -431,7 +453,15 @@ export default function ArtifactWorkspaceExperience(){
          artifactSearch,
 
         includeArchived:
-         showArchived,
+         recoveryView
+          ? true
+          : showArchived,
+
+        includeDeleted:
+         recoveryView,
+
+        deletedOnly:
+         recoveryView,
 
         status:
          artifactFilters.status,
@@ -576,6 +606,7 @@ export default function ArtifactWorkspaceExperience(){
     artifactPage,
     artifactPageSize,
     showArchived,
+    recoveryView,
    ],
   )
 
@@ -680,6 +711,11 @@ export default function ArtifactWorkspaceExperience(){
    organizationArtifacts,
    organizationDefinitions,
   )
+  .filter(
+   item =>
+    item.kind ===
+     "organizationArtifact",
+  )
 
 
  useWorkspaceQuery(
@@ -740,66 +776,179 @@ export default function ArtifactWorkspaceExperience(){
   )
 
  }
+ function requireOrganizationArtifact(
+  item:ArtifactInventoryItem,
+ ){
+  return item.kind ===
+   "organizationArtifact"
+    ? item.artifact
+    : null
+ }
+
+ function lifecycleFailureMessage(
+  caught:unknown,
+ ){
+  if(
+   typeof caught ===
+    "object" &&
+   caught !== null &&
+   "response" in caught
+  ){
+   const response =
+    (
+     caught as {
+      response?:{
+       data?:{
+        error?:string
+        detail?:string
+        title?:string
+       }
+      }
+     }
+    ).response
+
+   return (
+    response?.data?.error ??
+    response?.data?.detail ??
+    response?.data?.title ??
+    "Unable to apply the Artifact lifecycle action."
+   )
+  }
+
+  return caught instanceof Error
+   ? caught.message
+   : "Unable to apply the Artifact lifecycle action."
+ }
+
  const handleArtifactOpen = (
   item:ArtifactInventoryItem,
   tab:ArtifactWorkspaceTab = "overview",
  ) => {
-
-  if(
-   item.kind !==
-    "organizationArtifact"
-  ){
-
-   setWorkspaceError(
-    "Only canonical Organization Artifacts can be opened from the Organization Artifact inventory.",
+  const artifact =
+   requireOrganizationArtifact(
+    item,
    )
 
+  if(
+   !artifact ||
+   artifact.isDeleted
+  ){
    return
   }
 
-
   navigate(
    buildArtifactWorkspaceRoute(
-    item.artifact.artifactId,
+    artifact.artifactId,
     tab,
    ),
   )
-
  }
-
-const handleArtifactEdit = (
-  definition:
-   ArtifactDefinitionRegistryState,
+ const handleArtifactEdit = (
+  item:ArtifactInventoryItem,
  ) => {
+  const artifact =
+   requireOrganizationArtifact(
+    item,
+   )
+
+  if(
+   !artifact ||
+   artifact.isArchived ||
+   artifact.isDeleted
+  ){
+   return
+  }
 
   navigate(
-   `/artifacts/create?definitionId=${definition.id}`,
+   `/artifacts/${artifact.artifactId}/edit`,
+  )
+ }
+
+
+ const handleArtifactDuplicate = (
+  item:ArtifactInventoryItem,
+ ) => {
+  const artifact =
+   requireOrganizationArtifact(
+    item,
+   )
+
+  if(
+   !artifact ||
+   artifact.isDeleted
+  ){
+   return
+  }
+
+  const route =
+   buildArtifactWorkspaceRoute(
+    artifact.artifactId,
+    "overview",
+   )
+
+  navigate(
+   `${route}&duplicate=true`,
+  )
+ }
+ function openLifecycleDialog(
+  item:ArtifactInventoryItem,
+  action:
+   OrganizationArtifactLifecycleDialogAction,
+ ){
+  setLifecycleTarget(
+   item,
   )
 
- }
- const handleArtifactDelete =
-  async (
-   definition:
-    ArtifactDefinitionRegistryState,
-  ) => {
+  setInventoryLifecycleAction(
+   action,
+  )
 
-   if(!organizationId){
-    setWorkspaceError(
-     "No target Organization context is available.",
+  setLifecycleError(
+   null,
+  )
+
+  setLifecycleMessage(
+   null,
+  )
+ }
+
+ function closeLifecycleDialog(){
+  if(lifecycleBusy){
+   return
+  }
+
+  setLifecycleTarget(
+   null,
+  )
+
+  setInventoryLifecycleAction(
+   null,
+  )
+
+  setLifecycleError(
+   null,
+  )
+ }
+
+ const handleArtifactRestore =
+  async (
+   item:ArtifactInventoryItem,
+  ) => {
+   const artifact =
+    requireOrganizationArtifact(
+     item,
     )
+
+   if(
+    !organizationId ||
+    !artifact ||
+    !artifact.isArchived ||
+    artifact.isDeleted
+   ){
     return
    }
 
-
-   setRemovalDefinition(
-    definition,
-   )
-
-   setRemovalPlan(
-    null,
-   )
-
-   setRemovalError(
+   setWorkspaceError(
     null,
    )
 
@@ -807,162 +956,135 @@ const handleArtifactEdit = (
     null,
    )
 
-   setRemovalLoading(
-    true,
-   )
-
-
    try {
-
-    const plan =
-     await getArtifactDefinitionRemovalPlan(
-      organizationId,
-      definition.id,
-     )
-
-
-    setRemovalPlan(
-     plan,
+    await restoreOrganizationArtifact(
+     organizationId,
+     artifact.artifactId,
+     artifact.concurrencyToken,
     )
 
+    setLifecycleMessage(
+     `Artifact "${artifact.name}" was restored.`,
+    )
+
+    await refreshWorkspace()
    }
    catch(caught){
-
-    console.error(
-     "Artifact Definition removal planning failed",
-     caught,
+    setWorkspaceError(
+     lifecycleFailureMessage(
+      caught,
+     ),
     )
-
-    setRemovalError(
-     caught instanceof Error
-      ? caught.message
-      : "Unable to determine whether this Artifact Definition can be deleted or must be retired.",
-    )
-
    }
-   finally {
-
-    setRemovalLoading(
-     false,
-    )
-
-   }
-
   }
 
+ const confirmInventoryLifecycle =
+  async (
+   reason:string,
+  ) => {
+   const item =
+    lifecycleTarget
 
- const closeRemovalDialog = () => {
+   const action =
+    inventoryLifecycleAction
 
-  if(removalBusy){
-   return
-  }
-
-
-  setRemovalDefinition(
-   null,
-  )
-
-  setRemovalPlan(
-   null,
-  )
-
-  setRemovalError(
-   null,
-  )
-
- }
-
-
- const confirmArtifactRemoval =
-  async () => {
+   const artifact =
+    item
+     ? requireOrganizationArtifact(
+        item,
+       )
+     : null
 
    if(
     !organizationId ||
-    !removalDefinition ||
-    !removalPlan ||
-    removalPlan.action ===
-     "None"
+    !artifact ||
+    !action ||
+    lifecycleBusy
    ){
     return
    }
 
-
-   setRemovalBusy(
+   setLifecycleBusy(
     true,
    )
 
-   setRemovalError(
+   setLifecycleError(
     null,
    )
 
-
    try {
+    if(
+     action ===
+      "archive"
+    ){
+     await archiveOrganizationArtifact(
+      organizationId,
+      artifact.artifactId,
+      artifact.concurrencyToken,
+      reason.trim() ||
+       null,
+     )
+
+     setLifecycleMessage(
+      `Artifact "${artifact.name}" was archived.`,
+     )
+    }
 
     if(
-     removalPlan.action ===
-      "Delete"
+     action ===
+      "delete"
     ){
-
-     await deleteArtifactWorkspaceDefinition(
+     await deleteOrganizationArtifact(
       organizationId,
-      removalDefinition.id,
-      removalDefinition.concurrencyToken,
+      artifact.artifactId,
+      artifact.concurrencyToken,
+      reason.trim(),
      )
 
      setLifecycleMessage(
-      `Artifact Definition "${removalDefinition.key}" was deleted.`,
+      `Artifact "${artifact.name}" was deleted.`,
      )
-
     }
-    else {
 
-     await retireArtifactWorkspaceDefinition(
+    if(
+     action ===
+      "restore-deleted"
+    ){
+     await restoreDeletedOrganizationArtifact(
       organizationId,
-      removalDefinition.id,
-      removalDefinition.concurrencyToken,
+      artifact.artifactId,
+      artifact.concurrencyToken,
      )
 
      setLifecycleMessage(
-      `Artifact Definition "${removalDefinition.key}" was retired.`,
+      `Deleted Artifact "${artifact.name}" was restored.`,
      )
-
     }
 
-
-    setRemovalDefinition(
+    setLifecycleTarget(
      null,
     )
 
-    setRemovalPlan(
+    setInventoryLifecycleAction(
      null,
     )
 
     await refreshWorkspace()
-
    }
    catch(caught){
-
-    console.error(
-     "Artifact Definition removal failed",
-     caught,
+    setLifecycleError(
+     lifecycleFailureMessage(
+      caught,
+     ),
     )
-
-    setRemovalError(
-     caught instanceof Error
-      ? caught.message
-      : "Unable to apply the Artifact Definition lifecycle action.",
-    )
-
    }
    finally {
-
-    setRemovalBusy(
+    setLifecycleBusy(
      false,
     )
-
    }
-
   }
+
 
 const filterOptions =
   createArtifactInventoryFilterOptions(
@@ -1081,24 +1203,76 @@ const filterOptions =
           Artifact Settings
          </Button>
 
-         <Button
-          variant="contained"
-          startIcon={
-           <AddRoundedIcon />
-          }
-          onClick={
-           () =>
-            navigate(
-             "/artifacts/create",
+         {canGovernArtifacts && (
+          <Button
+           variant={
+            recoveryView
+             ? "contained"
+             : "outlined"
+           }
+           onClick={() => {
+            const next =
+             !showDeleted
+
+            setShowDeleted(
+             next,
             )
-          }
-          sx={{
-           minHeight:42,
-           whiteSpace:"nowrap",
-          }}
-         >
-          New Organization Artifact
-         </Button>
+
+            setShowArchived(
+             false,
+            )
+
+            setArtifactSearch(
+             "",
+            )
+
+            setArtifactFilters(
+             emptyOrganizationArtifactFilters,
+            )
+
+            setFiltersOpen(
+             false,
+            )
+
+            setActiveSavedViewId(
+             "default",
+            )
+
+            setArtifactPage(
+             0,
+            )
+           }}
+           sx={{
+            minHeight:42,
+            whiteSpace:"nowrap",
+           }}
+          >
+           {recoveryView
+            ? "Back to Active Artifacts"
+            : "Deleted Recovery"}
+          </Button>
+         )}
+
+         {!recoveryView && (
+          <Button
+           variant="contained"
+           startIcon={
+            <AddRoundedIcon />
+           }
+           onClick={
+            () =>
+             navigate(
+              "/artifacts/create",
+             )
+           }
+           sx={{
+            minHeight:42,
+            whiteSpace:"nowrap",
+           }}
+          >
+           New Organization Artifact
+          </Button>
+         )}
 
         </>
 
@@ -1148,6 +1322,15 @@ const filterOptions =
         >
          Provider-owned Artifact Definitions are not promoted into this Organization Artifact inventory. Organization-owned Artifacts remain visible regardless of definition source.
         </Alert>
+
+        {recoveryView && (
+         <Alert
+          severity="warning"
+          variant="outlined"
+         >
+          You are viewing recoverable deleted Artifacts. This governance-only recovery view is a filtered projection of the same Artifact inventory and is not a separate navigation destination.
+         </Alert>
+        )}
         {
          lifecycleMessage && (
 
@@ -1241,6 +1424,9 @@ const filterOptions =
            )
 
           }
+         }
+         showArchivedDisabled={
+          recoveryView
          }
          viewMode={
           artifactViewMode
@@ -1365,7 +1551,9 @@ const filterOptions =
           <Alert
            severity="info"
           >
-           No organization artifacts are available. Create an organization artifact to begin managing reusable technical evidence.
+           {recoveryView
+             ? "No recoverable deleted Artifacts are available."
+             : "No organization artifacts are available. Create an organization artifact to begin managing reusable technical evidence."}
           </Alert>
 
          )
@@ -1404,10 +1592,55 @@ const filterOptions =
             handleArtifactOpen
            }
            onEdit={
-            handleArtifactEdit
+            canMutateArtifacts &&
+            !recoveryView
+             ? handleArtifactEdit
+             : undefined
+           }
+           onDuplicate={
+            canMutateArtifacts &&
+            !recoveryView
+             ? handleArtifactDuplicate
+             : undefined
+           }
+           onArchive={
+            canMutateArtifacts &&
+            !recoveryView
+             ? item =>
+                openLifecycleDialog(
+                 item,
+                 "archive",
+                )
+             : undefined
+           }
+           onRestore={
+            canMutateArtifacts &&
+            !recoveryView
+             ? item =>
+                void handleArtifactRestore(
+                 item,
+                )
+             : undefined
            }
            onDelete={
-            handleArtifactDelete
+            canGovernArtifacts &&
+            !recoveryView
+             ? item =>
+                openLifecycleDialog(
+                 item,
+                 "delete",
+                )
+             : undefined
+           }
+           onRestoreDeleted={
+            canGovernArtifacts &&
+            recoveryView
+             ? item =>
+                openLifecycleDialog(
+                 item,
+                 "restore-deleted",
+                )
+             : undefined
            }
            viewMode={
             artifactViewMode
@@ -1465,36 +1698,40 @@ const filterOptions =
 
       )
     }   </Stack>
-
-
-   <ArtifactDefinitionRemovalDialog
+   <OrganizationArtifactLifecycleDialog
+    key={
+     inventoryLifecycleAction ??
+     "artifact-inventory-lifecycle-closed"
+    }
     open={
      Boolean(
-      removalDefinition,
+      lifecycleTarget &&
+      inventoryLifecycleAction,
      )
     }
-    definition={
-     removalDefinition
+    action={
+     inventoryLifecycleAction
     }
-    plan={
-     removalPlan
-    }
-    loading={
-     removalLoading
+    artifact={
+     lifecycleTarget?.kind ===
+      "organizationArtifact"
+       ? lifecycleTarget.artifact
+       : null
     }
     busy={
-     removalBusy
+     lifecycleBusy
     }
     error={
-     removalError
+     lifecycleError
     }
     onCancel={
-     closeRemovalDialog
+     closeLifecycleDialog
     }
     onConfirm={
-     () => {
-      void confirmArtifactRemoval()
-     }
+     reason =>
+      void confirmInventoryLifecycle(
+       reason,
+      )
     }
    />
 

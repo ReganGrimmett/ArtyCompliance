@@ -179,7 +179,8 @@ public sealed partial class
                                     artifact.Id) &&
                                 artifact.AssessmentId ==
                                     assessmentId &&
-                                !artifact.IsDeleted)
+                                !artifact.IsDeleted &&
+                                !artifact.IsArchived)
                         .Select(
                             artifact =>
                                 new ArtifactProjectionSnapshot(

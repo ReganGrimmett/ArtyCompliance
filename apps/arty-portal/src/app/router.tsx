@@ -16,6 +16,7 @@ import DashboardPage from '../features/dashboard/DashboardPage'
 import OrganizationWorkspacePage from '../features/organizations/OrganizationWorkspacePage'
 import ArtifactWorkspacePage from '../features/artifacts/components/workspace/ArtifactWorkspacePage'
 import ArtifactDetailWorkspacePage from '../features/artifacts/components/workspace/ArtifactDetailWorkspacePage'
+import ArtifactEditPage from '../features/artifacts/components/workspace/ArtifactEditPage'
 import ArtifactCreationPage from '../features/artifacts/components/workspace/ArtifactCreationPage'
 import ApplicabilityPage from '../features/applicability/ApplicabilityPage'
 import AssessmentsPage from '../features/assessments/AssessmentsPage'
@@ -172,6 +173,18 @@ export const router =
               }
             >
               <ArtifactCreationPage />
+            </PermissionRoute>
+          ),
+        },
+        {
+          path: 'artifacts/:artifactId/edit',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions.artifactUpload
+              }
+            >
+              <ArtifactEditPage />
             </PermissionRoute>
           ),
         },

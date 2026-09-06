@@ -549,7 +549,7 @@ public sealed class ArtifactLifecycleTenantService
             artifact,
             command.ExpectedConcurrencyToken);
 
-        if (artifact.IsDeleted)
+        if (artifact.IsArchived)
         {
             return Result(
                 artifact);
@@ -564,11 +564,8 @@ public sealed class ArtifactLifecycleTenantService
         artifact.Status =
             ArtifactLifecycleStates.Archived;
 
-        artifact.IsDeleted =
+        artifact.IsArchived =
             true;
-
-        artifact.DeletedAtUtc =
-            DateTime.UtcNow;
 
         artifact.ArchiveReason =
             Normalize(
@@ -617,7 +614,7 @@ public sealed class ArtifactLifecycleTenantService
             artifact,
             command.ExpectedConcurrencyToken);
 
-        if (!artifact.IsDeleted)
+        if (!artifact.IsArchived)
         {
             return Result(
                 artifact);
@@ -632,11 +629,8 @@ public sealed class ArtifactLifecycleTenantService
                 ? ArtifactLifecycleStates.Pending
                 : artifact.ArchivedFromStatus;
 
-        artifact.IsDeleted =
+        artifact.IsArchived =
             false;
-
-        artifact.DeletedAtUtc =
-            null;
 
         artifact.RestoredAtUtc =
             DateTime.UtcNow;
@@ -667,7 +661,6 @@ public sealed class ArtifactLifecycleTenantService
         return Result(
             artifact);
     }
-
     public async Task<Guid>
         BindVersionAsync(
             BindArtifactVersionCommand command,
@@ -880,14 +873,15 @@ public sealed class ArtifactLifecycleTenantService
                 .Where(
                     artifact =>
                         artifact.Id ==
-                            artifactId);
+                            artifactId &&
+                        !artifact.IsDeleted);
 
         if (!includeArchived)
         {
             query =
                 query.Where(
                     artifact =>
-                        !artifact.IsDeleted);
+                        !artifact.IsArchived);
         }
 
         return
@@ -898,7 +892,6 @@ public sealed class ArtifactLifecycleTenantService
                 "artifact.not_found",
                 "Artifact was not found.");
     }
-
     private async Task<ArtifactVersion>
         GetVersionAsync(
             Guid artifactId,
@@ -1174,7 +1167,7 @@ public sealed class ArtifactLifecycleTenantService
             artifact.CurrentVersionId,
             artifact.CurrentFinalizedVersionId,
             artifact.ConcurrencyToken,
-            artifact.IsDeleted);
+            artifact.IsArchived);
     }
 
     private static ArtifactVersionResult VersionResult(

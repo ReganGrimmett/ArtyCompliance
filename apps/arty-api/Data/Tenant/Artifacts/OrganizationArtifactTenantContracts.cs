@@ -17,7 +17,9 @@ public sealed record OrganizationArtifactLibraryQuery(
     string? SourceType = null,
     string? SortField = null,
     string? SortDirection = null,
-    IReadOnlyList<string>? ApplicabilityFilters = null);
+    IReadOnlyList<string>? ApplicabilityFilters = null,
+    bool IncludeDeleted = false,
+    bool DeletedOnly = false);
 
 public sealed record
     OrganizationArtifactObjectiveMappingInput(
@@ -57,14 +59,65 @@ public sealed record CreateOrganizationArtifactCommand(
     OrganizationArtifactConfigurationInput?
         Configuration = null);
 
-public sealed record LinkOrganizationArtifactToAssessmentCommand(
+public sealed record UpdateOrganizationArtifactCommand(
     Guid TargetOrganizationId,
-    Guid AssessmentId,
     Guid ArtifactId,
-    Guid? ArtifactVersionId,
-    IReadOnlyList<Guid> AssessmentFrameworkNodeIds,
-    string? LinkReason,
+    Guid ExpectedConcurrencyToken,
+    string Name,
+    string? Description,
+    string? ArtifactType,
+    string? CollectionMethod,
+    string? SourceType,
+    string? SourceSystem,
+    OrganizationArtifactConfigurationInput?
+        Configuration,
     DefinitionActorContext Actor);
+
+public sealed record ArchiveOrganizationArtifactCommand(
+    Guid TargetOrganizationId,
+    Guid ArtifactId,
+    Guid ExpectedConcurrencyToken,
+    string? Reason,
+    DefinitionActorContext Actor);
+
+public sealed record RestoreOrganizationArtifactCommand(
+    Guid TargetOrganizationId,
+    Guid ArtifactId,
+    Guid ExpectedConcurrencyToken,
+    DefinitionActorContext Actor);
+
+public sealed record DeleteOrganizationArtifactCommand(
+    Guid TargetOrganizationId,
+    Guid ArtifactId,
+    Guid ExpectedConcurrencyToken,
+    string Reason,
+    DefinitionActorContext Actor);
+
+public sealed record
+    RestoreDeletedOrganizationArtifactCommand(
+        Guid TargetOrganizationId,
+        Guid ArtifactId,
+        Guid ExpectedConcurrencyToken,
+        DefinitionActorContext Actor);
+
+public sealed record
+    DuplicateOrganizationArtifactCommand(
+        Guid TargetOrganizationId,
+        Guid ArtifactId,
+        Guid ExpectedConcurrencyToken,
+        string Name,
+        Guid OperationId,
+        DefinitionActorContext Actor);
+
+public sealed record
+    LinkOrganizationArtifactToAssessmentCommand(
+        Guid TargetOrganizationId,
+        Guid AssessmentId,
+        Guid ArtifactId,
+        Guid? ArtifactVersionId,
+        IReadOnlyList<Guid> AssessmentFrameworkNodeIds,
+        string? LinkReason,
+        DefinitionActorContext Actor);
 
 public sealed record OrganizationArtifactLibraryItemResult(
     Guid ArtifactId,
@@ -75,6 +128,12 @@ public sealed record OrganizationArtifactLibraryItemResult(
     string? Description,
     string ArtifactType,
     string Status,
+    bool IsArchived,
+    bool IsDeleted,
+    DateTime? DeletedAtUtc,
+    string? ArchivedFromStatus,
+    string? ArchiveReason,
+    DateTime? RestoredAtUtc,
     string CollectionMethod,
     string SourceType,
     string? SourceSystem,
@@ -99,13 +158,14 @@ public sealed record OrganizationArtifactLibraryResult(
     int Page,
     int PageSize);
 
-public sealed record OrganizationArtifactAssessmentUseResult(
-    Guid AssociationId,
-    Guid AssessmentId,
-    Guid? ArtifactVersionId,
-    bool IsActive,
-    IReadOnlyList<Guid> AssessmentFrameworkNodeIds,
-    DateTime LinkedAtUtc);
+public sealed record
+    OrganizationArtifactAssessmentUseResult(
+        Guid AssociationId,
+        Guid AssessmentId,
+        Guid? ArtifactVersionId,
+        bool IsActive,
+        IReadOnlyList<Guid> AssessmentFrameworkNodeIds,
+        DateTime LinkedAtUtc);
 
 public sealed record
     OrganizationArtifactObjectiveMappingResult(
@@ -147,15 +207,28 @@ public sealed record OrganizationArtifactDetailResult(
     OrganizationArtifactConfigurationResult?
         Configuration = null);
 
-public sealed record OrganizationArtifactAssessmentLinkResult(
-    Guid AssociationId,
-    Guid AssessmentId,
-    Guid ArtifactId,
-    Guid? ArtifactVersionId,
-    IReadOnlyList<Guid> AssessmentFrameworkNodeIds,
-    bool CreatedAssociation,
-    bool ReactivatedAssociation,
-    int CreatedObjectiveLinks);
+public sealed record
+    OrganizationArtifactLifecycleMutationResult(
+        Guid ArtifactId,
+        string Status,
+        bool IsArchived,
+        bool IsDeleted,
+        DateTime? DeletedAtUtc,
+        string? ArchivedFromStatus,
+        string? ArchiveReason,
+        DateTime? RestoredAtUtc,
+        Guid ConcurrencyToken);
+
+public sealed record
+    OrganizationArtifactAssessmentLinkResult(
+        Guid AssociationId,
+        Guid AssessmentId,
+        Guid ArtifactId,
+        Guid? ArtifactVersionId,
+        IReadOnlyList<Guid> AssessmentFrameworkNodeIds,
+        bool CreatedAssociation,
+        bool ReactivatedAssociation,
+        int CreatedObjectiveLinks);
 
 public sealed class OrganizationArtifactTenantException
     : Exception

@@ -140,7 +140,7 @@ public sealed class Step180TenantService
                     .AsNoTracking()
                     .Where(
                         x =>
-                            !x.IsDeleted &&
+                            !x.IsDeleted && !x.IsArchived &&
                             (
                                 !assessmentId.HasValue ||
                                 x.AssessmentId ==
@@ -626,7 +626,7 @@ public sealed class Step180TenantService
                     x =>
                         x.AssessmentId ==
                             assessmentId &&
-                        !x.IsDeleted,
+                        !x.IsDeleted && !x.IsArchived,
                     cancellationToken);
 
         var finalizedEvidenceCount =
@@ -636,7 +636,7 @@ public sealed class Step180TenantService
                     x =>
                         x.AssessmentId ==
                             assessmentId &&
-                        !x.IsDeleted &&
+                        !x.IsDeleted && !x.IsArchived &&
                         x.CurrentFinalizedVersionId
                             .HasValue,
                     cancellationToken);

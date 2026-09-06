@@ -231,6 +231,19 @@ public sealed class ArtifactLifecycleTenantServiceTests
         Assert.True(
             archived.IsArchived);
 
+        var archivedEntity =
+            await db.Artifacts
+                .SingleAsync();
+
+        Assert.True(
+            archivedEntity.IsArchived);
+
+        Assert.False(
+            archivedEntity.IsDeleted);
+
+        Assert.Null(
+            archivedEntity.DeletedAtUtc);
+
         var restored =
             await service.RestoreAsync(
                 new RestoreArtifactCommand(

@@ -13,9 +13,6 @@ import {
  Typography,
 } from "@mui/material"
 
-import type {
- ArtifactDefinitionRegistryState,
-} from "../../../../services/api/artifactDefinitions"
 
 import type {
  ArtifactWorkspaceTab,
@@ -33,34 +30,43 @@ import type {
 
 
 type Props = {
+  item:
+    ArtifactInventoryItem
 
- item:
-  ArtifactInventoryItem
+  density:
+    | 'small'
+    | 'medium'
+    | 'large'
 
- density:
-  "small" | "medium" | "large"
+  onOpen?:
+    (item: ArtifactInventoryItem) => void
 
- onOpen?:
- (
-  item:ArtifactInventoryItem
- )=>void
+  onOpenTab?:
+    (
+      item: ArtifactInventoryItem,
+      tab: ArtifactWorkspaceTab,
+    ) => void
 
- onOpenTab?:
- (
-  item:ArtifactInventoryItem,
-  tab:ArtifactWorkspaceTab,
- )=>void
+  onEdit?:
+    (item: ArtifactInventoryItem) => void
 
- onEdit?:
- (
-  definition:ArtifactDefinitionRegistryState
- )=>void
+  onDuplicate?:
+    (item: ArtifactInventoryItem) => void
 
- onDelete?:
- (
-  definition:ArtifactDefinitionRegistryState
- )=>void
+  onArchive?:
+    (item: ArtifactInventoryItem) => void
 
+  onRestore?:
+    (item: ArtifactInventoryItem) => void
+
+  onDelete?:
+    (item: ArtifactInventoryItem) => void
+
+  onRestoreDeleted?:
+    (item: ArtifactInventoryItem) => void
+
+  onSelect?:
+    (item: ArtifactInventoryItem) => void
 }
 
 
@@ -182,61 +188,106 @@ function Metadata({
 export default function ArtifactInventoryCard(
  props:Props,
 ){
+  const view =
+    createArtifactInventoryCardView(
+      props.item,
+    )
 
- const view =
-  createArtifactInventoryCardView(
-   props.item,
-  )
+  const artifact =
+    props.item.kind ===
+      'organizationArtifact'
+      ? props.item.artifact
+      : null
 
+  const displayStatus =
+    artifact?.isDeleted
+      ? 'Deleted'
+      : artifact?.isArchived
+        ? 'Archived'
+        : view.status
 
- const definition =
-  view.definition
+  const openArtifact =
+    artifact &&
+    !artifact.isDeleted &&
+    props.onOpen
+      ? () =>
+          props.onOpen?.(
+            props.item,
+          )
+      : undefined
 
+  const openAssessments =
+    artifact &&
+    !artifact.isDeleted &&
+    props.onOpenTab
+      ? () =>
+          props.onOpenTab?.(
+            props.item,
+            'assessments-using',
+          )
+      : undefined
 
- const canonicalArtifact =
-  props.item.kind ===
-   "organizationArtifact"
+  const editArtifact =
+    artifact &&
+    !artifact.isArchived &&
+    !artifact.isDeleted &&
+    props.onEdit
+      ? () =>
+          props.onEdit?.(
+            props.item,
+          )
+      : undefined
 
+  const duplicateArtifact =
+    artifact &&
+    !artifact.isDeleted &&
+    props.onDuplicate
+      ? () =>
+          props.onDuplicate?.(
+            props.item,
+          )
+      : undefined
 
- const openArtifact =
-  canonicalArtifact &&
-  props.onOpen
-   ? () =>
-      props.onOpen?.(
-       props.item,
-      )
-   : undefined
+  const archiveArtifact =
+    artifact &&
+    !artifact.isArchived &&
+    !artifact.isDeleted &&
+    props.onArchive
+      ? () =>
+          props.onArchive?.(
+            props.item,
+          )
+      : undefined
 
+  const restoreArtifact =
+    artifact?.isArchived &&
+    !artifact.isDeleted &&
+    props.onRestore
+      ? () =>
+          props.onRestore?.(
+            props.item,
+          )
+      : undefined
 
- const openAssessments =
-  canonicalArtifact &&
-  props.onOpenTab
-   ? () =>
-      props.onOpenTab?.(
-       props.item,
-       "assessments-using",
-      )
-   : undefined
+  const deleteArtifact =
+    artifact &&
+    !artifact.isDeleted &&
+    props.onDelete
+      ? () =>
+          props.onDelete?.(
+            props.item,
+          )
+      : undefined
 
+  const restoreDeletedArtifact =
+    artifact?.isDeleted &&
+    props.onRestoreDeleted
+      ? () =>
+          props.onRestoreDeleted?.(
+            props.item,
+          )
+      : undefined
 
- const editDefinition =
-  definition &&
-  props.onEdit
-   ? () =>
-      props.onEdit?.(
-       definition,
-      )
-   : undefined
-
-
- const removeDefinition =
-  definition &&
-  props.onDelete
-   ? () =>
-      props.onDelete?.(
-       definition,
-      )
-   : undefined
 
 
  const activateCard = () => {
@@ -459,7 +510,7 @@ export default function ArtifactInventoryCard(
 
 
             {
-       view.status === "Archived" && (
+       displayStatus === "Archived" && (
 
         <Chip
          size="small"
@@ -475,10 +526,22 @@ export default function ArtifactInventoryCard(
         openArtifact
        }
        onEdit={
-        editDefinition
+        editArtifact
+       }
+        onDuplicate={
+         duplicateArtifact
+        }
+       onArchive={
+        archiveArtifact
+       }
+       onRestore={
+        restoreArtifact
        }
        onDelete={
-        removeDefinition
+        deleteArtifact
+       }
+       onRestoreDeleted={
+        restoreDeletedArtifact
        }
       />
 
@@ -600,9 +663,7 @@ export default function ArtifactInventoryCard(
         <Chip
          size="small"
          variant="outlined"
-         label={
-          view.status
-         }
+         label={displayStatus}
         />
 
         {

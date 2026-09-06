@@ -25,6 +25,12 @@ export type OrganizationArtifactLibraryItem = {
   description: string | null
   artifactType: string
   status: string
+  isArchived: boolean
+  isDeleted: boolean
+  deletedAtUtc: string | null
+  archivedFromStatus: string | null
+  archiveReason: string | null
+  restoredAtUtc: string | null
   collectionMethod: string
   sourceType: string
   sourceSystem: string | null
@@ -157,6 +163,36 @@ export type CreateOrganizationArtifactRequest = {
     OrganizationArtifactConfigurationInput | null
 }
 
+export type UpdateOrganizationArtifactRequest = {
+  name: string
+  description: string | null
+  artifactType: string
+  collectionMethod: 'Manual' | 'Automatic'
+  sourceType: string
+  sourceSystem: string | null
+  configuration:
+    OrganizationArtifactConfigurationInput | null
+  expectedConcurrencyToken: string
+}
+
+export type DuplicateOrganizationArtifactRequest = {
+  name: string
+  expectedConcurrencyToken: string
+  operationId: string
+}
+
+export type OrganizationArtifactLifecycleMutationResult = {
+  artifactId: string
+  status: string
+  isArchived: boolean
+  isDeleted: boolean
+  deletedAtUtc: string | null
+  archivedFromStatus: string | null
+  archiveReason: string | null
+  restoredAtUtc: string | null
+  concurrencyToken: string
+}
+
 export type OrganizationArtifactDetail = {
   artifact: OrganizationArtifactLibraryItem
   assessmentUses:
@@ -172,6 +208,8 @@ export type OrganizationArtifactDetail = {
 export type OrganizationArtifactLibraryQuery = {
   search?: string
   includeArchived?: boolean
+  includeDeleted?: boolean
+  deletedOnly?: boolean
   page?: number
   pageSize?: number
   status?: string
@@ -256,6 +294,24 @@ export function buildOrganizationArtifactLibraryQuery(
     params.set(
       'includeArchived',
       String(query.includeArchived),
+    )
+  }
+
+  if (
+    query.includeDeleted !== undefined
+  ) {
+    params.set(
+      'includeDeleted',
+      String(query.includeDeleted),
+    )
+  }
+
+  if (
+    query.deletedOnly !== undefined
+  ) {
+    params.set(
+      'deletedOnly',
+      String(query.deletedOnly),
     )
   }
 
@@ -404,6 +460,134 @@ export async function getOrganizationArtifact(
         organizationId,
         artifactId,
       ),
+    )
+
+  return response.data
+}
+
+export async function updateOrganizationArtifact(
+  organizationId: string,
+  artifactId: string,
+  request:
+    UpdateOrganizationArtifactRequest,
+) {
+  const response =
+    await apiClient.put<
+      OrganizationArtifactDetail
+    >(
+      organizationArtifactLibraryItemRoute(
+        organizationId,
+        artifactId,
+      ),
+      request,
+    )
+
+  return response.data
+}
+
+export async function archiveOrganizationArtifact(
+  organizationId: string,
+  artifactId: string,
+  expectedConcurrencyToken: string,
+  reason: string | null,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactLifecycleMutationResult
+    >(
+      `${organizationArtifactLibraryItemRoute(
+        organizationId,
+        artifactId,
+      )}/archive`,
+      {
+        expectedConcurrencyToken,
+        reason,
+      },
+    )
+
+  return response.data
+}
+
+export async function restoreOrganizationArtifact(
+  organizationId: string,
+  artifactId: string,
+  expectedConcurrencyToken: string,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactLifecycleMutationResult
+    >(
+      `${organizationArtifactLibraryItemRoute(
+        organizationId,
+        artifactId,
+      )}/restore`,
+      {
+        expectedConcurrencyToken,
+      },
+    )
+
+  return response.data
+}
+
+export async function deleteOrganizationArtifact(
+  organizationId: string,
+  artifactId: string,
+  expectedConcurrencyToken: string,
+  reason: string,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactLifecycleMutationResult
+    >(
+      `${organizationArtifactLibraryItemRoute(
+        organizationId,
+        artifactId,
+      )}/delete`,
+      {
+        expectedConcurrencyToken,
+        reason,
+      },
+    )
+
+  return response.data
+}
+
+export async function restoreDeletedOrganizationArtifact(
+  organizationId: string,
+  artifactId: string,
+  expectedConcurrencyToken: string,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactLifecycleMutationResult
+    >(
+      `${organizationArtifactLibraryItemRoute(
+        organizationId,
+        artifactId,
+      )}/restore-deleted`,
+      {
+        expectedConcurrencyToken,
+      },
+    )
+
+  return response.data
+}
+
+export async function duplicateOrganizationArtifact(
+  organizationId: string,
+  artifactId: string,
+  request:
+    DuplicateOrganizationArtifactRequest,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactLibraryItem
+    >(
+      `${organizationArtifactLibraryItemRoute(
+        organizationId,
+        artifactId,
+      )}/duplicate`,
+      request,
     )
 
   return response.data

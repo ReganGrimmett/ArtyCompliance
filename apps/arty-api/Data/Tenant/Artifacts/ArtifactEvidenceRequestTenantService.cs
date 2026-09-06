@@ -1160,7 +1160,8 @@ public sealed class ArtifactEvidenceRequestTenantService
                             command.ArtifactId &&
                         item.OwnerOrganizationId ==
                             command.TargetOrganizationId &&
-                        !item.IsDeleted,
+                        !item.IsDeleted &&
+                        !item.IsArchived,
                     cancellationToken)
             ??
             throw NotFound(

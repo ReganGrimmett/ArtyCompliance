@@ -41,6 +41,20 @@ describe(
      "<ArtifactDetailWorkspacePage />",
     )
 
+    expect(
+     routerSource,
+    )
+    .toContain(
+     "path: 'artifacts/:artifactId/edit'",
+    )
+
+    expect(
+     routerSource,
+    )
+    .toContain(
+     "<ArtifactEditPage />",
+    )
+
    },
   )
 
@@ -85,7 +99,7 @@ describe(
      openHandler,
     )
     .toContain(
-     "item.artifact.artifactId",
+     "artifact.artifactId",
     )
 
     expect(
@@ -123,21 +137,21 @@ describe(
      inventorySource,
     )
     .toContain(
-     "item:ArtifactInventoryItem",
+     "item: ArtifactInventoryItem",
     )
 
     expect(
      cardSource,
     )
     .toContain(
-     '"organizationArtifact"',
+     'organizationArtifact',
     )
 
     expect(
      tableSource,
     )
     .toContain(
-     '"organizationArtifact"',
+     'organizationArtifact',
     )
 
    },
@@ -167,14 +181,14 @@ describe(
      cardSource,
     )
     .toContain(
-     '"assessments-using"',
+     'assessments-using',
     )
 
     expect(
      tableSource,
     )
     .toContain(
-     '"assessments-using"',
+     'assessments-using',
     )
 
    },

@@ -36,6 +36,44 @@ public static class OrganizationArtifactLibraryEndpoints
                 ArtyPermissions.Artifact.View);
 
         group.MapPut(
+                "/{artifactId:guid}",
+                UpdateAsync)
+            .RequirePermission(
+                ArtyPermissions.Artifact.Upload);
+
+        group.MapPost(
+                "/{artifactId:guid}/archive",
+                ArchiveAsync)
+            .RequirePermission(
+                ArtyPermissions.Artifact.Upload);
+
+        group.MapPost(
+                "/{artifactId:guid}/restore",
+                RestoreAsync)
+            .RequirePermission(
+                ArtyPermissions.Artifact.Upload);
+
+        group.MapPost(
+                "/{artifactId:guid}/delete",
+                DeleteAsync)
+            .RequirePermission(
+                ArtyPermissions.Artifact
+                    .GovernanceManage);
+
+        group.MapPost(
+                "/{artifactId:guid}/restore-deleted",
+                RestoreDeletedAsync)
+            .RequirePermission(
+                ArtyPermissions.Artifact
+                    .GovernanceManage);
+
+        group.MapPost(
+                "/{artifactId:guid}/duplicate",
+                DuplicateAsync)
+            .RequirePermission(
+                ArtyPermissions.Artifact.Upload);
+
+        group.MapPut(
                 "/{artifactId:guid}/applicability",
                 ReplaceApplicabilityAsync)
             .RequirePermission(
@@ -52,6 +90,8 @@ public static class OrganizationArtifactLibraryEndpoints
         Guid organizationId,
         string? search,
         bool? includeArchived,
+        bool? includeDeleted,
+        bool? deletedOnly,
         int? page,
         int? pageSize,
         string? status,
@@ -80,6 +120,35 @@ public static class OrganizationArtifactLibraryEndpoints
         if (actor.Actor is null)
         {
             return actor.Failure!;
+        }
+
+        /*
+         * Tombstones are a governance-only filtered view of
+         * the same Artifact domain. They are never exposed by
+         * ordinary artifact.view access.
+         */
+        if (
+            includeDeleted == true ||
+            deletedOnly == true
+        )
+        {
+            var current =
+                await securityContext.GetCurrentAsync(
+                    cancellationToken);
+
+            if (current is null)
+            {
+                return Results.Unauthorized();
+            }
+
+            if (
+                !current.HasPermission(
+                    ArtyPermissions.Artifact
+                        .GovernanceManage)
+            )
+            {
+                return Results.Forbid();
+            }
         }
 
         await using var db =
@@ -111,7 +180,11 @@ public static class OrganizationArtifactLibraryEndpoints
                             sourceType,
                             sortField,
                             sortDirection,
-                            applicability),
+                            applicability,
+                            includeDeleted ??
+                                false,
+                            deletedOnly ??
+                                false),
                         cancellationToken)));
     }
 
@@ -222,6 +295,293 @@ public static class OrganizationArtifactLibraryEndpoints
     }
 
     private static async Task<IResult>
+        UpdateAsync(
+            Guid organizationId,
+            Guid artifactId,
+            UpdateOrganizationArtifactRequest request,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            CancellationToken cancellationToken)
+    {
+        var actor =
+            await ResolveActorAsync(
+                organizationId,
+                null,
+                allowAssessmentScope:
+                    false,
+                securityContext,
+                cancellationToken);
+
+        if (actor.Actor is null)
+        {
+            return actor.Failure!;
+        }
+
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var service =
+            new OrganizationArtifactTenantService(
+                db);
+
+        return await ExecuteAsync(
+            async () =>
+                Results.Ok(
+                    await service.UpdateAsync(
+                        new UpdateOrganizationArtifactCommand(
+                            organizationId,
+                            artifactId,
+                            request
+                                .ExpectedConcurrencyToken,
+                            request.Name,
+                            request.Description,
+                            request.ArtifactType,
+                            request.CollectionMethod,
+                            request.SourceType,
+                            request.SourceSystem,
+                            request.Configuration,
+                            actor.Actor),
+                        cancellationToken)));
+    }
+
+    private static async Task<IResult>
+        ArchiveAsync(
+            Guid organizationId,
+            Guid artifactId,
+            OrganizationArtifactArchiveRequest request,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            CancellationToken cancellationToken)
+    {
+        var actor =
+            await ResolveActorAsync(
+                organizationId,
+                null,
+                allowAssessmentScope:
+                    false,
+                securityContext,
+                cancellationToken);
+
+        if (actor.Actor is null)
+        {
+            return actor.Failure!;
+        }
+
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var service =
+            new OrganizationArtifactTenantService(
+                db);
+
+        return await ExecuteAsync(
+            async () =>
+                Results.Ok(
+                    await service.ArchiveAsync(
+                        new ArchiveOrganizationArtifactCommand(
+                            organizationId,
+                            artifactId,
+                            request
+                                .ExpectedConcurrencyToken,
+                            request.Reason,
+                            actor.Actor),
+                        cancellationToken)));
+    }
+
+    private static async Task<IResult>
+        RestoreAsync(
+            Guid organizationId,
+            Guid artifactId,
+            OrganizationArtifactConcurrencyRequest request,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            CancellationToken cancellationToken)
+    {
+        var actor =
+            await ResolveActorAsync(
+                organizationId,
+                null,
+                allowAssessmentScope:
+                    false,
+                securityContext,
+                cancellationToken);
+
+        if (actor.Actor is null)
+        {
+            return actor.Failure!;
+        }
+
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var service =
+            new OrganizationArtifactTenantService(
+                db);
+
+        return await ExecuteAsync(
+            async () =>
+                Results.Ok(
+                    await service.RestoreAsync(
+                        new RestoreOrganizationArtifactCommand(
+                            organizationId,
+                            artifactId,
+                            request
+                                .ExpectedConcurrencyToken,
+                            actor.Actor),
+                        cancellationToken)));
+    }
+
+    private static async Task<IResult>
+        DeleteAsync(
+            Guid organizationId,
+            Guid artifactId,
+            DeleteOrganizationArtifactRequest request,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            CancellationToken cancellationToken)
+    {
+        var actor =
+            await ResolveActorAsync(
+                organizationId,
+                null,
+                allowAssessmentScope:
+                    false,
+                securityContext,
+                cancellationToken);
+
+        if (actor.Actor is null)
+        {
+            return actor.Failure!;
+        }
+
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var service =
+            new OrganizationArtifactTenantService(
+                db);
+
+        return await ExecuteAsync(
+            async () =>
+                Results.Ok(
+                    await service.DeleteAsync(
+                        new DeleteOrganizationArtifactCommand(
+                            organizationId,
+                            artifactId,
+                            request
+                                .ExpectedConcurrencyToken,
+                            request.Reason,
+                            actor.Actor),
+                        cancellationToken)));
+    }
+
+    private static async Task<IResult>
+        RestoreDeletedAsync(
+            Guid organizationId,
+            Guid artifactId,
+            OrganizationArtifactConcurrencyRequest request,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            CancellationToken cancellationToken)
+    {
+        var actor =
+            await ResolveActorAsync(
+                organizationId,
+                null,
+                allowAssessmentScope:
+                    false,
+                securityContext,
+                cancellationToken);
+
+        if (actor.Actor is null)
+        {
+            return actor.Failure!;
+        }
+
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var service =
+            new OrganizationArtifactTenantService(
+                db);
+
+        return await ExecuteAsync(
+            async () =>
+                Results.Ok(
+                    await service
+                        .RestoreDeletedAsync(
+                            new RestoreDeletedOrganizationArtifactCommand(
+                                organizationId,
+                                artifactId,
+                                request
+                                    .ExpectedConcurrencyToken,
+                                actor.Actor),
+                            cancellationToken)));
+    }
+
+    private static async Task<IResult>
+        DuplicateAsync(
+            Guid organizationId,
+            Guid artifactId,
+            DuplicateOrganizationArtifactRequest request,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            CancellationToken cancellationToken)
+    {
+        var actor =
+            await ResolveActorAsync(
+                organizationId,
+                null,
+                allowAssessmentScope:
+                    false,
+                securityContext,
+                cancellationToken);
+
+        if (actor.Actor is null)
+        {
+            return actor.Failure!;
+        }
+
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var service =
+            new OrganizationArtifactTenantService(
+                db);
+
+        return await ExecuteAsync(
+            async () =>
+            {
+                var result =
+                    await service.DuplicateAsync(
+                        new DuplicateOrganizationArtifactCommand(
+                            organizationId,
+                            artifactId,
+                            request.ExpectedConcurrencyToken,
+                            request.Name,
+                            request.OperationId,
+                            actor.Actor),
+                        cancellationToken);
+
+                return Results.Created(
+                    $"/api/organizations/{organizationId}/artifacts/library/{result.ArtifactId}",
+                    result);
+            });
+    }
+
+    private static async Task<IResult>
         ReplaceApplicabilityAsync(
             Guid organizationId,
             Guid artifactId,
@@ -267,7 +627,6 @@ public static class OrganizationArtifactLibraryEndpoints
                             actor.Actor),
                         cancellationToken)));
     }
-
     private static async Task<IResult>
         LinkToAssessmentAsync(
             Guid organizationId,
@@ -430,6 +789,35 @@ public static class OrganizationArtifactLibraryEndpoints
         DefinitionActorContext? Actor,
         IResult? Failure);
 }
+
+public sealed record UpdateOrganizationArtifactRequest(
+    string Name,
+    string? Description,
+    string? ArtifactType,
+    string? CollectionMethod,
+    string? SourceType,
+    string? SourceSystem,
+    OrganizationArtifactConfigurationInput?
+        Configuration,
+    Guid ExpectedConcurrencyToken);
+
+public sealed record
+    OrganizationArtifactArchiveRequest(
+        Guid ExpectedConcurrencyToken,
+        string? Reason);
+
+public sealed record
+    OrganizationArtifactConcurrencyRequest(
+        Guid ExpectedConcurrencyToken);
+
+public sealed record DeleteOrganizationArtifactRequest(
+    Guid ExpectedConcurrencyToken,
+    string Reason);
+
+public sealed record DuplicateOrganizationArtifactRequest(
+    string Name,
+    Guid ExpectedConcurrencyToken,
+    Guid OperationId);
 
 public sealed record CreateOrganizationArtifactRequest(
     string Name,

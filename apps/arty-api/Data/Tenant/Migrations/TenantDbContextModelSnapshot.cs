@@ -1599,6 +1599,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
@@ -1673,6 +1676,8 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasIndex("CurrentFinalizedVersionId");
 
                     b.HasIndex("CurrentVersionId");
+
+                    b.HasIndex("IsArchived");
 
                     b.HasIndex("IsDeleted");
 

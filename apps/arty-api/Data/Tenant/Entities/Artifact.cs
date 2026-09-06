@@ -93,6 +93,18 @@ public class Artifact
 
     public string Status { get; set; } = "Pending";
 
+    /*
+     * Archive is a reversible operational lifecycle state.
+     * It must remain distinct from recoverable soft deletion.
+     */
+    public bool IsArchived { get; set; }
+
+    /*
+     * IsDeleted is the recoverable tombstone state.
+     * Deleted rows and their immutable evidence history remain
+     * persisted until a separately governed retention/purge flow
+     * explicitly permits physical deletion.
+     */
     public bool IsDeleted { get; set; }
 
     public DateTime? DeletedAtUtc { get; set; }

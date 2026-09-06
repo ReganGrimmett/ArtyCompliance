@@ -61,7 +61,8 @@ public sealed partial class OrganizationArtifactTenantService
                             command.TargetOrganizationId &&
                         value.OwnershipKind ==
                             OrganizationOwnershipKind &&
-                        !value.IsDeleted,
+                        !value.IsDeleted &&
+                        !value.IsArchived,
                     cancellationToken)
             ??
             throw NotFound(

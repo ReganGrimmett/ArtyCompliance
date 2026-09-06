@@ -33,7 +33,8 @@ public static class ArtifactIngestionScopeQuery
                     x =>
                         x.Id ==
                             artifactId &&
-                        !x.IsDeleted,
+                        !x.IsDeleted &&
+                        !x.IsArchived,
                     cancellationToken);
 
         if (

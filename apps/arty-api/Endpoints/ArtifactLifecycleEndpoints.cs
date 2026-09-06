@@ -149,6 +149,7 @@ group.MapPost(
                 AssessmentId = assessmentId,
                 artifact.Name,
                 artifact.Status,
+                artifact.IsArchived,
                 artifact.IsDeleted,
                 artifact.DeletedAtUtc,
                 artifact.ArchivedFromStatus,

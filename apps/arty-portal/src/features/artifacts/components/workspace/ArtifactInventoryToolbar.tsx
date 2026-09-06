@@ -69,6 +69,8 @@ type ArtifactInventoryToolbarProps = {
  onShowArchivedChange:
   (value:boolean)=>void
 
+ showArchivedDisabled?:boolean
+
  viewMode:
  ArtifactViewMode
 
@@ -318,6 +320,9 @@ export default function ArtifactInventoryToolbar(
       size="small"
       checked={
        props.showArchived
+      }
+      disabled={
+       props.showArchivedDisabled
       }
       onChange={
        (_,checked) =>

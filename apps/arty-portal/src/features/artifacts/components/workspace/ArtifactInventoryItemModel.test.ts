@@ -47,6 +47,24 @@ function createArtifact(
   frameworkVersionId:null,
   objectiveMappingCount:0,
   ...overrides,
+
+   isArchived:
+     overrides.isArchived ?? false,
+
+   isDeleted:
+     overrides.isDeleted ?? false,
+
+   deletedAtUtc:
+     overrides.deletedAtUtc ?? null,
+
+   archivedFromStatus:
+     overrides.archivedFromStatus ?? null,
+
+   archiveReason:
+     overrides.archiveReason ?? null,
+
+   restoredAtUtc:
+     overrides.restoredAtUtc ?? null,
  }
 
 }

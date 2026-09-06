@@ -181,17 +181,41 @@ public sealed partial class OrganizationArtifactTenantService
                             OrganizationOwnershipKind);
 
         /*
-         * Step 236A intentionally preserves the existing
-         * persistence contract in which the legacy IsDeleted
-         * flag is also used by archive visibility. Step 236D
-         * separates archive and soft-delete lifecycle state.
+         * Archive and recoverable deletion are independent
+         * lifecycle dimensions. Deleted rows are excluded
+         * unless an explicitly authorized governance request
+         * opts into tombstones.
          */
-        if (!request.IncludeArchived)
+        if (request.DeletedOnly)
+        {
+            artifactQuery =
+                artifactQuery.Where(
+                    artifact =>
+                        artifact.IsDeleted);
+        }
+        else if (!request.IncludeDeleted)
         {
             artifactQuery =
                 artifactQuery.Where(
                     artifact =>
                         !artifact.IsDeleted);
+        }
+
+        /*
+         * Archive visibility applies to live Artifact inventory.
+         * DeletedOnly is an explicit governance recovery projection,
+         * so tombstones remain visible regardless of the last
+         * preserved archive state.
+         */
+        if (
+            !request.DeletedOnly &&
+            !request.IncludeArchived
+        )
+        {
+            artifactQuery =
+                artifactQuery.Where(
+                    artifact =>
+                        !artifact.IsArchived);
         }
 
         artifactQuery =
@@ -700,6 +724,13 @@ public sealed partial class OrganizationArtifactTenantService
                             value.Artifact.Description,
                             value.Artifact.ArtifactType,
                             value.Artifact.Status,
+                            value.Artifact.IsArchived,
+                            value.Artifact.IsDeleted,
+                            value.Artifact.DeletedAtUtc,
+                            value.Artifact
+                                .ArchivedFromStatus,
+                            value.Artifact.ArchiveReason,
+                            value.Artifact.RestoredAtUtc,
                             value.Artifact
                                 .CollectionMethod,
                             value.Artifact.SourceType,
@@ -757,7 +788,8 @@ public sealed partial class OrganizationArtifactTenantService
                         item.OwnerOrganizationId ==
                             targetOrganizationId &&
                         item.OwnershipKind ==
-                            OrganizationOwnershipKind,
+                            OrganizationOwnershipKind &&
+                        !item.IsDeleted,
                     cancellationToken);
 
         if (artifact is null)
@@ -1110,6 +1142,9 @@ public sealed partial class OrganizationArtifactTenantService
                 Status =
                     "Pending",
 
+                IsArchived =
+                    false,
+
                 IsDeleted =
                     false,
 
@@ -1356,7 +1391,8 @@ public sealed partial class OrganizationArtifactTenantService
                             command.TargetOrganizationId &&
                         item.OwnershipKind ==
                             OrganizationOwnershipKind &&
-                        !item.IsDeleted,
+                        !item.IsDeleted &&
+                        !item.IsArchived,
                     cancellationToken)
             ??
             throw NotFound(
@@ -2024,6 +2060,12 @@ public sealed partial class OrganizationArtifactTenantService
             artifact.Description,
             artifact.ArtifactType,
             artifact.Status,
+            artifact.IsArchived,
+            artifact.IsDeleted,
+            artifact.DeletedAtUtc,
+            artifact.ArchivedFromStatus,
+            artifact.ArchiveReason,
+            artifact.RestoredAtUtc,
             artifact.CollectionMethod,
             artifact.SourceType,
             artifact.SourceSystem,

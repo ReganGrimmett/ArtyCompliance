@@ -59,7 +59,8 @@ public static class ArtifactsEndpoints
                             assessmentId)
                         .Where(
                             artifact =>
-                                !artifact.IsDeleted)
+                                !artifact.IsDeleted &&
+                                !artifact.IsArchived)
                         .OrderBy(
                             artifact =>
                                 artifact.Name)
@@ -99,7 +100,8 @@ public static class ArtifactsEndpoints
                             item =>
                                 item.Id ==
                                     artifactId &&
-                                !item.IsDeleted,
+                                !item.IsDeleted &&
+                                !item.IsArchived,
                             cancellationToken);
 
                 return artifact is null
@@ -252,6 +254,9 @@ public static class ArtifactsEndpoints
                                 ? "Pending"
                                 : request.Status
                                     .Trim(),
+
+                        IsArchived =
+                            false,
 
                         IsDeleted =
                             false,

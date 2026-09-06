@@ -776,6 +776,7 @@ public partial class TenantDbContext : DbContext
                 .IsUnique();
 
             entity.HasIndex(x => x.CurrentVersionId);
+            entity.HasIndex(x => x.IsArchived);
             entity.HasIndex(x => x.IsDeleted);
 
             entity.HasOne(x => x.Assessment)

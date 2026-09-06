@@ -21,8 +21,13 @@ import {
   Typography,
 } from '@mui/material'
 
+import ArchiveRoundedIcon from '@mui/icons-material/ArchiveRounded'
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded'
+import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded'
+import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded'
+import EditRoundedIcon from '@mui/icons-material/EditRounded'
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
+import RestoreRoundedIcon from '@mui/icons-material/RestoreRounded'
 
 import {
   useNavigate,
@@ -35,7 +40,16 @@ import {
 } from '../../../../auth/ArtySessionContext'
 
 import {
+  artyPermissions,
+  hasPermission,
+} from '../../../../auth/permissions'
+
+import {
+  archiveOrganizationArtifact,
+  deleteOrganizationArtifact,
+  duplicateOrganizationArtifact,
   getOrganizationArtifact,
+  restoreOrganizationArtifact,
 } from '../../../../services/api/organizationArtifacts'
 
 import type {
@@ -58,6 +72,49 @@ import type {
 } from '../../models/artifactWorkspaceRouteModel'
 
 import OrganizationArtifactApplicabilityEditor from './OrganizationArtifactApplicabilityEditor'
+import OrganizationArtifactDuplicateDialog from './OrganizationArtifactDuplicateDialog'
+
+import OrganizationArtifactLifecycleDialog from './OrganizationArtifactLifecycleDialog'
+
+import type {
+  OrganizationArtifactLifecycleDialogAction,
+} from './OrganizationArtifactLifecycleDialog'
+
+function mutationMessage(
+  caught: unknown,
+) {
+  if (
+    typeof caught ===
+      'object' &&
+    caught !== null &&
+    'response' in caught
+  ) {
+    const response =
+      (
+        caught as {
+          response?: {
+            data?: {
+              error?: string
+              detail?: string
+              title?: string
+            }
+          }
+        }
+      ).response
+
+    return (
+      response?.data?.error ??
+      response?.data?.detail ??
+      response?.data?.title ??
+      'Unable to apply the Artifact lifecycle action.'
+    )
+  }
+
+  return caught instanceof
+    Error
+    ? caught.message
+    : 'Unable to apply the Artifact lifecycle action.'
+}
 
 function formatDate(
   value:
@@ -218,6 +275,7 @@ export default function ArtifactDetailWorkspacePage() {
 
   const [
     searchParams,
+    setSearchParams,
   ] =
     useSearchParams()
 
@@ -247,6 +305,69 @@ export default function ArtifactDetailWorkspacePage() {
     can(
       'canManageArtifacts',
     )
+
+  const canMutateArtifact =
+    hasPermission(
+      context?.permissions,
+      artyPermissions.artifactUpload,
+    )
+
+  const canGovernArtifact =
+    hasPermission(
+      context?.permissions,
+      artyPermissions
+        .artifactGovernanceManage,
+    )
+const [
+    duplicateOpen,
+    setDuplicateOpen,
+  ] =
+    useState(false)
+
+  const [
+    duplicateBusy,
+    setDuplicateBusy,
+  ] =
+    useState(false)
+
+  const [
+    duplicateError,
+    setDuplicateError,
+  ] =
+    useState<
+      string | null
+    >(null)
+
+  const [
+    lifecycleAction,
+    setLifecycleAction,
+  ] =
+    useState<
+      OrganizationArtifactLifecycleDialogAction |
+      null
+    >(null)
+
+  const [
+    lifecycleBusy,
+    setLifecycleBusy,
+  ] =
+    useState(false)
+
+  const [
+    lifecycleError,
+    setLifecycleError,
+  ] =
+    useState<
+      string | null
+    >(null)
+
+  const [
+    lifecycleMessage,
+    setLifecycleMessage,
+  ] =
+    useState<
+      string | null
+    >(null)
 
   const [
     detail,
@@ -369,8 +490,221 @@ export default function ArtifactDetailWorkspacePage() {
     )
   }
 
+  async function applyLifecycle(
+    action:
+      | OrganizationArtifactLifecycleDialogAction
+      | 'restore',
+    reason = '',
+  ) {
+    const artifact =
+      detail?.artifact
+
+    if (
+      !organizationId ||
+      !artifact ||
+      lifecycleBusy
+    ) {
+      return
+    }
+
+    setLifecycleBusy(
+      true,
+    )
+
+    setLifecycleError(
+      null,
+    )
+
+    setLifecycleMessage(
+      null,
+    )
+
+    try {
+      if (
+        action ===
+        'archive'
+      ) {
+        await archiveOrganizationArtifact(
+          organizationId,
+          artifact.artifactId,
+          artifact.concurrencyToken,
+          reason.trim() ||
+          null,
+        )
+
+        setLifecycleMessage(
+          'Artifact archived successfully.',
+        )
+      } else if (
+        action ===
+        'restore'
+      ) {
+        await restoreOrganizationArtifact(
+          organizationId,
+          artifact.artifactId,
+          artifact.concurrencyToken,
+        )
+
+        setLifecycleMessage(
+          'Artifact restored successfully.',
+        )
+      } else if (
+        action ===
+        'delete'
+      ) {
+        await deleteOrganizationArtifact(
+          organizationId,
+          artifact.artifactId,
+          artifact.concurrencyToken,
+          reason.trim(),
+        )
+
+        navigate(
+          '/artifacts?refresh=true',
+          {
+            replace:
+              true,
+          },
+        )
+
+        return
+      } else {
+        return
+      }
+
+      setLifecycleAction(
+        null,
+      )
+
+      await refresh()
+    } catch (caught) {
+      setLifecycleError(
+        mutationMessage(
+          caught,
+        ),
+      )
+    } finally {
+      setLifecycleBusy(
+        false,
+      )
+    }
+  }
+
   const artifact =
     detail?.artifact
+
+
+
+  const duplicateRequested =
+    searchParams.get(
+      'duplicate',
+    ) ===
+    'true'
+
+  const duplicateDialogOpen =
+    Boolean(
+      artifact &&
+      canMutateArtifact &&
+      !artifact.isDeleted &&
+      (
+        duplicateOpen ||
+        duplicateRequested
+      ),
+    )
+
+  function closeDuplicateDialog() {
+    if (duplicateBusy) {
+      return
+    }
+
+    setDuplicateOpen(
+      false,
+    )
+
+    setDuplicateError(
+      null,
+    )
+
+    if (!duplicateRequested) {
+      return
+    }
+
+    const next =
+      new URLSearchParams(
+        searchParams,
+      )
+
+    next.delete(
+      'duplicate',
+    )
+
+    setSearchParams(
+      next,
+      {
+        replace:
+          true,
+      },
+    )
+  }
+
+  async function submitDuplicate(
+    name: string,
+    operationId: string,
+  ) {
+    const source =
+      detail?.artifact
+
+    if (
+      !organizationId ||
+      !source ||
+      duplicateBusy
+    ) {
+      return
+    }
+
+    setDuplicateBusy(
+      true,
+    )
+
+    setDuplicateError(
+      null,
+    )
+
+    try {
+      const created =
+        await duplicateOrganizationArtifact(
+          organizationId,
+          source.artifactId,
+          {
+            name,
+            expectedConcurrencyToken:
+              source.concurrencyToken,
+            operationId,
+          },
+        )
+
+      setDuplicateOpen(
+        false,
+      )
+
+      navigate(
+        buildArtifactWorkspaceRoute(
+          created.artifactId,
+          'overview',
+        ),
+      )
+    } catch (caught) {
+      setDuplicateError(
+        mutationMessage(
+          caught,
+        ),
+      )
+    } finally {
+      setDuplicateBusy(
+        false,
+      )
+    }
+  }
 
   const applicability =
     detail?.applicability ??
@@ -442,7 +776,134 @@ export default function ArtifactDetailWorkspacePage() {
           <Stack
             direction="row"
             spacing={1}
+            useFlexGap
+            sx={{
+              flexWrap:
+                'wrap',
+            }}
           >
+            {artifact &&
+              canMutateArtifact &&
+              !artifact.isArchived && (
+              <Button
+                variant="contained"
+                startIcon={
+                  <EditRoundedIcon />
+                }
+                disabled={
+                  loading ||
+                  lifecycleBusy
+                }
+                onClick={() =>
+                  navigate(
+                    `/artifacts/${artifact.artifactId}/edit`,
+                  )
+                }
+              >
+                Edit Artifact
+              </Button>
+            )}
+
+            {artifact &&
+              canMutateArtifact &&
+              !artifact.isDeleted && (
+              <Button
+                variant="outlined"
+                startIcon={
+                  <ContentCopyRoundedIcon />
+                }
+                disabled={
+                  loading ||
+                  lifecycleBusy ||
+                  duplicateBusy
+                }
+                onClick={() => {
+                  setDuplicateError(
+                    null,
+                  )
+
+                  setDuplicateOpen(
+                    true,
+                  )
+                }}
+              >
+                Duplicate
+              </Button>
+            )}
+            {artifact &&
+              canMutateArtifact &&
+              !artifact.isArchived && (
+              <Button
+                variant="outlined"
+                startIcon={
+                  <ArchiveRoundedIcon />
+                }
+                disabled={
+                  loading ||
+                  lifecycleBusy
+                }
+                onClick={() => {
+                  setLifecycleError(
+                    null,
+                  )
+
+                  setLifecycleAction(
+                    'archive',
+                  )
+                }}
+              >
+                Archive
+              </Button>
+            )}
+
+            {artifact &&
+              canMutateArtifact &&
+              artifact.isArchived && (
+              <Button
+                variant="contained"
+                startIcon={
+                  <RestoreRoundedIcon />
+                }
+                disabled={
+                  loading ||
+                  lifecycleBusy
+                }
+                onClick={() =>
+                  void applyLifecycle(
+                    'restore',
+                  )
+                }
+              >
+                Restore
+              </Button>
+            )}
+
+            {artifact &&
+              canGovernArtifact && (
+              <Button
+                variant="outlined"
+                color="error"
+                startIcon={
+                  <DeleteOutlineRoundedIcon />
+                }
+                disabled={
+                  loading ||
+                  lifecycleBusy
+                }
+                onClick={() => {
+                  setLifecycleError(
+                    null,
+                  )
+
+                  setLifecycleAction(
+                    'delete',
+                  )
+                }}
+              >
+                Delete
+              </Button>
+            )}
+
             <Button
               variant="outlined"
               startIcon={
@@ -485,6 +946,30 @@ export default function ArtifactDetailWorkspacePage() {
         {error && (
           <Alert severity="error">
             {error}
+          </Alert>
+        )}
+
+        {lifecycleError && (
+          <Alert severity="error">
+            {lifecycleError}
+          </Alert>
+        )}
+
+        {lifecycleMessage && (
+          <Alert severity="success">
+            {lifecycleMessage}
+          </Alert>
+        )}
+
+        {artifact?.isArchived && (
+          <Alert
+            severity="warning"
+            variant="outlined"
+          >
+            This Artifact is archived. Its historical record is preserved, but active editing, collection, uploads, applicability mutation, and new Assessment usage are disabled until it is restored.
+            {artifact.archiveReason
+              ? ` Archive reason: ${artifact.archiveReason}`
+              : ''}
           </Alert>
         )}
 
@@ -985,7 +1470,8 @@ export default function ArtifactDetailWorkspacePage() {
                     applicability
                   }
                   canManage={
-                    canManageArtifacts
+                    canManageArtifacts &&
+                    !artifact.isArchived
                   }
                   onSaved={
                     refresh
@@ -1056,6 +1542,77 @@ export default function ArtifactDetailWorkspacePage() {
             )}
           </>
         )}
+
+{duplicateDialogOpen &&
+          artifact && (
+          <OrganizationArtifactDuplicateDialog
+            artifact={artifact}
+            busy={
+              duplicateBusy
+            }
+            error={
+              duplicateError
+            }
+            onCancel={
+              closeDuplicateDialog
+            }
+            onConfirm={
+              (
+                name,
+                operationId,
+              ) =>
+                void submitDuplicate(
+                  name,
+                  operationId,
+                )
+            }
+          />
+        )}
+        <OrganizationArtifactLifecycleDialog
+          key={
+            lifecycleAction ??
+            'artifact-lifecycle-closed'
+          }
+          open={
+            lifecycleAction !==
+            null
+          }
+          action={
+            lifecycleAction
+          }
+          artifact={
+            artifact ??
+            null
+          }
+          busy={
+            lifecycleBusy
+          }
+          error={
+            lifecycleError
+          }
+          onCancel={() => {
+            if (
+              lifecycleBusy
+            ) {
+              return
+            }
+
+            setLifecycleAction(
+              null,
+            )
+
+            setLifecycleError(
+              null,
+            )
+          }}
+          onConfirm={
+            reason =>
+              void applyLifecycle(
+                lifecycleAction!,
+                reason,
+              )
+          }
+        />
       </Stack>
     </Box>
   )

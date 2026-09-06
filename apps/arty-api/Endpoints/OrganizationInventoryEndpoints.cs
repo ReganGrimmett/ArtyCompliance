@@ -566,6 +566,7 @@ public static class OrganizationInventoryEndpoints
                 artifact.Name,
                 artifact.Status,
                 artifact.IsDeleted,
+                artifact.IsArchived,
                 artifact.CurrentVersionId,
                 artifact.CurrentFinalizedVersionId,
                 ArtifactCreatedAtUtc =
@@ -632,12 +633,22 @@ public static class OrganizationInventoryEndpoints
                         : currentVersion.CreatedAtUtc
             };
 
+        /*
+         * Tombstoned evidence never participates in the normal
+         * inventory. Archive visibility is independently
+         * controlled by includeArchived.
+         */
+        query =
+            query.Where(
+                item =>
+                    !item.IsDeleted);
+
         if (includeArchived != true)
         {
             query =
                 query.Where(
                     item =>
-                        !item.IsDeleted);
+                        !item.IsArchived);
         }
 
         if (normalizedSearch is not null)
@@ -877,6 +888,7 @@ public static class OrganizationInventoryEndpoints
                             item.Name,
                             item.Status,
                             item.IsDeleted,
+                            item.IsArchived,
                             item.CurrentVersionId,
                             item.CurrentFinalizedVersionId,
                             item.VersionNumber,
@@ -1085,6 +1097,7 @@ public sealed record EvidenceInventoryItem(
     string Name,
     string Status,
     bool IsDeleted,
+    bool IsArchived,
     Guid? CurrentVersionId,
     Guid? CurrentFinalizedVersionId,
     int? VersionNumber,

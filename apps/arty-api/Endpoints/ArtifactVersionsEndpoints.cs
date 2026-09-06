@@ -35,7 +35,8 @@ public static class ArtifactVersionsEndpoints
                 .AnyAsync(
                     x =>
                         x.Id == artifactId &&
-                        !x.IsDeleted,
+                        !x.IsDeleted &&
+                        !x.IsArchived,
                     cancellationToken);
 
             if (!artifactExists)
