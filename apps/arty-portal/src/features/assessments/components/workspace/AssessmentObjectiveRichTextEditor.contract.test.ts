@@ -4,35 +4,58 @@ import {
   it,
 } from 'vitest'
 
-import editorSource
+import wrapperSource
   from './AssessmentObjectiveRichTextEditor.tsx?raw'
+
+import sharedSource
+  from '../../../../components/richtext/GovernedRichTextEditor.tsx?raw'
+
+import toolbarSource
+  from '../../../../components/richtext/GovernedRichTextToolbar.tsx?raw'
 
 describe(
   'Assessment Objective rich-text editor contract',
   () => {
     it(
+      'delegates to the shared governed rich-text editor',
+      () => {
+        expect(
+          wrapperSource,
+        ).toContain(
+          'GovernedRichTextEditor',
+        )
+
+        expect(
+          wrapperSource,
+        ).not.toContain(
+          'useEditor(',
+        )
+      },
+    )
+
+    it(
       'persists governed structured JSON rather than arbitrary HTML',
       () => {
         expect(
-          editorSource,
+          sharedSource,
         ).toContain(
           'editor.getJSON()',
         )
 
         expect(
-          editorSource,
+          sharedSource,
         ).toContain(
           'schemaVersion',
         )
 
         expect(
-          editorSource,
+          sharedSource,
         ).not.toContain(
           'dangerouslySetInnerHTML',
         )
 
         expect(
-          editorSource,
+          sharedSource,
         ).not.toContain(
           'getHTML()',
         )
@@ -40,25 +63,30 @@ describe(
     )
 
     it(
-      'supports the required editing primitives',
+      'inherits canonical enterprise toolbar commands',
       () => {
+        expect(
+          wrapperSource,
+        ).toContain(
+          'profile="enterpriseNarrative"',
+        )
+
         for (
           const command
           of [
-            'toggleHeading',
             'toggleBold',
             'toggleItalic',
             'toggleUnderline',
+            'toggleStrike',
             'toggleBulletList',
             'toggleOrderedList',
-            'setLink',
             'insertTable',
             '.undo()',
             '.redo()',
           ]
         ) {
           expect(
-            editorSource,
+            toolbarSource,
           ).toContain(
             command,
           )
@@ -67,16 +95,39 @@ describe(
     )
 
     it(
+      'makes Objective rich-text fields expandable by default',
+      () => {
+        expect(
+          wrapperSource,
+        ).toContain(
+          'expandable={',
+        )
+
+        expect(
+          wrapperSource,
+        ).toContain(
+          'props.expandable ??',
+        )
+
+        expect(
+          wrapperSource,
+        ).toContain(
+          'true',
+        )
+      },
+    )
+
+    it(
       'suppresses autosave feedback during server synchronization',
       () => {
         expect(
-          editorSource,
+          sharedSource,
         ).toContain(
           'emitUpdate:',
         )
 
         expect(
-          editorSource,
+          sharedSource,
         ).toContain(
           'false',
         )

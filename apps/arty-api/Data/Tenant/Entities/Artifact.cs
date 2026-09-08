@@ -89,7 +89,15 @@ public class Artifact
 
     public string Name { get; set; } = string.Empty;
 
+    /*
+     * Description remains a derived plaintext compatibility/search
+     * projection when structured rich text is present.
+     */
     public string? Description { get; set; }
+
+    public int? DescriptionSchemaVersion { get; set; }
+
+    public string? DescriptionJson { get; set; }
 
     public string Status { get; set; } = "Pending";
 

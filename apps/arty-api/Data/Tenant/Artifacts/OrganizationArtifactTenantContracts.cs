@@ -2,6 +2,29 @@ using Arty.Api.Data.Tenant.Definitions;
 
 namespace Arty.Api.Data.Tenant.Artifacts;
 
+public sealed record
+    OrganizationArtifactRichTextDocument(
+        int SchemaVersion,
+        string ContentJson);
+
+public sealed record
+    OrganizationArtifactRichTextInput(
+        OrganizationArtifactRichTextDocument?
+            Description,
+        OrganizationArtifactRichTextDocument?
+            CollectionInstructions,
+        OrganizationArtifactRichTextDocument?
+            ReviewerGuidance);
+
+public sealed record
+    OrganizationArtifactRichTextResult(
+        OrganizationArtifactRichTextDocument?
+            Description,
+        OrganizationArtifactRichTextDocument?
+            CollectionInstructions,
+        OrganizationArtifactRichTextDocument?
+            ReviewerGuidance);
+
 public sealed record OrganizationArtifactLibraryQuery(
     Guid TargetOrganizationId,
     string? Search,
@@ -97,7 +120,9 @@ public sealed record UpdateOrganizationArtifactCommand(
     string? SourceSystem,
     OrganizationArtifactConfigurationInput?
         Configuration,
-    DefinitionActorContext Actor);
+    DefinitionActorContext Actor,
+    OrganizationArtifactRichTextInput?
+        RichText = null);
 
 public sealed record ArchiveOrganizationArtifactCommand(
     Guid TargetOrganizationId,
@@ -273,7 +298,9 @@ public sealed record OrganizationArtifactDetailResult(
         Configuration = null,
     IReadOnlyList<
         OrganizationArtifactRecentActivityResult>?
-        RecentActivity = null);
+        RecentActivity = null,
+    OrganizationArtifactRichTextResult?
+        RichText = null);
 
 public sealed record
     OrganizationArtifactLifecycleMutationResult(

@@ -89,14 +89,37 @@ public sealed partial class OrganizationArtifactTenantService
             250,
             "Artifact source system");
 
+        var richTextIntent =
+            command.RichText is null
+                ? null
+                : NormalizeOrganizationArtifactRichText(
+                    command.RichText);
+
+        if (richTextIntent is not null)
+        {
+            /*
+             * Legacy text is a derived compatibility/search mirror.
+             * Structured rich-text JSON remains authoritative.
+             */
+            description =
+                ToLegacyPlainText(
+                    richTextIntent.Description,
+                    2000);
+        }
+        await ValidateOrganizationArtifactRichTextAssetsAsync(
+            command.TargetOrganizationId,
+            artifact.Id,
+            richTextIntent,
+            cancellationToken);
         var configurationRequested =
-            command.Configuration is not null;
+            command.Configuration is not null ||
+            command.RichText is not null;
 
         var configurationIntent =
-            configurationRequested
-                ? NormalizeCreationConfiguration(
-                    command.Configuration)
-                : null;
+            command.Configuration is null
+                ? null
+                : NormalizeCreationConfiguration(
+                    command.Configuration);
 
         var existingConfiguration =
             configurationRequested
@@ -146,19 +169,96 @@ public sealed partial class OrganizationArtifactTenantService
                 sourceSystem,
                 StringComparison.Ordinal);
 
+        var legacyDescriptionChanged =
+            command.RichText is null &&
+            !string.Equals(
+                artifact.Description,
+                description,
+                StringComparison.Ordinal);
+
+        var legacyCollectionInstructionsChanged =
+            command.RichText is null &&
+            configurationIntent is not null &&
+            !string.Equals(
+                existingConfiguration?
+                    .CollectionInstructions,
+                configurationIntent
+                    .CollectionInstructions,
+                StringComparison.Ordinal);
+
+        var legacyReviewerGuidanceChanged =
+            command.RichText is null &&
+            configurationIntent is not null &&
+            !string.Equals(
+                existingConfiguration?
+                    .ReviewerGuidance,
+                configurationIntent
+                    .ReviewerGuidance,
+                StringComparison.Ordinal);
+
+        var richTextChanged =
+            richTextIntent is not null &&
+            (
+                !RichTextStorageEquals(
+                    artifact
+                        .DescriptionSchemaVersion,
+                    artifact
+                        .DescriptionJson,
+                    richTextIntent
+                        .Description) ||
+                !RichTextStorageEquals(
+                    existingConfiguration?
+                        .CollectionInstructionsSchemaVersion,
+                    existingConfiguration?
+                        .CollectionInstructionsJson,
+                    richTextIntent
+                        .CollectionInstructions) ||
+                !RichTextStorageEquals(
+                    existingConfiguration?
+                        .ReviewerGuidanceSchemaVersion,
+                    existingConfiguration?
+                        .ReviewerGuidanceJson,
+                    richTextIntent
+                        .ReviewerGuidance)
+            );
+
         var configurationChanged =
             false;
 
         if (configurationRequested)
         {
             var normalizedConfiguration =
-                configurationIntent
-                ??
-                throw new InvalidOperationException(
-                    "Artifact configuration normalization unexpectedly returned null.");
+                configurationIntent;
 
-            if (existingConfiguration is null)
+            var needsConfigurationRow =
+                command.Configuration is not null ||
+                richTextIntent?
+                    .CollectionInstructions is not null ||
+                richTextIntent?
+                    .ReviewerGuidance is not null;
+
+            if (
+                existingConfiguration is null &&
+                needsConfigurationRow
+            )
             {
+                normalizedConfiguration ??=
+                    NormalizeCreationConfiguration(
+                        new
+                            OrganizationArtifactConfigurationInput(
+                                null,
+                                Array.Empty<string>(),
+                                null,
+                                null));
+
+                if (
+                    normalizedConfiguration is null)
+                {
+                    throw new
+                        InvalidOperationException(
+                            "Artifact configuration normalization unexpectedly returned null.");
+                }
+
                 AddCreationConfigurationRow(
                     artifact.Id,
                     command.TargetOrganizationId,
@@ -166,78 +266,197 @@ public sealed partial class OrganizationArtifactTenantService
                     command.Actor,
                     DateTime.UtcNow);
 
+                existingConfiguration =
+                    _db
+                        .OrganizationArtifactConfigurations
+                        .Local
+                        .Single(
+                            value =>
+                                value.ArtifactId ==
+                                    artifact.Id);
+
                 configurationChanged =
                     true;
             }
-            else
+
+            if (
+                existingConfiguration is not null)
             {
-                configurationChanged =
-                    !string.Equals(
+                if (
+                    normalizedConfiguration is not null)
+                {
+                    var plainConfigurationChanged =
+                        !string.Equals(
+                            existingConfiguration
+                                .ExpectedFileNamePattern,
+                            normalizedConfiguration
+                                .ExpectedFileNamePattern,
+                            StringComparison.Ordinal) ||
+                        !string.Equals(
+                            existingConfiguration
+                                .ExpectedFileExtensionsJson,
+                            normalizedConfiguration
+                                .ExpectedFileExtensionsJson,
+                            StringComparison.Ordinal) ||
+                        !string.Equals(
+                            existingConfiguration
+                                .CollectionInstructions,
+                            normalizedConfiguration
+                                .CollectionInstructions,
+                            StringComparison.Ordinal) ||
+                        !string.Equals(
+                            existingConfiguration
+                                .ReviewerGuidance,
+                            normalizedConfiguration
+                                .ReviewerGuidance,
+                            StringComparison.Ordinal);
+
+                    if (
+                        plainConfigurationChanged)
+                    {
                         existingConfiguration
-                            .ExpectedFileNamePattern,
-                        normalizedConfiguration
-                            .ExpectedFileNamePattern,
-                        StringComparison.Ordinal) ||
-                    !string.Equals(
+                            .ExpectedFileNamePattern =
+                                normalizedConfiguration
+                                    .ExpectedFileNamePattern;
+
                         existingConfiguration
-                            .ExpectedFileExtensionsJson,
-                        normalizedConfiguration
-                            .ExpectedFileExtensionsJson,
-                        StringComparison.Ordinal) ||
-                    !string.Equals(
+                            .ExpectedFileExtensionsJson =
+                                normalizedConfiguration
+                                    .ExpectedFileExtensionsJson;
+
                         existingConfiguration
-                            .CollectionInstructions,
-                        normalizedConfiguration
-                            .CollectionInstructions,
-                        StringComparison.Ordinal) ||
-                    !string.Equals(
+                            .CollectionInstructions =
+                                normalizedConfiguration
+                                    .CollectionInstructions;
+
                         existingConfiguration
-                            .ReviewerGuidance,
-                        normalizedConfiguration
-                            .ReviewerGuidance,
-                        StringComparison.Ordinal);
+                            .ReviewerGuidance =
+                                normalizedConfiguration
+                                    .ReviewerGuidance;
+
+                        configurationChanged =
+                            true;
+                    }
+                }
+
+                if (richTextIntent is not null)
+                {
+                    var collectionRichTextChanged =
+                        !RichTextStorageEquals(
+                            existingConfiguration
+                                .CollectionInstructionsSchemaVersion,
+                            existingConfiguration
+                                .CollectionInstructionsJson,
+                            richTextIntent
+                                .CollectionInstructions);
+
+                    var reviewerRichTextChanged =
+                        !RichTextStorageEquals(
+                            existingConfiguration
+                                .ReviewerGuidanceSchemaVersion,
+                            existingConfiguration
+                                .ReviewerGuidanceJson,
+                            richTextIntent
+                                .ReviewerGuidance);
+
+                    if (
+                        collectionRichTextChanged)
+                    {
+                        existingConfiguration
+                            .CollectionInstructions =
+                                ToLegacyPlainText(
+                                    richTextIntent
+                                        .CollectionInstructions,
+                                    12000);
+
+                        existingConfiguration
+                            .CollectionInstructionsSchemaVersion =
+                                richTextIntent
+                                    .CollectionInstructions?
+                                    .SchemaVersion;
+
+                        existingConfiguration
+                            .CollectionInstructionsJson =
+                                richTextIntent
+                                    .CollectionInstructions?
+                                    .ContentJson;
+
+                        configurationChanged =
+                            true;
+                    }
+
+                    if (
+                        reviewerRichTextChanged)
+                    {
+                        existingConfiguration
+                            .ReviewerGuidance =
+                                ToLegacyPlainText(
+                                    richTextIntent
+                                        .ReviewerGuidance,
+                                    12000);
+
+                        existingConfiguration
+                            .ReviewerGuidanceSchemaVersion =
+                                richTextIntent
+                                    .ReviewerGuidance?
+                                    .SchemaVersion;
+
+                        existingConfiguration
+                            .ReviewerGuidanceJson =
+                                richTextIntent
+                                    .ReviewerGuidance?
+                                    .ContentJson;
+
+                        configurationChanged =
+                            true;
+                    }
+                }
+
+                if (
+                    richTextIntent is null &&
+                    legacyCollectionInstructionsChanged
+                )
+                {
+                    existingConfiguration
+                        .CollectionInstructionsSchemaVersion =
+                            null;
+
+                    existingConfiguration
+                        .CollectionInstructionsJson =
+                            null;
+                }
+
+                if (
+                    richTextIntent is null &&
+                    legacyReviewerGuidanceChanged
+                )
+                {
+                    existingConfiguration
+                        .ReviewerGuidanceSchemaVersion =
+                            null;
+
+                    existingConfiguration
+                        .ReviewerGuidanceJson =
+                            null;
+                }
 
                 if (configurationChanged)
                 {
-                    /*
-                     * Only the creation-owned collection fields
-                     * are modified here. Artimation definition,
-                     * version, integration connection, schedule,
-                     * and automation configuration remain owned
-                     * by the Step 236J Automation workspace.
-                     */
                     existingConfiguration
-                        .ExpectedFileNamePattern =
-                            normalizedConfiguration
-                                .ExpectedFileNamePattern;
+                        .UpdatedAtUtc =
+                            DateTime.UtcNow;
 
                     existingConfiguration
-                        .ExpectedFileExtensionsJson =
-                            normalizedConfiguration
-                                .ExpectedFileExtensionsJson;
-
-                    existingConfiguration
-                        .CollectionInstructions =
-                            normalizedConfiguration
-                                .CollectionInstructions;
-
-                    existingConfiguration
-                        .ReviewerGuidance =
-                            normalizedConfiguration
-                                .ReviewerGuidance;
-
-                    existingConfiguration.UpdatedAtUtc =
-                        DateTime.UtcNow;
-
-                    existingConfiguration.ConcurrencyToken =
-                        Guid.NewGuid();
+                        .ConcurrencyToken =
+                            Guid.NewGuid();
                 }
             }
         }
 
         if (
             !identityChanged &&
-            !configurationChanged
+            !configurationChanged &&
+            !richTextChanged
         )
         {
             return
@@ -246,8 +465,9 @@ public sealed partial class OrganizationArtifactTenantService
                     artifact.Id,
                     cancellationToken)
                 ??
-                throw new InvalidOperationException(
-                    "Artifact disappeared while projecting an idempotent update.");
+                throw new
+                    InvalidOperationException(
+                        "Artifact disappeared while projecting an idempotent update.");
         }
 
         var previous =
@@ -266,6 +486,35 @@ public sealed partial class OrganizationArtifactTenantService
 
         artifact.Description =
             description;
+
+        if (richTextIntent is not null)
+        {
+            artifact
+                .DescriptionSchemaVersion =
+                    richTextIntent
+                        .Description?
+                        .SchemaVersion;
+
+            artifact
+                .DescriptionJson =
+                    richTextIntent
+                        .Description?
+                        .ContentJson;
+        }
+
+        if (
+            richTextIntent is null &&
+            legacyDescriptionChanged
+        )
+        {
+            artifact
+                .DescriptionSchemaVersion =
+                    null;
+
+            artifact
+                .DescriptionJson =
+                    null;
+        }
 
         artifact.ArtifactType =
             artifactType;
@@ -310,7 +559,31 @@ public sealed partial class OrganizationArtifactTenantService
                     },
 
                 ConfigurationChanged =
-                    configurationChanged
+                    configurationChanged,
+
+                RichTextChanged =
+                    richTextChanged,
+
+                RichText =
+                    richTextIntent is null
+                        ? null
+                        : new
+                        {
+                            Description =
+                                ToRichTextAuditSummary(
+                                    richTextIntent
+                                        .Description),
+
+                            CollectionInstructions =
+                                ToRichTextAuditSummary(
+                                    richTextIntent
+                                        .CollectionInstructions),
+
+                            ReviewerGuidance =
+                                ToRichTextAuditSummary(
+                                    richTextIntent
+                                        .ReviewerGuidance)
+                        }
             },
             now);
 
@@ -338,10 +611,33 @@ public sealed partial class OrganizationArtifactTenantService
                     },
 
                 ConfigurationChanged =
-                    configurationChanged
+                    configurationChanged,
+
+                RichTextChanged =
+                    richTextChanged,
+
+                RichText =
+                    richTextIntent is null
+                        ? null
+                        : new
+                        {
+                            Description =
+                                ToRichTextAuditSummary(
+                                    richTextIntent
+                                        .Description),
+
+                            CollectionInstructions =
+                                ToRichTextAuditSummary(
+                                    richTextIntent
+                                        .CollectionInstructions),
+
+                            ReviewerGuidance =
+                                ToRichTextAuditSummary(
+                                    richTextIntent
+                                        .ReviewerGuidance)
+                        }
             },
             now);
-
         await SaveOrganizationArtifactMutationAsync(
             cancellationToken);
 

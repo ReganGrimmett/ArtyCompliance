@@ -1,0 +1,208 @@
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest'
+
+import workspaceSource
+  from './ArtifactDetailsRichTextWorkspace.tsx?raw'
+
+import pageSource
+  from './ArtifactDetailWorkspacePage.tsx?raw'
+
+import apiSource
+  from '../../../../services/api/organizationArtifacts.ts?raw'
+
+describe(
+  'Artifact Narrative governed autosave',
+  () => {
+    it(
+      'uses the canonical Artifact Narrative edit lease',
+      () => {
+        expect(
+          workspaceSource,
+        ).toContain(
+          "resourceType:\n        'ArtifactNarrative'",
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          'useGovernedRichTextEditLease',
+        )
+      },
+    )
+
+    it(
+      'submits ephemeral lease credentials with structured rich text',
+      () => {
+        expect(
+          workspaceSource,
+        ).toContain(
+          'editLeaseToken:',
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          'editLeaseClientInstanceId:',
+        )
+
+        expect(
+          apiSource,
+        ).toContain(
+          'editLeaseToken?:',
+        )
+
+        expect(
+          apiSource,
+        ).toContain(
+          'editLeaseClientInstanceId?:',
+        )
+      },
+    )
+
+    it(
+      'debounces Artifact Narrative persistence',
+      () => {
+        expect(
+          workspaceSource,
+        ).toContain(
+          'window.setTimeout',
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          '700',
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          'saveLatest',
+        )
+      },
+    )
+
+    it(
+      'removes the old manual save action',
+      () => {
+        expect(
+          workspaceSource,
+        ).not.toContain(
+          'Save Narrative Content',
+        )
+
+        expect(
+          workspaceSource,
+        ).not.toContain(
+          'SaveRoundedIcon',
+        )
+      },
+    )
+
+    it(
+      'exposes all canonical save states',
+      () => {
+        for (
+          const label
+          of [
+            'Saving…',
+            'Saved',
+            'Offline',
+            'Syncing…',
+            'Save Failed',
+            'Conflict Detected',
+          ]
+        ) {
+          expect(
+            workspaceSource,
+          ).toContain(
+            label,
+          )
+        }
+      },
+    )
+
+    it(
+      'fails view only when another editor owns the lease',
+      () => {
+        expect(
+          workspaceSource,
+        ).toContain(
+          "lease.state ===\n            'held'",
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          'editorDisabled',
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          'View only — another session is editing',
+        )
+      },
+    )
+
+    it(
+      'uses the returned canonical Artifact detail for the next concurrency token',
+      () => {
+        expect(
+          workspaceSource,
+        ).toContain(
+          'detailRef.current =\n            result',
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          'expectedConcurrencyToken:',
+        )
+      },
+    )
+
+    it(
+      'keeps the editor mounted across autosave token changes',
+      () => {
+        expect(
+          pageSource,
+        ).toContain(
+          'key={\n                    artifact.artifactId',
+        )
+
+        expect(
+          pageSource,
+        ).not.toContain(
+          'artifact.artifactId}:${artifact.concurrencyToken',
+        )
+      },
+    )
+
+    it(
+      'preserves local draft state on save failure and conflict',
+      () => {
+        expect(
+          workspaceSource,
+        ).toContain(
+          'The current draft remains in the editor.',
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          'Your current draft remains in the workspace',
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          "===\n              409",
+        )
+      },
+    )
+  },
+)

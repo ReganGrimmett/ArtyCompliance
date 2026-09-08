@@ -8,6 +8,13 @@ import {
   Typography,
 } from '@mui/material'
 
+import {
+  useMemo,
+} from 'react'
+
+import {
+  useNavigate,
+} from 'react-router-dom'
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 
 import type {
@@ -21,6 +28,16 @@ import type {
 
 import ArtifactAssessmentUsagePreview from './ArtifactAssessmentUsagePreview'
 import ArtifactRecentActivityPreview from './ArtifactRecentActivityPreview'
+import GovernedRichTextViewer
+  from '../../../../components/richtext/GovernedRichTextViewer'
+
+import {
+  createGovernedRichTextReferenceContext,
+} from '../../../../components/richtext/GovernedRichTextReferenceContext'
+
+import {
+  openGovernedRichTextReferenceTarget,
+} from '../../../../components/richtext/GovernedRichTextReferenceNavigation'
 
 type Props = {
   detail:
@@ -143,8 +160,31 @@ export default function ArtifactWorkspaceOverview(
   const artifact =
     props.detail.artifact
 
-  const configuration =
-    props.detail.configuration
+  const navigate =
+    useNavigate()
+
+  const referenceContext =
+    useMemo(
+      () =>
+        createGovernedRichTextReferenceContext({
+          organizationId:
+            artifact.ownerOrganizationId,
+          currentAssessmentId:
+            null,
+          onOpenTarget:
+            target =>
+              openGovernedRichTextReferenceTarget(
+                navigate,
+                artifact.ownerOrganizationId,
+                target,
+                null,
+              ),
+        }),
+      [
+        artifact.ownerOrganizationId,
+        navigate,
+      ],
+    )
 
   const mappings =
     props.detail
@@ -198,21 +238,21 @@ export default function ArtifactWorkspaceOverview(
                 description="What this Artifact represents and why it exists."
               />
 
-              <Typography
-                variant="body1"
-                sx={{
-                  lineHeight:
-                    1.7,
-                  whiteSpace:
-                    'pre-wrap',
-                }}
-              >
-                {
-                  artifact.description
-                    ?.trim() ||
-                  'No description has been provided for this Artifact.'
+              <GovernedRichTextViewer
+                referenceContext={referenceContext}
+                imageAssets={{
+                  organizationId:
+                    artifact.ownerOrganizationId,
+                  artifactId:
+                    artifact.artifactId,
+                }}                value={
+                  props.detail
+                    .richText
+                    ?.description ??
+                  null
                 }
-              </Typography>
+                emptyText="No description has been provided for this Artifact."
+              />
             </Stack>
           </CardContent>
         </Card>
@@ -527,22 +567,21 @@ export default function ArtifactWorkspaceOverview(
                 }
               />
 
-              <Typography
-                variant="body2"
-                sx={{
-                  lineHeight:
-                    1.7,
-                  whiteSpace:
-                    'pre-wrap',
-                }}
-              >
-                {
-                  configuration
-                    ?.collectionInstructions
-                    ?.trim() ||
-                  'No collection instructions are configured.'
+              <GovernedRichTextViewer
+                referenceContext={referenceContext}
+                imageAssets={{
+                  organizationId:
+                    artifact.ownerOrganizationId,
+                  artifactId:
+                    artifact.artifactId,
+                }}                value={
+                  props.detail
+                    .richText
+                    ?.collectionInstructions ??
+                  null
                 }
-              </Typography>
+                emptyText="No collection instructions have been provided."
+              />
 
               {artifact.collectionMethod ===
                 'Automatic' && (
@@ -576,22 +615,21 @@ export default function ArtifactWorkspaceOverview(
                 description="Guidance for validating this Artifact when it is collected or reused."
               />
 
-              <Typography
-                variant="body2"
-                sx={{
-                  lineHeight:
-                    1.7,
-                  whiteSpace:
-                    'pre-wrap',
-                }}
-              >
-                {
-                  configuration
-                    ?.reviewerGuidance
-                    ?.trim() ||
-                  'No reviewer guidance is configured.'
+              <GovernedRichTextViewer
+                referenceContext={referenceContext}
+                imageAssets={{
+                  organizationId:
+                    artifact.ownerOrganizationId,
+                  artifactId:
+                    artifact.artifactId,
+                }}                value={
+                  props.detail
+                    .richText
+                    ?.reviewerGuidance ??
+                  null
                 }
-              </Typography>
+                emptyText="No reviewer guidance has been provided."
+              />
             </Stack>
           </CardContent>
         </Card>

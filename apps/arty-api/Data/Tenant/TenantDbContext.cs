@@ -144,6 +144,11 @@ public partial class TenantDbContext : DbContext
         ManagedDocumentEditingModelConfiguration.Configure(
             modelBuilder);
 
+        Arty.Api.Data.Tenant.RichText
+            .GovernedRichTextEditingModelConfiguration
+            .Configure(
+                modelBuilder);
+
         AssessmentDocumentCaptureModelConfiguration.Configure(
             modelBuilder);
 
@@ -188,6 +193,9 @@ public partial class TenantDbContext : DbContext
         modelBuilder.ConfigureArtifactLifecyclePersistence();
         modelBuilder.ConfigureArtifactWorkspacePersistence();
         modelBuilder.ConfigureArtifactUploadPersistence();
+
+        OrganizationArtifactRichTextAssetModelConfiguration
+            .Configure(modelBuilder);
         modelBuilder.ConfigureAssessmentWorkflowPersistence();
         modelBuilder.ConfigureArtifactQuarantinePersistence();
         ArtifactEvidenceGovernanceModelConfiguration.Configure(modelBuilder);
@@ -750,7 +758,14 @@ public partial class TenantDbContext : DbContext
 
         modelBuilder.Entity<Artifact>(entity =>
         {
-            entity.ToTable("artifacts");
+            entity.ToTable(
+                "artifacts",
+                table =>
+                {
+                    table.HasCheckConstraint(
+                        "CK_artifacts_description_rich_text_schema",
+                        "\"DescriptionSchemaVersion\" IS NULL OR \"DescriptionSchemaVersion\" > 0");
+                });
 
             entity.HasKey(x => x.Id);
 
@@ -760,6 +775,11 @@ public partial class TenantDbContext : DbContext
 
             entity.Property(x => x.Description)
                 .HasMaxLength(2000);
+            entity.Property(
+                    x =>
+                        x.DescriptionJson)
+                .HasColumnType(
+                    "text");
 
             entity.Property(x => x.Status)
                 .HasMaxLength(50)

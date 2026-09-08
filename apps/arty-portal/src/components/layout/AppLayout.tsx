@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import {
   AppBar,
   Avatar,
@@ -51,6 +51,9 @@ import {
   useNavigate,
 } from 'react-router-dom'
 
+
+import GovernedRichTextReferenceContextualViewer
+  from '../richtext/GovernedRichTextReferenceContextualViewer'
 import { useArtyTheme } from '../../app/ThemeModeContext'
 import { useArtySession } from '../../auth/ArtySessionContext'
 
@@ -824,6 +827,7 @@ export default function AppLayout() {
           <Outlet
             key={workspaceSessionKey ?? 'no-workspace'}
           />
+          <GovernedRichTextReferenceContextualViewer />
         </Box>
       </Box>
     </Box>

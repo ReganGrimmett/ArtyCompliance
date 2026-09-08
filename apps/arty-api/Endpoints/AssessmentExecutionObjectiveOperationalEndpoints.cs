@@ -1,3 +1,4 @@
+using Arty.Api.Data.Tenant.RichText;
 using Arty.Api.Authorization;
 using Arty.Api.Data.Tenant.Execution;
 using Arty.Api.Services;
@@ -125,6 +126,8 @@ public static class
                     TenantDbContextResolver resolver,
                     AssessmentExecutionTenantService
                         service,
+                    GovernedRichTextReferencePersistenceValidator
+                        referenceValidator,
                     CancellationToken cancellationToken) =>
                     await ExecuteAsync(
                         async () =>
@@ -134,7 +137,18 @@ public static class
                                     organizationId,
                                     cancellationToken);
 
-                            return Results.Ok(
+                            await referenceValidator
+                                .ValidateAsync(
+                                    db,
+                                    organizationId,
+                                    request.ImplementationStatement?
+                                        .SchemaVersion,
+                                    request.ImplementationStatement?
+                                        .ContentJson,
+                                    assessmentId,
+                                    cancellationToken);
+
+return Results.Ok(
                                 await service
                                     .UpdateObjectiveImplementationStatementAsync(
                                         db,
@@ -160,6 +174,8 @@ public static class
                     TenantDbContextResolver resolver,
                     AssessmentExecutionTenantService
                         service,
+                    GovernedRichTextReferencePersistenceValidator
+                        referenceValidator,
                     CancellationToken cancellationToken) =>
                     await ExecuteAsync(
                         async () =>
@@ -169,7 +185,18 @@ public static class
                                     organizationId,
                                     cancellationToken);
 
-                            return Results.Ok(
+                            await referenceValidator
+                                .ValidateAsync(
+                                    db,
+                                    organizationId,
+                                    request.SummaryNotes?
+                                        .SchemaVersion,
+                                    request.SummaryNotes?
+                                        .ContentJson,
+                                    assessmentId,
+                                    cancellationToken);
+
+return Results.Ok(
                                 await service
                                     .UpdateObjectiveSummaryNotesAsync(
                                         db,
@@ -265,6 +292,8 @@ public static class
                     TenantDbContextResolver resolver,
                     AssessmentExecutionTenantService
                         service,
+                    GovernedRichTextReferencePersistenceValidator
+                        referenceValidator,
                     CancellationToken cancellationToken) =>
                     await ExecuteAsync(
                         async () =>
@@ -274,7 +303,18 @@ public static class
                                     organizationId,
                                     cancellationToken);
 
-                            return Results.Ok(
+                            await referenceValidator
+                                .ValidateAsync(
+                                    db,
+                                    organizationId,
+                                    request.C3PaoAssessmentNotes?
+                                        .SchemaVersion,
+                                    request.C3PaoAssessmentNotes?
+                                        .ContentJson,
+                                    assessmentId,
+                                    cancellationToken);
+
+return Results.Ok(
                                 await service
                                     .UpdateObjectiveC3PaoAssessmentNotesAsync(
                                         db,
@@ -329,6 +369,18 @@ public static class
         try
         {
             return await action();
+        }
+        catch (
+            GovernedRichTextReferenceTenantException
+                exception)
+        {
+            return Results.Problem(
+                title:
+                    exception.Code,
+                detail:
+                    exception.Message,
+                statusCode:
+                    exception.StatusCode);
         }
         catch (
             AssessmentExecutionTenantException

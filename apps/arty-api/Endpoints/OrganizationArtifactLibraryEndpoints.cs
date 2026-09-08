@@ -1,3 +1,4 @@
+using Arty.Api.Data.Tenant.RichText;
 using Arty.Api.Authorization;
 using Arty.Api.Data;
 using Arty.Api.Data.Tenant.Artifacts;
@@ -417,6 +418,10 @@ group.MapPost(
             UpdateOrganizationArtifactRequest request,
             TenantDbContextResolver resolver,
             ICurrentSecurityContext securityContext,
+            GovernedRichTextReferencePersistenceValidator
+                referenceValidator,
+            GovernedRichTextEditLeaseTenantService
+                editLeaseService,
             CancellationToken cancellationToken)
     {
         var actor =
@@ -441,6 +446,99 @@ group.MapPost(
         var service =
             new OrganizationArtifactTenantService(
                 db);
+        try
+        {
+            if (request.RichText is not null)
+            {
+                await editLeaseService
+                    .RequireOwnedActiveAsync(
+                        db,
+                        organizationId,
+                        GovernedRichTextEditLeaseResourceTypes
+                            .ArtifactNarrative,
+                        artifactId,
+                        assessmentId:
+                            null,
+                        request.EditLeaseToken ??
+                            Guid.Empty,
+                        request.EditLeaseClientInstanceId,
+                        cancellationToken);
+            }
+
+            await referenceValidator
+                .ValidateAsync(
+                    db,
+                    organizationId,
+                    request.RichText?
+                        .Description?
+                        .SchemaVersion,
+                    request.RichText?
+                        .Description?
+                        .ContentJson,
+                    currentAssessmentId:
+                        null,
+                    cancellationToken);
+
+            await referenceValidator
+                .ValidateAsync(
+                    db,
+                    organizationId,
+                    request.RichText?
+                        .CollectionInstructions?
+                        .SchemaVersion,
+                    request.RichText?
+                        .CollectionInstructions?
+                        .ContentJson,
+                    currentAssessmentId:
+                        null,
+                    cancellationToken);
+
+            await referenceValidator
+                .ValidateAsync(
+                    db,
+                    organizationId,
+                    request.RichText?
+                        .ReviewerGuidance?
+                        .SchemaVersion,
+                    request.RichText?
+                        .ReviewerGuidance?
+                        .ContentJson,
+                    currentAssessmentId:
+                        null,
+                    cancellationToken);
+        }
+        catch (
+            GovernedRichTextEditLeaseTenantException
+                exception)
+        {
+            return Results.Json(
+                new
+                {
+                    error =
+                        exception.Message,
+                    code =
+                        exception.Code,
+                    lease =
+                        exception.Lease
+                },
+                statusCode:
+                    exception.StatusCode);
+        }
+        catch (
+            GovernedRichTextReferenceTenantException
+                exception)
+        {
+            return Results.Json(
+                new
+                {
+                    error =
+                        exception.Message,
+                    code =
+                        exception.Code
+                },
+                statusCode:
+                    exception.StatusCode);
+        }
 
         return await ExecuteAsync(
             async () =>
@@ -449,8 +547,7 @@ group.MapPost(
                         new UpdateOrganizationArtifactCommand(
                             organizationId,
                             artifactId,
-                            request
-                                .ExpectedConcurrencyToken,
+                            request.ExpectedConcurrencyToken,
                             request.Name,
                             request.Description,
                             request.ArtifactType,
@@ -458,10 +555,10 @@ group.MapPost(
                             request.SourceType,
                             request.SourceSystem,
                             request.Configuration,
-                            actor.Actor),
+                            actor.Actor,
+                            request.RichText),
                         cancellationToken)));
     }
-
     private static async Task<IResult>
         ArchiveAsync(
             Guid organizationId,
@@ -1056,7 +1153,11 @@ public sealed record UpdateOrganizationArtifactRequest(
     string? SourceSystem,
     OrganizationArtifactConfigurationInput?
         Configuration,
-    Guid ExpectedConcurrencyToken);
+    Guid ExpectedConcurrencyToken,
+    OrganizationArtifactRichTextInput?
+        RichText = null,
+    Guid? EditLeaseToken = null,
+    string? EditLeaseClientInstanceId = null);
 
 public sealed record
     OrganizationArtifactArchiveRequest(

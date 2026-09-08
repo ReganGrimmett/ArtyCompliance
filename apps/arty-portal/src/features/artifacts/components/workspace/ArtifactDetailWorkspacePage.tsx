@@ -74,6 +74,7 @@ import ArtifactWorkspaceHeader from './ArtifactWorkspaceHeader'
 import ArtifactWorkspaceOverview from './ArtifactWorkspaceOverview'
 import ArtifactControlMappingsShell from './ArtifactControlMappingsShell'
 import ArtifactAssessmentsUsingWorkspace from './ArtifactAssessmentsUsingWorkspace'
+import ArtifactDetailsRichTextWorkspace from './ArtifactDetailsRichTextWorkspace'
 import OrganizationArtifactDuplicateDialog from './OrganizationArtifactDuplicateDialog'
 
 import OrganizationArtifactLifecycleDialog from './OrganizationArtifactLifecycleDialog'
@@ -1034,6 +1035,28 @@ const [
             {activeTab ===
               'details' && (
               <Stack spacing={2}>
+                <ArtifactDetailsRichTextWorkspace
+                  key={
+                    artifact.artifactId
+                  }
+                  organizationId={
+                    organizationId
+                  }
+                  detail={
+                    detail
+                  }
+                  canManage={
+                    canMutateArtifact &&
+                    !artifact.isArchived &&
+                    !artifact.isDeleted
+                  }
+                  onSaved={
+                    next =>
+                      setDetail(
+                        next,
+                      )
+                  }
+                />
                 <Card variant="outlined">
                   <CardContent>
                     <Stack spacing={2}>

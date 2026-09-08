@@ -136,6 +136,22 @@ export type OrganizationArtifactObjectiveMappingInput = {
   mappingRationale?: string | null
 }
 
+export type OrganizationArtifactRichTextDocument = {
+  schemaVersion: number
+  contentJson: string
+}
+
+export type OrganizationArtifactRichTextInput = {
+  description:
+    OrganizationArtifactRichTextDocument | null
+  collectionInstructions:
+    OrganizationArtifactRichTextDocument | null
+  reviewerGuidance:
+    OrganizationArtifactRichTextDocument | null
+}
+
+export type OrganizationArtifactRichText =
+  OrganizationArtifactRichTextInput
 export type OrganizationArtifactConfigurationInput = {
   expectedFileNamePattern?: string | null
   expectedFileExtensions?: readonly string[]
@@ -197,14 +213,18 @@ export type UpdateOrganizationArtifactRequest = {
   name: string
   description: string | null
   artifactType: string
-  collectionMethod: 'Manual' | 'Automatic'
+  collectionMethod:
+    | 'Manual'
+    | 'Automatic'
   sourceType: string
   sourceSystem: string | null
   configuration:
     OrganizationArtifactConfigurationInput | null
   expectedConcurrencyToken: string
-}
-
+  richText?:
+    OrganizationArtifactRichTextInput | null
+  editLeaseToken?: string | null
+  editLeaseClientInstanceId?: string | null}
 export type DuplicateOrganizationArtifactRequest = {
   name: string
   expectedConcurrencyToken: string
@@ -224,7 +244,8 @@ export type OrganizationArtifactLifecycleMutationResult = {
 }
 
 export type OrganizationArtifactDetail = {
-  artifact: OrganizationArtifactLibraryItem
+  artifact:
+    OrganizationArtifactLibraryItem
   assessmentUses:
     OrganizationArtifactAssessmentUse[]
   applicability?:
@@ -235,8 +256,9 @@ export type OrganizationArtifactDetail = {
     OrganizationArtifactConfiguration | null
   recentActivity?:
     OrganizationArtifactRecentActivity[]
+  richText?:
+    OrganizationArtifactRichText | null
 }
-
 export type OrganizationArtifactLibraryQuery = {
   search?: string
   includeArchived?: boolean
@@ -751,6 +773,338 @@ export async function removeOrganizationArtifactObjectiveMapping(
       {
         expectedConcurrencyToken,
       },
+    )
+
+  return response.data
+}
+
+export type OrganizationArtifactRichTextAssetStatus =
+  | 'Created'
+  | 'Uploading'
+  | 'Quarantined'
+  | 'Released'
+  | 'Rejected'
+  | 'Failed'
+  | 'Aborted'
+
+export type OrganizationArtifactRichTextAssetSecurityState =
+  | 'Quarantined'
+  | 'Released'
+  | 'Rejected'
+
+export type OrganizationArtifactRichTextAssetScanStatus =
+  | 'Pending'
+  | 'Running'
+  | 'Clean'
+  | 'Malicious'
+  | 'Error'
+  | null
+
+export type OrganizationArtifactRichTextAssetResult = {
+  assetId: string
+  artifactId: string
+  status:
+    OrganizationArtifactRichTextAssetStatus
+  securityState:
+    OrganizationArtifactRichTextAssetSecurityState
+  scanStatus:
+    OrganizationArtifactRichTextAssetScanStatus
+  fileName: string
+  contentType: string
+  fileSizeBytes: number
+  sha256: string
+  partSizeBytes: number
+  partCount: number
+  completedPartCount: number
+  completedBytes: number
+  signatureVerified: boolean
+  scanAttemptNumber: number
+  expiresAtUtc: string
+  completedAtUtc: string | null
+  releasedAtUtc: string | null
+  rejectedAtUtc: string | null
+  errorCode: string | null
+  errorMessage: string | null
+  concurrencyToken: string
+}
+
+export type StartOrganizationArtifactRichTextAssetRequest = {
+  operationId: string
+  fileName: string
+  contentType: string
+  fileSizeBytes: number
+  expectedSha256: string
+}
+
+export type OrganizationArtifactRichTextAssetPartAuthorization = {
+  uploadUri: string
+  expiresAtUtc: string
+  requiredHeaders:
+    Record<string, string>
+}
+
+export type CompleteOrganizationArtifactRichTextAssetPartRequest = {
+  bytes: number
+  sha256: string
+  providerETag: string
+}
+
+export type OrganizationArtifactRichTextAssetConcurrencyRequest = {
+  expectedConcurrencyToken: string
+}
+
+export type OrganizationArtifactRichTextAssetViewAuthorization = {
+  assetId: string
+  artifactId: string
+  contentType: string
+  fileSizeBytes: number
+  sha256: string
+  downloadUri: string
+  expiresAtUtc: string
+  requiredHeaders:
+    Record<string, string>
+}
+
+export function organizationArtifactRichTextAssetBase(
+  organizationId: string,
+  artifactId: string,
+) {
+  return (
+    `${organizationArtifactLibraryItemRoute(
+      organizationId,
+      artifactId,
+    )}/rich-text-assets`
+  )
+}
+
+export function organizationArtifactRichTextAssetRoute(
+  organizationId: string,
+  artifactId: string,
+  assetId: string,
+) {
+  return (
+    `${organizationArtifactRichTextAssetBase(
+      organizationId,
+      artifactId,
+    )}/${assetId}`
+  )
+}
+
+export async function startOrganizationArtifactRichTextAsset(
+  organizationId: string,
+  artifactId: string,
+  request:
+    StartOrganizationArtifactRichTextAssetRequest,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactRichTextAssetResult
+    >(
+      organizationArtifactRichTextAssetBase(
+        organizationId,
+        artifactId,
+      ),
+      request,
+    )
+
+  return response.data
+}
+
+export async function getOrganizationArtifactRichTextAsset(
+  organizationId: string,
+  artifactId: string,
+  assetId: string,
+) {
+  const response =
+    await apiClient.get<
+      OrganizationArtifactRichTextAssetResult
+    >(
+      organizationArtifactRichTextAssetRoute(
+        organizationId,
+        artifactId,
+        assetId,
+      ),
+    )
+
+  return response.data
+}
+
+export async function authorizeOrganizationArtifactRichTextAssetPart(
+  organizationId: string,
+  artifactId: string,
+  assetId: string,
+  partNumber: number,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactRichTextAssetPartAuthorization
+    >(
+      `${organizationArtifactRichTextAssetRoute(
+        organizationId,
+        artifactId,
+        assetId,
+      )}/parts/${partNumber}/authorize`,
+    )
+
+  return response.data
+}
+
+export async function completeOrganizationArtifactRichTextAssetPart(
+  organizationId: string,
+  artifactId: string,
+  assetId: string,
+  partNumber: number,
+  request:
+    CompleteOrganizationArtifactRichTextAssetPartRequest,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactRichTextAssetResult
+    >(
+      `${organizationArtifactRichTextAssetRoute(
+        organizationId,
+        artifactId,
+        assetId,
+      )}/parts/${partNumber}/complete`,
+      request,
+    )
+
+  return response.data
+}
+
+export async function completeOrganizationArtifactRichTextAsset(
+  organizationId: string,
+  artifactId: string,
+  assetId: string,
+  expectedConcurrencyToken: string,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactRichTextAssetResult
+    >(
+      `${organizationArtifactRichTextAssetRoute(
+        organizationId,
+        artifactId,
+        assetId,
+      )}/complete`,
+      {
+        expectedConcurrencyToken,
+      } satisfies
+        OrganizationArtifactRichTextAssetConcurrencyRequest,
+    )
+
+  return response.data
+}
+
+export async function retryOrganizationArtifactRichTextAssetScan(
+  organizationId: string,
+  artifactId: string,
+  assetId: string,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactRichTextAssetResult
+    >(
+      `${organizationArtifactRichTextAssetRoute(
+        organizationId,
+        artifactId,
+        assetId,
+      )}/scan/retry`,
+    )
+
+  return response.data
+}
+
+export async function refreshOrganizationArtifactRichTextAssetScan(
+  organizationId: string,
+  artifactId: string,
+  assetId: string,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactRichTextAssetResult
+    >(
+      `${organizationArtifactRichTextAssetRoute(
+        organizationId,
+        artifactId,
+        assetId,
+      )}/scan/refresh`,
+    )
+
+  return response.data
+}
+
+export async function authorizeOrganizationArtifactRichTextAssetView(
+  organizationId: string,
+  artifactId: string,
+  assetId: string,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactRichTextAssetViewAuthorization
+    >(
+      `${organizationArtifactRichTextAssetRoute(
+        organizationId,
+        artifactId,
+        assetId,
+      )}/view-authorization`,
+    )
+
+  return response.data
+}
+
+export async function abortOrganizationArtifactRichTextAsset(
+  organizationId: string,
+  artifactId: string,
+  assetId: string,
+  expectedConcurrencyToken: string,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactRichTextAssetResult
+    >(
+      `${organizationArtifactRichTextAssetRoute(
+        organizationId,
+        artifactId,
+        assetId,
+      )}/abort`,
+      {
+        expectedConcurrencyToken,
+      } satisfies
+        OrganizationArtifactRichTextAssetConcurrencyRequest,
+    )
+
+  return response.data
+}
+
+export type OrganizationArtifactRichTextAssetPreviewAuthorization = {
+  assetId: string
+  artifactId: string
+  contentType: string
+  fileSizeBytes: number
+  sha256: string
+  width: number
+  height: number
+  downloadUri: string
+  expiresAtUtc: string
+  requiredHeaders:
+    Record<string, string>
+}
+
+export async function authorizeOrganizationArtifactRichTextAssetPreview(
+  organizationId: string,
+  artifactId: string,
+  assetId: string,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactRichTextAssetPreviewAuthorization
+    >(
+      `${organizationArtifactRichTextAssetRoute(
+        organizationId,
+        artifactId,
+        assetId,
+      )}/preview-authorization`,
     )
 
   return response.data

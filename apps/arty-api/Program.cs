@@ -556,6 +556,66 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     Arty.Application.Artifacts.IArtifactObjectStorage,
     Arty.Api.Services.Storage.AuthorityAwareArtifactObjectStorage>();
+var defaultRichTextImageLimits =
+    Arty.Application.Artifacts
+        .OrganizationArtifactRichTextAssetLimits
+        .Default;
+
+var configuredRichTextImageLimits =
+    new Arty.Application.Artifacts
+        .OrganizationArtifactRichTextAssetLimits(
+            MaxFileBytes:
+                builder.Configuration.GetValue<long?>(
+                    "Artifacts:RichTextImages:MaxFileBytes") ??
+                defaultRichTextImageLimits
+                    .MaxFileBytes,
+
+            PartSizeBytes:
+                builder.Configuration.GetValue<int?>(
+                    "Artifacts:RichTextImages:PartSizeBytes") ??
+                defaultRichTextImageLimits
+                    .PartSizeBytes,
+
+            MaximumPartCount:
+                builder.Configuration.GetValue<int?>(
+                    "Artifacts:RichTextImages:MaximumPartCount") ??
+                defaultRichTextImageLimits
+                    .MaximumPartCount,
+
+            SessionLifetime:
+                TimeSpan.FromMinutes(
+                    builder.Configuration.GetValue<double?>(
+                        "Artifacts:RichTextImages:SessionLifetimeMinutes") ??
+                    defaultRichTextImageLimits
+                        .SessionLifetime
+                        .TotalMinutes))
+        .Validate();
+
+builder.Services.AddSingleton(
+    configuredRichTextImageLimits);
+builder.Services
+    .AddHttpClient(
+        Arty.Api.Data.Tenant.Artifacts
+            .OrganizationArtifactRichTextAssetTenantService
+            .InspectorHttpClientName,
+        client =>
+        {
+            client.Timeout =
+                TimeSpan.FromSeconds(15);
+        })
+    .ConfigurePrimaryHttpMessageHandler(
+        () =>
+            new HttpClientHandler
+            {
+                AllowAutoRedirect =
+                    false,
+
+                AutomaticDecompression =
+                    System.Net
+                        .DecompressionMethods
+                        .None
+            });
+
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
@@ -839,6 +899,85 @@ builder.Services
 
 builder.Services.AddScoped<Arty.Application.Evidence.IEvidenceWorkspaceProjectionReader, Arty.Api.Data.Tenant.Evidence.EvidenceWorkspaceProjectionReader>();
 
+var defaultRichTextImagePreviewLimits =
+    Arty.Application.Artifacts
+        .OrganizationArtifactRichTextAssetPreviewLimits
+        .Default;
+
+var configuredRichTextImagePreviewLimits =
+    new Arty.Application.Artifacts
+        .OrganizationArtifactRichTextAssetPreviewLimits(
+            MaxWidth:
+                builder.Configuration.GetValue<int?>(
+                    "Artifacts:RichTextImages:PreviewMaxWidth") ??
+                defaultRichTextImagePreviewLimits
+                    .MaxWidth,
+
+            MaxHeight:
+                builder.Configuration.GetValue<int?>(
+                    "Artifacts:RichTextImages:PreviewMaxHeight") ??
+                defaultRichTextImagePreviewLimits
+                    .MaxHeight,
+
+            MaxDecodedPixels:
+                builder.Configuration.GetValue<long?>(
+                    "Artifacts:RichTextImages:PreviewMaxDecodedPixels") ??
+                defaultRichTextImagePreviewLimits
+                    .MaxDecodedPixels,
+
+            WebpQuality:
+                builder.Configuration.GetValue<int?>(
+                    "Artifacts:RichTextImages:PreviewWebpQuality") ??
+                defaultRichTextImagePreviewLimits
+                    .WebpQuality,
+
+            MaxPreviewBytes:
+                builder.Configuration.GetValue<long?>(
+                    "Artifacts:RichTextImages:PreviewMaxBytes") ??
+                defaultRichTextImagePreviewLimits
+                    .MaxPreviewBytes,
+
+            GenerationLease:
+                TimeSpan.FromSeconds(
+                    builder.Configuration.GetValue<double?>(
+                        "Artifacts:RichTextImages:PreviewGenerationLeaseSeconds") ??
+                    defaultRichTextImagePreviewLimits
+                        .GenerationLease
+                        .TotalSeconds))
+        .Validate();
+
+builder.Services.AddSingleton(
+    configuredRichTextImagePreviewLimits);
+
+builder.Services
+    .AddHttpClient(
+        Arty.Api.Data.Tenant.Artifacts
+            .OrganizationArtifactRichTextAssetPreviewTenantService
+            .ProcessorHttpClientName,
+        client =>
+        {
+            client.Timeout =
+                TimeSpan.FromSeconds(
+                    120);
+        })
+    .ConfigurePrimaryHttpMessageHandler(
+        () =>
+            new HttpClientHandler
+            {
+                AllowAutoRedirect =
+                    false,
+
+                AutomaticDecompression =
+                    System.Net
+                        .DecompressionMethods
+                        .None
+            });
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.RichText.GovernedRichTextReferenceTenantService>();
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.RichText.GovernedRichTextReferencePersistenceValidator>();
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.RichText.GovernedRichTextEditLeaseTenantService>();
 var app = builder.Build();
 
 
@@ -1026,6 +1165,7 @@ app.MapArtifactsEndpoints();
 app.MapOrganizationArtifactLibraryEndpoints();
 app.MapArtifactEvidenceRequestEndpoints();
 app.MapOrganizationArtifactIngestionEndpoints();
+app.MapOrganizationArtifactRichTextAssetEndpoints();
 
 app.MapArtifactVersionsEndpoints();
 
@@ -1081,5 +1221,9 @@ app.MapAssessmentClosureEndpoints();
 
 Arty.Api.Endpoints.OrganizationInventoryEndpoints.MapOrganizationInventoryEndpoints(app);
 
+Arty.Api.Endpoints.GovernedRichTextReferenceEndpoints
+    .MapGovernedRichTextReferenceEndpoints(app);
+Arty.Api.Endpoints.GovernedRichTextEditLeaseEndpoints
+    .MapGovernedRichTextEditLeaseEndpoints(app);
 app.Run();
 public partial class Program { }

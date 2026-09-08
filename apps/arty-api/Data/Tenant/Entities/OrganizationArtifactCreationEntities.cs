@@ -82,9 +82,21 @@ public sealed class OrganizationArtifactConfiguration
     public string ExpectedFileExtensionsJson { get; set; } =
         "[]";
 
+    /*
+     * Plaintext values remain derived compatibility/search mirrors.
+     * Structured JSON is authoritative after governed rich-text edit.
+     */
     public string? CollectionInstructions { get; set; }
 
+    public int? CollectionInstructionsSchemaVersion { get; set; }
+
+    public string? CollectionInstructionsJson { get; set; }
+
     public string? ReviewerGuidance { get; set; }
+
+    public int? ReviewerGuidanceSchemaVersion { get; set; }
+
+    public string? ReviewerGuidanceJson { get; set; }
 
     /*
      * Optional immutable Artimation recipe binding.

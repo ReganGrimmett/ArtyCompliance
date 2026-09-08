@@ -131,7 +131,17 @@ internal static class
             entity =>
             {
                 entity.ToTable(
-                    "organization_artifact_configurations");
+                    "organization_artifact_configurations",
+                    table =>
+                    {
+                        table.HasCheckConstraint(
+                            "CK_organization_artifact_configuration_collection_rich_text_schema",
+                            "\"CollectionInstructionsSchemaVersion\" IS NULL OR \"CollectionInstructionsSchemaVersion\" > 0");
+
+                        table.HasCheckConstraint(
+                            "CK_organization_artifact_configuration_reviewer_rich_text_schema",
+                            "\"ReviewerGuidanceSchemaVersion\" IS NULL OR \"ReviewerGuidanceSchemaVersion\" > 0");
+                    });
 
                 entity.HasKey(
                     x => x.ArtifactId);
@@ -153,6 +163,17 @@ internal static class
                 entity.Property(
                         x => x.ReviewerGuidance)
                     .HasMaxLength(12000);
+                entity.Property(
+                        x =>
+                            x.CollectionInstructionsJson)
+                    .HasColumnType(
+                        "text");
+
+                entity.Property(
+                        x =>
+                            x.ReviewerGuidanceJson)
+                    .HasColumnType(
+                        "text");
 
                 entity.Property(
                         x => x.ScheduleExpression)

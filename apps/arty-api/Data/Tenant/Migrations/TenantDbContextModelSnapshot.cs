@@ -1599,6 +1599,12 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<string>("DescriptionJson")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("DescriptionSchemaVersion")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsArchived")
                         .HasColumnType("boolean");
 
@@ -1695,7 +1701,10 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasIndex("OwnerOrganizationId", "OriginOperationId")
                         .IsUnique();
 
-                    b.ToTable("artifacts", (string)null);
+                    b.ToTable("artifacts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_artifacts_description_rich_text_schema", "\"DescriptionSchemaVersion\" IS NULL OR \"DescriptionSchemaVersion\" > 0");
+                        });
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactApplicabilityConfigurationAuditEvent", b =>
@@ -7213,6 +7222,12 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(12000)
                         .HasColumnType("character varying(12000)");
 
+                    b.Property<string>("CollectionInstructionsJson")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("CollectionInstructionsSchemaVersion")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("ConcurrencyToken")
                         .IsConcurrencyToken()
                         .HasColumnType("uuid");
@@ -7244,6 +7259,12 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(12000)
                         .HasColumnType("character varying(12000)");
 
+                    b.Property<string>("ReviewerGuidanceJson")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("ReviewerGuidanceSchemaVersion")
+                        .HasColumnType("integer");
+
                     b.Property<string>("ScheduleExpression")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -7264,7 +7285,12 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.HasIndex("TargetOrganizationId");
 
-                    b.ToTable("organization_artifact_configurations", (string)null);
+                    b.ToTable("organization_artifact_configurations", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_organization_artifact_configuration_collection_rich_text_schema", "\"CollectionInstructionsSchemaVersion\" IS NULL OR \"CollectionInstructionsSchemaVersion\" > 0");
+
+                            t.HasCheckConstraint("CK_organization_artifact_configuration_reviewer_rich_text_schema", "\"ReviewerGuidanceSchemaVersion\" IS NULL OR \"ReviewerGuidanceSchemaVersion\" > 0");
+                        });
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.OrganizationArtifactObjectiveMapping", b =>
@@ -7359,6 +7385,281 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsUnique();
 
                     b.ToTable("organization_artifact_objective_mappings", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.OrganizationArtifactRichTextAsset", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("AbortedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtifactId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("DetectionName")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("EngineName")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<string>("EngineVersion")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<long>("ExpectedBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ExpectedSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("MalwareScanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("NormalizedExtension")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("ObjectVersion")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<int>("PartCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PartSizeBytes")
+                        .HasColumnType("integer");
+
+                    b.Property<long?>("PreviewBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("PreviewContentType")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("PreviewErrorCode")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<string>("PreviewErrorMessage")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime?>("PreviewGeneratedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("PreviewGenerationStartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("PreviewGenerationToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("PreviewHeight")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PreviewObjectVersion")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("PreviewSha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("PreviewStatus")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("PreviewStorageObjectKey")
+                        .HasMaxLength(900)
+                        .HasColumnType("character varying(900)");
+
+                    b.Property<int?>("PreviewWidth")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProviderScanId")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("ProviderSessionId")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime?>("RejectedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ReleasedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ScanAttemptNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ScanErrorCode")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<string>("ScanErrorMessage")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("ScanStatus")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("SecurityState")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<bool>("SignatureVerified")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("SignatureVerifiedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SignatureVersion")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("StorageObjectKey")
+                        .IsRequired()
+                        .HasMaxLength(900)
+                        .HasColumnType("character varying(900)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("VerifiedBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("VerifiedSha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("VerifiedStorageObjectKey")
+                        .HasMaxLength(900)
+                        .HasColumnType("character varying(900)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArtifactId");
+
+                    b.HasIndex("StorageObjectKey")
+                        .IsUnique();
+
+                    b.HasIndex("OrganizationId", "ArtifactId", "OperationId")
+                        .IsUnique();
+
+                    b.HasIndex("OrganizationId", "ArtifactId", "SecurityState")
+                        .HasDatabaseName("IX_organization_artifact_rich_text_assets_OrganizationId_Arti~1");
+
+                    b.HasIndex("OrganizationId", "Status", "ExpiresAtUtc");
+
+                    b.ToTable("organization_artifact_rich_text_assets", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_org_artifact_rich_text_asset_bytes", "\"ExpectedBytes\" > 0");
+
+                            t.HasCheckConstraint("CK_org_artifact_rich_text_asset_parts", "\"PartSizeBytes\" > 0 AND \"PartCount\" > 0");
+
+                            t.HasCheckConstraint("CK_org_artifact_rich_text_asset_preview", "(\"PreviewBytes\" IS NULL OR \"PreviewBytes\" > 0) AND (\"PreviewWidth\" IS NULL OR \"PreviewWidth\" > 0) AND (\"PreviewHeight\" IS NULL OR \"PreviewHeight\" > 0)");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.OrganizationArtifactRichTextAssetPart", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("ExpectedBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("OrganizationArtifactRichTextAssetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("PartNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProviderETag")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<long>("ReportedBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationArtifactRichTextAssetId", "PartNumber")
+                        .IsUnique();
+
+                    b.ToTable("organization_artifact_rich_text_asset_parts", (string)null);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.OrganizationContact", b =>
@@ -10277,6 +10578,169 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("EvidenceHealthReadModels");
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.RichText.GovernedRichTextEditLease", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("AcquiredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ClientInstanceId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("HolderUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("LastHeartbeatAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("LeaseExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("LeaseToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ReleaseReason")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime?>("ReleasedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ResourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ResourceType")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("HolderUserId");
+
+                    b.HasIndex("LeaseExpiresAtUtc");
+
+                    b.HasIndex("LeaseToken")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "ResourceType", "ResourceId")
+                        .IsUnique();
+
+                    b.ToTable("governed_rich_text_edit_leases", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_governed_rich_text_edit_lease_expiration", "\"LeaseExpiresAtUtc\" > \"LastHeartbeatAtUtc\"");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.RichText.GovernedRichTextEditLeaseAuditEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ClientInstanceId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("DetailsJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("{}");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<Guid>("LeaseToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ResourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ResourceType")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("LeaseToken");
+
+                    b.HasIndex("OccurredAtUtc");
+
+                    b.HasIndex("ResourceId");
+
+                    b.HasIndex("TargetOrganizationId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("governed_rich_text_edit_lease_audit_events", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Ssp.AssessmentSystemSecurityPlan", b =>
                 {
                     b.Property<Guid>("Id")
@@ -12008,6 +12472,28 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.OrganizationArtifactRichTextAsset", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Artifact", "Artifact")
+                        .WithMany()
+                        .HasForeignKey("ArtifactId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Artifact");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.OrganizationArtifactRichTextAssetPart", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.OrganizationArtifactRichTextAsset", "Asset")
+                        .WithMany("Parts")
+                        .HasForeignKey("OrganizationArtifactRichTextAssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Asset");
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.TechnologyConnectorCapability", b =>
                 {
                     b.HasOne("Arty.Api.Data.Tenant.Entities.TechnologyDefinitionVersion", null)
@@ -12599,6 +13085,11 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Navigation("Nodes");
 
                     b.Navigation("ScoringProfile");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.OrganizationArtifactRichTextAsset", b =>
+                {
+                    b.Navigation("Parts");
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Execution.AssessmentObjectiveOperationalState", b =>

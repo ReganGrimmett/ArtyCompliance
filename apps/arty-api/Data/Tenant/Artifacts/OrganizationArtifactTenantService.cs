@@ -826,6 +826,11 @@ public sealed partial class OrganizationArtifactTenantService
                 artifact.Id,
                 cancellationToken);
 
+        var richText =
+            await LoadOrganizationArtifactRichTextAsync(
+                targetOrganizationId,
+                artifact,
+                cancellationToken);
         var associations =
             await _db.AssessmentArtifactAssociations
                 .AsNoTracking()
@@ -854,7 +859,8 @@ public sealed partial class OrganizationArtifactTenantService
                 applicability,
                 objectiveMappings,
                 configuration,
-                recentActivity);
+                recentActivity,
+                richText);
         }
 
         var associationIds =
@@ -1014,7 +1020,8 @@ public sealed partial class OrganizationArtifactTenantService
             applicability,
             objectiveMappings,
             configuration,
-            recentActivity);
+                recentActivity,
+                richText);
     }
 
     public async Task<OrganizationArtifactLibraryItemResult>

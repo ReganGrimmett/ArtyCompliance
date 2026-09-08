@@ -2352,6 +2352,12 @@ export default function AssessmentObjectiveWorkspace({
               </Paper>
 
               <AssessmentObjectiveRichTextEditor
+                organizationId={
+                  organizationId
+                }
+                assessmentId={
+                  assessmentId
+                }
                 label="Implementation Statement"
                 value={
                   implementationDraft
@@ -2376,6 +2382,12 @@ export default function AssessmentObjectiveWorkspace({
               />
 
               <AssessmentObjectiveRichTextEditor
+                organizationId={
+                  organizationId
+                }
+                assessmentId={
+                  assessmentId
+                }
                 label="Summary Notes"
                 value={
                   summaryNotesDraft
@@ -2536,6 +2548,12 @@ export default function AssessmentObjectiveWorkspace({
                 .canEditC3PaoAssessmentNotes ||
               c3PaoNotesDraft ? (
                 <AssessmentObjectiveRichTextEditor
+                  organizationId={
+                    organizationId
+                  }
+                  assessmentId={
+                    assessmentId
+                  }
                   label="C3PAO Assessment Notes"
                   value={
                     c3PaoNotesDraft
@@ -2608,6 +2626,12 @@ export default function AssessmentObjectiveWorkspace({
               spacing={2}
             >
               <AssessmentObjectiveRichTextEditor
+                organizationId={
+                  organizationId
+                }
+                assessmentId={
+                  assessmentId
+                }
                 label="Summary Notes"
                 value={
                   summaryNotesDraft
