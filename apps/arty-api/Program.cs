@@ -593,6 +593,44 @@ var configuredRichTextImageLimits =
 
 builder.Services.AddSingleton(
     configuredRichTextImageLimits);
+
+var defaultRichTextAttachmentLimits =
+    Arty.Application.Artifacts
+        .OrganizationArtifactRichTextAttachmentLimits
+        .Default;
+
+var configuredRichTextAttachmentLimits =
+    new Arty.Application.Artifacts
+        .OrganizationArtifactRichTextAttachmentLimits(
+            MaxFileBytes:
+                builder.Configuration.GetValue<long?>(
+                    "Artifacts:RichTextAttachments:MaxFileBytes") ??
+                defaultRichTextAttachmentLimits
+                    .MaxFileBytes,
+
+            PartSizeBytes:
+                builder.Configuration.GetValue<int?>(
+                    "Artifacts:RichTextAttachments:PartSizeBytes") ??
+                defaultRichTextAttachmentLimits
+                    .PartSizeBytes,
+
+            MaximumPartCount:
+                builder.Configuration.GetValue<int?>(
+                    "Artifacts:RichTextAttachments:MaximumPartCount") ??
+                defaultRichTextAttachmentLimits
+                    .MaximumPartCount,
+
+            SessionLifetime:
+                TimeSpan.FromMinutes(
+                    builder.Configuration.GetValue<double?>(
+                        "Artifacts:RichTextAttachments:SessionLifetimeMinutes") ??
+                    defaultRichTextAttachmentLimits
+                        .SessionLifetime
+                        .TotalMinutes))
+        .Validate();
+
+builder.Services.AddSingleton(
+    configuredRichTextAttachmentLimits);
 builder.Services
     .AddHttpClient(
         Arty.Api.Data.Tenant.Artifacts
@@ -978,6 +1016,9 @@ builder.Services.AddScoped<
     Arty.Api.Data.Tenant.RichText.GovernedRichTextReferencePersistenceValidator>();
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.RichText.GovernedRichTextEditLeaseTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.RichText.GovernedRichTextCollaborationEndpointAuthorizationService>();
 var app = builder.Build();
 
 
@@ -1166,6 +1207,8 @@ app.MapOrganizationArtifactLibraryEndpoints();
 app.MapArtifactEvidenceRequestEndpoints();
 app.MapOrganizationArtifactIngestionEndpoints();
 app.MapOrganizationArtifactRichTextAssetEndpoints();
+Arty.Api.Endpoints.OrganizationArtifactRichTextAttachmentEndpoints
+    .MapOrganizationArtifactRichTextAttachmentEndpoints(app);
 
 app.MapArtifactVersionsEndpoints();
 
@@ -1223,6 +1266,8 @@ Arty.Api.Endpoints.OrganizationInventoryEndpoints.MapOrganizationInventoryEndpoi
 
 Arty.Api.Endpoints.GovernedRichTextReferenceEndpoints
     .MapGovernedRichTextReferenceEndpoints(app);
+Arty.Api.Endpoints.GovernedRichTextCollaborationEndpoints
+    .MapGovernedRichTextCollaborationEndpoints(app);
 Arty.Api.Endpoints.GovernedRichTextEditLeaseEndpoints
     .MapGovernedRichTextEditLeaseEndpoints(app);
 app.Run();

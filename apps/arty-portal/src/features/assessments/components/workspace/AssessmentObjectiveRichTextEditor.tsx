@@ -21,15 +21,27 @@ import type {
   AssessmentObjectiveRichTextDocument,
 } from '../../../../services/api/assessmentObjective'
 
+import type {
+  GovernedRichTextObjectiveCommentFieldKey,
+} from '../../../../services/api/governedRichTextComments'
+
 type Props = {
   organizationId: string
   assessmentId: string
+  assessmentNodeId: string
+  fieldKey:
+    GovernedRichTextObjectiveCommentFieldKey
+  canCollaborate: boolean
+  canAnchor: boolean
   label: string
   value:
     AssessmentObjectiveRichTextDocument | null
   disabled?: boolean
   minHeight?: number
   expandable?: boolean
+  onRequestFlush?: () =>
+    void |
+    Promise<void>
   onChange: (
     value:
       AssessmentObjectiveRichTextDocument | null,
@@ -72,6 +84,22 @@ export default function AssessmentObjectiveRichTextEditor(
       referenceContext={
         referenceContext
       }
+      commentContext={{
+        resourceType:
+          'AssessmentObjectiveNarrative',
+        organizationId:
+          props.organizationId,
+        assessmentId:
+          props.assessmentId,
+        assessmentNodeId:
+          props.assessmentNodeId,
+        fieldKey:
+          props.fieldKey,
+        canCollaborate:
+          props.canCollaborate,
+        canAnchor:
+          props.canAnchor,
+      }}
       label={
         props.label
       }
@@ -87,6 +115,9 @@ export default function AssessmentObjectiveRichTextEditor(
       expandable={
         props.expandable ??
         true
+      }
+      onRequestFlush={
+        props.onRequestFlush
       }
       onChange={
         props.onChange

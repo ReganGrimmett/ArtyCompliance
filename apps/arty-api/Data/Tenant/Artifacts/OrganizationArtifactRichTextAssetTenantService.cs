@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data.Tenant.Artifacts;
 
-public sealed class
+public sealed partial class
     OrganizationArtifactRichTextAssetTenantService
 {
     public const string

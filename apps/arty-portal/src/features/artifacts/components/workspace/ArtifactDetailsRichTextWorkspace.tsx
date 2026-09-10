@@ -39,6 +39,16 @@ import useGovernedRichTextEditLease
   from '../../../../components/richtext/useGovernedRichTextEditLease'
 
 import {
+  clearGovernedRichTextDraftRecovery,
+  readGovernedRichTextDraftRecovery,
+  writeGovernedRichTextDraftRecovery,
+} from '../../../../components/richtext/GovernedRichTextDraftRecovery'
+
+import type {
+  GovernedRichTextDraftRecoveryResult,
+} from '../../../../components/richtext/GovernedRichTextDraftRecovery'
+
+import {
   updateOrganizationArtifact,
 } from '../../../../services/api/organizationArtifacts'
 
@@ -238,6 +248,72 @@ function autosaveColor(
   }
 }
 
+type SaveLatestOptions = {
+  suppressUi?: boolean
+}
+
+function isRichTextDocument(
+  value: unknown,
+): value is
+  OrganizationArtifactRichTextDocument | null {
+  if (value === null) {
+    return true
+  }
+
+  if (
+    !value ||
+    typeof value !==
+      'object'
+  ) {
+    return false
+  }
+
+  const candidate =
+    value as
+      Record<string, unknown>
+
+  return (
+    typeof candidate.schemaVersion ===
+      'number' &&
+    Number.isInteger(
+      candidate.schemaVersion,
+    ) &&
+    candidate.schemaVersion >
+      0 &&
+    typeof candidate.contentJson ===
+      'string'
+  )
+}
+
+function isArtifactNarrativeBundle(
+  value: unknown,
+): value is
+  OrganizationArtifactRichTextInput {
+  if (
+    !value ||
+    typeof value !==
+      'object'
+  ) {
+    return false
+  }
+
+  const candidate =
+    value as
+      Record<string, unknown>
+
+  return (
+    isRichTextDocument(
+      candidate.description,
+    ) &&
+    isRichTextDocument(
+      candidate.collectionInstructions,
+    ) &&
+    isRichTextDocument(
+      candidate.reviewerGuidance,
+    )
+  )
+}
+
 export default function ArtifactDetailsRichTextWorkspace(
   props: Props,
 ) {
@@ -277,6 +353,23 @@ export default function ArtifactDetailsRichTextWorkspace(
 
   const artifact =
     detail.artifact
+
+  const recoveryIdentity =
+    useMemo(
+      () => ({
+        organizationId,
+        resourceType:
+          'ArtifactNarrative',
+        resourceId:
+          artifact.artifactId,
+        assessmentId:
+          null,
+      }),
+      [
+        artifact.artifactId,
+        organizationId,
+      ],
+    )
 
   const initialBundle =
     normalizeBundle(
@@ -391,6 +484,51 @@ export default function ArtifactDetailsRichTextWorkspace(
       0,
     )
 
+  const [
+    recoveryConflict,
+    setRecoveryConflict,
+  ] =
+    useState<
+      GovernedRichTextDraftRecoveryResult<
+        OrganizationArtifactRichTextInput
+      > |
+      null
+    >(
+      null,
+    )
+
+  const [
+    recoveryRestored,
+    setRecoveryRestored,
+  ] =
+    useState(
+      false,
+    )
+
+  const recoveryInitializedRef =
+    useRef(
+      false,
+    )
+
+  const componentMountedRef =
+    useRef(
+      false,
+    )
+
+  const saveLatestRef =
+    useRef<
+      (
+        (
+          options?:
+            SaveLatestOptions,
+        ) =>
+          Promise<void>
+      ) |
+      null
+    >(
+      null,
+    )
+
   const lease =
     useGovernedRichTextEditLease({
       organizationId:
@@ -404,6 +542,25 @@ export default function ArtifactDetailsRichTextWorkspace(
       enabled:
         canManage,
     })
+  const artifactLeaseToken =
+    lease.lease
+      ?.leaseToken ??
+    null
+
+  const artifactLeaseClientInstanceId =
+    lease.clientInstanceId
+
+  const artifactLeaseCanEdit =
+    lease.canEdit
+
+  const artifactLeaseState =
+    lease.state
+
+  const wasOfflineRef =
+    useRef(
+      artifactLeaseState ===
+        'offline',
+    )
 
   useEffect(
     () => {
@@ -412,6 +569,157 @@ export default function ArtifactDetailsRichTextWorkspace(
     },
     [
       detail,
+    ],
+  )
+
+  useEffect(
+    () => {
+      componentMountedRef.current =
+        true
+
+      return () => {
+        componentMountedRef.current =
+          false
+      }
+    },
+    [],
+  )
+
+  const applyDraftBundle =
+    useCallback(
+      (
+        next:
+          OrganizationArtifactRichTextInput,
+      ) => {
+        descriptionRef.current =
+          next.description
+
+        collectionInstructionsRef.current =
+          next.collectionInstructions
+
+        reviewerGuidanceRef.current =
+          next.reviewerGuidance
+
+        setDescription(
+          next.description,
+        )
+
+        setCollectionInstructions(
+          next.collectionInstructions,
+        )
+
+        setReviewerGuidance(
+          next.reviewerGuidance,
+        )
+      },
+      [],
+    )
+
+  const persistRecoverySnapshot =
+    useCallback(
+      () => {
+        const currentDraft:
+          OrganizationArtifactRichTextInput = {
+            description:
+              descriptionRef.current,
+
+            collectionInstructions:
+              collectionInstructionsRef.current,
+
+            reviewerGuidance:
+              reviewerGuidanceRef.current,
+          }
+
+        return writeGovernedRichTextDraftRecovery(
+          recoveryIdentity,
+          bundleFingerprint(
+            persistedRef.current,
+          ),
+          bundleFingerprint(
+            currentDraft,
+          ),
+          currentDraft,
+        )
+      },
+      [
+        recoveryIdentity,
+      ],
+    )
+
+  useEffect(
+    () => {
+      if (
+        recoveryInitializedRef.current
+      ) {
+        return
+      }
+
+      recoveryInitializedRef.current =
+        true
+
+      const timer =
+        window.setTimeout(
+          () => {
+            const currentPersistedFingerprint =
+              bundleFingerprint(
+                persistedRef.current,
+              )
+
+            const recovered =
+              readGovernedRichTextDraftRecovery<
+                OrganizationArtifactRichTextInput
+              >(
+                recoveryIdentity,
+                currentPersistedFingerprint,
+              )
+
+            if (!recovered) {
+              return
+            }
+
+            if (
+              !isArtifactNarrativeBundle(
+                recovered.draft,
+              )
+            ) {
+              clearGovernedRichTextDraftRecovery(
+                recoveryIdentity,
+              )
+
+              return
+            }
+
+            if (
+              recovered.kind ===
+                'conflict'
+            ) {
+              setRecoveryConflict(
+                recovered,
+              )
+
+              return
+            }
+
+            applyDraftBundle(
+              recovered.draft,
+            )
+
+            setRecoveryRestored(
+              true,
+            )
+          },
+          0,
+        )
+
+      return () => {
+        window.clearTimeout(
+          timer,
+        )
+      }
+    },
+    [
+      applyDraftBundle,
+      recoveryIdentity,
     ],
   )
 
@@ -474,14 +782,27 @@ export default function ArtifactDetailsRichTextWorkspace(
 
   const saveLatest =
     useCallback(
-      async () => {
+      async (
+        options:
+          SaveLatestOptions = {},
+      ) => {
+        const suppressUi =
+          options.suppressUi ??
+          false
+
+        /*
+         * Always secure the latest draft locally before any
+         * network/lease decision. A failed or unavailable server
+         * save must never be the only copy of user changes.
+         */
+        persistRecoverySnapshot()
+
         if (
           !canManage ||
-          !lease.canEdit ||
-          lease.state ===
+          !artifactLeaseCanEdit ||
+          artifactLeaseState ===
             'offline' ||
-          !lease.lease
-            ?.leaseToken ||
+          !artifactLeaseToken ||
           saveInFlightRef.current
         ) {
           return
@@ -510,6 +831,22 @@ export default function ArtifactDetailsRichTextWorkspace(
               persistedRef.current,
             )
         ) {
+          clearGovernedRichTextDraftRecovery(
+            recoveryIdentity,
+          )
+
+          if (
+            componentMountedRef.current
+          ) {
+            setPersisted(
+              persistedRef.current,
+            )
+
+            setSaveState(
+              'saved',
+            )
+          }
+
           return
         }
 
@@ -519,13 +856,18 @@ export default function ArtifactDetailsRichTextWorkspace(
         saveInFlightRef.current =
           true
 
-        setSaveError(
-          null,
-        )
+        if (
+          componentMountedRef.current &&
+          !suppressUi
+        ) {
+          setSaveError(
+            null,
+          )
 
-        setSaveState(
-          'saving',
-        )
+          setSaveState(
+            'saving',
+          )
+        }
 
         try {
           const result =
@@ -603,11 +945,10 @@ export default function ArtifactDetailsRichTextWorkspace(
                   nextBundle,
 
                 editLeaseToken:
-                  lease.lease
-                    .leaseToken,
+                  artifactLeaseToken,
 
                 editLeaseClientInstanceId:
-                  lease.clientInstanceId,
+                  artifactLeaseClientInstanceId,
               },
             )
 
@@ -622,10 +963,6 @@ export default function ArtifactDetailsRichTextWorkspace(
           persistedRef.current =
             canonical
 
-          setPersisted(
-            canonical,
-          )
-
           const currentDraft:
             OrganizationArtifactRichTextInput = {
               description:
@@ -638,74 +975,136 @@ export default function ArtifactDetailsRichTextWorkspace(
                 reviewerGuidanceRef.current,
             }
 
-          if (
+          const currentDraftMatchesSavedAttempt =
             bundleFingerprint(
               currentDraft,
             ) ===
             nextFingerprint
+
+          /*
+           * A successful request only persisted nextBundle. If the
+           * user typed again while that request was in flight, the
+           * newer draft must immediately remain recoverable against
+           * the newly returned canonical server base.
+           */
+          if (
+            currentDraftMatchesSavedAttempt
           ) {
-            descriptionRef.current =
-              canonical.description
-
-            collectionInstructionsRef.current =
-              canonical.collectionInstructions
-
-            reviewerGuidanceRef.current =
-              canonical.reviewerGuidance
-
-            setDescription(
-              canonical.description,
+            clearGovernedRichTextDraftRecovery(
+              recoveryIdentity,
             )
-
-            setCollectionInstructions(
-              canonical.collectionInstructions,
-            )
-
-            setReviewerGuidance(
-              canonical.reviewerGuidance,
-            )
+          } else {
+            persistRecoverySnapshot()
           }
 
-          setSaveState(
-            'saved',
-          )
+          if (
+            componentMountedRef.current
+          ) {
+            setPersisted(
+              canonical,
+            )
 
-          await onSaved(
-            result,
-          )
+            if (
+              currentDraftMatchesSavedAttempt
+            ) {
+              applyDraftBundle(
+                canonical,
+              )
+            }
+
+            setSaveError(
+              null,
+            )
+
+            setSaveState(
+              'saved',
+            )
+
+            setRecoveryRestored(
+              false,
+            )
+
+            setRecoveryConflict(
+              null,
+            )
+
+            await onSaved(
+              result,
+            )
+          }
         } catch (
           caught
         ) {
-          setSaveError(
-            responseMessage(
-              caught,
-            ),
-          )
+          /*
+           * Recovery remains intact on every failure.
+           */
+          persistRecoverySnapshot()
 
-          setSaveState(
-            responseStatus(
-              caught,
-            ) ===
-              409
-              ? 'conflict'
-              : 'error',
-          )
+          if (
+            componentMountedRef.current &&
+            !suppressUi
+          ) {
+            setSaveError(
+              responseMessage(
+                caught,
+              ),
+            )
+
+            setSaveState(
+              responseStatus(
+                caught,
+              ) ===
+                409
+                ? 'conflict'
+                : 'error',
+            )
+          }
         } finally {
           saveInFlightRef.current =
             false
         }
       },
       [
-        lease.canEdit,
-        lease.clientInstanceId,
-        lease.lease,
-        lease.state,
+        applyDraftBundle,
+        artifactLeaseCanEdit,
+        artifactLeaseClientInstanceId,
+        artifactLeaseState,
+        artifactLeaseToken,
         canManage,
         onSaved,
         organizationId,
+        persistRecoverySnapshot,
+        recoveryIdentity,
       ],
     )
 
+  useEffect(
+    () => {
+      saveLatestRef.current =
+        saveLatest
+
+      return () => {
+        saveLatestRef.current =
+          null
+      }
+    },
+    [
+      saveLatest,
+    ],
+  )
+
+  const flushLatest =
+    useCallback(
+      async () => {
+        persistRecoverySnapshot()
+
+        await saveLatest()
+      },
+      [
+        persistRecoverySnapshot,
+        saveLatest,
+      ],
+    )
   useEffect(
     () => {
       if (
@@ -744,6 +1143,176 @@ export default function ArtifactDetailsRichTextWorkspace(
     ],
   )
 
+  useEffect(
+    () => {
+      if (
+        artifactLeaseState ===
+          'offline'
+      ) {
+        wasOfflineRef.current =
+          true
+
+        return
+      }
+
+      if (
+        artifactLeaseState !==
+          'owned' ||
+        !wasOfflineRef.current
+      ) {
+        return
+      }
+
+      wasOfflineRef.current =
+        false
+
+      const currentDraft:
+        OrganizationArtifactRichTextInput = {
+          description:
+            descriptionRef.current,
+
+          collectionInstructions:
+            collectionInstructionsRef.current,
+
+          reviewerGuidance:
+            reviewerGuidanceRef.current,
+        }
+
+      if (
+        bundleFingerprint(
+          currentDraft,
+        ) ===
+        bundleFingerprint(
+          persistedRef.current,
+        )
+      ) {
+        return
+      }
+
+      const timer =
+        window.setTimeout(
+          () => {
+            setSaveState(
+              'syncing',
+            )
+
+            void saveLatestRef.current?.()
+          },
+          0,
+        )
+
+      return () => {
+        window.clearTimeout(
+          timer,
+        )
+      }
+    },
+    [
+      artifactLeaseState,
+    ],
+  )
+
+  useEffect(
+    () => {
+      const hasUnsavedDraft =
+        () => {
+          const currentDraft:
+            OrganizationArtifactRichTextInput = {
+              description:
+                descriptionRef.current,
+
+              collectionInstructions:
+                collectionInstructionsRef.current,
+
+              reviewerGuidance:
+                reviewerGuidanceRef.current,
+            }
+
+          return (
+            bundleFingerprint(
+              currentDraft,
+            ) !==
+            bundleFingerprint(
+              persistedRef.current,
+            )
+          )
+        }
+
+      const flushForNavigation =
+        () => {
+          persistRecoverySnapshot()
+
+          void saveLatestRef.current?.({
+            suppressUi:
+              true,
+          })
+        }
+
+      const handlePageHide =
+        () => {
+          if (
+            hasUnsavedDraft()
+          ) {
+            flushForNavigation()
+          }
+        }
+
+      const handleBeforeUnload =
+        (
+          event:
+            BeforeUnloadEvent,
+        ) => {
+          if (
+            !hasUnsavedDraft()
+          ) {
+            return
+          }
+
+          flushForNavigation()
+
+          /*
+           * Modern browsers decide the warning text. We only mark
+           * that unsaved work exists while durable recovery is
+           * synchronously preserved.
+           */
+          event.preventDefault()
+
+          event.returnValue =
+            ''
+        }
+
+      window.addEventListener(
+        'pagehide',
+        handlePageHide,
+      )
+
+      window.addEventListener(
+        'beforeunload',
+        handleBeforeUnload,
+      )
+
+      return () => {
+        window.removeEventListener(
+          'pagehide',
+          handlePageHide,
+        )
+
+        window.removeEventListener(
+          'beforeunload',
+          handleBeforeUnload,
+        )
+
+        if (
+          hasUnsavedDraft()
+        ) {
+          flushForNavigation()
+        }
+      }
+    },
+    [
+      persistRecoverySnapshot,
+    ],
+  )
   function changeDescription(
     value:
       OrganizationArtifactRichTextDocument | null,
@@ -754,6 +1323,8 @@ export default function ArtifactDetailsRichTextWorkspace(
     setDescription(
       value,
     )
+
+    persistRecoverySnapshot()
   }
 
   function changeCollectionInstructions(
@@ -766,6 +1337,8 @@ export default function ArtifactDetailsRichTextWorkspace(
     setCollectionInstructions(
       value,
     )
+
+    persistRecoverySnapshot()
   }
 
   function changeReviewerGuidance(
@@ -778,6 +1351,8 @@ export default function ArtifactDetailsRichTextWorkspace(
     setReviewerGuidance(
       value,
     )
+
+    persistRecoverySnapshot()
   }
 
   const editorDisabled =
@@ -897,6 +1472,86 @@ export default function ArtifactDetailsRichTextWorkspace(
             </Stack>
           </Stack>
 
+          {recoveryRestored && (
+            <Alert
+              severity="info"
+              variant="outlined"
+            >
+              Recovered unsaved Artifact Narrative changes from this browser session. Autosave will resume when the editing lease is available.
+            </Alert>
+          )}
+
+          {recoveryConflict && (
+            <Alert
+              severity="warning"
+              action={
+                <Stack
+                  direction="row"
+                  spacing={1}
+                >
+                  <Button
+                    color="inherit"
+                    onClick={() => {
+                      clearGovernedRichTextDraftRecovery(
+                        recoveryIdentity,
+                      )
+
+                      setRecoveryConflict(
+                        null,
+                      )
+                    }}
+                  >
+                    Discard Local Draft
+                  </Button>
+
+                  <Button
+                    color="inherit"
+                    onClick={() => {
+                      if (
+                        !isArtifactNarrativeBundle(
+                          recoveryConflict.draft,
+                        )
+                      ) {
+                        clearGovernedRichTextDraftRecovery(
+                          recoveryIdentity,
+                        )
+
+                        setRecoveryConflict(
+                          null,
+                        )
+
+                        return
+                      }
+
+                      applyDraftBundle(
+                        recoveryConflict.draft,
+                      )
+
+                      setRecoveryConflict(
+                        null,
+                      )
+
+                      setRecoveryRestored(
+                        true,
+                      )
+
+                      persistRecoverySnapshot()
+
+                      setRetryRevision(
+                        current =>
+                          current +
+                          1,
+                      )
+                    }}
+                  >
+                    Use Local Draft
+                  </Button>
+                </Stack>
+              }
+            >
+              A local Artifact Narrative recovery draft exists, but the server content changed after that draft was created. Arty has not applied the local draft automatically.
+            </Alert>
+          )}
           {lease.state ===
             'held' && (
             <Alert
@@ -1015,6 +1670,31 @@ export default function ArtifactDetailsRichTextWorkspace(
                   artifactId:
                     artifact.artifactId,
                 }}
+                attachmentAssets={{
+                  organizationId:
+                    organizationId,
+                  artifactId:
+                    artifact.artifactId,
+                }}
+                commentContext={{
+                  resourceType:
+                    'ArtifactNarrative',
+                  organizationId:
+                    organizationId,
+                  artifactId:
+                    artifact.artifactId,
+                  fieldKey:
+                    'Description',
+                  canCollaborate:
+                    canManage &&
+                    artifactLeaseState !==
+                      'offline',
+                  canAnchor:
+                    canManage &&
+                    artifactLeaseCanEdit &&
+                    artifactLeaseState !==
+                      'offline',
+                }}
                 label="Description"
                 value={
                   description
@@ -1026,6 +1706,9 @@ export default function ArtifactDetailsRichTextWorkspace(
                   260
                 }
                 expandable
+                onRequestFlush={
+                  flushLatest
+                }
                 onChange={
                   changeDescription
                 }
@@ -1042,6 +1725,31 @@ export default function ArtifactDetailsRichTextWorkspace(
                   artifactId:
                     artifact.artifactId,
                 }}
+                attachmentAssets={{
+                  organizationId:
+                    organizationId,
+                  artifactId:
+                    artifact.artifactId,
+                }}
+                commentContext={{
+                  resourceType:
+                    'ArtifactNarrative',
+                  organizationId:
+                    organizationId,
+                  artifactId:
+                    artifact.artifactId,
+                  fieldKey:
+                    'CollectionInstructions',
+                  canCollaborate:
+                    canManage &&
+                    artifactLeaseState !==
+                      'offline',
+                  canAnchor:
+                    canManage &&
+                    artifactLeaseCanEdit &&
+                    artifactLeaseState !==
+                      'offline',
+                }}
                 label="Collection Instructions"
                 value={
                   collectionInstructions
@@ -1053,6 +1761,9 @@ export default function ArtifactDetailsRichTextWorkspace(
                   320
                 }
                 expandable
+                onRequestFlush={
+                  flushLatest
+                }
                 onChange={
                   changeCollectionInstructions
                 }
@@ -1069,6 +1780,31 @@ export default function ArtifactDetailsRichTextWorkspace(
                   artifactId:
                     artifact.artifactId,
                 }}
+                attachmentAssets={{
+                  organizationId:
+                    organizationId,
+                  artifactId:
+                    artifact.artifactId,
+                }}
+                commentContext={{
+                  resourceType:
+                    'ArtifactNarrative',
+                  organizationId:
+                    organizationId,
+                  artifactId:
+                    artifact.artifactId,
+                  fieldKey:
+                    'ReviewerGuidance',
+                  canCollaborate:
+                    canManage &&
+                    artifactLeaseState !==
+                      'offline',
+                  canAnchor:
+                    canManage &&
+                    artifactLeaseCanEdit &&
+                    artifactLeaseState !==
+                      'offline',
+                }}
                 label="Reviewer Guidance"
                 value={
                   reviewerGuidance
@@ -1080,6 +1816,9 @@ export default function ArtifactDetailsRichTextWorkspace(
                   320
                 }
                 expandable
+                onRequestFlush={
+                  flushLatest
+                }
                 onChange={
                   changeReviewerGuidance
                 }
@@ -1109,6 +1848,28 @@ export default function ArtifactDetailsRichTextWorkspace(
                       organizationId,
                     artifactId:
                       artifact.artifactId,
+                  }}
+                  attachmentAssets={{
+                    organizationId:
+                      organizationId,
+                    artifactId:
+                      artifact.artifactId,
+                  }}
+                  commentContext={{
+                    resourceType:
+                      'ArtifactNarrative',
+                    organizationId:
+                      organizationId,
+                    artifactId:
+                      artifact.artifactId,
+                    fieldKey:
+                      'Description',
+                    canCollaborate:
+                      canManage &&
+                      artifactLeaseState !==
+                        'offline',
+                    canAnchor:
+                      false,
                   }}
                   value={
                     detail.richText
@@ -1142,6 +1903,28 @@ export default function ArtifactDetailsRichTextWorkspace(
                     artifactId:
                       artifact.artifactId,
                   }}
+                  attachmentAssets={{
+                    organizationId:
+                      organizationId,
+                    artifactId:
+                      artifact.artifactId,
+                  }}
+                  commentContext={{
+                    resourceType:
+                      'ArtifactNarrative',
+                    organizationId:
+                      organizationId,
+                    artifactId:
+                      artifact.artifactId,
+                    fieldKey:
+                      'CollectionInstructions',
+                    canCollaborate:
+                      canManage &&
+                      artifactLeaseState !==
+                        'offline',
+                    canAnchor:
+                      false,
+                  }}
                   value={
                     detail.richText
                       ?.collectionInstructions ??
@@ -1173,6 +1956,28 @@ export default function ArtifactDetailsRichTextWorkspace(
                       organizationId,
                     artifactId:
                       artifact.artifactId,
+                  }}
+                  attachmentAssets={{
+                    organizationId:
+                      organizationId,
+                    artifactId:
+                      artifact.artifactId,
+                  }}
+                  commentContext={{
+                    resourceType:
+                      'ArtifactNarrative',
+                    organizationId:
+                      organizationId,
+                    artifactId:
+                      artifact.artifactId,
+                    fieldKey:
+                      'ReviewerGuidance',
+                    canCollaborate:
+                      canManage &&
+                      artifactLeaseState !==
+                        'offline',
+                    canAnchor:
+                      false,
                   }}
                   value={
                     detail.richText

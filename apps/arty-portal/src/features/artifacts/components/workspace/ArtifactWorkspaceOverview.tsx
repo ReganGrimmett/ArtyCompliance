@@ -245,7 +245,28 @@ export default function ArtifactWorkspaceOverview(
                     artifact.ownerOrganizationId,
                   artifactId:
                     artifact.artifactId,
-                }}                value={
+                }}
+                attachmentAssets={{
+                  organizationId:
+                    artifact.ownerOrganizationId,
+                  artifactId:
+                    artifact.artifactId,
+                }}
+                commentContext={{
+                  resourceType:
+                    'ArtifactNarrative',
+                  organizationId:
+                    artifact.ownerOrganizationId,
+                  artifactId:
+                    artifact.artifactId,
+                  fieldKey:
+                    'Description',
+                  canCollaborate:
+                    false,
+                  canAnchor:
+                    false,
+                }}
+                value={
                   props.detail
                     .richText
                     ?.description ??
@@ -574,7 +595,28 @@ export default function ArtifactWorkspaceOverview(
                     artifact.ownerOrganizationId,
                   artifactId:
                     artifact.artifactId,
-                }}                value={
+                }}
+                attachmentAssets={{
+                  organizationId:
+                    artifact.ownerOrganizationId,
+                  artifactId:
+                    artifact.artifactId,
+                }}
+                commentContext={{
+                  resourceType:
+                    'ArtifactNarrative',
+                  organizationId:
+                    artifact.ownerOrganizationId,
+                  artifactId:
+                    artifact.artifactId,
+                  fieldKey:
+                    'CollectionInstructions',
+                  canCollaborate:
+                    false,
+                  canAnchor:
+                    false,
+                }}
+                value={
                   props.detail
                     .richText
                     ?.collectionInstructions ??
@@ -622,7 +664,28 @@ export default function ArtifactWorkspaceOverview(
                     artifact.ownerOrganizationId,
                   artifactId:
                     artifact.artifactId,
-                }}                value={
+                }}
+                attachmentAssets={{
+                  organizationId:
+                    artifact.ownerOrganizationId,
+                  artifactId:
+                    artifact.artifactId,
+                }}
+                commentContext={{
+                  resourceType:
+                    'ArtifactNarrative',
+                  organizationId:
+                    artifact.ownerOrganizationId,
+                  artifactId:
+                    artifact.artifactId,
+                  fieldKey:
+                    'ReviewerGuidance',
+                  canCollaborate:
+                    false,
+                  canAnchor:
+                    false,
+                }}
+                value={
                   props.detail
                     .richText
                     ?.reviewerGuidance ??

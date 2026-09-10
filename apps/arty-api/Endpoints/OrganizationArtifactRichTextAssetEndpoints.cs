@@ -21,6 +21,12 @@ public static class
                     "/api/organizations/{organizationId:guid}/artifacts/library/{artifactId:guid}/rich-text-assets")
                 .EnforceTargetOrganizationBoundary();
 
+        group.MapGet(
+                "",
+                ListReleasedAsync)
+            .RequirePermission(
+                ArtyPermissions.Artifact.View);
+
         group.MapPost(
                 "",
                 StartAsync)
@@ -82,6 +88,56 @@ public static class
                 ArtyPermissions.Artifact.Upload);
     }
 
+    private static async Task<IResult>
+        ListReleasedAsync(
+            Guid organizationId,
+            Guid artifactId,
+            string? search,
+            int? page,
+            int? pageSize,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            IArtifactObjectStorage storage,
+            IArtifactMalwareScanner scanner,
+            IHttpClientFactory httpClientFactory,
+            OrganizationArtifactRichTextAssetLimits limits,
+            CancellationToken cancellationToken)
+    {
+        var actor =
+            await ResolveActorAsync(
+                organizationId,
+                securityContext,
+                cancellationToken);
+
+        if (actor.Failure is not null)
+        {
+            return actor.Failure;
+        }
+
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        return await ExecuteAsync(
+            () =>
+                Service(
+                    db,
+                    storage,
+                    scanner,
+                    httpClientFactory,
+                    limits)
+                .ListReleasedAsync(
+                    new
+                        ListOrganizationArtifactRichTextAssetsCommand(
+                            organizationId,
+                            artifactId,
+                            search,
+                            page,
+                            pageSize,
+                            actor.Actor!),
+                    cancellationToken));
+    }
     private static async Task<IResult>
         StartAsync(
             Guid organizationId,

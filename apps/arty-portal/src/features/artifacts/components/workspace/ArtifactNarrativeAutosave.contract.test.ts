@@ -199,8 +199,8 @@ describe(
 
         expect(
           workspaceSource,
-        ).toContain(
-          "===\n              409",
+        ).toMatch(
+          /responseStatus\(\s*caught,\s*\)\s*===\s*409/,
         )
       },
     )

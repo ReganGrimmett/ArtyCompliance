@@ -1,34 +1,16 @@
-export type GovernedRichTextToolbarProfileId =
-  | 'fullDocument'
-  | 'enterpriseNarrative'
-  | 'compactNarrative'
+import {
+  resolveGovernedRichTextCommandsForProfile,
+} from './GovernedRichTextToolbarCommandRegistry'
 
-export type GovernedRichTextCommandId =
-  | 'undo'
-  | 'redo'
-  | 'style'
-  | 'fontFamily'
-  | 'fontSize'
-  | 'bold'
-  | 'italic'
-  | 'underline'
-  | 'strike'
-  | 'textColor'
-  | 'highlight'
-  | 'alignment'
-  | 'bulletList'
-  | 'orderedList'
-  | 'indent'
-  | 'blockquote'
-  | 'table'
-  | 'horizontalRule'
-  | 'externalLink'
-  | 'internalArtyLink'
-  | 'artyReference'
-  | 'image'
-  | 'clearFormatting'
-  | 'expand'
-  | 'wordCount'
+import type {
+  GovernedRichTextCommandId,
+  GovernedRichTextToolbarProfileId,
+} from './GovernedRichTextToolbarCommandRegistry'
+
+export type {
+  GovernedRichTextCommandId,
+  GovernedRichTextToolbarProfileId,
+} from './GovernedRichTextToolbarCommandRegistry'
 
 export type GovernedRichTextToolbarProfile = {
   id:
@@ -38,84 +20,6 @@ export type GovernedRichTextToolbarProfile = {
     readonly GovernedRichTextCommandId[]
 }
 
-const fullDocumentCommands:
-  readonly GovernedRichTextCommandId[] =
-    [
-      'undo',
-      'redo',
-      'style',
-      'fontFamily',
-      'fontSize',
-      'bold',
-      'italic',
-      'underline',
-      'strike',
-      'textColor',
-      'highlight',
-      'alignment',
-      'bulletList',
-      'orderedList',
-      'indent',
-      'blockquote',
-      'table',
-      'horizontalRule',
-      'externalLink',
-      'internalArtyLink',
-      'artyReference',
-      'image',
-      'clearFormatting',
-      'expand',
-      'wordCount',
-    ]
-
-const enterpriseNarrativeCommands:
-  readonly GovernedRichTextCommandId[] =
-    [
-      'undo',
-      'redo',
-      'style',
-      'fontFamily',
-      'fontSize',
-      'bold',
-      'italic',
-      'underline',
-      'strike',
-      'textColor',
-      'highlight',
-      'alignment',
-      'bulletList',
-      'orderedList',
-      'indent',
-      'blockquote',
-      'table',
-      'horizontalRule',
-      'externalLink',
-      'internalArtyLink',
-      'artyReference',
-      'image',
-      'clearFormatting',
-      'expand',
-      'wordCount',
-    ]
-
-const compactNarrativeCommands:
-  readonly GovernedRichTextCommandId[] =
-    [
-      'undo',
-      'redo',
-      'bold',
-      'italic',
-      'underline',
-      'bulletList',
-      'orderedList',
-      'indent',
-      'externalLink',
-      'internalArtyLink',
-      'artyReference',
-      'clearFormatting',
-      'expand',
-    ]
-
 export const governedRichTextToolbarProfiles:
   Record<
     GovernedRichTextToolbarProfileId,
@@ -124,22 +28,31 @@ export const governedRichTextToolbarProfiles:
     fullDocument: {
       id:
         'fullDocument',
+
       commands:
-        fullDocumentCommands,
+        resolveGovernedRichTextCommandsForProfile(
+          'fullDocument',
+        ),
     },
 
     enterpriseNarrative: {
       id:
         'enterpriseNarrative',
+
       commands:
-        enterpriseNarrativeCommands,
+        resolveGovernedRichTextCommandsForProfile(
+          'enterpriseNarrative',
+        ),
     },
 
     compactNarrative: {
       id:
         'compactNarrative',
+
       commands:
-        compactNarrativeCommands,
+        resolveGovernedRichTextCommandsForProfile(
+          'compactNarrative',
+        ),
     },
   }
 

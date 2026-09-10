@@ -6,7 +6,7 @@ public sealed record GovernedRichTextValue(
     int SchemaVersion,
     string ContentJson);
 
-public static class GovernedRichTextRules
+public static partial class GovernedRichTextRules
 {
     public const int CurrentSchemaVersion =
         1;
@@ -16,6 +16,11 @@ public static class GovernedRichTextRules
 
     public const int MaximumImageCount =
         50;
+
+    public const int MaximumAttachmentCount =
+        25;
+    public const int MaximumImageCaptionLength =
+        1000;
 
     private const int MaximumDepth =
         32;
@@ -84,6 +89,8 @@ public static class GovernedRichTextRules
                     "code",
                     "codeBlock",
                     "governedImage",
+                    "governedAttachment",
+                    "artyCommentAnchor",
                     "artyReference",
                     "artyInternalLink"
                 },
@@ -98,10 +105,20 @@ public static class GovernedRichTextRules
                     "assetId",
                     "alt",
                     "widthPct",
-                    "alignment"
+                    "alignment",
+                    "caption"
                 },
                 StringComparer.Ordinal);
 
+    private static readonly
+        IReadOnlySet<string>
+        AttachmentAttributeNames =
+            new HashSet<string>(
+                new[]
+                {
+                    "attachmentId"
+                },
+                StringComparer.Ordinal);
     private static readonly
         IReadOnlySet<string>
         ImageAlignments =
@@ -341,6 +358,21 @@ public static class GovernedRichTextRules
                     nameof(contentJson));
             }
 
+            var attachmentCount =
+                CountNodesByType(
+                    root,
+                    "governedAttachment");
+
+            if (
+                attachmentCount >
+                    MaximumAttachmentCount)
+            {
+                throw new ArgumentException(
+                    $"Governed rich-text content cannot contain more than {MaximumAttachmentCount} attachments.",
+                    nameof(contentJson));
+            }
+            ValidateCommentAnchors(root);
+
             return new GovernedRichTextValue(
                 schemaVersion,
                 JsonSerializer.Serialize(
@@ -464,6 +496,45 @@ public static class GovernedRichTextRules
             0;
     }
 
+    public static IReadOnlySet<Guid>
+        ExtractAttachmentIds(
+            int schemaVersion,
+            string? contentJson)
+    {
+        var normalized =
+            Normalize(
+                schemaVersion,
+                contentJson);
+
+        if (normalized is null)
+        {
+            return new HashSet<Guid>();
+        }
+
+        using var document =
+            JsonDocument.Parse(
+                normalized.ContentJson);
+
+        var result =
+            new HashSet<Guid>();
+
+        CollectAttachmentIds(
+            document.RootElement,
+            result);
+
+        return result;
+    }
+
+    public static bool ContainsAttachmentNodes(
+        int schemaVersion,
+        string? contentJson)
+    {
+        return ExtractAttachmentIds(
+                schemaVersion,
+                contentJson)
+            .Count >
+            0;
+    }
     private static void ValidateElement(
         JsonElement element,
         int depth,
@@ -575,12 +646,16 @@ public static class GovernedRichTextRules
         if (
             string.Equals(
                 nodeType,
-                "artyReference",
-                StringComparison.Ordinal) ||
-            string.Equals(
-                nodeType,
-                "artyInternalLink",
+                "governedAttachment",
                 StringComparison.Ordinal))
+        {
+            ValidateAttachmentNode(
+                element);
+        }
+        if (
+            nodeType is
+                "artyReference" or
+                "artyInternalLink")
         {
             GovernedRichTextReferenceRules
                 .ValidateReferenceObject(
@@ -851,6 +926,64 @@ public static class GovernedRichTextRules
             }
         }
     }
+    private static void ValidateAttachmentNode(
+        JsonElement element)
+    {
+        if (
+            element.TryGetProperty(
+                "content",
+                out var content) &&
+            (
+                content.ValueKind !=
+                    JsonValueKind.Array ||
+                content.GetArrayLength() !=
+                    0
+            ))
+        {
+            throw new ArgumentException(
+                "Governed attachment nodes cannot contain child content.");
+        }
+
+        if (
+            !element.TryGetProperty(
+                "attrs",
+                out var attrs) ||
+            attrs.ValueKind !=
+                JsonValueKind.Object)
+        {
+            throw new ArgumentException(
+                "Governed attachment nodes require an attrs object.");
+        }
+
+        foreach (
+            var property
+            in attrs.EnumerateObject())
+        {
+            if (
+                !AttachmentAttributeNames.Contains(
+                    property.Name))
+            {
+                throw new ArgumentException(
+                    $"Governed attachment attribute '{property.Name}' is not allowed.");
+            }
+        }
+
+        if (
+            !attrs.TryGetProperty(
+                "attachmentId",
+                out var attachmentId) ||
+            attachmentId.ValueKind !=
+                JsonValueKind.String ||
+            !Guid.TryParse(
+                attachmentId.GetString(),
+                out var parsedAttachmentId) ||
+            parsedAttachmentId ==
+                Guid.Empty)
+        {
+            throw new ArgumentException(
+                "Governed attachment attachmentId must be a non-empty GUID.");
+        }
+    }
     private static void ValidateImageNode(
         JsonElement element)
     {
@@ -938,6 +1071,35 @@ public static class GovernedRichTextRules
             }
         }
 
+        if (
+            attrs.TryGetProperty(
+                "caption",
+                out var caption) &&
+            caption.ValueKind !=
+                JsonValueKind.Null)
+        {
+            if (
+                caption.ValueKind !=
+                    JsonValueKind.String)
+            {
+                throw new ArgumentException(
+                    "Governed image caption must be a string.");
+            }
+
+            var value =
+                caption.GetString() ??
+                string.Empty;
+
+            if (
+                value.Length >
+                    MaximumImageCaptionLength ||
+                value.Any(
+                    char.IsControl))
+            {
+                throw new ArgumentException(
+                    "Governed image caption is invalid.");
+            }
+        }
         if (
             !attrs.TryGetProperty(
                 "widthPct",
@@ -1044,6 +1206,126 @@ public static class GovernedRichTextRules
         }
     }
 
+    private static int CountNodesByType(
+        JsonElement element,
+        string nodeType)
+    {
+        var count =
+            0;
+
+        if (
+            element.ValueKind ==
+                JsonValueKind.Object)
+        {
+            if (
+                element.TryGetProperty(
+                    "type",
+                    out var type) &&
+                type.ValueKind ==
+                    JsonValueKind.String &&
+                string.Equals(
+                    type.GetString(),
+                    nodeType,
+                    StringComparison.Ordinal))
+            {
+                count++;
+            }
+
+            foreach (
+                var property
+                in element.EnumerateObject())
+            {
+                count +=
+                    CountNodesByType(
+                        property.Value,
+                        nodeType);
+            }
+
+            return count;
+        }
+
+        if (
+            element.ValueKind ==
+                JsonValueKind.Array)
+        {
+            foreach (
+                var child
+                in element.EnumerateArray())
+            {
+                count +=
+                    CountNodesByType(
+                        child,
+                        nodeType);
+            }
+        }
+
+        return count;
+    }
+
+    private static void CollectAttachmentIds(
+        JsonElement element,
+        ISet<Guid> result)
+    {
+        if (
+            element.ValueKind ==
+                JsonValueKind.Object)
+        {
+            if (
+                element.TryGetProperty(
+                    "type",
+                    out var type) &&
+                type.ValueKind ==
+                    JsonValueKind.String &&
+                string.Equals(
+                    type.GetString(),
+                    "governedAttachment",
+                    StringComparison.Ordinal) &&
+                element.TryGetProperty(
+                    "attrs",
+                    out var attrs) &&
+                attrs.ValueKind ==
+                    JsonValueKind.Object &&
+                attrs.TryGetProperty(
+                    "attachmentId",
+                    out var attachmentId) &&
+                attachmentId.ValueKind ==
+                    JsonValueKind.String &&
+                Guid.TryParse(
+                    attachmentId.GetString(),
+                    out var parsed) &&
+                parsed !=
+                    Guid.Empty)
+            {
+                result.Add(
+                    parsed);
+            }
+
+            foreach (
+                var property
+                in element.EnumerateObject())
+            {
+                CollectAttachmentIds(
+                    property.Value,
+                    result);
+            }
+
+            return;
+        }
+
+        if (
+            element.ValueKind ==
+                JsonValueKind.Array)
+        {
+            foreach (
+                var child
+                in element.EnumerateArray())
+            {
+                CollectAttachmentIds(
+                    child,
+                    result);
+            }
+        }
+    }
     private static void CollectImageAssetIds(
         JsonElement element,
         ISet<Guid> result)

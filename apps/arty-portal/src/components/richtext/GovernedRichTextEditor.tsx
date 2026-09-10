@@ -37,6 +37,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
 } from 'react'
 
 import {
@@ -46,12 +47,48 @@ import {
 import GovernedRichTextImageLightbox
   from './GovernedRichTextImageLightbox'
 
+import GovernedRichTextImageAssetPicker
+  from './GovernedRichTextImageAssetPicker'
+
+import {
+  createGovernedRichTextAttachmentExtension,
+} from './GovernedRichTextAttachmentExtension'
+
+import type {
+  GovernedRichTextAttachmentAssetContext,
+} from './GovernedRichTextAttachmentExtension'
+
+import useGovernedRichTextAttachmentAuthoring
+  from './useGovernedRichTextAttachmentAuthoring'
+
+import {
+  GovernedRichTextCommentExtension,
+} from './GovernedRichTextCommentExtension'
+
+import useGovernedRichTextCommentAuthoring
+  from './useGovernedRichTextCommentAuthoring'
+
+import {
+  createGovernedRichTextFindReplaceExtension,
+} from './GovernedRichTextFindReplaceExtension'
+
+import useGovernedRichTextFindReplace
+  from './useGovernedRichTextFindReplace'
+
+import type {
+  GovernedRichTextCommentContext,
+} from '../../services/api/governedRichTextComments'
+
 import GovernedRichTextToolbar
   from './GovernedRichTextToolbar'
 
 import {
   createGovernedRichTextPresentationExtensions,
 } from './GovernedRichTextPresentationExtension'
+
+import {
+  createGovernedRichTextPasteNormalizationExtension,
+} from './GovernedRichTextPasteNormalization'
 
 import {
   createGovernedRichTextReferenceExtensions,
@@ -70,6 +107,10 @@ import type {
   GovernedRichTextReferencePickerMode,
 } from './GovernedRichTextReferencePicker'
 
+import {
+  resolveGovernedRichTextToolbarProfile,
+} from './GovernedRichTextToolbarProfiles'
+
 import type {
   GovernedRichTextToolbarProfileId,
 } from './GovernedRichTextToolbarProfiles'
@@ -79,6 +120,9 @@ import type {
   GovernedRichTextImageOpenRequest,
 } from './GovernedRichTextImageExtension'
 
+import type {
+  OrganizationArtifactRichTextAssetCatalogItem,
+} from '../../services/api/organizationArtifacts'
 import {
   uploadOrganizationArtifactRichTextImage,
   waitForOrganizationArtifactRichTextImageSecurityRelease,
@@ -88,6 +132,138 @@ import type {
   OrganizationArtifactRichTextImageUploadProgress,
 } from '../../features/artifacts/services/organizationArtifactRichTextImageUpload'
 
+const governedImageContentTypes =
+  new Set([
+    'image/png',
+    'image/jpeg',
+    'image/webp',
+  ])
+
+const governedImageExtensions:
+  Record<
+    string,
+    string
+  > = {
+    'image/png':
+      'png',
+    'image/jpeg':
+      'jpg',
+    'image/webp':
+      'webp',
+  }
+
+function normalizeGovernedImageContentType(
+  value: string,
+) {
+  return value
+    .trim()
+    .toLowerCase()
+}
+
+function ensurePastedImageFileName(
+  file: File,
+  index: number,
+) {
+  if (
+    file.name
+      .trim()
+  ) {
+    return file
+  }
+
+  const contentType =
+    normalizeGovernedImageContentType(
+      file.type,
+    )
+
+  const extension =
+    governedImageExtensions[
+      contentType
+    ] ??
+    'bin'
+
+  return new File(
+    [
+      file,
+    ],
+    `pasted-image-${index + 1}.${extension}`,
+    {
+      type:
+        file.type,
+      lastModified:
+        file.lastModified ||
+        Date.now(),
+    },
+  )
+}
+
+function extractGovernedImagePasteFiles(
+  event: ClipboardEvent,
+) {
+  const clipboard =
+    event.clipboardData
+
+  if (!clipboard) {
+    return []
+  }
+
+  const imageItems =
+    Array.from(
+      clipboard.items,
+    )
+      .filter(
+        item =>
+          item.kind ===
+            'file' &&
+          normalizeGovernedImageContentType(
+            item.type,
+          ).startsWith(
+            'image/',
+          ),
+      )
+      .map(
+        item =>
+          item.getAsFile(),
+      )
+      .filter(
+        (
+          file,
+        ): file is File =>
+          Boolean(
+            file,
+          ),
+      )
+
+  /*
+   * Prefer DataTransferItemList when available so the same image
+   * is not processed twice through both items and files.
+   */
+  const source =
+    imageItems.length >
+    0
+      ? imageItems
+      : Array.from(
+          clipboard.files,
+        ).filter(
+          file =>
+            normalizeGovernedImageContentType(
+              file.type,
+            ).startsWith(
+              'image/',
+            ),
+        )
+
+  return source.map(
+    (
+      file,
+      index,
+    ) =>
+      ensurePastedImageFileName(
+        file,
+        index,
+      ),
+  )
+}
 export type GovernedRichTextDocument = {
   schemaVersion: number
   contentJson: string
@@ -106,12 +282,19 @@ export type GovernedRichTextEditorProps = {
   imageAssets?:
     GovernedRichTextImageAssetContext
 
+  attachmentAssets?:
+    GovernedRichTextAttachmentAssetContext
   referenceContext?:
     GovernedRichTextReferenceContext
+  commentContext?:
+    GovernedRichTextCommentContext
   onChange: (
     value:
       GovernedRichTextDocument | null,
   ) => void
+  onRequestFlush?: () =>
+    void |
+    Promise<void>
 }
 
 function emptyDocument() {
@@ -174,11 +357,59 @@ function GovernedRichTextEditorCore({
   profile =
     'enterpriseNarrative',
   imageAssets,
+  attachmentAssets,
   referenceContext,
+  commentContext,
   onChange,
+  onRequestFlush,
   expanded,
   onToggleExpanded,
 }: GovernedRichTextEditorCoreProps) {
+  const findReplaceEnabled =
+    resolveGovernedRichTextToolbarProfile(
+      profile,
+    ).commands.includes(
+      'findReplace',
+    )
+
+  const editorSurfaceFocusedRef =
+    useRef(
+      false,
+    )
+
+  const editorSurfaceBlurTimerRef =
+    useRef<
+      number |
+      null
+    >(
+      null,
+    )
+
+  useEffect(
+    () =>
+      () => {
+        if (
+          editorSurfaceBlurTimerRef.current !==
+          null
+        ) {
+          window.clearTimeout(
+            editorSurfaceBlurTimerRef.current,
+          )
+
+          editorSurfaceBlurTimerRef.current =
+            null
+        }
+      },
+    [],
+  )
+  const [
+    findReplaceOpen,
+    setFindReplaceOpen,
+  ] =
+    useState(
+      false,
+    )
+
   const [
     linkHref,
     setLinkHref,
@@ -270,6 +501,7 @@ function GovernedRichTextEditorCore({
   type SelectedGovernedImage = {
     assetId: string
     alt: string
+    caption: string
     widthPct: number
     alignment:
       | 'left'
@@ -304,6 +536,30 @@ function GovernedRichTextEditorCore({
   ] =
     useState(
       '',
+    )
+
+  const [
+    imageCaptionDraft,
+    setImageCaptionDraft,
+  ] =
+    useState(
+      '',
+    )
+
+  const [
+    imageInsertDialogOpen,
+    setImageInsertDialogOpen,
+  ] =
+    useState(
+      false,
+    )
+
+  const [
+    imageAssetPickerOpen,
+    setImageAssetPickerOpen,
+  ] =
+    useState(
+      false,
     )
 
   const replaceImageInputRef =
@@ -348,7 +604,20 @@ function GovernedRichTextEditorCore({
               false,
           },
         }),
+        createGovernedRichTextPasteNormalizationExtension(),
+
         ...createGovernedRichTextPresentationExtensions(),
+
+        createGovernedRichTextFindReplaceExtension({
+          enabled:
+            findReplaceEnabled,
+          onRequestOpen:
+            () =>
+              setFindReplaceOpen(
+                true,
+              ),
+        }),
+
         ...(
           referenceContext
             ? createGovernedRichTextReferenceExtensions({
@@ -360,6 +629,20 @@ function GovernedRichTextEditorCore({
               })
             : []
         ),
+        ...(
+          attachmentAssets
+            ? [
+                createGovernedRichTextAttachmentExtension({
+                  ...attachmentAssets,
+                  interactionMode:
+                    disabled
+                      ? 'view'
+                      : 'edit',
+                }),
+              ]
+            : []
+        ),
+        GovernedRichTextCommentExtension,
         TableKit,
         ...(
           imageAssets
@@ -382,6 +665,46 @@ function GovernedRichTextEditorCore({
         initialContent,
       editable:
         !disabled,
+
+      editorProps: {
+        handlePaste: (
+          _view,
+          event,
+        ) => {
+          if (
+            disabled ||
+            !imageAssets
+          ) {
+            return false
+          }
+
+          const pastedImages =
+            extractGovernedImagePasteFiles(
+              event,
+            )
+
+          if (
+            pastedImages.length ===
+            0
+          ) {
+            return false
+          }
+
+          /*
+           * A clipboard image must never be inserted by the browser
+           * as a data/blob/remote URL. Once image binary content is
+           * detected, Arty exclusively owns the paste operation.
+           */
+          event.preventDefault()
+
+          void uploadImages(
+            pastedImages,
+          )
+
+          return true
+        },
+      },
+
       onUpdate: ({
         editor:
           currentEditor,
@@ -405,6 +728,30 @@ function GovernedRichTextEditorCore({
             ),
         })
       },
+    })
+
+  const findReplaceAuthoring =
+    useGovernedRichTextFindReplace({
+      editor,
+      disabled,
+      open:
+        findReplaceOpen,
+      onOpenChange:
+        setFindReplaceOpen,
+    })
+
+  const attachmentAuthoring =
+    useGovernedRichTextAttachmentAuthoring({
+      editor,
+      disabled,
+      attachmentAssets,
+    })
+
+  const commentAuthoring =
+    useGovernedRichTextCommentAuthoring({
+      editor,
+      commentContext,
+      onRequestFlush,
     })
 
   useEffect(
@@ -586,15 +933,32 @@ function GovernedRichTextEditorCore({
                   )
               : ''
 
+          const caption =
+            typeof attributes
+                .caption ===
+              'string'
+              ? attributes
+                  .caption
+                  .slice(
+                    0,
+                    1000,
+                  )
+              : ''
+
           setSelectedGovernedImage({
             assetId,
             alt,
+            caption,
             widthPct,
             alignment,
           })
 
           setImageAltDraft(
             alt,
+          )
+
+          setImageCaptionDraft(
+            caption,
           )
         }
 
@@ -628,6 +992,7 @@ function GovernedRichTextEditorCore({
   async function uploadImages(
     files:
       FileList |
+      readonly File[] |
       null,
   ) {
     if (
@@ -645,6 +1010,34 @@ function GovernedRichTextEditorCore({
       Array.from(
         files,
       )
+
+    const unsupportedImage =
+      selected.find(
+        file =>
+          !governedImageContentTypes.has(
+            normalizeGovernedImageContentType(
+              file.type,
+            ),
+          ),
+      )
+
+    if (unsupportedImage) {
+      setImageUploadState({
+        stage:
+          'failed',
+        completedBytes:
+          0,
+        totalBytes:
+          unsupportedImage.size,
+        fileName:
+          unsupportedImage.name ||
+          'Pasted image',
+        error:
+          'Only PNG, JPEG, and WebP images can be inserted.',
+      })
+
+      return
+    }
 
     if (
       countGovernedImages() +
@@ -713,12 +1106,10 @@ function GovernedRichTextEditorCore({
           file.size
 
         if (
-          ![
-            'image/png',
-            'image/jpeg',
-            'image/webp',
-          ].includes(
-            file.type,
+          !governedImageContentTypes.has(
+            normalizeGovernedImageContentType(
+              file.type,
+            ),
           )
         ) {
           throw new Error(
@@ -817,6 +1208,8 @@ function GovernedRichTextEditorCore({
                     0,
                     500,
                   ),
+                caption:
+                  '',
                 widthPct:
                   100,
                 alignment:
@@ -876,10 +1269,93 @@ function GovernedRichTextEditorCore({
       }
     }
   }
+  function insertExistingGovernedImage(
+    item:
+      OrganizationArtifactRichTextAssetCatalogItem,
+  ) {
+    if (
+      !editor ||
+      disabled ||
+      !imageAssets
+    ) {
+      return
+    }
+
+    if (
+      countGovernedImages() >=
+      50
+    ) {
+      setImageUploadState({
+        stage:
+          'failed',
+        completedBytes:
+          0,
+        totalBytes:
+          item.fileSizeBytes,
+        fileName:
+          item.fileName,
+        error:
+          'A governed rich-text field can contain no more than 50 images.',
+      })
+
+      return
+    }
+
+    const inserted =
+      editor
+        .chain()
+        .focus()
+        .insertContent({
+          type:
+            'governedImage',
+          attrs: {
+            assetId:
+              item.assetId,
+            alt:
+              item.fileName.slice(
+                0,
+                500,
+              ),
+            caption:
+              '',
+            widthPct:
+              100,
+            alignment:
+              'center',
+          },
+        })
+        .run()
+
+    if (!inserted) {
+      setImageUploadState({
+        stage:
+          'failed',
+        completedBytes:
+          0,
+        totalBytes:
+          item.fileSizeBytes,
+        fileName:
+          item.fileName,
+        error:
+          'The selected released image could not be inserted into the rich-text document.',
+      })
+
+      return
+    }
+
+    setImageUploadState(
+      null,
+    )
+
+    setImageAssetPickerOpen(
+      false,
+    )
+  }
   function updateSelectedGovernedImage(
     attributes:
       Partial<{
         alt: string
+        caption: string
         widthPct: number
         alignment:
           | 'left'
@@ -950,6 +1426,49 @@ function GovernedRichTextEditorCore({
     })
   }
 
+  function commitSelectedImageCaption() {
+    if (
+      !selectedGovernedImage
+    ) {
+      return
+    }
+
+    const normalized =
+      Array.from(
+        imageCaptionDraft,
+      )
+        .map(
+          character => {
+            const codePoint =
+              character.codePointAt(
+                0,
+              ) ??
+              0
+
+            return (
+              codePoint < 32 ||
+              codePoint ===
+                127
+                ? ' '
+                : character
+            )
+          },
+        )
+        .join('')
+        .slice(
+          0,
+          1000,
+        )
+
+    setImageCaptionDraft(
+      normalized,
+    )
+
+    updateSelectedGovernedImage({
+      caption:
+        normalized,
+    })
+  }
   function removeSelectedGovernedImage() {
     if (
       !editor ||
@@ -992,12 +1511,10 @@ function GovernedRichTextEditorCore({
     }
 
     if (
-      ![
-        'image/png',
-        'image/jpeg',
-        'image/webp',
-      ].includes(
-        file.type,
+      !governedImageContentTypes.has(
+        normalizeGovernedImageContentType(
+          file.type,
+        ),
       )
     ) {
       setImageUploadState({
@@ -1499,6 +2016,65 @@ function GovernedRichTextEditorCore({
   return (
     <Paper
       variant="outlined"
+      onFocusCapture={() => {
+        editorSurfaceFocusedRef.current =
+          true
+
+        if (
+          editorSurfaceBlurTimerRef.current !==
+          null
+        ) {
+          window.clearTimeout(
+            editorSurfaceBlurTimerRef.current,
+          )
+
+          editorSurfaceBlurTimerRef.current =
+            null
+        }
+      }}
+      onBlurCapture={event => {
+        const nextTarget =
+          event.relatedTarget
+
+        if (
+          nextTarget instanceof
+            Node &&
+          event.currentTarget.contains(
+            nextTarget,
+          )
+        ) {
+          return
+        }
+
+        editorSurfaceFocusedRef.current =
+          false
+
+        if (
+          editorSurfaceBlurTimerRef.current !==
+          null
+        ) {
+          window.clearTimeout(
+            editorSurfaceBlurTimerRef.current,
+          )
+        }
+
+        editorSurfaceBlurTimerRef.current =
+          window.setTimeout(
+            () => {
+              editorSurfaceBlurTimerRef.current =
+                null
+
+              if (
+                editorSurfaceFocusedRef.current
+              ) {
+                return
+              }
+
+              void onRequestFlush?.()
+            },
+            0,
+          )
+      }}
       sx={{
         overflow:
           'hidden',
@@ -1570,6 +2146,12 @@ function GovernedRichTextEditorCore({
             imageAssets,
           )
         }
+        attachmentEnabled={
+          attachmentAuthoring.enabled
+        }
+        commentEnabled={
+          commentAuthoring.canCreate
+        }
         referenceEnabled={
           Boolean(
             referenceContext,
@@ -1585,6 +2167,19 @@ function GovernedRichTextEditorCore({
             imageUploadState.stage !==
               'failed',
           )
+        }
+        attachmentBusy={
+          attachmentAuthoring.busy
+        }
+        commentBusy={
+          commentAuthoring.busy
+        }
+        findReplaceEnabled={
+          findReplaceEnabled &&
+          findReplaceAuthoring.enabled
+        }
+        findReplaceOpen={
+          findReplaceAuthoring.open
         }
         expanded={
           expanded
@@ -1603,14 +2198,29 @@ function GovernedRichTextEditorCore({
           )
         }
         onRequestImage={() =>
-          imageInputRef
-            .current
-            ?.click()
+          setImageInsertDialogOpen(
+            true,
+          )
+        }
+        onRequestAttachment={
+          attachmentAuthoring.onRequestAttachment
+        }
+        onRequestComment={
+          commentAuthoring.onRequestComment
+        }
+        onRequestFindReplace={
+          findReplaceAuthoring.onRequestOpen
         }
         onToggleExpanded={
           onToggleExpanded
         }
       />
+
+      {findReplaceAuthoring.surface}
+
+      {commentAuthoring.surface}
+
+      {attachmentAuthoring.surface}
 
       {imageAssets &&
         imageUploadState && (
@@ -1742,6 +2352,8 @@ function GovernedRichTextEditorCore({
       {imageAssets &&
         selectedGovernedImage && (
           <Box
+            role="region"
+            aria-label="Selected governed image controls"
             sx={{
               px:
                 1.5,
@@ -1798,6 +2410,8 @@ function GovernedRichTextEditorCore({
 
                 <Stack
                   direction="row"
+                  role="toolbar"
+                  aria-label="Governed image contextual toolbar"
                   spacing={0.75}
                   sx={{
                     flexWrap:
@@ -1806,6 +2420,68 @@ function GovernedRichTextEditorCore({
                       0.75,
                   }}
                 >
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    aria-label="Open governed image at full resolution"
+                    disabled={
+                      disabled
+                    }
+                    onClick={() =>
+                      setImagePreview({
+                        assetId:
+                          selectedGovernedImage.assetId,
+                        alt:
+                          selectedGovernedImage.alt,
+                      })
+                    }
+                  >
+                    Open full resolution
+                  </Button>
+
+                  {(
+                    [
+                      25,
+                      50,
+                      75,
+                      100,
+                    ] as const
+                  ).map(
+                    widthPct => (
+                      <Button
+                        key={
+                          `width-${widthPct}`
+                        }
+                        size="small"
+                        aria-label={`Set governed image width to ${widthPct} percent`}
+                        aria-pressed={
+                          selectedGovernedImage
+                            .widthPct ===
+                          widthPct
+                        }
+                        variant={
+                          selectedGovernedImage
+                            .widthPct ===
+                          widthPct
+                            ? 'contained'
+                            : 'outlined'
+                        }
+                        disabled={
+                          disabled
+                        }
+                        onClick={() =>
+                          updateSelectedGovernedImage({
+                            widthPct,
+                          })
+                        }
+                      >
+                        {
+                          `${widthPct}%`
+                        }
+                      </Button>
+                    ),
+                  )}
+
                   {(
                     [
                       'left',
@@ -1819,6 +2495,12 @@ function GovernedRichTextEditorCore({
                           alignment
                         }
                         size="small"
+                        aria-label={`Align governed image ${alignment}`}
+                        aria-pressed={
+                          selectedGovernedImage
+                            .alignment ===
+                          alignment
+                        }
                         variant={
                           selectedGovernedImage
                             .alignment ===
@@ -1878,6 +2560,11 @@ function GovernedRichTextEditorCore({
 
                 <Slider
                   size="small"
+                  aria-label="Governed image width"
+                  getAriaValueText={
+                    value =>
+                      `${value} percent`
+                  }
                   min={
                     20
                   }
@@ -1910,6 +2597,19 @@ function GovernedRichTextEditorCore({
                     }
                   }}
                 />
+
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{
+                    display:
+                      'block',
+                    mt:
+                      0.5,
+                  }}
+                >
+                  Drag the visible image resize handle for pointer sizing. Quick-size buttons and the slider remain available for keyboard-accessible sizing.
+                </Typography>
               </Box>
 
               <TextField
@@ -1942,6 +2642,39 @@ function GovernedRichTextEditorCore({
                   },
                 }}
                 helperText="Describe the screenshot or diagram for accessibility. Maximum 500 characters."
+                fullWidth
+              />
+
+              <TextField
+                size="small"
+                label="Caption"
+                value={
+                  imageCaptionDraft
+                }
+                disabled={
+                  disabled
+                }
+                onChange={
+                  event =>
+                    setImageCaptionDraft(
+                      event.target
+                        .value
+                        .slice(
+                          0,
+                          1000,
+                        ),
+                    )
+                }
+                onBlur={
+                  commitSelectedImageCaption
+                }
+                slotProps={{
+                  htmlInput: {
+                    maxLength:
+                      1000,
+                  },
+                }}
+                helperText="Optional visible caption. Maximum 1000 characters."
                 fullWidth
               />
 
@@ -2541,6 +3274,39 @@ function GovernedRichTextEditorCore({
               'pointer',
           },
 
+          '& .tiptap .arty-governed-find-match': {
+            bgcolor:
+              'warning.light',
+            borderRadius:
+              0.25,
+            boxShadow:
+              'inset 0 -2px 0 rgba(161,98,7,.35)',
+          },
+
+          '& .tiptap .arty-governed-find-current': {
+            bgcolor:
+              'warning.main',
+            color:
+              'warning.contrastText',
+            boxShadow:
+              'inset 0 0 0 1px rgba(120,53,15,.45)',
+          },
+
+          '& .tiptap [data-arty-comment-anchor="true"]': {
+            bgcolor:
+              'action.selected',
+            textDecoration:
+              'underline',
+            textDecorationStyle:
+              'dotted',
+            textDecorationThickness:
+              '2px',
+            textUnderlineOffset:
+              '3px',
+            cursor:
+              'pointer',
+          },
+
           '& .tiptap [data-arty-internal-link="true"]': {
             color:
               'primary.main',
@@ -2552,6 +3318,39 @@ function GovernedRichTextEditorCore({
               '3px',
             cursor:
               'pointer',
+          },
+          '& .tiptap [data-governed-image-runtime="true"]': {
+            maxWidth:
+              '100%',
+            minWidth:
+              0,
+            boxSizing:
+              'border-box',
+          },
+
+          '& .tiptap [data-governed-image-runtime="true"] img': {
+            maxWidth:
+              '100%',
+            height:
+              'auto',
+          },
+
+          '& .tiptap [data-governed-image-caption="true"]': {
+            maxWidth:
+              '100%',
+            overflowWrap:
+              'anywhere',
+            wordBreak:
+              'break-word',
+          },
+
+          '@media (pointer: coarse)': {
+            '& .tiptap [data-governed-image-resize-handle]': {
+              width:
+                '32px !important',
+              height:
+                '44px !important',
+            },
           },
           '& .tiptap .tableWrapper': {
             maxWidth:
@@ -2629,6 +3428,102 @@ function GovernedRichTextEditorCore({
           />
         )}
       {imageAssets && (
+        <Dialog
+          open={
+            imageInsertDialogOpen
+          }
+          onClose={() =>
+            setImageInsertDialogOpen(
+              false,
+            )
+          }
+          fullWidth
+          maxWidth="sm"
+        >
+          <DialogTitle>
+            Insert Governed Image
+          </DialogTitle>
+
+          <DialogContent>
+            <Stack
+              spacing={
+                1.5
+              }
+              sx={{
+                pt:
+                  1,
+              }}
+            >
+              <Typography
+                variant="body2"
+                color="text.secondary"
+              >
+                Upload a new image through the governed security pipeline or reuse an image already released for this Artifact.
+              </Typography>
+
+              <Button
+                variant="contained"
+                onClick={() => {
+                  setImageInsertDialogOpen(
+                    false,
+                  )
+
+                  imageInputRef
+                    .current
+                    ?.click()
+                }}
+              >
+                Upload New Image
+              </Button>
+
+              <Button
+                variant="outlined"
+                onClick={() => {
+                  setImageInsertDialogOpen(
+                    false,
+                  )
+
+                  setImageAssetPickerOpen(
+                    true,
+                  )
+                }}
+              >
+                Select Existing
+              </Button>
+            </Stack>
+          </DialogContent>
+
+          <DialogActions>
+            <Button
+              onClick={() =>
+                setImageInsertDialogOpen(
+                  false,
+                )
+              }
+            >
+              Cancel
+            </Button>
+          </DialogActions>
+        </Dialog>
+      )}
+
+      {imageAssets &&
+        imageAssetPickerOpen && (
+          <GovernedRichTextImageAssetPicker
+            imageAssets={
+              imageAssets
+            }
+            onClose={() =>
+              setImageAssetPickerOpen(
+                false,
+              )
+            }
+            onSelect={
+              insertExistingGovernedImage
+            }
+          />
+        )}
+      {imageAssets && (
         <GovernedRichTextImageLightbox
           open={Boolean(
             imagePreview,
@@ -2657,6 +3552,19 @@ function GovernedRichTextEditorCore({
   )
 }
 
+const expandedWorkspaceFocusableSelector =
+  [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled]):not([type="hidden"])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    '[contenteditable="true"]',
+    '[tabindex]:not([tabindex="-1"])',
+  ].join(
+    ',',
+  )
+
 export default function GovernedRichTextEditor(
   props:
     GovernedRichTextEditorProps,
@@ -2669,12 +3577,366 @@ export default function GovernedRichTextEditor(
       false,
     )
 
+  const onRequestFlush =
+    props.onRequestFlush
+
+  const expandedRootRef =
+    useRef<
+      HTMLDivElement |
+      null
+    >(
+      null,
+    )
+
+  const expandedReturnFocusRef =
+    useRef<
+      HTMLElement |
+      null
+    >(
+      null,
+    )
+
+  const previousExpandedRef =
+    useRef(
+      expanded,
+    )
+
+  useEffect(
+    () => {
+      const previousExpanded =
+        previousExpandedRef.current
+
+      previousExpandedRef.current =
+        expanded
+
+      if (
+        previousExpanded &&
+        !expanded
+      ) {
+        void onRequestFlush?.()
+      }
+    },
+    [
+      expanded,
+      onRequestFlush,
+    ],
+  )
+  useEffect(
+    () => {
+      if (!expanded) {
+        return
+      }
+
+      const activeElement =
+        document.activeElement
+
+      if (
+        activeElement instanceof
+          HTMLElement
+      ) {
+        expandedReturnFocusRef.current =
+          activeElement
+      }
+
+      const body =
+        document.body
+
+      const previousOverflow =
+        body.style.overflow
+
+      const previousPaddingRight =
+        body.style.paddingRight
+
+      if (
+        previousOverflow !==
+        'hidden'
+      ) {
+        const scrollbarWidth =
+          Math.max(
+            0,
+            window.innerWidth -
+              document
+                .documentElement
+                .clientWidth,
+          )
+
+        if (
+          scrollbarWidth >
+          0
+        ) {
+          const currentPaddingRight =
+            Number.parseFloat(
+              window
+                .getComputedStyle(
+                  body,
+                )
+                .paddingRight,
+            ) ||
+            0
+
+          body.style.paddingRight =
+            `${currentPaddingRight + scrollbarWidth}px`
+        }
+
+        body.style.overflow =
+          'hidden'
+      }
+
+      const focusFrame =
+        window.requestAnimationFrame(
+          () => {
+            const currentRoot =
+              expandedRootRef.current
+
+            if (!currentRoot) {
+              return
+            }
+
+            const currentActive =
+              document.activeElement
+
+            if (
+              !(
+                currentActive instanceof
+                  HTMLElement
+              ) ||
+              !currentRoot.contains(
+                currentActive,
+              )
+            ) {
+              currentRoot.focus({
+                preventScroll:
+                  true,
+              })
+            }
+          },
+        )
+
+      return () => {
+        window.cancelAnimationFrame(
+          focusFrame,
+        )
+
+        body.style.overflow =
+          previousOverflow
+
+        body.style.paddingRight =
+          previousPaddingRight
+
+        const returnFocus =
+          expandedReturnFocusRef.current
+
+        expandedReturnFocusRef.current =
+          null
+
+        if (
+          returnFocus?.isConnected
+        ) {
+          window.requestAnimationFrame(
+            () => {
+              if (
+                returnFocus.isConnected
+              ) {
+                returnFocus.focus({
+                  preventScroll:
+                    true,
+                })
+              }
+            },
+          )
+        }
+      }
+    },
+    [
+      expanded,
+    ],
+  )
+
+  function closeExpandedWorkspace() {
+    if (!expanded) {
+      return
+    }
+
+    setExpanded(
+      false,
+    )
+  }
+
+  function handleExpandedWorkspaceKeyDown(
+    event:
+      ReactKeyboardEvent<HTMLDivElement>,
+  ) {
+    if (
+      !expanded ||
+      event.defaultPrevented
+    ) {
+      return
+    }
+
+    if (
+      event.key ===
+      'Escape'
+    ) {
+      event.preventDefault()
+      event.stopPropagation()
+
+      closeExpandedWorkspace()
+
+      return
+    }
+
+    if (
+      event.key !==
+      'Tab'
+    ) {
+      return
+    }
+
+    const root =
+      expandedRootRef.current
+
+    if (!root) {
+      return
+    }
+
+    const focusable =
+      Array.from(
+        root.querySelectorAll<HTMLElement>(
+          expandedWorkspaceFocusableSelector,
+        ),
+      ).filter(
+        element => {
+          if (
+            element.getAttribute(
+              'aria-hidden',
+            ) ===
+            'true'
+          ) {
+            return false
+          }
+
+          const style =
+            window.getComputedStyle(
+              element,
+            )
+
+          return (
+            style.display !==
+              'none' &&
+            style.visibility !==
+              'hidden'
+          )
+        },
+      )
+
+    if (
+      focusable.length ===
+      0
+    ) {
+      event.preventDefault()
+
+      root.focus({
+        preventScroll:
+          true,
+      })
+
+      return
+    }
+
+    const first =
+      focusable[0]
+
+    const last =
+      focusable[
+        focusable.length -
+        1
+      ]
+
+    const active =
+      document.activeElement
+
+    const activeWithinRoot =
+      active instanceof
+        Node &&
+      root.contains(
+        active,
+      )
+
+    if (
+      event.shiftKey
+    ) {
+      if (
+        !activeWithinRoot ||
+        active ===
+          first ||
+        active ===
+          root
+      ) {
+        event.preventDefault()
+
+        last?.focus({
+          preventScroll:
+            true,
+        })
+      }
+
+      return
+    }
+
+    if (
+      !activeWithinRoot ||
+      active ===
+        last ||
+      active ===
+        root
+    ) {
+      event.preventDefault()
+
+      first?.focus({
+        preventScroll:
+          true,
+      })
+    }
+  }
   const expandable =
     props.expandable ??
     true
 
   return (
     <Box
+      ref={
+        expandedRootRef
+      }
+      role={
+        expanded
+          ? 'dialog'
+          : undefined
+      }
+      aria-modal={
+        expanded
+          ? true
+          : undefined
+      }
+      aria-label={
+        expanded
+          ? `Expanded ${props.label} editor`
+          : undefined
+      }
+      tabIndex={
+        expanded
+          ? -1
+          : undefined
+      }
+      data-arty-expanded-rich-text-workspace={
+        expanded
+          ? 'true'
+          : undefined
+      }
+      onKeyDownCapture={
+        expanded
+          ? handleExpandedWorkspaceKeyDown
+          : undefined
+      }
       sx={
         expanded
           ? {
@@ -2682,6 +3944,14 @@ export default function GovernedRichTextEditor(
                 'fixed',
               inset:
                 0,
+              height:
+                '100dvh',
+              maxHeight:
+                '100dvh',
+              overflow:
+                'hidden',
+              overscrollBehavior:
+                'contain',
               zIndex: theme =>
                 theme.zIndex
                   .modal +
@@ -2745,10 +4015,8 @@ export default function GovernedRichTextEditor(
         <Tooltip title="Exit expanded editor">
           <IconButton
             aria-label={`Close expanded ${props.label} editor`}
-            onClick={() =>
-              setExpanded(
-                false,
-              )
+            onClick={
+              closeExpandedWorkspace
             }
           >
             <CloseFullscreenRoundedIcon />
@@ -2762,8 +4030,14 @@ export default function GovernedRichTextEditor(
             ? {
                 flex:
                   1,
+                minHeight:
+                  0,
+                minWidth:
+                  0,
                 overflowY:
                   'auto',
+                overscrollBehavior:
+                  'contain',
                 p: {
                   xs:
                     1,

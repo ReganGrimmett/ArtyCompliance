@@ -20,18 +20,39 @@ public sealed partial class
             return;
         }
 
+        await ValidateOrganizationArtifactRichTextImageReferencesAsync(
+            targetOrganizationId,
+            artifactId,
+            richText,
+            cancellationToken);
+
+        await ValidateOrganizationArtifactRichTextAttachmentReferencesAsync(
+            targetOrganizationId,
+            artifactId,
+            richText,
+            cancellationToken);
+    }
+
+    private async Task
+        ValidateOrganizationArtifactRichTextImageReferencesAsync(
+            Guid targetOrganizationId,
+            Guid artifactId,
+            NormalizedOrganizationArtifactRichText
+                richText,
+            CancellationToken cancellationToken)
+    {
         var assetIds =
             new HashSet<Guid>();
 
-        AddAssetIds(
+        AddImageAssetIds(
             richText.Description,
             assetIds);
 
-        AddAssetIds(
+        AddImageAssetIds(
             richText.CollectionInstructions,
             assetIds);
 
-        AddAssetIds(
+        AddImageAssetIds(
             richText.ReviewerGuidance,
             assetIds);
 
@@ -78,7 +99,75 @@ public sealed partial class
         }
     }
 
-    private static void AddAssetIds(
+    private async Task
+        ValidateOrganizationArtifactRichTextAttachmentReferencesAsync(
+            Guid targetOrganizationId,
+            Guid artifactId,
+            NormalizedOrganizationArtifactRichText
+                richText,
+            CancellationToken cancellationToken)
+    {
+        var attachmentIds =
+            new HashSet<Guid>();
+
+        AddAttachmentIds(
+            richText.Description,
+            attachmentIds);
+
+        AddAttachmentIds(
+            richText.CollectionInstructions,
+            attachmentIds);
+
+        AddAttachmentIds(
+            richText.ReviewerGuidance,
+            attachmentIds);
+
+        if (attachmentIds.Count == 0)
+        {
+            return;
+        }
+
+        var validAttachmentIds =
+            await _db
+                .OrganizationArtifactRichTextAttachments
+                .AsNoTracking()
+                .Where(
+                    attachment =>
+                        attachmentIds.Contains(
+                            attachment.Id) &&
+                        attachment.OrganizationId ==
+                            targetOrganizationId &&
+                        attachment.ArtifactId ==
+                            artifactId &&
+                        attachment.Status ==
+                            OrganizationArtifactRichTextAttachmentStatuses
+                                .Released &&
+                        attachment.SecurityState ==
+                            OrganizationArtifactRichTextAttachmentSecurityStates
+                                .Released &&
+                        attachment.ScanStatus ==
+                            ArtifactMalwareScanStates
+                                .Clean &&
+                        attachment.SignatureVerified &&
+                        attachment.SignatureVerifiedAtUtc !=
+                            null &&
+                        attachment.ReleasedAtUtc !=
+                            null)
+                .Select(
+                    attachment => attachment.Id)
+                .ToArrayAsync(
+                    cancellationToken);
+
+        if (
+            validAttachmentIds.Length !=
+                attachmentIds.Count)
+        {
+            throw new ArgumentException(
+                "Artifact rich-text content references an attachment that is missing, belongs to another Artifact, or has not completed governed security release.");
+        }
+    }
+
+    private static void AddImageAssetIds(
         GovernedRichTextValue? value,
         ISet<Guid> destination)
     {
@@ -96,6 +185,27 @@ public sealed partial class
         {
             destination.Add(
                 assetId);
+        }
+    }
+
+    private static void AddAttachmentIds(
+        GovernedRichTextValue? value,
+        ISet<Guid> destination)
+    {
+        if (value is null)
+        {
+            return;
+        }
+
+        foreach (
+            var attachmentId
+            in GovernedRichTextRules
+                .ExtractAttachmentIds(
+                    value.SchemaVersion,
+                    value.ContentJson))
+        {
+            destination.Add(
+                attachmentId);
         }
     }
 }

@@ -35,34 +35,26 @@ describe(
     it(
       'renders Implementation Statement with the shared governed editor',
       () => {
-        const labelIndex =
-          workspaceSource.indexOf(
-            'label="Implementation Statement"',
-          )
+        const implementationEditor =
+          workspaceSource.match(
+            /<AssessmentObjectiveRichTextEditor[\s\S]*?label="Implementation Statement"/,
+          )?.[0] ??
+          ''
 
         expect(
-          labelIndex,
-        ).toBeGreaterThan(
-          -1,
-        )
-
-        const prefix =
-          workspaceSource.slice(
-            Math.max(
-              0,
-              labelIndex - 600,
-            ),
-            labelIndex,
-          )
-
-        expect(
-          prefix,
+          implementationEditor,
         ).toContain(
           '<AssessmentObjectiveRichTextEditor',
         )
 
         expect(
-          prefix,
+          implementationEditor,
+        ).toContain(
+          'label="Implementation Statement"',
+        )
+
+        expect(
+          implementationEditor,
         ).not.toContain(
           '<TextField',
         )

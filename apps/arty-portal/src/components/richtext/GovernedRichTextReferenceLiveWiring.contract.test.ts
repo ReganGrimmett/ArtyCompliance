@@ -178,7 +178,7 @@ describe(
       () => {
         expect(
           artifactDetailsSource.match(
-            /referenceContext=\{referenceContext\}/g,
+            /referenceContext=\{\s*referenceContext\s*\}/g,
           ),
         ).toHaveLength(
           6,
@@ -186,7 +186,7 @@ describe(
 
         expect(
           artifactOverviewSource.match(
-            /referenceContext=\{referenceContext\}/g,
+            /referenceContext=\{\s*referenceContext\s*\}/g,
           ),
         ).toHaveLength(
           3,

@@ -99,15 +99,56 @@ public sealed class
                     UpdateAssessmentObjectiveTrendingRequest
                         .ExpectedOperationalConcurrencyToken));
 
-        Assert.Single(
+        var implementationStatementProperties =
             typeof(
                 UpdateAssessmentObjectiveImplementationStatementRequest)
-                .GetProperties(),
+                .GetProperties();
+
+        /*
+         * The governed rich-text document remains the single
+         * permission-scoped mutation payload. Concurrency and
+         * edit-lease identity are transport/control metadata
+         * required to preserve the canonical write boundary.
+         */
+        Assert.Equal(
+            4,
+            implementationStatementProperties.Length);
+
+        Assert.Single(
+            implementationStatementProperties,
             x =>
                 x.Name !=
-                nameof(
-                    UpdateAssessmentObjectiveImplementationStatementRequest
-                        .ExpectedOperationalConcurrencyToken));
+                    nameof(
+                        UpdateAssessmentObjectiveImplementationStatementRequest
+                            .ExpectedOperationalConcurrencyToken) &&
+                x.Name !=
+                    nameof(
+                        UpdateAssessmentObjectiveImplementationStatementRequest
+                            .EditLeaseToken) &&
+                x.Name !=
+                    nameof(
+                        UpdateAssessmentObjectiveImplementationStatementRequest
+                            .EditLeaseClientInstanceId));
+
+        Assert.Equal(
+            typeof(Guid?),
+            typeof(
+                UpdateAssessmentObjectiveImplementationStatementRequest)
+                .GetProperty(
+                    nameof(
+                        UpdateAssessmentObjectiveImplementationStatementRequest
+                            .EditLeaseToken))!
+                .PropertyType);
+
+        Assert.Equal(
+            typeof(string),
+            typeof(
+                UpdateAssessmentObjectiveImplementationStatementRequest)
+                .GetProperty(
+                    nameof(
+                        UpdateAssessmentObjectiveImplementationStatementRequest
+                            .EditLeaseClientInstanceId))!
+                .PropertyType);
 
         Assert.Single(
             typeof(

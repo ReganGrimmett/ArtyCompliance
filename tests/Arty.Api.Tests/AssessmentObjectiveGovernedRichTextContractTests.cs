@@ -28,30 +28,26 @@ public sealed class
     }
 
     [Fact]
-    public void
-        ImplementationStatement_ApiContractUsesGovernedDocument()
+    public void ImplementationStatement_ApiContractUsesGovernedDocument()
     {
-        var contracts =
-            Compact(
-                ReadRepositoryFile(
-                    "apps",
-                    "arty-api",
-                    "Data",
-                    "Tenant",
-                    "Execution",
-                    "AssessmentObjectiveOperationalContracts.cs"));
+        var nullability = new System.Reflection.NullabilityInfoContext();
 
-        Assert.Contains(
-            "AssessmentObjectiveRichTextDocument? ImplementationStatement,",
-            contracts);
+        foreach (var contractType in new[]
+        {
+            typeof(Arty.Api.Data.Tenant.Execution.AssessmentObjectiveOperationalWorkspaceResult),
+            typeof(Arty.Api.Data.Tenant.Execution.UpdateAssessmentObjectiveImplementationStatementRequest)
+        })
+        {
+            var property = contractType.GetProperty("ImplementationStatement");
 
-        Assert.Contains(
-            "AssessmentObjectiveRichTextDocument? ImplementationStatement);",
-            contracts);
-
-        Assert.DoesNotContain(
-            "string? ImplementationStatement,",
-            contracts);
+            Assert.NotNull(property);
+            Assert.Equal(
+                typeof(Arty.Api.Data.Tenant.Execution.AssessmentObjectiveRichTextDocument),
+                property!.PropertyType);
+            Assert.Equal(
+                System.Reflection.NullabilityState.Nullable,
+                nullability.Create(property).ReadState);
+        }
     }
 
     [Fact]

@@ -232,13 +232,13 @@ describe(
         expect(
           toolbarSource,
         ).toContain(
-          'Insert or edit external link',
+          'externalLinkCommand.execute',
         )
 
         expect(
           toolbarSource,
         ).toContain(
-          'Insert governed image',
+          'imageCommand.execute',
         )
 
         expect(

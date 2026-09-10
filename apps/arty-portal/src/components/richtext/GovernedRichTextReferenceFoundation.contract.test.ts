@@ -13,8 +13,8 @@ import viewerSource
 import toolbarSource
   from './GovernedRichTextToolbar.tsx?raw'
 
-import profileSource
-  from './GovernedRichTextToolbarProfiles.ts?raw'
+import registrySource
+  from './GovernedRichTextToolbarCommandRegistry.ts?raw'
 
 import extensionSource
   from './GovernedRichTextReferenceExtension.ts?raw'
@@ -86,13 +86,13 @@ describe(
       'exposes both commands in canonical toolbar profiles',
       () => {
         expect(
-          profileSource,
+          registrySource,
         ).toContain(
           "'internalArtyLink'",
         )
 
         expect(
-          profileSource,
+          registrySource,
         ).toContain(
           "'artyReference'",
         )
@@ -100,13 +100,13 @@ describe(
         expect(
           toolbarSource,
         ).toContain(
-          'Link to Arty Object',
+          'internalArtyLinkCommand.execute',
         )
 
         expect(
           toolbarSource,
         ).toContain(
-          '@ Reference',
+          'artyReferenceCommand.execute',
         )
       },
     )

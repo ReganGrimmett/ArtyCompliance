@@ -21,6 +21,25 @@ import {
 } from 'react'
 
 import {
+  createGovernedRichTextAttachmentExtension,
+} from './GovernedRichTextAttachmentExtension'
+
+import type {
+  GovernedRichTextAttachmentAssetContext,
+} from './GovernedRichTextAttachmentExtension'
+
+import {
+  GovernedRichTextCommentExtension,
+} from './GovernedRichTextCommentExtension'
+
+import useGovernedRichTextCommentAuthoring
+  from './useGovernedRichTextCommentAuthoring'
+
+import type {
+  GovernedRichTextCommentContext,
+} from '../../services/api/governedRichTextComments'
+
+import {
   createGovernedRichTextImageExtension,
 } from './GovernedRichTextImageExtension'
 
@@ -55,8 +74,12 @@ type Props = {
   imageAssets?:
     GovernedRichTextImageAssetContext
 
+  attachmentAssets?:
+    GovernedRichTextAttachmentAssetContext
   referenceContext?:
     GovernedRichTextReferenceContext
+  commentContext?:
+    GovernedRichTextCommentContext
 }
 
 function emptyDocument() {
@@ -110,7 +133,9 @@ export default function GovernedRichTextViewer({
   emptyText =
     'No content has been provided.',
   imageAssets,
+  attachmentAssets,
   referenceContext,
+  commentContext,
 }: Props) {
   const [
     imagePreview,
@@ -157,6 +182,18 @@ export default function GovernedRichTextViewer({
               })
             : []
         ),
+        ...(
+          attachmentAssets
+            ? [
+                createGovernedRichTextAttachmentExtension({
+                  ...attachmentAssets,
+                  interactionMode:
+                    'view',
+                }),
+              ]
+            : []
+        ),
+        GovernedRichTextCommentExtension,
         TableKit,
         ...(
           imageAssets
@@ -183,6 +220,12 @@ export default function GovernedRichTextViewer({
         false,
     })
 
+  const commentAuthoring =
+    useGovernedRichTextCommentAuthoring({
+      editor,
+      commentContext,
+    })
+
   useEffect(
     () => {
       if (!editor) {
@@ -207,12 +250,16 @@ export default function GovernedRichTextViewer({
 
   if (!value) {
     return (
-      <Typography
-        variant="body2"
-        color="text.secondary"
-      >
-        {emptyText}
-      </Typography>
+      <Box>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+        >
+          {emptyText}
+        </Typography>
+
+        {commentAuthoring.surface}
+      </Box>
     )
   }
 
@@ -595,6 +642,21 @@ export default function GovernedRichTextViewer({
             'pointer',
         },
 
+        '& .tiptap [data-arty-comment-anchor="true"]': {
+          bgcolor:
+            'action.selected',
+          textDecoration:
+            'underline',
+          textDecorationStyle:
+            'dotted',
+          textDecorationThickness:
+            '2px',
+          textUnderlineOffset:
+            '3px',
+          cursor:
+            'pointer',
+        },
+
         '& .tiptap [data-arty-internal-link="true"]': {
           color:
             'primary.main',
@@ -658,6 +720,8 @@ export default function GovernedRichTextViewer({
           editor
         }
       />
+
+      {commentAuthoring.surface}
 
       {imageAssets && (
         <GovernedRichTextImageLightbox

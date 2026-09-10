@@ -196,6 +196,11 @@ public partial class TenantDbContext : DbContext
 
         OrganizationArtifactRichTextAssetModelConfiguration
             .Configure(modelBuilder);
+        OrganizationArtifactRichTextAttachmentModelConfiguration
+            .Configure(modelBuilder);
+
+        GovernedRichTextCollaborationModelConfiguration
+            .Configure(modelBuilder);
         modelBuilder.ConfigureAssessmentWorkflowPersistence();
         modelBuilder.ConfigureArtifactQuarantinePersistence();
         ArtifactEvidenceGovernanceModelConfiguration.Configure(modelBuilder);

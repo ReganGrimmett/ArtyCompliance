@@ -50,6 +50,20 @@ public static class
                 "Objective rich-text does not support governed image assets.");
         }
 
+        /*
+         * Objective narratives do not yet own governed attachment
+         * sidecars. Reject attachment identities rather than
+         * accepting references that cannot be reauthorized.
+         */
+        if (
+            GovernedRichTextRules
+                .ContainsAttachmentNodes(
+                    normalized.SchemaVersion,
+                    normalized.ContentJson))
+        {
+            throw new ArgumentException(
+                "Objective rich-text does not support governed attachments.");
+        }
         return new
             AssessmentObjectiveRichTextValue(
                 normalized.SchemaVersion,

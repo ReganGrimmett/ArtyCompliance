@@ -80,6 +80,19 @@ import AssessmentObjectiveConnectedPanels, {
 import AssessmentObjectiveRichTextEditor
   from './AssessmentObjectiveRichTextEditor'
 
+import useGovernedRichTextEditLease
+  from '../../../../components/richtext/useGovernedRichTextEditLease'
+
+import {
+  clearGovernedRichTextDraftRecovery,
+  readGovernedRichTextDraftRecovery,
+  writeGovernedRichTextDraftRecovery,
+} from '../../../../components/richtext/GovernedRichTextDraftRecovery'
+
+import type {
+  GovernedRichTextDraftRecoveryResult,
+} from '../../../../components/richtext/GovernedRichTextDraftRecovery'
+
 import {
   publishAssessmentProjectionChanged,
 } from '../../models/assessmentProjectionInvalidation'
@@ -105,6 +118,8 @@ interface Props {
 type SaveState =
   | 'idle'
   | 'saving'
+  | 'syncing'
+  | 'offline'
   | 'saved'
   | 'error'
   | 'conflict'
@@ -117,6 +132,15 @@ type ObjectiveMutation =
     Promise<
       AssessmentObjectiveOperationalWorkspace
     >
+
+type ObjectiveNarrativeRecoveryBundle = {
+  implementationStatement:
+    AssessmentObjectiveRichTextDocument | null
+  summaryNotes:
+    AssessmentObjectiveRichTextDocument | null
+  c3PaoAssessmentNotes:
+    AssessmentObjectiveRichTextDocument | null
+}
 
 function responseStatus(
   error: unknown,
@@ -190,6 +214,12 @@ function saveStateLabel(
     case 'saving':
       return 'Saving...'
 
+    case 'syncing':
+      return 'Syncing…'
+
+    case 'offline':
+      return 'Offline'
+
     case 'error':
       return 'Save Failed'
 
@@ -208,12 +238,17 @@ function saveStateColor(
   | 'default'
   | 'success'
   | 'error'
-  | 'warning' {
+  | 'warning'
+  | 'info' {
   switch (
     state
   ) {
     case 'saving':
+    case 'syncing':
       return 'default'
+
+    case 'offline':
+      return 'info'
 
     case 'error':
       return 'error'
@@ -259,6 +294,149 @@ function richFingerprint(
   }
 
   return `${value.schemaVersion}:${value.contentJson}`
+}
+
+function objectiveNarrativeFingerprint(
+  value:
+    ObjectiveNarrativeRecoveryBundle,
+) {
+  return JSON.stringify([
+    richFingerprint(
+      value.implementationStatement,
+    ),
+    richFingerprint(
+      value.summaryNotes,
+    ),
+    richFingerprint(
+      value.c3PaoAssessmentNotes,
+    ),
+  ])
+}
+
+function objectiveNarrativeFromWorkspace(
+  value:
+    AssessmentObjectiveOperationalWorkspace,
+): ObjectiveNarrativeRecoveryBundle {
+  return {
+    implementationStatement:
+      value.implementationStatement,
+
+    summaryNotes:
+      value.summaryNotes,
+
+    c3PaoAssessmentNotes:
+      value.c3PaoAssessmentNotes,
+  }
+}
+
+function isAssessmentObjectiveRichTextDocument(
+  value: unknown,
+): value is
+  AssessmentObjectiveRichTextDocument | null {
+  if (value === null) {
+    return true
+  }
+
+  if (
+    !value ||
+    typeof value !==
+      'object'
+  ) {
+    return false
+  }
+
+  const candidate =
+    value as
+      Record<string, unknown>
+
+  return (
+    typeof candidate.schemaVersion ===
+      'number' &&
+    Number.isInteger(
+      candidate.schemaVersion,
+    ) &&
+    candidate.schemaVersion >
+      0 &&
+    typeof candidate.contentJson ===
+      'string'
+  )
+}
+
+function isObjectiveNarrativeRecoveryBundle(
+  value: unknown,
+): value is
+  ObjectiveNarrativeRecoveryBundle {
+  if (
+    !value ||
+    typeof value !==
+      'object'
+  ) {
+    return false
+  }
+
+  const candidate =
+    value as
+      Record<string, unknown>
+
+  return (
+    isAssessmentObjectiveRichTextDocument(
+      candidate.implementationStatement,
+    ) &&
+    isAssessmentObjectiveRichTextDocument(
+      candidate.summaryNotes,
+    ) &&
+    isAssessmentObjectiveRichTextDocument(
+      candidate.c3PaoAssessmentNotes,
+    )
+  )
+}
+
+function recoveryBundleAllowedForWorkspace(
+  recovered:
+    ObjectiveNarrativeRecoveryBundle,
+  current:
+    AssessmentObjectiveOperationalWorkspace,
+) {
+  if (
+    !current.capabilities
+      .canEditImplementationStatement &&
+    richFingerprint(
+      recovered.implementationStatement,
+    ) !==
+      richFingerprint(
+        current.implementationStatement,
+      )
+  ) {
+    return false
+  }
+
+  if (
+    !current.capabilities
+      .canEditSummaryNotes &&
+    richFingerprint(
+      recovered.summaryNotes,
+    ) !==
+      richFingerprint(
+        current.summaryNotes,
+      )
+  ) {
+    return false
+  }
+
+  if (
+    !current.capabilities
+      .canEditC3PaoAssessmentNotes &&
+    richFingerprint(
+      recovered.c3PaoAssessmentNotes,
+    ) !==
+      richFingerprint(
+        current.c3PaoAssessmentNotes,
+      )
+  ) {
+    return false
+  }
+
+  return true
 }
 
 function MetadataItem({
@@ -639,6 +817,272 @@ export default function AssessmentObjectiveWorkspace({
       null,
     )
 
+  const narrativeLeaseEnabled =
+    Boolean(
+      workspace &&
+      (
+        workspace.capabilities
+          .canEditImplementationStatement ||
+        workspace.capabilities
+          .canEditSummaryNotes ||
+        workspace.capabilities
+          .canEditC3PaoAssessmentNotes
+      ),
+    )
+
+  const narrativeLease =
+    useGovernedRichTextEditLease({
+      organizationId,
+      resourceType:
+        'AssessmentObjectiveNarrative',
+      resourceId:
+        node.assessmentFrameworkNodeId,
+      assessmentId,
+      enabled:
+        narrativeLeaseEnabled,
+    })
+
+  const narrativeLeaseCanEdit =
+    narrativeLease.canEdit
+
+  const narrativeLeaseState =
+    narrativeLease.state
+
+  const narrativeLeaseToken =
+    narrativeLease.lease
+      ?.leaseToken ??
+    null
+
+  const narrativeLeaseClientInstanceId =
+    narrativeLease.clientInstanceId
+
+  const narrativeRecoveryIdentity =
+    useMemo(
+      () => ({
+        organizationId,
+        resourceType:
+          'AssessmentObjectiveNarrative',
+        resourceId:
+          node.assessmentFrameworkNodeId,
+        assessmentId,
+      }),
+      [
+        assessmentId,
+        node.assessmentFrameworkNodeId,
+        organizationId,
+      ],
+    )
+
+  const [
+    narrativeRecoveryConflict,
+    setNarrativeRecoveryConflict,
+  ] =
+    useState<
+      GovernedRichTextDraftRecoveryResult<
+        ObjectiveNarrativeRecoveryBundle
+      > |
+      null
+    >(
+      null,
+    )
+
+  const [
+    narrativeRecoveryRestored,
+    setNarrativeRecoveryRestored,
+  ] =
+    useState(
+      false,
+    )
+
+  const narrativeFlushRef =
+    useRef<
+      (
+        () =>
+          Promise<void>
+      ) |
+      null
+    >(
+      null,
+    )
+
+  const narrativeWasOfflineRef =
+    useRef(
+      narrativeLeaseState ===
+        'offline',
+    )
+
+  const objectiveNavigationInFlightRef =
+    useRef(
+      false,
+    )
+
+  const currentNarrativeDraft =
+    useCallback(
+      (): ObjectiveNarrativeRecoveryBundle => ({
+        implementationStatement:
+          implementationDraftRef.current,
+
+        summaryNotes:
+          summaryNotesDraftRef.current,
+
+        c3PaoAssessmentNotes:
+          c3PaoNotesDraftRef.current,
+      }),
+      [],
+    )
+
+  const applyNarrativeDraftBundle =
+    useCallback(
+      (
+        next:
+          ObjectiveNarrativeRecoveryBundle,
+      ) => {
+        implementationDraftRef.current =
+          next.implementationStatement
+
+        summaryNotesDraftRef.current =
+          next.summaryNotes
+
+        c3PaoNotesDraftRef.current =
+          next.c3PaoAssessmentNotes
+
+        setImplementationDraft(
+          next.implementationStatement,
+        )
+
+        setSummaryNotesDraft(
+          next.summaryNotes,
+        )
+
+        setC3PaoNotesDraft(
+          next.c3PaoAssessmentNotes,
+        )
+      },
+      [],
+    )
+
+  const persistNarrativeRecoverySnapshot =
+    useCallback(
+      (
+        baseWorkspace:
+          AssessmentObjectiveOperationalWorkspace | null =
+            workspaceRef.current,
+      ) => {
+        if (!baseWorkspace) {
+          return
+        }
+
+        const draft =
+          currentNarrativeDraft()
+
+        writeGovernedRichTextDraftRecovery(
+          narrativeRecoveryIdentity,
+          objectiveNarrativeFingerprint(
+            objectiveNarrativeFromWorkspace(
+              baseWorkspace,
+            ),
+          ),
+          objectiveNarrativeFingerprint(
+            draft,
+          ),
+          draft,
+        )
+      },
+      [
+        currentNarrativeDraft,
+        narrativeRecoveryIdentity,
+      ],
+    )
+
+  const restoreNarrativeRecovery =
+    useCallback(
+      (
+        current:
+          AssessmentObjectiveOperationalWorkspace,
+      ) => {
+        const recovered =
+          readGovernedRichTextDraftRecovery<
+            ObjectiveNarrativeRecoveryBundle
+          >(
+            narrativeRecoveryIdentity,
+            objectiveNarrativeFingerprint(
+              objectiveNarrativeFromWorkspace(
+                current,
+              ),
+            ),
+          )
+
+        if (!recovered) {
+          return
+        }
+
+        if (
+          !isObjectiveNarrativeRecoveryBundle(
+            recovered.draft,
+          ) ||
+          !recoveryBundleAllowedForWorkspace(
+            recovered.draft,
+            current,
+          )
+        ) {
+          clearGovernedRichTextDraftRecovery(
+            narrativeRecoveryIdentity,
+          )
+
+          return
+        }
+
+        if (
+          recovered.kind ===
+            'conflict'
+        ) {
+          setNarrativeRecoveryConflict(
+            recovered,
+          )
+
+          return
+        }
+
+        applyNarrativeDraftBundle(
+          recovered.draft,
+        )
+
+        setNarrativeRecoveryRestored(
+          true,
+        )
+      },
+      [
+        applyNarrativeDraftBundle,
+        narrativeRecoveryIdentity,
+      ],
+    )
+
+  const hasNarrativeDraftChanges =
+    useCallback(
+      () => {
+        const current =
+          workspaceRef.current
+
+        if (!current) {
+          return false
+        }
+
+        return (
+          objectiveNarrativeFingerprint(
+            currentNarrativeDraft(),
+          ) !==
+          objectiveNarrativeFingerprint(
+            objectiveNarrativeFromWorkspace(
+              current,
+            ),
+          )
+        )
+      },
+      [
+        currentNarrativeDraft,
+      ],
+    )
+
   const orderedObjectives =
     useMemo(
       () =>
@@ -856,6 +1300,14 @@ export default function AssessmentObjectiveWorkspace({
           null,
         )
 
+        setNarrativeRecoveryConflict(
+          null,
+        )
+
+        setNarrativeRecoveryRestored(
+          false,
+        )
+
         try {
           const next =
             await getAssessmentObjectiveOperationalWorkspace(
@@ -865,6 +1317,10 @@ export default function AssessmentObjectiveWorkspace({
             )
 
           applyInitialWorkspace(
+            next,
+          )
+
+          restoreNarrativeRecovery(
             next,
           )
 
@@ -894,6 +1350,7 @@ export default function AssessmentObjectiveWorkspace({
         loadProviderNotes,
         node.assessmentFrameworkNodeId,
         organizationId,
+        restoreNarrativeRecovery,
       ],
     )
 
@@ -1059,6 +1516,8 @@ export default function AssessmentObjectiveWorkspace({
             run,
             run,
           )
+
+        return mutationQueueRef.current
       },
       [
         acceptMutationWorkspace,
@@ -1245,12 +1704,423 @@ export default function AssessmentObjectiveWorkspace({
     )
   }
 
+  const queueImplementationStatementSave =
+    useCallback(
+      () => {
+        const currentWorkspace =
+          workspaceRef.current
+
+        if (
+          !currentWorkspace ||
+          !currentWorkspace.capabilities
+            .canEditImplementationStatement ||
+          !narrativeLeaseCanEdit ||
+          narrativeLeaseState ===
+            'offline' ||
+          !narrativeLeaseToken
+        ) {
+          return
+        }
+
+        const queuedValue =
+          implementationDraftRef.current
+
+        const queuedFingerprint =
+          richFingerprint(
+            queuedValue,
+          )
+
+        const persistedFingerprint =
+          richFingerprint(
+            currentWorkspace
+              .implementationStatement,
+          )
+
+        if (
+          queuedFingerprint ===
+            persistedFingerprint ||
+          implementationQueuedRef.current ===
+            queuedFingerprint
+        ) {
+          return
+        }
+
+        implementationQueuedRef.current =
+          queuedFingerprint
+
+        persistNarrativeRecoverySnapshot(
+          currentWorkspace,
+        )
+
+        enqueueMutation(
+          current =>
+            updateAssessmentObjectiveImplementationStatement(
+              organizationId,
+              assessmentId,
+              node.assessmentFrameworkNodeId,
+              {
+                expectedOperationalConcurrencyToken:
+                  current.operationalConcurrencyToken,
+
+                editLeaseToken:
+                  narrativeLeaseToken,
+
+                editLeaseClientInstanceId:
+                  narrativeLeaseClientInstanceId,
+
+                implementationStatement:
+                  queuedValue,
+              },
+            ),
+          result => {
+            const currentDraftMatchesQueued =
+              richFingerprint(
+                implementationDraftRef.current,
+              ) ===
+              queuedFingerprint
+
+            if (
+              currentDraftMatchesQueued
+            ) {
+              implementationDraftRef.current =
+                result.implementationStatement
+
+              setImplementationDraft(
+                result.implementationStatement,
+              )
+            }
+
+            if (
+              implementationQueuedRef.current ===
+                queuedFingerprint
+            ) {
+              implementationQueuedRef.current =
+                null
+            }
+
+            persistNarrativeRecoverySnapshot(
+              result,
+            )
+          },
+          () => {
+            if (
+              implementationQueuedRef.current ===
+                queuedFingerprint
+            ) {
+              implementationQueuedRef.current =
+                null
+            }
+
+            persistNarrativeRecoverySnapshot()
+          },
+        )
+      },
+      [
+        assessmentId,
+        enqueueMutation,
+        narrativeLeaseCanEdit,
+        narrativeLeaseClientInstanceId,
+        narrativeLeaseState,
+        narrativeLeaseToken,
+        node.assessmentFrameworkNodeId,
+        organizationId,
+        persistNarrativeRecoverySnapshot,
+      ],
+    )
+
+  const queueSummaryNotesSave =
+    useCallback(
+      () => {
+        const currentWorkspace =
+          workspaceRef.current
+
+        if (
+          !currentWorkspace ||
+          !currentWorkspace.capabilities
+            .canEditSummaryNotes ||
+          !narrativeLeaseCanEdit ||
+          narrativeLeaseState ===
+            'offline' ||
+          !narrativeLeaseToken
+        ) {
+          return
+        }
+
+        const queuedValue =
+          summaryNotesDraftRef.current
+
+        const queuedFingerprint =
+          richFingerprint(
+            queuedValue,
+          )
+
+        const persistedFingerprint =
+          richFingerprint(
+            currentWorkspace.summaryNotes,
+          )
+
+        if (
+          queuedFingerprint ===
+            persistedFingerprint ||
+          summaryQueuedRef.current ===
+            queuedFingerprint
+        ) {
+          return
+        }
+
+        summaryQueuedRef.current =
+          queuedFingerprint
+
+        persistNarrativeRecoverySnapshot(
+          currentWorkspace,
+        )
+
+        enqueueMutation(
+          current =>
+            updateAssessmentObjectiveSummaryNotes(
+              organizationId,
+              assessmentId,
+              node.assessmentFrameworkNodeId,
+              {
+                expectedOperationalConcurrencyToken:
+                  current.operationalConcurrencyToken,
+
+                editLeaseToken:
+                  narrativeLeaseToken,
+
+                editLeaseClientInstanceId:
+                  narrativeLeaseClientInstanceId,
+
+                summaryNotes:
+                  queuedValue,
+              },
+            ),
+          result => {
+            const currentDraftMatchesQueued =
+              richFingerprint(
+                summaryNotesDraftRef.current,
+              ) ===
+              queuedFingerprint
+
+            if (
+              currentDraftMatchesQueued
+            ) {
+              summaryNotesDraftRef.current =
+                result.summaryNotes
+
+              setSummaryNotesDraft(
+                result.summaryNotes,
+              )
+            }
+
+            if (
+              summaryQueuedRef.current ===
+                queuedFingerprint
+            ) {
+              summaryQueuedRef.current =
+                null
+            }
+
+            persistNarrativeRecoverySnapshot(
+              result,
+            )
+          },
+          () => {
+            if (
+              summaryQueuedRef.current ===
+                queuedFingerprint
+            ) {
+              summaryQueuedRef.current =
+                null
+            }
+
+            persistNarrativeRecoverySnapshot()
+          },
+        )
+      },
+      [
+        assessmentId,
+        enqueueMutation,
+        narrativeLeaseCanEdit,
+        narrativeLeaseClientInstanceId,
+        narrativeLeaseState,
+        narrativeLeaseToken,
+        node.assessmentFrameworkNodeId,
+        organizationId,
+        persistNarrativeRecoverySnapshot,
+      ],
+    )
+
+  const queueC3PaoAssessmentNotesSave =
+    useCallback(
+      () => {
+        const currentWorkspace =
+          workspaceRef.current
+
+        if (
+          !currentWorkspace ||
+          !currentWorkspace.capabilities
+            .canEditC3PaoAssessmentNotes ||
+          !narrativeLeaseCanEdit ||
+          narrativeLeaseState ===
+            'offline' ||
+          !narrativeLeaseToken
+        ) {
+          return
+        }
+
+        const queuedValue =
+          c3PaoNotesDraftRef.current
+
+        const queuedFingerprint =
+          richFingerprint(
+            queuedValue,
+          )
+
+        const persistedFingerprint =
+          richFingerprint(
+            currentWorkspace
+              .c3PaoAssessmentNotes,
+          )
+
+        if (
+          queuedFingerprint ===
+            persistedFingerprint ||
+          c3PaoNotesQueuedRef.current ===
+            queuedFingerprint
+        ) {
+          return
+        }
+
+        c3PaoNotesQueuedRef.current =
+          queuedFingerprint
+
+        persistNarrativeRecoverySnapshot(
+          currentWorkspace,
+        )
+
+        enqueueMutation(
+          current =>
+            updateAssessmentObjectiveC3PaoAssessmentNotes(
+              organizationId,
+              assessmentId,
+              node.assessmentFrameworkNodeId,
+              {
+                expectedOperationalConcurrencyToken:
+                  current.operationalConcurrencyToken,
+
+                editLeaseToken:
+                  narrativeLeaseToken,
+
+                editLeaseClientInstanceId:
+                  narrativeLeaseClientInstanceId,
+
+                c3PaoAssessmentNotes:
+                  queuedValue,
+              },
+            ),
+          result => {
+            const currentDraftMatchesQueued =
+              richFingerprint(
+                c3PaoNotesDraftRef.current,
+              ) ===
+              queuedFingerprint
+
+            if (
+              currentDraftMatchesQueued
+            ) {
+              c3PaoNotesDraftRef.current =
+                result.c3PaoAssessmentNotes
+
+              setC3PaoNotesDraft(
+                result.c3PaoAssessmentNotes,
+              )
+            }
+
+            if (
+              c3PaoNotesQueuedRef.current ===
+                queuedFingerprint
+            ) {
+              c3PaoNotesQueuedRef.current =
+                null
+            }
+
+            persistNarrativeRecoverySnapshot(
+              result,
+            )
+          },
+          () => {
+            if (
+              c3PaoNotesQueuedRef.current ===
+                queuedFingerprint
+            ) {
+              c3PaoNotesQueuedRef.current =
+                null
+            }
+
+            persistNarrativeRecoverySnapshot()
+          },
+        )
+      },
+      [
+        assessmentId,
+        enqueueMutation,
+        narrativeLeaseCanEdit,
+        narrativeLeaseClientInstanceId,
+        narrativeLeaseState,
+        narrativeLeaseToken,
+        node.assessmentFrameworkNodeId,
+        organizationId,
+        persistNarrativeRecoverySnapshot,
+      ],
+    )
+
+  const flushNarrative =
+    useCallback(
+      async () => {
+        persistNarrativeRecoverySnapshot()
+
+        queueImplementationStatementSave()
+        queueSummaryNotesSave()
+        queueC3PaoAssessmentNotesSave()
+
+        await mutationQueueRef.current
+
+        persistNarrativeRecoverySnapshot()
+      },
+      [
+        persistNarrativeRecoverySnapshot,
+        queueC3PaoAssessmentNotesSave,
+        queueImplementationStatementSave,
+        queueSummaryNotesSave,
+      ],
+    )
+
+  useEffect(
+    () => {
+      narrativeFlushRef.current =
+        flushNarrative
+
+      return () => {
+        narrativeFlushRef.current =
+          null
+      }
+    },
+    [
+      flushNarrative,
+    ],
+  )
+
   useEffect(
     () => {
       if (
         !workspace ||
         !workspace.capabilities
-          .canEditImplementationStatement
+          .canEditImplementationStatement ||
+        !narrativeLeaseCanEdit ||
+        narrativeLeaseState ===
+          'offline' ||
+        !narrativeLeaseToken
       ) {
         return
       }
@@ -1277,61 +2147,7 @@ export default function AssessmentObjectiveWorkspace({
       const timer =
         window.setTimeout(
           () => {
-            const queuedFingerprint =
-              draftFingerprint
-
-            const queuedValue =
-              implementationDraftRef.current
-
-            implementationQueuedRef.current =
-              queuedFingerprint
-
-            enqueueMutation(
-              current =>
-                updateAssessmentObjectiveImplementationStatement(
-                  organizationId,
-                  assessmentId,
-                  node.assessmentFrameworkNodeId,
-                  {
-                    expectedOperationalConcurrencyToken:
-                      current.operationalConcurrencyToken,
-                    implementationStatement:
-                      queuedValue,
-                  },
-                ),
-              result => {
-                if (
-                  richFingerprint(
-                    implementationDraftRef.current,
-                  ) ===
-                    queuedFingerprint
-                ) {
-                  implementationDraftRef.current =
-                    result.implementationStatement
-
-                  setImplementationDraft(
-                    result.implementationStatement,
-                  )
-                }
-
-                if (
-                  implementationQueuedRef.current ===
-                    queuedFingerprint
-                ) {
-                  implementationQueuedRef.current =
-                    null
-                }
-              },
-              () => {
-                if (
-                  implementationQueuedRef.current ===
-                    queuedFingerprint
-                ) {
-                  implementationQueuedRef.current =
-                    null
-                }
-              },
-            )
+            queueImplementationStatementSave()
           },
           700,
         )
@@ -1342,21 +2158,26 @@ export default function AssessmentObjectiveWorkspace({
         )
     },
     [
-      assessmentId,
-      enqueueMutation,
       implementationDraft,
-      node.assessmentFrameworkNodeId,
-      organizationId,
+      narrativeLeaseCanEdit,
+      narrativeLeaseState,
+      narrativeLeaseToken,
+      queueImplementationStatementSave,
       saveRetryRevision,
       workspace,
     ],
   )
+
   useEffect(
     () => {
       if (
         !workspace ||
         !workspace.capabilities
-          .canEditSummaryNotes
+          .canEditSummaryNotes ||
+        !narrativeLeaseCanEdit ||
+        narrativeLeaseState ===
+          'offline' ||
+        !narrativeLeaseToken
       ) {
         return
       }
@@ -1383,61 +2204,7 @@ export default function AssessmentObjectiveWorkspace({
       const timer =
         window.setTimeout(
           () => {
-            const queuedFingerprint =
-              draftFingerprint
-
-            const queuedValue =
-              summaryNotesDraftRef.current
-
-            summaryQueuedRef.current =
-              queuedFingerprint
-
-            enqueueMutation(
-              current =>
-                updateAssessmentObjectiveSummaryNotes(
-                  organizationId,
-                  assessmentId,
-                  node.assessmentFrameworkNodeId,
-                  {
-                    expectedOperationalConcurrencyToken:
-                      current.operationalConcurrencyToken,
-                    summaryNotes:
-                      queuedValue,
-                  },
-                ),
-              result => {
-                if (
-                  richFingerprint(
-                    summaryNotesDraftRef.current,
-                  ) ===
-                  queuedFingerprint
-                ) {
-                  summaryNotesDraftRef.current =
-                    result.summaryNotes
-
-                  setSummaryNotesDraft(
-                    result.summaryNotes,
-                  )
-                }
-
-                if (
-                  summaryQueuedRef.current ===
-                  queuedFingerprint
-                ) {
-                  summaryQueuedRef.current =
-                    null
-                }
-              },
-              () => {
-                if (
-                  summaryQueuedRef.current ===
-                  queuedFingerprint
-                ) {
-                  summaryQueuedRef.current =
-                    null
-                }
-              },
-            )
+            queueSummaryNotesSave()
           },
           700,
         )
@@ -1448,10 +2215,10 @@ export default function AssessmentObjectiveWorkspace({
         )
     },
     [
-      assessmentId,
-      enqueueMutation,
-      node.assessmentFrameworkNodeId,
-      organizationId,
+      narrativeLeaseCanEdit,
+      narrativeLeaseState,
+      narrativeLeaseToken,
+      queueSummaryNotesSave,
       saveRetryRevision,
       summaryNotesDraft,
       workspace,
@@ -1463,7 +2230,11 @@ export default function AssessmentObjectiveWorkspace({
       if (
         !workspace ||
         !workspace.capabilities
-          .canEditC3PaoAssessmentNotes
+          .canEditC3PaoAssessmentNotes ||
+        !narrativeLeaseCanEdit ||
+        narrativeLeaseState ===
+          'offline' ||
+        !narrativeLeaseToken
       ) {
         return
       }
@@ -1490,61 +2261,7 @@ export default function AssessmentObjectiveWorkspace({
       const timer =
         window.setTimeout(
           () => {
-            const queuedFingerprint =
-              draftFingerprint
-
-            const queuedValue =
-              c3PaoNotesDraftRef.current
-
-            c3PaoNotesQueuedRef.current =
-              queuedFingerprint
-
-            enqueueMutation(
-              current =>
-                updateAssessmentObjectiveC3PaoAssessmentNotes(
-                  organizationId,
-                  assessmentId,
-                  node.assessmentFrameworkNodeId,
-                  {
-                    expectedOperationalConcurrencyToken:
-                      current.operationalConcurrencyToken,
-                    c3PaoAssessmentNotes:
-                      queuedValue,
-                  },
-                ),
-              result => {
-                if (
-                  richFingerprint(
-                    c3PaoNotesDraftRef.current,
-                  ) ===
-                  queuedFingerprint
-                ) {
-                  c3PaoNotesDraftRef.current =
-                    result.c3PaoAssessmentNotes
-
-                  setC3PaoNotesDraft(
-                    result.c3PaoAssessmentNotes,
-                  )
-                }
-
-                if (
-                  c3PaoNotesQueuedRef.current ===
-                  queuedFingerprint
-                ) {
-                  c3PaoNotesQueuedRef.current =
-                    null
-                }
-              },
-              () => {
-                if (
-                  c3PaoNotesQueuedRef.current ===
-                  queuedFingerprint
-                ) {
-                  c3PaoNotesQueuedRef.current =
-                    null
-                }
-              },
-            )
+            queueC3PaoAssessmentNotesSave()
           },
           700,
         )
@@ -1555,16 +2272,177 @@ export default function AssessmentObjectiveWorkspace({
         )
     },
     [
-      assessmentId,
       c3PaoNotesDraft,
-      enqueueMutation,
-      node.assessmentFrameworkNodeId,
-      organizationId,
+      narrativeLeaseCanEdit,
+      narrativeLeaseState,
+      narrativeLeaseToken,
+      queueC3PaoAssessmentNotesSave,
       saveRetryRevision,
       workspace,
     ],
   )
 
+  useEffect(
+    () => {
+      if (
+        narrativeLeaseState ===
+          'offline'
+      ) {
+        narrativeWasOfflineRef.current =
+          true
+
+        return
+      }
+
+      if (
+        narrativeLeaseState !==
+          'owned' ||
+        !narrativeWasOfflineRef.current
+      ) {
+        return
+      }
+
+      narrativeWasOfflineRef.current =
+        false
+
+      if (
+        !hasNarrativeDraftChanges()
+      ) {
+        return
+      }
+
+      const timer =
+        window.setTimeout(
+          () => {
+            setSaveState(
+              'syncing',
+            )
+
+            void narrativeFlushRef.current?.()
+          },
+          0,
+        )
+
+      return () => {
+        window.clearTimeout(
+          timer,
+        )
+      }
+    },
+    [
+      hasNarrativeDraftChanges,
+      narrativeLeaseState,
+    ],
+  )
+
+  useEffect(
+    () => {
+      const flushForNavigation =
+        () => {
+          persistNarrativeRecoverySnapshot()
+
+          void narrativeFlushRef.current?.()
+        }
+
+      const handlePageHide =
+        () => {
+          if (
+            hasNarrativeDraftChanges()
+          ) {
+            flushForNavigation()
+          }
+        }
+
+      const handleBeforeUnload =
+        (
+          event:
+            BeforeUnloadEvent,
+        ) => {
+          if (
+            !hasNarrativeDraftChanges()
+          ) {
+            return
+          }
+
+          flushForNavigation()
+
+          event.preventDefault()
+
+          event.returnValue =
+            ''
+        }
+
+      window.addEventListener(
+        'pagehide',
+        handlePageHide,
+      )
+
+      window.addEventListener(
+        'beforeunload',
+        handleBeforeUnload,
+      )
+
+      return () => {
+        window.removeEventListener(
+          'pagehide',
+          handlePageHide,
+        )
+
+        window.removeEventListener(
+          'beforeunload',
+          handleBeforeUnload,
+        )
+
+        if (
+          hasNarrativeDraftChanges()
+        ) {
+          persistNarrativeRecoverySnapshot()
+        }
+      }
+    },
+    [
+      hasNarrativeDraftChanges,
+      persistNarrativeRecoverySnapshot,
+    ],
+  )
+
+  const selectObjectiveWithFlush =
+    useCallback(
+      async (
+        target:
+          AssessmentExecutionNode,
+      ) => {
+        if (
+          !onSelectObjective ||
+          objectiveNavigationInFlightRef.current
+        ) {
+          return
+        }
+
+        objectiveNavigationInFlightRef.current =
+          true
+
+        try {
+          persistNarrativeRecoverySnapshot()
+
+          await flushNarrative()
+
+          await mutationQueueRef.current
+
+          onSelectObjective(
+            target,
+          )
+        } finally {
+          objectiveNavigationInFlightRef.current =
+            false
+        }
+      },
+      [
+        flushNarrative,
+        onSelectObjective,
+        persistNarrativeRecoverySnapshot,
+      ],
+    )
   useEffect(
     () => {
       if (
@@ -1679,6 +2557,44 @@ export default function AssessmentObjectiveWorkspace({
     ],
   )
 
+  const narrativeDirty =
+    workspace
+      ? objectiveNarrativeFingerprint({
+          implementationStatement:
+            implementationDraft,
+
+          summaryNotes:
+            summaryNotesDraft,
+
+          c3PaoAssessmentNotes:
+            c3PaoNotesDraft,
+        }) !==
+        objectiveNarrativeFingerprint(
+          objectiveNarrativeFromWorkspace(
+            workspace,
+          ),
+        )
+      : false
+
+  const effectiveSaveState:
+    SaveState =
+      narrativeLeaseEnabled &&
+      narrativeLeaseState ===
+        'offline' &&
+      narrativeDirty
+        ? 'offline'
+        : narrativeLeaseEnabled &&
+            narrativeLeaseState ===
+              'acquiring' &&
+            narrativeDirty
+          ? 'syncing'
+          : narrativeDirty &&
+              narrativeLeaseState ===
+                'owned' &&
+              saveState ===
+                'saved'
+            ? 'saving'
+            : saveState
   if (
     loading &&
     !workspace
@@ -1739,6 +2655,171 @@ export default function AssessmentObjectiveWorkspace({
         </Alert>
       )}
 
+      {narrativeRecoveryRestored && (
+        <Alert
+          severity="info"
+          variant="outlined"
+        >
+          Recovered unsaved Objective Narrative changes from this browser session. Autosave will continue when the current editing lease permits it.
+        </Alert>
+      )}
+
+      {narrativeRecoveryConflict && (
+        <Alert
+          severity="warning"
+          action={
+            <Stack
+              direction="row"
+              spacing={1}
+            >
+              <Button
+                color="inherit"
+                onClick={() => {
+                  clearGovernedRichTextDraftRecovery(
+                    narrativeRecoveryIdentity,
+                  )
+
+                  setNarrativeRecoveryConflict(
+                    null,
+                  )
+
+                  setNarrativeRecoveryRestored(
+                    false,
+                  )
+                }}
+              >
+                Discard Local Draft
+              </Button>
+
+              <Button
+                color="inherit"
+                onClick={() => {
+                  const current =
+                    workspaceRef.current
+
+                  if (
+                    !current ||
+                    !isObjectiveNarrativeRecoveryBundle(
+                      narrativeRecoveryConflict.draft,
+                    ) ||
+                    !recoveryBundleAllowedForWorkspace(
+                      narrativeRecoveryConflict.draft,
+                      current,
+                    )
+                  ) {
+                    clearGovernedRichTextDraftRecovery(
+                      narrativeRecoveryIdentity,
+                    )
+
+                    setNarrativeRecoveryConflict(
+                      null,
+                    )
+
+                    setNarrativeRecoveryRestored(
+                      false,
+                    )
+
+                    return
+                  }
+
+                  applyNarrativeDraftBundle(
+                    narrativeRecoveryConflict.draft,
+                  )
+
+                  setNarrativeRecoveryConflict(
+                    null,
+                  )
+
+                  setNarrativeRecoveryRestored(
+                    true,
+                  )
+
+                  persistNarrativeRecoverySnapshot(
+                    current,
+                  )
+
+                  void flushNarrative()
+                }}
+              >
+                Use Local Draft
+              </Button>
+            </Stack>
+          }
+        >
+          A local Objective Narrative recovery draft exists, but the authoritative server narrative changed after that draft was created. Arty has not applied the local draft automatically.
+        </Alert>
+      )}
+      {narrativeLeaseEnabled &&
+        narrativeLeaseState ===
+          'held' && (
+          <Alert
+            severity="warning"
+            action={
+              <Button
+                color="inherit"
+                onClick={() =>
+                  void narrativeLease.acquire()
+                }
+              >
+                Retry
+              </Button>
+            }
+          >
+            Another editing session currently owns this Objective Narrative. Implementation Statement, Summary Notes, and C3PAO Assessment Notes are view-only until that lease is released or expires.
+          </Alert>
+        )}
+
+      {narrativeLeaseEnabled &&
+        narrativeLeaseState ===
+          'expired' && (
+          <Alert
+            severity="warning"
+            action={
+              <Button
+                color="inherit"
+                onClick={() =>
+                  void narrativeLease.acquire()
+                }
+              >
+                Reacquire
+              </Button>
+            }
+          >
+            The Objective Narrative editing lease expired. Current drafts remain in this workspace, but autosave is blocked until the lease is reacquired.
+          </Alert>
+        )}
+
+      {narrativeLeaseEnabled &&
+        narrativeLeaseState ===
+          'offline' && (
+          <Alert
+            severity="info"
+            variant="outlined"
+          >
+            Arty is offline. Current Objective Narrative drafts remain in browser memory. Server autosave resumes only while this editing session still owns a valid lease.
+          </Alert>
+        )}
+
+      {narrativeLeaseEnabled &&
+        narrativeLeaseState ===
+          'error' &&
+        narrativeLease.error && (
+          <Alert
+            severity="error"
+            action={
+              <Button
+                color="inherit"
+                onClick={() =>
+                  void narrativeLease.acquire()
+                }
+              >
+                Retry Lease
+              </Button>
+            }
+          >
+            {narrativeLease.error}
+          </Alert>
+        )}
       {saveState ===
         'error' && (
         <Alert
@@ -1769,9 +2850,11 @@ export default function AssessmentObjectiveWorkspace({
           action={
             <Button
               color="inherit"
-              onClick={() =>
+              onClick={() => {
+                persistNarrativeRecoverySnapshot()
+
                 void loadObjective()
-              }
+              }}
             >
               Reload
             </Button>
@@ -1887,12 +2970,12 @@ export default function AssessmentObjectiveWorkspace({
                 size="small"
                 color={
                   saveStateColor(
-                    saveState,
+                    effectiveSaveState,
                   )
                 }
                 label={
                   saveStateLabel(
-                    saveState,
+                    effectiveSaveState,
                   )
                 }
               />
@@ -1918,7 +3001,7 @@ export default function AssessmentObjectiveWorkspace({
                   if (
                     previousObjective
                   ) {
-                    onSelectObjective(
+                    void selectObjectiveWithFlush(
                       previousObjective,
                     )
                   }
@@ -1937,7 +3020,7 @@ export default function AssessmentObjectiveWorkspace({
                   if (
                     nextObjective
                   ) {
-                    onSelectObjective(
+                    void selectObjectiveWithFlush(
                       nextObjective,
                     )
                   }
@@ -2358,16 +3441,37 @@ export default function AssessmentObjectiveWorkspace({
                 assessmentId={
                   assessmentId
                 }
+                assessmentNodeId={
+                  node.assessmentFrameworkNodeId
+                }
+                fieldKey="ImplementationStatement"
+                canCollaborate={
+                  capabilities
+                    .canEditImplementationStatement &&
+                  narrativeLeaseState !==
+                    'offline'
+                }
+                canAnchor={
+                  capabilities
+                    .canEditImplementationStatement &&
+                  narrativeLeaseCanEdit &&
+                  narrativeLeaseState !==
+                    'offline'
+                }
                 label="Implementation Statement"
                 value={
                   implementationDraft
                 }
                 disabled={
                   !capabilities
-                    .canEditImplementationStatement
+                    .canEditImplementationStatement ||
+                  !narrativeLeaseCanEdit
                 }
                 minHeight={
                   300
+                }
+                onRequestFlush={
+                  flushNarrative
                 }
                 onChange={
                   next => {
@@ -2377,6 +3481,9 @@ export default function AssessmentObjectiveWorkspace({
                     setImplementationDraft(
                       next,
                     )
+
+
+                    persistNarrativeRecoverySnapshot()
                   }
                 }
               />
@@ -2388,16 +3495,37 @@ export default function AssessmentObjectiveWorkspace({
                 assessmentId={
                   assessmentId
                 }
+                assessmentNodeId={
+                  node.assessmentFrameworkNodeId
+                }
+                fieldKey="SummaryNotes"
+                canCollaborate={
+                  capabilities
+                    .canEditSummaryNotes &&
+                  narrativeLeaseState !==
+                    'offline'
+                }
+                canAnchor={
+                  capabilities
+                    .canEditSummaryNotes &&
+                  narrativeLeaseCanEdit &&
+                  narrativeLeaseState !==
+                    'offline'
+                }
                 label="Summary Notes"
                 value={
                   summaryNotesDraft
                 }
                 disabled={
                   !capabilities
-                    .canEditSummaryNotes
+                    .canEditSummaryNotes ||
+                  !narrativeLeaseCanEdit
                 }
                 minHeight={
                   300
+                }
+                onRequestFlush={
+                  flushNarrative
                 }
                 onChange={
                   next => {
@@ -2407,6 +3535,9 @@ export default function AssessmentObjectiveWorkspace({
                     setSummaryNotesDraft(
                       next,
                     )
+
+
+                    persistNarrativeRecoverySnapshot()
                   }
                 }
               />
@@ -2554,25 +3685,47 @@ export default function AssessmentObjectiveWorkspace({
                   assessmentId={
                     assessmentId
                   }
+                  assessmentNodeId={
+                    node.assessmentFrameworkNodeId
+                  }
+                  fieldKey="C3PaoAssessmentNotes"
+                  canCollaborate={
+                    capabilities
+                      .canEditC3PaoAssessmentNotes &&
+                    narrativeLeaseState !==
+                      'offline'
+                  }
+                  canAnchor={
+                    capabilities
+                      .canEditC3PaoAssessmentNotes &&
+                    narrativeLeaseCanEdit &&
+                    narrativeLeaseState !==
+                      'offline'
+                  }
                   label="C3PAO Assessment Notes"
                   value={
                     c3PaoNotesDraft
                   }
                   disabled={
-                    !capabilities
-                      .canEditC3PaoAssessmentNotes
-                  }
+                  !capabilities
+                    .canEditC3PaoAssessmentNotes ||
+                  !narrativeLeaseCanEdit
+                }
                   minHeight={
                     320
+                  }
+                  onRequestFlush={
+                    flushNarrative
                   }
                   onChange={
                     next => {
                       c3PaoNotesDraftRef.current =
                         next
+                    setC3PaoNotesDraft(
+                      next,
+                    )
 
-                      setC3PaoNotesDraft(
-                        next,
-                      )
+                    persistNarrativeRecoverySnapshot()
                     }
                   }
                 />
@@ -2632,16 +3785,37 @@ export default function AssessmentObjectiveWorkspace({
                 assessmentId={
                   assessmentId
                 }
+                assessmentNodeId={
+                  node.assessmentFrameworkNodeId
+                }
+                fieldKey="SummaryNotes"
+                canCollaborate={
+                  capabilities
+                    .canEditSummaryNotes &&
+                  narrativeLeaseState !==
+                    'offline'
+                }
+                canAnchor={
+                  capabilities
+                    .canEditSummaryNotes &&
+                  narrativeLeaseCanEdit &&
+                  narrativeLeaseState !==
+                    'offline'
+                }
                 label="Summary Notes"
                 value={
                   summaryNotesDraft
                 }
                 disabled={
                   !capabilities
-                    .canEditSummaryNotes
+                    .canEditSummaryNotes ||
+                  !narrativeLeaseCanEdit
                 }
                 minHeight={
                   340
+                }
+                onRequestFlush={
+                  flushNarrative
                 }
                 onChange={
                   next => {
@@ -2651,6 +3825,9 @@ export default function AssessmentObjectiveWorkspace({
                     setSummaryNotesDraft(
                       next,
                     )
+
+
+                    persistNarrativeRecoverySnapshot()
                   }
                 }
               />

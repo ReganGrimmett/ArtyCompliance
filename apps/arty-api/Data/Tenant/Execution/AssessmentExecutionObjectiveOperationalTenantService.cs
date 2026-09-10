@@ -229,6 +229,25 @@ public sealed partial class
                 request
                     .ImplementationStatement);
 
+        await AuthorizeObjectiveRichTextCollaborationAsync(
+            db,
+            organizationId,
+            assessmentId,
+            assessmentNodeId,
+            "ImplementationStatement",
+            requireWrite:
+                true,
+            cancellationToken);
+
+        await ValidateObjectiveRichTextCommentAnchorsAsync(
+            db,
+            organizationId,
+            assessmentId,
+            assessmentNodeId,
+            "ImplementationStatement",
+            value?.SchemaVersion,
+            value?.ContentJson,
+            cancellationToken);
         return await
             ApplyOperationalMutationAsync(
                 db,
@@ -297,6 +316,25 @@ public sealed partial class
             NormalizeRichText(
                 request.SummaryNotes);
 
+        await AuthorizeObjectiveRichTextCollaborationAsync(
+            db,
+            organizationId,
+            assessmentId,
+            assessmentNodeId,
+            "SummaryNotes",
+            requireWrite:
+                true,
+            cancellationToken);
+
+        await ValidateObjectiveRichTextCommentAnchorsAsync(
+            db,
+            organizationId,
+            assessmentId,
+            assessmentNodeId,
+            "SummaryNotes",
+            value?.SchemaVersion,
+            value?.ContentJson,
+            cancellationToken);
         return await
             ApplyOperationalMutationAsync(
                 db,
@@ -451,6 +489,25 @@ public sealed partial class
                 request
                     .C3PaoAssessmentNotes);
 
+        await AuthorizeObjectiveRichTextCollaborationAsync(
+            db,
+            organizationId,
+            assessmentId,
+            assessmentNodeId,
+            "C3PaoAssessmentNotes",
+            requireWrite:
+                true,
+            cancellationToken);
+
+        await ValidateObjectiveRichTextCommentAnchorsAsync(
+            db,
+            organizationId,
+            assessmentId,
+            assessmentNodeId,
+            "C3PaoAssessmentNotes",
+            value?.SchemaVersion,
+            value?.ContentJson,
+            cancellationToken);
         return await
             ApplyOperationalMutationAsync(
                 db,

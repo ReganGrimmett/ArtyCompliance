@@ -82,24 +82,32 @@ describe(
     )
 
     it(
-      'uses one explicit meaningful save boundary',
+      'uses canonical autosave flush boundaries',
       () => {
         expect(
           editorSource,
         ).toContain(
-          'Save Narrative Content',
+          'const flushLatest =',
+        )
+
+        expect(
+          editorSource.match(
+            /onRequestFlush=\{\s*flushLatest\s*\}/g,
+          ),
+        ).toHaveLength(
+          3,
         )
 
         expect(
           editorSource,
         ).toContain(
-          'updateOrganizationArtifact',
+          'updateOrganizationArtifact(',
         )
 
         expect(
           editorSource,
         ).not.toContain(
-          'setTimeout(',
+          'Save Narrative Content',
         )
       },
     )

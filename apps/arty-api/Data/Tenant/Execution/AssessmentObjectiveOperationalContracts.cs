@@ -63,13 +63,25 @@ public sealed record
     UpdateAssessmentObjectiveImplementationStatementRequest(
         Guid? ExpectedOperationalConcurrencyToken,
         AssessmentObjectiveRichTextDocument?
-            ImplementationStatement);
+            ImplementationStatement)
+{
+    public Guid? EditLeaseToken { get; init; }
+
+    public string? EditLeaseClientInstanceId
+        { get; init; }
+}
 
 public sealed record
     UpdateAssessmentObjectiveSummaryNotesRequest(
         Guid? ExpectedOperationalConcurrencyToken,
         AssessmentObjectiveRichTextDocument?
-            SummaryNotes);
+            SummaryNotes)
+{
+    public Guid? EditLeaseToken { get; init; }
+
+    public string? EditLeaseClientInstanceId
+        { get; init; }
+}
 
 public sealed record
     UpdateAssessmentObjectiveC3PaoEvidenceStatusesRequest(
@@ -87,7 +99,13 @@ public sealed record
     UpdateAssessmentObjectiveC3PaoAssessmentNotesRequest(
         Guid? ExpectedOperationalConcurrencyToken,
         AssessmentObjectiveRichTextDocument?
-            C3PaoAssessmentNotes);
+            C3PaoAssessmentNotes)
+{
+    public Guid? EditLeaseToken { get; init; }
+
+    public string? EditLeaseClientInstanceId
+        { get; init; }
+}
 public sealed record
     AssessmentObjectiveOperationalHistoryItemResult(
         Guid Id,

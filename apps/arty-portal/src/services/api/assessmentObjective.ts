@@ -92,6 +92,13 @@ type OperationalConcurrencyRequest = {
     string | null
 }
 
+type ObjectiveNarrativeEditLeaseRequest = {
+  editLeaseToken:
+    string
+  editLeaseClientInstanceId:
+    string
+}
+
 export type UpdateAssessmentObjectivePreparationStatusesRequest =
   OperationalConcurrencyRequest & {
     preparationStatuses:
@@ -105,13 +112,15 @@ export type UpdateAssessmentObjectiveTrendingRequest =
   }
 
 export type UpdateAssessmentObjectiveImplementationStatementRequest =
-  OperationalConcurrencyRequest & {
+  OperationalConcurrencyRequest &
+  ObjectiveNarrativeEditLeaseRequest & {
     implementationStatement:
       AssessmentObjectiveRichTextDocument | null
   }
 
 export type UpdateAssessmentObjectiveSummaryNotesRequest =
-  OperationalConcurrencyRequest & {
+  OperationalConcurrencyRequest &
+  ObjectiveNarrativeEditLeaseRequest & {
     summaryNotes:
       AssessmentObjectiveRichTextDocument | null
   }
@@ -133,7 +142,8 @@ export type UpdateAssessmentObjectiveFinalDeterminationRequest = {
 }
 
 export type UpdateAssessmentObjectiveC3PaoAssessmentNotesRequest =
-  OperationalConcurrencyRequest & {
+  OperationalConcurrencyRequest &
+  ObjectiveNarrativeEditLeaseRequest & {
     c3PaoAssessmentNotes:
       AssessmentObjectiveRichTextDocument | null
   }

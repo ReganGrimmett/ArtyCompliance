@@ -80,6 +80,12 @@ import HorizontalRuleRoundedIcon
 import ImageRoundedIcon
   from '@mui/icons-material/ImageRounded'
 
+import AddCommentRoundedIcon
+  from '@mui/icons-material/AddCommentRounded'
+
+import AttachFileRoundedIcon
+  from '@mui/icons-material/AttachFileRounded'
+
 import LinkRoundedIcon
   from '@mui/icons-material/LinkRounded'
 
@@ -126,6 +132,15 @@ import {
   resolveGovernedRichTextToolbarProfile,
 } from './GovernedRichTextToolbarProfiles'
 
+import {
+  bindGovernedRichTextToolbarCommand,
+  resolveGovernedRichTextCommandDefinition,
+} from './GovernedRichTextToolbarCommandRegistry'
+
+import type {
+  GovernedRichTextToolbarCommandRuntimeBinding,
+} from './GovernedRichTextToolbarCommandRegistry'
+
 import type {
   GovernedRichTextCommandId,
   GovernedRichTextToolbarProfileId,
@@ -143,9 +158,21 @@ type Props = {
 
   imageEnabled?: boolean
 
+  attachmentEnabled?: boolean
+
+  commentEnabled?: boolean
+
   referenceEnabled?: boolean
 
   imageBusy?: boolean
+
+  attachmentBusy?: boolean
+
+  commentBusy?: boolean
+
+  findReplaceEnabled?: boolean
+
+  findReplaceOpen?: boolean
 
   expanded?: boolean
 
@@ -158,6 +185,12 @@ type Props = {
   onRequestReference?: () => void
 
   onRequestImage?: () => void
+
+  onRequestAttachment?: () => void
+
+  onRequestComment?: () => void
+
+  onRequestFindReplace?: () => void
 
   onToggleExpanded?: () => void
 }
@@ -329,9 +362,21 @@ export default function GovernedRichTextToolbar({
     false,
   imageEnabled =
     false,
+  attachmentEnabled =
+    false,
+  commentEnabled =
+    false,
   referenceEnabled =
     false,
   imageBusy =
+    false,
+  attachmentBusy =
+    false,
+  commentBusy =
+    false,
+  findReplaceEnabled =
+    false,
+  findReplaceOpen =
     false,
   expanded =
     false,
@@ -341,6 +386,9 @@ export default function GovernedRichTextToolbar({
   onRequestInternalLink,
   onRequestReference,
   onRequestImage,
+  onRequestAttachment,
+  onRequestComment,
+  onRequestFindReplace,
   onToggleExpanded,
 }: Props) {
   const profile =
@@ -484,6 +532,75 @@ export default function GovernedRichTextToolbar({
   ) {
     return profile.commands.includes(
       command,
+    )
+  }
+
+  function commandDefinition(
+    command:
+      GovernedRichTextCommandId,
+  ) {
+    return resolveGovernedRichTextCommandDefinition(
+      command,
+    )
+  }
+
+  function commandTooltip(
+    command:
+      GovernedRichTextCommandId,
+  ) {
+    const definition =
+      commandDefinition(
+        command,
+      )
+
+    return definition.shortcut
+      ? `${definition.tooltip} (${definition.shortcut})`
+      : definition.tooltip
+  }
+
+  function hasCommandCapability(
+    command:
+      GovernedRichTextCommandId,
+  ) {
+    switch (
+      commandDefinition(
+        command,
+      ).permissionRequirement
+    ) {
+      case 'editable':
+        return !unavailable
+
+      case 'referenceContext':
+        return referenceEnabled
+
+      case 'imageAssets':
+        return imageEnabled
+
+      case 'attachmentAssets':
+        return attachmentEnabled
+
+      case 'commentContext':
+        return commentEnabled
+
+      case 'expandable':
+        return Boolean(
+          onToggleExpanded,
+        )
+
+      default:
+        return true
+    }
+  }
+
+  function bindDirectCommand(
+    command:
+      GovernedRichTextCommandId,
+    runtime:
+      GovernedRichTextToolbarCommandRuntimeBinding,
+  ) {
+    return bindGovernedRichTextToolbarCommand(
+      command,
+      runtime,
     )
   }
 
@@ -1027,6 +1144,449 @@ export default function GovernedRichTextToolbar({
     )
   }
 
+  const undoCommand =
+    bindDirectCommand(
+      'undo',
+      {
+        isActive:
+          () =>
+            false,
+
+        canExecute:
+          () =>
+            hasCommandCapability(
+              'undo',
+            ) &&
+            Boolean(
+              editor
+                ?.can()
+                .undo(),
+            ),
+
+        execute:
+          () => {
+            void editor
+              ?.chain()
+              .focus()
+              .undo()
+              .run()
+          },
+      },
+    )
+
+  const redoCommand =
+    bindDirectCommand(
+      'redo',
+      {
+        isActive:
+          () =>
+            false,
+
+        canExecute:
+          () =>
+            hasCommandCapability(
+              'redo',
+            ) &&
+            Boolean(
+              editor
+                ?.can()
+                .redo(),
+            ),
+
+        execute:
+          () => {
+            void editor
+              ?.chain()
+              .focus()
+              .redo()
+              .run()
+          },
+      },
+    )
+
+  const boldCommand =
+    bindDirectCommand(
+      'bold',
+      {
+        isActive:
+          () =>
+            editor?.isActive(
+              'bold',
+            ) ??
+            false,
+
+        canExecute:
+          () =>
+            hasCommandCapability(
+              'bold',
+            ),
+
+        execute:
+          () => {
+            void editor
+              ?.chain()
+              .focus()
+              .toggleBold()
+              .run()
+          },
+      },
+    )
+
+  const italicCommand =
+    bindDirectCommand(
+      'italic',
+      {
+        isActive:
+          () =>
+            editor?.isActive(
+              'italic',
+            ) ??
+            false,
+
+        canExecute:
+          () =>
+            hasCommandCapability(
+              'italic',
+            ),
+
+        execute:
+          () => {
+            void editor
+              ?.chain()
+              .focus()
+              .toggleItalic()
+              .run()
+          },
+      },
+    )
+
+  const underlineCommand =
+    bindDirectCommand(
+      'underline',
+      {
+        isActive:
+          () =>
+            editor?.isActive(
+              'underline',
+            ) ??
+            false,
+
+        canExecute:
+          () =>
+            hasCommandCapability(
+              'underline',
+            ),
+
+        execute:
+          () => {
+            void editor
+              ?.chain()
+              .focus()
+              .toggleUnderline()
+              .run()
+          },
+      },
+    )
+
+  const strikeCommand =
+    bindDirectCommand(
+      'strike',
+      {
+        isActive:
+          () =>
+            editor?.isActive(
+              'strike',
+            ) ??
+            false,
+
+        canExecute:
+          () =>
+            hasCommandCapability(
+              'strike',
+            ),
+
+        execute:
+          () => {
+            void editor
+              ?.chain()
+              .focus()
+              .toggleStrike()
+              .run()
+          },
+      },
+    )
+
+  const blockquoteCommand =
+    bindDirectCommand(
+      'blockquote',
+      {
+        isActive:
+          () =>
+            editor?.isActive(
+              'blockquote',
+            ) ??
+            false,
+
+        canExecute:
+          () =>
+            hasCommandCapability(
+              'blockquote',
+            ),
+
+        execute:
+          () => {
+            void editor
+              ?.chain()
+              .focus()
+              .toggleBlockquote()
+              .run()
+          },
+      },
+    )
+
+  const horizontalRuleCommand =
+    bindDirectCommand(
+      'horizontalRule',
+      {
+        isActive:
+          () =>
+            false,
+
+        canExecute:
+          () =>
+            hasCommandCapability(
+              'horizontalRule',
+            ),
+
+        execute:
+          () => {
+            void editor
+              ?.chain()
+              .focus()
+              .setHorizontalRule()
+              .run()
+          },
+      },
+    )
+
+  const externalLinkCommand =
+    bindDirectCommand(
+      'externalLink',
+      {
+        isActive:
+          () =>
+            editor?.isActive(
+              'link',
+            ) ??
+            false,
+
+        canExecute:
+          () =>
+            hasCommandCapability(
+              'externalLink',
+            ) &&
+            Boolean(
+              onRequestExternalLink,
+            ),
+
+        execute:
+          () =>
+            onRequestExternalLink?.(),
+      },
+    )
+
+  const internalArtyLinkCommand =
+    bindDirectCommand(
+      'internalArtyLink',
+      {
+        isActive:
+          () =>
+            false,
+
+        canExecute:
+          () =>
+            !unavailable &&
+            hasCommandCapability(
+              'internalArtyLink',
+            ) &&
+            Boolean(
+              onRequestInternalLink,
+            ),
+
+        execute:
+          () =>
+            onRequestInternalLink?.(),
+      },
+    )
+
+  const artyReferenceCommand =
+    bindDirectCommand(
+      'artyReference',
+      {
+        isActive:
+          () =>
+            false,
+
+        canExecute:
+          () =>
+            !unavailable &&
+            hasCommandCapability(
+              'artyReference',
+            ) &&
+            Boolean(
+              onRequestReference,
+            ),
+
+        execute:
+          () =>
+            onRequestReference?.(),
+      },
+    )
+
+  const imageCommand =
+    bindDirectCommand(
+      'image',
+      {
+        isActive:
+          () =>
+            false,
+
+        canExecute:
+          () =>
+            !unavailable &&
+            hasCommandCapability(
+              'image',
+            ) &&
+            !imageBusy &&
+            Boolean(
+              onRequestImage,
+            ),
+
+        execute:
+          () =>
+            onRequestImage?.(),
+      },
+    )
+
+  const attachmentCommand =
+    bindDirectCommand(
+      'attachment',
+      {
+        isActive:
+          () =>
+            false,
+
+        canExecute:
+          () =>
+            !unavailable &&
+            hasCommandCapability(
+              'attachment',
+            ) &&
+            !attachmentBusy &&
+            Boolean(
+              onRequestAttachment,
+            ),
+
+        execute:
+          () =>
+            onRequestAttachment?.(),
+      },
+    )
+
+  const commentCommand =
+    bindDirectCommand(
+      'comment',
+      {
+        isActive:
+          () =>
+            editor?.isActive(
+              'artyCommentAnchor',
+            ) ??
+            false,
+
+        canExecute:
+          () =>
+            !unavailable &&
+            hasCommandCapability(
+              'comment',
+            ) &&
+            !commentBusy &&
+            Boolean(
+              onRequestComment,
+            ) &&
+            !(
+              editor
+                ?.state
+                .selection
+                .empty ??
+              true
+            ),
+
+        execute:
+          () =>
+            onRequestComment?.(),
+      },
+    )
+
+  const findReplaceCommand =
+    bindDirectCommand(
+      'findReplace',
+      {
+        isActive:
+          () =>
+            findReplaceOpen,
+
+        canExecute:
+          () =>
+            findReplaceEnabled &&
+            Boolean(
+              onRequestFindReplace,
+            ),
+
+        execute:
+          () =>
+            onRequestFindReplace?.(),
+      },
+    )
+
+  const clearFormattingCommand =
+    bindDirectCommand(
+      'clearFormatting',
+      {
+        isActive:
+          () =>
+            false,
+
+        canExecute:
+          () =>
+            hasCommandCapability(
+              'clearFormatting',
+            ),
+
+        execute:
+          clearInlineFormatting,
+      },
+    )
+
+  const expandCommand =
+    bindDirectCommand(
+      'expand',
+      {
+        isActive:
+          () =>
+            expanded,
+
+        canExecute:
+          () =>
+            hasCommandCapability(
+              'expand',
+            ),
+
+        execute:
+          () =>
+            onToggleExpanded?.(),
+      },
+    )
   const rowSx = {
     display:
       'flex',
@@ -1077,19 +1637,16 @@ export default function GovernedRichTextToolbar({
               'undo',
             ) && (
               <ToolbarIcon
-                label="Undo (Ctrl+Z)"
-                disabled={
-                  unavailable ||
-                  !editor
-                    ?.can()
-                    .undo()
+                label={
+                  commandTooltip(
+                    'undo',
+                  )
                 }
-                onClick={() =>
-                  void editor
-                    ?.chain()
-                    .focus()
-                    .undo()
-                    .run()
+                disabled={
+                  !undoCommand.canExecute()
+                }
+                onClick={
+                  undoCommand.execute
                 }
               >
                 <UndoRoundedIcon
@@ -1102,19 +1659,16 @@ export default function GovernedRichTextToolbar({
               'redo',
             ) && (
               <ToolbarIcon
-                label="Redo (Ctrl+Y / Ctrl+Shift+Z)"
-                disabled={
-                  unavailable ||
-                  !editor
-                    ?.can()
-                    .redo()
+                label={
+                  commandTooltip(
+                    'redo',
+                  )
                 }
-                onClick={() =>
-                  void editor
-                    ?.chain()
-                    .focus()
-                    .redo()
-                    .run()
+                disabled={
+                  !redoCommand.canExecute()
+                }
+                onClick={
+                  redoCommand.execute
                 }
               >
                 <RedoRoundedIcon
@@ -1313,22 +1867,19 @@ export default function GovernedRichTextToolbar({
               'bold',
             ) && (
               <IconToggle
-                label="Bold (Ctrl+B)"
-                selected={
-                  editor?.isActive(
+                label={
+                  commandTooltip(
                     'bold',
-                  ) ??
-                  false
+                  )
+                }
+                selected={
+                  boldCommand.isActive()
                 }
                 disabled={
-                  unavailable
+                  !boldCommand.canExecute()
                 }
-                onClick={() =>
-                  void editor
-                    ?.chain()
-                    .focus()
-                    .toggleBold()
-                    .run()
+                onClick={
+                  boldCommand.execute
                 }
               >
                 <FormatBoldRoundedIcon
@@ -1341,22 +1892,19 @@ export default function GovernedRichTextToolbar({
               'italic',
             ) && (
               <IconToggle
-                label="Italic (Ctrl+I)"
-                selected={
-                  editor?.isActive(
+                label={
+                  commandTooltip(
                     'italic',
-                  ) ??
-                  false
+                  )
+                }
+                selected={
+                  italicCommand.isActive()
                 }
                 disabled={
-                  unavailable
+                  !italicCommand.canExecute()
                 }
-                onClick={() =>
-                  void editor
-                    ?.chain()
-                    .focus()
-                    .toggleItalic()
-                    .run()
+                onClick={
+                  italicCommand.execute
                 }
               >
                 <FormatItalicRoundedIcon
@@ -1369,22 +1917,19 @@ export default function GovernedRichTextToolbar({
               'underline',
             ) && (
               <IconToggle
-                label="Underline (Ctrl+U)"
-                selected={
-                  editor?.isActive(
+                label={
+                  commandTooltip(
                     'underline',
-                  ) ??
-                  false
+                  )
+                }
+                selected={
+                  underlineCommand.isActive()
                 }
                 disabled={
-                  unavailable
+                  !underlineCommand.canExecute()
                 }
-                onClick={() =>
-                  void editor
-                    ?.chain()
-                    .focus()
-                    .toggleUnderline()
-                    .run()
+                onClick={
+                  underlineCommand.execute
                 }
               >
                 <FormatUnderlinedRoundedIcon
@@ -1397,22 +1942,19 @@ export default function GovernedRichTextToolbar({
               'strike',
             ) && (
               <IconToggle
-                label="Strikethrough"
-                selected={
-                  editor?.isActive(
+                label={
+                  commandTooltip(
                     'strike',
-                  ) ??
-                  false
+                  )
+                }
+                selected={
+                  strikeCommand.isActive()
                 }
                 disabled={
-                  unavailable
+                  !strikeCommand.canExecute()
                 }
-                onClick={() =>
-                  void editor
-                    ?.chain()
-                    .focus()
-                    .toggleStrike()
-                    .run()
+                onClick={
+                  strikeCommand.execute
                 }
               >
                 <StrikethroughSRoundedIcon
@@ -1434,7 +1976,11 @@ export default function GovernedRichTextToolbar({
               'textColor',
             ) && (
               <ToolbarIcon
-                label="Text color"
+                label={
+                  commandTooltip(
+                    'textColor',
+                  )
+                }
                 disabled={
                   unavailable
                 }
@@ -1459,7 +2005,11 @@ export default function GovernedRichTextToolbar({
               'highlight',
             ) && (
               <ToolbarIcon
-                label="Highlight color"
+                label={
+                  commandTooltip(
+                    'highlight',
+                  )
+                }
                 disabled={
                   unavailable
                 }
@@ -1605,7 +2155,11 @@ export default function GovernedRichTextToolbar({
                 spacing={0}
               >
                 <IconToggle
-                  label="Bulleted list"
+                  label={
+                  commandTooltip(
+                    'bulletList',
+                  )
+                }
                   selected={
                     editor?.isActive(
                       'bulletList',
@@ -1651,7 +2205,11 @@ export default function GovernedRichTextToolbar({
                 spacing={0}
               >
                 <IconToggle
-                  label="Numbered list"
+                  label={
+                  commandTooltip(
+                    'orderedList',
+                  )
+                }
                   selected={
                     editor?.isActive(
                       'orderedList',
@@ -1758,22 +2316,19 @@ export default function GovernedRichTextToolbar({
               'blockquote',
             ) && (
               <IconToggle
-                label="Block quote"
-                selected={
-                  editor?.isActive(
+                label={
+                  commandTooltip(
                     'blockquote',
-                  ) ??
-                  false
+                  )
+                }
+                selected={
+                  blockquoteCommand.isActive()
                 }
                 disabled={
-                  unavailable
+                  !blockquoteCommand.canExecute()
                 }
-                onClick={() =>
-                  void editor
-                    ?.chain()
-                    .focus()
-                    .toggleBlockquote()
-                    .run()
+                onClick={
+                  blockquoteCommand.execute
                 }
               >
                 <FormatQuoteRoundedIcon
@@ -1786,7 +2341,11 @@ export default function GovernedRichTextToolbar({
               'table',
             ) && (
               <ToolbarIcon
-                label="Insert table"
+                label={
+                  commandTooltip(
+                    'table',
+                  )
+                }
                 disabled={
                   unavailable
                 }
@@ -1810,16 +2369,16 @@ export default function GovernedRichTextToolbar({
               'horizontalRule',
             ) && (
               <ToolbarIcon
-                label="Horizontal rule"
-                disabled={
-                  unavailable
+                label={
+                  commandTooltip(
+                    'horizontalRule',
+                  )
                 }
-                onClick={() =>
-                  void editor
-                    ?.chain()
-                    .focus()
-                    .setHorizontalRule()
-                    .run()
+                disabled={
+                  !horizontalRuleCommand.canExecute()
+                }
+                onClick={
+                  horizontalRuleCommand.execute
                 }
               >
                 <HorizontalRuleRoundedIcon
@@ -1835,19 +2394,19 @@ export default function GovernedRichTextToolbar({
                 <ToolbarDivider />
 
                 <ToolbarIcon
-                  label="Insert or edit external link"
+                  label={
+                    commandTooltip(
+                      'externalLink',
+                    )
+                  }
                   disabled={
-                    unavailable ||
-                    !onRequestExternalLink
+                    !externalLinkCommand.canExecute()
                   }
                   active={
-                    editor?.isActive(
-                      'link',
-                    ) ??
-                    false
+                    externalLinkCommand.isActive()
                   }
-                  onClick={() =>
-                    onRequestExternalLink?.()
+                  onClick={
+                    externalLinkCommand.execute
                   }
                 >
                   <LinkRoundedIcon
@@ -1860,15 +2419,20 @@ export default function GovernedRichTextToolbar({
             {includes(
               'internalArtyLink',
             ) &&
-              referenceEnabled && (
+              hasCommandCapability(
+                'internalArtyLink',
+              ) && (
               <ToolbarIcon
-                label="Link to Arty Object"
-                disabled={
-                  unavailable ||
-                  !onRequestInternalLink
+                label={
+                  commandTooltip(
+                    'internalArtyLink',
+                  )
                 }
-                onClick={() =>
-                  onRequestInternalLink?.()
+                disabled={
+                  !internalArtyLinkCommand.canExecute()
+                }
+                onClick={
+                  internalArtyLinkCommand.execute
                 }
               >
                 <AccountTreeRoundedIcon
@@ -1880,15 +2444,20 @@ export default function GovernedRichTextToolbar({
             {includes(
               'artyReference',
             ) &&
-              referenceEnabled && (
+              hasCommandCapability(
+                'artyReference',
+              ) && (
               <ToolbarIcon
-                label="@ Reference"
-                disabled={
-                  unavailable ||
-                  !onRequestReference
+                label={
+                  commandTooltip(
+                    'artyReference',
+                  )
                 }
-                onClick={() =>
-                  onRequestReference?.()
+                disabled={
+                  !artyReferenceCommand.canExecute()
+                }
+                onClick={
+                  artyReferenceCommand.execute
                 }
               >
                 <AlternateEmailRoundedIcon
@@ -1899,16 +2468,20 @@ export default function GovernedRichTextToolbar({
             {includes(
               'image',
             ) &&
-              imageEnabled && (
+              hasCommandCapability(
+                'image',
+              ) && (
               <ToolbarIcon
-                label="Insert governed image"
-                disabled={
-                  unavailable ||
-                  imageBusy ||
-                  !onRequestImage
+                label={
+                  commandTooltip(
+                    'image',
+                  )
                 }
-                onClick={() =>
-                  onRequestImage?.()
+                disabled={
+                  !imageCommand.canExecute()
+                }
+                onClick={
+                  imageCommand.execute
                 }
               >
                 <ImageRoundedIcon
@@ -1918,18 +2491,74 @@ export default function GovernedRichTextToolbar({
             )}
 
             {includes(
+              'attachment',
+            ) &&
+              hasCommandCapability(
+                'attachment',
+              ) && (
+              <ToolbarIcon
+                label={
+                  commandTooltip(
+                    'attachment',
+                  )
+                }
+                disabled={
+                  !attachmentCommand.canExecute()
+                }
+                onClick={
+                  attachmentCommand.execute
+                }
+              >
+                <AttachFileRoundedIcon
+                  fontSize="small"
+                />
+              </ToolbarIcon>
+            )}
+
+            {includes(
+              'comment',
+            ) &&
+              hasCommandCapability(
+                'comment',
+              ) && (
+              <ToolbarIcon
+                label={
+                  commandTooltip(
+                    'comment',
+                  )
+                }
+                disabled={
+                  !commentCommand.canExecute()
+                }
+                active={
+                  commentCommand.isActive()
+                }
+                onClick={
+                  commentCommand.execute
+                }
+              >
+                <AddCommentRoundedIcon
+                  fontSize="small"
+                />
+              </ToolbarIcon>
+            )}
+            {includes(
               'clearFormatting',
             ) && (
               <>
                 <ToolbarDivider />
 
                 <ToolbarIcon
-                  label="Clear text formatting"
+                  label={
+                    commandTooltip(
+                      'clearFormatting',
+                    )
+                  }
                   disabled={
-                    unavailable
+                    !clearFormattingCommand.canExecute()
                   }
                   onClick={
-                    clearInlineFormatting
+                    clearFormattingCommand.execute
                   }
                 >
                   <FormatClearRoundedIcon
@@ -1942,7 +2571,9 @@ export default function GovernedRichTextToolbar({
             {includes(
               'expand',
             ) &&
-              onToggleExpanded && (
+              hasCommandCapability(
+                'expand',
+              ) && (
               <>
                 <ToolbarDivider />
 
@@ -1953,13 +2584,13 @@ export default function GovernedRichTextToolbar({
                       : 'Expand editor'
                   }
                   disabled={
-                    false
+                    !expandCommand.canExecute()
                   }
                   active={
-                    expanded
+                    expandCommand.isActive()
                   }
                   onClick={
-                    onToggleExpanded
+                    expandCommand.execute
                   }
                 >
                   {expanded
@@ -1977,11 +2608,20 @@ export default function GovernedRichTextToolbar({
               </>
             )}
 
-            {includes(
-              'wordCount',
+            {(
+              includes(
+                'wordCount',
+              ) ||
+              includes(
+                'findReplace',
+              )
             ) && (
               <ToolbarIcon
-                label="More"
+                label={
+                  commandTooltip(
+                    'wordCount',
+                  )
+                }
                 disabled={
                   false
                 }
@@ -2549,6 +3189,30 @@ export default function GovernedRichTextToolbar({
           )
         }
       >
+        {includes(
+          'findReplace',
+        ) && (
+          <MenuItem
+            selected={
+              findReplaceCommand.isActive()
+            }
+            disabled={
+              !findReplaceCommand.canExecute()
+            }
+            onClick={() => {
+              setMoreAnchor(
+                null,
+              )
+
+              findReplaceCommand.execute()
+            }}
+          >
+            {commandTooltip(
+              'findReplace',
+            )}
+          </MenuItem>
+        )}
+
         <MenuItem
           disabled
         >

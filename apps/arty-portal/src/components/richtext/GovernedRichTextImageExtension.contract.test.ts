@@ -194,7 +194,7 @@ describe(
         expect(
           editorSource,
         ).toContain(
-          'Insert Images',
+          'Upload New Image',
         )
 
         expect(
@@ -269,9 +269,11 @@ describe(
         )
 
         expect(
-          workspaceSource,
-        ).toContain(
-          'props.organizationId',
+          workspaceSource.match(
+            /imageAssets=\{\{\s*organizationId:\s*organizationId,\s*artifactId:\s*artifact\.artifactId,\s*\}\}/g,
+          ),
+        ).toHaveLength(
+          6,
         )
 
         expect(

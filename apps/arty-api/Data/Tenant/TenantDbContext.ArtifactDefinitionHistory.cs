@@ -35,6 +35,8 @@ public partial class TenantDbContext
         RejectArtifactRelationshipHistoryMutation();
         RejectArtifactLifecycleHistoryMutation();
         RejectArtifactUploadHistoryMutation();
+        EnforceOrganizationArtifactRichTextAttachmentInvariants();
+        EnforceGovernedRichTextCollaborationInvariants();
         EnforceAssessmentWorkflowInvariants();
         EnforceArtifactQuarantineInvariants();
         EnforceTechnologyRegistryInvariants();

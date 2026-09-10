@@ -111,6 +111,11 @@ public sealed partial class OrganizationArtifactTenantService
             artifact.Id,
             richTextIntent,
             cancellationToken);
+        await ValidateOrganizationArtifactRichTextCommentAnchorsAsync(
+            command.TargetOrganizationId,
+            artifact.Id,
+            richTextIntent,
+            cancellationToken);
         var configurationRequested =
             command.Configuration is not null ||
             command.RichText is not null;

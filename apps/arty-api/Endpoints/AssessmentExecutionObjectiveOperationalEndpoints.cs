@@ -128,6 +128,8 @@ public static class
                         service,
                     GovernedRichTextReferencePersistenceValidator
                         referenceValidator,
+                    GovernedRichTextEditLeaseTenantService
+                        editLeaseService,
                     CancellationToken cancellationToken) =>
                     await ExecuteAsync(
                         async () =>
@@ -135,6 +137,19 @@ public static class
                             await using var db =
                                 await resolver.CreateAsync(
                                     organizationId,
+                                    cancellationToken);
+
+                            await editLeaseService
+                                .RequireOwnedActiveAsync(
+                                    db,
+                                    organizationId,
+                                    GovernedRichTextEditLeaseResourceTypes
+                                        .AssessmentObjectiveNarrative,
+                                    assessmentNodeId,
+                                    assessmentId,
+                                    request.EditLeaseToken ??
+                                        Guid.Empty,
+                                    request.EditLeaseClientInstanceId,
                                     cancellationToken);
 
                             await referenceValidator
@@ -176,6 +191,8 @@ return Results.Ok(
                         service,
                     GovernedRichTextReferencePersistenceValidator
                         referenceValidator,
+                    GovernedRichTextEditLeaseTenantService
+                        editLeaseService,
                     CancellationToken cancellationToken) =>
                     await ExecuteAsync(
                         async () =>
@@ -183,6 +200,19 @@ return Results.Ok(
                             await using var db =
                                 await resolver.CreateAsync(
                                     organizationId,
+                                    cancellationToken);
+
+                            await editLeaseService
+                                .RequireOwnedActiveAsync(
+                                    db,
+                                    organizationId,
+                                    GovernedRichTextEditLeaseResourceTypes
+                                        .AssessmentObjectiveNarrative,
+                                    assessmentNodeId,
+                                    assessmentId,
+                                    request.EditLeaseToken ??
+                                        Guid.Empty,
+                                    request.EditLeaseClientInstanceId,
                                     cancellationToken);
 
                             await referenceValidator
@@ -294,6 +324,8 @@ return Results.Ok(
                         service,
                     GovernedRichTextReferencePersistenceValidator
                         referenceValidator,
+                    GovernedRichTextEditLeaseTenantService
+                        editLeaseService,
                     CancellationToken cancellationToken) =>
                     await ExecuteAsync(
                         async () =>
@@ -301,6 +333,19 @@ return Results.Ok(
                             await using var db =
                                 await resolver.CreateAsync(
                                     organizationId,
+                                    cancellationToken);
+
+                            await editLeaseService
+                                .RequireOwnedActiveAsync(
+                                    db,
+                                    organizationId,
+                                    GovernedRichTextEditLeaseResourceTypes
+                                        .AssessmentObjectiveNarrative,
+                                    assessmentNodeId,
+                                    assessmentId,
+                                    request.EditLeaseToken ??
+                                        Guid.Empty,
+                                    request.EditLeaseClientInstanceId,
                                     cancellationToken);
 
                             await referenceValidator
@@ -369,6 +414,25 @@ return Results.Ok(
         try
         {
             return await action();
+        }
+        catch (
+            GovernedRichTextEditLeaseTenantException
+                exception)
+        {
+            return Results.Json(
+                new
+                {
+                    error =
+                        exception.Message,
+
+                    code =
+                        exception.Code,
+
+                    lease =
+                        exception.Lease
+                },
+                statusCode:
+                    exception.StatusCode);
         }
         catch (
             GovernedRichTextReferenceTenantException

@@ -169,8 +169,8 @@ describe(
       () => {
         expect(
           artifactDetailsSource,
-        ).toContain(
-          'props.organizationId',
+        ).toMatch(
+          /createGovernedRichTextReferenceContext\(\{\s*organizationId:\s*organizationId,/,
         )
 
         expect(
