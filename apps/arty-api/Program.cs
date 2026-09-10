@@ -1204,6 +1204,7 @@ app.MapAssessmentFrameworkEndpoints();
 // Artifact endpoints
 app.MapArtifactsEndpoints();
 app.MapOrganizationArtifactLibraryEndpoints();
+app.MapOrganizationArtifactLibraryWorkflowEndpoints();
 app.MapArtifactEvidenceRequestEndpoints();
 app.MapOrganizationArtifactIngestionEndpoints();
 app.MapOrganizationArtifactRichTextAssetEndpoints();

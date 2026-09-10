@@ -31,6 +31,8 @@ import {
  deleteOrganizationArtifact,
  restoreDeletedOrganizationArtifact,
  restoreOrganizationArtifact,
+ getOrganizationArtifactLibrarySummary,
+ type OrganizationArtifactLibrarySummary,
  type OrganizationArtifactLibraryItem,
 } from "../../../../services/api/organizationArtifacts"
 
@@ -258,6 +260,16 @@ export default function ArtifactWorkspaceExperience(){
 
 
  const [
+  artifactSummary,
+  setArtifactSummary,
+ ] = useState<OrganizationArtifactLibrarySummary>({
+  totalArtifacts:0,
+  activeArtifacts:0,
+  draftArtifacts:0,
+  changesRequested:0,
+ })
+
+ const [
   showArchived,
   setShowArchived,
  ] = useState(
@@ -445,6 +457,7 @@ export default function ArtifactWorkspaceExperience(){
 
      const [
       workspaceResult,
+      summaryResult,
       definitionResult,
       applicabilityDefinitionResult,
      ] = await Promise.all([
@@ -503,6 +516,10 @@ export default function ArtifactWorkspaceExperience(){
        },
       ),
 
+      getOrganizationArtifactLibrarySummary(
+       organizationId,
+      ),
+
       listArtifactDefinitions(
         organizationId,
        ),
@@ -520,6 +537,10 @@ export default function ArtifactWorkspaceExperience(){
       workspaceResult.totalCount,
      )
 
+
+     setArtifactSummary(
+      summaryResult,
+     )
 
      setDefinitionInventory(
        definitionResult,
@@ -1349,6 +1370,9 @@ const filterOptions =
 
 
         <ArtifactInventoryLandingSummary
+         summary={
+          artifactSummary
+         }
 
 
 

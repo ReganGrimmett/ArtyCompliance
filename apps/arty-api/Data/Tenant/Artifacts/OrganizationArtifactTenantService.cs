@@ -252,117 +252,176 @@ public sealed partial class OrganizationArtifactTenantService
                                                 request.TargetOrganizationId &&
                                             association.IsActive),
 
-                            FrameworkId =
+                            DirectObjectiveMappingCount =
                                 _db
-                                    .ArtifactDefinitionFrameworkMappings
+                                    .OrganizationArtifactObjectiveMappings
                                     .Where(
                                         mapping =>
-                                            artifact
-                                                .ArtifactDefinitionVersionId
-                                                .HasValue &&
-                                            mapping
-                                                .ArtifactDefinitionVersionId ==
-                                                artifact
-                                                    .ArtifactDefinitionVersionId
-                                                    .Value)
-                                    .Join(
-                                        _db.Frameworks,
-                                        mapping =>
-                                            mapping.FrameworkId,
-                                        framework =>
-                                            framework.Id,
-                                        (
-                                            mapping,
-                                            framework
-                                        ) =>
-                                            new
-                                            {
-                                                Mapping =
-                                                    mapping,
-
-                                                Framework =
-                                                    framework
-                                            })
-                                    .OrderBy(
-                                        value =>
-                                            value.Framework.Name)
-                                    .ThenBy(
-                                        value =>
-                                            value.Framework.Id)
-                                    .Select(
-                                        value =>
-                                            (Guid?)
-                                            value.Framework.Id)
-                                    .FirstOrDefault(),
-
-                            FrameworkName =
-                                _db
-                                    .ArtifactDefinitionFrameworkMappings
-                                    .Where(
-                                        mapping =>
-                                            artifact
-                                                .ArtifactDefinitionVersionId
-                                                .HasValue &&
-                                            mapping
-                                                .ArtifactDefinitionVersionId ==
-                                                artifact
-                                                    .ArtifactDefinitionVersionId
-                                                    .Value)
-                                    .Join(
-                                        _db.Frameworks,
-                                        mapping =>
-                                            mapping.FrameworkId,
-                                        framework =>
-                                            framework.Id,
-                                        (
-                                            mapping,
-                                            framework
-                                        ) =>
-                                            new
-                                            {
-                                                Mapping =
-                                                    mapping,
-
-                                                Framework =
-                                                    framework
-                                            })
-                                    .OrderBy(
-                                        value =>
-                                            value.Framework.Name)
-                                    .ThenBy(
-                                        value =>
-                                            value.Framework.Id)
-                                    .Select(
-                                        value =>
-                                            value.Framework.Name)
-                                    .FirstOrDefault(),
-
-                            FrameworkVersionId =
-                                _db
-                                    .ArtifactDefinitionFrameworkMappings
-                                    .Where(
-                                        mapping =>
-                                            artifact
-                                                .ArtifactDefinitionVersionId
-                                                .HasValue &&
-                                            mapping
-                                                .ArtifactDefinitionVersionId ==
-                                                artifact
-                                                    .ArtifactDefinitionVersionId
-                                                    .Value)
-                                    .OrderBy(
-                                        mapping =>
-                                            mapping.FrameworkId)
-                                    .ThenBy(
-                                        mapping =>
-                                            mapping.FrameworkVersionId)
+                                            mapping.TargetOrganizationId ==
+                                                request.TargetOrganizationId &&
+                                            mapping.ArtifactId ==
+                                                artifact.Id)
                                     .Select(
                                         mapping =>
-                                            (Guid?)
-                                            mapping.FrameworkVersionId)
-                                    .FirstOrDefault(),
+                                            mapping.LogicalNodeId)
+                                    .Distinct()
+                                    .Count(),
 
-                            ObjectiveMappingCount =
+                            DirectFrameworkId =
+                                (
+                                    from mapping
+                                        in _db
+                                            .OrganizationArtifactObjectiveMappings
+                                    join framework
+                                        in _db.Frameworks
+                                        on mapping.FrameworkId
+                                        equals framework.Id
+                                    where
+                                        mapping.TargetOrganizationId ==
+                                            request.TargetOrganizationId &&
+                                        mapping.ArtifactId ==
+                                            artifact.Id
+                                    orderby
+                                        framework.Name,
+                                        mapping.FrameworkId,
+                                        mapping.FrameworkVersionId
+                                    select
+                                        (Guid?)
+                                        mapping.FrameworkId
+                                )
+                                .FirstOrDefault(),
+
+                            DirectFrameworkName =
+                                (
+                                    from mapping
+                                        in _db
+                                            .OrganizationArtifactObjectiveMappings
+                                    join framework
+                                        in _db.Frameworks
+                                        on mapping.FrameworkId
+                                        equals framework.Id
+                                    where
+                                        mapping.TargetOrganizationId ==
+                                            request.TargetOrganizationId &&
+                                        mapping.ArtifactId ==
+                                            artifact.Id
+                                    orderby
+                                        framework.Name,
+                                        mapping.FrameworkId,
+                                        mapping.FrameworkVersionId
+                                    select
+                                        framework.Name
+                                )
+                                .FirstOrDefault(),
+
+                            DirectFrameworkVersionId =
+                                (
+                                    from mapping
+                                        in _db
+                                            .OrganizationArtifactObjectiveMappings
+                                    join framework
+                                        in _db.Frameworks
+                                        on mapping.FrameworkId
+                                        equals framework.Id
+                                    where
+                                        mapping.TargetOrganizationId ==
+                                            request.TargetOrganizationId &&
+                                        mapping.ArtifactId ==
+                                            artifact.Id
+                                    orderby
+                                        framework.Name,
+                                        mapping.FrameworkId,
+                                        mapping.FrameworkVersionId
+                                    select
+                                        (Guid?)
+                                        mapping.FrameworkVersionId
+                                )
+                                .FirstOrDefault(),
+
+                            DefinitionFrameworkId =
+                                (
+                                    from mapping
+                                        in _db
+                                            .ArtifactDefinitionFrameworkMappings
+                                    join framework
+                                        in _db.Frameworks
+                                        on mapping.FrameworkId
+                                        equals framework.Id
+                                    where
+                                        artifact
+                                            .ArtifactDefinitionVersionId
+                                            .HasValue &&
+                                        mapping
+                                            .ArtifactDefinitionVersionId ==
+                                        artifact
+                                            .ArtifactDefinitionVersionId
+                                            .Value
+                                    orderby
+                                        framework.Name,
+                                        mapping.FrameworkId,
+                                        mapping.FrameworkVersionId
+                                    select
+                                        (Guid?)
+                                        mapping.FrameworkId
+                                )
+                                .FirstOrDefault(),
+
+                            DefinitionFrameworkName =
+                                (
+                                    from mapping
+                                        in _db
+                                            .ArtifactDefinitionFrameworkMappings
+                                    join framework
+                                        in _db.Frameworks
+                                        on mapping.FrameworkId
+                                        equals framework.Id
+                                    where
+                                        artifact
+                                            .ArtifactDefinitionVersionId
+                                            .HasValue &&
+                                        mapping
+                                            .ArtifactDefinitionVersionId ==
+                                        artifact
+                                            .ArtifactDefinitionVersionId
+                                            .Value
+                                    orderby
+                                        framework.Name,
+                                        mapping.FrameworkId,
+                                        mapping.FrameworkVersionId
+                                    select
+                                        framework.Name
+                                )
+                                .FirstOrDefault(),
+
+                            DefinitionFrameworkVersionId =
+                                (
+                                    from mapping
+                                        in _db
+                                            .ArtifactDefinitionFrameworkMappings
+                                    join framework
+                                        in _db.Frameworks
+                                        on mapping.FrameworkId
+                                        equals framework.Id
+                                    where
+                                        artifact
+                                            .ArtifactDefinitionVersionId
+                                            .HasValue &&
+                                        mapping
+                                            .ArtifactDefinitionVersionId ==
+                                        artifact
+                                            .ArtifactDefinitionVersionId
+                                            .Value
+                                    orderby
+                                        framework.Name,
+                                        mapping.FrameworkId,
+                                        mapping.FrameworkVersionId
+                                    select
+                                        (Guid?)
+                                        mapping.FrameworkVersionId
+                                )
+                                .FirstOrDefault(),
+
+                            DefinitionObjectiveMappingCount =
                                 _db
                                     .ArtifactDefinitionFrameworkMappings
                                     .Where(
@@ -372,9 +431,9 @@ public sealed partial class OrganizationArtifactTenantService
                                                 .HasValue &&
                                             mapping
                                                 .ArtifactDefinitionVersionId ==
-                                                artifact
-                                                    .ArtifactDefinitionVersionId
-                                                    .Value &&
+                                            artifact
+                                                .ArtifactDefinitionVersionId
+                                                .Value &&
                                             mapping.MappingScope ==
                                                 ArtifactDefinitionMappingScopes
                                                     .Node &&
@@ -392,14 +451,60 @@ public sealed partial class OrganizationArtifactTenantService
                                                                 .Value &&
                                                         node.IsAssessable &&
                                                         (
-                                                            node.CanonicalType == FrameworkNodeTypes.Objective ||
-                                                            node.CanonicalType == FrameworkNodeTypes.SubObjective
+                                                            node.CanonicalType ==
+                                                                FrameworkNodeTypes
+                                                                    .Objective ||
+                                                            node.CanonicalType ==
+                                                                FrameworkNodeTypes
+                                                                    .SubObjective
                                                         )))
                                     .Select(
                                         mapping =>
                                             mapping.LogicalNodeId)
                                     .Distinct()
                                     .Count()
+                        })
+                .Select(
+                    value =>
+                        new
+                        {
+                            value.Artifact,
+
+                            value.VersionCount,
+
+                            value.AssessmentUseCount,
+
+                            FrameworkId =
+                                value
+                                    .DirectObjectiveMappingCount >
+                                0
+                                    ? value.DirectFrameworkId
+                                    : value.DefinitionFrameworkId,
+
+                            FrameworkName =
+                                value
+                                    .DirectObjectiveMappingCount >
+                                0
+                                    ? value.DirectFrameworkName
+                                    : value.DefinitionFrameworkName,
+
+                            FrameworkVersionId =
+                                value
+                                    .DirectObjectiveMappingCount >
+                                0
+                                    ? value
+                                        .DirectFrameworkVersionId
+                                    : value
+                                        .DefinitionFrameworkVersionId,
+
+                            ObjectiveMappingCount =
+                                value
+                                    .DirectObjectiveMappingCount >
+                                0
+                                    ? value
+                                        .DirectObjectiveMappingCount
+                                    : value
+                                        .DefinitionObjectiveMappingCount
                         });
 
         if (search is not null)

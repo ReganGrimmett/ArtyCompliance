@@ -46,11 +46,13 @@ import {
   duplicateOrganizationArtifact,
   getOrganizationArtifact,
   restoreOrganizationArtifact,
+  transitionOrganizationArtifactLifecycle,
 } from '../../../../services/api/organizationArtifacts'
 
 import type {
   OrganizationArtifactDetail,
   OrganizationArtifactLibraryItem,
+  OrganizationArtifactReviewAction,
 } from '../../../../services/api/organizationArtifacts'
 
 import {
@@ -74,6 +76,10 @@ import ArtifactWorkspaceOverview from './ArtifactWorkspaceOverview'
 import ArtifactControlMappingsShell from './ArtifactControlMappingsShell'
 import ArtifactAssessmentsUsingWorkspace from './ArtifactAssessmentsUsingWorkspace'
 import ArtifactDetailsRichTextWorkspace from './ArtifactDetailsRichTextWorkspace'
+import ArtifactOrganizationReviewActions from './ArtifactOrganizationReviewActions'
+import ArtifactVersionHistoryWorkspace from './ArtifactVersionHistoryWorkspace'
+import OrganizationArtifactReviewDialog from './OrganizationArtifactReviewDialog'
+
 import OrganizationArtifactDuplicateDialog from './OrganizationArtifactDuplicateDialog'
 
 import OrganizationArtifactLifecycleDialog from './OrganizationArtifactLifecycleDialog'
@@ -275,6 +281,15 @@ const [
   ] =
     useState<
       string | null
+    >(null)
+
+  const [
+    reviewAction,
+    setReviewAction,
+  ] =
+    useState<
+      OrganizationArtifactReviewAction |
+      null
     >(null)
 
   const [
@@ -514,6 +529,80 @@ const [
       }
 
       setLifecycleAction(
+        null,
+      )
+
+      await refresh()
+    } catch (caught) {
+      setLifecycleError(
+        mutationMessage(
+          caught,
+        ),
+      )
+    } finally {
+      setLifecycleBusy(
+        false,
+      )
+    }
+  }
+
+  async function applyReviewLifecycle(
+    action:
+      OrganizationArtifactReviewAction,
+    reason = '',
+  ) {
+    const artifact =
+      detail?.artifact
+
+    if (
+      !organizationId ||
+      !artifact ||
+      artifact.isArchived ||
+      artifact.isDeleted ||
+      lifecycleBusy
+    ) {
+      return
+    }
+
+    setLifecycleBusy(
+      true,
+    )
+
+    setLifecycleError(
+      null,
+    )
+
+    setLifecycleMessage(
+      null,
+    )
+
+    try {
+      await transitionOrganizationArtifactLifecycle(
+        organizationId,
+        artifact.artifactId,
+        action,
+        artifact.concurrencyToken,
+        reason.trim() ||
+          null,
+      )
+
+      const message =
+        action ===
+          'review'
+          ? 'Artifact sent to review successfully.'
+          : action ===
+              'request-changes'
+            ? 'Artifact changes requested successfully.'
+            : action ===
+                'reject'
+              ? 'Artifact declined successfully.'
+              : 'Artifact approved successfully.'
+
+      setLifecycleMessage(
+        message,
+      )
+
+      setReviewAction(
         null,
       )
 
@@ -774,6 +863,37 @@ const [
               >
                 Duplicate
               </Button>
+            )}
+            {artifact &&
+              !artifact.isArchived &&
+              !artifact.isDeleted && (
+              <ArtifactOrganizationReviewActions
+                status={
+                  artifact.status
+                }
+                canSubmit={
+                  canMutateArtifact
+                }
+                canReview={
+                  canGovernArtifact
+                }
+                disabled={
+                  loading ||
+                  lifecycleBusy ||
+                  duplicateBusy
+                }
+                onAction={
+                  action => {
+                    setLifecycleError(
+                      null,
+                    )
+
+                    setReviewAction(
+                      action,
+                    )
+                  }
+                }
+              />
             )}
             {artifact &&
               canMutateArtifact &&
@@ -1311,63 +1431,14 @@ const [
             )}
             {activeTab ===
               'versions' && (
-              <Card variant="outlined">
-                <CardContent>
-                  <Stack spacing={2}>
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        fontWeight:
-                          800,
-                      }}
-                    >
-                      Versions
-                    </Typography>
-
-                    <Alert severity="info">
-                      Full version history is completed later in Step 236L. This surface currently exposes the canonical version projection without inventing mutable version history.
-                    </Alert>
-
-                    <Box
-                      sx={{
-                        display:
-                          'grid',
-                        gridTemplateColumns: {
-                          xs:
-                            '1fr',
-                          md:
-                            'repeat(3,minmax(0,1fr))',
-                        },
-                        gap:
-                          2,
-                      }}
-                    >
-                      <MetadataItem
-                        label="Version Count"
-                        value={
-                          artifact.versionCount
-                        }
-                      />
-
-                      <MetadataItem
-                        label="Current Version"
-                        value={
-                          artifact.currentVersionId ??
-                          'None'
-                        }
-                      />
-
-                      <MetadataItem
-                        label="Current Finalized Version"
-                        value={
-                          artifact.currentFinalizedVersionId ??
-                          'None'
-                        }
-                      />
-                    </Box>
-                  </Stack>
-                </CardContent>
-              </Card>
+              <ArtifactVersionHistoryWorkspace
+                organizationId={
+                  organizationId
+                }
+                artifact={
+                  artifact
+                }
+              />
             )}
           </>
         )}
@@ -1397,6 +1468,57 @@ const [
             }
           />
         )}
+        <OrganizationArtifactReviewDialog
+          key={
+            reviewAction ??
+            'artifact-review-closed'
+          }
+          open={
+            reviewAction !==
+            null
+          }
+          action={
+            reviewAction
+          }
+          artifactName={
+            artifact?.name ??
+            'Artifact'
+          }
+          busy={
+            lifecycleBusy
+          }
+          error={
+            lifecycleError
+          }
+          onCancel={() => {
+            if (
+              lifecycleBusy
+            ) {
+              return
+            }
+
+            setReviewAction(
+              null,
+            )
+
+            setLifecycleError(
+              null,
+            )
+          }}
+          onConfirm={
+            reason => {
+              if (!reviewAction) {
+                return
+              }
+
+              void applyReviewLifecycle(
+                reviewAction,
+                reason,
+              )
+            }
+          }
+        />
+
         <OrganizationArtifactLifecycleDialog
           key={
             lifecycleAction ??

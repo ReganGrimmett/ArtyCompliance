@@ -243,6 +243,38 @@ export type OrganizationArtifactLifecycleMutationResult = {
   concurrencyToken: string
 }
 
+export type OrganizationArtifactLibrarySummary = {
+  totalArtifacts: number
+  activeArtifacts: number
+  draftArtifacts: number
+  changesRequested: number
+}
+
+export type OrganizationArtifactReviewAction =
+  | 'review'
+  | 'request-changes'
+  | 'reject'
+  | 'approve'
+
+export type OrganizationArtifactVersionHistoryItem = {
+  versionId: string
+  artifactId: string
+  versionNumber: number
+  lifecycleState: string
+  storageState: string
+  fileName: string
+  contentType: string
+  fileSizeBytes: number
+  sha256Hash: string
+  notes: string | null
+  createdBy: string | null
+  createdAtUtc: string
+  finalizedAtUtc: string | null
+  finalizedByUserId: string | null
+  replacesVersionId: string | null
+  replacementReason: string | null
+}
+
 export type OrganizationArtifactDetail = {
   artifact:
     OrganizationArtifactLibraryItem
@@ -534,6 +566,67 @@ export async function updateOrganizationArtifact(
         artifactId,
       ),
       request,
+    )
+
+  return response.data
+}
+
+export async function getOrganizationArtifactLibrarySummary(
+  organizationId: string,
+) {
+  const response =
+    await apiClient.get<
+      OrganizationArtifactLibrarySummary
+    >(
+      `${organizationArtifactLibraryBase(
+        organizationId,
+      )}/summary`,
+    )
+
+  return response.data
+}
+
+export async function transitionOrganizationArtifactLifecycle(
+  organizationId: string,
+  artifactId: string,
+  action:
+    OrganizationArtifactReviewAction,
+  expectedConcurrencyToken: string,
+  reason: string | null,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactLifecycleMutationResult
+    >(
+      `${organizationArtifactLibraryItemRoute(
+        organizationId,
+        artifactId,
+      )}/${action}`,
+      {
+        expectedConcurrencyToken,
+        reason,
+      },
+    )
+
+  return response.data
+}
+
+export async function listOrganizationArtifactVersions(
+  organizationId: string,
+  artifactId: string,
+  signal?: AbortSignal,
+) {
+  const response =
+    await apiClient.get<
+      OrganizationArtifactVersionHistoryItem[]
+    >(
+      `${organizationArtifactLibraryItemRoute(
+        organizationId,
+        artifactId,
+      )}/versions`,
+      {
+        signal,
+      },
     )
 
   return response.data

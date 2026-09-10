@@ -1,14 +1,16 @@
-import FilterAltOutlinedIcon from '@mui/icons-material/FilterAltOutlined'
-import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined'
-import ViewModuleOutlinedIcon from '@mui/icons-material/ViewModuleOutlined'
+import type {
+  ReactNode,
+} from 'react'
 
 import {
   Box,
-  Chip,
   Paper,
-  Stack,
   Typography,
 } from '@mui/material'
+
+import type {
+  OrganizationArtifactLibrarySummary,
+} from '../../../../services/api/organizationArtifacts'
 
 import type {
   ArtifactCardSize,
@@ -16,6 +18,14 @@ import type {
 } from './ArtifactInventoryToolbar'
 
 type Props = {
+  summary:
+    OrganizationArtifactLibrarySummary
+
+  /*
+   * Retained as presentation/query inputs because the parent
+   * workspace owns these values. They intentionally do not drive
+   * operational widget counts.
+   */
   totalCount: number
   loadedCount: number
   page: number
@@ -28,7 +38,7 @@ type Props = {
 
 type MetricProps = {
   label: string
-  value: string | number
+  value: ReactNode
   description: string
 }
 
@@ -38,18 +48,8 @@ function Metric(
   return (
     <Box
       sx={{
-        minWidth: 0,
-        px: {
-          xs: 1.75,
-          md: 2,
-        },
-        py: 1.6,
-        border: 1,
-        borderColor:
-          'divider',
-        borderRadius: 2,
-        bgcolor:
-          'background.default',
+        minWidth:
+          0,
       }}
     >
       <Typography
@@ -58,10 +58,12 @@ function Metric(
         sx={{
           display:
             'block',
+          mb:
+            0.45,
           fontWeight:
-            750,
+            700,
           letterSpacing:
-            '0.025em',
+            0.35,
           textTransform:
             'uppercase',
         }}
@@ -70,25 +72,13 @@ function Metric(
       </Typography>
 
       <Typography
-        variant="h6"
+        variant="h4"
         sx={{
-          mt: 0.35,
           fontWeight:
-            850,
+            800,
           lineHeight:
-            1.2,
-          overflow:
-            'hidden',
-          textOverflow:
-            'ellipsis',
-          whiteSpace:
-            'nowrap',
+            1.1,
         }}
-        title={
-          String(
-            props.value,
-          )
-        }
       >
         {props.value}
       </Typography>
@@ -99,7 +89,8 @@ function Metric(
         sx={{
           display:
             'block',
-          mt: 0.35,
+          mt:
+            0.5,
           lineHeight:
             1.4,
         }}
@@ -110,238 +101,47 @@ function Metric(
   )
 }
 
-function capitalize(
-  value: string,
-) {
-  if (!value) {
-    return value
-  }
-
-  return (
-    value.charAt(0)
-      .toUpperCase() +
-    value.slice(1)
-  )
-}
-
 export default function ArtifactInventoryLandingSummary(
   props: Props,
 ) {
-  const hasResult =
-    props.loadedCount >
-    0
-
-  const firstVisible =
-    hasResult
-      ? (
-          props.page *
-            props.pageSize
-        ) + 1
-      : 0
-
-  const lastVisible =
-    hasResult
-      ? Math.min(
-          firstVisible +
-            props.loadedCount -
-            1,
-          props.totalCount,
-        )
-      : 0
-
-  const resultLabel =
-    props.searchActive ||
-    props.filterCount >
-      0
-      ? 'Matching Artifacts'
-      : 'Total Artifacts'
-
-  const resultDescription =
-    props.searchActive ||
-    props.filterCount >
-      0
-      ? 'Authoritative server result after the current query'
-      : 'Organization Artifacts in the current library scope'
-
-  const pageValue =
-    hasResult
-      ? `${firstVisible}-${lastVisible}`
-      : '0'
-
-  const presentation =
-    props.viewMode ===
-      'table'
-      ? 'List view'
-      : `${capitalize(
-          props.cardSize,
-        )} cards`
-
-  const queryState =
-    [
-      props.searchActive
-        ? 'Search active'
-        : null,
-
-      props.filterCount >
-      0
-        ? `${props.filterCount} filter${
-            props.filterCount ===
-            1
-              ? ''
-              : 's'
-          }`
-        : null,
-    ]
-      .filter(Boolean)
-      .join(' / ') ||
-    'No filters applied'
-
   return (
     <Paper
       variant="outlined"
       data-testid="artifact-enterprise-library-summary"
+      aria-label="Organization Artifact operational summary"
       sx={{
         p: {
-          xs: 2,
-          md: 2.5,
+          xs:
+            2,
+          md:
+            2.5,
         },
-        borderRadius: 3,
-        overflow:
-          'hidden',
+        borderRadius:
+          3,
       }}
     >
-      <Stack
-        direction={{
-          xs:
-            'column',
-          md:
-            'row',
-        }}
-        spacing={2}
+      <Typography
+        variant="h5"
         sx={{
-          alignItems: {
-            xs:
-              'stretch',
-            md:
-              'flex-start',
-          },
-          justifyContent:
-            'space-between',
+          fontWeight:
+            800,
         }}
       >
-        <Stack
-          direction="row"
-          spacing={1.5}
-          sx={{
-            minWidth:
-              0,
-            alignItems:
-              'flex-start',
-          }}
-        >
-          <Box
-            sx={{
-              width:
-                46,
-              height:
-                46,
-              borderRadius:
-                2.25,
-              display:
-                'grid',
-              placeItems:
-                'center',
-              bgcolor:
-                'action.hover',
-              color:
-                'primary.main',
-              flexShrink:
-                0,
-            }}
-          >
-            <Inventory2OutlinedIcon />
-          </Box>
+        Organization Artifact Library
+      </Typography>
 
-          <Box
-            sx={{
-              minWidth:
-                0,
-            }}
-          >
-            <Typography
-              variant="h5"
-              sx={{
-                fontWeight:
-                  850,
-                lineHeight:
-                  1.2,
-              }}
-            >
-              Organization Artifact Library
-            </Typography>
-
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{
-                mt:
-                  0.65,
-                maxWidth:
-                  920,
-                lineHeight:
-                  1.6,
-              }}
-            >
-              One canonical inventory of Organization-owned Artifacts. Search, filtering, sorting, lifecycle scope, and pagination remain server-backed.
-            </Typography>
-          </Box>
-        </Stack>
-
-        <Stack
-          direction="row"
-          spacing={0.75}
-          useFlexGap
-          sx={{
-            flexWrap:
-              'wrap',
-            justifyContent: {
-              md:
-                'flex-end',
-            },
-          }}
-        >
-          <Chip
-            size="small"
-            variant="outlined"
-            icon={
-              <Inventory2OutlinedIcon />
-            }
-            label="Canonical Organization Artifacts"
-          />
-
-          <Chip
-            size="small"
-            variant="outlined"
-            icon={
-              <FilterAltOutlinedIcon />
-            }
-            label={
-              queryState
-            }
-          />
-
-          <Chip
-            size="small"
-            variant="outlined"
-            icon={
-              <ViewModuleOutlinedIcon />
-            }
-            label={
-              presentation
-            }
-          />
-        </Stack>
-      </Stack>
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{
+          mt:
+            0.5,
+          maxWidth:
+            900,
+        }}
+      >
+        Organization-wide operational counts are derived from the canonical Artifact Library and are independent of the current search, filters, page, or presentation mode.
+      </Typography>
 
       <Box
         sx={{
@@ -350,65 +150,55 @@ export default function ArtifactInventoryLandingSummary(
           gridTemplateColumns: {
             xs:
               'repeat(2,minmax(0,1fr))',
-            lg:
+            md:
               'repeat(4,minmax(0,1fr))',
           },
           gap:
-            1.25,
+            2,
           mt:
+            2.5,
+          pt:
             2.25,
+          borderTop:
+            1,
+          borderColor:
+            'divider',
         }}
       >
         <Metric
-          label={
-            resultLabel
-          }
+          label="Total Artifacts"
           value={
-            props.totalCount
+            props.summary
+              .totalArtifacts
           }
-          description={
-            resultDescription
-          }
+          description="All Organization Artifacts except deleted recovery records."
         />
 
         <Metric
-          label="Current Page"
+          label="Active Artifacts"
           value={
-            pageValue
+            props.summary
+              .activeArtifacts
           }
-          description={
-            props.totalCount >
-            0
-              ? `of ${props.totalCount} result${
-                  props.totalCount ===
-                  1
-                    ? ''
-                    : 's'
-                }`
-              : 'No Artifact rows are currently returned'
-          }
+          description="Non-deleted, non-archived Artifacts currently active in the Organization Library."
         />
 
         <Metric
-          label="Presentation"
+          label="Draft Artifacts"
           value={
-            presentation
+            props.summary
+              .draftArtifacts
           }
-          description="User presentation preference only"
+          description="Active Artifacts in the canonical Pending working state."
         />
 
         <Metric
-          label="Query State"
+          label="Change Requested"
           value={
-            props.searchActive ||
-            props.filterCount >
-              0
-              ? 'Filtered'
-              : 'All'
+            props.summary
+              .changesRequested
           }
-          description={
-            queryState
-          }
+          description="Active Artifacts currently requiring requested changes before approval."
         />
       </Box>
     </Paper>

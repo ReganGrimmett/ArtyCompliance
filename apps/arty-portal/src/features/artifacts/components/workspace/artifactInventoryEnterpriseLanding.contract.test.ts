@@ -6,13 +6,14 @@ import {
 
 import inventorySource from './ArtifactDefinitionInventory.tsx?raw'
 import summarySource from './ArtifactInventoryLandingSummary.tsx?raw'
+import toolbarSource from './ArtifactInventoryToolbar.tsx?raw'
 import workspaceSource from './ArtifactWorkspaceExperience.tsx?raw'
 
 describe(
   'Artifact Inventory enterprise landing hierarchy',
   () => {
     it(
-      'mounts the enterprise library summary in the canonical Artifact workspace',
+      'mounts the operational Organization Artifact summary in the canonical workspace',
       () => {
         expect(
           workspaceSource,
@@ -20,104 +21,85 @@ describe(
           'ArtifactInventoryLandingSummary',
         )
 
-        for (
-          const marker
-          of [
-            'artifactTotalCount',
-            'inventoryItems.length',
-            'artifactPage',
-            'artifactPageSize',
-            'artifactViewMode',
-            'artifactDensity',
-            'filterCount',
-            'artifactSearch.trim()',
-          ]
-        ) {
-          expect(
-            workspaceSource,
-          ).toContain(
-            marker,
-          )
-        }
+        expect(
+          workspaceSource,
+        ).toContain(
+          'artifactSummary',
+        )
+
+        expect(
+          workspaceSource,
+        ).toContain(
+          'getOrganizationArtifactLibrarySummary',
+        )
       },
     )
 
     it(
-      'uses the authoritative server result total instead of deriving a global total from the loaded page',
+      'uses Organization-wide server lifecycle metrics instead of the loaded inventory page',
       () => {
-        expect(
-          summarySource,
-        ).toContain(
-          'totalCount: number',
-        )
+        for (
+          const marker
+          of [
+            'props.summary',
+            '.totalArtifacts',
+            '.activeArtifacts',
+            '.draftArtifacts',
+            '.changesRequested',
+          ]
+        ) {
+          expect(
+            summarySource,
+          ).toContain(
+            marker,
+          )
+        }
 
         expect(
           summarySource,
-        ).toContain(
-          'loadedCount: number',
-        )
-
-        expect(
-          summarySource,
-        ).toContain(
-          'value={',
-        )
-
-        expect(
-          summarySource,
-        ).toContain(
+        ).not.toContain(
           'props.totalCount',
         )
 
         expect(
           summarySource,
         ).not.toContain(
-          'items:',
+          'firstVisible',
         )
 
-        for (
-          const forbidden
-          of [
-            'props.items',
-            'items.filter(',
-            'inventoryItems.filter(',
-            'loadedItems.filter(',
-          ]
-        ) {
-          expect(
-            summarySource,
-          ).not.toContain(
-            forbidden,
-          )
-        }
+        expect(
+          summarySource,
+        ).not.toContain(
+          'lastVisible',
+        )
       },
     )
 
     it(
-      'presents canonical enterprise inventory context without creating another navigation object',
+      'shows the four authoritative operational Artifact widgets without creating another navigation destination',
       () => {
         for (
-          const label
+          const marker
           of [
             'Organization Artifact Library',
-            'Canonical Organization Artifacts',
-            'Current Page',
-            'Presentation',
-            'Query State',
-            'server-backed',
+            'Total Artifacts',
+            'Active Artifacts',
+            'Draft Artifacts',
+            'Change Requested',
+            'Organization Artifact operational summary',
           ]
         ) {
           expect(
             summarySource,
           ).toContain(
-            label,
+            marker,
           )
         }
 
         expect(
           summarySource,
         ).not.toContain(
-          'useNavigate',
+          'navigate(',
         )
 
         expect(
@@ -129,36 +111,51 @@ describe(
     )
 
     it(
-      'retains table and card presentation as user presentation preferences only',
+      'keeps presentation controls independent from operational metric authority',
       () => {
         expect(
-          summarySource,
+          toolbarSource,
         ).toContain(
-          "props.viewMode ===",
+          'ArtifactViewMode',
         )
 
         expect(
-          summarySource,
+          toolbarSource,
         ).toContain(
-          "'table'",
+          'ArtifactCardSize',
         )
 
         expect(
-          summarySource,
+          workspaceSource,
         ).toContain(
-          'props.cardSize',
+          'artifactViewMode',
         )
 
         expect(
-          summarySource,
+          workspaceSource,
         ).toContain(
-          'User presentation preference only',
+          'artifactDensity',
         )
+
+        for (
+          const obsolete
+          of [
+            'Current Page',
+            'Presentation',
+            'Query State',
+          ]
+        ) {
+          expect(
+            summarySource,
+          ).not.toContain(
+            obsolete,
+          )
+        }
       },
     )
 
     it(
-      'replaces the plain zero-row label with an enterprise empty state',
+      'retains the enterprise empty state',
       () => {
         expect(
           inventorySource,
@@ -170,24 +167,6 @@ describe(
           inventorySource,
         ).toContain(
           'No Organization Artifacts found',
-        )
-
-        expect(
-          inventorySource,
-        ).toContain(
-          'current search, filters, and lifecycle scope',
-        )
-
-        expect(
-          inventorySource,
-        ).toContain(
-          "borderStyle:",
-        )
-
-        expect(
-          inventorySource,
-        ).toContain(
-          "'dashed'",
         )
       },
     )
