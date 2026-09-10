@@ -289,6 +289,269 @@ public sealed class
 
     [Fact]
     public async Task
+        ReplaceApplicability_ApprovedArtifact_ReturnsPublicationToDraft()
+    {
+        await using var db =
+            CreateDb();
+
+        var target =
+            Guid.NewGuid();
+
+        var actor =
+            DirectActor(
+                target);
+
+        var configuration =
+            new ArtifactApplicabilityConfigurationTenantService(
+                db);
+
+        var environment =
+            await configuration.CreateDefinitionAsync(
+                new(
+                    target,
+                    "Environment",
+                    null,
+                    ArtifactApplicabilitySelectionModes.Single,
+                    0,
+                    actor));
+
+        var production =
+            await configuration.CreateValueAsync(
+                new(
+                    target,
+                    environment.Id,
+                    "Production",
+                    null,
+                    0,
+                    actor));
+
+        var service =
+            new OrganizationArtifactTenantService(
+                db);
+
+        var artifact =
+            await CreateArtifactAsync(
+                service,
+                target,
+                actor,
+                "Approved Evidence",
+                null);
+
+        var stored =
+            await db.Artifacts
+                .SingleAsync(
+                    value =>
+                        value.Id ==
+                            artifact.ArtifactId);
+
+        stored.PublicationState =
+            OrganizationArtifactPublicationStates
+                .Approved;
+
+        await db.SaveChangesAsync();
+
+        var replaced =
+            await service.ReplaceApplicabilityAsync(
+                new(
+                    target,
+                    artifact.ArtifactId,
+                    stored.ConcurrencyToken,
+                    new[]
+                    {
+                        new OrganizationArtifactApplicabilitySelectionInput(
+                            environment.Id,
+                            new[]
+                            {
+                                production.Id
+                            })
+                    },
+                    actor));
+
+        Assert.Equal(
+            OrganizationArtifactPublicationStates
+                .Draft,
+            stored.PublicationState);
+
+        Assert.Equal(
+            stored.ConcurrencyToken,
+            replaced.ConcurrencyToken);
+
+        Assert.Single(
+            replaced.Applicability);
+    }
+
+    [Fact]
+    public async Task
+        ReplaceApplicability_PendingPublication_RejectsChangedSelection()
+    {
+        await using var db =
+            CreateDb();
+
+        var target =
+            Guid.NewGuid();
+
+        var actor =
+            DirectActor(
+                target);
+
+        var configuration =
+            new ArtifactApplicabilityConfigurationTenantService(
+                db);
+
+        var environment =
+            await configuration.CreateDefinitionAsync(
+                new(
+                    target,
+                    "Environment",
+                    null,
+                    ArtifactApplicabilitySelectionModes.Single,
+                    0,
+                    actor));
+
+        var production =
+            await configuration.CreateValueAsync(
+                new(
+                    target,
+                    environment.Id,
+                    "Production",
+                    null,
+                    0,
+                    actor));
+
+        var service =
+            new OrganizationArtifactTenantService(
+                db);
+
+        var artifact =
+            await CreateArtifactAsync(
+                service,
+                target,
+                actor,
+                "Pending Evidence",
+                null);
+
+        var stored =
+            await db.Artifacts
+                .SingleAsync(
+                    value =>
+                        value.Id ==
+                            artifact.ArtifactId);
+
+        stored.PublicationState =
+            OrganizationArtifactPublicationStates
+                .PendingApproval;
+
+        await db.SaveChangesAsync();
+
+        var exception =
+            await Assert.ThrowsAsync<
+                OrganizationArtifactTenantException>(
+                () =>
+                    service.ReplaceApplicabilityAsync(
+                        new(
+                            target,
+                            artifact.ArtifactId,
+                            stored.ConcurrencyToken,
+                            new[]
+                            {
+                                new OrganizationArtifactApplicabilitySelectionInput(
+                                    environment.Id,
+                                    new[]
+                                    {
+                                        production.Id
+                                    })
+                            },
+                            actor)));
+
+        Assert.Equal(
+            "artifact.publication.review_lock",
+            exception.Code);
+
+        Assert.Equal(
+            409,
+            exception.StatusCode);
+
+        Assert.Equal(
+            OrganizationArtifactPublicationStates
+                .PendingApproval,
+            stored.PublicationState);
+
+        Assert.Empty(
+            await db
+                .OrganizationArtifactApplicabilitySelections
+                .Where(
+                    value =>
+                        value.ArtifactId ==
+                            artifact.ArtifactId)
+                .ToArrayAsync());
+    }
+
+    [Fact]
+    public async Task
+        ReplaceApplicability_PendingPublication_AllowsIdempotentNoOp()
+    {
+        await using var db =
+            CreateDb();
+
+        var target =
+            Guid.NewGuid();
+
+        var actor =
+            DirectActor(
+                target);
+
+        var service =
+            new OrganizationArtifactTenantService(
+                db);
+
+        var artifact =
+            await CreateArtifactAsync(
+                service,
+                target,
+                actor,
+                "Pending Idempotent Evidence",
+                null);
+
+        var stored =
+            await db.Artifacts
+                .SingleAsync(
+                    value =>
+                        value.Id ==
+                            artifact.ArtifactId);
+
+        stored.PublicationState =
+            OrganizationArtifactPublicationStates
+                .PendingApproval;
+
+        await db.SaveChangesAsync();
+
+        var originalToken =
+            stored.ConcurrencyToken;
+
+        var result =
+            await service.ReplaceApplicabilityAsync(
+                new(
+                    target,
+                    artifact.ArtifactId,
+                    originalToken,
+                    Array.Empty<
+                        OrganizationArtifactApplicabilitySelectionInput>(),
+                    actor));
+
+        Assert.Equal(
+            originalToken,
+            result.ConcurrencyToken);
+
+        Assert.Equal(
+            OrganizationArtifactPublicationStates
+                .PendingApproval,
+            stored.PublicationState);
+
+        Assert.Empty(
+            result.Applicability);
+    }
+    [Fact]
+    public async Task
         ReplaceApplicability_RejectsStaleArtifactToken()
     {
         await using var db =

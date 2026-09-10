@@ -487,6 +487,9 @@ public sealed partial class OrganizationArtifactTenantService
                 "Artifact mappings changed since they were loaded. Reload before retrying.");
         }
 
+        EnsureOrganizationArtifactPublicationMutable(
+            artifact);
+
         return artifact;
     }
 
@@ -506,6 +509,9 @@ public sealed partial class OrganizationArtifactTenantService
             Artifact artifact,
             DateTime now)
     {
+        MarkOrganizationArtifactPublicationDraft(
+            artifact);
+
         artifact.UpdatedAtUtc =
             now;
 

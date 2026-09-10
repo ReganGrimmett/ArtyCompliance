@@ -1,5 +1,3 @@
-// Step 237H: canonical Organization Artifact version history workspace.
-
 import {
   useCallback,
   useEffect,
@@ -10,6 +8,7 @@ import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
 
 import {
   Alert,
+  Box,
   Button,
   Chip,
   CircularProgress,
@@ -25,11 +24,14 @@ import {
 } from '@mui/material'
 
 import {
+  listOrganizationArtifactPublicationRevisions,
   listOrganizationArtifactVersions,
 } from '../../../../services/api/organizationArtifacts'
 
 import type {
   OrganizationArtifactLibraryItem,
+  OrganizationArtifactPublicationRevision,
+  OrganizationArtifactPublicationStateResult,
   OrganizationArtifactVersionHistoryItem,
 } from '../../../../services/api/organizationArtifacts'
 
@@ -37,6 +39,8 @@ type Props = {
   organizationId: string
   artifact:
     OrganizationArtifactLibraryItem
+  publication:
+    OrganizationArtifactPublicationStateResult | null
 }
 
 function formatDate(
@@ -120,8 +124,16 @@ export default function ArtifactVersionHistoryWorkspace(
   props: Props,
 ) {
   const [
-    versions,
-    setVersions,
+    revisions,
+    setRevisions,
+  ] =
+    useState<
+      OrganizationArtifactPublicationRevision[]
+    >([])
+
+  const [
+    evidenceVersions,
+    setEvidenceVersions,
   ] =
     useState<
       OrganizationArtifactVersionHistoryItem[]
@@ -150,13 +162,24 @@ export default function ArtifactVersionHistoryWorkspace(
         setError(null)
 
         try {
-          const loaded =
-            await listOrganizationArtifactVersions(
-              props.organizationId,
-              props.artifact
-                .artifactId,
-              signal,
-            )
+          const [
+            publicationRows,
+            evidenceRows,
+          ] =
+            await Promise.all([
+              listOrganizationArtifactPublicationRevisions(
+                props.organizationId,
+                props.artifact
+                  .artifactId,
+                signal,
+              ),
+              listOrganizationArtifactVersions(
+                props.organizationId,
+                props.artifact
+                  .artifactId,
+                signal,
+              ),
+            ])
 
           if (
             signal?.aborted
@@ -164,8 +187,12 @@ export default function ArtifactVersionHistoryWorkspace(
             return
           }
 
-          setVersions(
-            loaded,
+          setRevisions(
+            publicationRows,
+          )
+
+          setEvidenceVersions(
+            evidenceRows,
           )
         } catch (caught) {
           if (
@@ -174,7 +201,8 @@ export default function ArtifactVersionHistoryWorkspace(
             return
           }
 
-          setVersions([])
+          setRevisions([])
+          setEvidenceVersions([])
 
           setError(
             caught instanceof
@@ -202,7 +230,7 @@ export default function ArtifactVersionHistoryWorkspace(
       const controller =
         new AbortController()
 
-      const timeoutId =
+      const timer =
         window.setTimeout(
           () => {
             void load(
@@ -214,7 +242,7 @@ export default function ArtifactVersionHistoryWorkspace(
 
       return () => {
         window.clearTimeout(
-          timeoutId,
+          timer,
         )
 
         controller.abort()
@@ -226,44 +254,155 @@ export default function ArtifactVersionHistoryWorkspace(
   )
 
   return (
-    <Paper
-      variant="outlined"
+    <Stack
+      spacing={2}
       data-testid="artifact-version-history-workspace"
-      sx={{
-        borderRadius:
-          3,
-        overflow:
-          'hidden',
-      }}
     >
-      <Stack
-        direction={{
-          xs:
-            'column',
-          sm:
-            'row',
-        }}
-        spacing={1.5}
+      <Paper
+        variant="outlined"
         sx={{
-          px:
+          p:
             2.5,
-          py:
-            2,
-          alignItems: {
-            xs:
-              'stretch',
-            sm:
-              'center',
-          },
-          justifyContent:
-            'space-between',
-          borderBottom:
-            1,
-          borderColor:
-            'divider',
+          borderRadius:
+            3,
         }}
       >
-        <Stack spacing={0.35}>
+        <Stack
+          direction={{
+            xs:
+              'column',
+            md:
+              'row',
+          }}
+          spacing={2}
+          sx={{
+            alignItems: {
+              xs:
+                'stretch',
+              md:
+                'center',
+            },
+            justifyContent:
+              'space-between',
+          }}
+        >
+          <Box>
+            <Typography
+              variant="h5"
+              sx={{
+                fontWeight:
+                  800,
+              }}
+            >
+              Artifact Versions
+            </Typography>
+
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{
+                mt:
+                  0.5,
+              }}
+            >
+              Published Artifact configuration versions are immutable. Evidence/file versions remain a separate governed version stream.
+            </Typography>
+          </Box>
+
+          <Button
+            variant="outlined"
+            startIcon={
+              loading
+                ? (
+                    <CircularProgress
+                      size={16}
+                    />
+                  )
+                : (
+                    <RefreshRoundedIcon />
+                  )
+            }
+            disabled={
+              loading
+            }
+            onClick={() =>
+              void load()
+            }
+          >
+            Refresh Versions
+          </Button>
+        </Stack>
+
+        <Stack
+          direction="row"
+          spacing={1}
+          useFlexGap
+          sx={{
+            mt:
+              2,
+            flexWrap:
+              'wrap',
+          }}
+        >
+          <Chip
+            label={
+              `Publication: ${
+                props.publication
+                  ?.state ??
+                'Unknown'
+              }`
+            }
+          />
+
+          <Chip
+            variant="outlined"
+            label={
+              props.publication
+                ?.currentApprovedVersionNumber
+                ? `Current Approved: v${props.publication.currentApprovedVersionNumber}`
+                : 'Current Approved: None'
+            }
+          />
+
+          {props.publication
+            ?.pendingVersionNumber && (
+            <Chip
+              variant="outlined"
+              label={
+                `Pending Approval: v${props.publication.pendingVersionNumber}`
+              }
+            />
+          )}
+        </Stack>
+      </Paper>
+
+      {error && (
+        <Alert severity="error">
+          {error}
+        </Alert>
+      )}
+
+      <Paper
+        variant="outlined"
+        sx={{
+          borderRadius:
+            3,
+          overflow:
+            'hidden',
+        }}
+      >
+        <Box
+          sx={{
+            px:
+              2.5,
+            py:
+              2,
+            borderBottom:
+              1,
+            borderColor:
+              'divider',
+          }}
+        >
           <Typography
             variant="h6"
             sx={{
@@ -271,230 +410,414 @@ export default function ArtifactVersionHistoryWorkspace(
                 800,
             }}
           >
-            Versions
+            Published Configuration Versions
           </Typography>
 
           <Typography
             variant="body2"
             color="text.secondary"
           >
-            Immutable evidence-version history for this canonical Organization Artifact.
+            Every Publish creates a numbered immutable review snapshot.
           </Typography>
-        </Stack>
+        </Box>
 
-        <Button
-          variant="outlined"
-          startIcon={
-            loading
-              ? (
-                  <CircularProgress
-                    size={16}
-                  />
-                )
-              : (
-                  <RefreshRoundedIcon />
-                )
-          }
-          disabled={
-            loading
-          }
-          onClick={() =>
-            void load()
-          }
-        >
-          Refresh Versions
-        </Button>
-      </Stack>
-
-      {error && (
-        <Alert
-          severity="error"
-          sx={{
-            m:
-              2,
-          }}
-        >
-          {error}
-        </Alert>
-      )}
-
-      {!loading &&
-        !error &&
-        versions.length ===
-          0 && (
-        <Alert
-          severity="info"
-          variant="outlined"
-          sx={{
-            m:
-              2,
-          }}
-        >
-          No Artifact evidence versions have been created yet.
-        </Alert>
-      )}
-
-      {versions.length >
-        0 && (
-        <TableContainer>
-          <Table
-            size="small"
-            aria-label="Organization Artifact version history"
+        {!loading &&
+          !error &&
+          revisions.length ===
+            0 && (
+          <Alert
+            severity="info"
+            variant="outlined"
             sx={{
-              minWidth:
-                1050,
+              m:
+                2,
             }}
           >
-            <TableHead>
-              <TableRow>
-                <TableCell>Version</TableCell>
-                <TableCell>File</TableCell>
-                <TableCell>Lifecycle</TableCell>
-                <TableCell>Storage</TableCell>
-                <TableCell>Size</TableCell>
-                <TableCell>Created</TableCell>
-                <TableCell>Finalized</TableCell>
-                <TableCell>SHA-256</TableCell>
-                <TableCell>Replaces</TableCell>
-              </TableRow>
-            </TableHead>
+            No Artifact configuration version has been published yet.
+          </Alert>
+        )}
 
-            <TableBody>
-              {versions.map(
-                version => (
-                  <TableRow
-                    key={
-                      version.versionId
-                    }
-                    hover
-                  >
-                    <TableCell>
-                      <Stack
-                        direction="row"
-                        spacing={0.75}
-                        useFlexGap
+        {revisions.length >
+          0 && (
+          <TableContainer>
+            <Table
+              size="small"
+              aria-label="Published Artifact configuration versions"
+              sx={{
+                minWidth:
+                  980,
+              }}
+            >
+              <TableHead>
+                <TableRow>
+                  <TableCell>
+                    Version
+                  </TableCell>
+                  <TableCell>
+                    Review State
+                  </TableCell>
+                  <TableCell>
+                    Change Summary
+                  </TableCell>
+                  <TableCell>
+                    Published By
+                  </TableCell>
+                  <TableCell>
+                    Published
+                  </TableCell>
+                  <TableCell>
+                    Reviewed By
+                  </TableCell>
+                  <TableCell>
+                    Reviewed
+                  </TableCell>
+                  <TableCell>
+                    Review Comment
+                  </TableCell>
+                  <TableCell>
+                    Fingerprint
+                  </TableCell>
+                </TableRow>
+              </TableHead>
+
+              <TableBody>
+                {revisions.map(
+                  revision => (
+                    <TableRow
+                      key={
+                        revision.revisionId
+                      }
+                      hover
+                    >
+                      <TableCell>
+                        <Stack
+                          direction="row"
+                          spacing={0.75}
+                          useFlexGap
+                          sx={{
+                            alignItems:
+                              'center',
+                            flexWrap:
+                              'wrap',
+                          }}
+                        >
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontWeight:
+                                800,
+                            }}
+                          >
+                            v{revision.versionNumber}
+                          </Typography>
+
+                          {revision.isCurrentApproved && (
+                            <Chip
+                              size="small"
+                              label="Current Approved"
+                            />
+                          )}
+
+                          {revision.isPendingReview && (
+                            <Chip
+                              size="small"
+                              variant="outlined"
+                              label="Pending Review"
+                            />
+                          )}
+                        </Stack>
+                      </TableCell>
+
+                      <TableCell>
+                        <Chip
+                          size="small"
+                          variant="outlined"
+                          label={
+                            revision.reviewState
+                          }
+                        />
+                      </TableCell>
+
+                      <TableCell
                         sx={{
-                          alignItems:
-                            'center',
-                          flexWrap:
-                            'wrap',
+                          minWidth:
+                            260,
+                          maxWidth:
+                            420,
+                          whiteSpace:
+                            'normal',
                         }}
                       >
-                        <Typography
-                          variant="body2"
-                          sx={{
-                            fontWeight:
-                              800,
-                          }}
-                        >
-                          v{version.versionNumber}
-                        </Typography>
+                        {revision.changeSummary}
+                      </TableCell>
 
-                        {props.artifact
-                          .currentVersionId ===
-                          version.versionId && (
-                          <Chip
-                            size="small"
-                            label="Current"
-                          />
+                      <TableCell>
+                        {
+                          revision.publishedByDisplayName ??
+                          revision.publishedByUserId
+                        }
+                      </TableCell>
+
+                      <TableCell>
+                        {formatDate(
+                          revision.publishedAtUtc,
                         )}
+                      </TableCell>
 
-                        {props.artifact
-                          .currentFinalizedVersionId ===
-                          version.versionId && (
-                          <Chip
-                            size="small"
-                            variant="outlined"
-                            label="Current Finalized"
-                          />
+                      <TableCell>
+                        {
+                          revision.reviewedByDisplayName ??
+                          (
+                            revision.reviewedByUserId ??
+                            '—'
+                          )
+                        }
+                      </TableCell>
+
+                      <TableCell>
+                        {formatDate(
+                          revision.reviewedAtUtc,
                         )}
-                      </Stack>
-                    </TableCell>
+                      </TableCell>
 
-                    <TableCell>
-                      <Stack spacing={0.2}>
-                        <Typography
-                          variant="body2"
-                          sx={{
-                            fontWeight:
-                              700,
-                          }}
-                        >
-                          {version.fileName}
-                        </Typography>
+                      <TableCell
+                        sx={{
+                          maxWidth:
+                            320,
+                          whiteSpace:
+                            'normal',
+                        }}
+                      >
+                        {
+                          revision.reviewComment ??
+                          '—'
+                        }
+                      </TableCell>
 
+                      <TableCell>
                         <Typography
                           variant="caption"
-                          color="text.secondary"
+                          sx={{
+                            fontFamily:
+                              'monospace',
+                          }}
                         >
-                          {version.contentType}
+                          {
+                            revision.contentFingerprint
+                              .slice(
+                                0,
+                                12,
+                              )
+                          }…
                         </Typography>
-                      </Stack>
-                    </TableCell>
+                      </TableCell>
+                    </TableRow>
+                  ),
+                )}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        )}
+      </Paper>
 
-                    <TableCell>
-                      <Chip
-                        size="small"
-                        variant="outlined"
-                        label={
-                          version.lifecycleState
-                        }
-                      />
-                    </TableCell>
+      <Paper
+        variant="outlined"
+        sx={{
+          borderRadius:
+            3,
+          overflow:
+            'hidden',
+        }}
+      >
+        <Box
+          sx={{
+            px:
+              2.5,
+            py:
+              2,
+            borderBottom:
+              1,
+            borderColor:
+              'divider',
+          }}
+        >
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight:
+                800,
+            }}
+          >
+            Evidence / File Versions
+          </Typography>
 
-                    <TableCell>
-                      <Chip
-                        size="small"
-                        variant="outlined"
-                        label={
-                          version.storageState
-                        }
-                      />
-                    </TableCell>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+          >
+            Storage-backed evidence versions preserve file identity, integrity hashes, and evidence lifecycle separately from Artifact configuration publishing.
+          </Typography>
+        </Box>
 
-                    <TableCell>
-                      {formatBytes(
-                        version.fileSizeBytes,
-                      )}
-                    </TableCell>
+        {!loading &&
+          !error &&
+          evidenceVersions.length ===
+            0 && (
+          <Alert
+            severity="info"
+            variant="outlined"
+            sx={{
+              m:
+                2,
+            }}
+          >
+            No evidence/file versions exist for this Artifact.
+          </Alert>
+        )}
 
-                    <TableCell>
-                      {formatDate(
-                        version.createdAtUtc,
-                      )}
-                    </TableCell>
+        {evidenceVersions.length >
+          0 && (
+          <TableContainer>
+            <Table
+              size="small"
+              aria-label="Artifact evidence file versions"
+              sx={{
+                minWidth:
+                  900,
+              }}
+            >
+              <TableHead>
+                <TableRow>
+                  <TableCell>
+                    Evidence Version
+                  </TableCell>
+                  <TableCell>
+                    File
+                  </TableCell>
+                  <TableCell>
+                    Lifecycle
+                  </TableCell>
+                  <TableCell>
+                    Storage
+                  </TableCell>
+                  <TableCell>
+                    Size
+                  </TableCell>
+                  <TableCell>
+                    Created
+                  </TableCell>
+                  <TableCell>
+                    Finalized
+                  </TableCell>
+                  <TableCell>
+                    SHA-256
+                  </TableCell>
+                </TableRow>
+              </TableHead>
 
-                    <TableCell>
-                      {formatDate(
-                        version.finalizedAtUtc,
-                      )}
-                    </TableCell>
+              <TableBody>
+                {evidenceVersions.map(
+                  version => (
+                    <TableRow
+                      key={
+                        version.versionId
+                      }
+                      hover
+                    >
+                      <TableCell>
+                        <Stack
+                          direction="row"
+                          spacing={0.75}
+                          useFlexGap
+                          sx={{
+                            alignItems:
+                              'center',
+                            flexWrap:
+                              'wrap',
+                          }}
+                        >
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontWeight:
+                                800,
+                            }}
+                          >
+                            v{version.versionNumber}
+                          </Typography>
 
-                    <TableCell>
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          fontFamily:
-                            'monospace',
-                          overflowWrap:
-                            'anywhere',
-                        }}
-                      >
-                        {version.sha256Hash}
-                      </Typography>
-                    </TableCell>
+                          {props.artifact
+                            .currentVersionId ===
+                            version.versionId && (
+                            <Chip
+                              size="small"
+                              label="Current Evidence"
+                            />
+                          )}
 
-                    <TableCell>
-                      {version.replacesVersionId ??
-                        '—'}
-                    </TableCell>
-                  </TableRow>
-                ),
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      )}
-    </Paper>
+                          {props.artifact
+                            .currentFinalizedVersionId ===
+                            version.versionId && (
+                            <Chip
+                              size="small"
+                              variant="outlined"
+                              label="Current Finalized Evidence"
+                            />
+                          )}
+                        </Stack>
+                      </TableCell>
+
+                      <TableCell>
+                        {version.fileName}
+                      </TableCell>
+
+                      <TableCell>
+                        {version.lifecycleState}
+                      </TableCell>
+
+                      <TableCell>
+                        {version.storageState}
+                      </TableCell>
+
+                      <TableCell>
+                        {formatBytes(
+                          version.fileSizeBytes,
+                        )}
+                      </TableCell>
+
+                      <TableCell>
+                        {formatDate(
+                          version.createdAtUtc,
+                        )}
+                      </TableCell>
+
+                      <TableCell>
+                        {formatDate(
+                          version.finalizedAtUtc,
+                        )}
+                      </TableCell>
+
+                      <TableCell>
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            fontFamily:
+                              'monospace',
+                            overflowWrap:
+                              'anywhere',
+                          }}
+                        >
+                          {version.sha256Hash}
+                        </Typography>
+                      </TableCell>
+                    </TableRow>
+                  ),
+                )}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        )}
+      </Paper>
+    </Stack>
   )
 }

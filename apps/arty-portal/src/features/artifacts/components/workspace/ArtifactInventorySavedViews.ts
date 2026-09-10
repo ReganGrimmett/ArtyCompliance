@@ -41,10 +41,10 @@ ArtifactSavedView[] = [
 
  {
   id:"published",
-  name:"Published Artifacts",
+  name:"Approved Artifacts",
   scope:"artifact",
   filters:{
-   status:"Published",
+   status:"Approved",
   },
  },
 

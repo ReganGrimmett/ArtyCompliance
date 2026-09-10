@@ -251,7 +251,7 @@ export type OrganizationArtifactLibrarySummary = {
 }
 
 export type OrganizationArtifactReviewAction =
-  | 'review'
+  | 'publish'
   | 'request-changes'
   | 'reject'
   | 'approve'
@@ -273,6 +273,61 @@ export type OrganizationArtifactVersionHistoryItem = {
   finalizedByUserId: string | null
   replacesVersionId: string | null
   replacementReason: string | null
+}
+
+export type OrganizationArtifactPublicationStateResult = {
+  artifactId: string
+  state: string
+  hasUnpublishedChanges: boolean
+  currentApprovedRevisionId: string | null
+  currentApprovedVersionNumber: number | null
+  pendingRevisionId: string | null
+  pendingVersionNumber: number | null
+}
+
+export type OrganizationArtifactPublicationRevision = {
+  revisionId: string
+  artifactId: string
+  versionNumber: number
+  reviewState: string
+  contentFingerprint: string
+  changeSummary: string
+  baseApprovedRevisionId: string | null
+  publishedByUserId: string
+  publishedByDisplayName: string | null
+  publishedAtUtc: string
+  reviewedByUserId: string | null
+  reviewedByDisplayName: string | null
+  reviewedAtUtc: string | null
+  reviewComment: string | null
+  isCurrentApproved: boolean
+  isPendingReview: boolean
+  concurrencyToken: string
+}
+
+export type OrganizationArtifactPublicationMutationResult = {
+  artifactId: string
+  revisionId: string
+  versionNumber: number
+  publicationState: string
+  concurrencyToken: string
+}
+
+export type OrganizationArtifactHistoryItem = {
+  eventId: string
+  activityType: string
+  action: string
+  details: string
+  userId: string
+  actorDisplayName: string | null
+  actorOrganizationId: string
+  accessPath: string
+  designation: string | null
+  occurredAtUtc: string
+  artifactVersionId: string | null
+  publicationVersionNumber: number | null
+  source: string
+  technicalDetailsJson: string
 }
 
 export type OrganizationArtifactDetail = {
@@ -586,17 +641,86 @@ export async function getOrganizationArtifactLibrarySummary(
   return response.data
 }
 
-export async function transitionOrganizationArtifactLifecycle(
+export async function getOrganizationArtifactPublicationState(
   organizationId: string,
   artifactId: string,
-  action:
-    OrganizationArtifactReviewAction,
+  signal?: AbortSignal,
+) {
+  const response =
+    await apiClient.get<
+      OrganizationArtifactPublicationStateResult
+    >(
+      `${organizationArtifactLibraryItemRoute(
+        organizationId,
+        artifactId,
+      )}/publication`,
+      {
+        signal,
+      },
+    )
+
+  return response.data
+}
+
+export async function listOrganizationArtifactPublicationRevisions(
+  organizationId: string,
+  artifactId: string,
+  signal?: AbortSignal,
+) {
+  const response =
+    await apiClient.get<
+      OrganizationArtifactPublicationRevision[]
+    >(
+      `${organizationArtifactLibraryItemRoute(
+        organizationId,
+        artifactId,
+      )}/revisions`,
+      {
+        signal,
+      },
+    )
+
+  return response.data
+}
+
+export async function publishOrganizationArtifact(
+  organizationId: string,
+  artifactId: string,
   expectedConcurrencyToken: string,
-  reason: string | null,
+  comment: string | null,
 ) {
   const response =
     await apiClient.post<
-      OrganizationArtifactLifecycleMutationResult
+      OrganizationArtifactPublicationMutationResult
+    >(
+      `${organizationArtifactLibraryItemRoute(
+        organizationId,
+        artifactId,
+      )}/publish`,
+      {
+        expectedConcurrencyToken,
+        comment,
+      },
+    )
+
+  return response.data
+}
+
+export async function reviewOrganizationArtifactPublication(
+  organizationId: string,
+  artifactId: string,
+  action:
+    Exclude<
+      OrganizationArtifactReviewAction,
+      'publish'
+    >,
+  expectedConcurrencyToken: string,
+  revisionId: string,
+  reason: string,
+) {
+  const response =
+    await apiClient.post<
+      OrganizationArtifactPublicationMutationResult
     >(
       `${organizationArtifactLibraryItemRoute(
         organizationId,
@@ -604,7 +728,29 @@ export async function transitionOrganizationArtifactLifecycle(
       )}/${action}`,
       {
         expectedConcurrencyToken,
+        revisionId,
         reason,
+      },
+    )
+
+  return response.data
+}
+
+export async function getOrganizationArtifactHistory(
+  organizationId: string,
+  artifactId: string,
+  signal?: AbortSignal,
+) {
+  const response =
+    await apiClient.get<
+      OrganizationArtifactHistoryItem[]
+    >(
+      `${organizationArtifactLibraryItemRoute(
+        organizationId,
+        artifactId,
+      )}/history`,
+      {
+        signal,
       },
     )
 

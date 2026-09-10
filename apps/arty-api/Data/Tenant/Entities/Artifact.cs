@@ -102,6 +102,16 @@ public class Artifact
     public string Status { get; set; } = "Pending";
 
     /*
+     * Independent Organization Artifact publication lifecycle.
+     *
+     * Artifact.Status remains the existing Artifact/evidence lifecycle.
+     * PublicationState governs editable draft -> publish -> approval
+     * without overloading evidence freshness/finalization semantics.
+     */
+    public string PublicationState { get; set; } =
+        "Draft";
+
+    /*
      * Archive is a reversible operational lifecycle state.
      * It must remain distinct from recoverable soft deletion.
      */

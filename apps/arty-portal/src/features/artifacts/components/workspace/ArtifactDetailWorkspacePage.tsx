@@ -46,12 +46,15 @@ import {
   duplicateOrganizationArtifact,
   getOrganizationArtifact,
   restoreOrganizationArtifact,
-  transitionOrganizationArtifactLifecycle,
+  getOrganizationArtifactPublicationState,
+  publishOrganizationArtifact,
+  reviewOrganizationArtifactPublication,
 } from '../../../../services/api/organizationArtifacts'
 
 import type {
   OrganizationArtifactDetail,
   OrganizationArtifactLibraryItem,
+  OrganizationArtifactPublicationStateResult,
   OrganizationArtifactReviewAction,
 } from '../../../../services/api/organizationArtifacts'
 
@@ -76,6 +79,8 @@ import ArtifactWorkspaceOverview from './ArtifactWorkspaceOverview'
 import ArtifactControlMappingsShell from './ArtifactControlMappingsShell'
 import ArtifactAssessmentsUsingWorkspace from './ArtifactAssessmentsUsingWorkspace'
 import ArtifactDetailsRichTextWorkspace from './ArtifactDetailsRichTextWorkspace'
+import ArtifactHumanReadableHistoryWorkspace from './ArtifactHumanReadableHistoryWorkspace'
+
 import ArtifactOrganizationReviewActions from './ArtifactOrganizationReviewActions'
 import ArtifactVersionHistoryWorkspace from './ArtifactVersionHistoryWorkspace'
 import OrganizationArtifactReviewDialog from './OrganizationArtifactReviewDialog'
@@ -335,6 +340,17 @@ const [
     )
 
   const [
+    publication,
+    setPublication,
+  ] =
+    useState<
+      OrganizationArtifactPublicationStateResult |
+      null
+    >(
+      null,
+    )
+
+  const [
     loading,
     setLoading,
   ] =
@@ -371,6 +387,8 @@ const [
         ) {
           setDetail(null)
 
+          setPublication(null)
+
           setError(
             'A valid target Organization and Artifact are required.',
           )
@@ -382,17 +400,32 @@ const [
         setError(null)
 
         try {
-          const loaded =
-            await getOrganizationArtifact(
-              organizationId,
-              artifactId,
-            )
+          const [
+            loaded,
+            loadedPublication,
+          ] =
+            await Promise.all([
+              getOrganizationArtifact(
+                organizationId,
+                artifactId,
+              ),
+              getOrganizationArtifactPublicationState(
+                organizationId,
+                artifactId,
+              ),
+            ])
 
           setDetail(
             loaded,
           )
+
+          setPublication(
+            loadedPublication,
+          )
         } catch (caught) {
           setDetail(null)
+
+          setPublication(null)
 
           setError(
             caught instanceof
@@ -577,26 +610,48 @@ const [
     )
 
     try {
-      await transitionOrganizationArtifactLifecycle(
-        organizationId,
-        artifact.artifactId,
-        action,
-        artifact.concurrencyToken,
-        reason.trim() ||
-          null,
-      )
+      if (
+        action ===
+          'publish'
+      ) {
+        await publishOrganizationArtifact(
+          organizationId,
+          artifact.artifactId,
+          artifact.concurrencyToken,
+          reason.trim() ||
+            null,
+        )
+      } else {
+        const revisionId =
+          publication?.pendingRevisionId
+
+        if (!revisionId) {
+          throw new Error(
+            'The exact Artifact version pending approval could not be resolved. Refresh and retry.',
+          )
+        }
+
+        await reviewOrganizationArtifactPublication(
+          organizationId,
+          artifact.artifactId,
+          action,
+          artifact.concurrencyToken,
+          revisionId,
+          reason.trim(),
+        )
+      }
 
       const message =
         action ===
-          'review'
-          ? 'Artifact sent to review successfully.'
+          'publish'
+          ? 'Artifact version published for review.'
           : action ===
               'request-changes'
-            ? 'Artifact changes requested successfully.'
+            ? 'Changes requested for the published Artifact version.'
             : action ===
                 'reject'
-              ? 'Artifact declined successfully.'
-              : 'Artifact approved successfully.'
+              ? 'Published Artifact version declined.'
+              : 'Published Artifact version approved.'
 
       setLifecycleMessage(
         message,
@@ -622,7 +677,6 @@ const [
 
   const artifact =
     detail?.artifact
-
   const workspaceTabs =
     getArtifactWorkspaceTabs(
       artifact
@@ -826,7 +880,9 @@ const [
                 }
                 disabled={
                   loading ||
-                  lifecycleBusy
+                  lifecycleBusy ||
+                  publication?.state ===
+                    'Pending Approval'
                 }
                 onClick={() =>
                   navigate(
@@ -868,10 +924,10 @@ const [
               !artifact.isArchived &&
               !artifact.isDeleted && (
               <ArtifactOrganizationReviewActions
-                status={
-                  artifact.status
+                publication={
+                  publication
                 }
-                canSubmit={
+                canPublish={
                   canMutateArtifact
                 }
                 canReview={
@@ -1154,13 +1210,33 @@ const [
                   canManage={
                     canMutateArtifact &&
                     !artifact.isArchived &&
-                    !artifact.isDeleted
+                    !artifact.isDeleted &&
+                    publication?.state !==
+                      'Pending Approval'
                   }
                   onSaved={
-                    next =>
+                    async next => {
                       setDetail(
                         next,
                       )
+
+                      try {
+                        const nextPublication =
+                          await getOrganizationArtifactPublicationState(
+                            organizationId,
+                            next.artifact
+                              .artifactId,
+                          )
+
+                        setPublication(
+                          nextPublication,
+                        )
+                      } catch {
+                        setPublication(
+                          null,
+                        )
+                      }
+                    }
                   }
                 />
                 <Card variant="outlined">
@@ -1363,80 +1439,32 @@ const [
 
             {activeTab ===
               'history' && (
-              <Card variant="outlined">
-                <CardContent>
-                  <Stack spacing={2}>
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        fontWeight:
-                          800,
-                      }}
-                    >
-                      History
-                    </Typography>
-
-                    <Alert
-                      severity="info"
-                      variant="outlined"
-                    >
-                      Arty preserves Artifact governance and lifecycle audit events. This workspace does not fabricate timeline entries when the Artifact-scoped history projection is not yet available.
-                    </Alert>
-
-                    <Box
-                      sx={{
-                        display:
-                          'grid',
-                        gridTemplateColumns: {
-                          xs:
-                            '1fr',
-                          md:
-                            'repeat(3,minmax(0,1fr))',
-                        },
-                        gap:
-                          2,
-                      }}
-                    >
-                      <MetadataItem
-                        label="Created"
-                        value={
-                          formatDate(
-                            artifact.createdAtUtc,
-                          )
-                        }
-                      />
-
-                      <MetadataItem
-                        label="Last Updated"
-                        value={
-                          formatDate(
-                            artifact.updatedAtUtc ??
-                            artifact.createdAtUtc,
-                          )
-                        }
-                      />
-
-                      <MetadataItem
-                        label="Last Restored"
-                        value={
-                          formatDate(
-                            artifact.restoredAtUtc,
-                          )
-                        }
-                      />
-                    </Box>
-                  </Stack>
-                </CardContent>
-              </Card>
-            )}
-            {activeTab ===
-              'versions' && (
-              <ArtifactVersionHistoryWorkspace
+              <ArtifactHumanReadableHistoryWorkspace
+                key={
+                  `${artifact.artifactId}:${artifact.concurrencyToken}`
+                }
                 organizationId={
                   organizationId
                 }
                 artifact={
                   artifact
+                }
+              />
+            )}
+            {activeTab ===
+              'versions' && (
+              <ArtifactVersionHistoryWorkspace
+                key={
+                  `${artifact.artifactId}:${artifact.concurrencyToken}`
+                }
+                organizationId={
+                  organizationId
+                }
+                artifact={
+                  artifact
+                }
+                publication={
+                  publication
                 }
               />
             )}

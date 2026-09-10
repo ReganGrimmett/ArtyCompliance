@@ -1641,6 +1641,13 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasColumnType("jsonb")
                         .HasDefaultValue("{}");
 
+                    b.Property<string>("PublicationState")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasDefaultValue("Draft");
+
                     b.Property<long?>("ReplicationSequence")
                         .HasColumnType("bigint");
 
@@ -1693,6 +1700,8 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasIndex("OwnerOrganizationId");
 
                     b.HasIndex("OwnershipKind");
+
+                    b.HasIndex("PublicationState");
 
                     b.HasIndex("SourceDataInstanceId");
 
@@ -7588,6 +7597,99 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("organization_artifact_objective_mappings", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.OrganizationArtifactPublicationRevision", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtifactId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("BaseApprovedRevisionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ChangeSummary")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContentFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PublishedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ReviewComment")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("ReviewState")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTime?>("ReviewedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ReviewedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SnapshotJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArtifactId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_org_artifact_publication_one_pending")
+                        .HasFilter("\"ReviewState\" = 'Pending Approval'");
+
+                    b.HasIndex("BaseApprovedRevisionId");
+
+                    b.HasIndex("PublishedAtUtc");
+
+                    b.HasIndex("TargetOrganizationId", "ReviewState");
+
+                    b.HasIndex("TargetOrganizationId", "ArtifactId", "VersionNumber")
+                        .IsUnique()
+                        .HasDatabaseName("IX_organization_artifact_publication_revisions_TargetOrganiza~1");
+
+                    b.ToTable("organization_artifact_publication_revisions", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.OrganizationArtifactRichTextAsset", b =>
                 {
                     b.Property<Guid>("Id")
@@ -12921,6 +13023,17 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasForeignKey("FrameworkVersionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.OrganizationArtifactPublicationRevision", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Artifact", "Artifact")
+                        .WithMany()
+                        .HasForeignKey("ArtifactId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Artifact");
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.OrganizationArtifactRichTextAsset", b =>

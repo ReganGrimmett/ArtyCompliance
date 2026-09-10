@@ -170,6 +170,12 @@ public sealed record
         string? LinkReason,
         DefinitionActorContext Actor);
 
+/// <summary>
+/// Organization Artifact library projection.
+/// Status represents the governed publication lifecycle exposed by the
+/// Organization Artifact workspace. Evidence/file lifecycle remains a
+/// separate authority on Artifact and ArtifactVersion workflows.
+/// </summary>
 public sealed record OrganizationArtifactLibraryItemResult(
     Guid ArtifactId,
     Guid OwnerOrganizationId,

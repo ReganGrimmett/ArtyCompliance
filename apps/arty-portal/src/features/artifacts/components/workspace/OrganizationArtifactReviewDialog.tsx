@@ -1,5 +1,3 @@
-// Step 237H: governed Organization Artifact review dialog.
-
 import {
   useState,
 } from 'react'
@@ -33,7 +31,7 @@ type Props = {
   ) => void
 }
 
-function actionConfiguration(
+function configuration(
   action:
     OrganizationArtifactReviewAction | null,
 ) {
@@ -41,12 +39,12 @@ function actionConfiguration(
     case 'request-changes':
       return {
         title:
-          'Request Artifact Changes',
+          'Request Changes',
         target:
           'Changes Requested',
-        reasonLabel:
-          'Change Request',
-        reasonRequired:
+        label:
+          'Required Change Request',
+        required:
           true,
         confirm:
           'Request Changes',
@@ -55,12 +53,12 @@ function actionConfiguration(
     case 'reject':
       return {
         title:
-          'Decline Artifact',
+          'Decline Published Version',
         target:
-          'Rejected',
-        reasonLabel:
-          'Decline Reason',
-        reasonRequired:
+          'Declined',
+        label:
+          'Required Decline Reason',
+        required:
           true,
         confirm:
           'Decline',
@@ -69,29 +67,29 @@ function actionConfiguration(
     case 'approve':
       return {
         title:
-          'Approve Artifact',
+          'Approve Published Version',
         target:
           'Approved',
-        reasonLabel:
-          'Approval Note',
-        reasonRequired:
-          false,
+        label:
+          'Required Approval Comment',
+        required:
+          true,
         confirm:
-          'Approve',
+          'Approve Version',
       }
 
     default:
       return {
         title:
-          'Send Artifact to Review',
+          'Publish Artifact for Review',
         target:
-          'In Review',
-        reasonLabel:
-          'Submission Note',
-        reasonRequired:
+          'Pending Approval',
+        label:
+          'Publication Note',
+        required:
           false,
         confirm:
-          'Send to Review',
+          'Publish for Review',
       }
   }
 }
@@ -114,7 +112,7 @@ export default function OrganizationArtifactReviewDialog(
     >(null)
 
   const config =
-    actionConfiguration(
+    configuration(
       props.action,
     )
 
@@ -123,11 +121,11 @@ export default function OrganizationArtifactReviewDialog(
       reason.trim()
 
     if (
-      config.reasonRequired &&
+      config.required &&
       !normalized
     ) {
       setValidationError(
-        'A reason is required for this review disposition.',
+        'A review comment is required for this decision.',
       )
 
       return
@@ -179,7 +177,10 @@ export default function OrganizationArtifactReviewDialog(
             severity="info"
             variant="outlined"
           >
-            Target lifecycle state: {config.target}
+            {props.action ===
+              'publish'
+              ? 'Publishing freezes the current Artifact configuration as an immutable version for governance review.'
+              : `The decision applies to the exact version currently Pending Approval. Target state: ${config.target}.`}
           </Alert>
 
           {props.error && (
@@ -199,10 +200,10 @@ export default function OrganizationArtifactReviewDialog(
             multiline
             minRows={3}
             required={
-              config.reasonRequired
+              config.required
             }
             label={
-              config.reasonLabel
+              config.label
             }
             value={
               reason
@@ -210,13 +211,13 @@ export default function OrganizationArtifactReviewDialog(
             slotProps={{
               htmlInput: {
                 maxLength:
-                  2000,
+                  4000,
               },
             }}
             helperText={
-              config.reasonRequired
-                ? 'Required for the governance audit trail.'
-                : 'Optional governance context.'
+              config.required
+                ? 'Required and retained in the Artifact audit trail.'
+                : 'Optional publication context.'
             }
             onChange={
               event =>

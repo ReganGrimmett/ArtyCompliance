@@ -1,12 +1,11 @@
-// Step 237H: Organization Artifact Library operational workflow endpoints.
-
 using Arty.Api.Authorization;
+using Arty.Api.Data;
 using Arty.Api.Data.Tenant.Artifacts;
 using Arty.Api.Data.Tenant.Definitions;
 using Arty.Api.Services;
-using Arty.Application.Artifacts;
 using Arty.Application.Security;
 using Arty.Domain.Security;
+using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Endpoints;
 
@@ -28,18 +27,47 @@ public static class
             .RequirePermission(
                 ArtyPermissions.Artifact.View);
 
+        /*
+         * Existing evidence/file versions remain separately readable.
+         */
         group.MapGet(
                 "/{artifactId:guid}/versions",
-                ListVersionsAsync)
+                ListEvidenceVersionsAsync)
             .RequirePermission(
                 ArtyPermissions.Artifact.View);
 
+        group.MapGet(
+                "/{artifactId:guid}/publication",
+                GetPublicationAsync)
+            .RequirePermission(
+                ArtyPermissions.Artifact.View);
+
+        group.MapGet(
+                "/{artifactId:guid}/revisions",
+                ListPublicationRevisionsAsync)
+            .RequirePermission(
+                ArtyPermissions.Artifact.View);
+
+        group.MapGet(
+                "/{artifactId:guid}/history",
+                ListHistoryAsync)
+            .RequirePermission(
+                ArtyPermissions.Artifact.View);
+
+        /*
+         * Author boundary:
+         * working Draft -> immutable published candidate.
+         */
         group.MapPost(
-                "/{artifactId:guid}/review",
-                SendToReviewAsync)
+                "/{artifactId:guid}/publish",
+                PublishAsync)
             .RequirePermission(
                 ArtyPermissions.Artifact.Upload);
 
+        /*
+         * Governance boundary:
+         * exact pending publication revision receives disposition.
+         */
         group.MapPost(
                 "/{artifactId:guid}/request-changes",
                 RequestChangesAsync)
@@ -99,7 +127,7 @@ public static class
     }
 
     private static async Task<IResult>
-        ListVersionsAsync(
+        ListEvidenceVersionsAsync(
             Guid organizationId,
             Guid artifactId,
             TenantDbContextResolver resolver,
@@ -135,41 +163,245 @@ public static class
                         cancellationToken)));
     }
 
-    private static Task<IResult>
-        SendToReviewAsync(
+    private static async Task<IResult>
+        GetPublicationAsync(
             Guid organizationId,
             Guid artifactId,
-            OrganizationArtifactReviewTransitionRequest
-                request,
             TenantDbContextResolver resolver,
             ICurrentSecurityContext securityContext,
             CancellationToken cancellationToken)
     {
-        return TransitionAsync(
-            organizationId,
-            artifactId,
-            request,
-            ArtifactLifecycleStates.InReview,
-            resolver,
-            securityContext,
-            cancellationToken);
+        var access =
+            await ResolveLibraryActorAsync(
+                organizationId,
+                securityContext,
+                cancellationToken);
+
+        if (access.Actor is null)
+        {
+            return access.Failure!;
+        }
+
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var service =
+            new OrganizationArtifactPublicationTenantService(
+                db);
+
+        return await ExecuteAsync(
+            async () =>
+                Results.Ok(
+                    await service.GetPublicationAsync(
+                        organizationId,
+                        artifactId,
+                        cancellationToken)));
+    }
+
+    private static async Task<IResult>
+        ListPublicationRevisionsAsync(
+            Guid organizationId,
+            Guid artifactId,
+            ArtyDbContext controlDb,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            CancellationToken cancellationToken)
+    {
+        var access =
+            await ResolveLibraryActorAsync(
+                organizationId,
+                securityContext,
+                cancellationToken);
+
+        if (access.Actor is null)
+        {
+            return access.Failure!;
+        }
+
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var service =
+            new OrganizationArtifactPublicationTenantService(
+                db);
+
+        return await ExecuteAsync(
+            async () =>
+            {
+                var revisions =
+                    await service.ListRevisionsAsync(
+                        organizationId,
+                        artifactId,
+                        cancellationToken);
+
+                var names =
+                    await LoadUserDisplayNamesAsync(
+                        controlDb,
+                        revisions
+                            .Select(
+                                revision =>
+                                    revision.PublishedByUserId)
+                            .Concat(
+                                revisions
+                                    .Where(
+                                        revision =>
+                                            revision.ReviewedByUserId
+                                                .HasValue)
+                                    .Select(
+                                        revision =>
+                                            revision.ReviewedByUserId!
+                                                .Value)),
+                        cancellationToken);
+
+                var enriched =
+                    revisions
+                        .Select(
+                            revision =>
+                                revision with
+                                {
+                                    PublishedByDisplayName =
+                                        ResolveDisplayName(
+                                            names,
+                                            revision.PublishedByUserId),
+
+                                    ReviewedByDisplayName =
+                                        revision.ReviewedByUserId
+                                            .HasValue
+                                            ? ResolveDisplayName(
+                                                names,
+                                                revision.ReviewedByUserId
+                                                    .Value)
+                                            : null
+                                })
+                        .ToArray();
+
+                return Results.Ok(
+                    enriched);
+            });
+    }
+
+    private static async Task<IResult>
+        ListHistoryAsync(
+            Guid organizationId,
+            Guid artifactId,
+            ArtyDbContext controlDb,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            CancellationToken cancellationToken)
+    {
+        var access =
+            await ResolveLibraryActorAsync(
+                organizationId,
+                securityContext,
+                cancellationToken);
+
+        if (access.Actor is null)
+        {
+            return access.Failure!;
+        }
+
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var service =
+            new OrganizationArtifactPublicationTenantService(
+                db);
+
+        return await ExecuteAsync(
+            async () =>
+            {
+                var history =
+                    await service.ListHistoryAsync(
+                        organizationId,
+                        artifactId,
+                        cancellationToken);
+
+                var names =
+                    await LoadUserDisplayNamesAsync(
+                        controlDb,
+                        history.Select(
+                            item =>
+                                item.UserId),
+                        cancellationToken);
+
+                return Results.Ok(
+                    history
+                        .Select(
+                            item =>
+                                item with
+                                {
+                                    ActorDisplayName =
+                                        ResolveDisplayName(
+                                            names,
+                                            item.UserId)
+                                })
+                        .ToArray());
+            });
+    }
+
+    private static async Task<IResult>
+        PublishAsync(
+            Guid organizationId,
+            Guid artifactId,
+            OrganizationArtifactPublishRequest request,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            CancellationToken cancellationToken)
+    {
+        var access =
+            await ResolveLibraryActorAsync(
+                organizationId,
+                securityContext,
+                cancellationToken);
+
+        if (access.Actor is null)
+        {
+            return access.Failure!;
+        }
+
+        await using var db =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var service =
+            new OrganizationArtifactPublicationTenantService(
+                db);
+
+        return await ExecuteAsync(
+            async () =>
+                Results.Ok(
+                    await service.PublishAsync(
+                        new PublishOrganizationArtifactCommand(
+                            organizationId,
+                            artifactId,
+                            request.ExpectedConcurrencyToken,
+                            request.Comment,
+                            access.Actor),
+                        cancellationToken)));
     }
 
     private static Task<IResult>
         RequestChangesAsync(
             Guid organizationId,
             Guid artifactId,
-            OrganizationArtifactReviewTransitionRequest
-                request,
+            OrganizationArtifactPublicationReviewRequest request,
             TenantDbContextResolver resolver,
             ICurrentSecurityContext securityContext,
             CancellationToken cancellationToken)
     {
-        return TransitionAsync(
+        return ReviewAsync(
             organizationId,
             artifactId,
             request,
-            ArtifactLifecycleStates.ChangesRequested,
+            OrganizationArtifactPublicationStates
+                .ChangesRequested,
             resolver,
             securityContext,
             cancellationToken);
@@ -179,17 +411,17 @@ public static class
         RejectAsync(
             Guid organizationId,
             Guid artifactId,
-            OrganizationArtifactReviewTransitionRequest
-                request,
+            OrganizationArtifactPublicationReviewRequest request,
             TenantDbContextResolver resolver,
             ICurrentSecurityContext securityContext,
             CancellationToken cancellationToken)
     {
-        return TransitionAsync(
+        return ReviewAsync(
             organizationId,
             artifactId,
             request,
-            ArtifactLifecycleStates.Rejected,
+            OrganizationArtifactPublicationStates
+                .Declined,
             resolver,
             securityContext,
             cancellationToken);
@@ -199,28 +431,27 @@ public static class
         ApproveAsync(
             Guid organizationId,
             Guid artifactId,
-            OrganizationArtifactReviewTransitionRequest
-                request,
+            OrganizationArtifactPublicationReviewRequest request,
             TenantDbContextResolver resolver,
             ICurrentSecurityContext securityContext,
             CancellationToken cancellationToken)
     {
-        return TransitionAsync(
+        return ReviewAsync(
             organizationId,
             artifactId,
             request,
-            ArtifactLifecycleStates.Approved,
+            OrganizationArtifactPublicationStates
+                .Approved,
             resolver,
             securityContext,
             cancellationToken);
     }
 
     private static async Task<IResult>
-        TransitionAsync(
+        ReviewAsync(
             Guid organizationId,
             Guid artifactId,
-            OrganizationArtifactReviewTransitionRequest
-                request,
+            OrganizationArtifactPublicationReviewRequest request,
             string targetState,
             TenantDbContextResolver resolver,
             ICurrentSecurityContext securityContext,
@@ -243,23 +474,94 @@ public static class
                 cancellationToken);
 
         var service =
-            new OrganizationArtifactTenantService(
+            new OrganizationArtifactPublicationTenantService(
                 db);
 
         return await ExecuteAsync(
             async () =>
                 Results.Ok(
-                    await service
-                        .TransitionLifecycleAsync(
-                            new TransitionOrganizationArtifactLifecycleCommand(
-                                organizationId,
-                                artifactId,
-                                request
-                                    .ExpectedConcurrencyToken,
-                                targetState,
-                                request.Reason,
-                                access.Actor),
-                            cancellationToken)));
+                    await service.ReviewAsync(
+                        new ReviewOrganizationArtifactPublicationCommand(
+                            organizationId,
+                            artifactId,
+                            request.RevisionId,
+                            request.ExpectedConcurrencyToken,
+                            targetState,
+                            request.Reason,
+                            access.Actor),
+                        cancellationToken)));
+    }
+
+    private static async Task<
+        IReadOnlyDictionary<string, string>>
+        LoadUserDisplayNamesAsync(
+            ArtyDbContext controlDb,
+            IEnumerable<Guid> userIds,
+            CancellationToken cancellationToken)
+    {
+        var ids =
+            userIds
+                .Where(
+                    userId =>
+                        userId !=
+                            Guid.Empty)
+                .Select(
+                    userId =>
+                        userId.ToString())
+                .Distinct(
+                    StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+        if (ids.Length == 0)
+        {
+            return new Dictionary<
+                string,
+                string>(
+                    StringComparer.OrdinalIgnoreCase);
+        }
+
+        var users =
+            await controlDb.Users
+                .AsNoTracking()
+                .Where(
+                    user =>
+                        ids.Contains(
+                            user.Id))
+                .Select(
+                    user =>
+                        new
+                        {
+                            user.Id,
+                            user.DisplayName
+                        })
+                .ToArrayAsync(
+                    cancellationToken);
+
+        return users.ToDictionary(
+            user =>
+                user.Id,
+            user =>
+                string.IsNullOrWhiteSpace(
+                    user.DisplayName)
+                    ? user.Id
+                    : user.DisplayName,
+            StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static string ResolveDisplayName(
+        IReadOnlyDictionary<string, string> names,
+        Guid userId)
+    {
+        if (userId == Guid.Empty)
+        {
+            return "Arty System";
+        }
+
+        return names.TryGetValue(
+            userId.ToString(),
+            out var displayName)
+            ? displayName
+            : $"User {userId.ToString()[..8]}";
     }
 
     private static async Task<ActorResolution>
@@ -353,6 +655,12 @@ public static class
 }
 
 public sealed record
-    OrganizationArtifactReviewTransitionRequest(
+    OrganizationArtifactPublishRequest(
         Guid ExpectedConcurrencyToken,
-        string? Reason);
+        string? Comment);
+
+public sealed record
+    OrganizationArtifactPublicationReviewRequest(
+        Guid ExpectedConcurrencyToken,
+        Guid RevisionId,
+        string Reason);

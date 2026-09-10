@@ -264,6 +264,12 @@ describe(
         expect(
           detailSource,
         ).toContain(
+          'ArtifactHumanReadableHistoryWorkspace',
+        )
+
+        expect(
+          detailSource,
+        ).not.toContain(
           'does not fabricate timeline entries',
         )
       },

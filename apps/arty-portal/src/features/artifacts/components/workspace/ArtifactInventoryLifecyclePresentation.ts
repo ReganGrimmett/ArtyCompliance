@@ -63,7 +63,7 @@ export function resolveArtifactLifecyclePresentation(
       color:
         'default',
       variant:
-        'outlined',
+        'filled',
       isArchived:
         true,
       isDeleted:
@@ -84,9 +84,11 @@ export function resolveArtifactLifecyclePresentation(
 
   if (
     normalized ===
+      'approved' ||
+    normalized ===
       'active' ||
     normalized ===
-      'approved' ||
+      'published' ||
     normalized ===
       'final' ||
     normalized ===
@@ -105,7 +107,10 @@ export function resolveArtifactLifecyclePresentation(
       isDeleted:
         false,
       description:
-        'Canonical active or finalized Artifact lifecycle status.',
+        normalized ===
+          'approved'
+          ? 'The current governed Artifact publication is approved.'
+          : 'The Artifact is in an active or published lifecycle state.',
     }
   }
 
@@ -128,11 +133,16 @@ export function resolveArtifactLifecyclePresentation(
       isDeleted:
         false,
       description:
-        'Canonical Artifact lifecycle status requiring additional progression.',
+        normalized ===
+          'draft'
+          ? 'The Artifact contains a governed working draft that has not been published for approval.'
+          : 'The Artifact lifecycle requires additional progression.',
     }
   }
 
   if (
+    normalized ===
+      'pending approval' ||
     normalized ===
       'in review' ||
     normalized ===
@@ -151,7 +161,54 @@ export function resolveArtifactLifecyclePresentation(
       isDeleted:
         false,
       description:
-        'Canonical Artifact lifecycle review status.',
+        normalized ===
+          'pending approval'
+          ? 'The published Artifact version is locked and awaiting governance approval.'
+          : 'The Artifact is currently under governance review.',
+    }
+  }
+
+  if (
+    normalized ===
+      'changes requested'
+  ) {
+    return {
+      key:
+        normalized,
+      label,
+      color:
+        'warning',
+      variant:
+        'filled',
+      isArchived:
+        false,
+      isDeleted:
+        false,
+      description:
+        'Changes were requested for the published Artifact version. Editing returns the working Artifact to Draft.',
+    }
+  }
+
+  if (
+    normalized ===
+      'declined' ||
+    normalized ===
+      'rejected'
+  ) {
+    return {
+      key:
+        normalized,
+      label,
+      color:
+        'error',
+      variant:
+        'outlined',
+      isArchived:
+        false,
+      isDeleted:
+        false,
+      description:
+        'The published Artifact version was declined and requires a new governed publication before approval.',
     }
   }
 
@@ -169,7 +226,7 @@ export function resolveArtifactLifecyclePresentation(
     isDeleted:
       false,
     description:
-      'Canonical Artifact lifecycle status.',
+      'Governed Artifact lifecycle status.',
   }
 }
 

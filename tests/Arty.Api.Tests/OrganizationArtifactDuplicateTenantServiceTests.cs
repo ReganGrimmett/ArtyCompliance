@@ -85,7 +85,8 @@ public sealed class
             duplicate.Name);
 
         Assert.Equal(
-            "Pending",
+            OrganizationArtifactPublicationStates
+                .Draft,
             duplicate.Status);
 
         Assert.False(
@@ -298,7 +299,8 @@ public sealed class
             duplicate.IsDeleted);
 
         Assert.Equal(
-            "Pending",
+            OrganizationArtifactPublicationStates
+                .Draft,
             duplicate.Status);
     }
 

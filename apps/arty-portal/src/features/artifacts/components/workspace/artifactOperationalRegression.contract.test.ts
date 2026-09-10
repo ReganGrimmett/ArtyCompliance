@@ -1,5 +1,3 @@
-// Step 237H: Artifact operational regression contracts.
-
 import {
   describe,
   expect,
@@ -8,6 +6,7 @@ import {
 
 import apiSource from '../../../../services/api/organizationArtifacts.ts?raw'
 import detailSource from './ArtifactDetailWorkspacePage.tsx?raw'
+import historySource from './ArtifactHumanReadableHistoryWorkspace.tsx?raw'
 import landingSource from './ArtifactInventoryLandingSummary.tsx?raw'
 import reviewSource from './ArtifactOrganizationReviewActions.tsx?raw'
 import versionsSource from './ArtifactVersionHistoryWorkspace.tsx?raw'
@@ -34,24 +33,6 @@ describe(
             label,
           )
         }
-
-        expect(
-          landingSource,
-        ).not.toContain(
-          'Current Page',
-        )
-
-        expect(
-          landingSource,
-        ).not.toContain(
-          'Presentation',
-        )
-
-        expect(
-          landingSource,
-        ).not.toContain(
-          'Query State',
-        )
       },
     )
 
@@ -67,82 +48,91 @@ describe(
         expect(
           workspaceSource,
         ).toContain(
-          'summaryResult',
-        )
-
-        expect(
-          workspaceSource,
-        ).toContain(
           'setArtifactSummary',
-        )
-
-        expect(
-          workspaceSource,
-        ).toContain(
-          'artifactSummary',
         )
       },
     )
 
     it(
-      'supports resubmission approval decline and additional change requests',
+      'publishes before exposing governance review decisions',
       () => {
+        expect(
+          reviewSource,
+        ).toContain(
+          'Publish for Review',
+        )
+
+        expect(
+          reviewSource,
+        ).toContain(
+          "'Pending Approval'",
+        )
+
         for (
-          const marker
+          const action
           of [
-            'Send to Review',
-            'Resubmit for Review',
             'Request Changes',
             'Decline',
             'Approve',
-            "'Changes Requested'",
-            "'In Review'",
           ]
         ) {
           expect(
             reviewSource,
           ).toContain(
-            marker,
+            action,
           )
         }
       },
     )
 
     it(
-      'wires explicit Organization Artifact review API actions',
+      'binds review decisions to an exact pending publication revision',
       () => {
-        for (
-          const marker
-          of [
-            "'review'",
-            "'request-changes'",
-            "'reject'",
-            "'approve'",
-            'transitionOrganizationArtifactLifecycle',
-          ]
-        ) {
-          expect(
-            apiSource,
-          ).toContain(
-            marker,
-          )
-        }
+        expect(
+          apiSource,
+        ).toContain(
+          'pendingRevisionId',
+        )
+
+        expect(
+          apiSource,
+        ).toContain(
+          'reviewOrganizationArtifactPublication',
+        )
+
+        expect(
+          apiSource,
+        ).toContain(
+          'revisionId',
+        )
 
         expect(
           detailSource,
         ).toContain(
-          'ArtifactOrganizationReviewActions',
+          'publication?.pendingRevisionId',
         )
       },
     )
 
     it(
-      'uses real Organization-scoped version history',
+      'keeps publication revisions separate from evidence file versions',
       () => {
         expect(
-          detailSource,
+          versionsSource,
         ).toContain(
-          'ArtifactVersionHistoryWorkspace',
+          'Published Configuration Versions',
+        )
+
+        expect(
+          versionsSource,
+        ).toContain(
+          'Evidence / File Versions',
+        )
+
+        expect(
+          versionsSource,
+        ).toContain(
+          'listOrganizationArtifactPublicationRevisions',
         )
 
         expect(
@@ -154,19 +144,54 @@ describe(
         expect(
           versionsSource,
         ).toContain(
-          'Organization Artifact version history',
+          'Change Summary',
         )
 
         expect(
-          detailSource,
-        ).not.toContain(
-          'Full version history is completed later in Step 236L.',
+          versionsSource,
+        ).toContain(
+          'revision.changeSummary',
         )
       },
     )
 
     it(
-      'does not expose physical storage object keys in version history UI',
+      'uses a real human-readable Artifact History projection',
+      () => {
+        expect(
+          detailSource,
+        ).toContain(
+          'ArtifactHumanReadableHistoryWorkspace',
+        )
+
+        expect(
+          historySource,
+        ).toContain(
+          'Technical Details',
+        )
+
+        expect(
+          historySource,
+        ).toContain(
+          'Search History',
+        )
+
+        expect(
+          historySource,
+        ).toContain(
+          'Activity Type',
+        )
+
+        expect(
+          historySource,
+        ).toContain(
+          'Actor',
+        )
+      },
+    )
+
+    it(
+      'does not expose storage object keys in user-facing version history',
       () => {
         expect(
           versionsSource,

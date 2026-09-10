@@ -1,22 +1,23 @@
-// Step 237H: explicit Organization Artifact review actions.
-
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
-import RateReviewRoundedIcon from '@mui/icons-material/RateReviewRounded'
+import PublishRoundedIcon from '@mui/icons-material/PublishRounded'
 import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded'
 import BlockRoundedIcon from '@mui/icons-material/BlockRounded'
 
 import {
   Button,
+  Chip,
   Stack,
 } from '@mui/material'
 
 import type {
+  OrganizationArtifactPublicationStateResult,
   OrganizationArtifactReviewAction,
 } from '../../../../services/api/organizationArtifacts'
 
 type Props = {
-  status: string
-  canSubmit: boolean
+  publication:
+    OrganizationArtifactPublicationStateResult | null
+  canPublish: boolean
   canReview: boolean
   disabled?: boolean
   onAction: (
@@ -28,63 +29,69 @@ type Props = {
 export default function ArtifactOrganizationReviewActions(
   props: Props,
 ) {
-  const canSubmitForReview =
-    props.canSubmit &&
+  const state =
+    props.publication
+      ?.state ??
+    'Loading'
+
+  const canPublish =
+    props.canPublish &&
     (
-      props.status ===
-        'Pending' ||
-      props.status ===
+      state ===
+        'Draft' ||
+      state ===
         'Changes Requested' ||
-      props.status ===
-        'Rejected'
+      state ===
+        'Declined'
     )
 
   const canDisposition =
     props.canReview &&
-    props.status ===
-      'In Review'
-
-  if (
-    !canSubmitForReview &&
-    !canDisposition
-  ) {
-    return null
-  }
-
-  const submitLabel =
-    props.status ===
-      'Pending'
-      ? 'Send to Review'
-      : 'Resubmit for Review'
+    state ===
+      'Pending Approval' &&
+    Boolean(
+      props.publication
+        ?.pendingRevisionId,
+    )
 
   return (
     <Stack
       direction="row"
       spacing={1}
       useFlexGap
-      aria-label="Artifact review actions"
+      aria-label="Artifact publication and review actions"
       data-testid="artifact-organization-review-actions"
       sx={{
+        alignItems:
+          'center',
         flexWrap:
           'wrap',
       }}
     >
-      {canSubmitForReview && (
+      <Chip
+        size="small"
+        variant="outlined"
+        label={
+          `Publication: ${state}`
+        }
+      />
+
+      {canPublish && (
         <Button
           variant="contained"
           startIcon={
-            <RateReviewRoundedIcon />
+            <PublishRoundedIcon />
           }
           disabled={
             props.disabled
           }
           onClick={() =>
             props.onAction(
-              'review',
+              'publish',
             )
           }
         >
-          {submitLabel}
+          Publish for Review
         </Button>
       )}
 

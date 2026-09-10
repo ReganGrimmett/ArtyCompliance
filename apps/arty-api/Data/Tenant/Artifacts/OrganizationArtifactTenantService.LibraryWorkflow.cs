@@ -44,8 +44,9 @@ public sealed partial class OrganizationArtifactTenantService
                 .CountAsync(
                     artifact =>
                         !artifact.IsArchived &&
-                        artifact.Status ==
-                            ArtifactLifecycleStates.Pending,
+                        artifact.PublicationState ==
+                            OrganizationArtifactPublicationStates
+                                .Draft,
                     cancellationToken);
 
         var changesRequested =
@@ -53,8 +54,8 @@ public sealed partial class OrganizationArtifactTenantService
                 .CountAsync(
                     artifact =>
                         !artifact.IsArchived &&
-                        artifact.Status ==
-                            ArtifactLifecycleStates
+                        artifact.PublicationState ==
+                            OrganizationArtifactPublicationStates
                                 .ChangesRequested,
                     cancellationToken);
 

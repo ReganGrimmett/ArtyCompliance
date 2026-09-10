@@ -342,6 +342,31 @@ public sealed class
             Status =
                 status,
 
+
+            PublicationState =
+                status ==
+                    ArtifactLifecycleStates
+                        .ChangesRequested
+                    ? OrganizationArtifactPublicationStates
+                        .ChangesRequested
+                    : status ==
+                        ArtifactLifecycleStates
+                            .Approved
+                        ? OrganizationArtifactPublicationStates
+                            .Approved
+                        : status ==
+                            ArtifactLifecycleStates
+                                .InReview
+                            ? OrganizationArtifactPublicationStates
+                                .PendingApproval
+                            : status ==
+                                ArtifactLifecycleStates
+                                    .Rejected
+                                ? OrganizationArtifactPublicationStates
+                                    .Declined
+                                : OrganizationArtifactPublicationStates
+                                    .Draft,
+
             IsArchived =
                 false,
 

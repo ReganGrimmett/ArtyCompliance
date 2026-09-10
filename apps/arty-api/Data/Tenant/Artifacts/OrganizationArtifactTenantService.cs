@@ -531,7 +531,7 @@ public sealed partial class OrganizationArtifactTenantService
                             .ToLower()
                             .Contains(
                                 searchLower) ||
-                        value.Artifact.Status
+                        value.Artifact.PublicationState
                             .ToLower()
                             .Contains(
                                 searchLower) ||
@@ -566,7 +566,7 @@ public sealed partial class OrganizationArtifactTenantService
             query =
                 query.Where(
                     value =>
-                        value.Artifact.Status ==
+                        value.Artifact.PublicationState ==
                             statusFilter);
         }
 
@@ -774,14 +774,14 @@ public sealed partial class OrganizationArtifactTenantService
                         ? query
                             .OrderByDescending(
                                 value =>
-                                    value.Artifact.Status)
+                                    value.Artifact.PublicationState)
                             .ThenBy(
                                 value =>
                                     value.Artifact.Id)
                         : query
                             .OrderBy(
                                 value =>
-                                    value.Artifact.Status)
+                                    value.Artifact.PublicationState)
                             .ThenBy(
                                 value =>
                                     value.Artifact.Id),
@@ -828,7 +828,7 @@ public sealed partial class OrganizationArtifactTenantService
                             value.Artifact.Name,
                             value.Artifact.Description,
                             value.Artifact.ArtifactType,
-                            value.Artifact.Status,
+                            value.Artifact.PublicationState,
                             value.Artifact.IsArchived,
                             value.Artifact.IsDeleted,
                             value.Artifact.DeletedAtUtc,
@@ -2270,7 +2270,7 @@ public sealed partial class OrganizationArtifactTenantService
             artifact.Name,
             artifact.Description,
             artifact.ArtifactType,
-            artifact.Status,
+            artifact.PublicationState,
             artifact.IsArchived,
             artifact.IsDeleted,
             artifact.DeletedAtUtc,

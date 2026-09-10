@@ -174,10 +174,39 @@ describe(
           'key={\n                    artifact.artifactId',
         )
 
+        const richTextMountStart =
+          pageSource.indexOf(
+            '<ArtifactDetailsRichTextWorkspace',
+          )
+
+        const richTextMountEnd =
+          pageSource.indexOf(
+            '/>',
+            richTextMountStart,
+          )
+
         expect(
-          pageSource,
+          richTextMountStart,
+        ).toBeGreaterThanOrEqual(
+          0,
+        )
+
+        expect(
+          richTextMountEnd,
+        ).toBeGreaterThan(
+          richTextMountStart,
+        )
+
+        const richTextMountSource =
+          pageSource.slice(
+            richTextMountStart,
+            richTextMountEnd + 2,
+          )
+
+        expect(
+          richTextMountSource,
         ).not.toContain(
-          'artifact.artifactId}:${artifact.concurrencyToken',
+          'artifact.concurrencyToken',
         )
       },
     )

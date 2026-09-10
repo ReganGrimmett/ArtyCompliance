@@ -36,6 +36,9 @@ public sealed partial class OrganizationArtifactTenantService
             artifact,
             command.ExpectedConcurrencyToken);
 
+        EnsureOrganizationArtifactPublicationMutable(
+            artifact);
+
         var name =
             NormalizeRequired(
                 command.Name,
@@ -535,6 +538,9 @@ public sealed partial class OrganizationArtifactTenantService
 
         var now =
             DateTime.UtcNow;
+
+        MarkOrganizationArtifactPublicationDraft(
+            artifact);
 
         TouchOrganizationArtifact(
             artifact,

@@ -189,7 +189,7 @@ export default function ArtifactInventoryLandingSummary(
             props.summary
               .draftArtifacts
           }
-          description="Active Artifacts in the canonical Pending working state."
+          description="Active Artifacts with unpublished governed changes in the Draft publication state."
         />
 
         <Metric

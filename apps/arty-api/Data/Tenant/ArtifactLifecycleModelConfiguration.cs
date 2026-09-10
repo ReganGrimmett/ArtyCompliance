@@ -1,5 +1,6 @@
 using Arty.Api.Data.Tenant.Entities;
 using Microsoft.EntityFrameworkCore;
+using Arty.Api.Data.Tenant.Artifacts;
 
 namespace Arty.Api.Data.Tenant;
 
@@ -14,6 +15,15 @@ internal static class ArtifactLifecycleModelConfiguration
                 entity.Property(x => x.Status)
                     .HasMaxLength(50)
                     .IsRequired();
+
+                entity.Property(x => x.PublicationState)
+                    .HasMaxLength(40)
+                    .HasDefaultValue(
+                        OrganizationArtifactPublicationStates.Draft)
+                    .IsRequired();
+
+                entity.HasIndex(
+                    x => x.PublicationState);
 
                 entity.Property(x => x.ArchivedFromStatus)
                     .HasMaxLength(50);
@@ -51,6 +61,102 @@ internal static class ArtifactLifecycleModelConfiguration
                 entity.HasIndex(x => x.ExpiresAtUtc);
 
                 entity.HasIndex(x => x.ReplacesVersionId);
+            });
+
+        modelBuilder.Entity<
+            Arty.Api.Data.Tenant.Entities.OrganizationArtifactPublicationRevision>(
+            entity =>
+            {
+                entity.ToTable(
+                    "organization_artifact_publication_revisions");
+
+                entity.HasKey(
+                    x => x.Id);
+
+                entity.Property(
+                        x => x.VersionNumber)
+                    .IsRequired();
+
+                entity.Property(
+                        x => x.ReviewState)
+                    .HasMaxLength(40)
+                    .IsRequired();
+
+                entity.Property(
+                        x => x.SnapshotJson)
+                    .HasColumnType("jsonb")
+                    .IsRequired();
+
+                entity.Property(
+                        x => x.ContentFingerprint)
+                    .HasMaxLength(64)
+                    .IsFixedLength()
+                    .IsRequired();
+
+                entity.Property(
+                        x => x.ChangeSummary)
+                    .HasMaxLength(4000)
+                    .IsRequired();
+
+                entity.Property(
+                        x => x.AccessPath)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(
+                        x => x.Designation)
+                    .HasMaxLength(100);
+
+                entity.Property(
+                        x => x.ReviewComment)
+                    .HasMaxLength(4000);
+
+                entity.Property(
+                        x => x.ConcurrencyToken)
+                    .IsConcurrencyToken()
+                    .IsRequired();
+
+                entity.HasIndex(
+                        x => new
+                        {
+                            x.TargetOrganizationId,
+                            x.ArtifactId,
+                            x.VersionNumber
+                        })
+                    .IsUnique();
+
+                entity.HasIndex(
+                    x => new
+                    {
+                        x.TargetOrganizationId,
+                        x.ReviewState
+                    });
+
+                /*
+                 * Database-level defense against two simultaneous
+                 * pending publication submissions for one Artifact.
+                 */
+                entity.HasIndex(
+                        x => x.ArtifactId)
+                    .HasDatabaseName(
+                        "IX_org_artifact_publication_one_pending")
+                    .HasFilter(
+                        "\"ReviewState\" = 'Pending Approval'")
+                    .IsUnique();
+
+                entity.HasIndex(
+                    x => x.BaseApprovedRevisionId);
+
+                entity.HasIndex(
+                    x => x.PublishedAtUtc);
+
+                entity.HasOne(
+                        x => x.Artifact)
+                    .WithMany()
+                    .HasForeignKey(
+                        x => x.ArtifactId)
+                    .OnDelete(
+                        DeleteBehavior.Restrict);
             });
 
         modelBuilder.Entity<ArtifactLifecycleEvent>(

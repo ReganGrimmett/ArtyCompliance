@@ -108,6 +108,14 @@ public sealed partial class OrganizationArtifactTenantService
                     currentRows));
         }
 
+        /*
+         * A semantically identical retry above is safe while the
+         * published revision is under review. Any actual change below
+         * is prohibited until that exact revision is dispositioned.
+         */
+        EnsureOrganizationArtifactPublicationMutable(
+            artifact);
+
         var resolved =
             await ValidateApplicabilitySelectionsAsync(
                 command.TargetOrganizationId,
@@ -131,6 +139,9 @@ public sealed partial class OrganizationArtifactTenantService
             resolved,
             command.Actor,
             now);
+
+        MarkOrganizationArtifactPublicationDraft(
+            artifact);
 
         artifact.UpdatedAtUtc =
             now;
