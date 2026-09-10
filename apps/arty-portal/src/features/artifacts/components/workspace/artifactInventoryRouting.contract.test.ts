@@ -210,14 +210,14 @@ describe(
      detailSource,
     )
     .toContain(
-     "ArtifactWorkspaceHeader",
+     "ArtifactDetailWorkspaceHeaderPanel",
     )
 
     expect(
      detailSource,
     )
     .toContain(
-     "Artifact workspace navigation",
+     "ArtifactDetailWorkspaceNavigation",
     )
 
    },

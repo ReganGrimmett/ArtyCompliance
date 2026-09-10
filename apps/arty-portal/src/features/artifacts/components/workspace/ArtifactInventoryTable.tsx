@@ -15,6 +15,7 @@ import {
 } from '@mui/material'
 
 import ArtifactInventoryActions from './ArtifactInventoryActions'
+import ArtifactInventoryLifecycleChip from "./ArtifactInventoryLifecycleChip"
 
 import {
   createArtifactInventoryCardView,
@@ -252,12 +253,6 @@ export default function ArtifactInventoryTable(
                 )
               }
 
-              const status =
-                artifact?.isDeleted
-                  ? 'Deleted'
-                  : artifact?.isArchived
-                    ? 'Archived'
-                    : view.status
 
               return (
                 <TableRow
@@ -435,17 +430,8 @@ export default function ArtifactInventoryTable(
                   </TableCell>
 
                   <TableCell>
-                    <Chip
-                      size="small"
-                      variant="outlined"
-                      color={
-                        artifact?.isDeleted
-                          ? 'error'
-                          : artifact?.isArchived
-                            ? 'warning'
-                            : 'default'
-                      }
-                      label={status}
+                    <ArtifactInventoryLifecycleChip
+                      item={item}
                     />
                   </TableCell>
 

@@ -19,6 +19,7 @@ import type {
 } from "../../models/artifactWorkspaceRouteModel"
 
 import ArtifactInventoryActions from "./ArtifactInventoryActions"
+import ArtifactInventoryLifecycleChip from "./ArtifactInventoryLifecycleChip"
 
 import {
  createArtifactInventoryCardView,
@@ -199,12 +200,7 @@ export default function ArtifactInventoryCard(
       ? props.item.artifact
       : null
 
-  const displayStatus =
-    artifact?.isDeleted
-      ? 'Deleted'
-      : artifact?.isArchived
-        ? 'Archived'
-        : view.status
+
 
   const openArtifact =
     artifact &&
@@ -510,15 +506,11 @@ export default function ArtifactInventoryCard(
 
 
             {
-       displayStatus === "Archived" && (
-
-        <Chip
-         size="small"
-         variant="outlined"
-         label="Archived"
-        />
-
-       )
+        large && (
+          <ArtifactInventoryLifecycleChip
+            item={props.item}
+          />
+        )
       }
 
 <ArtifactInventoryActions
@@ -660,10 +652,8 @@ export default function ArtifactInventoryCard(
         }}
        >
 
-        <Chip
-         size="small"
-         variant="outlined"
-         label={displayStatus}
+        <ArtifactInventoryLifecycleChip
+          item={props.item}
         />
 
         {

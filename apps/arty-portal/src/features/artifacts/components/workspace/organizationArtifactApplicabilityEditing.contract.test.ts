@@ -43,7 +43,7 @@ describe(
         expect(
           detailSource,
         ).toContain(
-          'Artifact workspace navigation',
+          'ArtifactDetailWorkspaceNavigation',
         )
       },
     )

@@ -14,8 +14,6 @@ import {
   CircularProgress,
   Link,
   Stack,
-  Tab,
-  Tabs,
   Typography,
 } from '@mui/material'
 
@@ -70,7 +68,8 @@ import type {
 } from '../../models/artifactWorkspaceRouteModel'
 
 import OrganizationArtifactApplicabilityEditor from './OrganizationArtifactApplicabilityEditor'
-import ArtifactWorkspaceHeader from './ArtifactWorkspaceHeader'
+import ArtifactDetailWorkspaceHeaderPanel from './ArtifactDetailWorkspaceHeaderPanel'
+import ArtifactDetailWorkspaceNavigation from './ArtifactDetailWorkspaceNavigation'
 import ArtifactWorkspaceOverview from './ArtifactWorkspaceOverview'
 import ArtifactControlMappingsShell from './ArtifactControlMappingsShell'
 import ArtifactAssessmentsUsingWorkspace from './ArtifactAssessmentsUsingWorkspace'
@@ -947,43 +946,30 @@ const [
 
         {artifact && detail && (
           <>
-            <ArtifactWorkspaceHeader
+            <ArtifactDetailWorkspaceHeaderPanel
               artifact={
                 artifact
               }
             />
-<Tabs
-              value={
+
+            <ArtifactDetailWorkspaceNavigation
+              activeTab={
                 activeTab
               }
-              onChange={(
-                _,
-                value:
-                  ArtifactWorkspaceTab,
-              ) =>
-                selectTab(
-                  value,
-                )
+              tabs={
+                workspaceTabs
               }
-              aria-label="Artifact workspace navigation"
-              variant="scrollable"
-              scrollButtons="auto"
-            >
-              {workspaceTabs.map(
-                tab => (
-                  <Tab
-                    key={tab}
-                    value={tab}
-                    label={
-                      tabLabel(
-                        tab,
-                        artifact,
-                      )
-                    }
-                  />
-                ),
-              )}
-            </Tabs>
+              getTabLabel={
+                tab =>
+                  tabLabel(
+                    tab,
+                    artifact,
+                  )
+              }
+              onTabChange={
+                selectTab
+              }
+            />
             {activeTab ===
               'overview' && (
               <ArtifactWorkspaceOverview

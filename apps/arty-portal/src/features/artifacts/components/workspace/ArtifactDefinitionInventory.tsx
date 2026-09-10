@@ -1,4 +1,8 @@
+import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined'
+
 import {
+  Box,
+  Paper,
   Stack,
   TablePagination,
   Typography,
@@ -66,11 +70,87 @@ export default function ArtifactDefinitionInventory(
 ) {
   if (props.items.length === 0) {
     return (
-      <Typography
-        color="text.secondary"
+      <Paper
+        variant="outlined"
+        data-testid="artifact-inventory-empty-state"
+        sx={{
+          px: {
+            xs:
+              2.5,
+            md:
+              4,
+          },
+          py: {
+            xs:
+              4,
+            md:
+              6,
+          },
+          borderRadius:
+            3,
+          borderStyle:
+            'dashed',
+          textAlign:
+            'center',
+        }}
       >
-        No organization artifacts found.
-      </Typography>
+        <Box
+          sx={{
+            width:
+              54,
+            height:
+              54,
+            display:
+              'grid',
+            placeItems:
+              'center',
+            borderRadius:
+              2.5,
+            bgcolor:
+              'action.hover',
+            color:
+              'primary.main',
+            mx:
+              'auto',
+          }}
+        >
+          <Inventory2OutlinedIcon
+            sx={{
+              fontSize:
+                30,
+            }}
+          />
+        </Box>
+
+        <Typography
+          variant="h6"
+          sx={{
+            mt:
+              1.5,
+            fontWeight:
+              800,
+          }}
+        >
+          No Organization Artifacts found
+        </Typography>
+
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{
+            mt:
+              0.75,
+            maxWidth:
+              620,
+            mx:
+              'auto',
+            lineHeight:
+              1.6,
+          }}
+        >
+          Create an Organization Artifact or adjust the current search, filters, and lifecycle scope to display additional records.
+        </Typography>
+      </Paper>
     )
   }
 

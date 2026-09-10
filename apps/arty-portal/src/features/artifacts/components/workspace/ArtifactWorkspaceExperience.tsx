@@ -116,6 +116,8 @@ import {
  DEFAULT_ARTIFACT_SAVED_VIEWS,
 } from "./ArtifactInventorySavedViews"
 
+import ArtifactInventoryLandingSummary from "./ArtifactInventoryLandingSummary"
+
 import ArtifactInventoryToolbar, {
  type ArtifactCardSize,
  type ArtifactViewMode,
@@ -1343,6 +1345,119 @@ const filterOptions =
 
          )
         }
+
+
+
+        <ArtifactInventoryLandingSummary
+
+
+
+          totalCount={
+
+
+
+            artifactTotalCount
+
+
+
+          }
+
+
+
+          loadedCount={
+
+
+
+            inventoryItems.length
+
+
+
+          }
+
+
+
+          page={
+
+
+
+            artifactPage
+
+
+
+          }
+
+
+
+          pageSize={
+
+
+
+            artifactPageSize
+
+
+
+          }
+
+
+
+          viewMode={
+
+
+
+            artifactViewMode
+
+
+
+          }
+
+
+
+          cardSize={
+
+
+
+            artifactDensity
+
+
+
+          }
+
+
+
+          filterCount={
+
+
+
+            filterCount
+
+
+
+          }
+
+
+
+          searchActive={
+
+
+
+            Boolean(
+
+
+
+              artifactSearch.trim(),
+
+
+
+            )
+
+
+
+          }
+
+
+
+        />
+
 
 
 
