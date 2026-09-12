@@ -40,6 +40,25 @@ public sealed record
         Guid? ExpectedProviderNoteConcurrencyToken,
         string? Notes);
 
+public sealed record
+    UpdateAssessmentExecutionSpecialScoringStateRequest(
+        Guid ExpectedAssessmentConcurrencyToken,
+        Guid? ExpectedExecutionConcurrencyToken,
+        string? SpecialScoringState);
+
+public sealed record
+    AssessmentExecutionSpecialScoringStateMutationResult(
+        Guid AssessmentId,
+        Guid AssessmentFrameworkNodeId,
+        string? SpecialScoringState,
+        decimal ScoreContribution,
+        decimal? CurrentScore,
+        decimal? MaximumScore,
+        bool ScoringComplete,
+        int AssessmentVersionNumber,
+        Guid AssessmentConcurrencyToken,
+        Guid ExecutionConcurrencyToken);
+
 public sealed record AssessmentExecutionNodeResult(
     Guid AssessmentFrameworkNodeId,
     Guid? ParentAssessmentNodeId,
@@ -108,6 +127,8 @@ public sealed record AssessmentExecutionNodeResult(
         get;
         init;
     }
+
+    public string? SpecialScoringState { get; init; }
 }
 
 public sealed record AssessmentExecutionWorkspaceResult(

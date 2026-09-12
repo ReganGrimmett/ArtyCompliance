@@ -113,12 +113,24 @@ public static class
                             FrameworkNodeTypes.Objective,
                     cancellationToken);
 
+        // STEP238GA_CORRECTED_CURRENT_VERSION_VERIFICATION
+        var correctedCandidateIsCurrent =
+            currentVersionId ==
+            CmmcCorrectedFrameworkCandidateStager
+                .CandidateVersionId;
+
         var correctVersionLabel =
-            string.Equals(
-                currentVersion.VersionLabel,
-                BuiltInCmmcFrameworkCatalog
-                    .ObjectiveBaselineVersionLabel,
-                StringComparison.Ordinal);
+            correctedCandidateIsCurrent
+                ? string.Equals(
+                    currentVersion.VersionLabel,
+                    CmmcCorrectedFrameworkCandidateStager
+                        .CandidateVersionLabel,
+                    StringComparison.Ordinal)
+                : string.Equals(
+                    currentVersion.VersionLabel,
+                    BuiltInCmmcFrameworkCatalog
+                        .ObjectiveBaselineVersionLabel,
+                    StringComparison.Ordinal);
 
         var published =
             string.Equals(

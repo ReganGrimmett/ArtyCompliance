@@ -5,12 +5,27 @@ public sealed record CreateFrameworkRequest(
     string Name,
     string? Description);
 
+public sealed record ImportFrameworkRequest(
+    string Code,
+    string Name,
+    string? Description,
+    string VersionLabel,
+    string Revision,
+    string? Level,
+    string? Profile,
+    string? TerminologyJson,
+    IReadOnlyList<FrameworkNodeInput>? Nodes,
+    FrameworkScoringProfileInput? ScoringProfile);
+
 public sealed record UpdateFrameworkRequest(
     Guid ExpectedConcurrencyToken,
     string Name,
     string? Description);
 
 public sealed record ArchiveFrameworkRequest(
+    Guid ExpectedConcurrencyToken);
+
+public sealed record UnarchiveFrameworkRequest(
     Guid ExpectedConcurrencyToken);
 
 public sealed record CreateFrameworkVersionRequest(

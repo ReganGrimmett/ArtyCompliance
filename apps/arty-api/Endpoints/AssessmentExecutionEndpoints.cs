@@ -183,6 +183,42 @@ public static class AssessmentExecutionEndpoints
                 ArtyPermissions
                     .AssessmentExecution.Edit);
 
+        group.MapPut(
+                "/nodes/{assessmentNodeId:guid}/special-scoring-state",
+                async (
+                    Guid organizationId,
+                    Guid assessmentId,
+                    Guid assessmentNodeId,
+                    UpdateAssessmentExecutionSpecialScoringStateRequest
+                        request,
+                    TenantDbContextResolver resolver,
+                    AssessmentExecutionTenantService
+                        service,
+                    CancellationToken
+                        cancellationToken) =>
+                    await ExecuteAsync(
+                        async () =>
+                        {
+                            await using var db =
+                                await resolver
+                                    .CreateAsync(
+                                        organizationId,
+                                        cancellationToken);
+
+                            return Results.Ok(
+                                await service
+                                    .UpdateSpecialScoringStateAsync(
+                                        db,
+                                        organizationId,
+                                        assessmentId,
+                                        assessmentNodeId,
+                                        request,
+                                        cancellationToken));
+                        }))
+            .RequirePermission(
+                ArtyPermissions
+                    .AssessmentExecution.Determine);
+
     }
 
     private static async Task<Guid>

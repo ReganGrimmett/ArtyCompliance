@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Endpoints;
 
-public static class FrameworksEndpoints
+public static partial class FrameworksEndpoints
 {
     private static readonly Regex FrameworkCodePattern =
         new(
@@ -31,7 +31,11 @@ public static class FrameworksEndpoints
     {
         var group =
             app.MapGroup(
-                "/api/organizations/{organizationId:guid}/frameworks");
+                "/api/organizations/{organizationId:guid}/frameworks")
+            /*
+             * STEP238HB_FRAMEWORK_TARGET_ORGANIZATION_BOUNDARY
+             */
+            .EnforceTargetOrganizationBoundary();
 
         group.MapGet(
                 "",
@@ -57,6 +61,14 @@ public static class FrameworksEndpoints
             .RequirePermission(
                 ArtyPermissions.Framework.View);
 
+        /*
+         * STEP238HB_CANONICAL_DRILLDOWN_REGISTRATION
+         */
+        MapFrameworkDrilldownEndpoints(
+            group);
+
+        MapFrameworkImportEndpoints(
+            group);
         group.MapPost(
                 "",
                 CreateFrameworkAsync)
@@ -72,6 +84,18 @@ public static class FrameworksEndpoints
         group.MapPost(
                 "/{frameworkId:guid}/archive",
                 ArchiveFrameworkAsync)
+            .RequirePermission(
+                ArtyPermissions.Framework.Manage);
+        group.MapPost(
+                "/{frameworkId:guid}/unarchive",
+                UnarchiveFrameworkAsync)
+            .RequirePermission(
+                ArtyPermissions.Framework.Manage);
+
+        // STEP238JA_DELETION_ELIGIBILITY_ROUTE
+        group.MapGet(
+                "/{frameworkId:guid}/deletion-eligibility",
+                GetFrameworkDeletionEligibilityAsync)
             .RequirePermission(
                 ArtyPermissions.Framework.Manage);
 
@@ -540,74 +564,16 @@ public static class FrameworksEndpoints
                 .Select(x => x.Id)
                 .ToArray();
 
-        var hasReferences =
-            await tenantDb.Assessments
-                .AsNoTracking()
-                .AnyAsync(
-                    x =>
-                        x.FrameworkId ==
-                            frameworkId ||
-                        (
-                            x.FrameworkVersionId
-                                .HasValue &&
-                            versionIds.Contains(
-                                x.FrameworkVersionId
-                                    .Value)
-                        ),
-                    cancellationToken) ||
-
-            await tenantDb.AssessmentLineageEntries
-                .AsNoTracking()
-                .AnyAsync(
-                    x =>
-                        x.SourceFrameworkId ==
-                            frameworkId ||
-                        (
-                            x.SourceFrameworkVersionId
-                                .HasValue &&
-                            versionIds.Contains(
-                                x.SourceFrameworkVersionId
-                                    .Value)
-                        ),
-                    cancellationToken) ||
-
-            await tenantDb.AssessmentFrameworkNodes
-                .AsNoTracking()
-                .AnyAsync(
-                    x =>
-                        versionIds.Contains(
-                            x.FrameworkVersionId),
-                    cancellationToken) ||
-
-            await tenantDb
-                .Set<ArtifactDefinitionFrameworkMapping>()
-                .AsNoTracking()
-                .AnyAsync(
-                    x =>
-                        x.FrameworkId ==
-                            frameworkId ||
-                        versionIds.Contains(
-                            x.FrameworkVersionId),
-                    cancellationToken) ||
-
-            await tenantDb
-                .Set<AssessmentArtifactRequirementControlBinding>()
-                .AsNoTracking()
-                .AnyAsync(
-                    x =>
-                        versionIds.Contains(
-                            x.FrameworkVersionIdSnapshot),
-                    cancellationToken) ||
-
-            await tenantDb.FrameworkSourceDocumentLinks
-                .AsNoTracking()
-                .AnyAsync(
-                    x =>
-                        versionIds.Contains(
-                            x.FrameworkVersionId),
+        // STEP238JA_CANONICAL_REFERENCE_GUARD
+        var references =
+            await FrameworkDeletionReferenceInspector
+                .InspectAsync(
+                    tenantDb,
+                    frameworkId,
+                    versionIds,
                     cancellationToken);
 
-        if (hasReferences)
+        if (references.TotalReferenceCount != 0)
         {
             return Results.Conflict(
                 new
@@ -782,11 +748,33 @@ public static class FrameworksEndpoints
             return AuthoritativeFrameworkConflict();
         }
 
-        if (framework.ConcurrencyToken !=
+        var activeAuthoringOrganizationId =
+            current.ActorOrganizationId ??
+            current.TargetOrganizationId;
+
+        if (
+            !string.Equals(
+                framework.Layer,
+                FrameworkLayers.OrganizationConfiguration,
+                StringComparison.Ordinal) ||
+            framework.OriginOrganizationId !=
+                activeAuthoringOrganizationId)
+        {
+            return Results.Forbid();
+        }
+
+        if (
+            framework.ConcurrencyToken !=
             request.ExpectedConcurrencyToken)
         {
             return FrameworkConcurrencyConflict(
                 framework);
+        }
+
+        if (framework.IsArchived)
+        {
+            return Results.Ok(
+                ToDetail(framework));
         }
 
         var now =
@@ -810,7 +798,12 @@ public static class FrameworksEndpoints
             null,
             "framework.archived",
             current,
-            null,
+            new
+            {
+                framework.Code,
+                framework.Name,
+                framework.OriginOrganizationId
+            },
             now);
 
         await tenantDb.SaveChangesAsync(
@@ -820,6 +813,110 @@ public static class FrameworksEndpoints
             ToDetail(framework));
     }
 
+    private static async Task<IResult>
+        UnarchiveFrameworkAsync(
+            Guid organizationId,
+            Guid frameworkId,
+            UnarchiveFrameworkRequest request,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            CancellationToken cancellationToken)
+    {
+        var current =
+            await securityContext.GetCurrentAsync(
+                cancellationToken);
+
+        if (current is null)
+        {
+            return Results.Unauthorized();
+        }
+
+        await using var tenantDb =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        var framework =
+            await tenantDb.Frameworks
+                .Include(x => x.Versions)
+                .SingleOrDefaultAsync(
+                    x => x.Id == frameworkId,
+                    cancellationToken);
+
+        if (framework is null)
+        {
+            return Results.NotFound();
+        }
+
+        if (IsAuthoritative(framework))
+        {
+            return AuthoritativeFrameworkConflict();
+        }
+
+        var activeAuthoringOrganizationId =
+            current.ActorOrganizationId ??
+            current.TargetOrganizationId;
+
+        if (
+            !string.Equals(
+                framework.Layer,
+                FrameworkLayers.OrganizationConfiguration,
+                StringComparison.Ordinal) ||
+            framework.OriginOrganizationId !=
+                activeAuthoringOrganizationId)
+        {
+            return Results.Forbid();
+        }
+
+        if (
+            framework.ConcurrencyToken !=
+            request.ExpectedConcurrencyToken)
+        {
+            return FrameworkConcurrencyConflict(
+                framework);
+        }
+
+        if (!framework.IsArchived)
+        {
+            return Results.Ok(
+                ToDetail(framework));
+        }
+
+        var now =
+            DateTime.UtcNow;
+
+        framework.IsArchived =
+            false;
+
+        framework.UpdatedByUserId =
+            current.UserId;
+
+        framework.UpdatedAtUtc =
+            now;
+
+        framework.ConcurrencyToken =
+            Guid.NewGuid();
+
+        AddAudit(
+            tenantDb,
+            framework.Id,
+            null,
+            "framework.unarchived",
+            current,
+            new
+            {
+                framework.Code,
+                framework.Name,
+                framework.OriginOrganizationId
+            },
+            now);
+
+        await tenantDb.SaveChangesAsync(
+            cancellationToken);
+
+        return Results.Ok(
+            ToDetail(framework));
+    }
     private static async Task<IResult>
         CreateFrameworkVersionAsync(
             Guid organizationId,

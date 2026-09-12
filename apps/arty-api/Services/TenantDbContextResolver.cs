@@ -87,6 +87,49 @@ public class TenantDbContextResolver
             options);
     }
 
+    /*
+     * STEP238IGA_TRUSTED_TENANT_MAINTENANCE_BOUNDARY
+     *
+     * This path is internal to Arty.Api and is intentionally not
+     * exposed through HTTP. It exists for controlled startup
+     * maintenance commands that must operate before a request
+     * security context exists.
+     *
+     * Physical database selection still comes exclusively from
+     * the canonical Organization data-authority resolver.
+     */
+    internal async Task<TenantDbContext>
+        CreateForTrustedMaintenanceAsync(
+            Guid organizationId,
+            CancellationToken cancellationToken = default)
+    {
+        if (organizationId == Guid.Empty)
+        {
+            throw new InvalidOperationException(
+                "A valid Organization is required for trusted tenant maintenance.");
+        }
+
+        var authority =
+            await _authorityResolver.ResolveExistingAsync(
+                organizationId,
+                cancellationToken);
+
+        var connectionString =
+            await ResolveConnectionStringAsync(
+                authority,
+                cancellationToken);
+
+        var options =
+            new DbContextOptionsBuilder<
+                    TenantDbContext>()
+                .UseNpgsql(
+                    connectionString)
+                .Options;
+
+        return new TenantDbContext(
+            options);
+    }
+
     private async Task<string>
         ResolveConnectionStringAsync(
             ResolvedOrganizationDataAuthority authority,

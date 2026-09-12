@@ -209,6 +209,8 @@ builder.Services.AddScoped<
 
 
 builder.Services.AddScoped<TenantMigrationService>();
+builder.Services.AddScoped<
+    CmmcCorrectedFrameworkActivationMaintenanceService>();
 
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
@@ -1048,6 +1050,100 @@ if (
     return;
 }
 
+
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--inspect-cmmc-corrected-frameworks",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var scope =
+        app.Services.CreateScope();
+
+    var maintenance =
+        scope.ServiceProvider
+            .GetRequiredService<
+                CmmcCorrectedFrameworkActivationMaintenanceService>();
+
+    var states =
+        await maintenance
+            .InspectAllAsync();
+
+    foreach (var state in states)
+    {
+        Console.WriteLine(
+            $"CMMC_SOURCE_STATE|organization={state.OrganizationId}|state={state.State}|currentVersion={state.CurrentFrameworkVersionId}|currentLabel={state.CurrentVersionLabel}|currentStatus={state.CurrentVersionStatus}|currentTitle={state.CurrentControlTitle}|currentDiscussion={state.CurrentDiscussionPresent}|currentFurtherDiscussion={state.CurrentFurtherDiscussionPresent}|candidateExists={state.CandidateExists}|candidateStatus={state.CandidateStatus}|candidateCurrent={state.CandidateIsCurrent}|candidateTitle={state.CandidateControlTitle}|candidateDiscussion={state.CandidateDiscussionPresent}|candidateFurtherDiscussion={state.CandidateFurtherDiscussionPresent}");
+    }
+
+    Console.WriteLine(
+        $"CMMC_SOURCE_INSPECTION_COMPLETE|tenants={states.Count}");
+
+    return;
+}
+
+
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--stage-cmmc-corrected-frameworks",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var scope =
+        app.Services.CreateScope();
+
+    var maintenance =
+        scope.ServiceProvider
+            .GetRequiredService<
+                CmmcCorrectedFrameworkActivationMaintenanceService>();
+
+    var states =
+        await maintenance
+            .StageAllAsync();
+
+    foreach (var state in states)
+    {
+        Console.WriteLine(
+            $"CMMC_SOURCE_STAGE_RESULT|organization={state.OrganizationId}|state={state.State}|currentVersion={state.CurrentFrameworkVersionId}|currentLabel={state.CurrentVersionLabel}|currentStatus={state.CurrentVersionStatus}|currentTitle={state.CurrentControlTitle}|candidateExists={state.CandidateExists}|candidateStatus={state.CandidateStatus}|candidateCurrent={state.CandidateIsCurrent}|candidateTitle={state.CandidateControlTitle}|candidateDiscussion={state.CandidateDiscussionPresent}|candidateFurtherDiscussion={state.CandidateFurtherDiscussionPresent}");
+    }
+
+    Console.WriteLine(
+        $"CMMC_SOURCE_STAGE_COMPLETE|tenants={states.Count}");
+
+    return;
+}
+
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--activate-cmmc-corrected-frameworks",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var scope =
+        app.Services.CreateScope();
+
+    var maintenance =
+        scope.ServiceProvider
+            .GetRequiredService<
+                CmmcCorrectedFrameworkActivationMaintenanceService>();
+
+    var states =
+        await maintenance
+            .ActivateAllAsync();
+
+    foreach (var state in states)
+    {
+        Console.WriteLine(
+            $"CMMC_SOURCE_ACTIVATION_RESULT|organization={state.OrganizationId}|state={state.State}|activationPerformed={state.ActivationPerformed}|currentVersion={state.CurrentFrameworkVersionId}|currentLabel={state.CurrentVersionLabel}|currentStatus={state.CurrentVersionStatus}|currentTitle={state.CurrentControlTitle}|currentDiscussion={state.CurrentDiscussionPresent}|currentFurtherDiscussion={state.CurrentFurtherDiscussionPresent}");
+    }
+
+    Console.WriteLine(
+        $"CMMC_SOURCE_ACTIVATION_COMPLETE|tenants={states.Count}");
+
+    return;
+}
 
 if (app.Environment.IsDevelopment())
 {

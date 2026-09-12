@@ -70,8 +70,17 @@ public sealed partial class ArtifactApplicabilityTenantService
 
         var frameworkVersionId =
             assessment.FrameworkVersionId.Value;
+        // STEP238FD_BRIDGE_AWARE_MATERIALIZATION
+        var compatibleFrameworkVersionIds =
+            await Arty.Api.Data.Tenant.Frameworks.Reconciliation
+                .FrameworkVersionSemanticResolver
+                .ResolveMappingSourceVersionIdsAsync(
+                    _db,
+                    frameworkId,
+                    frameworkVersionId,
+                    cancellationToken);
 
-        var mappings =
+        var mappingRows =
             await _db
                 .Set<
                     ArtifactDefinitionFrameworkMapping>()
@@ -82,8 +91,8 @@ public sealed partial class ArtifactApplicabilityTenantService
                             x.ArtifactDefinitionVersionId) &&
                         x.FrameworkId ==
                             frameworkId &&
-                        x.FrameworkVersionId ==
-                            frameworkVersionId &&
+                        compatibleFrameworkVersionIds.Contains(
+                            x.FrameworkVersionId) &&
                         x.MappingScope ==
                             ArtifactDefinitionMappingScopes.Node &&
                         x.LogicalNodeId.HasValue)
@@ -91,11 +100,41 @@ public sealed partial class ArtifactApplicabilityTenantService
                     x => new
                     {
                         x.ArtifactDefinitionVersionId,
+                        x.FrameworkVersionId,
+
                         LogicalNodeId =
                             x.LogicalNodeId!.Value
                     })
                 .ToListAsync(
                     cancellationToken);
+
+        /*
+         * A definition can eventually contain an exact mapping for
+         * the target version as well as an older semantically bridged
+         * mapping. Both identify the same logical Objective; exact
+         * target-version mappings take precedence and duplicate live
+         * resolution is suppressed.
+         */
+        var mappings =
+            mappingRows
+                .GroupBy(
+                    x => new
+                    {
+                        x.ArtifactDefinitionVersionId,
+                        x.LogicalNodeId
+                    })
+                .Select(
+                    group =>
+                        group
+                            .OrderByDescending(
+                                x =>
+                                    x.FrameworkVersionId ==
+                                    frameworkVersionId)
+                            .ThenBy(
+                                x =>
+                                    x.FrameworkVersionId)
+                            .First())
+                .ToList();
 
         if (mappings.Count == 0)
         {

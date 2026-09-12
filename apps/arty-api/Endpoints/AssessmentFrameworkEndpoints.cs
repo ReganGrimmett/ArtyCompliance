@@ -2,6 +2,8 @@ using System.Text.Json;
 using Arty.Api.Authorization;
 using Arty.Api.Data.Tenant;
 using Arty.Api.Data.Tenant.Entities;
+
+using Arty.Api.Data.Tenant.Frameworks;
 using Arty.Api.Services;
 using Arty.Application.Frameworks;
 using Arty.Application.Security;
@@ -17,7 +19,11 @@ public static class AssessmentFrameworkEndpoints
     {
         var group =
             app.MapGroup(
-                "/api/organizations/{organizationId:guid}/assessments/{assessmentId:guid}/framework");
+                "/api/organizations/{organizationId:guid}/assessments/{assessmentId:guid}/framework")
+            /*
+             * STEP238GE_TARGET_ORGANIZATION_BOUNDARY
+             */
+            .EnforceTargetOrganizationBoundary();
 
         group.MapGet(
                 "",
@@ -28,6 +34,17 @@ public static class AssessmentFrameworkEndpoints
         group.MapPost(
                 "/instantiate",
                 InstantiateAssessmentFrameworkAsync)
+            .RequirePermission(
+                ArtyPermissions.Assessment.Manage);
+        /*
+         * STEP238GE_DEDICATED_CMMC_ASSESSMENT_MIGRATION_ENDPOINT
+         *
+         * Framework activation and Assessment migration remain
+         * separate explicit operations.
+         */
+        group.MapPost(
+                "/migrate-cmmc-version",
+                MigrateCmmcFrameworkVersionAsync)
             .RequirePermission(
                 ArtyPermissions.Assessment.Manage);
 
@@ -92,6 +109,125 @@ public static class AssessmentFrameworkEndpoints
                 assessment,
                 nodes));
     }
+    private static async Task<IResult>
+        MigrateCmmcFrameworkVersionAsync(
+            Guid organizationId,
+            Guid assessmentId,
+            MigrateCmmcAssessmentFrameworkRequest request,
+            TenantDbContextResolver resolver,
+            ICurrentSecurityContext securityContext,
+            CancellationToken cancellationToken)
+    {
+        /*
+         * STEP238GE_MIGRATION_HANDLER_SECURITY_CONTEXT
+         */
+        var current =
+            await securityContext.GetCurrentAsync(
+                cancellationToken);
+
+        if (current is null)
+        {
+            return Results.Unauthorized();
+        }
+
+        /*
+         * Defense in depth:
+         * - EnforceTargetOrganizationBoundary protects the route.
+         * - RequirePermission enforces assessment.manage.
+         * - Assessment-scoped grants must match this assessment.
+         */
+        if (
+            current.TargetOrganizationId !=
+                organizationId ||
+            (
+                current.AssessmentId.HasValue &&
+                current.AssessmentId.Value !=
+                    assessmentId
+            ))
+        {
+            return Results.Forbid();
+        }
+
+        await using var tenantDb =
+            await resolver.CreateAsync(
+                organizationId,
+                cancellationToken);
+
+        try
+        {
+            var result =
+                await CmmcAssessmentFrameworkMigrationService
+                    .MigrateAsync(
+                        tenantDb,
+                        new CmmcAssessmentFrameworkMigrationCommand(
+                            organizationId,
+                            assessmentId,
+                            request.ExpectedConcurrencyToken,
+                            request.Reason,
+                            new CmmcAssessmentFrameworkMigrationActor(
+                                current.UserId,
+                                current.ActorOrganizationId,
+                                current.AccessPath.ToString(),
+                                current.Designation?.ToString(),
+                                current.AccessGrantId)),
+                        cancellationToken);
+
+            return Results.Ok(
+                new CmmcAssessmentFrameworkMigrationResponse(
+                    result.AssessmentId,
+                    result.FrameworkId,
+                    result.PreviousFrameworkVersionId,
+                    result.CurrentFrameworkVersionId,
+                    result.MigratedNodeCount,
+                    result.PreservedAssessmentFrameworkNodeIdCount,
+                    result.VersionNumber,
+                    result.ConcurrencyToken,
+                    result.SemanticFingerprint,
+                    result.Migrated));
+        }
+        catch (
+            CmmcAssessmentFrameworkMigrationConcurrencyException
+                exception)
+        {
+            return Results.Problem(
+                title:
+                    "cmmc_assessment_migration.concurrency",
+                detail:
+                    exception.Message,
+                statusCode:
+                    StatusCodes.Status409Conflict);
+        }
+        catch (
+            CmmcAssessmentFrameworkMigrationValidationException
+                exception)
+        {
+            var statusCode =
+                exception.Code switch
+                {
+                    "cmmc_assessment_migration.assessment_not_found" =>
+                        StatusCodes.Status404NotFound,
+
+                    "cmmc_assessment_migration.identifier_required" or
+                    "cmmc_assessment_migration.actor_required" or
+                    "cmmc_assessment_migration.access_path_invalid" or
+                    "cmmc_assessment_migration.designation_invalid" or
+                    "cmmc_assessment_migration.reason_required" =>
+                        StatusCodes.Status400BadRequest,
+
+                    _ =>
+                        StatusCodes.Status409Conflict
+                };
+
+            return Results.Problem(
+                title:
+                    exception.Code,
+                detail:
+                    exception.Message,
+                statusCode:
+                    statusCode);
+        }
+    }
+
 
     private static async Task<IResult>
         InstantiateAssessmentFrameworkAsync(

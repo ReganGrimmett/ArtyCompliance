@@ -159,7 +159,15 @@ function statusColor(
   return 'default'
 }
 
-export default function FrameworksPage() {
+type FrameworksPageProps = {
+  embedded?: boolean
+  preferredFrameworkId?: string
+}
+
+export default function FrameworksPage({
+  embedded = false,
+  preferredFrameworkId,
+}: FrameworksPageProps) {
   const {
     context,
   } = useArtySession()
@@ -502,7 +510,9 @@ export default function FrameworksPage() {
     const loadTimer =
       window.setTimeout(
         () => {
-          void loadFrameworkList()
+          void loadFrameworkList(
+            preferredFrameworkId,
+          )
         },
         0,
       )
@@ -514,6 +524,7 @@ export default function FrameworksPage() {
     }
   }, [
     loadFrameworkList,
+    preferredFrameworkId,
   ])
 
   async function selectFramework(
@@ -1234,17 +1245,25 @@ export default function FrameworksPage() {
         }}
       >
         <Box>
-          <Typography variant="h4">
-            Frameworks
+          <Typography
+            variant={
+              embedded
+                ? 'h5'
+                : 'h4'
+            }
+          >
+            {embedded
+              ? 'Framework administration'
+              : 'Frameworks'}
           </Typography>
 
           <Typography
             color="text.secondary"
             sx={{ mt: 0.6 }}
           >
-            Build, version, validate,
-            score, and publish assessment
-            frameworks.
+            {embedded
+              ? 'Author, validate, score, publish, archive, and manage Framework lifecycle configuration.'
+              : 'Build, version, validate, score, and publish assessment frameworks.'}
           </Typography>
         </Box>
 
@@ -1713,7 +1732,7 @@ export default function FrameworksPage() {
 
                   <Box sx={{ flex: 1 }} />
 
-                  {canDeleteUnusedFramework && (
+                  {!embedded && canDeleteUnusedFramework && (
                     <Button
                       color="error"
                       startIcon={
@@ -3337,12 +3356,12 @@ export default function FrameworksPage() {
                                       event.actorOrganizationId ??
                                       event.userId
                                     }{' '}
-                                    Ãƒâ€šÃ‚Â·{' '}
+                                    |{' '}
                                     {
                                       event.accessPath
                                     }
                                     {event.designation
-                                      ? ` Ãƒâ€šÃ‚Â· ${event.designation}`
+                                      ? ` | ${event.designation}`
                                       : ''}
                                   </Typography>
                                 </Box>

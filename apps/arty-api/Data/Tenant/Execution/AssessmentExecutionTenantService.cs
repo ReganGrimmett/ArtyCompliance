@@ -255,6 +255,9 @@ public sealed partial class AssessmentExecutionTenantService
                                 requirementIds.Length,
                                 collectedCount)
                             {
+                                SpecialScoringState =
+                                    state?.SpecialScoringState,
+
                                 AssessmentMethods =
                                     ParseAssessmentMethods(
                                         state?
@@ -1139,6 +1142,13 @@ public sealed partial class AssessmentExecutionTenantService
         }
         else
         {
+            var cmmcRuntime =
+                await PrepareCmmcLevel2RuntimeScoringAsync(
+                    db,
+                    assessment,
+                    profile,
+                    cancellationToken);
+
             var score =
                 FrameworkScoringEngine.Calculate(
                     profile.InitialScore,
@@ -1171,7 +1181,16 @@ public sealed partial class AssessmentExecutionTenantService
                 score.MaximumScore;
 
             assessment.ScoringComplete =
-                score.IsComplete;
+                cmmcRuntime is null
+                    ? score.IsComplete
+                    : CmmcLevel2ScoringPolicy
+                        .EvaluateAssessmentCompletion(
+                            score.IsComplete,
+                            cmmcRuntime
+                                .SpecialScoringComplete,
+                            cmmcRuntime
+                                .SspEvaluationState)
+                        .IsComplete;
 
             foreach (
                 var instance
@@ -1398,6 +1417,9 @@ public sealed partial class AssessmentExecutionTenantService
                 DeterminationRationale =
                     state?
                         .DeterminationRationale,
+
+                SpecialScoringState =
+                    state?.SpecialScoringState,
 
                 ExecutionConcurrencyToken =
                     state?.ConcurrencyToken

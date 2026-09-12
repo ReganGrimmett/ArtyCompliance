@@ -6838,6 +6838,12 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(8000)
                         .HasColumnType("character varying(8000)");
 
+                    b.Property<string>("Discussion")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("DiscussionSourcePage")
+                        .HasColumnType("integer");
+
                     b.Property<string>("DisplayType")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -6845,6 +6851,15 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.Property<Guid>("FrameworkVersionId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("FurtherDiscussion")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("FurtherDiscussionSourcePageEnd")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("FurtherDiscussionSourcePageStart")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Guidance")
                         .HasColumnType("text");
@@ -6869,6 +6884,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<Guid>("LogicalNodeId")
                         .HasColumnType("uuid");
 
+                    b.Property<int?>("ObjectiveSourcePage")
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("ParentNodeId")
                         .HasColumnType("uuid");
 
@@ -6877,6 +6895,36 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer");
+
+                    b.Property<string>("SourceDocument")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<int?>("SourcePageEnd")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SourcePageStart")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SourcePublication")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("SourceReference")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("SourceSha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("SourceUrl")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("SourceVersion")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -7048,6 +7096,60 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsUnique();
 
                     b.ToTable("framework_versions", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkVersionSemanticBridge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FrameworkId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("MatchedLogicalNodeCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RelationshipType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("SemanticFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("SourceFrameworkVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SourceNodeCount")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TargetFrameworkVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TargetNodeCount")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FrameworkId");
+
+                    b.HasIndex("SemanticFingerprint");
+
+                    b.HasIndex("TargetFrameworkVersionId");
+
+                    b.HasIndex("SourceFrameworkVersionId", "TargetFrameworkVersionId", "RelationshipType")
+                        .IsUnique();
+
+                    b.ToTable("framework_version_semantic_bridges", (string)null);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.GovernedRichTextComment", b =>
@@ -8868,6 +8970,10 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<string>("OrganizationFacingNotes")
                         .HasMaxLength(16000)
                         .HasColumnType("character varying(16000)");
+
+                    b.Property<string>("SpecialScoringState")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("TrendingDetermination")
                         .HasMaxLength(50)
@@ -12933,6 +13039,27 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired();
 
                     b.Navigation("Framework");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.FrameworkVersionSemanticBridge", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.FrameworkDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("FrameworkId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.FrameworkVersion", null)
+                        .WithMany()
+                        .HasForeignKey("SourceFrameworkVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.FrameworkVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TargetFrameworkVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.GovernedRichTextComment", b =>

@@ -740,6 +740,15 @@ public sealed partial class ArtifactApplicabilityTenantService
         {
             return InvalidEvaluation();
         }
+        // STEP238FD_BRIDGE_AWARE_APPLICABILITY
+        var compatibleFrameworkVersionIds =
+            await Arty.Api.Data.Tenant.Frameworks.Reconciliation
+                .FrameworkVersionSemanticResolver
+                .ResolveMappingSourceVersionIdsAsync(
+                    _db,
+                    assessment.FrameworkId.Value,
+                    assessment.FrameworkVersionId.Value,
+                    cancellationToken);
 
         var mapped =
             await _db
@@ -751,8 +760,8 @@ public sealed partial class ArtifactApplicabilityTenantService
                             artifactDefinitionVersionId &&
                         x.FrameworkId ==
                             assessment.FrameworkId.Value &&
-                        x.FrameworkVersionId ==
-                            assessment.FrameworkVersionId.Value &&
+                        compatibleFrameworkVersionIds.Contains(
+                            x.FrameworkVersionId) &&
                         x.LogicalNodeId ==
                             node.LogicalNodeId &&
                         x.MappingScope ==

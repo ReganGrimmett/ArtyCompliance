@@ -81,6 +81,13 @@ public sealed class AssessmentExecutionNodeState
         DateTime.UtcNow;
 
     public DateTime? UpdatedAtUtc { get; set; }
+
+    /// <summary>
+    /// Governed assessment-specific qualifier used by framework policies
+    /// whose scoring cannot be derived from the ordinary determination alone.
+    /// </summary>
+    [System.ComponentModel.DataAnnotations.MaxLength(100)]
+    public string? SpecialScoringState { get; set; }
 }
 
 public sealed class AssessmentExecutionNodeHistory

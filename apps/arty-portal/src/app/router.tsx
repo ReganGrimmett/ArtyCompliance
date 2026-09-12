@@ -22,7 +22,6 @@ import ApplicabilityPage from '../features/applicability/ApplicabilityPage'
 import AssessmentsPage from '../features/assessments/AssessmentsPage'
 import AssessmentWorkspacePage from '../features/assessments/AssessmentWorkspacePage'
 import AssessmentEvidencePage from '../features/evidence/AssessmentEvidencePage'
-import FrameworksPage from '../features/frameworks/FrameworksPage'
 import FrameworkWorkspacePage from '../features/frameworks/components/workspace/FrameworkWorkspacePage'
 import ReportsPage from '../features/reports/ReportsPage'
 import ReportingWorkspacePage from '../features/reports/ReportingWorkspacePage'
@@ -135,7 +134,7 @@ export const router =
                   .frameworkView
               }
             >
-              <FrameworksPage />
+              <FrameworkWorkspacePage />
             </PermissionRoute>
           ),
         },
@@ -278,7 +277,16 @@ export const router =
         {
           path: 'frameworks/workspace',
           element: (
-            <FrameworkWorkspacePage />
+            <PermissionRoute
+              permission={
+                artyPermissions.frameworkView
+              }
+            >
+              <Navigate
+                to="/frameworks"
+                replace
+              />
+            </PermissionRoute>
           ),
         },
 

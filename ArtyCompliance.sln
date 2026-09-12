@@ -33,6 +33,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Arty.Artimation.WindowsRunn
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Arty.Application.Tests", "tests\Arty.Application.Tests\Arty.Application.Tests.csproj", "{913B9921-9890-482E-AC23-2B72BCE46E7C}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{07C2787E-EAC7-C090-1BA3-A61EC2A24D84}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Arty.Cmmc.SourceAligner", "tools\Arty.Cmmc.SourceAligner\Arty.Cmmc.SourceAligner.csproj", "{D2DAB628-121B-4ED2-8639-76292D871CA5}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -151,6 +155,18 @@ Global
 		{913B9921-9890-482E-AC23-2B72BCE46E7C}.Release|x64.Build.0 = Release|Any CPU
 		{913B9921-9890-482E-AC23-2B72BCE46E7C}.Release|x86.ActiveCfg = Release|Any CPU
 		{913B9921-9890-482E-AC23-2B72BCE46E7C}.Release|x86.Build.0 = Release|Any CPU
+		{D2DAB628-121B-4ED2-8639-76292D871CA5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D2DAB628-121B-4ED2-8639-76292D871CA5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D2DAB628-121B-4ED2-8639-76292D871CA5}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D2DAB628-121B-4ED2-8639-76292D871CA5}.Debug|x64.Build.0 = Debug|Any CPU
+		{D2DAB628-121B-4ED2-8639-76292D871CA5}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D2DAB628-121B-4ED2-8639-76292D871CA5}.Debug|x86.Build.0 = Debug|Any CPU
+		{D2DAB628-121B-4ED2-8639-76292D871CA5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D2DAB628-121B-4ED2-8639-76292D871CA5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D2DAB628-121B-4ED2-8639-76292D871CA5}.Release|x64.ActiveCfg = Release|Any CPU
+		{D2DAB628-121B-4ED2-8639-76292D871CA5}.Release|x64.Build.0 = Release|Any CPU
+		{D2DAB628-121B-4ED2-8639-76292D871CA5}.Release|x86.ActiveCfg = Release|Any CPU
+		{D2DAB628-121B-4ED2-8639-76292D871CA5}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -168,5 +184,6 @@ Global
 		{17F20FAF-10D5-61AF-8060-56A24E7E9738} = {1787FE1D-075E-9E68-7218-25F1BD1BBEAB}
 		{424F0640-0AB2-43E3-B14F-2D3BCC0B1EE8} = {17F20FAF-10D5-61AF-8060-56A24E7E9738}
 		{913B9921-9890-482E-AC23-2B72BCE46E7C} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{D2DAB628-121B-4ED2-8639-76292D871CA5} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
 	EndGlobalSection
 EndGlobal

@@ -45,7 +45,11 @@ public static class AssessmentExecutionModelConfiguration
                         x => x.OrganizationFacingNotes)
                     .HasMaxLength(16000);
 
-                entity.Property(
+                                entity.Property(
+                        x => x.SpecialScoringState)
+                    .HasMaxLength(100);
+
+entity.Property(
                         x => x.ConcurrencyToken)
                     .IsConcurrencyToken()
                     .IsRequired();

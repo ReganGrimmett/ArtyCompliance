@@ -42,6 +42,42 @@ public class FrameworkNode
 
     public string? Guidance { get; set; }
 
+    /*
+     * Versioned authoritative source content.
+     *
+     * Discussion and FurtherDiscussion are distinct from generic
+     * Framework Guidance. They preserve the source material for the
+     * exact Framework Version and must never be synthesized from
+     * Assessment operational content.
+     */
+    public string? Discussion { get; set; }
+
+    public string? FurtherDiscussion { get; set; }
+
+    public string? SourceDocument { get; set; }
+
+    public string? SourceVersion { get; set; }
+
+    public string? SourcePublication { get; set; }
+
+    public string? SourceUrl { get; set; }
+
+    public string? SourceSha256 { get; set; }
+
+    public string? SourceReference { get; set; }
+
+    public int? SourcePageStart { get; set; }
+
+    public int? SourcePageEnd { get; set; }
+
+    public int? ObjectiveSourcePage { get; set; }
+
+    public int? DiscussionSourcePage { get; set; }
+
+    public int? FurtherDiscussionSourcePageStart { get; set; }
+
+    public int? FurtherDiscussionSourcePageEnd { get; set; }
+
     public int SortOrder { get; set; }
 
     public bool IsAssessable { get; set; }

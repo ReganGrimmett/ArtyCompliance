@@ -806,14 +806,32 @@ public sealed class ArtifactDefinitionTenantService
 
         try
         {
+            // STEP238FD_BRIDGE_AWARE_DEFINITION_DISCOVERY
+            if (!assessment.FrameworkId.HasValue)
+            {
+                throw ValidationFailure(
+                    "artifact_requirement.framework.missing",
+                    "$.frameworkVersionId",
+                    "Assessment does not have a canonical Framework identifier.");
+            }
+
+            var compatibleFrameworkVersionIds =
+                await Arty.Api.Data.Tenant.Frameworks.Reconciliation
+                    .FrameworkVersionSemanticResolver
+                    .ResolveMappingSourceVersionIdsAsync(
+                        _db,
+                        assessment.FrameworkId.Value,
+                        command.FrameworkVersionId,
+                        cancellationToken);
+
             var eligibleVersionIds =
                 await _db
                     .ArtifactDefinitionFrameworkMappings
                     .AsNoTracking()
                     .Where(
                         x =>
-                            x.FrameworkVersionId ==
-                                command.FrameworkVersionId)
+                            compatibleFrameworkVersionIds.Contains(
+                                x.FrameworkVersionId))
                     .Select(
                         x =>
                             x.ArtifactDefinitionVersionId)

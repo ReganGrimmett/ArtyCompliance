@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Arty.Api.Data.Tenant.Entities;
+using Arty.Api.Data.Tenant.Frameworks.Reconciliation;
 using Arty.Application.Frameworks;
 using Microsoft.EntityFrameworkCore;
 
@@ -144,6 +145,28 @@ public static class BuiltInCmmcFrameworkSynchronizer
                     currentVersionId
                 };
 
+            /*
+             * STEP238GB_R7_GOVERNED_CORRECTED_VERSION_RECOGNITION
+             *
+             * The corrected CMMC version is a deterministic,
+             * system-governed authoritative version created by the
+             * controlled reconciliation lifecycle. Recognize only
+             * that exact candidate ID and only for canonical
+             * CMMC-L2-R2. Every other unexpected authoritative
+             * Framework Version continues to fail closed.
+             */
+            if (
+                string.Equals(
+                    specification.Code,
+                    CmmcCorrectedFrameworkCandidateStager
+                        .FrameworkCode,
+                    StringComparison.Ordinal))
+            {
+                recognizedVersionIds.Add(
+                    CmmcCorrectedFrameworkCandidateStager
+                        .CandidateVersionId);
+            }
+
             var unexpectedVersions =
                 actual.Versions
                     .Where(
@@ -194,6 +217,62 @@ public static class BuiltInCmmcFrameworkSynchronizer
                         catalog.CatalogFingerprint),
                     specification.Code,
                     validateGuidance: true);
+            }
+
+            /*
+             * STEP238GB_R7_CORRECTED_VERSION_LIFECYCLE_VALIDATION
+             *
+             * Recognition does not imply trust. If the deterministic
+             * corrected candidate exists, validate its lifecycle state
+             * and full governed content against the embedded
+             * authoritative source before synchronization continues.
+             */
+            FrameworkVersion? correctedCandidateVersion =
+                null;
+
+            if (
+                string.Equals(
+                    specification.Code,
+                    CmmcCorrectedFrameworkCandidateStager
+                        .FrameworkCode,
+                    StringComparison.Ordinal))
+            {
+                correctedCandidateVersion =
+                    actual.Versions
+                        .SingleOrDefault(
+                            value =>
+                                value.Id ==
+                                CmmcCorrectedFrameworkCandidateStager
+                                    .CandidateVersionId);
+
+                if (correctedCandidateVersion is not null)
+                {
+                    Require(
+                        currentVersion is not null,
+                        specification.Code,
+                        "corrected candidate source current version");
+
+                    var correctedCandidateIsCurrent =
+                        actual.CurrentPublishedVersionId ==
+                        correctedCandidateVersion.Id;
+
+                    Require(
+                        string.Equals(
+                            correctedCandidateVersion.Status,
+                            correctedCandidateIsCurrent
+                                ? FrameworkVersionStatuses.Published
+                                : FrameworkVersionStatuses.Draft,
+                            StringComparison.Ordinal),
+                        specification.Code,
+                        correctedCandidateIsCurrent
+                            ? "activated corrected candidate publication state"
+                            : "staged corrected candidate draft state");
+
+                    CmmcCorrectedFrameworkCandidateStager
+                        .ValidateCandidateContentForLifecycle(
+                            currentVersion!,
+                            correctedCandidateVersion);
+                }
             }
 
             if (
@@ -261,6 +340,98 @@ public static class BuiltInCmmcFrameworkSynchronizer
                 continue;
             }
 
+            /*
+             * STEP238GA_ACTIVATED_CORRECTED_CANDIDATE
+             *
+             * The original embedded baseline remains immutable and
+             * available for historical Assessments. Once the corrected
+             * CMMC candidate has completed governed activation, startup
+             * synchronization must recognize that explicit lifecycle
+             * state rather than attempting to restore the prior pointer.
+             */
+            if (
+                string.Equals(
+                    specification.Code,
+                    CmmcCorrectedFrameworkCandidateStager
+                        .FrameworkCode,
+                    StringComparison.Ordinal) &&
+                actual.CurrentPublishedVersionId ==
+                    CmmcCorrectedFrameworkCandidateStager
+                        .CandidateVersionId)
+            {
+                var activatedCandidate =
+                    actual.Versions
+                        .SingleOrDefault(
+                            value =>
+                                value.Id ==
+                                CmmcCorrectedFrameworkCandidateStager
+                                    .CandidateVersionId);
+
+                Require(
+                    activatedCandidate is not null,
+                    specification.Code,
+                    "activated corrected candidate version");
+
+                Require(
+                    string.Equals(
+                        activatedCandidate!.Status,
+                        FrameworkVersionStatuses.Published,
+                        StringComparison.Ordinal),
+                    specification.Code,
+                    "activated corrected candidate publication state");
+
+                Require(
+                    string.Equals(
+                        activatedCandidate.VersionLabel,
+                        CmmcCorrectedFrameworkCandidateStager
+                            .CandidateVersionLabel,
+                        StringComparison.Ordinal),
+                    specification.Code,
+                    "activated corrected candidate version label");
+
+                Require(
+                    actual.ConcurrencyToken ==
+                        CmmcCorrectedFrameworkActivationService
+                            .ActivatedFrameworkToken,
+                    specification.Code,
+                    "activated corrected Framework concurrency token");
+
+                Require(
+                    activatedCandidate.ConcurrencyToken ==
+                        CmmcCorrectedFrameworkActivationService
+                            .ActivatedCandidateVersionToken,
+                    specification.Code,
+                    "activated corrected Framework Version concurrency token");
+
+                var semanticBridgeCount =
+                    await db.Set<
+                            FrameworkVersionSemanticBridge>()
+                        .AsNoTracking()
+                        .CountAsync(
+                            bridge =>
+                                bridge.FrameworkId ==
+                                    actual.Id &&
+                                bridge.SourceFrameworkVersionId ==
+                                    currentVersionId &&
+                                bridge.TargetFrameworkVersionId ==
+                                    activatedCandidate.Id &&
+                                bridge.RelationshipType ==
+                                    FrameworkVersionSemanticRelationshipTypes
+                                        .SemanticEquivalent,
+                            cancellationToken);
+
+                Require(
+                    semanticBridgeCount == 1,
+                    specification.Code,
+                    "activated corrected candidate semantic bridge");
+
+                CmmcCorrectedFrameworkCandidateStager
+                    .ValidateCandidateContentForLifecycle(
+                        currentVersion,
+                        activatedCandidate);
+
+                continue;
+            }
             Require(
                 actual.CurrentPublishedVersionId ==
                     currentVersionId,

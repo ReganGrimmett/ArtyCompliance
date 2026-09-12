@@ -75,6 +75,46 @@ public sealed class OrganizationDataAuthorityResolver
             cancellationToken);
     }
 
+    /*
+     * STEP238IGCA_NON_BOOTSTRAPPING_MAINTENANCE_AUTHORITY
+     *
+     * Trusted maintenance inspection/staging must never create or
+     * bootstrap Organization authority as an incidental side effect.
+     * Missing or unstable authority fails closed.
+     */
+    internal async Task<ResolvedOrganizationDataAuthority>
+        ResolveExistingAsync(
+            Guid organizationId,
+            CancellationToken cancellationToken = default)
+    {
+        if (organizationId == Guid.Empty)
+        {
+            throw Failure(
+                "authority.organization_required",
+                "Target Organization is required.");
+        }
+
+        var state =
+            await _db.OrganizationAuthorityStates
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    value =>
+                        value.OrganizationId ==
+                            organizationId,
+                    cancellationToken);
+
+        if (state is null)
+        {
+            throw Failure(
+                "authority.state_missing",
+                "Organization data authority is not established. Trusted maintenance will not bootstrap legacy authority.");
+        }
+
+        return await ResolveStableAsync(
+            state,
+            cancellationToken);
+    }
+
     private async Task<OrganizationAuthorityState>
         BootstrapLegacyAuthorityAsync(
             Guid organizationId,

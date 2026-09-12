@@ -1722,7 +1722,7 @@ public sealed class ManagedDocumentRegistryTenantService
 
         return link.Id;
     }
-
+    // STEP238FD_BRIDGE_AWARE_FRAMEWORK_SOURCE_DOCUMENT
     public async Task<FrameworkSourceDocumentResult>
         ResolveFrameworkSourceAsync(
             TenantDbContext db,
@@ -1746,60 +1746,158 @@ public sealed class ManagedDocumentRegistryTenantService
                 .SingleOrDefaultAsync(
                     x => x.Id == assessmentId,
                     cancellationToken)
-                ?? throw NotFound(
-                    "Assessment was not found.");
+            ??
+            throw NotFound(
+                "Assessment was not found.");
 
-        if (!assessment.FrameworkVersionId.HasValue)
+        if (
+            !assessment.FrameworkId.HasValue ||
+            !assessment.FrameworkVersionId.HasValue
+        )
         {
             throw Conflict(
-                "The assessment does not have a pinned framework version.");
+                "The assessment does not have a pinned Framework and Framework Version.");
         }
 
-        var frameworkVersionId =
+        var frameworkId =
+            assessment.FrameworkId.Value;
+
+        var targetFrameworkVersionId =
             assessment.FrameworkVersionId.Value;
 
-        var query =
-            db.FrameworkSourceDocumentLinks
-                .AsNoTracking()
-                .Where(
-                    x =>
-                        x.FrameworkVersionId ==
-                            frameworkVersionId &&
-                        x.SourceRole ==
-                            sourceRole);
+        var compatibleFrameworkVersionIds =
+            await Arty.Api.Data.Tenant.Frameworks.Reconciliation
+                .FrameworkVersionSemanticResolver
+                .ResolveMappingSourceVersionIdsAsync(
+                    db,
+                    frameworkId,
+                    targetFrameworkVersionId,
+                    cancellationToken);
+
+        Guid? requestedLogicalNodeId =
+            null;
 
         if (frameworkNodeId.HasValue)
         {
-            query =
-                query.Where(
-                    x =>
-                        x.FrameworkNodeId ==
-                            frameworkNodeId.Value ||
-                        x.FrameworkNodeId == null);
+            requestedLogicalNodeId =
+                await db.FrameworkNodes
+                    .AsNoTracking()
+                    .Where(
+                        node =>
+                            node.Id ==
+                                frameworkNodeId.Value &&
+                            node.FrameworkVersionId ==
+                                targetFrameworkVersionId)
+                    .Select(
+                        node =>
+                            (Guid?)
+                            node.LogicalNodeId)
+                    .SingleOrDefaultAsync(
+                        cancellationToken);
+
+            if (!requestedLogicalNodeId.HasValue)
+            {
+                throw Conflict(
+                    "The requested Framework Node does not belong to the Assessment's pinned Framework Version.");
+            }
         }
-        else
+
+        FrameworkSourceDocumentLink? link =
+            null;
+
+        foreach (
+            var resolutionVersionId
+            in compatibleFrameworkVersionIds)
         {
-            query =
-                query.Where(
-                    x => x.FrameworkNodeId == null);
+            Guid? resolutionNodeId =
+                null;
+
+            if (requestedLogicalNodeId.HasValue)
+            {
+                resolutionNodeId =
+                    await db.FrameworkNodes
+                        .AsNoTracking()
+                        .Where(
+                            node =>
+                                node.FrameworkVersionId ==
+                                    resolutionVersionId &&
+                                node.LogicalNodeId ==
+                                    requestedLogicalNodeId.Value)
+                        .Select(
+                            node =>
+                                (Guid?)
+                                node.Id)
+                        .SingleOrDefaultAsync(
+                            cancellationToken);
+
+                if (!resolutionNodeId.HasValue)
+                {
+                    /*
+                     * A persisted semantic bridge must resolve stable
+                     * logical identity. Missing identity fails this
+                     * candidate source version closed and proceeds only
+                     * to another explicitly validated compatible source.
+                     */
+                    continue;
+                }
+            }
+
+            var query =
+                db.FrameworkSourceDocumentLinks
+                    .AsNoTracking()
+                    .Where(
+                        value =>
+                            value.FrameworkVersionId ==
+                                resolutionVersionId &&
+                            value.SourceRole ==
+                                sourceRole);
+
+            if (resolutionNodeId.HasValue)
+            {
+                query =
+                    query.Where(
+                        value =>
+                            value.FrameworkNodeId ==
+                                resolutionNodeId.Value ||
+                            value.FrameworkNodeId ==
+                                null);
+            }
+            else
+            {
+                query =
+                    query.Where(
+                        value =>
+                            value.FrameworkNodeId ==
+                                null);
+            }
+
+            link =
+                await query
+                    .OrderByDescending(
+                        value =>
+                            resolutionNodeId.HasValue &&
+                            value.FrameworkNodeId ==
+                                resolutionNodeId.Value)
+                    .ThenByDescending(
+                        value =>
+                            value.IsPrimary)
+                    .ThenBy(
+                        value =>
+                            value.PageStart)
+                    .FirstOrDefaultAsync(
+                        cancellationToken);
+
+            if (link is not null)
+            {
+                break;
+            }
         }
 
-        var links =
-            await query
-                .OrderByDescending(
-                    x =>
-                        frameworkNodeId.HasValue &&
-                        x.FrameworkNodeId ==
-                            frameworkNodeId.Value)
-                .ThenByDescending(x => x.IsPrimary)
-                .ThenBy(x => x.PageStart)
-                .ToListAsync(
-                    cancellationToken);
-
-        var link =
-            links.FirstOrDefault()
-            ?? throw NotFound(
-                "No source document is mapped to the selected assessment framework version and source role.");
+        if (link is null)
+        {
+            throw NotFound(
+                "No source document is mapped to the selected Assessment Framework Version, semantic source version, and source role.");
+        }
 
         var source =
             await (
@@ -1826,11 +1924,17 @@ public sealed class ManagedDocumentRegistryTenantService
                 })
                 .SingleOrDefaultAsync(
                     cancellationToken)
-                ?? throw NotFound(
-                    "The mapped framework source document is no longer available.");
+            ??
+            throw NotFound(
+                "The mapped Framework source document is no longer available.");
 
+        /*
+         * Preserve provenance: FrameworkVersionId and FrameworkNodeId
+         * identify the exact source-document link actually resolved.
+         * They are not rewritten to the target Assessment version.
+         */
         return new FrameworkSourceDocumentResult(
-            frameworkVersionId,
+            link.FrameworkVersionId,
             source.Document.Id,
             source.Version.Id,
             link.SourceRole,
@@ -1844,8 +1948,7 @@ public sealed class ManagedDocumentRegistryTenantService
             link.PageEnd,
             link.SectionAnchor);
     }
-
-    public async Task<ManagedDocumentExportResult>
+public async Task<ManagedDocumentExportResult>
         GetExportDescriptorAsync(
             TenantDbContext db,
             Guid organizationId,

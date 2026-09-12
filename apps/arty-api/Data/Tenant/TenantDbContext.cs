@@ -175,6 +175,8 @@ public partial class TenantDbContext : DbContext
 
         AssessmentExecutionModelConfiguration.Configure(
             modelBuilder);
+        FrameworkVersionSemanticBridgeModelConfiguration.Configure(
+            modelBuilder);
 
         AssessmentObjectiveOperationalModelConfiguration.Configure(
             modelBuilder);
@@ -539,6 +541,29 @@ public partial class TenantDbContext : DbContext
 
                 entity.Property(x => x.Guidance)
                     .HasColumnType("text");
+            entity.Property(x => x.Discussion)
+                .HasColumnType("text");
+
+            entity.Property(x => x.FurtherDiscussion)
+                .HasColumnType("text");
+
+            entity.Property(x => x.SourceDocument)
+                .HasMaxLength(250);
+
+            entity.Property(x => x.SourceVersion)
+                .HasMaxLength(100);
+
+            entity.Property(x => x.SourcePublication)
+                .HasMaxLength(100);
+
+            entity.Property(x => x.SourceUrl)
+                .HasMaxLength(2000);
+
+            entity.Property(x => x.SourceSha256)
+                .HasMaxLength(64);
+
+            entity.Property(x => x.SourceReference)
+                .HasMaxLength(1000);
 
                 entity.HasIndex(
                         x => new
