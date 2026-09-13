@@ -33,7 +33,7 @@ import AssessmentWorkspaceHeader from "./components/AssessmentWorkspaceHeader"
 import AssessmentWorkspaceContainer from "./components/workspace/AssessmentWorkspaceContainer"
 
 
-export default function AssessmentWorkspacePage(){
+function AssessmentWorkspaceSession(){
   const navigate=
     useNavigate()
 
@@ -225,4 +225,10 @@ export default function AssessmentWorkspacePage(){
       />
     </Stack>
   )
+}
+
+export default function AssessmentWorkspacePage() {
+  const { context } = useArtySession()
+  const { assessmentId = '' } = useParams<{ assessmentId: string }>()
+  return <AssessmentWorkspaceSession key={JSON.stringify([assessmentId, context])} />
 }

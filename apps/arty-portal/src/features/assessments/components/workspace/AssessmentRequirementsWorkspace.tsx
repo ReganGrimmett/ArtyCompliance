@@ -23,7 +23,9 @@ import {
 } from '@mui/material'
 
 import {
+  useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
 } from 'react'
@@ -81,6 +83,8 @@ import {
   paginateAssessmentRequirementItems,
   serializeAssessmentRequirementWorkspaceState,
 } from '../../requirements/models/assessmentRequirementWorkspaceState'
+
+import { useAssessmentControlMapBridge } from '../../controlMap/AssessmentControlMapBridgeContext'
 
 import AssessmentObjectiveWorkspace from './AssessmentObjectiveWorkspace'
 import {
@@ -332,8 +336,9 @@ function writeSelectionToUrl(
     )
   }
 
+  url.searchParams.set('section', 'requirements')
   window.history.pushState(
-    {},
+    window.history.state,
     '',
     url,
   )
@@ -4266,6 +4271,7 @@ export default function AssessmentRequirementsWorkspace({
   organizationId,
   assessmentId,
 }: Props) {
+  const controlMapBridge = useAssessmentControlMapBridge()
   const {
     setSection,
   } =
@@ -4599,25 +4605,22 @@ export default function AssessmentRequirementsWorkspace({
         null
       : null
 
-  const navigate =
-    (
-      next:
-        AssessmentRequirementSelection,
-    ) => {
-      const normalized =
-        normalizeAssessmentRequirementSelection(
-          hierarchy,
-          next,
-        )
+  const navigate = useCallback(
+    (next: AssessmentRequirementSelection) => {
+      const normalized = normalizeAssessmentRequirementSelection(hierarchy, next)
+      setSelection(normalized)
+      writeSelectionToUrl(normalized)
+    },
+    [hierarchy],
+  )
 
-      setSelection(
-        normalized,
-      )
-
-      writeSelectionToUrl(
-        normalized,
-      )
-    }
+  useLayoutEffect(
+    () => controlMapBridge?.registerRequirements({
+      read: () => selection,
+      select: navigate,
+    }),
+    [controlMapBridge, navigate, selection],
+  )
 
   const openDomain =
     (

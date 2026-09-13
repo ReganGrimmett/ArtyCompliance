@@ -23,6 +23,7 @@ import {
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -100,6 +101,9 @@ import {
 import {
   useAssessmentWorkspace,
 } from './useAssessmentWorkspace'
+
+import { useAssessmentControlMapBridge } from '../../controlMap/AssessmentControlMapBridgeContext'
+import { canLeaveAssessmentObjectiveForControlMap } from '../../controlMap/assessmentControlMapNavigation'
 
 interface Props {
   organizationId: string
@@ -545,6 +549,7 @@ export default function AssessmentObjectiveWorkspace({
   siblingObjectives = [],
   onSelectObjective,
 }: Props) {
+  const controlMapBridge = useAssessmentControlMapBridge()
   const {
     openSection,
     refreshWorkspace,
@@ -2404,6 +2409,43 @@ export default function AssessmentObjectiveWorkspace({
       hasNarrativeDraftChanges,
       persistNarrativeRecoverySnapshot,
     ],
+  )
+
+  const prepareToLeaveForControlMap = useCallback(async () => {
+    if (objectiveNavigationInFlightRef.current || !workspaceRef.current) return false
+    objectiveNavigationInFlightRef.current = true
+    try {
+      persistNarrativeRecoverySnapshot()
+      await flushNarrative()
+      await mutationQueueRef.current
+      const providerNotesSettled = !providerNotesAvailable || (
+        providerNotes !== null &&
+        providerQueuedRef.current === null &&
+        providerNotesDraftRef.current === (providerNotes.notes ?? '') &&
+        providerSaveState !== 'saving' &&
+        providerSaveState !== 'error' &&
+        providerSaveState !== 'conflict'
+      )
+      return canLeaveAssessmentObjectiveForControlMap({
+        loaded: workspaceRef.current !== null,
+        pendingMutations: pendingMutationsRef.current,
+        mutationFailed: mutationFailedRef.current,
+        conflictFailed: conflictFailedRef.current,
+        narrativeDirty: hasNarrativeDraftChanges(),
+        recoveryConflict: narrativeRecoveryConflict !== null,
+        providerNotesSettled,
+      })
+    } finally {
+      objectiveNavigationInFlightRef.current = false
+    }
+  }, [
+    flushNarrative, hasNarrativeDraftChanges, narrativeRecoveryConflict,
+    persistNarrativeRecoverySnapshot, providerNotes, providerNotesAvailable, providerSaveState,
+  ])
+
+  useLayoutEffect(
+    () => controlMapBridge?.registerLeaveGuard(node.assessmentFrameworkNodeId, prepareToLeaveForControlMap),
+    [controlMapBridge, node.assessmentFrameworkNodeId, prepareToLeaveForControlMap],
   )
 
   const selectObjectiveWithFlush =

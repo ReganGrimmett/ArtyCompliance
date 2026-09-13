@@ -28,6 +28,8 @@ import AssessmentWorkspaceLoadingState from "./AssessmentWorkspaceLoadingState"
 
 import AssessmentWorkspaceErrorState from "./AssessmentWorkspaceErrorState"
 
+import AssessmentControlMapWorkspaceBoundary from "../../controlMap/AssessmentControlMapWorkspaceBoundary"
+
 import AssessmentWorkspaceLayout from "./AssessmentWorkspaceLayout"
 import AssessmentWorkspaceContentRouter from "./AssessmentWorkspaceContentRouter"
 
@@ -283,6 +285,7 @@ const [
       }
     >
 
+    <AssessmentControlMapWorkspaceBoundary>
     <AssessmentWorkspaceLayout
       workspace={workspace}
     >
@@ -323,6 +326,7 @@ const [
       )}
 
     </AssessmentWorkspaceLayout>
+    </AssessmentControlMapWorkspaceBoundary>
 
     </AssessmentWorkspaceProvider>
   )
