@@ -14,9 +14,8 @@ import {
   type AssessmentControlMapProjection,
 } from './assessmentControlMapModel'
 import {
-  createAssessmentControlMapPresentationState, focusAssessmentControlMapFamily,
-  normalizeAssessmentControlMapZoom, resetAssessmentControlMapView,
-  switchAssessmentControlMapVisualization,
+  createAssessmentControlMapPresentationState,
+  normalizeAssessmentControlMapZoom,
   type AssessmentControlMapLevel,
 } from './assessmentControlMapState'
 import {
@@ -29,7 +28,11 @@ import { assessmentControlMapActiveFilterCount } from './assessmentControlMapQue
 import { loadAssessmentControlMapEvidence } from './assessmentControlMapEvidence'
 import AssessmentControlMapLauncher from './AssessmentControlMapLauncher'
 import AssessmentControlMapShell from './AssessmentControlMapShell'
-import AssessmentControlMapOrbital from './AssessmentControlMapOrbital'
+import AssessmentControlMapDiagram from './AssessmentControlMapDiagram'
+import {
+  filterAssessmentControlMapForView, enterAssessmentControlMapVisualization, focusAssessmentControlMapDomainForView, resetAssessmentControlMapForView,
+  selectAssessmentControlMapControlForView, setAssessmentControlMapLevelForView,
+} from './assessmentControlMapViewActions'
 import AssessmentControlMapFilters from './AssessmentControlMapFilters'
 
 type EvidenceSnapshot = {
@@ -53,6 +56,7 @@ function ControlMapSession({ children, permitted }: { children: ReactNode; permi
   const openRef = useRef(false)
   const requestSequence = useRef(0)
   const lastOpenedNode = useRef<string | null | undefined>(undefined)
+  const hasVisitedHalfBubble = useRef(false)
   const projectionResult = useMemo(() => {
     if (!permitted) return { projection: null, error: 'Control Map access is not available in this context.' }
     try {
@@ -121,7 +125,7 @@ function ControlMapSession({ children, permitted }: { children: ReactNode; permi
     if (lastOpenedNode.current !== id) {
       setFitToView(false)
       setPresentation(current => ({
-        ...current, level: 'families', zoomPercent: 100, focusedFamilyAssessmentNodeId: null,
+        ...current, level: current.visualization === 'half-bubble' ? 'controls' : 'families', zoomPercent: 100, focusedFamilyAssessmentNodeId: null,
         focusedControlAssessmentNodeId: canonical.controlId, hoveredControlAssessmentNodeId: null,
       }))
     }
@@ -161,9 +165,7 @@ function ControlMapSession({ children, permitted }: { children: ReactNode; permi
   const handleFocusFamily = useCallback((id: string | null) => {
     if (id && !readProjection().families.some(item => item.assessmentFrameworkNodeId === id)) return
     setFitToView(false)
-    setPresentation(current => ({
-      ...focusAssessmentControlMapFamily(current, id), zoomPercent: 100,
-    }))
+    setPresentation(current => focusAssessmentControlMapDomainForView(current, id))
   }, [readProjection])
   const handleFocusControl = useCallback((id: string) => {
     const current = readProjection()
@@ -178,11 +180,7 @@ function ControlMapSession({ children, permitted }: { children: ReactNode; permi
     const control = readProjection().controls.find(item => item.assessmentFrameworkNodeId === id)
     if (!control) return
     // Map selection is presentation state, never an Assessment navigation action.
-    setPresentation(state => ({
-      ...state, level: state.level === 'objectives' ? 'objectives' : 'controls',
-      focusedFamilyAssessmentNodeId: control.familyAssessmentNodeId,
-      focusedControlAssessmentNodeId: id, hoveredControlAssessmentNodeId: id,
-    }))
+    setPresentation(state => selectAssessmentControlMapControlForView(state, control))
   }, [readProjection])
   const handlePreviewControl = useCallback((id: string) => {
     setPresentation(state => state.hoveredControlAssessmentNodeId === id
@@ -190,33 +188,27 @@ function ControlMapSession({ children, permitted }: { children: ReactNode; permi
   }, [])
   const handleLevel = (level: AssessmentControlMapLevel) => {
     setFitToView(false)
-    setPresentation(current => {
-      if (level === 'families') return resetAssessmentControlMapView(current)
-      if (level === 'controls') return { ...current, level, zoomPercent: 100 }
-      const controlId = current.focusedControlAssessmentNodeId ??
-        current.hoveredControlAssessmentNodeId ?? projection?.currentLocation?.controlAssessmentNodeId ?? null
-      const control = projection?.controls.find(item => item.assessmentFrameworkNodeId === controlId)
-      return { ...current, level, zoomPercent: 100,
-        focusedFamilyAssessmentNodeId: control?.familyAssessmentNodeId ?? current.focusedFamilyAssessmentNodeId,
-        focusedControlAssessmentNodeId: control?.assessmentFrameworkNodeId ?? null }
-    })
+    setPresentation(current => setAssessmentControlMapLevelForView(current, level, projection))
   }
 
   return <AssessmentControlMapBridgeContext.Provider value={bridge}>
     {children}
     {permitted ? <AssessmentControlMapLauncher onOpen={projection ? handleOpen : () => setOpen(true)} /> : null}
     {projection ? <AssessmentControlMapShell open={open} projection={projection} presentation={presentation}
-      fitOverview={fitToView} availableVisualizations={['orbital']} evidenceAvailable={evidence.status === 'ready'}
+      fitOverview={fitToView} availableVisualizations={['orbital', 'half-bubble']} evidenceAvailable={evidence.status === 'ready'}
       activeFilterCount={assessmentControlMapActiveFilterCount(presentation.filters)}
       onClose={handleClose} onLevelChange={handleLevel}
       onVisualizationChange={visualization => {
-        if (visualization === 'orbital')
-          setPresentation(current => switchAssessmentControlMapVisualization(current, visualization))
+        if (visualization !== 'orbital' && visualization !== 'half-bubble') return
+        const firstVisit = visualization === 'half-bubble' && !hasVisitedHalfBubble.current
+        if (visualization === 'half-bubble') hasVisitedHalfBubble.current = true
+        if (firstVisit) setFitToView(false)
+        setPresentation(current => enterAssessmentControlMapVisualization(current, visualization, firstVisit))
       }}
       onDisplayModeChange={displayMode => setPresentation(current => ({ ...current, displayMode }))}
       onSearchChange={search => setPresentation(current => ({ ...current, search }))}
       onOpenFilters={() => setFiltersOpen(current => !current)}
-      onResetView={() => { setFitToView(false); setPresentation(resetAssessmentControlMapView) }}
+      onResetView={() => { setFitToView(false); setPresentation(resetAssessmentControlMapForView) }}
       onFitToView={() => setFitToView(true)}
       onZoomChange={zoomPercent => {
         setFitToView(false)
@@ -233,12 +225,19 @@ function ControlMapSession({ children, permitted }: { children: ReactNode; permi
       </Alert> : null}
       {navigationError ? <Alert severity="warning" sx={{ mx: 2, mt: 2 }}>{navigationError}</Alert> : null}
       {navigating ? <Alert severity="info" sx={{ mx: 2, mt: 2 }}>Checking Objective saves before navigation...</Alert> : null}
-      {filtersOpen ? <AssessmentControlMapFilters projection={projection} value={presentation.filters}
-        assessorLabels={assessorLabels} evidenceAvailable={evidence.status === 'ready'}
-        onChange={filters => setPresentation(current => ({ ...current, filters }))}
-        onClose={() => setFiltersOpen(false)} /> : null}
-      <Box aria-busy={navigating} sx={{ pointerEvents: navigating ? 'none' : 'auto' }}>
-        <AssessmentControlMapOrbital projection={projection} presentation={presentation}
+      {filtersOpen ? <Box sx={{ flexShrink: 0,
+        maxHeight: presentation.visualization === 'half-bubble' ? 'min(180px, 28dvh)' : 'none',
+        overflowY: 'auto', overflowAnchor: 'none' }}>
+        <AssessmentControlMapFilters projection={projection} value={presentation.filters}
+          assessorLabels={assessorLabels} evidenceAvailable={evidence.status === 'ready'}
+          onChange={filters => {
+            setFitToView(false)
+            setPresentation(current => filterAssessmentControlMapForView(current, filters, projection))
+          }}
+          onClose={() => setFiltersOpen(false)} />
+      </Box> : null}
+      <Box data-map-diagram-host="true" aria-busy={navigating} sx={{ pointerEvents: navigating ? 'none' : 'auto' }}>
+        <AssessmentControlMapDiagram projection={projection} onLevelChange={handleLevel} presentation={presentation}
           evidenceAvailable={evidence.status === 'ready'} nowUtc={nowUtc} fitToView={fitToView}
           onFocusFamily={handleFocusFamily} onFocusControl={handleFocusControl}
           onPreviewControl={handlePreviewControl} onSelectControl={handleSelectControl} onNavigate={handleNavigate} />

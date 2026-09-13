@@ -1,3 +1,4 @@
+import { halfBubbleViewportPaper } from './assessmentControlMapHalfBubbleViewport'
 import type {
   ReactNode,
 } from 'react'
@@ -308,6 +309,9 @@ export default function AssessmentControlMapShell({
       '(max-width:599px)',
     )
 
+  const smallViewport = useMediaQuery('(max-width:599px)')
+  const fittedWorkspace = presentation.visualization === 'half-bubble' && !smallViewport
+
   const reducedMotion =
     useMediaQuery(
       '(prefers-reduced-motion: reduce)',
@@ -394,6 +398,7 @@ export default function AssessmentControlMapShell({
                 : '1px solid',
             borderColor:
               'divider',
+            ...(fittedWorkspace ? halfBubbleViewportPaper : {}),
           },
         },
         backdrop: {
@@ -420,6 +425,7 @@ export default function AssessmentControlMapShell({
       >
         <Box
           component="header"
+          data-map-header="true"
           sx={{
             px: {
               xs:
@@ -440,6 +446,7 @@ export default function AssessmentControlMapShell({
           }}
         >
           <Stack
+            data-map-header-row="true"
             direction={{
               xs:
                 'column',
@@ -462,6 +469,7 @@ export default function AssessmentControlMapShell({
           >
             <Stack
               direction="row"
+              data-map-heading="true"
               spacing={
                 1.25
               }
@@ -512,7 +520,7 @@ export default function AssessmentControlMapShell({
                   Control Map
                 </Typography>
 
-                <Typography
+                <Typography data-map-subtitle="true"
                   variant="body2"
                   color="text.secondary"
                   sx={{
@@ -525,7 +533,7 @@ export default function AssessmentControlMapShell({
               </Box>
             </Stack>
 
-            <Stack
+            <Stack data-map-identity="true"
               direction="row"
               spacing={
                 1
@@ -569,7 +577,7 @@ export default function AssessmentControlMapShell({
             </Stack>
           </Stack>
 
-          <Box
+          <Box data-map-metrics="true"
             sx={{
               mt:
                 1.75,
@@ -650,7 +658,7 @@ export default function AssessmentControlMapShell({
           </Box>
         </Box>
 
-        <Box
+        <Box data-map-toolbar="true"
           sx={{
             px: {
               xs:
@@ -668,7 +676,7 @@ export default function AssessmentControlMapShell({
               'background.default',
           }}
         >
-          <Stack
+          <Stack data-map-toolbar-row="true"
             direction={{
               xs:
                 'column',
@@ -867,6 +875,7 @@ export default function AssessmentControlMapShell({
 
         <Box
           component="footer"
+          data-map-footer="true"
           sx={{
             px: {
               xs:
@@ -901,7 +910,7 @@ export default function AssessmentControlMapShell({
                 'space-between',
             }}
           >
-            <Stack
+            <Stack data-map-footer-statuses="true"
               direction="row"
               spacing={
                 1
@@ -946,7 +955,7 @@ export default function AssessmentControlMapShell({
               />
             </Stack>
 
-            <Stack
+            <Stack data-map-footer-actions="true"
               direction="row"
               spacing={
                 0.5

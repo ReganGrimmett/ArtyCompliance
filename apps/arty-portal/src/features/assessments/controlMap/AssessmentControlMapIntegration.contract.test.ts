@@ -36,8 +36,8 @@ describe('Orbital existing-workspace integration', () => {
     expect(objective).toContain('mutationFailed: mutationFailedRef.current')
     expect(objective).toContain('providerNotesSettled')
   })
-  it('keeps subsequent views disabled and uses current Material UI slot props', () => {
-    expect(boundary).toContain("availableVisualizations={['orbital']}")
+  it('enables only implemented views and uses current Material UI slot props', () => {
+    expect(boundary).toContain("availableVisualizations={['orbital', 'half-bubble']}")
     expect(shell).toContain('!availableVisualizations.includes')
     expect(shell).toContain('disabled={!evidenceAvailable}')
     expect(shell).toContain('htmlInput:')

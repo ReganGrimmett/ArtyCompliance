@@ -993,9 +993,14 @@ describe('Step 239F.D Domain-first progressive disclosure', () => {
     const surface = node('large-family-0').querySelector('[data-node-surface]')!
     await expect.poll(() => {
       const r = surface.getBoundingClientRect()
-      const c = canvas().getBoundingClientRect()
-      return Math.abs((r.left + r.width / 2) - (c.left + c.width / 2)) < 3 &&
-        Math.abs((r.top + r.height / 2) - (c.top + c.height / 2)) < 3
+      const host = canvas()
+      if (host.clientWidth < 1 || host.clientHeight < 1) return false
+      const c = host.getBoundingClientRect()
+      // Match the camera's visible client area, not the scrollbar-inclusive box.
+      const centerX = c.left + host.clientLeft + host.clientWidth / 2
+      const centerY = c.top + host.clientTop + host.clientHeight / 2
+      return Math.abs((r.left + r.width / 2) - centerX) < 3 &&
+        Math.abs((r.top + r.height / 2) - centerY) < 3
     }).toBe(true)
   })
 
