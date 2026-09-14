@@ -411,6 +411,212 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("AssessmentClosureSnapshots");
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceOperationsSettingsAuditEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AfterJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("BeforeJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SectionKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccessGrantId");
+
+                    b.HasIndex("ActorOrganizationId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("TargetOrganizationId", "SectionKey", "OccurredAtUtc")
+                        .HasDatabaseName("IX_compliance_settings_audit_target_section_time");
+
+                    b.ToTable("compliance_operations_settings_audit_events", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_compliance_settings_audit_version", "\"Version\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceOperationsSettingsChangedEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AfterJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("BeforeJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ChangeKind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("EventName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<int>("EventSchemaVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SectionKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("SettingsVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccessGrantId");
+
+                    b.HasIndex("ActorOrganizationId");
+
+                    b.HasIndex("OccurredAtUtc")
+                        .HasDatabaseName("IX_compliance_settings_changed_occurred");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("TargetOrganizationId", "SectionKey", "SettingsVersion")
+                        .IsUnique()
+                        .HasDatabaseName("UX_compliance_settings_changed_target_section_version");
+
+                    b.ToTable("compliance_operations_settings_changed_events", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_compliance_settings_changed_event_schema", "\"EventSchemaVersion\" > 0");
+
+                            t.HasCheckConstraint("CK_compliance_settings_changed_settings_version", "\"SettingsVersion\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceOperationsSettingsSection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ConfigurationJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SchemaVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SectionKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UpdatedAtUtc");
+
+                    b.HasIndex("TargetOrganizationId", "SectionKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_compliance_settings_target_section");
+
+                    b.ToTable("compliance_operations_settings_sections", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_compliance_settings_schema_version", "\"SchemaVersion\" > 0");
+
+                            t.HasCheckConstraint("CK_compliance_settings_version", "\"Version\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.TargetFriendlyNumberSequence", b =>
                 {
                     b.Property<string>("Prefix")

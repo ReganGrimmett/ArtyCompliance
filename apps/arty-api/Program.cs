@@ -1025,8 +1025,65 @@ builder.Services.AddScoped<
     Arty.Api.Data.Tenant.RichText.GovernedRichTextCollaborationEndpointAuthorizationService>();
 builder.Services.AddScoped<Arty.Api.Services.ComplianceOperations.ComplianceOperationsAccessService>();
 
+builder.Services.AddScoped<Arty.Api.Services.ComplianceOperations.ComplianceOperationsSettingsService>();
+builder.Services.AddScoped<Arty.Api.Services.ComplianceOperations.ComplianceOperationsSettingsLiveValidationMaintenanceService>();
+
 var app = builder.Build();
 
+
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--validate-compliance-settings-live",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var scope =
+        app.Services.CreateScope();
+
+    var maintenance =
+        scope.ServiceProvider
+            .GetRequiredService<
+                Arty.Api.Services.ComplianceOperations
+                    .ComplianceOperationsSettingsLiveValidationMaintenanceService>();
+
+    var states =
+        await maintenance.ValidateAllAsync();
+
+    foreach (var state in states)
+    {
+        var failureMessage =
+            string.IsNullOrWhiteSpace(
+                state.FailureMessage)
+                ? string.Empty
+                : state.FailureMessage.Replace(
+                    "|",
+                    "/",
+                    StringComparison.Ordinal);
+
+        Console.WriteLine(
+            $"COMPLIANCE_SETTINGS_LIVE|organization={state.OrganizationId}|authorityResolved={state.AuthorityResolved}|step240CMigrationApplied={state.Step240CMigrationApplied}|settingsChangedMigrationApplied={state.Step240CSettingsChangedMigrationApplied}|defaultRead={state.DefaultReadValidated}|defaultSaveNoOp={state.DefaultSaveNoOpValidated}|firstPersistence={state.FirstPersistenceValidated}|persistenceNoOp={state.PersistenceNoOpValidated}|postgresJsonbSemanticNoOp={state.PostgreSqlJsonbSemanticNoOpValidated}|update={state.UpdateValidated}|staleTokenRejected={state.StaleTokenRejected}|staleSemanticTokenRejected={state.StaleTokenSemanticEqualityRejected}|audit={state.AuditValidated}|durableEvent={state.DurableEventValidated}|rollback={state.RollbackValidated}|passed={state.Passed}|failureCode={state.FailureCode ?? string.Empty}|failureMessage={failureMessage}");
+    }
+
+    var passedCount =
+        states.Count(
+            state =>
+                state.Passed);
+
+    Console.WriteLine(
+        $"COMPLIANCE_SETTINGS_LIVE_COMPLETE|tenants={states.Count}|passed={passedCount}|failed={states.Count - passedCount}|syntheticPersistenceRetained=false");
+
+    if (
+        states.Count == 0 ||
+        passedCount != states.Count
+    )
+    {
+        throw new InvalidOperationException(
+            "Compliance Operations live settings validation failed.");
+    }
+
+    return;
+}
 
 if (
     args.Any(argument =>
@@ -1460,5 +1517,7 @@ Arty.Api.Endpoints.GovernedRichTextCollaborationEndpoints
     .MapGovernedRichTextCollaborationEndpoints(app);
 Arty.Api.Endpoints.GovernedRichTextEditLeaseEndpoints
     .MapGovernedRichTextEditLeaseEndpoints(app);
+Arty.Api.Endpoints.ComplianceOperationsSettingsEndpoints.MapComplianceOperationsSettingsEndpoints(app);
+
 app.Run();
 public partial class Program { }

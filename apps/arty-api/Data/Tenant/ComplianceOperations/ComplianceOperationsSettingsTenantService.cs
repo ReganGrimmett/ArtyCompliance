@@ -1,0 +1,488 @@
+using System.Text.Json;
+using Arty.Contracts.ComplianceOperations;
+using Microsoft.EntityFrameworkCore;
+
+namespace Arty.Api.Data.Tenant.ComplianceOperations;
+
+public sealed class ComplianceOperationsSettingsTenantConcurrencyException
+    : Exception
+{
+    public ComplianceOperationsSettingsTenantConcurrencyException(
+        string message,
+        Exception? innerException = null)
+        : base(message, innerException)
+    {
+    }
+}
+
+public sealed class ComplianceOperationsSettingsTenantPersistenceException
+    : Exception
+{
+    public ComplianceOperationsSettingsTenantPersistenceException(
+        string message,
+        Exception? innerException = null)
+        : base(message, innerException)
+    {
+    }
+}
+
+public sealed class ComplianceOperationsSettingsTenantService
+{
+    private readonly TenantDbContext _db;
+
+    public ComplianceOperationsSettingsTenantService(
+        TenantDbContext db)
+    {
+        _db =
+            db ??
+            throw new ArgumentNullException(
+                nameof(db));
+    }
+
+    public async Task<ComplianceOperationsSettingsSectionResponse>
+        GetSectionAsync(
+            Guid targetOrganizationId,
+            string sectionKey,
+            string displayName,
+            CancellationToken cancellationToken = default)
+    {
+        EnsureTarget(targetOrganizationId);
+
+        var value =
+            await _db
+                .Set<ComplianceOperationsSettingsSection>()
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    x =>
+                        x.TargetOrganizationId ==
+                            targetOrganizationId &&
+                        x.SectionKey ==
+                            sectionKey,
+                    cancellationToken);
+
+        return value is null
+            ? DefaultResponse(
+                targetOrganizationId,
+                sectionKey,
+                displayName)
+            : Project(
+                value,
+                displayName);
+    }
+
+    public async Task<ComplianceOperationsSettingsSectionResponse>
+        SaveSectionAsync(
+            Guid targetOrganizationId,
+            string sectionKey,
+            string displayName,
+            string normalizedConfigurationJson,
+            Guid? expectedConcurrencyToken,
+            ComplianceOperationsSettingsActor actor,
+            CancellationToken cancellationToken = default)
+    {
+        EnsureTarget(targetOrganizationId);
+        ValidateActor(actor);
+
+        var current =
+            await _db
+                .Set<ComplianceOperationsSettingsSection>()
+                .SingleOrDefaultAsync(
+                    x =>
+                        x.TargetOrganizationId ==
+                            targetOrganizationId &&
+                        x.SectionKey ==
+                            sectionKey,
+                    cancellationToken);
+
+        var defaultJson =
+            ComplianceOperationsSettingsDefaults
+                .GetConfigurationJson(
+                    sectionKey);
+
+        if (current is null)
+        {
+            if (expectedConcurrencyToken.HasValue)
+            {
+                throw new
+                    ComplianceOperationsSettingsTenantConcurrencyException(
+                        "Compliance Operations settings do not yet have a persisted version. Reload before retrying.");
+            }
+
+            if (
+                string.Equals(
+                    normalizedConfigurationJson,
+                    defaultJson,
+                    StringComparison.Ordinal)
+            )
+            {
+                return DefaultResponse(
+                    targetOrganizationId,
+                    sectionKey,
+                    displayName);
+            }
+
+            var now =
+                DateTime.UtcNow;
+
+            current =
+                new ComplianceOperationsSettingsSection
+                {
+                    TargetOrganizationId =
+                        targetOrganizationId,
+
+                    SectionKey =
+                        sectionKey,
+
+                    SchemaVersion =
+                        1,
+
+                    ConfigurationJson =
+                        normalizedConfigurationJson,
+
+                    Version =
+                        1,
+
+                    CreatedByUserId =
+                        actor.UserId,
+
+                    CreatedAtUtc =
+                        now,
+
+                    UpdatedByUserId =
+                        actor.UserId,
+
+                    UpdatedAtUtc =
+                        now,
+
+                    ConcurrencyToken =
+                        Guid.NewGuid()
+                };
+
+            _db.Set<ComplianceOperationsSettingsSection>()
+                .Add(current);
+
+            AddAudit(
+                current,
+                "compliance.settings.created",
+                defaultJson,
+                normalizedConfigurationJson,
+                actor,
+                now);
+
+            AddSettingsChangedEvent(
+                current,
+                ComplianceOperationsSettingsChangeKinds.Created,
+                defaultJson,
+                normalizedConfigurationJson,
+                actor,
+                now);
+
+            await SaveAsync(
+                cancellationToken);
+
+            return Project(
+                current,
+                displayName);
+        }
+
+        if (
+            !expectedConcurrencyToken.HasValue ||
+            expectedConcurrencyToken.Value ==
+                Guid.Empty ||
+            current.ConcurrencyToken !=
+                expectedConcurrencyToken.Value
+        )
+        {
+            throw new
+                ComplianceOperationsSettingsTenantConcurrencyException(
+                    "Compliance Operations settings changed since they were loaded. Reload before retrying.");
+        }
+
+        if (
+            ConfigurationJsonSemanticallyEquals(
+                current.ConfigurationJson,
+                normalizedConfigurationJson)
+        )
+        {
+            return Project(
+                current,
+                displayName);
+        }
+
+        var before =
+            current.ConfigurationJson;
+
+        var updatedAtUtc =
+            DateTime.UtcNow;
+
+        current.ConfigurationJson =
+            normalizedConfigurationJson;
+
+        current.Version =
+            checked(
+                current.Version + 1);
+
+        current.UpdatedByUserId =
+            actor.UserId;
+
+        current.UpdatedAtUtc =
+            updatedAtUtc;
+
+        current.ConcurrencyToken =
+            Guid.NewGuid();
+
+        AddAudit(
+            current,
+            "compliance.settings.updated",
+            before,
+            normalizedConfigurationJson,
+            actor,
+            updatedAtUtc);
+
+        AddSettingsChangedEvent(
+            current,
+            ComplianceOperationsSettingsChangeKinds.Updated,
+            before,
+            normalizedConfigurationJson,
+            actor,
+            updatedAtUtc);
+
+        await SaveAsync(
+            cancellationToken);
+
+        return Project(
+            current,
+            displayName);
+    }
+
+    private static bool ConfigurationJsonSemanticallyEquals(
+        string persistedJson,
+        string normalizedJson)
+    {
+        using var persistedDocument =
+            JsonDocument.Parse(
+                persistedJson);
+
+        using var normalizedDocument =
+            JsonDocument.Parse(
+                normalizedJson);
+
+        return JsonElement.DeepEquals(
+            persistedDocument.RootElement,
+            normalizedDocument.RootElement);
+    }
+    private void AddAudit(
+        ComplianceOperationsSettingsSection section,
+        string eventType,
+        string beforeJson,
+        string afterJson,
+        ComplianceOperationsSettingsActor actor,
+        DateTime occurredAtUtc)
+    {
+        _db.Set<ComplianceOperationsSettingsAuditEvent>()
+            .Add(
+                new ComplianceOperationsSettingsAuditEvent
+                {
+                    TargetOrganizationId =
+                        section.TargetOrganizationId,
+
+                    SectionKey =
+                        section.SectionKey,
+
+                    EventType =
+                        eventType,
+
+                    Version =
+                        section.Version,
+
+                    UserId =
+                        actor.UserId,
+
+                    ActorOrganizationId =
+                        actor.ActorOrganizationId,
+
+                    AccessPath =
+                        actor.AccessPath,
+
+                    Designation =
+                        actor.Designation,
+
+                    AccessGrantId =
+                        actor.AccessGrantId,
+
+                    BeforeJson =
+                        beforeJson,
+
+                    AfterJson =
+                        afterJson,
+
+                    OccurredAtUtc =
+                        occurredAtUtc
+                });
+    }
+
+    private void AddSettingsChangedEvent(
+        ComplianceOperationsSettingsSection section,
+        string changeKind,
+        string beforeJson,
+        string afterJson,
+        ComplianceOperationsSettingsActor actor,
+        DateTime occurredAtUtc)
+    {
+        _db.Set<ComplianceOperationsSettingsChangedEvent>()
+            .Add(
+                new ComplianceOperationsSettingsChangedEvent
+                {
+                    EventName =
+                        ComplianceOperationsSettingsEventNames
+                            .SettingsChanged,
+
+                    EventSchemaVersion =
+                        1,
+
+                    TargetOrganizationId =
+                        section.TargetOrganizationId,
+
+                    SectionKey =
+                        section.SectionKey,
+
+                    SettingsVersion =
+                        section.Version,
+
+                    ChangeKind =
+                        changeKind,
+
+                    UserId =
+                        actor.UserId,
+
+                    ActorOrganizationId =
+                        actor.ActorOrganizationId,
+
+                    AccessPath =
+                        actor.AccessPath,
+
+                    Designation =
+                        actor.Designation,
+
+                    AccessGrantId =
+                        actor.AccessGrantId,
+
+                    BeforeJson =
+                        beforeJson,
+
+                    AfterJson =
+                        afterJson,
+
+                    OccurredAtUtc =
+                        occurredAtUtc
+                });
+    }
+
+    private async Task SaveAsync(
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _db.SaveChangesAsync(
+                cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw new
+                ComplianceOperationsSettingsTenantConcurrencyException(
+                    "Compliance Operations settings changed during the operation.",
+                    exception);
+        }
+        catch (DbUpdateException exception)
+        {
+            throw new
+                ComplianceOperationsSettingsTenantPersistenceException(
+                    "Compliance Operations settings could not be persisted safely.",
+                    exception);
+        }
+    }
+
+    private static ComplianceOperationsSettingsSectionResponse
+        DefaultResponse(
+            Guid targetOrganizationId,
+            string sectionKey,
+            string displayName)
+    {
+        _ = targetOrganizationId;
+
+        return new(
+            sectionKey,
+            displayName,
+            1,
+            true,
+            0,
+            null,
+            ComplianceOperationsSettingsDefaults
+                .GetConfiguration(
+                    sectionKey),
+            null,
+            null);
+    }
+
+    private static ComplianceOperationsSettingsSectionResponse
+        Project(
+            ComplianceOperationsSettingsSection value,
+            string displayName)
+    {
+        using var document =
+            JsonDocument.Parse(
+                value.ConfigurationJson);
+
+        return new(
+            value.SectionKey,
+            displayName,
+            value.SchemaVersion,
+            false,
+            value.Version,
+            value.ConcurrencyToken,
+            document.RootElement.Clone(),
+            value.UpdatedAtUtc,
+            value.UpdatedByUserId);
+    }
+
+    private static void EnsureTarget(
+        Guid targetOrganizationId)
+    {
+        if (targetOrganizationId == Guid.Empty)
+        {
+            throw new ArgumentException(
+                "A valid target Organization is required.",
+                nameof(targetOrganizationId));
+        }
+    }
+
+    private static void ValidateActor(
+        ComplianceOperationsSettingsActor actor)
+    {
+        ArgumentNullException.ThrowIfNull(
+            actor);
+
+        if (
+            actor.UserId == Guid.Empty ||
+            actor.ActorOrganizationId == Guid.Empty ||
+            string.IsNullOrWhiteSpace(
+                actor.AccessPath)
+        )
+        {
+            throw new ArgumentException(
+                "Compliance Operations settings require a fully attributed actor context.",
+                nameof(actor));
+        }
+
+        if (
+            string.Equals(
+                actor.AccessPath,
+                "ExternalGrant",
+                StringComparison.Ordinal)
+        )
+        {
+            throw new UnauthorizedAccessException(
+                "External grants cannot manage Compliance Operations settings.");
+        }
+    }
+}

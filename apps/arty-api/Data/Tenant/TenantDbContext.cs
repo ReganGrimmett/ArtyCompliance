@@ -6,7 +6,8 @@ using Arty.Api.Data.Tenant.Findings;
 using Arty.Api.Data.Tenant.Poam;
 using Arty.Api.Data.Tenant.OperatingCalendar;
 using Arty.Api.Data.Tenant.WorkManagement;
-using Arty.Api.Data.Tenant.ComplianceOperations;using Arty.Api.Data.Tenant.Readiness;
+using Arty.Api.Data.Tenant.ComplianceOperations;
+using Arty.Api.Data.Tenant.Readiness;
 using Arty.Api.Data.Tenant.Execution;
 using Microsoft.EntityFrameworkCore;
 
@@ -165,6 +166,8 @@ public partial class TenantDbContext : DbContext
             modelBuilder);
 
         TargetFriendlyNumberModelConfiguration.Configure(
+            modelBuilder);
+        ComplianceOperationsSettingsModelConfiguration.Configure(
             modelBuilder);
 AssessmentConfigurationModelConfiguration.Configure(
             modelBuilder);
