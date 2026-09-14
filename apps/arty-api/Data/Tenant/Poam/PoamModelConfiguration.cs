@@ -50,14 +50,10 @@ public static class PoamModelConfiguration
                     .IsRequired();
 
                 entity.HasIndex(
-                        x => new
-                        {
-                            x.AssessmentId,
-                            x.PlanKey
-                        })
+                        x => x.PlanKey)
                     .IsUnique()
                     .HasDatabaseName(
-                        "UX_assessment_poam_plan_key");
+                        "UX_target_poam_plan_key");
 
                 entity.HasIndex(
                     x => new

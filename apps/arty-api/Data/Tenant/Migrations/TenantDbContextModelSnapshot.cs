@@ -411,6 +411,23 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("AssessmentClosureSnapshots");
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.TargetFriendlyNumberSequence", b =>
+                {
+                    b.Property<string>("Prefix")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<long>("NextValue")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Prefix");
+
+                    b.ToTable("target_friendly_number_sequences", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_target_friendly_number_sequence_positive", "\"NextValue\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Deployment.TenantDeploymentHistory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -9395,11 +9412,11 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.HasIndex("FindingTypeKey");
 
-                    b.HasIndex("SeverityKey");
-
-                    b.HasIndex("AssessmentId", "ReferenceCode")
+                    b.HasIndex("ReferenceCode")
                         .IsUnique()
-                        .HasDatabaseName("UX_assessment_finding_reference");
+                        .HasDatabaseName("UX_target_finding_reference");
+
+                    b.HasIndex("SeverityKey");
 
                     b.HasIndex("AssessmentId", "LifecycleState", "IsArchived");
 
@@ -10566,9 +10583,9 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.HasIndex("CloseoutDueAtUtc");
 
-                    b.HasIndex("AssessmentId", "PlanKey")
+                    b.HasIndex("PlanKey")
                         .IsUnique()
-                        .HasDatabaseName("UX_assessment_poam_plan_key");
+                        .HasDatabaseName("UX_target_poam_plan_key");
 
                     b.HasIndex("AssessmentId", "PurposeKey", "Status");
 
@@ -11642,9 +11659,9 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.HasIndex("OwnerUserId");
 
-                    b.HasIndex("AssessmentId", "WorkItemKey")
+                    b.HasIndex("WorkItemKey")
                         .IsUnique()
-                        .HasDatabaseName("UX_assessment_work_item_key");
+                        .HasDatabaseName("UX_target_work_item_key");
 
                     b.HasIndex("AssessmentId", "Status", "IsArchived", "DueAtUtc");
 

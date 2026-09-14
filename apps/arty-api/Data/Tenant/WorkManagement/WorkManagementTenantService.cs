@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Arty.Api.Data.Tenant.Entities;
-using Arty.Api.Data.Tenant.Findings;
+using Arty.Api.Data.Tenant.ComplianceOperations;using Arty.Api.Data.Tenant.Findings;
 using Arty.Api.Data.Tenant.OperatingCalendar;
 using Arty.Api.Data.Tenant.Poam;
 using Arty.Application.Security;
@@ -735,18 +735,25 @@ await SaveAsync(
             request.DueAtUtc);
 
         var workItemKey =
-            RequireText(
+            OptionalText(
                 request.WorkItemKey,
-                nameof(request.WorkItemKey),
                 200);
+
+        if (workItemKey is null)
+        {
+            workItemKey =
+                await TargetFriendlyNumberAllocator
+                    .AllocateAsync(
+                        db,
+                        TargetFriendlyNumberPrefixes.Task,
+                        cancellationToken);
+        }
 
         var duplicate =
             await db
                 .Set<AssessmentWorkItem>()
                 .AnyAsync(
                     x =>
-                        x.AssessmentId ==
-                            request.AssessmentId &&
                         x.WorkItemKey ==
                             workItemKey,
                     cancellationToken);
@@ -754,7 +761,7 @@ await SaveAsync(
         if (duplicate)
         {
             throw Conflict(
-                "Work item key already exists in this assessment scope.");
+                "Work item key already exists for this target.");
         }
 
         var item =

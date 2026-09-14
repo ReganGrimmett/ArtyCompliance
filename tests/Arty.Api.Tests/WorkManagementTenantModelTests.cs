@@ -32,7 +32,7 @@ public sealed class WorkManagementTenantModelTests
     }
 
     [Fact]
-    public void WorkItemKey_IsUniqueWithinAssessmentScope()
+    public void WorkItemKey_IsUniqueWithinTarget()
     {
         using var db =
             CreateDbContext();
@@ -41,19 +41,33 @@ public sealed class WorkManagementTenantModelTests
             db.Model.FindEntityType(
                 typeof(AssessmentWorkItem))!;
 
-        Assert.Contains(
+        var index =
+            Assert.Single(
+                entity.GetIndexes(),
+                candidate =>
+                    candidate.IsUnique &&
+                    candidate.Properties.Count == 1 &&
+                    candidate.Properties[0].Name ==
+                        nameof(
+                            AssessmentWorkItem
+                                .WorkItemKey));
+
+        Assert.Equal(
+            "UX_target_work_item_key",
+            index.GetDatabaseName());
+
+        Assert.DoesNotContain(
             entity.GetIndexes(),
-            index =>
-                index.IsUnique &&
-                index.Properties
-                    .Select(x => x.Name)
+            candidate =>
+                candidate.IsUnique &&
+                candidate.Properties
+                    .Select(property => property.Name)
                     .SequenceEqual(
                         new[]
                         {
                             nameof(
                                 AssessmentWorkItem
                                     .AssessmentId),
-
                             nameof(
                                 AssessmentWorkItem
                                     .WorkItemKey)

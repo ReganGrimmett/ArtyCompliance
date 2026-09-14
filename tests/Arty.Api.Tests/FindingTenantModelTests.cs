@@ -7,7 +7,7 @@ namespace Arty.Api.Tests.Findings;
 public sealed class FindingTenantModelTests
 {
     [Fact]
-    public void FindingReference_IsUniqueWithinAssessment()
+    public void FindingReference_IsUniqueWithinTarget()
     {
         using var db =
             CreateDbContext();
@@ -16,19 +16,33 @@ public sealed class FindingTenantModelTests
             db.Model.FindEntityType(
                 typeof(AssessmentFinding))!;
 
-        Assert.Contains(
+        var index =
+            Assert.Single(
+                entity.GetIndexes(),
+                candidate =>
+                    candidate.IsUnique &&
+                    candidate.Properties.Count == 1 &&
+                    candidate.Properties[0].Name ==
+                        nameof(
+                            AssessmentFinding
+                                .ReferenceCode));
+
+        Assert.Equal(
+            "UX_target_finding_reference",
+            index.GetDatabaseName());
+
+        Assert.DoesNotContain(
             entity.GetIndexes(),
-            index =>
-                index.IsUnique &&
-                index.Properties
-                    .Select(x => x.Name)
+            candidate =>
+                candidate.IsUnique &&
+                candidate.Properties
+                    .Select(property => property.Name)
                     .SequenceEqual(
                         new[]
                         {
                             nameof(
                                 AssessmentFinding
                                     .AssessmentId),
-
                             nameof(
                                 AssessmentFinding
                                     .ReferenceCode)

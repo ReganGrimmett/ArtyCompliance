@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Arty.Api.Data.Tenant.Entities;
-using Arty.Api.Data.Tenant.Findings;
+using Arty.Api.Data.Tenant.ComplianceOperations;using Arty.Api.Data.Tenant.Findings;
 using Arty.Application.Poam;
 using Arty.Application.Security;
 using Microsoft.EntityFrameworkCore;
@@ -163,18 +163,23 @@ public sealed class PoamTenantService
         var planKey =
             OptionalText(
                 request.PlanKey,
-                100) ??
-            $"POAM-{Guid.NewGuid():N}"
-                .Substring(0, 13)
-                .ToUpperInvariant();
+                100);
+
+        if (planKey is null)
+        {
+            planKey =
+                await TargetFriendlyNumberAllocator
+                    .AllocateAsync(
+                        db,
+                        TargetFriendlyNumberPrefixes.Poam,
+                        cancellationToken);
+        }
 
         var duplicate =
             await db
                 .Set<AssessmentPoamPlan>()
                 .AnyAsync(
                     x =>
-                        x.AssessmentId ==
-                            request.AssessmentId &&
                         x.PlanKey ==
                             planKey,
                     cancellationToken);
@@ -182,7 +187,7 @@ public sealed class PoamTenantService
         if (duplicate)
         {
             throw Conflict(
-                $"POA&M plan key '{planKey}' already exists in the assessment.");
+                $"POA&M plan key '{planKey}' already exists for this target.");
         }
 
         DateTime? conditionalStatusDateUtc =

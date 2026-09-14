@@ -7,7 +7,7 @@ namespace Arty.Api.Tests.Poam;
 public sealed class PoamTenantModelTests
 {
     [Fact]
-    public void PlanKey_IsUniqueWithinAssessment()
+    public void PlanKey_IsUniqueWithinTarget()
     {
         using var db =
             CreateDbContext();
@@ -16,19 +16,33 @@ public sealed class PoamTenantModelTests
             db.Model.FindEntityType(
                 typeof(AssessmentPoamPlan))!;
 
-        Assert.Contains(
+        var index =
+            Assert.Single(
+                entity.GetIndexes(),
+                candidate =>
+                    candidate.IsUnique &&
+                    candidate.Properties.Count == 1 &&
+                    candidate.Properties[0].Name ==
+                        nameof(
+                            AssessmentPoamPlan
+                                .PlanKey));
+
+        Assert.Equal(
+            "UX_target_poam_plan_key",
+            index.GetDatabaseName());
+
+        Assert.DoesNotContain(
             entity.GetIndexes(),
-            index =>
-                index.IsUnique &&
-                index.Properties
-                    .Select(x => x.Name)
+            candidate =>
+                candidate.IsUnique &&
+                candidate.Properties
+                    .Select(property => property.Name)
                     .SequenceEqual(
                         new[]
                         {
                             nameof(
                                 AssessmentPoamPlan
                                     .AssessmentId),
-
                             nameof(
                                 AssessmentPoamPlan
                                     .PlanKey)

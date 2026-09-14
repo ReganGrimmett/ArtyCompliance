@@ -61,14 +61,10 @@ public static class FindingModelConfiguration
                     .IsRequired();
 
                 entity.HasIndex(
-                        x => new
-                        {
-                            x.AssessmentId,
-                            x.ReferenceCode
-                        })
+                        x => x.ReferenceCode)
                     .IsUnique()
                     .HasDatabaseName(
-                        "UX_assessment_finding_reference");
+                        "UX_target_finding_reference");
 
                 entity.HasIndex(
                     x => x.AssessmentFrameworkNodeId);

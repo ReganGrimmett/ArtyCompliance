@@ -11,6 +11,7 @@ using System.Text;
 using Arty.Api.Authorization;
 using Arty.Application.Security;
 using Arty.Api.Services.Security;
+using Arty.Api.Services.ComplianceOperations;
 using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -209,6 +210,7 @@ builder.Services.AddScoped<
 
 
 builder.Services.AddScoped<TenantMigrationService>();
+builder.Services.AddScoped<TargetFriendlyNumberPreflightMaintenanceService>();
 builder.Services.AddScoped<
     CmmcCorrectedFrameworkActivationMaintenanceService>();
 
@@ -1021,8 +1023,98 @@ builder.Services.AddScoped<
 
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.RichText.GovernedRichTextCollaborationEndpointAuthorizationService>();
+builder.Services.AddScoped<Arty.Api.Services.ComplianceOperations.ComplianceOperationsAccessService>();
+
 var app = builder.Build();
 
+
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--inspect-target-friendly-numbers",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var scope =
+        app.Services.CreateScope();
+
+    var maintenance =
+        scope.ServiceProvider
+            .GetRequiredService<
+                TargetFriendlyNumberPreflightMaintenanceService>();
+
+    var states =
+        await maintenance
+            .InspectAllAsync();
+
+    foreach (var state in states)
+    {
+        Console.WriteLine(
+            $"FRIENDLY_NUMBER_PREFLIGHT|organization={state.OrganizationId}|authorityResolved={state.AuthorityResolved}|step240B3Applied={state.Step240B3Applied}|sequenceTableExists={state.SequenceTableExists}|safeToMigrate={state.SafeToMigrate}|failureCode={state.FailureCode ?? string.Empty}");
+
+        if (state.Tasks is not null)
+        {
+            Console.WriteLine(
+                $"FRIENDLY_NUMBER_DOMAIN|organization={state.OrganizationId}|domain=Task|records={state.Tasks.RecordCount}|duplicates={state.Tasks.DuplicateKeyCount}|max={state.Tasks.MaximumNumericSuffix}|fitsInt64={state.Tasks.MaximumFitsInt64}");
+        }
+
+        if (state.Findings is not null)
+        {
+            Console.WriteLine(
+                $"FRIENDLY_NUMBER_DOMAIN|organization={state.OrganizationId}|domain=Finding|records={state.Findings.RecordCount}|duplicates={state.Findings.DuplicateKeyCount}|max={state.Findings.MaximumNumericSuffix}|fitsInt64={state.Findings.MaximumFitsInt64}");
+        }
+
+        if (state.Poams is not null)
+        {
+            Console.WriteLine(
+                $"FRIENDLY_NUMBER_DOMAIN|organization={state.OrganizationId}|domain=POAM|records={state.Poams.RecordCount}|duplicates={state.Poams.DuplicateKeyCount}|max={state.Poams.MaximumNumericSuffix}|fitsInt64={state.Poams.MaximumFitsInt64}");
+        }
+
+        foreach (
+            var duplicate
+            in state.Tasks?.DuplicateSamples ??
+                Array.Empty<TargetFriendlyNumberDuplicateSummary>())
+        {
+            Console.WriteLine(
+                $"FRIENDLY_NUMBER_DUPLICATE|organization={state.OrganizationId}|domain=Task|identifier={duplicate.Identifier}|count={duplicate.Count}");
+        }
+
+        foreach (
+            var duplicate
+            in state.Findings?.DuplicateSamples ??
+                Array.Empty<TargetFriendlyNumberDuplicateSummary>())
+        {
+            Console.WriteLine(
+                $"FRIENDLY_NUMBER_DUPLICATE|organization={state.OrganizationId}|domain=Finding|identifier={duplicate.Identifier}|count={duplicate.Count}");
+        }
+
+        foreach (
+            var duplicate
+            in state.Poams?.DuplicateSamples ??
+                Array.Empty<TargetFriendlyNumberDuplicateSummary>())
+        {
+            Console.WriteLine(
+                $"FRIENDLY_NUMBER_DUPLICATE|organization={state.OrganizationId}|domain=POAM|identifier={duplicate.Identifier}|count={duplicate.Count}");
+        }
+
+        if (!string.IsNullOrWhiteSpace(
+                state.FailureMessage))
+        {
+            Console.WriteLine(
+                $"FRIENDLY_NUMBER_PREFLIGHT_REASON|organization={state.OrganizationId}|reason={state.FailureMessage.Replace("|", "/", StringComparison.Ordinal)}");
+        }
+    }
+
+    var safeCount =
+        states.Count(
+            state =>
+                state.SafeToMigrate);
+
+    Console.WriteLine(
+        $"FRIENDLY_NUMBER_PREFLIGHT_COMPLETE|tenants={states.Count}|safe={safeCount}|unsafe={states.Count - safeCount}|databaseChanged=false|migrationApplied=false");
+
+    return;
+}
 
 if (
     args.Any(argument =>
@@ -1360,6 +1452,7 @@ app.MapTagEndpoints();
 app.MapAssessmentClosureEndpoints();
 
 Arty.Api.Endpoints.OrganizationInventoryEndpoints.MapOrganizationInventoryEndpoints(app);
+Arty.Api.Endpoints.ComplianceOperationsAccessEndpoints.MapComplianceOperationsAccessEndpoints(app);
 
 Arty.Api.Endpoints.GovernedRichTextReferenceEndpoints
     .MapGovernedRichTextReferenceEndpoints(app);

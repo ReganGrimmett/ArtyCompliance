@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Arty.Api.Data.Tenant.Documents;
-using Arty.Api.Data.Tenant.Entities;
+using Arty.Api.Data.Tenant.ComplianceOperations;using Arty.Api.Data.Tenant.Entities;
 using Arty.Application.Findings;
 using Arty.Application.Security;
 using Microsoft.EntityFrameworkCore;
@@ -133,11 +133,11 @@ public sealed class FindingTenantService
         if (referenceCode is null)
         {
             referenceCode =
-                $"F-{Guid.NewGuid():N}"
-                    .Substring(
-                        0,
-                        10)
-                    .ToUpperInvariant();
+                await TargetFriendlyNumberAllocator
+                    .AllocateAsync(
+                        db,
+                        TargetFriendlyNumberPrefixes.Finding,
+                        cancellationToken);
         }
 
         var duplicateExists =
@@ -145,8 +145,6 @@ public sealed class FindingTenantService
                 .Set<AssessmentFinding>()
                 .AnyAsync(
                     x =>
-                        x.AssessmentId ==
-                            request.AssessmentId &&
                         x.ReferenceCode ==
                             referenceCode,
                     cancellationToken);
@@ -154,7 +152,7 @@ public sealed class FindingTenantService
         if (duplicateExists)
         {
             throw Conflict(
-                $"Finding reference '{referenceCode}' already exists in the assessment.");
+                $"Finding reference '{referenceCode}' already exists for this target.");
         }
 
         var now =

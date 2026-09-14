@@ -32,7 +32,7 @@ public sealed record EndAssessmentResourceAssignmentRequest(
 
 public sealed record CreateWorkItemRequest(
     Guid? AssessmentId,
-    string WorkItemKey,
+    string? WorkItemKey,
     string Title,
     string? Description,
     string Priority,

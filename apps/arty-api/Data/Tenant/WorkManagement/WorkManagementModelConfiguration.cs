@@ -106,14 +106,10 @@ public static class WorkManagementModelConfiguration
                     .IsRequired();
 
                 entity.HasIndex(
-                        x => new
-                        {
-                            x.AssessmentId,
-                            x.WorkItemKey
-                        })
+                        x => x.WorkItemKey)
                     .IsUnique()
                     .HasDatabaseName(
-                        "UX_assessment_work_item_key");
+                        "UX_target_work_item_key");
 
                 entity.HasIndex(
                     x => new
