@@ -4,6 +4,8 @@ import type {
 } from './assessmentControlMapModel'
 import type { AssessmentControlMapFilters } from './assessmentControlMapState'
 
+import { matchesAssessmentControlMapOpenTasks } from './assessmentControlMapOpenTasks'
+
 export type AssessmentControlMapMatches = {
   familyIds: ReadonlySet<string>
   controlIds: ReadonlySet<string>
@@ -47,6 +49,8 @@ export function queryAssessmentControlMap(
   const familyIds = new Set<string>()
   const controlIds = new Set<string>()
   const objectiveIds = new Set<string>()
+  if (filters.openTasks !== 'any' && projection.openTasksAvailable !== true)
+    return { familyIds, controlIds, objectiveIds }
   const frameworkMatches = textMatch(query, [
     projection.scope.frameworkName, projection.scope.frameworkLevel, projection.scope.frameworkRevision,
   ])
@@ -68,7 +72,7 @@ export function queryAssessmentControlMap(
     if (filters.assessmentMethods.length &&
       !objective.assessmentMethods.some(value => filters.assessmentMethods.includes(value))) continue
     if (!presence(objective.findingCount, filters.findings) ||
-      !presence(objective.workItemCount, filters.openTasks) ||
+      !matchesAssessmentControlMapOpenTasks(objective.openWorkItemCount, filters.openTasks) ||
       !presence(objective.collectedEvidenceCount, filters.evidence)) continue
     if (filters.needsEvidence !== null &&
       (objective.status === 'needs-evidence') !== filters.needsEvidence) continue
@@ -86,23 +90,31 @@ export function queryAssessmentControlMap(
     familyIds.add(family.assessmentFrameworkNodeId)
   }
 
-  // Empty branches remain navigable and searchable, without inventing Objective status.
+  // Structural task links are not fabricated as Objective links. They can match their own
+  // Control/Family when no other Objective-specific predicate requires a matching Objective.
   const objectiveFilters = filters.statuses.length || filters.assignedAssessorUserIds.length ||
-    filters.assessmentMethods.length || filters.findings !== 'any' || filters.openTasks !== 'any' ||
+    filters.assessmentMethods.length || filters.findings !== 'any' ||
     filters.evidence !== 'any' || filters.needsEvidence !== null || filters.updatedWithinDays !== null
-  for (const control of projection.controls.filter(item => item.objectiveCount === 0)) {
+  for (const control of projection.controls) {
     const family = familyById.get(control.familyAssessmentNodeId)
-    if (!family || objectiveFilters) continue
+    const directOpenMatch = filters.openTasks === 'has' &&
+      matchesAssessmentControlMapOpenTasks(control.openWorkItemCount, 'has')
+    if (!family || objectiveFilters || (control.objectiveCount !== 0 && !directOpenMatch)) continue
+    if (!matchesAssessmentControlMapOpenTasks(control.openWorkItemCount, filters.openTasks)) continue
     if (filters.familyAssessmentNodeIds.length &&
       !filters.familyAssessmentNodeIds.includes(family.assessmentFrameworkNodeId)) continue
     if (filters.evidenceRequestStatuses.length &&
       !control.evidenceRequestStatuses.some(value => filters.evidenceRequestStatuses.includes(value))) continue
-    if (!frameworkMatches && !textMatch(query, [family.code, family.title, control.code, control.title])) continue
+    if (!frameworkMatches && !textMatch(query, [family.code, family.title, control.code, control.shortCode, control.title])) continue
     controlIds.add(control.assessmentFrameworkNodeId)
     familyIds.add(family.assessmentFrameworkNodeId)
   }
-  for (const family of projection.families.filter(item => item.controlCount === 0)) {
-    if (objectiveFilters || filters.evidenceRequestStatuses.length) continue
+  for (const family of projection.families) {
+    const directOpenMatch = filters.openTasks === 'has' &&
+      matchesAssessmentControlMapOpenTasks(family.openWorkItemCount, 'has')
+    if (objectiveFilters || filters.evidenceRequestStatuses.length ||
+      (family.controlCount !== 0 && !directOpenMatch)) continue
+    if (!matchesAssessmentControlMapOpenTasks(family.openWorkItemCount, filters.openTasks)) continue
     if (filters.familyAssessmentNodeIds.length &&
       !filters.familyAssessmentNodeIds.includes(family.assessmentFrameworkNodeId)) continue
     if (frameworkMatches || textMatch(query, [family.code, family.title]))

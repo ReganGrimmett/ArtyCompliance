@@ -10,6 +10,8 @@ import {
   resolveRequirementStatus,
 } from '../requirements/models/assessmentRequirementsExperienceModel'
 
+import { readAssessmentControlMapOpenTasks } from './assessmentControlMapOpenTasks'
+
 export type AssessmentControlMapStatus =
   ReturnType<
     typeof resolveRequirementStatus
@@ -51,6 +53,8 @@ export type AssessmentControlMapObjective = {
   assessmentMethods: string[]
   findingCount: number
   workItemCount: number
+  /** Direct open tasks on this exact Assessment node, not a descendant sum. */
+  openWorkItemCount?: number | null
   evidenceRequirementCount: number
   collectedEvidenceCount: number
   updatedAtUtc:
@@ -73,6 +77,8 @@ export type AssessmentControlMapControl = {
   objectiveIds: string[]
   findingCount: number
   workItemCount: number
+  /** Direct open tasks on this exact Assessment node, not a descendant sum. */
+  openWorkItemCount?: number | null
   evidenceRequirementCount: number
   collectedEvidenceCount: number
   evidenceRequestStatuses: string[]
@@ -92,6 +98,8 @@ export type AssessmentControlMapFamily = {
   controlIds: string[]
   findingCount: number
   workItemCount: number
+  /** Direct open tasks on this exact Assessment node, not a descendant sum. */
+  openWorkItemCount?: number | null
   evidenceRequirementCount: number
   collectedEvidenceCount: number
   evidenceRequestStatuses: string[]
@@ -111,6 +119,7 @@ export type AssessmentControlMapCurrentLocation = {
 }
 
 export type AssessmentControlMapProjection = {
+  openTasksAvailable?: boolean
   scope: {
     organizationId: string
     assessmentId: string
@@ -153,6 +162,7 @@ export type BuildAssessmentControlMapProjectionInput = {
   currentAssessmentNodeId?:
     | string
     | null
+  openTasksPermitted?: boolean
   evidenceRequests?:
     readonly AssessmentControlMapEvidenceRequest[]
 }
@@ -611,6 +621,7 @@ export function buildAssessmentControlMapProjection({
   execution,
   currentAssessmentNodeId,
   evidenceRequests = [],
+  openTasksPermitted = false,
 }: BuildAssessmentControlMapProjectionInput):
   AssessmentControlMapProjection {
   const currentOrganizationId =
@@ -644,6 +655,8 @@ export function buildAssessmentControlMapProjection({
 
   const nodes =
     [...execution.nodes]
+
+  const openTasks = readAssessmentControlMapOpenTasks(execution, openTasksPermitted)
 
   const nodesById =
     new Map(
@@ -907,6 +920,9 @@ export function buildAssessmentControlMapProjection({
           workItemCount:
             node.workItemCount,
 
+          openWorkItemCount:
+            openTasks.counts.get(node.assessmentFrameworkNodeId) ?? null,
+
           evidenceRequirementCount:
             node.evidenceRequirementCount,
 
@@ -997,6 +1013,9 @@ export function buildAssessmentControlMapProjection({
 
           workItemCount:
             rollup.workItemCount,
+
+          openWorkItemCount:
+            openTasks.counts.get(node.assessmentFrameworkNodeId) ?? null,
 
           evidenceRequirementCount:
             rollup.evidenceRequirementCount,
@@ -1099,6 +1118,9 @@ export function buildAssessmentControlMapProjection({
           workItemCount:
             rollup.workItemCount,
 
+          openWorkItemCount:
+            openTasks.counts.get(node.assessmentFrameworkNodeId) ?? null,
+
           evidenceRequirementCount:
             rollup.evidenceRequirementCount,
 
@@ -1161,6 +1183,7 @@ export function buildAssessmentControlMapProjection({
     ).length
 
   return {
+    openTasksAvailable: openTasks.available,
     scope: {
       organizationId:
         currentOrganizationId,

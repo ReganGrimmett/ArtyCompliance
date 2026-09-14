@@ -33,9 +33,20 @@ public sealed partial class AssessmentExecutionTenantService
             CancellationToken cancellationToken =
                 default)
     {
-        await RequireContextAsync(
+        var current = await RequireObjectiveContextAsync(
             organizationId,
+            assessmentId,
             cancellationToken);
+
+        if (!current.Permissions.Contains(ArtyPermissions.AssessmentExecution.View))
+        {
+            throw new AssessmentExecutionTenantException(
+                StatusCodes.Status403Forbidden,
+                "Assessment execution view permission is required.");
+        }
+
+        var canViewOpenWorkItems =
+            current.Permissions.Contains(ArtyPermissions.Work.View);
 
         var assessment =
             await db.Assessments
@@ -75,35 +86,11 @@ public sealed partial class AssessmentExecutionTenantService
                 .ToListAsync(
                     cancellationToken);
 
-        var workItems =
-            await db.Set<AssessmentWorkItem>()
-                .AsNoTracking()
-                .Where(
-                    x =>
-                        x.AssessmentId ==
-                            assessmentId &&
-                        !x.IsArchived)
-                .Select(x => x.Id)
-                .ToListAsync(
-                    cancellationToken);
-
-        var workLinks =
-            workItems.Count == 0
-                ? new List<
-                    AssessmentWorkItemLink>()
-                : await db.Set<
-                        AssessmentWorkItemLink>()
-                    .AsNoTracking()
-                    .Where(
-                        x =>
-                            workItems.Contains(
-                                x.WorkItemId) &&
-                            x.LinkType ==
-                                WorkItemLinkTypes
-                                    .AssessmentNode &&
-                            !x.IsRevoked)
-                    .ToListAsync(
-                        cancellationToken);
+        // One scoped task/link snapshot supplies both legacy total and open counts.
+        // Do not query task data for actors without the canonical task-view permission.
+        var workByNode = canViewOpenWorkItems
+            ? await LoadExecutionWorkItemCountsAsync(db, assessmentId, cancellationToken)
+            : new Dictionary<Guid, ExecutionWorkItemCounts>();
 
         var requirements =
             await db.Set<
@@ -154,16 +141,6 @@ public sealed partial class AssessmentExecutionTenantService
                     x => x.Key,
                     x => x.Count());
 
-        var workByNode =
-            workLinks
-                .GroupBy(x => x.TargetId)
-                .ToDictionary(
-                    x => x.Key,
-                    x =>
-                        x.Select(y => y.WorkItemId)
-                            .Distinct()
-                            .Count());
-
         var requirementById =
             requirements.ToDictionary(
                 x => x.Id);
@@ -197,7 +174,7 @@ public sealed partial class AssessmentExecutionTenantService
 
                         workByNode.TryGetValue(
                             node.Id,
-                            out var workItemCount);
+                            out var workItemCounts);
 
                         var requirementIds =
                             requirementsByLogicalNode
@@ -251,10 +228,14 @@ public sealed partial class AssessmentExecutionTenantService
                                     .DeterminationRationale,
                                 state?.ConcurrencyToken,
                                 findingCount,
-                                workItemCount,
+                                workItemCounts?.TotalCount ?? 0,
                                 requirementIds.Length,
                                 collectedCount)
                             {
+                                OpenWorkItemCount = canViewOpenWorkItems
+                                    ? (workItemCounts?.OpenCount ?? 0)
+                                    : null,
+
                                 SpecialScoringState =
                                     state?.SpecialScoringState,
 
@@ -309,7 +290,10 @@ public sealed partial class AssessmentExecutionTenantService
             assessment.IsFinalized,
             assessment.VersionNumber,
             assessment.ConcurrencyToken,
-            nodes);
+            nodes)
+        {
+            CanViewOpenWorkItems = canViewOpenWorkItems
+        };
     }
 
     public async Task<

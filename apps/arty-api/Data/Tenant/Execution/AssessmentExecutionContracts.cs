@@ -129,6 +129,10 @@ public sealed record AssessmentExecutionNodeResult(
     }
 
     public string? SpecialScoringState { get; init; }
+
+    // Direct, distinct, nonarchived AssessmentNode links on this exact pinned node.
+    // Null means the actor cannot read task lifecycle data; zero is a known empty count.
+    public int? OpenWorkItemCount { get; init; }
 }
 
 public sealed record AssessmentExecutionWorkspaceResult(
@@ -151,7 +155,14 @@ public sealed record AssessmentExecutionWorkspaceResult(
     int VersionNumber,
     Guid AssessmentConcurrencyToken,
     IReadOnlyList<
-        AssessmentExecutionNodeResult> Nodes);
+        AssessmentExecutionNodeResult> Nodes)
+{
+    public bool CanViewOpenWorkItems { get; init; }
+
+    // Advertise the canonical permission rather than duplicating its string in the portal.
+    public string OpenWorkItemViewPermission { get; init; } =
+        Arty.Application.Security.ArtyPermissions.Work.View;
+}
 
 public sealed record
     AssessmentExecutionMutationResult(

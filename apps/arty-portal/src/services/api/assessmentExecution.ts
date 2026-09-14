@@ -29,6 +29,8 @@ export type AssessmentExecutionNode = {
   executionConcurrencyToken: string | null
   findingCount: number
   workItemCount: number
+  /** Direct open tasks on this pinned node. Null/absent is not a known zero. */
+  openWorkItemCount?: number | null
   evidenceRequirementCount: number
   collectedEvidenceCount: number
   assessmentMethods?: string[]
@@ -60,6 +62,8 @@ export type AssessmentExecutionWorkspace = {
   versionNumber: number
   assessmentConcurrencyToken: string
   nodes: AssessmentExecutionNode[]
+  canViewOpenWorkItems?: boolean
+  openWorkItemViewPermission?: string
 }
 
 export type AssessmentExecutionMutation = {

@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import {
-  Box, Button, FormControl, InputLabel, MenuItem, Paper, Select, Stack, Typography,
+  Box, Button, FormControl, FormHelperText, InputLabel, MenuItem, Paper, Select, Stack, Typography,
 } from '@mui/material'
 import type { AssessmentControlMapProjection } from './assessmentControlMapModel'
 import type { AssessmentControlMapFilters as Filters } from './assessmentControlMapState'
@@ -22,18 +22,23 @@ function Multi<T extends string>({ label, value, options, disabled = false, onCh
     </Select>
   </FormControl>
 }
-function Choice<T extends string>({ label, value, options, onChange }: {
+function Choice<T extends string>({ label, value, options, onChange, disabled = false, helperText }: {
   label: string; value: T; options: { value: T; label: string }[]; onChange: (value: T) => void
+  disabled?: boolean; helperText?: string
 }) {
   const id = useId()
-  return <FormControl size="small" fullWidth>
+  const helperId = `${id}-help`
+  return <FormControl size="small" fullWidth disabled={disabled}>
     <InputLabel id={id}>{label}</InputLabel>
-    <Select labelId={id} label={label} value={value} onChange={event => {
-      const option = options.find(item => item.value === event.target.value)
-      if (option) onChange(option.value)
-    }}>
+    <Select labelId={id} label={label} value={value}
+      inputProps={helperText ? { 'aria-describedby': helperId } : undefined}
+      onChange={event => {
+        const option = options.find(item => item.value === event.target.value)
+        if (!disabled && option) onChange(option.value)
+      }}>
       {options.map(option => <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>)}
     </Select>
+    {helperText ? <FormHelperText id={helperId}>{helperText}</FormHelperText> : null}
   </FormControl>
 }
 
@@ -78,7 +83,12 @@ export default function AssessmentControlMapFilters({
         onChange={assessmentMethods => onChange({ ...value, assessmentMethods })} />
       <Choice label="Findings" value={value.findings} options={[...presenceOptions]}
         onChange={findings => onChange({ ...value, findings })} />
-      <Choice label="Tasks" value={value.openTasks} options={[...presenceOptions]}
+      <Choice label="Open tasks" value={value.openTasks}
+        disabled={projection.openTasksAvailable !== true}
+        helperText={projection.openTasksAvailable === true
+          ? 'Uses active task links and canonical completion state, not total task counts.'
+          : 'Open-task data is unavailable in this execution snapshot. Unknown is not zero. Clear filters or refresh the Assessment.'}
+        options={[{ value: 'any', label: 'Any' }, { value: 'has', label: 'Has open tasks' }, { value: 'none', label: 'No open tasks' }]}
         onChange={openTasks => onChange({ ...value, openTasks })} />
       <Choice label="Collected evidence" value={value.evidence} options={[...presenceOptions]}
         onChange={evidence => onChange({ ...value, evidence })} />
@@ -90,7 +100,8 @@ export default function AssessmentControlMapFilters({
         onChange={next => onChange({ ...value, updatedWithinDays: next === 'any' ? null : Number(next) })} />
     </Box>
     <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
-      Nonmatching nodes remain visible in their original positions. Tasks uses the existing Objective work-item count.
+      Nonmatching nodes remain visible in their original positions. Objective filters intersect on the same
+      Objective. Direct Family or Control task links match that branch without inventing Objective associations.
     </Typography>
   </Paper>
 }

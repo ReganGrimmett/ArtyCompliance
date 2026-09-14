@@ -20,7 +20,7 @@ describe('Half Bubble rendered integration', () => {
     expect(markup()).toContain('assessment-control-map-half-bubble-canvas')
     expect(markup()).not.toContain('assessment-control-map-orbital-canvas')
     expect(boundarySource).toContain('<AssessmentControlMapDiagram')
-    expect(boundarySource).toContain("availableVisualizations={['orbital', 'half-bubble']}")
+    expect(boundarySource).toContain("availableVisualizations={['orbital', 'half-bubble', 'swimlane']}")
   })
   it('renders only Control identifiers in Control bubble text with canonical accessible labels', () => {
     const html = markup()

@@ -166,12 +166,12 @@ afterEach(async () => {
 })
 
 describe('Half Bubble real Chromium and shared-state runtime', () => {
-  it('enables Half Bubble without enabling Swimlane or changing the Assessment route', async () => {
+  it('enables the completed map visualizations without changing the Assessment route', async () => {
     mount()
     const url = window.location.href
     await openHalf()
     await expect.element(button('Half Bubble')).toHaveAttribute('aria-pressed', 'true')
-    await expect.element(button('Swimlane')).toBeDisabled()
+    await expect.element(button('Swimlane')).toBeEnabled()
     expect(window.location.href).toBe(url)
     expect(selected).not.toHaveBeenCalled()
   })

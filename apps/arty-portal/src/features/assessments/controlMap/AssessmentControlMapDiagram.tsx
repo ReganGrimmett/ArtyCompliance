@@ -9,6 +9,8 @@ import {
   assessmentControlMapEvidencePattern, assessmentControlMapStatusTone, queryAssessmentControlMap,
 } from './assessmentControlMapQuery'
 import AssessmentControlMapPreview from './AssessmentControlMapPreview'
+import AssessmentControlMapSwimlane from './AssessmentControlMapSwimlane'
+import type { SwimlaneEvidenceRecord } from './assessmentControlMapSwimlaneModel'
 import { halfBubbleDetailScope, layoutHalfBubbleLabel, type HalfBubbleLabelLayout } from './assessmentControlMapHalfBubbleDetail'
 import { layoutHalfBubbleControlLabel } from './assessmentControlMapHalfBubbleUniform'
 import { halfBubbleFittedViewport } from './assessmentControlMapHalfBubbleViewport'
@@ -23,6 +25,7 @@ export type AssessmentControlMapDiagramProps = {
   projection: AssessmentControlMapProjection
   presentation: AssessmentControlMapPresentationState
   evidenceAvailable: boolean
+  evidenceRequests?: readonly SwimlaneEvidenceRecord[] | null
   fitToView?: boolean
   nowUtc: number
   onFocusFamily: (id: string | null) => void
@@ -418,14 +421,15 @@ const ControlMapCanvas = memo(function ControlMapCanvas({
 })
 
 export default function AssessmentControlMapDiagram({
-  projection, presentation, evidenceAvailable, nowUtc, fitToView = false,
+  projection, presentation, evidenceAvailable, evidenceRequests = null, nowUtc, fitToView = false,
   onFocusFamily, onFocusControl, onPreviewControl, onNavigate, onSelectControl = onPreviewControl, onLevelChange,
 }: AssessmentControlMapDiagramProps) {
   const halfBubble = presentation.visualization === 'half-bubble'
-  const visualization = halfBubble ? 'half-bubble' : 'orbital'
+  const swimlane = presentation.visualization === 'swimlane'
+  const visualization = presentation.visualization
   const mobile = useMediaQuery('(max-width:599px)')
   const narrowPreview = useMediaQuery('(max-width:1099px)')
-  const fittedWorkspace = halfBubble && !mobile
+  const fittedWorkspace = (halfBubble || swimlane) && !mobile
   const [domainKeyAnchor, setDomainKeyAnchor] = useState<HTMLElement | null>(null)
   const [legendAnchor, setLegendAnchor] = useState<HTMLElement | null>(null)
   const selectControl = useCallback((id: string) => {
@@ -448,7 +452,7 @@ export default function AssessmentControlMapDiagram({
   const familyIds = useMemo(() => presentation.filters.familyAssessmentNodeIds, [presentation.filters.familyAssessmentNodeIds])
   const selectedFamily = projection.families.find(item => item.assessmentFrameworkNodeId === familyId)
   const overview = presentation.level === 'families' ||
-    (!halfBubble && !selectedFamily && !(presentation.level === 'objectives' && controlId))
+    (!halfBubble && !swimlane && !selectedFamily && !(presentation.level === 'objectives' && controlId))
   const previewId = presentation.focusedControlAssessmentNodeId ?? presentation.hoveredControlAssessmentNodeId ?? controlId
   const preview = !overview ? projection.controls.find(item => item.assessmentFrameworkNodeId === previewId &&
     (!selectedFamily || item.familyAssessmentNodeId === selectedFamily.assessmentFrameworkNodeId) &&
@@ -500,8 +504,8 @@ export default function AssessmentControlMapDiagram({
         Solid ring: selected Control. Dashed ring: current Assessment location.
         {' '}{halfBubble
           ? 'All Controls restores the complete semicircle; Domain focus shows only the selected Domain.'
-          : 'All Domains returns to the Framework.'}
-        {' '}Fit applies only to the visible level. Drag the background to pan when needed.
+          : swimlane ? 'Family focus emphasizes one lane without hiding the other Families.' : 'All Domains returns to the Framework.'}
+        {' '}{swimlane ? 'Rails scroll locally. Arrow keys move between Controls or Family rows.' : 'Fit applies only to the visible level. Drag the background to pan when needed.'}
       </Typography>
     </Box>
   )
@@ -520,23 +524,23 @@ export default function AssessmentControlMapDiagram({
     <Stack direction={{ xs: 'column', sm: 'row' }} useFlexGap spacing={1}
       data-testid="control-map-view-toolbar"
       sx={{ mb: fittedWorkspace ? 0 : 1.5, flexShrink: 0, flexWrap: 'wrap', alignItems: { sm: 'center' } }}>
-      <Button onClick={() => halfBubble ? onLevelChange?.('families') : onFocusFamily(null)}
+      <Button onClick={() => halfBubble || swimlane ? onLevelChange?.('families') : onFocusFamily(null)}
         disabled={overview} sx={{ minHeight: 36 }}>
-        All Domains
+        {swimlane ? 'All Families' : 'All Domains'}
       </Button>
-      {halfBubble ? <Button onClick={() => onLevelChange?.('controls')}
+      {halfBubble || swimlane ? <Button onClick={() => onLevelChange?.('controls')}
         disabled={presentation.level === 'controls' && !familyId} sx={{ minHeight: 36 }}>
         All Controls
       </Button> : null}
-      <TextField select size="small" label="Map Domain" value={selectedFamily?.assessmentFrameworkNodeId ?? ''}
+      <TextField select size="small" label={swimlane ? "Focus Family" : "Map Domain"} value={selectedFamily?.assessmentFrameworkNodeId ?? ''}
         sx={{ minWidth: 200, flex: { xs: '1 1 auto', sm: fittedWorkspace ? '0 1 240px' : '0 1 360px' } }}
         onChange={event => onFocusFamily(event.target.value || null)}>
-        <MenuItem value="">{halfBubble ? 'All Controls' : 'All Domains'}</MenuItem>
+        <MenuItem value="">{halfBubble || swimlane ? 'All Controls' : 'All Domains'}</MenuItem>
         {projection.families.map(family => <MenuItem key={family.assessmentFrameworkNodeId}
           value={family.assessmentFrameworkNodeId}>{family.code} {family.title}</MenuItem>)}
       </TextField>
       {!halfBubble ? <Typography variant="body2" color="text.secondary" data-testid="control-map-visible-scope">
-        {overview ? `${projection.metrics.familyCount} Domains` :
+        {swimlane ? `${projection.metrics.familyCount} Family lanes in canonical order` : overview ? `${projection.metrics.familyCount} Domains` :
           presentation.level === 'objectives' ? 'Selected Control Objectives' :
           `${selectedFamily?.controlCount ?? 0} Controls in ${selectedFamily?.title ?? 'this Domain'}`}
       </Typography> : <>
@@ -551,6 +555,8 @@ export default function AssessmentControlMapDiagram({
         <Button aria-haspopup="dialog" aria-expanded={Boolean(legendAnchor)}
           onClick={event => setLegendAnchor(event.currentTarget)}>Legend</Button>
       </>}
+      {swimlane ? <Button aria-haspopup="dialog" aria-expanded={Boolean(legendAnchor)}
+        onClick={event => setLegendAnchor(event.currentTarget)}>Legend</Button> : null}
     </Stack>
     {halfBubble ? <Popover open={Boolean(domainKeyAnchor)} anchorEl={domainKeyAnchor}
       onClose={() => setDomainKeyAnchor(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
@@ -573,7 +579,7 @@ export default function AssessmentControlMapDiagram({
         </Button>)}
       </Stack>
     </Popover> : null}
-    {presentation.level === 'objectives' && !controlId ? <TextField select fullWidth
+    {!swimlane && presentation.level === 'objectives' && !controlId ? <TextField select fullWidth
       label="Choose a Control for Sub Objectives" value="" sx={{ mb: 2 }}
       onChange={event => onFocusControl(event.target.value)}>
       {projection.controls.map(control => <MenuItem key={control.assessmentFrameworkNodeId}
@@ -591,7 +597,11 @@ export default function AssessmentControlMapDiagram({
     }}>
       <Paper variant="outlined" sx={{ p: 1, minWidth: 0, overflow: 'hidden',
         ...(fittedWorkspace ? { minHeight: 0, height: '100%', boxSizing: 'border-box' } : {}) }}>
-        {mobile ? <Stack spacing={1} aria-label="Assessment hierarchy for small screens">
+        {swimlane ? <AssessmentControlMapSwimlane projection={projection} presentation={presentation}
+          matches={matches} evidence={evidenceAvailable ? evidenceRequests : null}
+          evidenceAvailable={evidenceAvailable} fitToView={fitToView}
+          onFocusFamily={onFocusFamily} onPreviewControl={previewControl} onSelectControl={selectControl} onNavigate={onNavigate} />
+          : mobile ? <Stack spacing={1} aria-label="Assessment hierarchy for small screens">
           {projection.families.map(family => <details key={family.assessmentFrameworkNodeId}
             open={presentation.focusedFamilyAssessmentNodeId === family.assessmentFrameworkNodeId}>
             <summary style={{ padding: 12, cursor: 'pointer', opacity: matches.familyIds.has(family.assessmentFrameworkNodeId) ? 1 : .4 }}>
@@ -609,7 +619,7 @@ export default function AssessmentControlMapDiagram({
                 </Box>)}
             </Stack>
           </details>)}
-        </Stack> : <ControlMapCanvas projection={projection} visualization={visualization} colorEncoding={colorEncoding} level={presentation.level}
+        </Stack> : <ControlMapCanvas projection={projection} visualization={halfBubble ? 'half-bubble' : 'orbital'} colorEncoding={colorEncoding} level={presentation.level}
           familyId={familyId} familyIds={familyIds} controlId={controlId}
           mode={presentation.displayMode} zoom={presentation.zoomPercent} matches={matches} fitToView={fitToView}
           evidenceAvailable={evidenceAvailable} onFocusFamily={onFocusFamily}
@@ -631,17 +641,22 @@ export default function AssessmentControlMapDiagram({
 
     {fittedWorkspace ? <Stack direction="row" useFlexGap spacing={1}
       sx={{ flexShrink: 0, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-      <Typography variant="body2" data-testid="half-bubble-color-legend">
-        {colorEncoding === 'domain'
+      <Typography variant="body2" data-testid={swimlane ? "swimlane-color-legend" : "half-bubble-color-legend"}>
+        {swimlane ? presentation.displayMode === 'evidence'
+          ? 'Neutral fill. Pattern: outstanding Evidence Request status.'
+          : presentation.displayMode === 'both'
+            ? 'Color: Assessment status. Pattern: outstanding Evidence Request status.'
+            : 'Color: canonical Assessment status.'
+          : colorEncoding === 'domain'
           ? presentation.displayMode === 'evidence' ? 'Fill: Domain. Pattern: outstanding Evidence Request status.'
             : 'Fill: Domain. Small dot: Assessment status.'
           : 'Fill: Assessment status. Colored arc and label: Domain.'}
       </Typography>
-      <Typography variant="body2" color="text.secondary" data-testid="half-bubble-sequence-hint">
-        Each Domain: outer arc left to right, then inward.
+      <Typography variant="body2" color="text.secondary" data-testid={swimlane ? "swimlane-sequence-hint" : "half-bubble-sequence-hint"}>
+        {swimlane ? 'Each Family: canonical order from left to right.' : 'Each Domain: outer arc left to right, then inward.'}
       </Typography>
     </Stack> : legend}
-    {halfBubble ? <Popover open={Boolean(legendAnchor)} anchorEl={legendAnchor}
+    {halfBubble || swimlane ? <Popover open={Boolean(legendAnchor)} anchorEl={legendAnchor}
       onClose={() => setLegendAnchor(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
       transformOrigin={{ vertical: 'top', horizontal: 'right' }}
       slotProps={{ paper: { role: 'dialog', 'aria-label': 'Control Map legend details',

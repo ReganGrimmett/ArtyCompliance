@@ -34,12 +34,16 @@ import {
   selectAssessmentControlMapControlForView, setAssessmentControlMapLevelForView,
 } from './assessmentControlMapViewActions'
 import AssessmentControlMapFilters from './AssessmentControlMapFilters'
+import { enterAssessmentControlMapSwimlane } from './assessmentControlMapSwimlaneModel'
+import { canReadAssessmentControlMapOpenTasks } from './assessmentControlMapOpenTasks'
 
 type EvidenceSnapshot = {
   status: 'idle' | 'loading' | 'ready' | 'unavailable'
   items: ArtifactEvidenceRequestRecord[]
 }
-function ControlMapSession({ children, permitted }: { children: ReactNode; permitted: boolean }) {
+function ControlMapSession({ children, permitted, openTasksPermitted }: {
+  children: ReactNode; permitted: boolean; openTasksPermitted: boolean
+}) {
   const { organizationId, assessmentId, execution, openSection, section } = useAssessmentWorkspace()
   const [bridge] = useState(createAssessmentControlMapNavigationBridge)
   const [open, setOpen] = useState(false)
@@ -57,12 +61,13 @@ function ControlMapSession({ children, permitted }: { children: ReactNode; permi
   const requestSequence = useRef(0)
   const lastOpenedNode = useRef<string | null | undefined>(undefined)
   const hasVisitedHalfBubble = useRef(false)
+  const hasVisitedSwimlane = useRef(false)
   const projectionResult = useMemo(() => {
     if (!permitted) return { projection: null, error: 'Control Map access is not available in this context.' }
     try {
       return {
         projection: buildAssessmentControlMapProjection({
-          organizationId, assessmentId, execution, currentAssessmentNodeId: currentNodeId,
+          organizationId, assessmentId, execution, currentAssessmentNodeId: currentNodeId, openTasksPermitted,
           // ResolvedAtUtc is set by the canonical Evidence Request lifecycle, not inferred from uploads.
           evidenceRequests: evidence.status === 'ready' ? evidence.items.filter(item => !item.resolvedAtUtc) : [],
         }),
@@ -71,7 +76,7 @@ function ControlMapSession({ children, permitted }: { children: ReactNode; permi
     } catch {
       return { projection: null, error: 'The current Assessment hierarchy could not be projected safely. Refresh the workspace.' }
     }
-  }, [organizationId, assessmentId, execution, currentNodeId, evidence, permitted])
+  }, [organizationId, assessmentId, execution, currentNodeId, evidence, permitted, openTasksPermitted])
   const projection = projectionResult.projection
 
   useLayoutEffect(() => bridge.activate(), [bridge])
@@ -125,7 +130,7 @@ function ControlMapSession({ children, permitted }: { children: ReactNode; permi
     if (lastOpenedNode.current !== id) {
       setFitToView(false)
       setPresentation(current => ({
-        ...current, level: current.visualization === 'half-bubble' ? 'controls' : 'families', zoomPercent: 100, focusedFamilyAssessmentNodeId: null,
+        ...current, level: current.visualization === 'orbital' ? 'families' : 'controls', zoomPercent: 100, focusedFamilyAssessmentNodeId: null,
         focusedControlAssessmentNodeId: canonical.controlId, hoveredControlAssessmentNodeId: null,
       }))
     }
@@ -195,10 +200,17 @@ function ControlMapSession({ children, permitted }: { children: ReactNode; permi
     {children}
     {permitted ? <AssessmentControlMapLauncher onOpen={projection ? handleOpen : () => setOpen(true)} /> : null}
     {projection ? <AssessmentControlMapShell open={open} projection={projection} presentation={presentation}
-      fitOverview={fitToView} availableVisualizations={['orbital', 'half-bubble']} evidenceAvailable={evidence.status === 'ready'}
+      fitOverview={fitToView} availableVisualizations={['orbital', 'half-bubble', 'swimlane']} evidenceAvailable={evidence.status === 'ready'}
       activeFilterCount={assessmentControlMapActiveFilterCount(presentation.filters)}
       onClose={handleClose} onLevelChange={handleLevel}
       onVisualizationChange={visualization => {
+        if (visualization === 'swimlane') {
+          const firstVisit = !hasVisitedSwimlane.current
+          hasVisitedSwimlane.current = true
+          setFitToView(false)
+          setPresentation(current => enterAssessmentControlMapSwimlane(current, firstVisit))
+          return
+        }
         if (visualization !== 'orbital' && visualization !== 'half-bubble') return
         const firstVisit = visualization === 'half-bubble' && !hasVisitedHalfBubble.current
         if (visualization === 'half-bubble') hasVisitedHalfBubble.current = true
@@ -223,10 +235,15 @@ function ControlMapSession({ children, permitted }: { children: ReactNode; permi
           ? 'Evidence Request status is unavailable. Trending remains usable; no empty or partial request result is being treated as complete.'
           : 'Loading all authorized Evidence Request pages...'}
       </Alert> : null}
+      {presentation.filters.openTasks !== 'any' && projection.openTasksAvailable !== true
+        ? <Alert severity="warning" sx={{ mx: 2, mt: 2 }} data-testid="control-map-open-tasks-unavailable">
+          Open-task filtering is unavailable for this execution snapshot. No unknown task count is treated as zero.
+          Clear filters or refresh the Assessment.
+        </Alert> : null}
       {navigationError ? <Alert severity="warning" sx={{ mx: 2, mt: 2 }}>{navigationError}</Alert> : null}
       {navigating ? <Alert severity="info" sx={{ mx: 2, mt: 2 }}>Checking Objective saves before navigation...</Alert> : null}
       {filtersOpen ? <Box sx={{ flexShrink: 0,
-        maxHeight: presentation.visualization === 'half-bubble' ? 'min(180px, 28dvh)' : 'none',
+        maxHeight: presentation.visualization !== 'orbital' ? 'min(180px, 28dvh)' : 'none',
         overflowY: 'auto', overflowAnchor: 'none' }}>
         <AssessmentControlMapFilters projection={projection} value={presentation.filters}
           assessorLabels={assessorLabels} evidenceAvailable={evidence.status === 'ready'}
@@ -238,7 +255,8 @@ function ControlMapSession({ children, permitted }: { children: ReactNode; permi
       </Box> : null}
       <Box data-map-diagram-host="true" aria-busy={navigating} sx={{ pointerEvents: navigating ? 'none' : 'auto' }}>
         <AssessmentControlMapDiagram projection={projection} onLevelChange={handleLevel} presentation={presentation}
-          evidenceAvailable={evidence.status === 'ready'} nowUtc={nowUtc} fitToView={fitToView}
+          evidenceAvailable={evidence.status === 'ready'} evidenceRequests={evidence.status === 'ready' ? evidence.items : null}
+          nowUtc={nowUtc} fitToView={fitToView}
           onFocusFamily={handleFocusFamily} onFocusControl={handleFocusControl}
           onPreviewControl={handlePreviewControl} onSelectControl={handleSelectControl} onNavigate={handleNavigate} />
       </Box>
@@ -261,5 +279,8 @@ export default function AssessmentControlMapWorkspaceBoundary({ children }: { ch
     execution.assessmentId === assessmentId && workspace.assessmentId === assessmentId
   // All resolved security-context changes discard the previous map session, including actor/grant changes.
   const key = JSON.stringify([organizationId, assessmentId, execution.frameworkVersionId, context])
-  return <ControlMapSession key={key} permitted={permitted}>{children}</ControlMapSession>
+  const openTasksPermitted = permitted &&
+    canReadAssessmentControlMapOpenTasks(execution, context?.permissions)
+  return <ControlMapSession key={key} permitted={permitted}
+    openTasksPermitted={openTasksPermitted}>{children}</ControlMapSession>
 }

@@ -8,11 +8,13 @@ import {
 /** Interaction rules shared by the shell; visualization changes never mutate these selections. */
 export function resetAssessmentControlMapForView(state: AssessmentControlMapPresentationState): AssessmentControlMapPresentationState {
   const reset = resetAssessmentControlMapView(state)
+  if (state.visualization === 'swimlane') return { ...reset, level: 'controls' }
   return state.visualization === 'half-bubble' ? { ...reset, level: 'controls' as const } : reset
 }
 
 export function focusAssessmentControlMapDomainForView(state: AssessmentControlMapPresentationState, id: string | null): AssessmentControlMapPresentationState {
   const focused = focusAssessmentControlMapFamily(state, id)
+  if (state.visualization === 'swimlane') return { ...focused, level: 'controls', zoomPercent: state.zoomPercent }
   return { ...focused, zoomPercent: 100,
     filters: state.visualization === 'half-bubble' && state.filters.familyAssessmentNodeIds.length > 0 &&
       (!id || !state.filters.familyAssessmentNodeIds.includes(id))
@@ -35,6 +37,12 @@ export function setAssessmentControlMapLevelForView(
   level: AssessmentControlMapLevel,
   projection: AssessmentControlMapProjection | null,
 ): AssessmentControlMapPresentationState {
+  if (state.visualization === 'swimlane') {
+    if (level === 'families') return resetAssessmentControlMapView(state)
+    return { ...state, level, ...(level === 'controls' ? {
+      focusedFamilyAssessmentNodeId: null, hoveredControlAssessmentNodeId: null,
+    } : {}) }
+  }
   if (level === 'families') return resetAssessmentControlMapView(state)
   if (level === 'controls') return { ...state, level, zoomPercent: 100,
     ...(state.visualization === 'half-bubble' ? { focusedFamilyAssessmentNodeId: null,

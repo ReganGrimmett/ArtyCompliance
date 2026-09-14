@@ -310,7 +310,7 @@ export default function AssessmentControlMapShell({
     )
 
   const smallViewport = useMediaQuery('(max-width:599px)')
-  const fittedWorkspace = presentation.visualization === 'half-bubble' && !smallViewport
+  const fittedWorkspace = (presentation.visualization === 'half-bubble' || presentation.visualization === 'swimlane') && !smallViewport
 
   const reducedMotion =
     useMediaQuery(
