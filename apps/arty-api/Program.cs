@@ -1028,6 +1028,292 @@ builder.Services.AddScoped<Arty.Api.Services.ComplianceOperations.ComplianceOper
 builder.Services.AddScoped<Arty.Api.Services.ComplianceOperations.ComplianceOperationsSettingsService>();
 builder.Services.AddScoped<Arty.Api.Services.ComplianceOperations.ComplianceOperationsSettingsLiveValidationMaintenanceService>();
 
+builder.Services.AddScoped<Arty.Api.Services.ComplianceOperations.ComplianceOperationsInventorySchemaLiveValidationMaintenanceService>();
+
+builder.Services.AddScoped<Arty.Api.Services.ComplianceOperations.ComplianceOperationsInventoryIngestionLiveValidationMaintenanceService>();
+
+builder.Services.AddScoped<Arty.Api.Services.ComplianceOperations.ComplianceOperationsInventoryRemainingProjectionLiveValidationMaintenanceService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft.IComplianceMicrosoftAccessTokenProvider,
+    Arty.Api.Services.ComplianceOperations.Microsoft.MsalComplianceMicrosoftAccessTokenProvider>();
+
+builder.Services
+    .AddHttpClient(
+        Arty.Api.Services.ComplianceOperations.Microsoft
+            .ComplianceMicrosoftGraphClient
+            .HttpClientName,
+        client =>
+        {
+            client.Timeout =
+                TimeSpan.FromSeconds(60);
+        })
+    .ConfigurePrimaryHttpMessageHandler(
+        () =>
+            new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                AutomaticDecompression =
+                    System.Net.DecompressionMethods.GZip |
+                    System.Net.DecompressionMethods.Deflate,
+                ConnectTimeout =
+                    TimeSpan.FromSeconds(10),
+                PooledConnectionLifetime =
+                    TimeSpan.FromMinutes(10)
+            });
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceMicrosoftGraphClient>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceMicrosoftConnectionTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceMicrosoftInventoryOrchestratorTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceEntraUsersCollector>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceEntraGroupsCollector>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceEntraPrivilegedAccessCollector>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceEntraInventorySyncCoordinatorTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceIntuneDevicesCollector>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceIntuneSoftwareCollector>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceIntuneInventorySyncCoordinatorTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft.IComplianceDefenderAccessTokenProvider,
+    Arty.Api.Services.ComplianceOperations.Microsoft.MsalComplianceDefenderAccessTokenProvider>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceDefenderConnectionTenantService>();
+
+builder.Services
+    .AddHttpClient(
+        Arty.Api.Services.ComplianceOperations.Microsoft
+            .ComplianceDefenderApiClient
+            .HttpClientName,
+        client =>
+        {
+            client.Timeout =
+                TimeSpan.FromSeconds(
+                    60);
+        })
+    .ConfigurePrimaryHttpMessageHandler(
+        () =>
+            new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+
+                AutomaticDecompression =
+                    System.Net.DecompressionMethods.GZip |
+                    System.Net.DecompressionMethods.Deflate,
+
+                ConnectTimeout =
+                    TimeSpan.FromSeconds(
+                        10),
+
+                PooledConnectionLifetime =
+                    TimeSpan.FromMinutes(
+                        10)
+            });
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceDefenderApiClient>();
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceDefenderInventoryOrchestratorTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceDefenderMachinesCollector>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceDefenderInventorySyncCoordinatorTenantService>();
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft.IComplianceAzureAccessTokenProvider,
+    Arty.Api.Services.ComplianceOperations.Microsoft.MsalComplianceAzureAccessTokenProvider>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceAzureConnectionTenantService>();
+
+builder.Services
+    .AddHttpClient(
+        Arty.Api.Services.ComplianceOperations.Microsoft
+            .ComplianceAzureResourceManagerClient
+            .HttpClientName,
+        client =>
+        {
+            client.Timeout =
+                TimeSpan.FromSeconds(
+                    60);
+        })
+    .ConfigurePrimaryHttpMessageHandler(
+        () =>
+            new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+
+                AutomaticDecompression =
+                    System.Net.DecompressionMethods.GZip |
+                    System.Net.DecompressionMethods.Deflate,
+
+                ConnectTimeout =
+                    TimeSpan.FromSeconds(
+                        10),
+
+                PooledConnectionLifetime =
+                    TimeSpan.FromMinutes(
+                        10)
+            });
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceAzureResourceManagerClient>();
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceAzureInventoryOrchestratorTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceAzureResourcesCollector>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceAzureRoleAssignmentsCollector>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceAzureInventorySyncCoordinatorTenantService>();
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .IComplianceSharePointAccessTokenProvider,
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .MsalComplianceSharePointAccessTokenProvider>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceSharePointConnectionTenantService>();
+
+builder.Services
+    .AddHttpClient(
+        Arty.Api.Services.ComplianceOperations.Microsoft
+            .ComplianceSharePointGraphClient
+            .HttpClientName,
+        client =>
+        {
+            client.Timeout =
+                TimeSpan.FromSeconds(
+                    60);
+        })
+    .ConfigurePrimaryHttpMessageHandler(
+        () =>
+            new SocketsHttpHandler
+            {
+                AllowAutoRedirect =
+                    false,
+
+                AutomaticDecompression =
+                    System.Net.DecompressionMethods.GZip |
+                    System.Net.DecompressionMethods.Deflate,
+
+                ConnectTimeout =
+                    TimeSpan.FromSeconds(
+                        10),
+
+                PooledConnectionLifetime =
+                    TimeSpan.FromMinutes(
+                        10)
+            });
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceSharePointGraphClient>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceSharePointInventoryOrchestratorTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceSharePointAccessCollector>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceSharePointInventorySyncCoordinatorTenantService>();
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations
+        .ComplianceOperationsSourceHealthTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations
+        .ComplianceOperationsSourceSyncDispatcherTenantService>();
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations
+        .ComplianceOperationsScheduledReconciliationSweepService>();
+
+builder.Services.AddHostedService<
+    Arty.Api.Services.ComplianceOperations
+        .ComplianceOperationsScheduledReconciliationHostedService>();
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceMicrosoftGraphChangeNotificationSecurity>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceEntraChangeNotificationQueueTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceEntraEventSyncTenantService>();
+
+builder.Services.AddHostedService<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceEntraEventSyncHostedService>();
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceMicrosoftGraphCallbackUriAuthority>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceMicrosoftGraphSubscriptionApiClient>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceMicrosoftGraphSubscriptionStateTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceMicrosoftGraphSubscriptionTenantService>();
+
+builder.Services.AddHostedService<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceMicrosoftGraphSubscriptionHostedService>();
 var app = builder.Build();
 
 
@@ -1169,6 +1455,124 @@ if (
 
     Console.WriteLine(
         $"FRIENDLY_NUMBER_PREFLIGHT_COMPLETE|tenants={states.Count}|safe={safeCount}|unsafe={states.Count - safeCount}|databaseChanged=false|migrationApplied=false");
+
+    return;
+}
+
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--validate-compliance-inventory-schema-live",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var scope =
+        app.Services.CreateScope();
+
+    var validator =
+        scope.ServiceProvider
+            .GetRequiredService<
+                Arty.Api.Services.ComplianceOperations
+                    .ComplianceOperationsInventorySchemaLiveValidationMaintenanceService>();
+
+    var states =
+        await validator.ValidateAllAsync();
+
+    foreach (var state in states)
+    {
+        Console.WriteLine(
+            $"COMPLIANCE_INVENTORY_SCHEMA_LIVE|organization={state.OrganizationId:D}|authorityResolved={state.AuthorityResolved}|postgres={state.PostgreSqlProvider}|migrationHistory={state.MigrationHistoryCount}/1|tables={state.TablesFound}/{state.TablesExpected}|uniqueIndexes={state.UniqueIndexesFound}/{state.UniqueIndexesExpected}|checks={state.CheckConstraintsFound}/{state.CheckConstraintsExpected}|jsonb={state.JsonbColumnsFound}/{state.JsonbColumnsExpected}|deviceIdentifierLookupPresent={state.DeviceIdentifierLookupPresent}|deviceIdentifierLookupUnique={state.DeviceIdentifierLookupUnique}|passed={state.Passed}|failureCode={state.FailureCode}|failureMessage={state.FailureMessage}");
+    }
+
+    var passed =
+        states.Count(
+            state =>
+                state.Passed);
+
+    Console.WriteLine(
+        $"COMPLIANCE_INVENTORY_SCHEMA_LIVE_COMPLETE|tenants={states.Count}|passed={passed}|failed={states.Count - passed}|databaseChanged=false");
+
+    return;
+}
+
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--validate-compliance-inventory-ingestion-live",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var scope =
+        app.Services.CreateScope();
+
+    var validator =
+        scope.ServiceProvider
+            .GetRequiredService<
+                Arty.Api.Services.ComplianceOperations
+                    .ComplianceOperationsInventoryIngestionLiveValidationMaintenanceService>();
+
+    var states =
+        await validator.ValidateAllAsync();
+
+    foreach (var state in states)
+    {
+        Console.WriteLine(
+            $"COMPLIANCE_INVENTORY_INGESTION_LIVE|organization={state.OrganizationId:D}|authorityResolved={state.AuthorityResolved}|postgres={state.PostgreSqlProvider}|migrationApplied={state.MigrationApplied}|transactionalIdempotency={state.TransactionalIdempotencyValidated}|rollback={state.RollbackValidated}|concurrentRaceExecuted={state.ConcurrentRaceExecuted}|concurrentRaceConverged={state.ConcurrentRaceConverged}|cleanup={state.CleanupValidated}|syntheticPersistenceRetained={state.SyntheticPersistenceRetained}|passed={state.Passed}|failureCode={state.FailureCode}|failureMessage={state.FailureMessage}");
+    }
+
+    var passed =
+        states.Count(
+            state =>
+                state.Passed);
+
+    var syntheticPersistenceRetained =
+        states.Any(
+            state =>
+                state.SyntheticPersistenceRetained);
+
+    Console.WriteLine(
+        $"COMPLIANCE_INVENTORY_INGESTION_LIVE_COMPLETE|tenants={states.Count}|passed={passed}|failed={states.Count - passed}|syntheticPersistenceRetained={syntheticPersistenceRetained.ToString().ToLowerInvariant()}");
+
+    return;
+}
+
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--validate-compliance-inventory-remaining-projections-live",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var scope =
+        app.Services.CreateScope();
+
+    var validator =
+        scope.ServiceProvider
+            .GetRequiredService<
+                Arty.Api.Services.ComplianceOperations
+                    .ComplianceOperationsInventoryRemainingProjectionLiveValidationMaintenanceService>();
+
+    var states =
+        await validator.ValidateAllAsync();
+
+    foreach (var state in states)
+    {
+        Console.WriteLine(
+            $"COMPLIANCE_INVENTORY_REMAINING_LIVE|organization={state.OrganizationId:D}|authorityResolved={state.AuthorityResolved}|postgres={state.PostgreSqlProvider}|migrationApplied={state.MigrationApplied}|groupMembership={state.GroupMembershipValidated}|groupOwner={state.GroupOwnerValidated}|privileged={state.PrivilegedAssignmentValidated}|unknownPrivilegeRetained={state.UnknownPrivilegeRetentionValidated}|serviceAccountCandidate={state.ServiceAccountCandidateValidated}|softwareProduct={state.SoftwareProductValidated}|softwareVersion={state.SoftwareVersionValidated}|softwareInstallation={state.SoftwareInstallationValidated}|sharePointAccess={state.SharePointAccessValidated}|relationshipDeletion={state.RelationshipDeletionValidated}|rollback={state.RollbackValidated}|cleanup={state.CleanupValidated}|syntheticPersistenceRetained={state.SyntheticPersistenceRetained}|passed={state.Passed}|failureCode={state.FailureCode}|failureMessage={state.FailureMessage}");
+    }
+
+    var passed =
+        states.Count(
+            state =>
+                state.Passed);
+
+    var syntheticPersistenceRetained =
+        states.Any(
+            state =>
+                state.SyntheticPersistenceRetained);
+
+    Console.WriteLine(
+        $"COMPLIANCE_INVENTORY_REMAINING_LIVE_COMPLETE|tenants={states.Count}|passed={passed}|failed={states.Count - passed}|syntheticPersistenceRetained={syntheticPersistenceRetained.ToString().ToLowerInvariant()}");
 
     return;
 }
@@ -1518,6 +1922,8 @@ Arty.Api.Endpoints.GovernedRichTextCollaborationEndpoints
 Arty.Api.Endpoints.GovernedRichTextEditLeaseEndpoints
     .MapGovernedRichTextEditLeaseEndpoints(app);
 Arty.Api.Endpoints.ComplianceOperationsSettingsEndpoints.MapComplianceOperationsSettingsEndpoints(app);
+Arty.Api.Endpoints.ComplianceOperationsSourceEndpoints.MapComplianceOperationsSourceEndpoints(app);
+Arty.Api.Endpoints.ComplianceMicrosoftGraphChangeNotificationEndpoints.MapComplianceMicrosoftGraphChangeNotificationEndpoints(app);
 
 app.Run();
 public partial class Program { }

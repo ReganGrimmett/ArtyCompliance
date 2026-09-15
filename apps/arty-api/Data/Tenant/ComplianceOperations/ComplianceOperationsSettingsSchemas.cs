@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Arty.Application.ComplianceOperations;
 using Arty.Application.OperatingCalendar;
 
@@ -139,6 +140,17 @@ public sealed class ComplianceDataSourceRule
     public string SourceKey { get; set; } = string.Empty;
     public bool IsVisible { get; set; } = true;
     public int? StaleAfterHours { get; set; }
+    public int ReconciliationEveryHours { get; set; } = 24;
+
+    [JsonIgnore(
+        Condition =
+            JsonIgnoreCondition.WhenWritingNull)]
+    public Guid? ConnectionId { get; set; }
+
+    [JsonIgnore(
+        Condition =
+            JsonIgnoreCondition.WhenWritingNull)]
+    public Guid? ConnectionVersionId { get; set; }
 }
 
 public sealed class ComplianceDataSourcesConfiguration
@@ -200,15 +212,9 @@ public static class ComplianceOperationsSettingsDefaults
             });
 
     public static IReadOnlyList<string> SourceKeys { get; } =
-        Array.AsReadOnly(
-            new[]
-            {
-                "Entra",
-                "Intune",
-                "Defender",
-                "Azure",
-                "SharePoint"
-            });
+        Arty.Application.ComplianceOperations
+            .ComplianceOperationsSourceKeys
+            .All;
 
     public static IReadOnlyList<string> ServiceAccountSignalKeys { get; } =
         Array.AsReadOnly(
@@ -454,7 +460,8 @@ public static class ComplianceOperationsSettingsDefaults
                             {
                                 SourceKey = source,
                                 IsVisible = true,
-                                StaleAfterHours = null
+                                StaleAfterHours = null,
+                                ReconciliationEveryHours = 24
                             })
                     .ToList()
         };
@@ -1183,6 +1190,42 @@ public static class ComplianceOperationsSettingsSchema
                 1,
                 8760,
                 "Data source stale threshold");
+            if (
+                source.ReconciliationEveryHours < 1 ||
+                source.ReconciliationEveryHours > 720)
+            {
+                throw Validation(
+                    "compliance.settings.data_sources.reconciliation_cadence_invalid",
+                    "Data source reconciliation cadence must be between 1 and 720 hours.");
+            }
+            var hasConnectionId =
+                source.ConnectionId.HasValue;
+
+            var hasConnectionVersionId =
+                source.ConnectionVersionId.HasValue;
+
+            if (
+                hasConnectionId !=
+                    hasConnectionVersionId)
+            {
+                throw Validation(
+                    "compliance.settings.data_sources.connection_pair_invalid",
+                    "Data source connection and connection-version identifiers must be configured together.");
+            }
+
+            if (
+                hasConnectionId &&
+                (
+                    source.ConnectionId ==
+                        Guid.Empty ||
+                    source.ConnectionVersionId ==
+                        Guid.Empty
+                ))
+            {
+                throw Validation(
+                    "compliance.settings.data_sources.connection_identity_invalid",
+                    "Configured data source connection identities must be non-empty GUIDs.");
+            }
         }
 
         return Pack(
