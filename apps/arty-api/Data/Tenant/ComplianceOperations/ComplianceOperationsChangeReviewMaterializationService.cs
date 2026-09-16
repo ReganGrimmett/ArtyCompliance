@@ -233,6 +233,9 @@ private const string AlertRulesDisplayName =
         "System";
 
     private readonly ArtyDbContext _controlDb;
+    private readonly
+        ComplianceChangeReviewRecipientAuthority
+        _recipientAuthority;
 
     public ComplianceOperationsChangeReviewMaterializationService(
         ArtyDbContext controlDb)
@@ -241,6 +244,10 @@ private const string AlertRulesDisplayName =
             controlDb ??
             throw new ArgumentNullException(
                 nameof(controlDb));
+
+        _recipientAuthority =
+            new ComplianceChangeReviewRecipientAuthority(
+                _controlDb);
     }
 
     public async Task<
@@ -672,9 +679,12 @@ private const string AlertRulesDisplayName =
                     responsibilities);
 
         var recipientUsers =
-            await ResolveRecipientUsersAsync(
-                recipientSelection.Principals,
-                cancellationToken);
+            await _recipientAuthority
+                .ResolveEligibleUsersAsync(
+                    recipientSelection.Principals,
+                    targetOrganizationId,
+                    change.CategoryKey,
+                    cancellationToken);
 
         var assignedReviewerUserId =
             await ResolveAssignedReviewerAsync(
@@ -970,104 +980,6 @@ private const string AlertRulesDisplayName =
                 recipientUsers.Count);
     }
 
-    private async Task<IReadOnlyList<Guid>>
-        ResolveRecipientUsersAsync(
-            IReadOnlyList<
-                ComplianceSettingsPrincipalReference> principals,
-            CancellationToken cancellationToken)
-    {
-        if (principals.Count == 0)
-        {
-            return [];
-        }
-
-        var result =
-            new HashSet<Guid>();
-
-        foreach (var principal in principals)
-        {
-            if (
-                string.Equals(
-                    principal.Kind,
-                    ComplianceSettingsPrincipalKinds.User,
-                    StringComparison.Ordinal))
-            {
-                var userId =
-                    principal.Id.ToString("D");
-
-                var active =
-                    await _controlDb
-                        .OrganizationMemberships
-                        .AsNoTracking()
-                        .AnyAsync(
-                            value =>
-                                value.OrganizationId ==
-                                    principal.OrganizationId &&
-                                value.UserId ==
-                                    userId &&
-                                value.User.IsActive &&
-                                value.Organization.IsActive,
-                            cancellationToken);
-
-                if (active)
-                {
-                    result.Add(
-                        principal.Id);
-                }
-
-                continue;
-            }
-
-            if (
-                string.Equals(
-                    principal.Kind,
-                    ComplianceSettingsPrincipalKinds.Role,
-                    StringComparison.Ordinal))
-            {
-                var userIds =
-                    await _controlDb
-                        .OrganizationMemberships
-                        .AsNoTracking()
-                        .Where(
-                            value =>
-                                value.OrganizationId ==
-                                    principal.OrganizationId &&
-                                value.RoleId ==
-                                    principal.Id &&
-                                value.User.IsActive &&
-                                value.Organization.IsActive)
-                        .Select(
-                            value =>
-                                value.UserId)
-                        .ToArrayAsync(
-                            cancellationToken);
-
-                foreach (var value in userIds)
-                {
-                    if (
-                        Guid.TryParse(
-                            value,
-                            out var userId))
-                    {
-                        result.Add(
-                            userId);
-                    }
-                }
-
-                continue;
-            }
-
-            throw new InvalidOperationException(
-                $"Unsupported Compliance Operations recipient principal kind '{principal.Kind}'.");
-        }
-
-        return result
-            .OrderBy(
-                value =>
-                    value)
-            .ToArray();
-    }
-
     private async Task<Guid?>
         ResolveAssignedReviewerAsync(
             ComplianceNormalizedChange change,
@@ -1089,14 +1001,19 @@ private const string AlertRulesDisplayName =
         }
 
         /*
-         * A role is a routing principal, not a deterministic human
-         * assignment. Only explicit primary/backup User principals
-         * may establish AssignedReviewerUserId automatically.
+         * STEP240EEB_LIVE_ASSIGNMENT_AUTHORITY
+         *
+         * Roles remain routing principals and never become automatic
+         * AssignedReviewerUserId values. Explicit primary/backup users
+         * must independently retain current effective target authority.
          */
         if (
-            await IsActiveUserPrincipalAsync(
-                responsibility.PrimaryReviewer,
-                cancellationToken))
+            await _recipientAuthority
+                .IsEligibleExplicitUserAsync(
+                    responsibility.PrimaryReviewer,
+                    change.TargetOrganizationId,
+                    change.CategoryKey,
+                    cancellationToken))
         {
             return responsibility
                 .PrimaryReviewer!
@@ -1104,9 +1021,12 @@ private const string AlertRulesDisplayName =
         }
 
         if (
-            await IsActiveUserPrincipalAsync(
-                responsibility.BackupReviewer,
-                cancellationToken))
+            await _recipientAuthority
+                .IsEligibleExplicitUserAsync(
+                    responsibility.BackupReviewer,
+                    change.TargetOrganizationId,
+                    change.CategoryKey,
+                    cancellationToken))
         {
             return responsibility
                 .BackupReviewer!
@@ -1115,38 +1035,6 @@ private const string AlertRulesDisplayName =
 
         return null;
     }
-    private async Task<bool>
-        IsActiveUserPrincipalAsync(
-            ComplianceSettingsPrincipalReference? principal,
-            CancellationToken cancellationToken)
-    {
-        if (
-            principal is null ||
-            !string.Equals(
-                principal.Kind,
-                ComplianceSettingsPrincipalKinds.User,
-                StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        var userId =
-            principal.Id.ToString("D");
-
-        return await _controlDb
-            .OrganizationMemberships
-            .AsNoTracking()
-            .AnyAsync(
-                value =>
-                    value.OrganizationId ==
-                        principal.OrganizationId &&
-                    value.UserId ==
-                        userId &&
-                    value.User.IsActive &&
-                    value.Organization.IsActive,
-                cancellationToken);
-    }
-
     private static void MarkSuppressed(
         ComplianceNormalizedChange change,
         string reason)

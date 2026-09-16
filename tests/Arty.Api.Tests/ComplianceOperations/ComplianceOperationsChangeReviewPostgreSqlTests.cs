@@ -6,6 +6,7 @@ using Arty.Api.Data.Tenant;
 using Arty.Api.Data.Tenant.ComplianceOperations;
 using Arty.Api.Data.Tenant.Productivity;
 using Arty.Application.ComplianceOperations;
+using Arty.Application.Security;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -555,6 +556,226 @@ public sealed class
                             .Generated));
     }
 
+    [Fact]
+    public async Task
+        PostgreSql_concurrent_materializers_converge_to_single_review_and_notification()
+    {
+        if (
+            !string.Equals(
+                Environment.GetEnvironmentVariable(
+                    RequireEnvironmentVariable),
+                "1",
+                StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var baseConnection =
+            Environment.GetEnvironmentVariable(
+                ConnectionEnvironmentVariable);
+
+        Assert.False(
+            string.IsNullOrWhiteSpace(
+                baseConnection),
+            $"{ConnectionEnvironmentVariable} is required when PostgreSQL regression validation is enabled.");
+
+        await using var database =
+            await TemporaryPostgreSqlDatabase
+                .CreateAsync(
+                    baseConnection!);
+
+        await using var setupTenant =
+            CreateTenantDb(
+                database.ConnectionString);
+
+        await setupTenant.Database
+            .MigrateAsync();
+
+        var targetOrganizationId =
+            Guid.NewGuid();
+
+        var recipientUserId =
+            Guid.NewGuid();
+
+        var roleId =
+            Guid.NewGuid();
+
+        await using var controlDbA =
+            CreateControlDb();
+
+        await using var controlDbB =
+            CreateControlDb();
+
+        await SeedControlPlaneAsync(
+            controlDbA,
+            targetOrganizationId,
+            recipientUserId,
+            roleId);
+
+        await SeedControlPlaneAsync(
+            controlDbB,
+            targetOrganizationId,
+            recipientUserId,
+            roleId);
+
+        await SeedAlertRulesAsync(
+            setupTenant,
+            targetOrganizationId,
+            recipientUserId);
+
+        var binding =
+            new ComplianceSourceBinding
+            {
+                TargetOrganizationId =
+                    targetOrganizationId,
+
+                SourceKey =
+                    SourceKey,
+
+                SourceAuthorityKey =
+                    "step240ee-concurrent",
+
+                ObjectKind =
+                    ObjectKind,
+
+                SourceObjectId =
+                    "concurrent-user-001",
+
+                CanonicalObjectId =
+                    Guid.NewGuid(),
+
+                BindingState =
+                    ComplianceOperationsSourceBindingStates
+                        .Bound,
+
+                MatchMethod =
+                    "Step240EEConcurrent",
+
+                Version =
+                    1
+            };
+
+        setupTenant
+            .Set<ComplianceSourceBinding>()
+            .Add(
+                binding);
+
+        await setupTenant.SaveChangesAsync();
+
+        var detectedAtUtc =
+            DateTime.UtcNow;
+
+        var observation =
+            Observation(
+                binding,
+                "step240ee-concurrent-observation",
+                new string(
+                    'c',
+                    64),
+                detectedAtUtc,
+                sourceEventId:
+                    "step240ee-concurrent-event",
+                sourceVersion:
+                    "1");
+
+        var change =
+            Change(
+                observation,
+                binding.CanonicalObjectId!.Value,
+                detectedAtUtc);
+
+        setupTenant
+            .Set<ComplianceSourceObservation>()
+            .Add(
+                observation);
+
+        setupTenant
+            .Set<ComplianceNormalizedChange>()
+            .Add(
+                change);
+
+        await setupTenant.SaveChangesAsync();
+
+        await using var tenantDbA =
+            CreateTenantDb(
+                database.ConnectionString);
+
+        await using var tenantDbB =
+            CreateTenantDb(
+                database.ConnectionString);
+
+        var materializerA =
+            new
+                ComplianceOperationsChangeReviewMaterializationService(
+                    controlDbA);
+
+        var materializerB =
+            new
+                ComplianceOperationsChangeReviewMaterializationService(
+                    controlDbB);
+
+        await Task.WhenAll(
+            materializerA.ProcessPendingAsync(
+                tenantDbA,
+                targetOrganizationId,
+                maximumChanges:
+                    1),
+            materializerB.ProcessPendingAsync(
+                tenantDbB,
+                targetOrganizationId,
+                maximumChanges:
+                    1));
+
+        await using var verificationDb =
+            CreateTenantDb(
+                database.ConnectionString);
+
+        Assert.Single(
+            await verificationDb
+                .Set<ComplianceChangeReview>()
+                .AsNoTracking()
+                .ToArrayAsync());
+
+        Assert.Single(
+            await verificationDb
+                .Set<ComplianceChangeReviewRecipient>()
+                .AsNoTracking()
+                .ToArrayAsync());
+
+        Assert.Equal(
+            recipientUserId,
+            Assert.Single(
+                    await verificationDb
+                        .Set<TenantNotification>()
+                        .AsNoTracking()
+                        .ToArrayAsync())
+                .RecipientUserId);
+
+        Assert.Single(
+            await verificationDb
+                .Set<ComplianceChangeReviewEvent>()
+                .AsNoTracking()
+                .Where(
+                    value =>
+                        value.EventType ==
+                        ComplianceOperationsChangeReviewEventTypes
+                            .Generated)
+                .ToArrayAsync());
+
+        var persistedChange =
+            await verificationDb
+                .Set<ComplianceNormalizedChange>()
+                .AsNoTracking()
+                .SingleAsync(
+                    value =>
+                        value.Id ==
+                            change.Id);
+
+        Assert.Equal(
+            ComplianceOperationsNormalizedChangeStates
+                .Materialized,
+            persistedChange.ProcessingState);
+    }
     private static async Task SeedControlPlaneAsync(
         ArtyDbContext db,
         Guid organizationId,
@@ -609,6 +830,56 @@ public sealed class
                     "Organization"
             };
 
+        // STEP240EEB_POSTGRES_RECIPIENT_PERMISSIONS
+        var permissionNames =
+            new[]
+            {
+                ArtyPermissions.ComplianceOperations
+                    .Workspace.View,
+
+                ArtyPermissions.ComplianceOperations
+                    .ChangeReviews.View,
+
+                ArtyPermissions.ComplianceOperations
+                    .Users.View
+            };
+
+        foreach (
+            var permissionName
+            in permissionNames)
+        {
+            var permission =
+                new Permission
+                {
+                    Name =
+                        permissionName,
+
+                    Module =
+                        "ComplianceOperations",
+
+                    Description =
+                        "Step 240EE PostgreSQL Change Review recipient permission"
+                };
+
+            var rolePermission =
+                new RolePermission
+                {
+                    Role =
+                        role,
+
+                    RoleId =
+                        role.Id,
+
+                    Permission =
+                        permission,
+
+                    PermissionId =
+                        permission.Id
+                };
+
+            role.RolePermissions.Add(
+                rolePermission);
+        }
         var membership =
             new OrganizationMembership
             {
