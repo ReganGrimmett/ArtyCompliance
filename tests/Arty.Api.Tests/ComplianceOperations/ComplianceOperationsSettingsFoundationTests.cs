@@ -680,7 +680,7 @@ public sealed class ComplianceOperationsSettingsFoundationTests
                             TimeZoneId = "UTC",
                             DueAfterDays = 7,
                             ScopeFilterJson =
-                                "{ \"status\": \"Active\" }",
+                                "{ \"userTypes\": [\"Guest\"] }",
                             IsEnabled = true
                         }
                     ]
@@ -707,7 +707,7 @@ public sealed class ComplianceOperationsSettingsFoundationTests
                 .TimeZoneId);
 
         Assert.Equal(
-            "{\"status\":\"Active\"}",
+            "{\"userTypes\":[\"Guest\"]}",
             Assert.Single(
                     configuration.Schedules)
                 .ScopeFilterJson);

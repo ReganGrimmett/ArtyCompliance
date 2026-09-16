@@ -1338,6 +1338,30 @@ builder.Services
 builder.Services.AddHostedService<
     Arty.Api.Data.Tenant.ComplianceOperations
         .ComplianceOperationsChangeReviewMaterializationWorker>();
+builder.Services
+    .AddOptions<
+        Arty.Api.Data.Tenant.ComplianceOperations
+            .ComplianceOperationsScheduledReviewMaterializationWorkerOptions>()
+    .Bind(
+        builder.Configuration.GetSection(
+            Arty.Api.Data.Tenant.ComplianceOperations
+                .ComplianceOperationsScheduledReviewMaterializationWorkerOptions
+                .SectionName))
+    .Validate(
+        options =>
+            options.IntervalSeconds >= 5 &&
+            options.IntervalSeconds <= 3600,
+        "Compliance Operations Scheduled Review materialization interval must be between 5 and 3600 seconds.")
+    .Validate(
+        options =>
+            options.BatchSize >= 1 &&
+            options.BatchSize <= 1000,
+        "Compliance Operations Scheduled Review materialization batch size must be between 1 and 1000.")
+    .ValidateOnStart();
+
+builder.Services.AddHostedService<
+    Arty.Api.Data.Tenant.ComplianceOperations
+        .ComplianceOperationsScheduledReviewMaterializationWorker>();
 var app = builder.Build();
 
 

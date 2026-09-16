@@ -774,6 +774,7 @@ public static class ComplianceOperationsSettingsSchema
 
             schedule.ScopeFilterJson =
                 NormalizeScopeFilterJson(
+                    schedule.ScopeKey,
                     schedule.ScopeFilterJson,
                     "Review schedule scope filter");
         }
@@ -849,6 +850,7 @@ public static class ComplianceOperationsSettingsSchema
 
             template.ScopeFilterJson =
                 NormalizeScopeFilterJson(
+                    template.ScopeKey,
                     template.ScopeFilterJson,
                     "Review template scope filter");
 
@@ -1451,47 +1453,32 @@ public static class ComplianceOperationsSettingsSchema
     }
 
     private static string NormalizeScopeFilterJson(
+        string scopeKey,
         string? value,
         string field)
     {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return "{}";
-        }
-
-        if (value.Length > 32768)
-        {
-            throw Validation(
-                "compliance.settings.review_scope_filter_too_large",
-                $"{field} cannot exceed 32768 characters.");
-        }
-
         try
         {
-            using var document =
-                JsonDocument.Parse(
+            return ComplianceScheduledReviewScopeFilters
+                .Normalize(
+                    scopeKey,
                     value);
-
-            if (
-                document.RootElement.ValueKind !=
-                JsonValueKind.Object)
-            {
-                throw Validation(
-                    "compliance.settings.review_scope_filter_invalid",
-                    $"{field} must be a JSON object.");
-            }
-
-            return JsonSerializer.Serialize(
-                document.RootElement);
         }
-        catch (JsonException)
+        catch (
+            ArgumentException exception)
+        {
+            throw Validation(
+                "compliance.settings.review_scope_filter_invalid",
+                $"{field} is invalid. {exception.Message}");
+        }
+        catch (
+            JsonException)
         {
             throw Validation(
                 "compliance.settings.review_scope_filter_invalid",
                 $"{field} must contain valid JSON.");
         }
     }
-
     private static void EnsureUtc(
         DateTime? value,
         string field)

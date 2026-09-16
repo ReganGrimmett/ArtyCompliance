@@ -96,7 +96,7 @@ public sealed class
             scheduleVersion.DueAfterDays);
 
         Assert.Equal(
-            "{\"status\":\"Active\"}",
+            "{\"userTypes\":[\"Guest\"]}",
             scheduleVersion.ScopeFilterJson);
 
         var cursor =
@@ -578,7 +578,7 @@ public sealed class
             DueAfterDays =
                 7,
             ScopeFilterJson =
-                "{\"status\":\"Active\"}",
+                "{\"userTypes\":[\"Guest\"]}",
             ReminderOffsetsDays =
                 [3, 1],
             IsEnabled =
@@ -607,7 +607,7 @@ public sealed class
             DueAfterDays =
                 7,
             ScopeFilterJson =
-                "{\"status\":\"Active\"}",
+                "{\"userTypes\":[\"Guest\"]}",
             IsEnabled =
                 true
         };
