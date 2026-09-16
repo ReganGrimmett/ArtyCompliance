@@ -990,6 +990,14 @@ public sealed partial class
                 Guid.NewGuid();
         }
 
+        await QueueNormalizedChangesAsync(
+            command,
+            observation,
+            binding,
+            projection,
+            observedAtUtc,
+            cancellationToken);
+
         await _db.SaveChangesAsync(
             cancellationToken);
 

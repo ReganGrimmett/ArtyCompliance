@@ -172,6 +172,9 @@ public partial class TenantDbContext : DbContext
 
         ComplianceOperationsInventoryModelConfiguration.Configure(
             modelBuilder);
+
+        ComplianceOperationsChangeReviewModelConfiguration.Configure(
+            modelBuilder);
 AssessmentConfigurationModelConfiguration.Configure(
             modelBuilder);
 

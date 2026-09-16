@@ -411,6 +411,245 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("AssessmentClosureSnapshots");
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceChangeReview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AfterSnapshotJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid?>("AssignedReviewerUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("BeforeObservationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BeforeSnapshotJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("CategoryKey")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("ChangeType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DecidedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DecidedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DecisionReason")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTime>("DetectedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DueAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FriendlyNumber")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid?>("LinkedWorkId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("LinkedWorkKind")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid>("NormalizedChangeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ResolvedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SourceAuthorityKey")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<Guid>("SourceBindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SourceKey")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid>("SubjectObjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SubjectObjectKind")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("SupportCaseReference")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("SupportCaseUrl")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid>("TriggerObservationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BeforeObservationId");
+
+                    b.HasIndex("NormalizedChangeId")
+                        .IsUnique();
+
+                    b.HasIndex("SourceBindingId");
+
+                    b.HasIndex("TriggerObservationId");
+
+                    b.HasIndex("TargetOrganizationId", "FriendlyNumber")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "CategoryKey", "DetectedAtUtc");
+
+                    b.HasIndex("TargetOrganizationId", "Status", "DetectedAtUtc");
+
+                    b.ToTable("compliance_change_reviews", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_compliance_change_reviews_status", "\"Status\" IN ('Pending','Approved','Declined','Resolved')");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceChangeReviewEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChangeReviewId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("DetailsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangeReviewId");
+
+                    b.HasIndex("TargetOrganizationId", "ChangeReviewId", "OccurredAtUtc");
+
+                    b.ToTable("compliance_change_review_events", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceChangeReviewRecipient", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChangeReviewId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PrincipalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PrincipalKind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("PrincipalOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ResolutionSource")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TargetOrganizationId", "PrincipalKind", "PrincipalId");
+
+                    b.HasIndex("ChangeReviewId", "PrincipalKind", "PrincipalOrganizationId", "PrincipalId")
+                        .IsUnique();
+
+                    b.ToTable("compliance_change_review_recipients", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_compliance_change_review_recipients_kind", "\"PrincipalKind\" IN ('User','Role')");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceDevice", b =>
                 {
                     b.Property<Guid>("Id")
@@ -925,6 +1164,112 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasDatabaseName("UX_compliance_group_owner_source");
 
                     b.ToTable("compliance_group_owners", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceNormalizedChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AfterSnapshotJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid?>("BeforeObservationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BeforeSnapshotJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("CategoryKey")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("ChangeType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DetectedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("ProcessedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ProcessingFailureCode")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<string>("ProcessingState")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("SourceAuthorityKey")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<Guid>("SourceBindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SourceKey")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("SubjectObjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SubjectObjectKind")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TransitionFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("TriggerObservationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BeforeObservationId");
+
+                    b.HasIndex("SourceBindingId");
+
+                    b.HasIndex("TriggerObservationId");
+
+                    b.HasIndex("TargetOrganizationId", "IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "ProcessingState", "DetectedAtUtc");
+
+                    b.HasIndex("TargetOrganizationId", "CategoryKey", "SubjectObjectId", "DetectedAtUtc");
+
+                    b.ToTable("compliance_normalized_changes", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_compliance_normalized_changes_processing_state", "\"ProcessingState\" IN ('Pending','Materialized','Suppressed','Failed')");
+                        });
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceOperationsSettingsAuditEvent", b =>
@@ -13834,6 +14179,50 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceChangeReview", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSourceObservation", null)
+                        .WithMany()
+                        .HasForeignKey("BeforeObservationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceNormalizedChange", null)
+                        .WithMany()
+                        .HasForeignKey("NormalizedChangeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSourceBinding", null)
+                        .WithMany()
+                        .HasForeignKey("SourceBindingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSourceObservation", null)
+                        .WithMany()
+                        .HasForeignKey("TriggerObservationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceChangeReviewEvent", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceChangeReview", null)
+                        .WithMany()
+                        .HasForeignKey("ChangeReviewId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceChangeReviewRecipient", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceChangeReview", null)
+                        .WithMany()
+                        .HasForeignKey("ChangeReviewId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceDeviceClassificationHistory", b =>
                 {
                     b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceDevice", null)
@@ -13893,6 +14282,27 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasForeignKey("ComplianceUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceNormalizedChange", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSourceObservation", null)
+                        .WithMany()
+                        .HasForeignKey("BeforeObservationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSourceBinding", null)
+                        .WithMany()
+                        .HasForeignKey("SourceBindingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSourceObservation", null)
+                        .WithMany()
+                        .HasForeignKey("TriggerObservationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_compliance_normalized_changes_compliance_source_observatio~1");
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.CompliancePrivilegedAssignment", b =>

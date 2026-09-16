@@ -1314,6 +1314,30 @@ builder.Services.AddScoped<
 builder.Services.AddHostedService<
     Arty.Api.Services.ComplianceOperations.Microsoft
         .ComplianceMicrosoftGraphSubscriptionHostedService>();
+builder.Services
+    .AddOptions<
+        Arty.Api.Data.Tenant.ComplianceOperations
+            .ComplianceOperationsChangeReviewMaterializationWorkerOptions>()
+    .Bind(
+        builder.Configuration.GetSection(
+            Arty.Api.Data.Tenant.ComplianceOperations
+                .ComplianceOperationsChangeReviewMaterializationWorkerOptions
+                .SectionName))
+    .Validate(
+        options =>
+            options.IntervalSeconds >= 5 &&
+            options.IntervalSeconds <= 3600,
+        "Compliance Operations Change Review materialization interval must be between 5 and 3600 seconds.")
+    .Validate(
+        options =>
+            options.BatchSize >= 1 &&
+            options.BatchSize <= 1000,
+        "Compliance Operations Change Review materialization batch size must be between 1 and 1000.")
+    .ValidateOnStart();
+
+builder.Services.AddHostedService<
+    Arty.Api.Data.Tenant.ComplianceOperations
+        .ComplianceOperationsChangeReviewMaterializationWorker>();
 var app = builder.Build();
 
 
