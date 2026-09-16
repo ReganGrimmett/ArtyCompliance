@@ -53,6 +53,12 @@ public static class ComplianceOperationsLinkedWorkKinds
     public const string Poam = "POAM";
 }
 
+public static class
+    ComplianceOperationsChangeReviewNotificationContracts
+{
+    public const string SourceType =
+        "ComplianceChangeReview";
+}
 public static class ComplianceOperationsChangeDetectionRules
 {
     private static readonly IReadOnlySet<string>

@@ -1949,5 +1949,7 @@ Arty.Api.Endpoints.ComplianceOperationsSettingsEndpoints.MapComplianceOperations
 Arty.Api.Endpoints.ComplianceOperationsSourceEndpoints.MapComplianceOperationsSourceEndpoints(app);
 Arty.Api.Endpoints.ComplianceMicrosoftGraphChangeNotificationEndpoints.MapComplianceMicrosoftGraphChangeNotificationEndpoints(app);
 
+app.MapComplianceOperationsChangeReviewEndpoints();
+
 app.Run();
 public partial class Program { }

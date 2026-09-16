@@ -226,7 +226,8 @@ private const string AlertRulesDisplayName =
         "Information";
 
     private const string NotificationSourceType =
-        "ComplianceChangeReview";
+        ComplianceOperationsChangeReviewNotificationContracts
+            .SourceType;
 
     private const string SystemAccessPath =
         "System";
@@ -1087,6 +1088,11 @@ private const string AlertRulesDisplayName =
             return null;
         }
 
+        /*
+         * A role is a routing principal, not a deterministic human
+         * assignment. Only explicit primary/backup User principals
+         * may establish AssignedReviewerUserId automatically.
+         */
         if (
             await IsActiveUserPrincipalAsync(
                 responsibility.PrimaryReviewer,
@@ -1107,24 +1113,8 @@ private const string AlertRulesDisplayName =
                 .Id;
         }
 
-        foreach (
-            var role
-            in responsibility.ReviewerRoles)
-        {
-            var firstMember =
-                await ResolveFirstRoleMemberAsync(
-                    role,
-                    cancellationToken);
-
-            if (firstMember.HasValue)
-            {
-                return firstMember.Value;
-            }
-        }
-
         return null;
     }
-
     private async Task<bool>
         IsActiveUserPrincipalAsync(
             ComplianceSettingsPrincipalReference? principal,
@@ -1155,55 +1145,6 @@ private const string AlertRulesDisplayName =
                     value.User.IsActive &&
                     value.Organization.IsActive,
                 cancellationToken);
-    }
-
-    private async Task<Guid?>
-        ResolveFirstRoleMemberAsync(
-            ComplianceSettingsPrincipalReference role,
-            CancellationToken cancellationToken)
-    {
-        if (
-            !string.Equals(
-                role.Kind,
-                ComplianceSettingsPrincipalKinds.Role,
-                StringComparison.Ordinal))
-        {
-            return null;
-        }
-
-        var userIds =
-            await _controlDb
-                .OrganizationMemberships
-                .AsNoTracking()
-                .Where(
-                    value =>
-                        value.OrganizationId ==
-                            role.OrganizationId &&
-                        value.RoleId ==
-                            role.Id &&
-                        value.User.IsActive &&
-                        value.Organization.IsActive)
-                .Select(
-                    value =>
-                        value.UserId)
-                .OrderBy(
-                    value =>
-                        value)
-                .ToArrayAsync(
-                    cancellationToken);
-
-        foreach (var value in userIds)
-        {
-            if (
-                Guid.TryParse(
-                    value,
-                    out var userId))
-            {
-                return userId;
-            }
-        }
-
-        return null;
     }
 
     private static void MarkSuppressed(
