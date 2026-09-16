@@ -50,6 +50,8 @@ public static class ComplianceOperationsScheduledReviewEventTypes
     public const string BulkDispositioned = "BulkDispositioned";
     public const string Attested = "Attested";
     public const string Cancelled = "Cancelled";
+    public const string NotificationEmitted =
+        "NotificationEmitted";
 
     public static IReadOnlySet<string> All { get; } =
         new HashSet<string>(
@@ -60,9 +62,17 @@ public static class ComplianceOperationsScheduledReviewEventTypes
                 ItemDispositioned,
                 BulkDispositioned,
                 Attested,
-                Cancelled
+                Cancelled,
+                NotificationEmitted
             },
             StringComparer.Ordinal);
+}
+
+public static class
+    ComplianceOperationsScheduledReviewNotificationContracts
+{
+    public const string SourceType =
+        "ComplianceScheduledReview";
 }
 
 /*
@@ -160,6 +170,12 @@ public sealed class ComplianceScheduledReviewScheduleVersion
         string.Empty;
 
     public Guid? ReviewTemplateId { get; set; }
+    /*
+     * Exact template version bound when this immutable schedule
+     * version was synchronized. A referenced template without this
+     * pin is a legacy schedule version and cannot materialize.
+     */
+    public Guid? TemplateVersionId { get; set; }
 
     public string RecurrenceRule { get; set; } =
         string.Empty;
@@ -265,6 +281,14 @@ public sealed class ComplianceScheduledReview
     public DateTime ScheduledForUtc { get; set; }
 
     public DateTime DueAtUtc { get; set; }
+    /*
+     * Immutable notification-plan snapshot for this review run.
+     * Later settings edits do not rewrite already-generated runs.
+     */
+    public string ReminderOffsetsDaysJson { get; set; } =
+        "[]";
+
+    public int? EscalateDaysPastDue { get; set; }
 
     public DateTime GeneratedAtUtc { get; set; } =
         DateTime.UtcNow;

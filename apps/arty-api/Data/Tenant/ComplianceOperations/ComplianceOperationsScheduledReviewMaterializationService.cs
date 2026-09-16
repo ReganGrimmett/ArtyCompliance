@@ -8,6 +8,7 @@ using Arty.Application.OperatingCalendar;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
+using P = Arty.Application.Security.ArtyPermissions.ComplianceOperations;
 
 namespace Arty.Api.Data.Tenant.ComplianceOperations;
 
@@ -34,7 +35,9 @@ internal sealed record ScheduledReviewRoutingRecipient(
 
 internal sealed record ScheduledReviewRouting(
     Guid? PrimaryReviewerUserId,
-    IReadOnlyList<ScheduledReviewRoutingRecipient> Recipients);
+    IReadOnlyList<ScheduledReviewRoutingRecipient> Recipients,
+    IReadOnlyList<int> ReminderOffsetsDays,
+    int? EscalateDaysPastDue);
 
 internal sealed record ScheduledReviewOccurrenceResult(
     bool Examined,
@@ -97,6 +100,8 @@ public sealed class
                 JsonNamingPolicy.CamelCase
         };
 
+    private readonly ComplianceOperationsRecipientAuthority?
+        _recipientAuthority;
     private readonly Func<
         TenantDbContext,
         CancellationToken,
@@ -108,6 +113,31 @@ public sealed class
             CancellationToken,
             Task<string>>? friendlyNumberAllocator = null)
     {
+        _friendlyNumberAllocator =
+            friendlyNumberAllocator ??
+            AllocateFriendlyNumberAsync;
+    }
+
+    /*
+     * STEP240FEB_LIVE_RECIPIENT_AUTHORITY_CONSTRUCTOR
+     *
+     * Production materialization receives live recipient authority
+     * explicitly. The original allocator-only constructor remains
+     * available for deterministic low-level materialization tests,
+     * where assignment intentionally fails closed.
+     */
+    public ComplianceOperationsScheduledReviewMaterializationService(
+        ComplianceOperationsRecipientAuthority recipientAuthority,
+        Func<
+            TenantDbContext,
+            CancellationToken,
+            Task<string>>? friendlyNumberAllocator = null)
+    {
+        _recipientAuthority =
+            recipientAuthority ??
+            throw new ArgumentNullException(
+                nameof(recipientAuthority));
+
         _friendlyNumberAllocator =
             friendlyNumberAllocator ??
             AllocateFriendlyNumberAsync;
@@ -447,26 +477,53 @@ public sealed class
                 templateVersion =
                 null;
 
+            /*
+             * STEP240FEB_EXACT_MATERIALIZATION_TEMPLATE_PIN
+             *
+             * A referenced template must resolve through the exact
+             * immutable TemplateVersionId frozen onto this schedule
+             * version. A legacy schedule without that pin fails closed
+             * rather than adopting a later template revision.
+             */
             if (schedule.ReviewTemplateId.HasValue)
             {
+                if (!schedule.TemplateVersionId.HasValue)
+                {
+                    throw new InvalidOperationException(
+                        $"Scheduled Review schedule version '{schedule.Id}' references template '{schedule.ReviewTemplateId}' but does not pin an immutable template version.");
+                }
+
                 templateVersion =
                     await db
                         .Set<
                             ComplianceScheduledReviewTemplateVersion>()
                         .AsNoTracking()
-                        .Where(
+                        .SingleOrDefaultAsync(
                             value =>
+                                value.Id ==
+                                    schedule.TemplateVersionId.Value &&
                                 value.TargetOrganizationId ==
                                     targetOrganizationId &&
                                 value.ReviewTemplateId ==
-                                    schedule.ReviewTemplateId.Value)
-                        .OrderByDescending(
-                            value =>
-                                value.VersionNumber)
-                        .FirstOrDefaultAsync(
-                            cancellationToken);
+                                    schedule.ReviewTemplateId.Value,
+                            cancellationToken)
+                    ??
+                    throw new InvalidOperationException(
+                        $"Scheduled Review schedule version '{schedule.Id}' references missing template version '{schedule.TemplateVersionId}'.");
+            }
+            else if (schedule.TemplateVersionId.HasValue)
+            {
+                throw new InvalidOperationException(
+                    $"Scheduled Review schedule version '{schedule.Id}' pins template version '{schedule.TemplateVersionId}' without a template identifier.");
             }
 
+            /*
+             * STEP240FEB_EFFECTIVE_SCOPE_FILTER
+             *
+             * The immutable schedule ScopeKey and ScopeFilterJson
+             * remain the exact effective-population boundary used
+             * to freeze Scheduled Review subject snapshots.
+             */
             var filter =
                 ComplianceScheduledReviewScopeFilters
                     .Parse(
@@ -487,6 +544,22 @@ public sealed class
                     db,
                     targetOrganizationId,
                     schedule.ResponsibilityArea,
+                    templateVersion,
+                    cancellationToken);
+
+            /*
+             * STEP240FEB_LIVE_ASSIGNMENT_AUTHORITY
+             *
+             * Configured responsibility principals are routing
+             * provenance, not authorization grants. Assignment is
+             * materialized only after current effective target and
+             * Scheduled Review subject authority is revalidated.
+             */
+            var assignedReviewerUserId =
+                await ResolveAssignedReviewerAsync(
+                    routing,
+                    targetOrganizationId,
+                    schedule.ScopeKey,
                     cancellationToken);
 
             var friendlyNumber =
@@ -535,7 +608,7 @@ public sealed class
                             .Pending,
 
                     AssignedReviewerUserId =
-                        routing.PrimaryReviewerUserId,
+                        assignedReviewerUserId,
 
                     ScheduledForUtc =
                         occurrence,
@@ -547,6 +620,12 @@ public sealed class
                                 schedule.TimeZoneId,
                                 schedule.DueAfterDays.Value),
 
+                    ReminderOffsetsDaysJson =
+                        JsonSerializer.Serialize(
+                            routing.ReminderOffsetsDays),
+
+                    EscalateDaysPastDue =
+                        routing.EscalateDaysPastDue,
                     GeneratedAtUtc =
                         nowUtc,
 
@@ -2205,6 +2284,8 @@ public sealed class
             TenantDbContext db,
             Guid targetOrganizationId,
             string responsibilityArea,
+            ComplianceScheduledReviewTemplateVersion?
+                templateVersion,
             CancellationToken cancellationToken)
     {
         var configuration =
@@ -2216,6 +2297,15 @@ public sealed class
                         .Responsibilities,
                     cancellationToken);
 
+        var escalations =
+            await LoadSettingAsync<
+                ComplianceEscalationsConfiguration>(
+                    db,
+                    targetOrganizationId,
+                    ComplianceOperationsSettingsSectionKeys
+                        .Escalations,
+                    cancellationToken);
+
         var area =
             configuration.Areas
                 .SingleOrDefault(
@@ -2225,44 +2315,73 @@ public sealed class
                             responsibilityArea,
                             StringComparison.Ordinal));
 
-        if (area is null)
-        {
-            return new(
-                null,
-                Array.Empty<
-                    ScheduledReviewRoutingRecipient>());
-        }
-
         var candidates =
             new List<
                 ScheduledReviewRoutingRecipient>();
 
-        if (area.PrimaryReviewer is not null)
+        if (area is not null)
         {
-            candidates.Add(
-                ToRoutingRecipient(
-                    area.PrimaryReviewer,
-                    "PrimaryReviewer"));
-        }
+            if (area.PrimaryReviewer is not null)
+            {
+                candidates.Add(
+                    ToRoutingRecipient(
+                        area.PrimaryReviewer,
+                        "PrimaryReviewer"));
+            }
 
-        if (area.BackupReviewer is not null)
-        {
-            candidates.Add(
-                ToRoutingRecipient(
-                    area.BackupReviewer,
-                    "BackupReviewer"));
+            if (area.BackupReviewer is not null)
+            {
+                candidates.Add(
+                    ToRoutingRecipient(
+                        area.BackupReviewer,
+                        "BackupReviewer"));
+            }
+
+            foreach (
+                var role in
+                    area.ReviewerRoles)
+            {
+                candidates.Add(
+                    ToRoutingRecipient(
+                        role,
+                        "ReviewerRole"));
+            }
+
+            if (area.EscalationManager is not null)
+            {
+                candidates.Add(
+                    ToRoutingRecipient(
+                        area.EscalationManager,
+                        "EscalationManager"));
+            }
+
+            foreach (
+                var role in
+                    area.EscalationRoles)
+            {
+                candidates.Add(
+                    ToRoutingRecipient(
+                        role,
+                        "EscalationRole"));
+            }
         }
 
         foreach (
-            var role in
-            area.ReviewerRoles)
+            var principal in
+                escalations.Recipients)
         {
             candidates.Add(
                 ToRoutingRecipient(
-                    role,
-                    "ReviewerRole"));
+                    principal,
+                    "GlobalEscalation"));
         }
 
+        /*
+         * The recipient table has one row per principal. If the same
+         * principal is configured in multiple responsibility slots,
+         * retain every source role in deterministic '+'-joined
+         * provenance instead of silently discarding one.
+         */
         var recipients =
             candidates
                 .GroupBy(
@@ -2275,21 +2394,144 @@ public sealed class
                         })
                 .Select(
                     group =>
-                        group.First())
+                    {
+                        var first =
+                            group.First();
+
+                        return first with
+                        {
+                            ResolutionSource =
+                                string.Join(
+                                    "+",
+                                    group
+                                        .Select(
+                                            value =>
+                                                value.ResolutionSource)
+                                        .Distinct(
+                                            StringComparer.Ordinal)
+                                        .OrderBy(
+                                            value =>
+                                                value,
+                                            StringComparer.Ordinal))
+                        };
+                    })
                 .ToArray();
 
         var primary =
-            area.PrimaryReviewer is not null &&
+            area?.PrimaryReviewer is not null &&
             area.PrimaryReviewer.Kind ==
                 ComplianceSettingsPrincipalKinds.User
                 ? area.PrimaryReviewer.Id
                 : (Guid?)null;
 
+        var reminderOffsets =
+            (
+                templateVersion is null
+                    ? Array.Empty<int>()
+                    : ComplianceScheduledReviewNotificationRules
+                        .ParseReminderOffsetsDays(
+                            templateVersion
+                                .ReminderOffsetsDaysJson)
+            )
+            .Concat(
+                escalations.ReminderDaysBeforeDue)
+            .Where(
+                value =>
+                    value >= 0)
+            .Distinct()
+            .OrderBy(
+                value =>
+                    value)
+            .ToArray();
+
         return new(
             primary,
-            recipients);
+            recipients,
+            reminderOffsets,
+            escalations.EscalateDaysPastDue);
     }
 
+    private async Task<Guid?>
+        ResolveAssignedReviewerAsync(
+            ScheduledReviewRouting routing,
+            Guid targetOrganizationId,
+            string scopeKey,
+            CancellationToken cancellationToken)
+    {
+        if (_recipientAuthority is null)
+        {
+            /*
+             * The compatibility constructor is retained for low-level
+             * deterministic materialization tests. Production worker
+             * construction always provides live recipient authority.
+             * Without authority, assignment fails closed.
+             */
+            return null;
+        }
+
+        foreach (
+            var source in
+                new[]
+                {
+                    "PrimaryReviewer",
+                    "BackupReviewer"
+                })
+        {
+            var candidate =
+                routing.Recipients
+                    .FirstOrDefault(
+                        value =>
+                            string.Equals(
+                                value.PrincipalKind,
+                                ComplianceSettingsPrincipalKinds.User,
+                                StringComparison.Ordinal) &&
+                            HasResolutionSource(
+                                value.ResolutionSource,
+                                source));
+
+            if (candidate is null)
+            {
+                continue;
+            }
+
+            var principal =
+                new ComplianceSettingsPrincipalReference
+                {
+                    Kind =
+                        candidate.PrincipalKind,
+                    OrganizationId =
+                        candidate
+                            .PrincipalOrganizationId,
+                    Id =
+                        candidate.PrincipalId
+                };
+
+            if (
+                await _recipientAuthority
+                    .IsEligibleExplicitUserAsync(
+                        principal,
+                        targetOrganizationId,
+                        scopeKey,
+                        cancellationToken))
+            {
+                return candidate.PrincipalId;
+            }
+        }
+
+        return null;
+    }
+
+    internal static bool HasResolutionSource(
+        string value,
+        string source) =>
+        value
+            .Split(
+                '+',
+                StringSplitOptions.RemoveEmptyEntries |
+                StringSplitOptions.TrimEntries)
+            .Contains(
+                source,
+                StringComparer.Ordinal);
     private static ScheduledReviewRoutingRecipient
         ToRoutingRecipient(
             ComplianceSettingsPrincipalReference principal,

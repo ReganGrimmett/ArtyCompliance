@@ -650,8 +650,15 @@ public sealed class
                         ComplianceScheduledReview>()
                     .ToArrayAsync());
 
-        Assert.Equal(
-            primary,
+        /*
+         * STEP240FEC_R1_TEST_ONLY_NO_AUTHORITY_FAILS_CLOSED
+         *
+         * The allocator-only compatibility constructor does
+         * not supply live recipient authority. Configured
+         * responsibility remains routing provenance but cannot
+         * independently grant an active reviewer assignment.
+         */
+        Assert.Null(
             review.AssignedReviewerUserId);
 
         var recipients =

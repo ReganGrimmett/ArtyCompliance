@@ -1645,6 +1645,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<DateTime>("DueAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("EscalateDaysPastDue")
+                        .HasColumnType("integer");
+
                     b.Property<string>("FriendlyNumber")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -1657,6 +1660,10 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ReminderOffsetsDaysJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
 
                     b.Property<string>("ResponsibilityArea")
                         .IsRequired()
@@ -2052,6 +2059,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<Guid>("TargetOrganizationId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("TemplateVersionId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("TimeZoneId")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -2061,6 +2071,8 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TemplateVersionId");
 
                     b.HasIndex("TargetOrganizationId", "IsEnabled");
 
@@ -14943,6 +14955,14 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasForeignKey("CurrentScheduleVersionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReviewScheduleVersion", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReviewTemplateVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TemplateVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceServiceAccountProfile", b =>

@@ -160,8 +160,18 @@ public sealed class
                             nowUtc,
                             cancellationToken);
 
+                var liveReviewerAuthority =
+                    new ComplianceOperationsRecipientAuthority(
+                        controlPlane,
+                        Arty.Application.Security
+                            .ArtyPermissions
+                            .ComplianceOperations
+                            .ScheduledReviews
+                            .Execute);
+
                 var materialization =
-                    new ComplianceOperationsScheduledReviewMaterializationService();
+                    new ComplianceOperationsScheduledReviewMaterializationService(
+                        liveReviewerAuthority);
 
                 var result =
                     await materialization
@@ -171,6 +181,38 @@ public sealed class
                             nowUtc,
                             _options.BatchSize,
                             cancellationToken);
+                /*
+                 * STEP240FEB_NOTIFICATION_RECONCILIATION
+                 *
+                 * Use the same trusted-maintenance cycle and tenant
+                 * authority boundary. No second Scheduled Review cron
+                 * or worker is introduced.
+                 */
+                var notificationService =
+                    new ComplianceOperationsScheduledReviewNotificationService(
+                        controlPlane);
+
+                var notificationResult =
+                    await notificationService
+                        .ProcessAsync(
+                            tenantDb,
+                            targetOrganizationId,
+                            nowUtc,
+                            _options.BatchSize,
+                            cancellationToken);
+
+                if (
+                    notificationResult.NotificationsCreated > 0 ||
+                    notificationResult.EventsCreated > 0)
+                {
+                    _logger.LogInformation(
+                        "Compliance Operations Scheduled Review notifications reconciled for target {TargetOrganizationId}: examined={Examined}, stages={Stages}, notifications={Notifications}, events={Events}.",
+                        targetOrganizationId,
+                        notificationResult.Examined,
+                        notificationResult.StagesEvaluated,
+                        notificationResult.NotificationsCreated,
+                        notificationResult.EventsCreated);
+                }
 
                 if (
                     synchronized.TemplateVersionsCreated > 0 ||

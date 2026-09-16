@@ -794,6 +794,14 @@ public sealed class
                             authorized.Review.ResponsibilityArea,
                             authorized.Review.ScheduledForUtc,
                             authorized.Review.DueAtUtc,
+                            reminderOffsets =
+                                ParseRequiredJson(
+                                    authorized.Review
+                                        .ReminderOffsetsDaysJson,
+                                    "scheduled-review.attestation.reminder-plan-invalid"),
+
+                            authorized.Review
+                                .EscalateDaysPastDue,
                             authorized.Review.GeneratedAtUtc,
                             authorized.Review.StartedAtUtc
                         },
@@ -1006,6 +1014,12 @@ public sealed class
                             .Exception,
                         StringComparison.Ordinal));
 
+        // STEP240FEB_NOTIFICATION_WITHDRAWAL
+        await WithdrawNotificationsAsync(
+            db,
+            authorized.Review,
+            now,
+            cancellationToken);
         AddEvent(
             db,
             authorized.Review,
@@ -1603,6 +1617,41 @@ public sealed class
             Guid.NewGuid();
     }
 
+    private static async Task
+        WithdrawNotificationsAsync(
+            TenantDbContext db,
+            ComplianceScheduledReview review,
+            DateTime now,
+            CancellationToken cancellationToken)
+    {
+        var notifications =
+            await db
+                .Set<TenantNotification>()
+                .Where(
+                    value =>
+                        value.TargetOrganizationId ==
+                            review.TargetOrganizationId &&
+                        value.SourceType ==
+                            ComplianceOperationsScheduledReviewNotificationContracts
+                                .SourceType &&
+                        value.SourceId ==
+                            review.Id &&
+                        !value.WithdrawnAtUtc.HasValue)
+                .ToArrayAsync(
+                    cancellationToken);
+
+        foreach (var notification in notifications)
+        {
+            notification.WithdrawnAtUtc =
+                now;
+
+            notification.UpdatedAtUtc =
+                now;
+
+            notification.ConcurrencyToken =
+                Guid.NewGuid();
+        }
+    }
     private static void AddEvent(
         TenantDbContext db,
         ComplianceScheduledReview review,

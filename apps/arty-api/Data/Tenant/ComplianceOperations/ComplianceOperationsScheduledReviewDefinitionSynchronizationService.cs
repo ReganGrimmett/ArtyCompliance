@@ -309,11 +309,49 @@ public sealed class
                     $"Scheduled Review schedule '{schedule.Id}' references template '{schedule.ReviewTemplateId}' that is not present in the current Review Templates configuration.");
             }
 
-            var normalizedJson =
+            /*
+             * STEP240FEB_TEMPLATE_VERSION_PIN
+             *
+             * An immutable schedule version includes the exact template
+             * version identity. Template edits therefore force a new
+             * schedule version even when the schedule authoring row did
+             * not otherwise change.
+             */
+            Guid? templateVersionId =
+                null;
+
+            if (schedule.ReviewTemplateId.HasValue)
+            {
+                templateVersionId =
+                    await ResolveTemplateVersionIdAsync(
+                        db,
+                        targetOrganizationId,
+                        templates[
+                            schedule.ReviewTemplateId.Value],
+                        cancellationToken);
+            }
+
+            var authoringJson =
                 JsonSerializer.Serialize(
                     schedule,
                     ComplianceOperationsSettingsDefaults
                         .JsonOptions);
+
+            var normalizedJson =
+                templateVersionId.HasValue
+                    ? JsonSerializer.Serialize(
+                        new
+                        {
+                            schedule =
+                                JsonSerializer.Deserialize<
+                                    JsonElement>(
+                                        authoringJson),
+                            templateVersionId =
+                                templateVersionId.Value
+                        },
+                        ComplianceOperationsSettingsDefaults
+                            .JsonOptions)
+                    : authoringJson;
 
             var fingerprint =
                 Fingerprint(
@@ -381,6 +419,9 @@ public sealed class
 
                         ReviewTemplateId =
                             schedule.ReviewTemplateId,
+
+                        TemplateVersionId =
+                            templateVersionId,
 
                         RecurrenceRule =
                             schedule.RecurrenceRule,
@@ -663,6 +704,68 @@ public sealed class
             section?.Version ?? 0);
     }
 
+    private static async Task<Guid>
+        ResolveTemplateVersionIdAsync(
+            TenantDbContext db,
+            Guid targetOrganizationId,
+            ComplianceReviewTemplateDefinition template,
+            CancellationToken cancellationToken)
+    {
+        var normalizedJson =
+            JsonSerializer.Serialize(
+                template,
+                ComplianceOperationsSettingsDefaults
+                    .JsonOptions);
+
+        var fingerprint =
+            Fingerprint(
+                normalizedJson);
+
+        /*
+         * Template rows created earlier in this synchronization are
+         * still tracked until the enclosing transaction saves them.
+         */
+        var tracked =
+            db.ChangeTracker
+                .Entries<
+                    ComplianceScheduledReviewTemplateVersion>()
+                .Select(
+                    entry =>
+                        entry.Entity)
+                .SingleOrDefault(
+                    value =>
+                        value.TargetOrganizationId ==
+                            targetOrganizationId &&
+                        value.ReviewTemplateId ==
+                            template.Id &&
+                        value.DefinitionFingerprint ==
+                            fingerprint);
+
+        if (tracked is not null)
+        {
+            return tracked.Id;
+        }
+
+        var persisted =
+            await db
+                .Set<
+                    ComplianceScheduledReviewTemplateVersion>()
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    value =>
+                        value.TargetOrganizationId ==
+                            targetOrganizationId &&
+                        value.ReviewTemplateId ==
+                            template.Id &&
+                        value.DefinitionFingerprint ==
+                            fingerprint,
+                    cancellationToken);
+
+        return persisted?.Id
+            ??
+            throw new InvalidOperationException(
+                $"The current immutable version for Scheduled Review template '{template.Id}' could not be resolved.");
+    }
     private static string Fingerprint(
         string value)
     {

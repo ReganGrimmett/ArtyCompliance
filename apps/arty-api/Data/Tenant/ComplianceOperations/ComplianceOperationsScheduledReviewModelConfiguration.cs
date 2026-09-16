@@ -222,6 +222,14 @@ public static class
                                 value.TargetOrganizationId,
                                 value.IsEnabled
                             });
+                    entity.HasOne<
+                            ComplianceScheduledReviewTemplateVersion>()
+                        .WithMany()
+                        .HasForeignKey(
+                            value =>
+                                value.TemplateVersionId)
+                        .OnDelete(
+                            DeleteBehavior.Restrict);
                 });
     }
 
@@ -357,6 +365,16 @@ public static class
                         .IsConcurrencyToken()
                         .IsRequired();
 
+                    entity.Property(
+                            value =>
+                                value.ReminderOffsetsDaysJson)
+                        .HasColumnType(
+                            "jsonb")
+                        .IsRequired();
+
+                    entity.Property(
+                            value =>
+                                value.EscalateDaysPastDue);
                     entity.HasIndex(
                             value =>
                                 new

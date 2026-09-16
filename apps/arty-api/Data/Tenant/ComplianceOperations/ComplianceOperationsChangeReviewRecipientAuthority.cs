@@ -18,19 +18,39 @@ namespace Arty.Api.Data.Tenant.ComplianceOperations;
  * while this authority resolves only users that still possess
  * live effective authority at materialization time.
  */
-public sealed class
-    ComplianceChangeReviewRecipientAuthority
+public class ComplianceOperationsRecipientAuthority
 {
     private readonly ArtyDbContext
         _controlDb;
 
-    public ComplianceChangeReviewRecipientAuthority(
-        ArtyDbContext controlDb)
+    private readonly string
+        _requiredPermission;
+
+    /*
+     * STEP240FEB_SHARED_LIVE_RECIPIENT_AUTHORITY
+     *
+     * The authority calculation is shared by Change Reviews and
+     * Scheduled Reviews. The caller supplies the canonical action
+     * permission; target membership, provider delegation, role
+     * expansion, external-grant ceilings, and subject authority
+     * continue to be evaluated from live control-plane state.
+     */
+    public ComplianceOperationsRecipientAuthority(
+        ArtyDbContext controlDb,
+        string requiredPermission)
     {
         _controlDb =
             controlDb ??
             throw new ArgumentNullException(
                 nameof(controlDb));
+
+        _requiredPermission =
+            !string.IsNullOrWhiteSpace(
+                requiredPermission)
+                ? requiredPermission
+                : throw new ArgumentException(
+                    "A canonical Compliance Operations permission is required.",
+                    nameof(requiredPermission));
     }
 
     public async Task<IReadOnlyList<Guid>>
@@ -284,7 +304,7 @@ public sealed class
             return false;
         }
 
-        return HasSubjectViewAuthority(
+        return HasSubjectAuthority(
             AccessPath.DirectMember,
             designation:
                 null,
@@ -428,7 +448,7 @@ public sealed class
             }
 
             if (
-                HasSubjectViewAuthority(
+                HasSubjectAuthority(
                     AccessPath.ProviderDelegated,
                     grant.Designation,
                     grant.Role
@@ -444,14 +464,24 @@ public sealed class
 
         return false;
     }
+    private bool HasSubjectAuthority(
+        AccessPath accessPath,
+        AccessDesignation? designation,
+        IEnumerable<string> rolePermissions,
+        string subject) =>
+        HasSubjectAuthorityForPermission(
+            accessPath,
+            designation,
+            rolePermissions,
+            _requiredPermission,
+            subject);
 
-    internal static bool
-        HasSubjectViewAuthority(
-            AccessPath accessPath,
-            AccessDesignation? designation,
-            IEnumerable<string>
-                rolePermissions,
-            string subject)
+    internal static bool HasSubjectAuthorityForPermission(
+        AccessPath accessPath,
+        AccessDesignation? designation,
+        IEnumerable<string> rolePermissions,
+        string requiredPermission,
+        string subject)
     {
         var effectivePermissions =
             AccessPermissionPolicy.Apply(
@@ -462,7 +492,37 @@ public sealed class
         return ComplianceOperationsPermissionCatalog
             .CanAccessSubject(
                 effectivePermissions,
-                P.ChangeReviews.View,
+                requiredPermission,
                 subject);
     }
+}
+
+/*
+ * Compatibility façade for the established Change Review call sites.
+ * Existing behavior remains ChangeReviews.View.
+ */
+public sealed class
+    ComplianceChangeReviewRecipientAuthority
+    : ComplianceOperationsRecipientAuthority
+{
+    public ComplianceChangeReviewRecipientAuthority(
+        ArtyDbContext controlDb)
+        : base(
+            controlDb,
+            P.ChangeReviews.View)
+    {
+    }
+
+    internal static bool
+        HasSubjectViewAuthority(
+            AccessPath accessPath,
+            AccessDesignation? designation,
+            IEnumerable<string> rolePermissions,
+            string subject) =>
+        HasSubjectAuthorityForPermission(
+            accessPath,
+            designation,
+            rolePermissions,
+            P.ChangeReviews.View,
+            subject);
 }
