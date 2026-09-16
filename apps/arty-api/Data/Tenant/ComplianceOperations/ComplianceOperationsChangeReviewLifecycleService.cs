@@ -38,6 +38,52 @@ public sealed record
         string? Reason);
 
 public sealed record
+    AssociateComplianceChangeReviewRemediationCommand(
+        Guid TargetOrganizationId,
+        Guid ChangeReviewId,
+        Guid ExpectedConcurrencyToken,
+        string LinkedWorkKind,
+        Guid LinkedWorkId);
+
+public sealed record
+    ManageComplianceChangeReviewSupportCaseCommand(
+        Guid TargetOrganizationId,
+        Guid ChangeReviewId,
+        Guid ExpectedConcurrencyToken,
+        string? SupportCaseReference,
+        string? SupportCaseUrl);
+
+public sealed record
+    BulkApproveComplianceChangeReviewItemCommand(
+        Guid ChangeReviewId,
+        Guid ExpectedConcurrencyToken,
+        string? Reason);
+
+public sealed record
+    BulkApproveComplianceChangeReviewsCommand(
+        Guid TargetOrganizationId,
+        IReadOnlyList<
+            BulkApproveComplianceChangeReviewItemCommand>
+            Items);
+
+public sealed record
+    BulkApproveComplianceChangeReviewItemResult(
+        Guid ChangeReviewId,
+        bool Succeeded,
+        ComplianceChangeReviewLifecycleResult? Review,
+        int? ErrorStatusCode,
+        string? ErrorCode,
+        string? Error);
+
+public sealed record
+    BulkApproveComplianceChangeReviewsResult(
+        int RequestedCount,
+        int SucceededCount,
+        int FailedCount,
+        IReadOnlyList<
+            BulkApproveComplianceChangeReviewItemResult>
+            Items);
+public sealed record
     ComplianceChangeReviewLifecycleResult(
         Guid ChangeReviewId,
         string FriendlyNumber,
@@ -47,7 +93,9 @@ public sealed record
         DateTime? ResolvedAtUtc,
         Guid? AssignedReviewerUserId,
         string? LinkedWorkKind,
-        Guid? LinkedWorkId);
+        Guid? LinkedWorkId,
+        string? SupportCaseReference,
+        string? SupportCaseUrl);
 
 public sealed class
     ComplianceOperationsChangeReviewLifecycleException
@@ -92,6 +140,14 @@ public sealed class
 {
     private const int MaximumReasonLength =
         4000;
+    private const int MaximumBulkApprovalItems =
+        100;
+
+    private const int MaximumSupportCaseReferenceLength =
+        500;
+
+    private const int MaximumSupportCaseUrlLength =
+        2000;
 
     private readonly ICurrentSecurityContext
         _securityContext;
@@ -340,6 +396,10 @@ public sealed class
                 "Declining a Change Review requires a linked remediation record.");
         }
 
+        // STEP240EDB_DECLINE_REMEDIATION_PERMISSION
+        RequireRemediationViewPermission(
+            authorized.Current,
+            linkedWorkKind);
         await RequireOpenRemediationAsync(
             db,
             linkedWorkKind,
@@ -517,6 +577,10 @@ public sealed class
             NormalizeLinkedWorkKind(
                 authorized.Review.LinkedWorkKind);
 
+        // STEP240EDB_RESOLVE_REMEDIATION_PERMISSION
+        RequireRemediationViewPermission(
+            authorized.Current,
+            linkedWorkKind);
         await RequireClosedRemediationAsync(
             db,
             linkedWorkKind,
@@ -579,6 +643,410 @@ public sealed class
             authorized.Review);
     }
 
+    // STEP240EDB_BULK_APPROVAL
+    public async Task<
+        BulkApproveComplianceChangeReviewsResult>
+        BulkApproveAsync(
+            TenantDbContext db,
+            BulkApproveComplianceChangeReviewsCommand command,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        ArgumentNullException.ThrowIfNull(command);
+
+        if (command.TargetOrganizationId == Guid.Empty)
+        {
+            throw Validation(
+                "change-review.bulk.target-required",
+                "A target Organization is required.");
+        }
+
+        if (
+            command.Items is null ||
+            command.Items.Count == 0)
+        {
+            throw Validation(
+                "change-review.bulk.items-required",
+                "Bulk approval requires at least one Change Review.");
+        }
+
+        if (
+            command.Items.Count >
+            MaximumBulkApprovalItems)
+        {
+            throw Validation(
+                "change-review.bulk.too-many-items",
+                $"Bulk approval cannot exceed {MaximumBulkApprovalItems} Change Reviews per request.");
+        }
+
+        // STEP240EDD2_DUPLICATE_BULK_ID_GUARD
+        var duplicateReviewId =
+            command.Items
+                .GroupBy(
+                    item =>
+                        item.ChangeReviewId)
+                .FirstOrDefault(
+                    group =>
+                        group.Count() > 1)?
+                .Key;
+
+        if (duplicateReviewId.HasValue)
+        {
+            throw Validation(
+                "change-review.bulk.duplicate-item",
+                $"Change Review '{duplicateReviewId.Value:D}' appears more than once in the bulk request.");
+        }
+        var current =
+            await _securityContext
+                .GetCurrentAsync(
+                    cancellationToken);
+
+        if (current is null)
+        {
+            throw new
+                ComplianceOperationsChangeReviewLifecycleException(
+                    StatusCodes.Status401Unauthorized,
+                    "change-review.security.context-required",
+                    "An active security context is required.");
+        }
+
+        var target =
+            new ComplianceOperationsTarget(
+                ComplianceOperationsTarget.Organization,
+                command.TargetOrganizationId);
+
+        if (
+            !ComplianceOperationsTargetPolicy
+                .CanOperate(
+                    current,
+                    target,
+                    current.Permissions,
+                    P.ChangeReviews.BulkApprove))
+        {
+            throw Forbidden(
+                "change-review.bulk.security.target-denied",
+                "The active security context is not authorized for bulk Change Review approval.");
+        }
+
+        var results =
+            new List<
+                BulkApproveComplianceChangeReviewItemResult>(
+                    command.Items.Count);
+
+        var succeeded =
+            0;
+
+        foreach (var item in command.Items)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            try
+            {
+                var review =
+                    await ApproveAsync(
+                        db,
+                        new ApproveComplianceChangeReviewCommand(
+                            command.TargetOrganizationId,
+                            item.ChangeReviewId,
+                            item.ExpectedConcurrencyToken,
+                            item.Reason),
+                        cancellationToken);
+
+                results.Add(
+                    new
+                        BulkApproveComplianceChangeReviewItemResult(
+                            item.ChangeReviewId,
+                            Succeeded:
+                                true,
+                            Review:
+                                review,
+                            ErrorStatusCode:
+                                null,
+                            ErrorCode:
+                                null,
+                            Error:
+                                null));
+
+                succeeded++;
+            }
+            catch (
+                ComplianceOperationsChangeReviewLifecycleException
+                    exception)
+            {
+                results.Add(
+                    new
+                        BulkApproveComplianceChangeReviewItemResult(
+                            item.ChangeReviewId,
+                            Succeeded:
+                                false,
+                            Review:
+                                null,
+                            ErrorStatusCode:
+                                exception.StatusCode,
+                            ErrorCode:
+                                exception.Code,
+                            Error:
+                                exception.Message));
+            }
+            finally
+            {
+                /*
+                 * Every item is its own persistence decision.
+                 * A failed/stale item cannot leave tracked mutation
+                 * state that affects a later item in the same batch.
+                 */
+                db.ChangeTracker.Clear();
+            }
+        }
+
+        return new(
+            RequestedCount:
+                command.Items.Count,
+            SucceededCount:
+                succeeded,
+            FailedCount:
+                command.Items.Count -
+                succeeded,
+            Items:
+                results.AsReadOnly());
+    }
+
+    // STEP240EDB_REMEDIATION_ASSOCIATION
+    public async Task<
+        ComplianceChangeReviewLifecycleResult>
+        AssociateRemediationAsync(
+            TenantDbContext db,
+            AssociateComplianceChangeReviewRemediationCommand
+                command,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        ArgumentNullException.ThrowIfNull(command);
+
+        var authorized =
+            await RequireReviewAsync(
+                db,
+                command.TargetOrganizationId,
+                command.ChangeReviewId,
+                P.ChangeReviews.Decline,
+                cancellationToken);
+
+        RequireConcurrency(
+            authorized.Review,
+            command.ExpectedConcurrencyToken);
+
+        var pending =
+            string.Equals(
+                authorized.Review.Status,
+                ComplianceOperationsChangeReviewStatuses
+                    .Pending,
+                StringComparison.Ordinal);
+
+        var declined =
+            string.Equals(
+                authorized.Review.Status,
+                ComplianceOperationsChangeReviewStatuses
+                    .Declined,
+                StringComparison.Ordinal) &&
+            !authorized.Review.ResolvedAtUtc.HasValue;
+
+        if (!pending && !declined)
+        {
+            throw Conflict(
+                "change-review.linked-work.invalid-state",
+                "Remediation can be associated only with a pending or unresolved declined Change Review.");
+        }
+
+        var linkedWorkKind =
+            NormalizeLinkedWorkKind(
+                command.LinkedWorkKind);
+
+        if (command.LinkedWorkId == Guid.Empty)
+        {
+            throw Validation(
+                "change-review.linked-work.required",
+                "A remediation record identifier is required.");
+        }
+
+        RequireRemediationViewPermission(
+            authorized.Current,
+            linkedWorkKind);
+
+        await RequireOpenRemediationAsync(
+            db,
+            linkedWorkKind,
+            command.LinkedWorkId,
+            cancellationToken);
+
+        var hasExisting =
+            !string.IsNullOrWhiteSpace(
+                authorized.Review.LinkedWorkKind) ||
+            authorized.Review.LinkedWorkId.HasValue;
+
+        var sameExisting =
+            hasExisting &&
+            string.Equals(
+                authorized.Review.LinkedWorkKind,
+                linkedWorkKind,
+                StringComparison.Ordinal) &&
+            authorized.Review.LinkedWorkId ==
+                command.LinkedWorkId;
+
+        if (sameExisting)
+        {
+            return Project(
+                authorized.Review);
+        }
+
+        if (declined && hasExisting)
+        {
+            throw Conflict(
+                "change-review.linked-work.conflict",
+                "A declined Change Review cannot replace its remediation association.");
+        }
+
+        var previousLinkedWorkKind =
+            authorized.Review.LinkedWorkKind;
+
+        var previousLinkedWorkId =
+            authorized.Review.LinkedWorkId;
+
+        var now =
+            DateTime.UtcNow;
+
+        authorized.Review.LinkedWorkKind =
+            linkedWorkKind;
+
+        authorized.Review.LinkedWorkId =
+            command.LinkedWorkId;
+
+        Touch(
+            authorized.Review,
+            now);
+
+        AddEvent(
+            db,
+            authorized.Review,
+            authorized.Current,
+            ComplianceOperationsChangeReviewEventTypes
+                .LinkedWorkAssociated,
+            reason:
+                null,
+            details:
+                new
+                {
+                    previousLinkedWorkKind,
+                    previousLinkedWorkId,
+                    linkedWorkKind,
+                    linkedWorkId =
+                        command.LinkedWorkId
+                },
+            now);
+
+        await SaveAsync(
+            db,
+            cancellationToken);
+
+        return Project(
+            authorized.Review);
+    }
+
+    // STEP240EDB_SUPPORT_CASE_MANAGEMENT
+    public async Task<
+        ComplianceChangeReviewLifecycleResult>
+        ManageSupportCaseAsync(
+            TenantDbContext db,
+            ManageComplianceChangeReviewSupportCaseCommand
+                command,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        ArgumentNullException.ThrowIfNull(command);
+
+        var authorized =
+            await RequireReviewAsync(
+                db,
+                command.TargetOrganizationId,
+                command.ChangeReviewId,
+                P.ChangeReviews.ManageSupportCase,
+                cancellationToken);
+
+        RequireConcurrency(
+            authorized.Review,
+            command.ExpectedConcurrencyToken);
+
+        var supportCaseReference =
+            NormalizeOptionalText(
+                command.SupportCaseReference,
+                MaximumSupportCaseReferenceLength,
+                "change-review.support-case.reference-too-long",
+                "Support case reference");
+
+        var supportCaseUrl =
+            NormalizeSupportCaseUrl(
+                command.SupportCaseUrl);
+
+        if (
+            string.Equals(
+                authorized.Review.SupportCaseReference,
+                supportCaseReference,
+                StringComparison.Ordinal) &&
+            string.Equals(
+                authorized.Review.SupportCaseUrl,
+                supportCaseUrl,
+                StringComparison.Ordinal))
+        {
+            return Project(
+                authorized.Review);
+        }
+
+        var previousSupportCaseReference =
+            authorized.Review.SupportCaseReference;
+
+        var previousSupportCaseUrl =
+            authorized.Review.SupportCaseUrl;
+
+        var now =
+            DateTime.UtcNow;
+
+        authorized.Review.SupportCaseReference =
+            supportCaseReference;
+
+        authorized.Review.SupportCaseUrl =
+            supportCaseUrl;
+
+        Touch(
+            authorized.Review,
+            now);
+
+        AddEvent(
+            db,
+            authorized.Review,
+            authorized.Current,
+            ComplianceOperationsChangeReviewEventTypes
+                .SupportCaseAssociated,
+            reason:
+                null,
+            details:
+                new
+                {
+                    previousSupportCaseReference,
+                    previousSupportCaseUrl,
+                    supportCaseReference,
+                    supportCaseUrl,
+                    cleared =
+                        supportCaseReference is null &&
+                        supportCaseUrl is null
+                },
+            now);
+
+        await SaveAsync(
+            db,
+            cancellationToken);
+
+        return Project(
+            authorized.Review);
+    }
     private async Task<AuthorizedReview>
         RequireReviewAsync(
             TenantDbContext db,
@@ -751,14 +1219,10 @@ public sealed class
                 StringComparison.Ordinal))
         {
             var poam =
-                await db
-                    .Set<AssessmentPoamItem>()
-                    .AsNoTracking()
-                    .SingleOrDefaultAsync(
-                        value =>
-                            value.Id ==
-                                linkedWorkId,
-                        cancellationToken);
+                await LoadActivePoamItemAsync(
+                    db,
+                    linkedWorkId,
+                    cancellationToken);
 
             if (poam is null)
             {
@@ -864,14 +1328,10 @@ public sealed class
                 StringComparison.Ordinal))
         {
             var poam =
-                await db
-                    .Set<AssessmentPoamItem>()
-                    .AsNoTracking()
-                    .SingleOrDefaultAsync(
-                        value =>
-                            value.Id ==
-                                linkedWorkId,
-                        cancellationToken);
+                await LoadActivePoamItemAsync(
+                    db,
+                    linkedWorkId,
+                    cancellationToken);
 
             if (
                 poam is null ||
@@ -893,6 +1353,128 @@ public sealed class
             "The linked remediation type is not supported.");
     }
 
+    // STEP240EDD2_ACTIVE_POAM_REMEDIATION
+    private static async Task<AssessmentPoamItem?>
+        LoadActivePoamItemAsync(
+            TenantDbContext db,
+            Guid poamItemId,
+            CancellationToken cancellationToken)
+    {
+        return await (
+                from item in
+                    db.Set<AssessmentPoamItem>()
+                        .AsNoTracking()
+                join plan in
+                    db.Set<AssessmentPoamPlan>()
+                        .AsNoTracking()
+                    on item.PlanId equals plan.Id
+                where
+                    item.Id == poamItemId &&
+                    !item.IsArchived &&
+                    !plan.IsArchived
+                select item)
+            .SingleOrDefaultAsync(
+                cancellationToken);
+    }
+    private static void
+        RequireRemediationViewPermission(
+            ActiveSecurityContext current,
+            string linkedWorkKind)
+    {
+        var permission =
+            linkedWorkKind switch
+            {
+                ComplianceOperationsLinkedWorkKinds
+                    .Task =>
+                    ArtyPermissions.Work.View,
+
+                ComplianceOperationsLinkedWorkKinds
+                    .Finding =>
+                    ArtyPermissions.Finding.View,
+
+                ComplianceOperationsLinkedWorkKinds
+                    .Poam =>
+                    ArtyPermissions.Poam.View,
+
+                _ =>
+                    null
+            };
+
+        if (
+            permission is null ||
+            !current.Permissions.Contains(
+                permission))
+        {
+            throw Forbidden(
+                "change-review.linked-work.permission-denied",
+                "The active security context cannot access the selected remediation domain.");
+        }
+    }
+
+    private static string?
+        NormalizeOptionalText(
+            string? value,
+            int maximumLength,
+            string errorCode,
+            string fieldName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        var normalized =
+            value.Trim();
+
+        if (normalized.Length > maximumLength)
+        {
+            throw Validation(
+                errorCode,
+                $"{fieldName} cannot exceed {maximumLength} characters.");
+        }
+
+        return normalized;
+    }
+
+    private static string?
+        NormalizeSupportCaseUrl(
+            string? value)
+    {
+        var normalized =
+            NormalizeOptionalText(
+                value,
+                MaximumSupportCaseUrlLength,
+                "change-review.support-case.url-too-long",
+                "Support case URL");
+
+        if (normalized is null)
+        {
+            return null;
+        }
+
+        if (
+            !Uri.TryCreate(
+                normalized,
+                UriKind.Absolute,
+                out var uri) ||
+            (
+                !string.Equals(
+                    uri.Scheme,
+                    Uri.UriSchemeHttps,
+                    StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(
+                    uri.Scheme,
+                    Uri.UriSchemeHttp,
+                    StringComparison.OrdinalIgnoreCase)
+            ))
+        {
+            throw Validation(
+                "change-review.support-case.url-invalid",
+                "Support case URL must be an absolute HTTP or HTTPS URL.");
+        }
+
+        return normalized;
+    }
     private static async Task<bool>
         MarkOwnNotificationReadAsync(
             TenantDbContext db,
@@ -1195,7 +1777,9 @@ public sealed class
             review.ResolvedAtUtc,
             review.AssignedReviewerUserId,
             review.LinkedWorkKind,
-            review.LinkedWorkId);
+            review.LinkedWorkId,
+            review.SupportCaseReference,
+            review.SupportCaseUrl);
 
     private static
         ComplianceOperationsChangeReviewLifecycleException

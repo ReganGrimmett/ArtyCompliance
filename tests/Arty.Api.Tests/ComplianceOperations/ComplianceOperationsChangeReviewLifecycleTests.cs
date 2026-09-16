@@ -821,7 +821,10 @@ public sealed class
                     P.Workspace.View,
                     P.ChangeReviews.View,
                     P.Users.View,
-                    P.Users.ReviewChanges
+                    P.Users.ReviewChanges,
+                    ArtyPermissions.Work.View,
+                    ArtyPermissions.Finding.View,
+                    ArtyPermissions.Poam.View
                 },
                 StringComparer.Ordinal);
 

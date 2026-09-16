@@ -23,6 +23,26 @@ public static class
                 .EnforceTargetOrganizationBoundary();
 
         group.MapPost(
+                "/bulk-approve",
+                BulkApproveAsync)
+            .RequirePermission(
+                ArtyPermissions.ComplianceOperations
+                    .ChangeReviews.BulkApprove);
+
+        group.MapPut(
+                "/{changeReviewId:guid}/remediation",
+                AssociateRemediationAsync)
+            .RequirePermission(
+                ArtyPermissions.ComplianceOperations
+                    .ChangeReviews.Decline);
+
+        group.MapPut(
+                "/{changeReviewId:guid}/support-case",
+                ManageSupportCaseAsync)
+            .RequirePermission(
+                ArtyPermissions.ComplianceOperations
+                    .ChangeReviews.ManageSupportCase);
+        group.MapPost(
                 "/{changeReviewId:guid}/viewed",
                 ViewedAsync)
             .RequirePermission(
@@ -56,6 +76,135 @@ public static class
                     .ChangeReviews.Decline);
     }
 
+    private static Task<IResult>
+        BulkApproveAsync(
+            Guid organizationId,
+            BulkApproveComplianceChangeReviewsRequest request,
+            ComplianceOperationsAccessService
+                accessService,
+            TenantDbContextResolver resolver,
+            CancellationToken cancellationToken)
+    {
+        var items =
+            (request.Items ??
+                Array.Empty<
+                    BulkApproveComplianceChangeReviewItemRequest>())
+            .Select(
+                item =>
+                    new
+                        BulkApproveComplianceChangeReviewItemCommand(
+                            item.ChangeReviewId,
+                            item.ExpectedConcurrencyToken,
+                            item.Reason))
+            .ToArray();
+
+        return ExecuteAuthorizedAsync(
+            organizationId,
+            ArtyPermissions.ComplianceOperations
+                .ChangeReviews.BulkApprove,
+            accessService,
+            resolver,
+            (
+                db,
+                verifiedSecurity,
+                token) =>
+            {
+                var service =
+                    new
+                        ComplianceOperationsChangeReviewLifecycleService(
+                            verifiedSecurity);
+
+                return service.BulkApproveAsync(
+                    db,
+                    new BulkApproveComplianceChangeReviewsCommand(
+                        organizationId,
+                        items),
+                    token);
+            },
+            cancellationToken);
+    }
+
+    private static Task<IResult>
+        AssociateRemediationAsync(
+            Guid organizationId,
+            Guid changeReviewId,
+            AssociateComplianceChangeReviewRemediationRequest
+                request,
+            ComplianceOperationsAccessService
+                accessService,
+            TenantDbContextResolver resolver,
+            CancellationToken cancellationToken)
+    {
+        return ExecuteAuthorizedAsync(
+            organizationId,
+            ArtyPermissions.ComplianceOperations
+                .ChangeReviews.Decline,
+            accessService,
+            resolver,
+            (
+                db,
+                verifiedSecurity,
+                token) =>
+            {
+                var service =
+                    new
+                        ComplianceOperationsChangeReviewLifecycleService(
+                            verifiedSecurity);
+
+                return service.AssociateRemediationAsync(
+                    db,
+                    new
+                        AssociateComplianceChangeReviewRemediationCommand(
+                            organizationId,
+                            changeReviewId,
+                            request.ExpectedConcurrencyToken,
+                            request.LinkedWorkKind,
+                            request.LinkedWorkId),
+                    token);
+            },
+            cancellationToken);
+    }
+
+    private static Task<IResult>
+        ManageSupportCaseAsync(
+            Guid organizationId,
+            Guid changeReviewId,
+            ManageComplianceChangeReviewSupportCaseRequest
+                request,
+            ComplianceOperationsAccessService
+                accessService,
+            TenantDbContextResolver resolver,
+            CancellationToken cancellationToken)
+    {
+        return ExecuteAuthorizedAsync(
+            organizationId,
+            ArtyPermissions.ComplianceOperations
+                .ChangeReviews.ManageSupportCase,
+            accessService,
+            resolver,
+            (
+                db,
+                verifiedSecurity,
+                token) =>
+            {
+                var service =
+                    new
+                        ComplianceOperationsChangeReviewLifecycleService(
+                            verifiedSecurity);
+
+                return service.ManageSupportCaseAsync(
+                    db,
+                    new
+                        ManageComplianceChangeReviewSupportCaseCommand(
+                            organizationId,
+                            changeReviewId,
+                            request.ExpectedConcurrencyToken,
+                            request.SupportCaseReference,
+                            request.SupportCaseUrl),
+                    token);
+            },
+            cancellationToken);
+    }
     private static Task<IResult>
         ViewedAsync(
             Guid organizationId,
@@ -207,7 +356,7 @@ public static class
     }
 
     private static async Task<IResult>
-        ExecuteAuthorizedAsync(
+        ExecuteAuthorizedAsync<TResult>(
             Guid organizationId,
             string permission,
             ComplianceOperationsAccessService
@@ -218,7 +367,7 @@ public static class
                 ICurrentSecurityContext,
                 CancellationToken,
                 Task<
-                    ComplianceChangeReviewLifecycleResult>>
+                    TResult>>
                 operation,
             CancellationToken cancellationToken)
     {
@@ -352,6 +501,29 @@ public static class
     }
 }
 
+public sealed record
+    BulkApproveComplianceChangeReviewsRequest(
+        IReadOnlyList<
+            BulkApproveComplianceChangeReviewItemRequest>?
+            Items);
+
+public sealed record
+    BulkApproveComplianceChangeReviewItemRequest(
+        Guid ChangeReviewId,
+        Guid ExpectedConcurrencyToken,
+        string? Reason);
+
+public sealed record
+    AssociateComplianceChangeReviewRemediationRequest(
+        Guid ExpectedConcurrencyToken,
+        string LinkedWorkKind,
+        Guid LinkedWorkId);
+
+public sealed record
+    ManageComplianceChangeReviewSupportCaseRequest(
+        Guid ExpectedConcurrencyToken,
+        string? SupportCaseReference,
+        string? SupportCaseUrl);
 public sealed record
     ApproveComplianceChangeReviewRequest(
         Guid ExpectedConcurrencyToken,
