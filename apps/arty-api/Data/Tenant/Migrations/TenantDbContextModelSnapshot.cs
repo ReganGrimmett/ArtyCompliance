@@ -1604,6 +1604,14 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<string>("AttestationJson")
                         .HasColumnType("jsonb");
 
+                    b.Property<string>("AttestationSnapshotFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<int?>("AttestationSnapshotSchemaVersion")
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("AttestedAccessGrantId")
                         .HasColumnType("uuid");
 
@@ -1823,6 +1831,13 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("character varying(4000)");
 
+                    b.Property<Guid?>("LinkedWorkId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("LinkedWorkKind")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<Guid>("ScheduledReviewId")
                         .HasColumnType("uuid");
 
@@ -1875,7 +1890,11 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.ToTable("compliance_scheduled_review_items", null, t =>
                         {
-                            t.HasCheckConstraint("CK_compliance_scheduled_review_items_disposition", "\"Disposition\" IN ('Pending','Approved','Rejected','NotApplicable')");
+                            t.HasCheckConstraint("CK_compliance_scheduled_review_items_disposition", "\"Disposition\" IN ('Pending','Approved','Exception')");
+
+                            t.HasCheckConstraint("CK_compliance_scheduled_review_items_exception_reason", "\"Disposition\" <> 'Exception' OR NULLIF(BTRIM(\"DispositionReason\"), '') IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_compliance_scheduled_review_items_remediation", "(\"LinkedWorkKind\" IS NULL AND \"LinkedWorkId\" IS NULL) OR (\"Disposition\" = 'Exception' AND \"LinkedWorkKind\" IN ('Task','Finding','POAM') AND \"LinkedWorkId\" IS NOT NULL)");
                         });
                 });
 

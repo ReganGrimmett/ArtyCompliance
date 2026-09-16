@@ -1975,5 +1975,6 @@ Arty.Api.Endpoints.ComplianceMicrosoftGraphChangeNotificationEndpoints.MapCompli
 
 app.MapComplianceOperationsChangeReviewEndpoints();
 
+app.MapComplianceOperationsScheduledReviewEndpoints();
 app.Run();
 public partial class Program { }

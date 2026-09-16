@@ -26,8 +26,7 @@ public static class ComplianceOperationsScheduledReviewItemDispositions
 {
     public const string Pending = "Pending";
     public const string Approved = "Approved";
-    public const string Rejected = "Rejected";
-    public const string NotApplicable = "NotApplicable";
+    public const string Exception = "Exception";
 
     public static IReadOnlySet<string> All { get; } =
         new HashSet<string>(
@@ -35,13 +34,12 @@ public static class ComplianceOperationsScheduledReviewItemDispositions
             {
                 Pending,
                 Approved,
-                Rejected,
-                NotApplicable
+                Exception
             },
             StringComparer.Ordinal);
 
     public static bool IsTerminal(string? value) =>
-        value is Approved or Rejected or NotApplicable;
+        value is Approved or Exception;
 }
 
 public static class ComplianceOperationsScheduledReviewEventTypes
@@ -287,6 +285,18 @@ public sealed class ComplianceScheduledReview
 
     public DateTime? AttestedAtUtc { get; set; }
 
+    /*
+     * Canonical immutable Compliance Review Snapshot.
+     *
+     * AttestationJson contains the exact completed review, frozen
+     * source evidence, final item decisions, remediation references,
+     * configured routing provenance, and attesting actor context.
+     * The SHA-256 fingerprint allows immutable integrity verification.
+     */
+    public int? AttestationSnapshotSchemaVersion { get; set; }
+
+    public string? AttestationSnapshotFingerprint { get; set; }
+
     public string? AttestationJson { get; set; }
 
     public Guid ConcurrencyToken { get; set; } =
@@ -341,6 +351,18 @@ public sealed class ComplianceScheduledReviewItem
     public string? DispositionReason { get; set; }
 
     public string? DispositionDetailsJson { get; set; }
+
+    /*
+     * Optional remediation association for an Exception decision.
+     *
+     * This is intentionally an association to an existing canonical
+     * Task, Finding, or POA&M item. Scheduled Reviews are not
+     * assessment-scoped and therefore do not synthesize an Assessment
+     * merely to create assessment-owned remediation records.
+     */
+    public string? LinkedWorkKind { get; set; }
+
+    public Guid? LinkedWorkId { get; set; }
 
     public Guid? DispositionByUserId { get; set; }
 

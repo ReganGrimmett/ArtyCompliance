@@ -341,6 +341,12 @@ public static class
 
                     entity.Property(
                             value =>
+                                value.AttestationSnapshotFingerprint)
+                        .HasMaxLength(64)
+                        .IsFixedLength();
+
+                    entity.Property(
+                            value =>
                                 value.AttestationJson)
                         .HasColumnType(
                             "jsonb");
@@ -416,7 +422,15 @@ public static class
                         {
                             table.HasCheckConstraint(
                                 "CK_compliance_scheduled_review_items_disposition",
-                                "\"Disposition\" IN ('Pending','Approved','Rejected','NotApplicable')");
+                                "\"Disposition\" IN ('Pending','Approved','Exception')");
+
+                            table.HasCheckConstraint(
+                                "CK_compliance_scheduled_review_items_exception_reason",
+                                "\"Disposition\" <> 'Exception' OR NULLIF(BTRIM(\"DispositionReason\"), '') IS NOT NULL");
+
+                            table.HasCheckConstraint(
+                                "CK_compliance_scheduled_review_items_remediation",
+                                "(\"LinkedWorkKind\" IS NULL AND \"LinkedWorkId\" IS NULL) OR (\"Disposition\" = 'Exception' AND \"LinkedWorkKind\" IN ('Task','Finding','POAM') AND \"LinkedWorkId\" IS NOT NULL)");
                         });
 
                     entity.HasKey(
@@ -464,6 +478,11 @@ public static class
                                 value.DispositionDetailsJson)
                         .HasColumnType(
                             "jsonb");
+
+                    entity.Property(
+                            value =>
+                                value.LinkedWorkKind)
+                        .HasMaxLength(50);
 
                     entity.Property(
                             value =>
