@@ -1592,6 +1592,540 @@ namespace Arty.Api.Data.Tenant.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AssignedReviewerUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AttestationJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid?>("AttestedAccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AttestedAccessPath")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("AttestedActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("AttestedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("AttestedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AttestedDesignation")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DueAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FriendlyNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("GeneratedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("OccurrenceKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ResponsibilityArea")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<Guid>("ReviewScheduleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ReviewTemplateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ScheduleVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ScheduledForUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ScopeKey")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime?>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TemplateVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignedReviewerUserId");
+
+                    b.HasIndex("ScheduleVersionId");
+
+                    b.HasIndex("TemplateVersionId");
+
+                    b.HasIndex("TargetOrganizationId", "FriendlyNumber")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "ReviewScheduleId", "OccurrenceKey")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "Status", "DueAtUtc");
+
+                    b.ToTable("compliance_scheduled_reviews", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_compliance_scheduled_reviews_status", "\"Status\" IN ('Pending','InProgress','Completed','Cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReviewEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("DetailsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("ScheduledReviewId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ScheduledReviewItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ScheduledReviewId");
+
+                    b.HasIndex("ScheduledReviewItemId");
+
+                    b.HasIndex("TargetOrganizationId", "ScheduledReviewId", "OccurredAtUtc");
+
+                    b.ToTable("compliance_scheduled_review_events", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_compliance_scheduled_review_events_type", "\"EventType\" IN ('Generated','Viewed','ItemDispositioned','BulkDispositioned','Attested','Cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReviewItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Disposition")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime?>("DispositionAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DispositionByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DispositionDetailsJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("DispositionReason")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("ScheduledReviewId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ScopeKey")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("SnapshotFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("SnapshotJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("SnapshotSchemaVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SourceConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SourceVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SubjectKind")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<Guid>("SubjectObjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ScheduledReviewId");
+
+                    b.HasIndex("TargetOrganizationId", "ScheduledReviewId", "Disposition");
+
+                    b.HasIndex("TargetOrganizationId", "ScheduledReviewId", "SubjectKind", "SubjectObjectId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_compliance_scheduled_review_items_TargetOrganizationId_Sch~1");
+
+                    b.ToTable("compliance_scheduled_review_items", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_compliance_scheduled_review_items_disposition", "\"Disposition\" IN ('Pending','Approved','Rejected','NotApplicable')");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReviewRecipient", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PrincipalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PrincipalKind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("PrincipalOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ResolutionSource")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("ScheduledReviewId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ScheduledReviewId");
+
+                    b.HasIndex("TargetOrganizationId", "ScheduledReviewId", "PrincipalKind", "PrincipalOrganizationId", "PrincipalId")
+                        .IsUnique();
+
+                    b.ToTable("compliance_scheduled_review_recipients", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_compliance_scheduled_review_recipients_kind", "\"PrincipalKind\" IN ('User','Role')");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReviewScheduleCursor", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CurrentScheduleVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("LastEvaluatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastMaterializedOccurrenceAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("NextOccurrenceAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ReviewScheduleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurrentScheduleVersionId");
+
+                    b.HasIndex("TargetOrganizationId", "NextOccurrenceAtUtc");
+
+                    b.HasIndex("TargetOrganizationId", "ReviewScheduleId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_compliance_scheduled_review_schedule_cursors_TargetOrganiz~1");
+
+                    b.ToTable("compliance_scheduled_review_schedule_cursors", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReviewScheduleVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DefinitionFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("DefinitionJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("RecurrenceAnchorUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RecurrenceRule")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("ResponsibilityArea")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<Guid>("ReviewScheduleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ReviewTemplateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ScopeKey")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("SourceSettingsVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TargetOrganizationId", "IsEnabled");
+
+                    b.HasIndex("TargetOrganizationId", "ReviewScheduleId", "DefinitionFingerprint")
+                        .IsUnique()
+                        .HasDatabaseName("IX_compliance_scheduled_review_schedule_versions_TargetOrgani~1");
+
+                    b.HasIndex("TargetOrganizationId", "ReviewScheduleId", "VersionNumber")
+                        .IsUnique()
+                        .HasDatabaseName("IX_compliance_scheduled_review_schedule_versions_TargetOrgani~2");
+
+                    b.ToTable("compliance_scheduled_review_schedule_versions", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReviewTemplateVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DefinitionFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("DefinitionJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("RecurrenceRule")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("ReminderOffsetsDaysJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ResponsibilityArea")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<Guid>("ReviewTemplateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ScopeKey")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("SourceSettingsVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TargetOrganizationId", "IsEnabled");
+
+                    b.HasIndex("TargetOrganizationId", "ReviewTemplateId", "DefinitionFingerprint")
+                        .IsUnique()
+                        .HasDatabaseName("IX_compliance_scheduled_review_template_versions_TargetOrgani~1");
+
+                    b.HasIndex("TargetOrganizationId", "ReviewTemplateId", "VersionNumber")
+                        .IsUnique()
+                        .HasDatabaseName("IX_compliance_scheduled_review_template_versions_TargetOrgani~2");
+
+                    b.ToTable("compliance_scheduled_review_template_versions", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceServiceAccountProfile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -14315,6 +14849,62 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceUser", null)
                         .WithMany()
                         .HasForeignKey("ComplianceUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReview", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReviewScheduleVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ScheduleVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReviewTemplateVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TemplateVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReviewEvent", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReview", null)
+                        .WithMany()
+                        .HasForeignKey("ScheduledReviewId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReviewItem", null)
+                        .WithMany()
+                        .HasForeignKey("ScheduledReviewItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_compliance_scheduled_review_events_compliance_scheduled_re~1");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReviewItem", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReview", null)
+                        .WithMany()
+                        .HasForeignKey("ScheduledReviewId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReviewRecipient", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReview", null)
+                        .WithMany()
+                        .HasForeignKey("ScheduledReviewId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReviewScheduleCursor", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceScheduledReviewScheduleVersion", null)
+                        .WithMany()
+                        .HasForeignKey("CurrentScheduleVersionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

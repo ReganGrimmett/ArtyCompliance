@@ -1,0 +1,405 @@
+namespace Arty.Api.Data.Tenant.ComplianceOperations;
+
+public static class ComplianceOperationsScheduledReviewStatuses
+{
+    public const string Pending = "Pending";
+    public const string InProgress = "InProgress";
+    public const string Completed = "Completed";
+    public const string Cancelled = "Cancelled";
+
+    public static IReadOnlySet<string> All { get; } =
+        new HashSet<string>(
+            new[]
+            {
+                Pending,
+                InProgress,
+                Completed,
+                Cancelled
+            },
+            StringComparer.Ordinal);
+
+    public static bool IsTerminal(string? value) =>
+        value is Completed or Cancelled;
+}
+
+public static class ComplianceOperationsScheduledReviewItemDispositions
+{
+    public const string Pending = "Pending";
+    public const string Approved = "Approved";
+    public const string Rejected = "Rejected";
+    public const string NotApplicable = "NotApplicable";
+
+    public static IReadOnlySet<string> All { get; } =
+        new HashSet<string>(
+            new[]
+            {
+                Pending,
+                Approved,
+                Rejected,
+                NotApplicable
+            },
+            StringComparer.Ordinal);
+
+    public static bool IsTerminal(string? value) =>
+        value is Approved or Rejected or NotApplicable;
+}
+
+public static class ComplianceOperationsScheduledReviewEventTypes
+{
+    public const string Generated = "Generated";
+    public const string Viewed = "Viewed";
+    public const string ItemDispositioned = "ItemDispositioned";
+    public const string BulkDispositioned = "BulkDispositioned";
+    public const string Attested = "Attested";
+    public const string Cancelled = "Cancelled";
+
+    public static IReadOnlySet<string> All { get; } =
+        new HashSet<string>(
+            new[]
+            {
+                Generated,
+                Viewed,
+                ItemDispositioned,
+                BulkDispositioned,
+                Attested,
+                Cancelled
+            },
+            StringComparer.Ordinal);
+}
+
+/*
+ * Immutable materialized version of a configured Review Template.
+ *
+ * Review-template settings remain the authoring surface. A new row is
+ * created only when the normalized template definition fingerprint
+ * changes. Historical Scheduled Reviews retain the exact version used
+ * when they were generated.
+ */
+public sealed class ComplianceScheduledReviewTemplateVersion
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid TargetOrganizationId { get; set; }
+
+    public Guid ReviewTemplateId { get; set; }
+
+    public int SourceSettingsVersion { get; set; }
+
+    public int VersionNumber { get; set; } = 1;
+
+    public string DefinitionFingerprint { get; set; } =
+        string.Empty;
+
+    public string Name { get; set; } =
+        string.Empty;
+
+    public string ScopeKey { get; set; } =
+        string.Empty;
+
+    public string ResponsibilityArea { get; set; } =
+        string.Empty;
+
+    public string RecurrenceRule { get; set; } =
+        string.Empty;
+
+    public string TimeZoneId { get; set; } =
+        "UTC";
+
+    public string ReminderOffsetsDaysJson { get; set; } =
+        "[]";
+
+    public bool IsEnabled { get; set; } = true;
+
+    public string DefinitionJson { get; set; } =
+        "{}";
+
+    public DateTime CreatedAtUtc { get; set; } =
+        DateTime.UtcNow;
+}
+
+/*
+ * Immutable materialized version of a configured Review Schedule.
+ *
+ * Schedule settings may evolve or be disabled without rewriting
+ * historical review occurrences.
+ */
+public sealed class ComplianceScheduledReviewScheduleVersion
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid TargetOrganizationId { get; set; }
+
+    public Guid ReviewScheduleId { get; set; }
+
+    public int SourceSettingsVersion { get; set; }
+
+    public int VersionNumber { get; set; } = 1;
+
+    public string DefinitionFingerprint { get; set; } =
+        string.Empty;
+
+    public string Name { get; set; } =
+        string.Empty;
+
+    public string ScopeKey { get; set; } =
+        string.Empty;
+
+    public string ResponsibilityArea { get; set; } =
+        string.Empty;
+
+    public Guid? ReviewTemplateId { get; set; }
+
+    public string RecurrenceRule { get; set; } =
+        string.Empty;
+
+    public DateTime? RecurrenceAnchorUtc { get; set; }
+
+    public string TimeZoneId { get; set; } =
+        "UTC";
+
+    public bool IsEnabled { get; set; } = true;
+
+    public string DefinitionJson { get; set; } =
+        "{}";
+
+    public DateTime CreatedAtUtc { get; set; } =
+        DateTime.UtcNow;
+}
+
+/*
+ * Mutable operational cursor only.
+ *
+ * Definition history remains immutable above. This row tracks the
+ * currently effective schedule version and recurrence position across
+ * process restarts and worker cycles.
+ */
+public sealed class ComplianceScheduledReviewScheduleCursor
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid TargetOrganizationId { get; set; }
+
+    public Guid ReviewScheduleId { get; set; }
+
+    public Guid CurrentScheduleVersionId { get; set; }
+
+    public DateTime? NextOccurrenceAtUtc { get; set; }
+
+    public DateTime? LastMaterializedOccurrenceAtUtc { get; set; }
+
+    public DateTime? LastEvaluatedAtUtc { get; set; }
+
+    public Guid ConcurrencyToken { get; set; } =
+        Guid.NewGuid();
+
+    public DateTime CreatedAtUtc { get; set; } =
+        DateTime.UtcNow;
+
+    public DateTime UpdatedAtUtc { get; set; } =
+        DateTime.UtcNow;
+}
+
+/*
+ * A generated certification review is historical evidence.
+ *
+ * ReviewScheduleId + OccurrenceKey is the semantic occurrence identity.
+ * ScheduleVersionId and optional TemplateVersionId freeze the exact
+ * definitions used to generate this review.
+ */
+public sealed class ComplianceScheduledReview
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid TargetOrganizationId { get; set; }
+
+    public string FriendlyNumber { get; set; } =
+        string.Empty;
+
+    public Guid ReviewScheduleId { get; set; }
+
+    public Guid ScheduleVersionId { get; set; }
+
+    public Guid? ReviewTemplateId { get; set; }
+
+    public Guid? TemplateVersionId { get; set; }
+
+    public string OccurrenceKey { get; set; } =
+        string.Empty;
+
+    public string Title { get; set; } =
+        string.Empty;
+
+    public string ScopeKey { get; set; } =
+        string.Empty;
+
+    public string ResponsibilityArea { get; set; } =
+        string.Empty;
+
+    public string Status { get; set; } =
+        ComplianceOperationsScheduledReviewStatuses.Pending;
+
+    public Guid? AssignedReviewerUserId { get; set; }
+
+    public DateTime ScheduledForUtc { get; set; }
+
+    public DateTime DueAtUtc { get; set; }
+
+    public DateTime GeneratedAtUtc { get; set; } =
+        DateTime.UtcNow;
+
+    public DateTime? StartedAtUtc { get; set; }
+
+    public DateTime? CompletedAtUtc { get; set; }
+
+    public Guid? AttestedByUserId { get; set; }
+
+    public Guid? AttestedActorOrganizationId { get; set; }
+
+    public string? AttestedAccessPath { get; set; }
+
+    public string? AttestedDesignation { get; set; }
+
+    public Guid? AttestedAccessGrantId { get; set; }
+
+    public DateTime? AttestedAtUtc { get; set; }
+
+    public string? AttestationJson { get; set; }
+
+    public Guid ConcurrencyToken { get; set; } =
+        Guid.NewGuid();
+
+    public DateTime CreatedAtUtc { get; set; } =
+        DateTime.UtcNow;
+
+    public DateTime UpdatedAtUtc { get; set; } =
+        DateTime.UtcNow;
+}
+
+/*
+ * Exact governed-record snapshot included in the certification review.
+ *
+ * There is intentionally no polymorphic FK to inventory tables.
+ * SubjectKind + SubjectObjectId preserves canonical identity while the
+ * immutable snapshot remains review evidence if the live record later
+ * changes or disappears.
+ */
+public sealed class ComplianceScheduledReviewItem
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid TargetOrganizationId { get; set; }
+
+    public Guid ScheduledReviewId { get; set; }
+
+    public string ScopeKey { get; set; } =
+        string.Empty;
+
+    public string SubjectKind { get; set; } =
+        string.Empty;
+
+    public Guid SubjectObjectId { get; set; }
+
+    public int SourceVersion { get; set; }
+
+    public Guid SourceConcurrencyToken { get; set; }
+
+    public int SnapshotSchemaVersion { get; set; } = 1;
+
+    public string SnapshotFingerprint { get; set; } =
+        string.Empty;
+
+    public string SnapshotJson { get; set; } =
+        "{}";
+
+    public string Disposition { get; set; } =
+        ComplianceOperationsScheduledReviewItemDispositions.Pending;
+
+    public string? DispositionReason { get; set; }
+
+    public string? DispositionDetailsJson { get; set; }
+
+    public Guid? DispositionByUserId { get; set; }
+
+    public Guid? ActorOrganizationId { get; set; }
+
+    public string? AccessPath { get; set; }
+
+    public string? Designation { get; set; }
+
+    public Guid? AccessGrantId { get; set; }
+
+    public DateTime? DispositionAtUtc { get; set; }
+
+    public Guid ConcurrencyToken { get; set; } =
+        Guid.NewGuid();
+
+    public DateTime CreatedAtUtc { get; set; } =
+        DateTime.UtcNow;
+
+    public DateTime UpdatedAtUtc { get; set; } =
+        DateTime.UtcNow;
+}
+
+/*
+ * Configured routing provenance.
+ *
+ * As with Change Review, persisted configured principals are not an
+ * authorization grant. Live users will be resolved independently when
+ * notifications are emitted.
+ */
+public sealed class ComplianceScheduledReviewRecipient
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid TargetOrganizationId { get; set; }
+
+    public Guid ScheduledReviewId { get; set; }
+
+    public string PrincipalKind { get; set; } =
+        string.Empty;
+
+    public Guid PrincipalOrganizationId { get; set; }
+
+    public Guid PrincipalId { get; set; }
+
+    public string ResolutionSource { get; set; } =
+        string.Empty;
+
+    public DateTime CreatedAtUtc { get; set; } =
+        DateTime.UtcNow;
+}
+
+/*
+ * Append-only Scheduled Review event/audit history.
+ */
+public sealed class ComplianceScheduledReviewEvent
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid TargetOrganizationId { get; set; }
+
+    public Guid ScheduledReviewId { get; set; }
+
+    public Guid? ScheduledReviewItemId { get; set; }
+
+    public string EventType { get; set; } =
+        string.Empty;
+
+    public Guid? UserId { get; set; }
+
+    public Guid? ActorOrganizationId { get; set; }
+
+    public string? AccessPath { get; set; }
+
+    public string? Designation { get; set; }
+
+    public Guid? AccessGrantId { get; set; }
+
+    public string? Reason { get; set; }
+
+    public string DetailsJson { get; set; } =
+        "{}";
+
+    public DateTime OccurredAtUtc { get; set; } =
+        DateTime.UtcNow;
+}

@@ -68,10 +68,10 @@ public sealed class TargetFriendlyNumberFoundationTests
     }
 
     [Fact]
-    public void RegistryContainsExactlyTheSixCanonicalPrefixes()
+    public void RegistryContainsExactlyTheSevenCanonicalPrefixes()
     {
         Assert.Equal(
-            6,
+            7,
             TargetFriendlyNumberPrefixes.All.Count);
 
         Assert.Equal(
@@ -81,6 +81,7 @@ public sealed class TargetFriendlyNumberFoundationTests
                 "F",
                 "P",
                 "R",
+                "SR",
                 "T",
                 "V"
             },

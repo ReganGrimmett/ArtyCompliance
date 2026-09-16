@@ -16,6 +16,7 @@ public static class TargetFriendlyNumberPrefixes
     public const string Risk = "R";
     public const string Vulnerability = "V";
     public const string ChangeReview = "CR";
+    public const string ScheduledReview = "SR";
 
     public static IReadOnlySet<string> All { get; } =
         new HashSet<string>(
@@ -26,7 +27,8 @@ public static class TargetFriendlyNumberPrefixes
                 Poam,
                 Risk,
                 Vulnerability,
-                ChangeReview
+                ChangeReview,
+                ScheduledReview
             },
             StringComparer.Ordinal);
 }
