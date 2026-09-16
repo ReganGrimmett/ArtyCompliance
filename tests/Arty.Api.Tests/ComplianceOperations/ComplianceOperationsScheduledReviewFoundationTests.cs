@@ -191,7 +191,29 @@ public sealed class
                     .FindProperty(
                         nameof(
                             ComplianceScheduledReviewTemplateVersion
+                                .ScopeFilterJson))!));
+
+        Assert.Equal(
+            "jsonb",
+            ConfiguredColumnType(
+                RequireEntity<
+                        ComplianceScheduledReviewTemplateVersion>(
+                        db)
+                    .FindProperty(
+                        nameof(
+                            ComplianceScheduledReviewTemplateVersion
                                 .DefinitionJson))!));
+
+        Assert.Equal(
+            "jsonb",
+            ConfiguredColumnType(
+                RequireEntity<
+                        ComplianceScheduledReviewScheduleVersion>(
+                        db)
+                    .FindProperty(
+                        nameof(
+                            ComplianceScheduledReviewScheduleVersion
+                                .ScopeFilterJson))!));
 
         Assert.Equal(
             "jsonb",

@@ -294,7 +294,18 @@ public sealed class ComplianceOperationsSettingsFoundationTests
                             ScopeKey = "Users",
                             ResponsibilityArea = "Users",
                             RecurrenceRule = "FREQ=WEEKLY",
+                            RecurrenceAnchorUtc =
+                                new DateTime(
+                                    2026,
+                                    9,
+                                    21,
+                                    13,
+                                    0,
+                                    0,
+                                    DateTimeKind.Utc),
                             TimeZoneId = "UTC",
+                            DueAfterDays = 7,
+                            ScopeFilterJson = "{}",
                             IsEnabled = true
                         }
                     ]
@@ -327,7 +338,18 @@ public sealed class ComplianceOperationsSettingsFoundationTests
                             ScopeKey = "Users",
                             ResponsibilityArea = "Users",
                             RecurrenceRule = "FREQ=HOURLY",
+                            RecurrenceAnchorUtc =
+                                new DateTime(
+                                    2026,
+                                    9,
+                                    21,
+                                    13,
+                                    0,
+                                    0,
+                                    DateTimeKind.Utc),
                             TimeZoneId = "UTC",
+                            DueAfterDays = 7,
+                            ScopeFilterJson = "{}",
                             IsEnabled = true
                         }
                     ]
@@ -488,4 +510,205 @@ public sealed class ComplianceOperationsSettingsFoundationTests
         Assert.Empty(
             value.Schedules);
     }
-}
+
+    [Fact]
+    public void ReviewScheduleRequiresRecurrenceStartDate()
+    {
+        var value =
+            JsonSerializer.SerializeToElement(
+                new ComplianceReviewSchedulesConfiguration
+                {
+                    Schedules =
+                    [
+                        new()
+                        {
+                            Id = Guid.NewGuid(),
+                            Name = "Missing Start",
+                            ScopeKey = "Users",
+                            ResponsibilityArea = "Users",
+                            RecurrenceRule = "FREQ=WEEKLY",
+                            TimeZoneId = "UTC",
+                            DueAfterDays = 7,
+                            ScopeFilterJson = "{}",
+                            IsEnabled = true
+                        }
+                    ]
+                },
+                ComplianceOperationsSettingsDefaults.JsonOptions);
+
+        Assert.Throws<
+            ComplianceOperationsSettingsValidationException>(
+                () =>
+                    ComplianceOperationsSettingsSchema.Normalize(
+                        ComplianceOperationsSettingsSectionKeys
+                            .ReviewSchedules,
+                        value));
+    }
+
+    [Fact]
+    public void ReviewTemplateRequiresRecurrenceStartDate()
+    {
+        var value =
+            JsonSerializer.SerializeToElement(
+                new ComplianceReviewTemplatesConfiguration
+                {
+                    Templates =
+                    [
+                        new()
+                        {
+                            Id = Guid.NewGuid(),
+                            Name = "Missing Start",
+                            ScopeKey = "Users",
+                            ResponsibilityArea = "Users",
+                            RecurrenceRule = "FREQ=WEEKLY",
+                            TimeZoneId = "UTC",
+                            DueAfterDays = 7,
+                            ScopeFilterJson = "{}",
+                            ReminderOffsetsDays = [3],
+                            IsEnabled = true
+                        }
+                    ]
+                },
+                ComplianceOperationsSettingsDefaults.JsonOptions);
+
+        Assert.Throws<
+            ComplianceOperationsSettingsValidationException>(
+                () =>
+                    ComplianceOperationsSettingsSchema.Normalize(
+                        ComplianceOperationsSettingsSectionKeys
+                            .ReviewTemplates,
+                        value));
+    }
+
+    [Fact]
+    public void ScheduledReviewDueAfterDaysCannotBeNegative()
+    {
+        var value =
+            JsonSerializer.SerializeToElement(
+                new ComplianceReviewSchedulesConfiguration
+                {
+                    Schedules =
+                    [
+                        new()
+                        {
+                            Id = Guid.NewGuid(),
+                            Name = "Negative Due",
+                            ScopeKey = "Users",
+                            ResponsibilityArea = "Users",
+                            RecurrenceRule = "FREQ=WEEKLY",
+                            RecurrenceAnchorUtc =
+                                DateTime.UtcNow,
+                            TimeZoneId = "UTC",
+                            DueAfterDays = -1,
+                            ScopeFilterJson = "{}",
+                            IsEnabled = true
+                        }
+                    ]
+                },
+                ComplianceOperationsSettingsDefaults.JsonOptions);
+
+        Assert.Throws<
+            ComplianceOperationsSettingsValidationException>(
+                () =>
+                    ComplianceOperationsSettingsSchema.Normalize(
+                        ComplianceOperationsSettingsSectionKeys
+                            .ReviewSchedules,
+                        value));
+    }
+
+    [Fact]
+    public void ScheduledReviewScopeFilterMustBeJsonObject()
+    {
+        var value =
+            JsonSerializer.SerializeToElement(
+                new ComplianceReviewSchedulesConfiguration
+                {
+                    Schedules =
+                    [
+                        new()
+                        {
+                            Id = Guid.NewGuid(),
+                            Name = "Invalid Filter",
+                            ScopeKey = "Users",
+                            ResponsibilityArea = "Users",
+                            RecurrenceRule = "FREQ=WEEKLY",
+                            RecurrenceAnchorUtc =
+                                DateTime.UtcNow,
+                            TimeZoneId = "UTC",
+                            DueAfterDays = 7,
+                            ScopeFilterJson = "[]",
+                            IsEnabled = true
+                        }
+                    ]
+                },
+                ComplianceOperationsSettingsDefaults.JsonOptions);
+
+        Assert.Throws<
+            ComplianceOperationsSettingsValidationException>(
+                () =>
+                    ComplianceOperationsSettingsSchema.Normalize(
+                        ComplianceOperationsSettingsSectionKeys
+                            .ReviewSchedules,
+                        value));
+    }
+
+    [Fact]
+    public void ScheduledReviewTimeZoneIsNormalized()
+    {
+        var value =
+            JsonSerializer.SerializeToElement(
+                new ComplianceReviewSchedulesConfiguration
+                {
+                    Schedules =
+                    [
+                        new()
+                        {
+                            Id = Guid.NewGuid(),
+                            Name = "Normalized Zone",
+                            ScopeKey = "Users",
+                            ResponsibilityArea = "Users",
+                            RecurrenceRule = "FREQ=WEEKLY",
+                            RecurrenceAnchorUtc =
+                                new DateTime(
+                                    2026,
+                                    9,
+                                    21,
+                                    13,
+                                    0,
+                                    0,
+                                    DateTimeKind.Utc),
+                            TimeZoneId = "UTC",
+                            DueAfterDays = 7,
+                            ScopeFilterJson =
+                                "{ \"status\": \"Active\" }",
+                            IsEnabled = true
+                        }
+                    ]
+                },
+                ComplianceOperationsSettingsDefaults.JsonOptions);
+
+        var normalized =
+            ComplianceOperationsSettingsSchema.Normalize(
+                ComplianceOperationsSettingsSectionKeys
+                    .ReviewSchedules,
+                value);
+
+        var configuration =
+            JsonSerializer.Deserialize<
+                ComplianceReviewSchedulesConfiguration>(
+                    normalized.ConfigurationJson,
+                    ComplianceOperationsSettingsDefaults
+                        .JsonOptions)!;
+
+        Assert.Equal(
+            "UTC",
+            Assert.Single(
+                    configuration.Schedules)
+                .TimeZoneId);
+
+        Assert.Equal(
+            "{\"status\":\"Active\"}",
+            Assert.Single(
+                    configuration.Schedules)
+                .ScopeFilterJson);
+    }}

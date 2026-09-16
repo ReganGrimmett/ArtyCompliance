@@ -43,6 +43,8 @@ public sealed class ComplianceReviewScheduleDefinition
     public string RecurrenceRule { get; set; } = string.Empty;
     public DateTime? RecurrenceAnchorUtc { get; set; }
     public string TimeZoneId { get; set; } = "UTC";
+    public int DueAfterDays { get; set; }
+    public string ScopeFilterJson { get; set; } = "{}";
     public bool IsEnabled { get; set; } = true;
 }
 
@@ -58,7 +60,10 @@ public sealed class ComplianceReviewTemplateDefinition
     public string ScopeKey { get; set; } = string.Empty;
     public string ResponsibilityArea { get; set; } = string.Empty;
     public string RecurrenceRule { get; set; } = string.Empty;
+    public DateTime? RecurrenceAnchorUtc { get; set; }
     public string TimeZoneId { get; set; } = "UTC";
+    public int DueAfterDays { get; set; }
+    public string ScopeFilterJson { get; set; } = "{}";
     public List<int> ReminderOffsetsDays { get; set; } = [];
     public bool IsEnabled { get; set; } = true;
 }
@@ -745,14 +750,32 @@ public static class ComplianceOperationsSettingsSchema
                 schedule.RecurrenceRule,
                 required: true);
 
-            EnsureText(
-                schedule.TimeZoneId,
-                200,
-                "Review schedule time zone");
-
             EnsureUtc(
                 schedule.RecurrenceAnchorUtc,
                 "Review schedule recurrence anchor");
+
+            if (!schedule.RecurrenceAnchorUtc.HasValue)
+            {
+                throw Validation(
+                    "compliance.settings.review_schedules.anchor_required",
+                    "Review schedules require a UTC recurrence start date.");
+            }
+
+            schedule.TimeZoneId =
+                NormalizeTimeZone(
+                    schedule.TimeZoneId,
+                    "Review schedule time zone");
+
+            EnsureRange(
+                schedule.DueAfterDays,
+                0,
+                3650,
+                "Review schedule due-after days");
+
+            schedule.ScopeFilterJson =
+                NormalizeScopeFilterJson(
+                    schedule.ScopeFilterJson,
+                    "Review schedule scope filter");
         }
 
         return Pack(
@@ -802,10 +825,32 @@ public static class ComplianceOperationsSettingsSchema
                 template.RecurrenceRule,
                 required: true);
 
-            EnsureText(
-                template.TimeZoneId,
-                200,
-                "Review template time zone");
+            EnsureUtc(
+                template.RecurrenceAnchorUtc,
+                "Review template recurrence anchor");
+
+            if (!template.RecurrenceAnchorUtc.HasValue)
+            {
+                throw Validation(
+                    "compliance.settings.review_templates.anchor_required",
+                    "Review templates require a UTC recurrence start date.");
+            }
+
+            template.TimeZoneId =
+                NormalizeTimeZone(
+                    template.TimeZoneId,
+                    "Review template time zone");
+
+            EnsureRange(
+                template.DueAfterDays,
+                0,
+                3650,
+                "Review template due-after days");
+
+            template.ScopeFilterJson =
+                NormalizeScopeFilterJson(
+                    template.ScopeFilterJson,
+                    "Review template scope filter");
 
             RequireNotNull(
                 template.ReminderOffsetsDays,
@@ -1363,6 +1408,87 @@ public static class ComplianceOperationsSettingsSchema
             throw Validation(
                 "compliance.settings.recurrence_invalid",
                 "Recurrence rule is not supported by the Arty calendar recurrence contract.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(recurrenceRule))
+        {
+            try
+            {
+                _ =
+                    CalendarRecurrenceSchedule.Parse(
+                        recurrenceRule);
+            }
+            catch (ArgumentException)
+            {
+                throw Validation(
+                    "compliance.settings.recurrence_invalid",
+                    "Recurrence rule contains fields or values that are not executable by the Arty calendar recurrence contract.");
+            }
+        }
+    }
+
+    private static string NormalizeTimeZone(
+        string? value,
+        string field)
+    {
+        EnsureText(
+            value,
+            200,
+            field);
+
+        try
+        {
+            return CalendarSchedulingRules
+                .NormalizeTimeZoneId(
+                    value!);
+        }
+        catch (ArgumentException)
+        {
+            throw Validation(
+                "compliance.settings.time_zone_invalid",
+                $"{field} is invalid or unavailable.");
+        }
+    }
+
+    private static string NormalizeScopeFilterJson(
+        string? value,
+        string field)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "{}";
+        }
+
+        if (value.Length > 32768)
+        {
+            throw Validation(
+                "compliance.settings.review_scope_filter_too_large",
+                $"{field} cannot exceed 32768 characters.");
+        }
+
+        try
+        {
+            using var document =
+                JsonDocument.Parse(
+                    value);
+
+            if (
+                document.RootElement.ValueKind !=
+                JsonValueKind.Object)
+            {
+                throw Validation(
+                    "compliance.settings.review_scope_filter_invalid",
+                    $"{field} must be a JSON object.");
+            }
+
+            return JsonSerializer.Serialize(
+                document.RootElement);
+        }
+        catch (JsonException)
+        {
+            throw Validation(
+                "compliance.settings.review_scope_filter_invalid",
+                $"{field} must contain valid JSON.");
         }
     }
 

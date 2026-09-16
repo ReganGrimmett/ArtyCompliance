@@ -102,8 +102,22 @@ public sealed class ComplianceScheduledReviewTemplateVersion
     public string RecurrenceRule { get; set; } =
         string.Empty;
 
+    /*
+     * Null is retained only for immutable template versions created
+     * before Step 240FC, when the authoring contract did not expose
+     * an explicit recurrence start date or due behavior.
+     *
+     * New normalized definitions require both values.
+     */
+    public DateTime? RecurrenceAnchorUtc { get; set; }
+
     public string TimeZoneId { get; set; } =
         "UTC";
+
+    public int? DueAfterDays { get; set; }
+
+    public string ScopeFilterJson { get; set; } =
+        "{}";
 
     public string ReminderOffsetsDaysJson { get; set; } =
         "[]";
@@ -156,6 +170,16 @@ public sealed class ComplianceScheduledReviewScheduleVersion
 
     public string TimeZoneId { get; set; } =
         "UTC";
+
+    /*
+     * Null identifies immutable schedule versions that predate
+     * explicit Step 240FC due behavior. New synchronized versions
+     * always persist a validated value.
+     */
+    public int? DueAfterDays { get; set; }
+
+    public string ScopeFilterJson { get; set; } =
+        "{}";
 
     public bool IsEnabled { get; set; } = true;
 

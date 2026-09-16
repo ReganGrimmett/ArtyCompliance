@@ -82,6 +82,13 @@ public static class
 
                     entity.Property(
                             value =>
+                                value.ScopeFilterJson)
+                        .HasColumnType(
+                            "jsonb")
+                        .IsRequired();
+
+                    entity.Property(
+                            value =>
                                 value.ReminderOffsetsDaysJson)
                         .HasColumnType(
                             "jsonb")
@@ -172,6 +179,13 @@ public static class
                             value =>
                                 value.DefinitionFingerprint)
                         .HasMaxLength(64)
+                        .IsRequired();
+
+                    entity.Property(
+                            value =>
+                                value.ScopeFilterJson)
+                        .HasColumnType(
+                            "jsonb")
                         .IsRequired();
 
                     entity.Property(

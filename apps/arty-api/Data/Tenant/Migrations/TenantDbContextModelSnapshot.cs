@@ -1988,6 +1988,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb");
 
+                    b.Property<int?>("DueAfterDays")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsEnabled")
                         .HasColumnType("boolean");
 
@@ -2014,6 +2017,10 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.Property<Guid?>("ReviewTemplateId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("ScopeFilterJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
 
                     b.Property<string>("ScopeKey")
                         .IsRequired()
@@ -2067,6 +2074,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb");
 
+                    b.Property<int?>("DueAfterDays")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsEnabled")
                         .HasColumnType("boolean");
 
@@ -2074,6 +2084,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("RecurrenceAnchorUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("RecurrenceRule")
                         .IsRequired()
@@ -2091,6 +2104,10 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.Property<Guid>("ReviewTemplateId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("ScopeFilterJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
 
                     b.Property<string>("ScopeKey")
                         .IsRequired()
