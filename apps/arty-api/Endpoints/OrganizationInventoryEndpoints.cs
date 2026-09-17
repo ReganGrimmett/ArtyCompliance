@@ -150,18 +150,23 @@ public static class OrganizationInventoryEndpoints
                 tenantDb
                     .Set<AssessmentFinding>()
                     .AsNoTracking()
-            join assessment in
+            join assessmentCandidate in
                 tenantDb
                     .Assessments
                     .AsNoTracking()
                 on finding.AssessmentId
-                equals assessment.Id
+                equals (Guid?)assessmentCandidate.Id
+                into findingAssessments
+            from assessment in
+                findingAssessments.DefaultIfEmpty()
             select new
             {
                 finding.Id,
                 finding.AssessmentId,
                 AssessmentName =
-                    assessment.Name,
+                    assessment == null
+                        ? null
+                        : assessment.Name,
                 finding.AssessmentFrameworkNodeId,
                 finding.ReferenceCode,
                 finding.FindingTypeKey,
@@ -204,9 +209,12 @@ public static class OrganizationInventoryEndpoints
                         item.LifecycleState
                             .ToLower()
                             .Contains(searchValue) ||
-                        item.AssessmentName
-                            .ToLower()
-                            .Contains(searchValue) ||
+                        (
+                            item.AssessmentName != null &&
+                            item.AssessmentName
+                                .ToLower()
+                                .Contains(searchValue)
+                        ) ||
                         (
                             item.SeverityKey != null &&
                             item.SeverityKey
@@ -1068,8 +1076,8 @@ public sealed record FindingInventoryResponse(
 
 public sealed record FindingInventoryItem(
     Guid Id,
-    Guid AssessmentId,
-    string AssessmentName,
+    Guid? AssessmentId,
+    string? AssessmentName,
     Guid? AssessmentFrameworkNodeId,
     string ReferenceCode,
     string FindingTypeKey,

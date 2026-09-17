@@ -187,8 +187,11 @@ public partial class TenantDbContext
                 .Entries<AssessmentFinding>()
                 .Where(x => Changed(x.State)))
         {
-            assessmentIds.Add(
-                entry.Entity.AssessmentId);
+            if (entry.Entity.AssessmentId.HasValue)
+            {
+                assessmentIds.Add(
+                    entry.Entity.AssessmentId.Value);
+            }
         }
 
         foreach (

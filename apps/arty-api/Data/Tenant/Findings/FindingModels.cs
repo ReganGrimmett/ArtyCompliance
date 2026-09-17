@@ -7,7 +7,7 @@ public sealed class AssessmentFinding
     public Guid Id { get; set; } =
         Guid.NewGuid();
 
-    public Guid AssessmentId { get; set; }
+    public Guid? AssessmentId { get; set; }
 
     /*
      * Optional because assessment-wide findings
@@ -64,7 +64,7 @@ public sealed class AssessmentFinding
 
     public string? SourceReference { get; set; }
 
-    public Guid CreatedByUserId { get; set; }
+    public Guid? CreatedByUserId { get; set; }
 
     public DateTime CreatedAtUtc { get; set; } =
         DateTime.UtcNow;
@@ -143,7 +143,7 @@ public sealed class AssessmentFindingHistory
 
     public string? DetailJson { get; set; }
 
-    public Guid ActorUserId { get; set; }
+    public Guid? ActorUserId { get; set; }
 
     public Guid? ActorOrganizationId { get; set; }
 

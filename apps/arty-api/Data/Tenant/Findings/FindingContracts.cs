@@ -42,7 +42,7 @@ public sealed record CreateAssessmentFindingLinkRequest(
 
 public sealed record AssessmentFindingResult(
     Guid FindingId,
-    Guid AssessmentId,
+    Guid? AssessmentId,
     Guid? AssessmentFrameworkNodeId,
     string ReferenceCode,
     string FindingTypeKey,

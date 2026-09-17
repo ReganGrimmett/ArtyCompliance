@@ -12,7 +12,11 @@ public static class FindingModelConfiguration
             entity =>
             {
                 entity.ToTable(
-                    "assessment_findings");
+                    "assessment_findings",
+                    table =>
+                        table.HasCheckConstraint(
+                            "CK_assessment_findings_scope",
+                            "\"AssessmentFrameworkNodeId\" IS NULL OR \"AssessmentId\" IS NOT NULL"));
 
                 entity.HasKey(x => x.Id);
 

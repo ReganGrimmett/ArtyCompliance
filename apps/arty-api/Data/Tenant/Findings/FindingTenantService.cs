@@ -1156,10 +1156,17 @@ public sealed class FindingTenantService
     private static async Task<Assessment>
         RequireAssessmentAsync(
             TenantDbContext db,
-            Guid assessmentId,
+            Guid? assessmentId,
             bool requireMutable,
             CancellationToken cancellationToken)
     {
+        if (
+            !assessmentId.HasValue ||
+            assessmentId.Value == Guid.Empty)
+        {
+            throw Conflict(
+                "Target-scoped Findings cannot be mutated through assessment-scoped Finding operations.");
+        }
         var assessment =
             await db
                 .Set<Assessment>()

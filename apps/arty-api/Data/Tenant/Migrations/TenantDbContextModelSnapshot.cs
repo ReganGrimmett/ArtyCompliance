@@ -411,6 +411,158 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("AssessmentClosureSnapshots");
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceAutomationCondition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ConditionKey")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("FindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("FirstDetectedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastDetailsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("LastDetectedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastEvidenceFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid?>("RelatedObjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RelatedObjectKind")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("ResolvedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RuleKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("SubjectKind")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("SubjectObjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FindingId");
+
+                    b.HasIndex("TargetOrganizationId", "ConditionKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_compliance_automation_condition_key");
+
+                    b.HasIndex("TargetOrganizationId", "State", "RuleKey");
+
+                    b.HasIndex("TargetOrganizationId", "SubjectKind", "SubjectObjectId");
+
+                    b.ToTable("compliance_automation_conditions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_compliance_automation_condition_state", "\"State\" IN ('Active','Resolved')");
+
+                            t.HasCheckConstraint("CK_compliance_automation_condition_version", "\"Version\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceAutomationConditionEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AutomationConditionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DetailsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("FindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("RelatedObjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RelatedObjectKind")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("RuleKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("SubjectKind")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("SubjectObjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FindingId");
+
+                    b.HasIndex("AutomationConditionId", "OccurredAtUtc");
+
+                    b.HasIndex("TargetOrganizationId", "OccurredAtUtc");
+
+                    b.ToTable("compliance_automation_condition_events", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceChangeReview", b =>
                 {
                     b.Property<Guid>("Id")
@@ -12142,7 +12294,7 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<Guid?>("AssessmentFrameworkNodeId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("AssessmentId")
+                    b.Property<Guid?>("AssessmentId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("ClosedAtUtc")
@@ -12158,7 +12310,7 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("CreatedByUserId")
+                    b.Property<Guid?>("CreatedByUserId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("DeterminationSnapshot")
@@ -12240,7 +12392,10 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.HasIndex("AssessmentId", "LifecycleState", "IsArchived");
 
-                    b.ToTable("assessment_findings", (string)null);
+                    b.ToTable("assessment_findings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_assessment_findings_scope", "\"AssessmentFrameworkNodeId\" IS NULL OR \"AssessmentId\" IS NOT NULL");
+                        });
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Findings.AssessmentFindingHistory", b =>
@@ -12265,7 +12420,7 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<Guid?>("ActorOrganizationId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("ActorUserId")
+                    b.Property<Guid?>("ActorUserId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAtUtc")
@@ -14761,6 +14916,28 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceAutomationCondition", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Findings.AssessmentFinding", null)
+                        .WithMany()
+                        .HasForeignKey("FindingId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceAutomationConditionEvent", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceAutomationCondition", null)
+                        .WithMany()
+                        .HasForeignKey("AutomationConditionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Findings.AssessmentFinding", null)
+                        .WithMany()
+                        .HasForeignKey("FindingId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceChangeReview", b =>
                 {
                     b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSourceObservation", null)
@@ -16474,8 +16651,7 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
                         .WithMany()
                         .HasForeignKey("AssessmentId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Findings.AssessmentFindingHistory", b =>
