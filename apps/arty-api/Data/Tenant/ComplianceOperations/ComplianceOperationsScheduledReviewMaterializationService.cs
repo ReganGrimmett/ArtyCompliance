@@ -1187,14 +1187,19 @@ public sealed class
                             value.ObjectKind ==
                                 ComplianceOperationsSourceObjectKinds
                                     .Device &&
-                            value.BindingState ==
-                                ComplianceOperationsSourceBindingStates
-                                    .Bound &&
                             value.CanonicalObjectId.HasValue &&
                             deviceIds.Contains(
                                 value.CanonicalObjectId.Value))
                     .ToArrayAsync(
                         cancellationToken);
+        // STEP240GCD_CANONICAL_LIVE_SOURCE_COVERAGE
+        var currentCoverageByDevice =
+            await ComplianceOperationsDeviceCoverageAutomationService
+                .ResolveObservedSourceKeysByDeviceAsync(
+                    db,
+                    targetOrganizationId,
+                    bindings,
+                    cancellationToken);
 
         var selected =
             selectedBeforeCoverage
@@ -1214,15 +1219,12 @@ public sealed class
                         }
 
                         var present =
-                            bindings
-                                .Where(
-                                    binding =>
-                                        binding.CanonicalObjectId ==
-                                            device.Id)
-                                .Select(
-                                    binding =>
-                                        binding.SourceKey)
-                                .ToHashSet(
+                            currentCoverageByDevice.TryGetValue(
+                                device.Id,
+                                out var currentSourceKeys)
+                                ? currentSourceKeys.ToHashSet(
+                                    StringComparer.Ordinal)
+                                : new HashSet<string>(
                                     StringComparer.Ordinal);
 
                         return coverage
@@ -1325,21 +1327,11 @@ public sealed class
                                             })
                                     .ToArray(),
                             sourceCoverage =
-                                bindings
-                                    .Where(
-                                        value =>
-                                            value.CanonicalObjectId ==
-                                                device.Id)
-                                    .Select(
-                                        value =>
-                                            value.SourceKey)
-                                    .Distinct(
-                                        StringComparer.Ordinal)
-                                    .OrderBy(
-                                        value =>
-                                            value,
-                                        StringComparer.Ordinal)
-                                    .ToArray()
+                                currentCoverageByDevice.TryGetValue(
+                                    device.Id,
+                                    out var currentSnapshotSources)
+                                    ? currentSnapshotSources.ToArray()
+                                    : Array.Empty<string>()
                         }))
             .ToArray();
     }

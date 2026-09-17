@@ -2,6 +2,8 @@ using System.Text.Json;
 using Arty.Contracts.ComplianceOperations;
 using Microsoft.EntityFrameworkCore;
 
+using Arty.Application.ComplianceOperations;
+
 namespace Arty.Api.Data.Tenant.ComplianceOperations;
 
 public sealed class ComplianceOperationsSettingsTenantConcurrencyException
@@ -177,6 +179,13 @@ public sealed class ComplianceOperationsSettingsTenantService
                 actor,
                 now);
 
+            await ReevaluateDeviceCoverageBeforeSettingsPersistenceAsync(
+                targetOrganizationId,
+                sectionKey,
+                normalizedConfigurationJson,
+                now,
+                cancellationToken);
+
             await SaveAsync(
                 cancellationToken);
 
@@ -246,6 +255,13 @@ public sealed class ComplianceOperationsSettingsTenantService
             normalizedConfigurationJson,
             actor,
             updatedAtUtc);
+
+        await ReevaluateDeviceCoverageBeforeSettingsPersistenceAsync(
+            targetOrganizationId,
+            sectionKey,
+            normalizedConfigurationJson,
+            updatedAtUtc,
+            cancellationToken);
 
         await SaveAsync(
             cancellationToken);
@@ -378,6 +394,47 @@ public sealed class ComplianceOperationsSettingsTenantService
                 });
     }
 
+    // STEP240GCHB_DEVICE_COVERAGE_SETTINGS_REEVALUATION
+    private async Task
+        ReevaluateDeviceCoverageBeforeSettingsPersistenceAsync(
+            Guid targetOrganizationId,
+            string sectionKey,
+            string normalizedConfigurationJson,
+            DateTime evaluatedAtUtc,
+            CancellationToken cancellationToken)
+    {
+        if (
+            !string.Equals(
+                sectionKey,
+                ComplianceOperationsSettingsSectionKeys
+                    .DeviceCoverageRules,
+                StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var configuration =
+            JsonSerializer.Deserialize<
+                ComplianceDeviceCoverageRulesConfiguration>(
+                    normalizedConfigurationJson,
+                    ComplianceOperationsSettingsDefaults
+                        .JsonOptions)
+            ??
+            throw new
+                ComplianceOperationsSettingsTenantPersistenceException(
+                    "Normalized Device Coverage Rules could not be deserialized for coverage reevaluation.");
+
+        var automation =
+            new ComplianceOperationsDeviceCoverageAutomationService();
+
+        await automation
+            .EvaluateTargetWithRequiredSourcesAsync(
+                _db,
+                targetOrganizationId,
+                configuration.RequiredSourceKeys,
+                evaluatedAtUtc,
+                cancellationToken);
+    }
     private async Task SaveAsync(
         CancellationToken cancellationToken)
     {

@@ -53,6 +53,117 @@ public static class ComplianceOperationsLinkedWorkKinds
     public const string Poam = "POAM";
 }
 
+public static class ComplianceOperationsAutomationChangeContracts
+{
+    public const string SourceKey =
+        "ComplianceOperationsAutomation";
+
+    public const string SourceAuthorityKey =
+        "System";
+
+    public static string BuildIdempotencyKey(
+        Guid automationConditionId,
+        int activationVersion,
+        string changeType)
+    {
+        if (automationConditionId == Guid.Empty)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(automationConditionId));
+        }
+
+        if (activationVersion < 1)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(activationVersion));
+        }
+
+        if (string.IsNullOrWhiteSpace(changeType))
+        {
+            throw new ArgumentException(
+                "Automation change type is required.",
+                nameof(changeType));
+        }
+
+        return
+            $"automation-change:{automationConditionId:N}:" +
+            $"{activationVersion}:{changeType.Trim()}";
+    }
+
+    public static string ComputeTransitionFingerprint(
+        Guid automationConditionId,
+        int activationVersion,
+        Guid subjectObjectId,
+        string changeType,
+        string afterSnapshotJson)
+    {
+        if (automationConditionId == Guid.Empty)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(automationConditionId));
+        }
+
+        if (activationVersion < 1)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(activationVersion));
+        }
+
+        if (subjectObjectId == Guid.Empty)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(subjectObjectId));
+        }
+
+        if (string.IsNullOrWhiteSpace(changeType))
+        {
+            throw new ArgumentException(
+                "Automation change type is required.",
+                nameof(changeType));
+        }
+
+        ArgumentNullException.ThrowIfNull(
+            afterSnapshotJson);
+
+        var material =
+            string.Join(
+                "\u001f",
+                automationConditionId.ToString("D"),
+                activationVersion.ToString(
+                    System.Globalization.CultureInfo
+                        .InvariantCulture),
+                subjectObjectId.ToString("D"),
+                changeType.Trim(),
+                afterSnapshotJson);
+
+        return Convert.ToHexString(
+                SHA256.HashData(
+                    Encoding.UTF8.GetBytes(
+                        material)))
+            .ToLowerInvariant();
+    }
+
+    public static bool IsAutomationLineage(
+        ComplianceNormalizedChange change)
+    {
+        ArgumentNullException.ThrowIfNull(
+            change);
+
+        return
+            change.AutomationConditionId.HasValue &&
+            !change.SourceBindingId.HasValue &&
+            !change.BeforeObservationId.HasValue &&
+            !change.TriggerObservationId.HasValue &&
+            string.Equals(
+                change.SourceKey,
+                SourceKey,
+                StringComparison.Ordinal) &&
+            string.Equals(
+                change.SourceAuthorityKey,
+                SourceAuthorityKey,
+                StringComparison.Ordinal);
+    }
+}
 public static class
     ComplianceOperationsChangeReviewNotificationContracts
 {
@@ -259,17 +370,19 @@ public sealed class ComplianceNormalizedChange
 
     public Guid SubjectObjectId { get; set; }
 
+    public Guid? AutomationConditionId { get; set; }
+
     public string SourceKey { get; set; } =
         string.Empty;
 
     public string SourceAuthorityKey { get; set; } =
         string.Empty;
 
-    public Guid SourceBindingId { get; set; }
+    public Guid? SourceBindingId { get; set; }
 
     public Guid? BeforeObservationId { get; set; }
 
-    public Guid TriggerObservationId { get; set; }
+    public Guid? TriggerObservationId { get; set; }
 
     public string? BeforeSnapshotJson { get; set; }
 
@@ -318,6 +431,8 @@ public sealed class ComplianceChangeReview
 
     public Guid SubjectObjectId { get; set; }
 
+    public Guid? AutomationConditionId { get; set; }
+
     public string Title { get; set; } =
         string.Empty;
 
@@ -327,11 +442,11 @@ public sealed class ComplianceChangeReview
     public string SourceAuthorityKey { get; set; } =
         string.Empty;
 
-    public Guid SourceBindingId { get; set; }
+    public Guid? SourceBindingId { get; set; }
 
     public Guid? BeforeObservationId { get; set; }
 
-    public Guid TriggerObservationId { get; set; }
+    public Guid? TriggerObservationId { get; set; }
 
     public DateTime DetectedAtUtc { get; set; } =
         DateTime.UtcNow;

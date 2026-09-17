@@ -444,159 +444,13 @@ private const string AlertRulesDisplayName =
             return MaterializeOneResult.NoOp;
         }
 
-        var triggerObservation =
-            await db
-                .Set<ComplianceSourceObservation>()
-                .AsNoTracking()
-                .SingleAsync(
-                    value =>
-                        value.Id ==
-                            change.TriggerObservationId &&
-                        value.TargetOrganizationId ==
-                            targetOrganizationId,
-                    cancellationToken);
-
-        /*
-         * Semantic duplicate authority is the canonical observation
-         * stream, not a permanently unique historical transition
-         * fingerprint and not a time window.
-         *
-         * Find the latest already-processed normalized transition of
-         * the same type for the same source-bound subject. If that
-         * transition reached the same observed source state, suppress
-         * the candidate only when no intervening source observation
-         * demonstrates a different state.
-         *
-         * Therefore:
-         *
-         *   A -> reconciliation(A)       = duplicate
-         *   A -> A hours/days later      = duplicate
-         *   A -> B -> A                  = legitimate new transition
-         *
-         * Different change types produced by the same observation do
-         * not interfere with one another.
-         */
-        var priorSameTypeChange =
-            await db
-                .Set<ComplianceNormalizedChange>()
-                .AsNoTracking()
-                .Where(
-                    value =>
-                        value.TargetOrganizationId ==
-                            targetOrganizationId &&
-
-                        value.Id !=
-                            change.Id &&
-
-                        value.SourceBindingId ==
-                            change.SourceBindingId &&
-
-                        value.SubjectObjectId ==
-                            change.SubjectObjectId &&
-
-                        value.ChangeType ==
-                            change.ChangeType &&
-
-                        (
-                            value.ProcessingState ==
-                                ComplianceOperationsNormalizedChangeStates
-                                    .Materialized
-                            ||
-                            value.ProcessingState ==
-                                ComplianceOperationsNormalizedChangeStates
-                                    .Suppressed
-                        ) &&
-
-                        value.DetectedAtUtc <=
-                            change.DetectedAtUtc)
-                .OrderByDescending(
-                    value =>
-                        value.DetectedAtUtc)
-                .ThenByDescending(
-                    value =>
-                        value.CreatedAtUtc)
-                .Select(
-                    value =>
-                        new
-                        {
-                            value.Id,
-                            value.TriggerObservationId
-                        })
-                .FirstOrDefaultAsync(
-                    cancellationToken);
-
+        // STEP240GCF_AUTOMATION_LINEAGE_DEDUPE
         var duplicateMaterialized =
-            false;
-
-        if (priorSameTypeChange is not null)
-        {
-            var priorTriggerObservation =
-                await db
-                    .Set<ComplianceSourceObservation>()
-                    .AsNoTracking()
-                    .SingleAsync(
-                        value =>
-                            value.Id ==
-                                priorSameTypeChange
-                                    .TriggerObservationId &&
-                            value.TargetOrganizationId ==
-                                targetOrganizationId,
-                        cancellationToken);
-
-            if (
-                string.Equals(
-                    priorTriggerObservation
-                        .ContentFingerprint,
-                    triggerObservation
-                        .ContentFingerprint,
-                    StringComparison.Ordinal))
-            {
-                var lowerIngestedAtUtc =
-                    priorTriggerObservation.IngestedAtUtc <=
-                    triggerObservation.IngestedAtUtc
-                        ? priorTriggerObservation.IngestedAtUtc
-                        : triggerObservation.IngestedAtUtc;
-
-                var upperIngestedAtUtc =
-                    priorTriggerObservation.IngestedAtUtc <=
-                    triggerObservation.IngestedAtUtc
-                        ? triggerObservation.IngestedAtUtc
-                        : priorTriggerObservation.IngestedAtUtc;
-
-                var interveningDifferentState =
-                    await db
-                        .Set<ComplianceSourceObservation>()
-                        .AsNoTracking()
-                        .AnyAsync(
-                            value =>
-                                value.TargetOrganizationId ==
-                                    targetOrganizationId &&
-
-                                value.SourceBindingId ==
-                                    change.SourceBindingId &&
-
-                                value.Id !=
-                                    priorTriggerObservation.Id &&
-
-                                value.Id !=
-                                    triggerObservation.Id &&
-
-                                value.IngestedAtUtc >=
-                                    lowerIngestedAtUtc &&
-
-                                value.IngestedAtUtc <=
-                                    upperIngestedAtUtc &&
-
-                                value.ContentFingerprint !=
-                                    triggerObservation
-                                        .ContentFingerprint,
-                            cancellationToken);
-
-                duplicateMaterialized =
-                    !interveningDifferentState;
-            }
-        }
-
+            await IsSemanticDuplicateAsync(
+                db,
+                change,
+                targetOrganizationId,
+                cancellationToken);
         if (duplicateMaterialized)
         {
             MarkSuppressed(
@@ -726,6 +580,9 @@ private const string AlertRulesDisplayName =
 
                 SubjectObjectId =
                     change.SubjectObjectId,
+
+                AutomationConditionId =
+                    change.AutomationConditionId,
 
                 Title =
                     ComplianceChangeReviewMaterializationRules
@@ -980,6 +837,192 @@ private const string AlertRulesDisplayName =
                 recipientUsers.Count);
     }
 
+    private static async Task<bool>
+        IsSemanticDuplicateAsync(
+            TenantDbContext db,
+            ComplianceNormalizedChange change,
+            Guid targetOrganizationId,
+            CancellationToken cancellationToken)
+    {
+        var hasSourceBinding =
+            change.SourceBindingId.HasValue;
+
+        var hasTriggerObservation =
+            change.TriggerObservationId.HasValue;
+
+        if (hasSourceBinding != hasTriggerObservation)
+        {
+            throw new InvalidOperationException(
+                "Normalized Change source lineage is incomplete.");
+        }
+
+        if (!hasSourceBinding)
+        {
+            if (
+                !ComplianceOperationsAutomationChangeContracts
+                    .IsAutomationLineage(
+                        change))
+            {
+                throw new InvalidOperationException(
+                    "Source-free normalized Changes require canonical automation-condition lineage.");
+            }
+
+            return false;
+        }
+
+        if (change.AutomationConditionId.HasValue)
+        {
+            throw new InvalidOperationException(
+                "Source-driven normalized Changes cannot also reference an automation condition.");
+        }
+
+        var sourceBindingId =
+            change.SourceBindingId!.Value;
+
+        var triggerObservationId =
+            change.TriggerObservationId!.Value;
+
+        var triggerObservation =
+            await db
+                .Set<ComplianceSourceObservation>()
+                .AsNoTracking()
+                .SingleAsync(
+                    value =>
+                        value.Id ==
+                            triggerObservationId &&
+                        value.TargetOrganizationId ==
+                            targetOrganizationId,
+                    cancellationToken);
+
+        var priorSameTypeChange =
+            await db
+                .Set<ComplianceNormalizedChange>()
+                .AsNoTracking()
+                .Where(
+                    value =>
+                        value.TargetOrganizationId ==
+                            targetOrganizationId &&
+
+                        value.Id !=
+                            change.Id &&
+
+                        value.SourceBindingId ==
+                            sourceBindingId &&
+
+                        !value.AutomationConditionId.HasValue &&
+
+                        value.TriggerObservationId.HasValue &&
+
+                        value.SubjectObjectId ==
+                            change.SubjectObjectId &&
+
+                        value.ChangeType ==
+                            change.ChangeType &&
+
+                        (
+                            value.ProcessingState ==
+                                ComplianceOperationsNormalizedChangeStates
+                                    .Materialized
+                            ||
+                            value.ProcessingState ==
+                                ComplianceOperationsNormalizedChangeStates
+                                    .Suppressed
+                        ) &&
+
+                        value.DetectedAtUtc <=
+                            change.DetectedAtUtc)
+                .OrderByDescending(
+                    value =>
+                        value.DetectedAtUtc)
+                .ThenByDescending(
+                    value =>
+                        value.CreatedAtUtc)
+                .Select(
+                    value =>
+                        new
+                        {
+                            value.Id,
+                            value.TriggerObservationId
+                        })
+                .FirstOrDefaultAsync(
+                    cancellationToken);
+
+        if (priorSameTypeChange is null)
+        {
+            return false;
+        }
+
+        if (!priorSameTypeChange.TriggerObservationId.HasValue)
+        {
+            throw new InvalidOperationException(
+                "Source-driven normalized Change history has invalid trigger-observation lineage.");
+        }
+
+        var priorTriggerObservation =
+            await db
+                .Set<ComplianceSourceObservation>()
+                .AsNoTracking()
+                .SingleAsync(
+                    value =>
+                        value.Id ==
+                            priorSameTypeChange
+                                .TriggerObservationId
+                                .Value &&
+                        value.TargetOrganizationId ==
+                            targetOrganizationId,
+                    cancellationToken);
+
+        if (
+            !string.Equals(
+                priorTriggerObservation.ContentFingerprint,
+                triggerObservation.ContentFingerprint,
+                StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var lowerIngestedAtUtc =
+            priorTriggerObservation.IngestedAtUtc <=
+            triggerObservation.IngestedAtUtc
+                ? priorTriggerObservation.IngestedAtUtc
+                : triggerObservation.IngestedAtUtc;
+
+        var upperIngestedAtUtc =
+            priorTriggerObservation.IngestedAtUtc <=
+            triggerObservation.IngestedAtUtc
+                ? triggerObservation.IngestedAtUtc
+                : priorTriggerObservation.IngestedAtUtc;
+
+        var interveningDifferentState =
+            await db
+                .Set<ComplianceSourceObservation>()
+                .AsNoTracking()
+                .AnyAsync(
+                    value =>
+                        value.TargetOrganizationId ==
+                            targetOrganizationId &&
+
+                        value.SourceBindingId ==
+                            sourceBindingId &&
+
+                        value.Id !=
+                            priorTriggerObservation.Id &&
+
+                        value.Id !=
+                            triggerObservation.Id &&
+
+                        value.IngestedAtUtc >=
+                            lowerIngestedAtUtc &&
+
+                        value.IngestedAtUtc <=
+                            upperIngestedAtUtc &&
+
+                        value.ContentFingerprint !=
+                            triggerObservation.ContentFingerprint,
+                    cancellationToken);
+
+        return !interveningDifferentState;
+    }
     private async Task<Guid?>
         ResolveAssignedReviewerAsync(
             ComplianceNormalizedChange change,

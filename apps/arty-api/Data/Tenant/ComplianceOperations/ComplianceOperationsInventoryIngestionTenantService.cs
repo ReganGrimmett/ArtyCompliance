@@ -247,6 +247,13 @@ public sealed partial class
             run.Status ==
                 ComplianceOperationsSyncRunStatuses.Succeeded)
         {
+            // STEP240GCB_DEVICE_COVERAGE_AFTER_COMPLETED_REPLAY
+            await EvaluateDeviceCoverageAfterReconciliationAsync(
+                run,
+                run.CompletedAtUtc ??
+                    DateTime.UtcNow,
+                cancellationToken);
+
             return ToState(
                 run);
         }
@@ -345,6 +352,12 @@ public sealed partial class
             Guid.NewGuid();
 
         await _db.SaveChangesAsync(
+            cancellationToken);
+
+        // STEP240GCB_DEVICE_COVERAGE_AFTER_RECONCILIATION
+        await EvaluateDeviceCoverageAfterReconciliationAsync(
+            run,
+            now,
             cancellationToken);
 
         return ToState(
@@ -619,6 +632,14 @@ public sealed partial class
                             value.Id ==
                                 duplicate.SourceBindingId,
                         cancellationToken);
+
+            // STEP240GCB_DEVICE_COVERAGE_AFTER_DUPLICATE
+            await EvaluateDeviceCoverageAfterPersistenceAsync(
+                command.TargetOrganizationId,
+                command.ObjectKind,
+                duplicateBinding.CanonicalObjectId,
+                DateTime.UtcNow,
+                cancellationToken);
 
             return new(
                 duplicate.Id,
@@ -999,6 +1020,14 @@ public sealed partial class
             cancellationToken);
 
         await _db.SaveChangesAsync(
+            cancellationToken);
+
+        // STEP240GCB_DEVICE_COVERAGE_AFTER_OBSERVATION
+        await EvaluateDeviceCoverageAfterPersistenceAsync(
+            command.TargetOrganizationId,
+            command.ObjectKind,
+            projection.CanonicalObjectId,
+            observedAtUtc,
             cancellationToken);
 
         var disposition =

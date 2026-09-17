@@ -575,6 +575,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<Guid?>("AssignedReviewerUserId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("AutomationConditionId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("BeforeObservationId")
                         .HasColumnType("uuid");
 
@@ -637,7 +640,7 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
-                    b.Property<Guid>("SourceBindingId")
+                    b.Property<Guid?>("SourceBindingId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("SourceKey")
@@ -674,13 +677,15 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
-                    b.Property<Guid>("TriggerObservationId")
+                    b.Property<Guid?>("TriggerObservationId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AutomationConditionId");
 
                     b.HasIndex("BeforeObservationId");
 
@@ -700,6 +705,8 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.ToTable("compliance_change_reviews", null, t =>
                         {
+                            t.HasCheckConstraint("CK_compliance_change_reviews_lineage", "(\"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NOT NULL AND \"TriggerObservationId\" IS NOT NULL) OR (\"AutomationConditionId\" IS NOT NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsAutomation' AND \"SourceAuthorityKey\" = 'System')");
+
                             t.HasCheckConstraint("CK_compliance_change_reviews_status", "\"Status\" IN ('Pending','Approved','Declined','Resolved')");
                         });
                 });
@@ -1327,6 +1334,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<string>("AfterSnapshotJson")
                         .HasColumnType("jsonb");
 
+                    b.Property<Guid?>("AutomationConditionId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("BeforeObservationId")
                         .HasColumnType("uuid");
 
@@ -1375,7 +1385,7 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
-                    b.Property<Guid>("SourceBindingId")
+                    b.Property<Guid?>("SourceBindingId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("SourceKey")
@@ -1400,10 +1410,12 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasColumnType("character(64)")
                         .IsFixedLength();
 
-                    b.Property<Guid>("TriggerObservationId")
+                    b.Property<Guid?>("TriggerObservationId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AutomationConditionId");
 
                     b.HasIndex("BeforeObservationId");
 
@@ -1420,6 +1432,8 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.ToTable("compliance_normalized_changes", null, t =>
                         {
+                            t.HasCheckConstraint("CK_compliance_normalized_changes_lineage", "(\"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NOT NULL AND \"TriggerObservationId\" IS NOT NULL) OR (\"AutomationConditionId\" IS NOT NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsAutomation' AND \"SourceAuthorityKey\" = 'System')");
+
                             t.HasCheckConstraint("CK_compliance_normalized_changes_processing_state", "\"ProcessingState\" IN ('Pending','Materialized','Suppressed','Failed')");
                         });
                 });
@@ -14940,6 +14954,11 @@ namespace Arty.Api.Data.Tenant.Migrations
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceChangeReview", b =>
                 {
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceAutomationCondition", null)
+                        .WithMany()
+                        .HasForeignKey("AutomationConditionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSourceObservation", null)
                         .WithMany()
                         .HasForeignKey("BeforeObservationId")
@@ -14954,14 +14973,12 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSourceBinding", null)
                         .WithMany()
                         .HasForeignKey("SourceBindingId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSourceObservation", null)
                         .WithMany()
                         .HasForeignKey("TriggerObservationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceChangeReviewEvent", b =>
@@ -15045,6 +15062,11 @@ namespace Arty.Api.Data.Tenant.Migrations
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceNormalizedChange", b =>
                 {
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceAutomationCondition", null)
+                        .WithMany()
+                        .HasForeignKey("AutomationConditionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSourceObservation", null)
                         .WithMany()
                         .HasForeignKey("BeforeObservationId")
@@ -15053,14 +15075,12 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSourceBinding", null)
                         .WithMany()
                         .HasForeignKey("SourceBindingId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSourceObservation", null)
                         .WithMany()
                         .HasForeignKey("TriggerObservationId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("FK_compliance_normalized_changes_compliance_source_observatio~1");
                 });
 

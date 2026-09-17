@@ -141,6 +141,14 @@ public static class
                     .OnDelete(
                         DeleteBehavior.Restrict);
 
+                entity.HasOne<ComplianceAutomationCondition>()
+                    .WithMany()
+                    .HasForeignKey(
+                        value =>
+                            value.AutomationConditionId)
+                    .OnDelete(
+                        DeleteBehavior.Restrict);
+
                 entity.HasOne<ComplianceSourceObservation>()
                     .WithMany()
                     .HasForeignKey(
@@ -159,9 +167,26 @@ public static class
 
                 entity.ToTable(
                     table =>
+                    {
                         table.HasCheckConstraint(
                             "CK_compliance_normalized_changes_processing_state",
-                            "\"ProcessingState\" IN ('Pending','Materialized','Suppressed','Failed')"));
+                            "\"ProcessingState\" IN ('Pending','Materialized','Suppressed','Failed')");
+
+                        table.HasCheckConstraint(
+                            "CK_compliance_normalized_changes_lineage",
+                            "(" +
+                            "\"AutomationConditionId\" IS NULL AND " +
+                            "\"SourceBindingId\" IS NOT NULL AND " +
+                            "\"TriggerObservationId\" IS NOT NULL" +
+                            ") OR (" +
+                            "\"AutomationConditionId\" IS NOT NULL AND " +
+                            "\"SourceBindingId\" IS NULL AND " +
+                            "\"BeforeObservationId\" IS NULL AND " +
+                            "\"TriggerObservationId\" IS NULL AND " +
+                            "\"SourceKey\" = 'ComplianceOperationsAutomation' AND " +
+                            "\"SourceAuthorityKey\" = 'System'" +
+                            ")");
+                    });
             });
     }
 
@@ -311,6 +336,14 @@ public static class
                     .OnDelete(
                         DeleteBehavior.Restrict);
 
+                entity.HasOne<ComplianceAutomationCondition>()
+                    .WithMany()
+                    .HasForeignKey(
+                        value =>
+                            value.AutomationConditionId)
+                    .OnDelete(
+                        DeleteBehavior.Restrict);
+
                 entity.HasOne<ComplianceSourceObservation>()
                     .WithMany()
                     .HasForeignKey(
@@ -329,9 +362,26 @@ public static class
 
                 entity.ToTable(
                     table =>
+                    {
                         table.HasCheckConstraint(
                             "CK_compliance_change_reviews_status",
-                            "\"Status\" IN ('Pending','Approved','Declined','Resolved')"));
+                            "\"Status\" IN ('Pending','Approved','Declined','Resolved')");
+
+                        table.HasCheckConstraint(
+                            "CK_compliance_change_reviews_lineage",
+                            "(" +
+                            "\"AutomationConditionId\" IS NULL AND " +
+                            "\"SourceBindingId\" IS NOT NULL AND " +
+                            "\"TriggerObservationId\" IS NOT NULL" +
+                            ") OR (" +
+                            "\"AutomationConditionId\" IS NOT NULL AND " +
+                            "\"SourceBindingId\" IS NULL AND " +
+                            "\"BeforeObservationId\" IS NULL AND " +
+                            "\"TriggerObservationId\" IS NULL AND " +
+                            "\"SourceKey\" = 'ComplianceOperationsAutomation' AND " +
+                            "\"SourceAuthorityKey\" = 'System'" +
+                            ")");
+                    });
             });
     }
 
