@@ -860,6 +860,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
+                    b.Property<DateTime?>("IntuneLastCheckInAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
@@ -12311,6 +12314,16 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<Guid?>("AssessmentId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("AssignedPrincipalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AssignedPrincipalKind")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("AssignedPrincipalOrganizationId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime?>("ClosedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -12404,10 +12417,15 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.HasIndex("SeverityKey");
 
+                    b.HasIndex("AssignedPrincipalOrganizationId", "AssignedPrincipalId")
+                        .HasDatabaseName("IX_assessment_findings_assigned_principal");
+
                     b.HasIndex("AssessmentId", "LifecycleState", "IsArchived");
 
                     b.ToTable("assessment_findings", null, t =>
                         {
+                            t.HasCheckConstraint("CK_assessment_findings_assignment", "(\"AssignedPrincipalKind\" IS NULL AND \"AssignedPrincipalOrganizationId\" IS NULL AND \"AssignedPrincipalId\" IS NULL) OR (\"AssignedPrincipalKind\" IN ('User','Role') AND \"AssignedPrincipalOrganizationId\" IS NOT NULL AND \"AssignedPrincipalId\" IS NOT NULL)");
+
                             t.HasCheckConstraint("CK_assessment_findings_scope", "\"AssessmentFrameworkNodeId\" IS NULL OR \"AssessmentId\" IS NOT NULL");
                         });
                 });
@@ -12487,7 +12505,7 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("CreatedByUserId")
+                    b.Property<Guid?>("CreatedByUserId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("FindingId")
@@ -12527,6 +12545,11 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasIndex("TargetVersionId");
 
                     b.HasIndex("LinkType", "TargetId");
+
+                    b.HasIndex("FindingId", "LinkType", "TargetId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_assessment_finding_link_device_target")
+                        .HasFilter("\"LinkType\" = 'ComplianceDevice'");
 
                     b.ToTable("assessment_finding_links", (string)null);
                 });

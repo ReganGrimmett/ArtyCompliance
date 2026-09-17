@@ -1160,7 +1160,9 @@ public sealed class
             filtered =
                 filtered.Where(
                     device =>
-                        device.LastObservedAtUtc <=
+                        ComplianceOperationsDeviceInactivityRules
+                            .ResolveActivityAtUtc(
+                                device) <=
                             threshold);
         }
 

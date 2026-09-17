@@ -20,8 +20,68 @@ namespace Arty.Api.Data.Tenant.ComplianceOperations;
 public sealed class
     ComplianceOperationsAutomationFindingService
 {
+    private readonly Func<
+        TenantDbContext,
+        CancellationToken,
+        Task<string>> _friendlyNumberAllocator;
+
+    public ComplianceOperationsAutomationFindingService(
+        Func<
+            TenantDbContext,
+            CancellationToken,
+            Task<string>>? friendlyNumberAllocator = null)
+    {
+        _friendlyNumberAllocator =
+            friendlyNumberAllocator ??
+            (
+                (db, cancellationToken) =>
+                    TargetFriendlyNumberAllocator
+                        .AllocateAsync(
+                            db,
+                            TargetFriendlyNumberPrefixes.Finding,
+                            cancellationToken)
+            );
+    }
+
     public async Task<AssessmentFinding>
         EnsureFindingAsync(
+            TenantDbContext db,
+            Guid targetOrganizationId,
+            ComplianceAutomationCondition condition,
+            string title,
+            string statement,
+            string? impact,
+            string? recommendation,
+            string? severityKey,
+            DateTime nowUtc,
+            CancellationToken cancellationToken = default)
+    {
+        var alreadyLinked =
+            condition.FindingId.HasValue;
+
+        var finding =
+            await PrepareFindingAsync(
+                db,
+                targetOrganizationId,
+                condition,
+                title,
+                statement,
+                impact,
+                recommendation,
+                severityKey,
+                nowUtc,
+                cancellationToken);
+
+        if (!alreadyLinked)
+        {
+            await db.SaveChangesAsync(
+                cancellationToken);
+        }
+
+        return finding;
+    }
+    internal async Task<AssessmentFinding>
+        PrepareFindingAsync(
             TenantDbContext db,
             Guid targetOrganizationId,
             ComplianceAutomationCondition condition,
@@ -81,11 +141,9 @@ public sealed class
         }
 
         var referenceCode =
-            await TargetFriendlyNumberAllocator
-                .AllocateAsync(
-                    db,
-                    TargetFriendlyNumberPrefixes.Finding,
-                    cancellationToken);
+            await _friendlyNumberAllocator(
+                db,
+                cancellationToken);
 
         var finding =
             new AssessmentFinding
@@ -287,9 +345,6 @@ public sealed class
                     OccurredAtUtc =
                         nowUtc
                 });
-
-        await db.SaveChangesAsync(
-            cancellationToken);
 
         return finding;
     }

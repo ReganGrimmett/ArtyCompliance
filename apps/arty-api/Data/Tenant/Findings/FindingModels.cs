@@ -64,6 +64,15 @@ public sealed class AssessmentFinding
 
     public string? SourceReference { get; set; }
 
+    /*
+     * Compliance Operations responsibility provenance.
+     * Configuration does not grant authorization. Live effective
+     * target authority remains mandatory when notifications/actions
+     * are later materialized.
+     */
+    public string? AssignedPrincipalKind { get; set; }
+    public Guid? AssignedPrincipalOrganizationId { get; set; }
+    public Guid? AssignedPrincipalId { get; set; }
     public Guid? CreatedByUserId { get; set; }
 
     public DateTime CreatedAtUtc { get; set; } =
@@ -118,7 +127,7 @@ public sealed class AssessmentFindingLink
 
     public int SortOrder { get; set; }
 
-    public Guid CreatedByUserId { get; set; }
+    public Guid? CreatedByUserId { get; set; }
 
     public DateTime CreatedAtUtc { get; set; } =
         DateTime.UtcNow;

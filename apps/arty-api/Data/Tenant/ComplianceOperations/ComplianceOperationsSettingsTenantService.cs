@@ -186,6 +186,13 @@ public sealed class ComplianceOperationsSettingsTenantService
                 now,
                 cancellationToken);
 
+            await ReevaluateDeviceInactivityBeforeSettingsPersistenceAsync(
+                targetOrganizationId,
+                sectionKey,
+                normalizedConfigurationJson,
+                now,
+                cancellationToken);
+
             await SaveAsync(
                 cancellationToken);
 
@@ -257,6 +264,13 @@ public sealed class ComplianceOperationsSettingsTenantService
             updatedAtUtc);
 
         await ReevaluateDeviceCoverageBeforeSettingsPersistenceAsync(
+            targetOrganizationId,
+            sectionKey,
+            normalizedConfigurationJson,
+            updatedAtUtc,
+            cancellationToken);
+
+        await ReevaluateDeviceInactivityBeforeSettingsPersistenceAsync(
             targetOrganizationId,
             sectionKey,
             normalizedConfigurationJson,
@@ -394,6 +408,102 @@ public sealed class ComplianceOperationsSettingsTenantService
                 });
     }
 
+    // STEP240GDB_DEVICE_INACTIVITY_SETTINGS_REEVALUATION
+    private async Task
+        ReevaluateDeviceInactivityBeforeSettingsPersistenceAsync(
+            Guid targetOrganizationId,
+            string sectionKey,
+            string normalizedConfigurationJson,
+            DateTime evaluatedAtUtc,
+            CancellationToken cancellationToken)
+    {
+        var inactivityChanged =
+            string.Equals(
+                sectionKey,
+                ComplianceOperationsSettingsSectionKeys
+                    .InactivityRules,
+                StringComparison.Ordinal);
+
+        var responsibilitiesChanged =
+            string.Equals(
+                sectionKey,
+                ComplianceOperationsSettingsSectionKeys
+                    .Responsibilities,
+                StringComparison.Ordinal);
+
+        if (
+            !inactivityChanged &&
+            !responsibilitiesChanged)
+        {
+            return;
+        }
+
+        var automation =
+            new ComplianceOperationsDeviceInactivityAutomationService();
+
+        if (inactivityChanged)
+        {
+            var configuration =
+                JsonSerializer.Deserialize<
+                    ComplianceInactivityRulesConfiguration>(
+                        normalizedConfigurationJson,
+                        ComplianceOperationsSettingsDefaults
+                            .JsonOptions)
+                ??
+                throw new
+                    ComplianceOperationsSettingsTenantPersistenceException(
+                        "Normalized Inactivity Rules could not be deserialized for Device inactivity reevaluation.");
+
+            await automation
+                .EvaluateTargetWithConfigurationAsync(
+                    _db,
+                    targetOrganizationId,
+                    configuration,
+                    evaluatedAtUtc,
+                    cancellationToken);
+
+            return;
+        }
+
+        var responsibilities =
+            JsonSerializer.Deserialize<
+                ComplianceResponsibilitiesConfiguration>(
+                    normalizedConfigurationJson,
+                    ComplianceOperationsSettingsDefaults
+                        .JsonOptions)
+            ??
+            throw new
+                ComplianceOperationsSettingsTenantPersistenceException(
+                    "Normalized Responsibilities could not be deserialized for Device inactivity reassignment.");
+
+        var inactivitySection =
+            await GetSectionAsync(
+                targetOrganizationId,
+                ComplianceOperationsSettingsSectionKeys
+                    .InactivityRules,
+                "Inactivity Rules",
+                cancellationToken);
+
+        var inactivity =
+            inactivitySection.Configuration
+                .Deserialize<
+                    ComplianceInactivityRulesConfiguration>(
+                        ComplianceOperationsSettingsDefaults
+                            .JsonOptions)
+            ??
+            throw new
+                ComplianceOperationsSettingsTenantPersistenceException(
+                    "Current Inactivity Rules could not be deserialized for Device responsibility reevaluation.");
+
+        await automation
+            .EvaluateTargetWithConfigurationAsync(
+                _db,
+                targetOrganizationId,
+                inactivity,
+                responsibilities,
+                evaluatedAtUtc,
+                cancellationToken);
+    }
     // STEP240GCHB_DEVICE_COVERAGE_SETTINGS_REEVALUATION
     private async Task
         ReevaluateDeviceCoverageBeforeSettingsPersistenceAsync(

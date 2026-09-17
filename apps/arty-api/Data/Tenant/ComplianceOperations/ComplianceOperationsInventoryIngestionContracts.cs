@@ -131,6 +131,9 @@ public sealed class ComplianceDeviceObservationPayload
     public string? ComplianceState { get; set; }
     public string? EncryptionState { get; set; }
 
+    // STEP240GDB_INTUNE_LAST_CHECK_IN
+    public DateTime? LastCheckInAtUtc { get; set; }
+
     public List<ComplianceDeviceIdentifierObservationPayload>
         Identifiers { get; set; } = [];
 }

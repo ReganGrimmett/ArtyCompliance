@@ -79,6 +79,12 @@ public static class ComplianceOperationsAutomationFindingContracts
 {
     public const string SourceType =
         "ComplianceOperationsAutomation";
+
+    public const string DeviceLinkType =
+        "ComplianceDevice";
+
+    public const string DeviceResponsibilityArea =
+        "Devices";
 }
 
 public sealed class ComplianceAutomationCondition

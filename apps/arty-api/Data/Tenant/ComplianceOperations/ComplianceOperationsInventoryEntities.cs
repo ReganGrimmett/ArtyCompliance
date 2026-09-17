@@ -226,6 +226,13 @@ public sealed class ComplianceDevice
     public DateTime LastObservedAtUtc { get; set; } =
         DateTime.UtcNow;
 
+    /*
+     * Microsoft Intune managedDevice.lastSyncDateTime.
+     * This is source device activity and is intentionally distinct
+     * from the time Arty most recently observed the source object.
+     */
+    public DateTime? IntuneLastCheckInAtUtc { get; set; }
+
     public string AggregateFingerprint { get; set; } =
         string.Empty;
 

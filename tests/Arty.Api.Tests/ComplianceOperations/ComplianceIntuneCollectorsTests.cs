@@ -136,6 +136,53 @@ public sealed class ComplianceIntuneCollectorsTests
     }
 
     [Fact]
+    public async Task Devices_collector_maps_last_sync_as_device_check_in()
+    {
+        var collector =
+            DevicesCollector(
+                out _,
+                """
+                {
+                  "value": [
+                    {
+                      "id": "11111111-2222-3333-4444-555555555555",
+                      "deviceName": "CHECKIN-DEVICE",
+                      "lastSyncDateTime": "2026-09-01T12:34:56Z"
+                    }
+                  ]
+                }
+                """);
+
+        var sink =
+            new CapturingSink();
+
+        _ =
+            await collector.CollectAsync(
+                Context(
+                    sink,
+                    ComplianceOperationsSyncModes.Full));
+
+        var observation =
+            Assert.Single(
+                sink.Observations);
+
+        var payload =
+            Deserialize<
+                ComplianceDeviceObservationPayload>(
+                    observation.NormalizedPayloadJson);
+
+        Assert.Equal(
+            new DateTime(
+                2026,
+                9,
+                1,
+                12,
+                34,
+                56,
+                DateTimeKind.Utc),
+            payload.LastCheckInAtUtc);
+    }
+    [Fact]
     public async Task Devices_collector_excludes_placeholder_serial_identifier()
     {
         var collector =

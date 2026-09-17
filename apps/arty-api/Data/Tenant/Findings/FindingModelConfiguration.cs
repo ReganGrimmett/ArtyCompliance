@@ -14,9 +14,15 @@ public static class FindingModelConfiguration
                 entity.ToTable(
                     "assessment_findings",
                     table =>
+                    {
                         table.HasCheckConstraint(
                             "CK_assessment_findings_scope",
-                            "\"AssessmentFrameworkNodeId\" IS NULL OR \"AssessmentId\" IS NOT NULL"));
+                            "\"AssessmentFrameworkNodeId\" IS NULL OR \"AssessmentId\" IS NOT NULL");
+
+                        table.HasCheckConstraint(
+                            "CK_assessment_findings_assignment",
+                            "(\"AssignedPrincipalKind\" IS NULL AND \"AssignedPrincipalOrganizationId\" IS NULL AND \"AssignedPrincipalId\" IS NULL) OR (\"AssignedPrincipalKind\" IN ('User','Role') AND \"AssignedPrincipalOrganizationId\" IS NOT NULL AND \"AssignedPrincipalId\" IS NOT NULL)");
+                    });
 
                 entity.HasKey(x => x.Id);
 
@@ -59,6 +65,19 @@ public static class FindingModelConfiguration
 
                 entity.Property(x => x.SourceReference)
                     .HasMaxLength(500);
+
+                entity.Property(
+                        x => x.AssignedPrincipalKind)
+                    .HasMaxLength(50);
+
+                entity.HasIndex(
+                        x => new
+                        {
+                            x.AssignedPrincipalOrganizationId,
+                            x.AssignedPrincipalId
+                        })
+                    .HasDatabaseName(
+                        "IX_assessment_findings_assigned_principal");
 
                 entity.Property(x => x.ConcurrencyToken)
                     .IsConcurrencyToken()
@@ -131,6 +150,24 @@ public static class FindingModelConfiguration
                     });
 
                 entity.HasIndex(x => x.TargetVersionId);
+
+                /*
+                 * Automatic canonical Device links use one link per
+                 * Finding+Device. Existing human link semantics remain
+                 * unchanged for all other LinkType values.
+                 */
+                entity.HasIndex(
+                        x => new
+                        {
+                            x.FindingId,
+                            x.LinkType,
+                            x.TargetId
+                        })
+                    .IsUnique()
+                    .HasDatabaseName(
+                        "UX_assessment_finding_link_device_target")
+                    .HasFilter(
+                        "\"LinkType\" = 'ComplianceDevice'");
 
                 entity.HasOne<AssessmentFinding>()
                     .WithMany()

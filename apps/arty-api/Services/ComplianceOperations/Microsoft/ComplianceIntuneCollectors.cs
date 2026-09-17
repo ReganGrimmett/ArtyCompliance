@@ -373,6 +373,35 @@ internal static class ComplianceIntuneCollectorSupport
             : text;
     }
 
+    public static DateTime? OptionalUtc(
+        JsonElement item,
+        string propertyName)
+    {
+        var value =
+            OptionalString(
+                item,
+                propertyName);
+
+        if (value is null)
+        {
+            return null;
+        }
+
+        if (
+            DateTimeOffset.TryParse(
+                value,
+                System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.AssumeUniversal |
+                System.Globalization.DateTimeStyles.AdjustToUniversal,
+                out var parsed))
+        {
+            return parsed.UtcDateTime;
+        }
+
+        throw Failure(
+            "compliance.intune.timestamp_invalid",
+            $"Microsoft Intune property '{propertyName}' contained an invalid UTC timestamp.");
+    }
     public static bool? OptionalBoolean(
         JsonElement item,
         string propertyName)
@@ -631,6 +660,12 @@ public sealed class ComplianceIntuneDevicesCollector
                                     device,
                                     "isEncrypted");
 
+                        var lastCheckInAtUtc =
+                            ComplianceIntuneCollectorSupport
+                                .OptionalUtc(
+                                    device,
+                                    "lastSyncDateTime");
+
                         var payload =
                             new ComplianceDeviceObservationPayload
                             {
@@ -690,6 +725,9 @@ public sealed class ComplianceIntuneDevicesCollector
                                             ? "Encrypted"
                                             : "NotEncrypted"
                                         : null,
+
+                                LastCheckInAtUtc =
+                                    lastCheckInAtUtc,
 
                                 Identifiers =
                                     ComplianceIntuneCollectorSupport

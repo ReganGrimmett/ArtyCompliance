@@ -1660,6 +1660,29 @@ public sealed partial class
                 created);
         }
 
+        if (
+            string.Equals(
+                command.SourceKey,
+                ComplianceOperationsSourceKeys.Intune,
+                StringComparison.Ordinal))
+        {
+            var intuneLastCheckInAtUtc =
+                NormalizeOptionalUtc(
+                    payload.LastCheckInAtUtc);
+
+            if (
+                intuneLastCheckInAtUtc.HasValue &&
+                (
+                    !device.IntuneLastCheckInAtUtc.HasValue ||
+                    intuneLastCheckInAtUtc.Value >
+                        device.IntuneLastCheckInAtUtc.Value
+                ))
+            {
+                device.IntuneLastCheckInAtUtc =
+                    intuneLastCheckInAtUtc.Value;
+            }
+        }
+
         device.LastObservedAtUtc =
             Max(
                 device.LastObservedAtUtc,
