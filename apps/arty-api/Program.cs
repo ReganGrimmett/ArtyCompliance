@@ -1606,7 +1606,7 @@ if (
     foreach (var state in states)
     {
         Console.WriteLine(
-            $"COMPLIANCE_INVENTORY_REMAINING_LIVE|organization={state.OrganizationId:D}|authorityResolved={state.AuthorityResolved}|postgres={state.PostgreSqlProvider}|migrationApplied={state.MigrationApplied}|groupMembership={state.GroupMembershipValidated}|groupOwner={state.GroupOwnerValidated}|privileged={state.PrivilegedAssignmentValidated}|unknownPrivilegeRetained={state.UnknownPrivilegeRetentionValidated}|serviceAccountCandidate={state.ServiceAccountCandidateValidated}|softwareProduct={state.SoftwareProductValidated}|softwareVersion={state.SoftwareVersionValidated}|softwareInstallation={state.SoftwareInstallationValidated}|sharePointAccess={state.SharePointAccessValidated}|relationshipDeletion={state.RelationshipDeletionValidated}|rollback={state.RollbackValidated}|cleanup={state.CleanupValidated}|syntheticPersistenceRetained={state.SyntheticPersistenceRetained}|passed={state.Passed}|failureCode={state.FailureCode}|failureMessage={state.FailureMessage}");
+            $"COMPLIANCE_INVENTORY_REMAINING_LIVE|organization={state.OrganizationId:D}|authorityResolved={state.AuthorityResolved}|postgres={state.PostgreSqlProvider}|migrationApplied={state.MigrationApplied}|groupMembership={state.GroupMembershipValidated}|groupOwner={state.GroupOwnerValidated}|privileged={state.PrivilegedAssignmentValidated}|unknownPrivilegeRetained={state.UnknownPrivilegeRetentionValidated}|serviceAccountCandidate={state.ServiceAccountLikelyValidated}|softwareProduct={state.SoftwareProductValidated}|softwareVersion={state.SoftwareVersionValidated}|softwareInstallation={state.SoftwareInstallationValidated}|sharePointAccess={state.SharePointAccessValidated}|relationshipDeletion={state.RelationshipDeletionValidated}|rollback={state.RollbackValidated}|cleanup={state.CleanupValidated}|syntheticPersistenceRetained={state.SyntheticPersistenceRetained}|passed={state.Passed}|failureCode={state.FailureCode}|failureMessage={state.FailureMessage}");
     }
 
     var passed =
@@ -1974,6 +1974,8 @@ Arty.Api.Endpoints.ComplianceOperationsSourceEndpoints.MapComplianceOperationsSo
 Arty.Api.Endpoints.ComplianceMicrosoftGraphChangeNotificationEndpoints.MapComplianceMicrosoftGraphChangeNotificationEndpoints(app);
 
 app.MapComplianceOperationsChangeReviewEndpoints();
+
+app.MapComplianceOperationsServiceAccountGovernanceEndpoints();
 
 app.MapComplianceOperationsScheduledReviewEndpoints();
 app.Run();

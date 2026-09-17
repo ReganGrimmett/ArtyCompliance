@@ -1873,7 +1873,7 @@ public sealed class
                     profile =>
                         profile.DetectionStatus !=
                         ComplianceOperationsServiceAccountDetectionStatuses
-                            .Excluded);
+                        .NotServiceAccount);
         }
 
         if (filter.Subtypes.Count > 0)

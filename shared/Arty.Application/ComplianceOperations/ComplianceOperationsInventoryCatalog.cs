@@ -146,9 +146,144 @@ public static class ComplianceOperationsPrivilegedAssignmentPaths
 
 public static class ComplianceOperationsServiceAccountDetectionStatuses
 {
-    public const string Candidate = "Candidate";
+    // STEP240GEB_SERVICE_ACCOUNT_CANONICAL_STATUS
+    public const string Possible = "Possible";
+    public const string Likely = "Likely";
     public const string Confirmed = "Confirmed";
-    public const string Excluded = "Excluded";
+    public const string NotServiceAccount = "NotServiceAccount";
+
+    public const string Candidate = Likely;
+    public const string Excluded = NotServiceAccount;
+
+    public const string LegacyCandidate = "Candidate";
+    public const string LegacyExcluded = "Excluded";
+
+    public static IReadOnlyList<string> CanonicalValues { get; } =
+    [
+        Possible,
+        Likely,
+        Confirmed,
+        NotServiceAccount
+    ];
+
+    public static IReadOnlyList<string> AcceptedFilterValues { get; } =
+    [
+        Possible,
+        Likely,
+        Confirmed,
+        NotServiceAccount,
+        LegacyCandidate,
+        LegacyExcluded
+    ];
+
+    public static string Normalize(
+        string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            throw new ArgumentException(
+                "Service-account detection status is required.",
+                nameof(value));
+        }
+
+        return value.Trim() switch
+        {
+            LegacyCandidate => Likely,
+            LegacyExcluded => NotServiceAccount,
+            var normalized => normalized
+        };
+    }
+
+    public static bool IsAutomatic(
+        string value)
+    {
+        var normalized =
+            Normalize(value);
+
+        return normalized == Possible ||
+               normalized == Likely;
+    }
+}
+
+public static class ComplianceOperationsServiceAccountSubtypes
+{
+    public const string BreakGlass = "BreakGlass";
+    public const string Automation = "Automation";
+    public const string Application = "Application";
+    public const string Integration = "Integration";
+    public const string SharedTechnical = "SharedTechnical";
+    public const string Other = "Other";
+
+    /*
+     * Persistence-only sentinel for Confirmed rows created before
+     * Step 240GE introduced mandatory subtype governance.
+     *
+     * It is intentionally excluded from Values so no new governance
+     * mutation can select it. A human review must replace it with one
+     * of the six canonical subtypes.
+     */
+    public const string LegacyUnspecified =
+        "LegacyUnspecified";
+
+    public static IReadOnlyList<string> Values { get; } =
+    [
+        BreakGlass,
+        Automation,
+        Application,
+        Integration,
+        SharedTechnical,
+        Other
+    ];
+
+    public static IReadOnlyList<string> PersistenceValues { get; } =
+    [
+        BreakGlass,
+        Automation,
+        Application,
+        Integration,
+        SharedTechnical,
+        Other,
+        LegacyUnspecified
+    ];
+
+    public static bool IsPersistenceSupported(
+        string? value) =>
+        !string.IsNullOrWhiteSpace(value) &&
+        PersistenceValues.Contains(
+            value.Trim(),
+            StringComparer.Ordinal);
+    public static bool IsSupported(
+        string? value) =>
+        !string.IsNullOrWhiteSpace(value) &&
+        Values.Contains(
+            value.Trim(),
+            StringComparer.Ordinal);
+}
+
+public static class ComplianceOperationsServiceAccountDetectionRules
+{
+    public static string ResolveAutomaticStatus(
+        int enabledSignalCount,
+        int likelyThreshold)
+    {
+        if (enabledSignalCount < 1)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(enabledSignalCount),
+                "At least one enabled service-account signal is required.");
+        }
+
+        if (likelyThreshold < 1)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(likelyThreshold),
+                "Service-account likely threshold must be at least one.");
+        }
+
+        return enabledSignalCount >= likelyThreshold
+            ? ComplianceOperationsServiceAccountDetectionStatuses.Likely
+            : ComplianceOperationsServiceAccountDetectionStatuses.Possible;
+    }
 }
 
 public static class ComplianceOperationsSoftwareGovernanceStatuses

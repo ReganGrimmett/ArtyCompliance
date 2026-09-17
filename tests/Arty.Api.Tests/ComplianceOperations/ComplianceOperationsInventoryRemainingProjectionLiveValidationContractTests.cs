@@ -61,7 +61,7 @@ public sealed class
     }
 
     [Fact]
-    public void Validator_checks_privilege_catalog_and_service_account_threshold_behavior()
+    public void Validator_checks_privilege_catalog_and_possible_likely_service_account_behavior()
     {
         var source =
             ReadRepoFile(
@@ -92,7 +92,22 @@ public sealed class
             StringComparison.Ordinal);
 
         Assert.Contains(
-            "Candidate",
+            ".Possible",
+            source,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            ".Likely",
+            source,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "service_account_possible_invalid",
+            source,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "service_account_likely_invalid",
             source,
             StringComparison.Ordinal);
     }

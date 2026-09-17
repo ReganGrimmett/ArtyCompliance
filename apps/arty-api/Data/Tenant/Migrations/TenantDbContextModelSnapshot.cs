@@ -2343,6 +2343,84 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("compliance_scheduled_review_template_versions", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceServiceAccountClassificationHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ChangedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ComplianceServiceAccountProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ComplianceUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("DetectionStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PreviousDetectionStatus")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("PreviousSubtype")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("Subtype")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ComplianceServiceAccountProfileId");
+
+                    b.HasIndex("ComplianceUserId")
+                        .HasDatabaseName("IX_compliance_service_account_classification_history_Complian~1");
+
+                    b.HasIndex("TargetOrganizationId", "ComplianceServiceAccountProfileId", "OccurredAtUtc");
+
+                    b.HasIndex("TargetOrganizationId", "ComplianceUserId", "OccurredAtUtc")
+                        .HasDatabaseName("IX_compliance_service_account_classification_history_TargetOr~1");
+
+                    b.ToTable("compliance_service_account_classification_history", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_compliance_service_account_history_previous_status", "\"PreviousDetectionStatus\" IS NULL OR \"PreviousDetectionStatus\" IN ('Possible','Likely','Confirmed','NotServiceAccount')");
+
+                            t.HasCheckConstraint("CK_compliance_service_account_history_status", "\"DetectionStatus\" IN ('Confirmed','NotServiceAccount')");
+
+                            t.HasCheckConstraint("CK_compliance_service_account_history_subtype", "(\"DetectionStatus\" = 'Confirmed' AND \"Subtype\" IN ('BreakGlass','Automation','Application','Integration','SharedTechnical','Other','LegacyUnspecified')) OR (\"DetectionStatus\" = 'NotServiceAccount' AND \"Subtype\" IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceServiceAccountProfile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2450,7 +2528,9 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.ToTable("compliance_service_account_profiles", null, t =>
                         {
-                            t.HasCheckConstraint("CK_compliance_service_account_detection_status", "\"DetectionStatus\" IN ('Candidate','Confirmed','Excluded')");
+                            t.HasCheckConstraint("CK_compliance_service_account_confirmed_subtype", "(\"DetectionStatus\" = 'Confirmed' AND \"Subtype\" IN ('BreakGlass','Automation','Application','Integration','SharedTechnical','Other','LegacyUnspecified')) OR (\"DetectionStatus\" <> 'Confirmed' AND \"Subtype\" IS NULL)");
+
+                            t.HasCheckConstraint("CK_compliance_service_account_detection_status", "\"DetectionStatus\" IN ('Possible','Likely','Confirmed','NotServiceAccount')");
                         });
                 });
 
@@ -15183,6 +15263,22 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .WithMany()
                         .HasForeignKey("TemplateVersionId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceServiceAccountClassificationHistory", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceServiceAccountProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ComplianceServiceAccountProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceUser", null)
+                        .WithMany()
+                        .HasForeignKey("ComplianceUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_compliance_service_account_classification_history_complian~1");
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceServiceAccountProfile", b =>

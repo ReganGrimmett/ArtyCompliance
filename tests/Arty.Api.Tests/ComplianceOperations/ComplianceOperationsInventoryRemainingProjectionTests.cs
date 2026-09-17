@@ -10,32 +10,60 @@ public sealed class
     ComplianceOperationsInventoryRemainingProjectionTests
 {
     [Fact]
-    public async Task User_single_service_account_signal_does_not_reach_threshold()
+    public async Task User_single_service_account_signal_creates_possible_profile()
     {
         await using var db = CreateDb();
-        var service = new ComplianceOperationsInventoryIngestionTenantService(db);
-        var target = Guid.NewGuid();
+        var service =
+            new ComplianceOperationsInventoryIngestionTenantService(
+                db);
 
-        await IngestUserAsync(
-            service,
-            target,
-            "user-1",
-            [
-                "name-pattern"
-            ]);
+        var target =
+            Guid.NewGuid();
+
+        var userId =
+            await IngestUserAsync(
+                service,
+                target,
+                "user-1",
+                [
+                    "name-pattern"
+                ]);
+
+        var profile =
+            Assert.Single(
+                await db
+                    .Set<ComplianceServiceAccountProfile>()
+                    .ToArrayAsync());
 
         Assert.Equal(
-            0,
-            await db.Set<ComplianceServiceAccountProfile>()
-                .CountAsync());
-    }
+            userId,
+            profile.ComplianceUserId);
 
+        Assert.Equal(
+            ComplianceOperationsServiceAccountDetectionStatuses
+                .Possible,
+            profile.DetectionStatus);
+
+        var signals =
+            JsonSerializer.Deserialize<string[]>(
+                profile.CandidateSignalsJson)!;
+
+        Assert.Single(signals);
+
+        Assert.Contains(
+            "name-pattern",
+            signals);
+    }
     [Fact]
-    public async Task User_service_account_signals_create_candidate_at_threshold()
+    public async Task User_service_account_signals_create_likely_profile_at_threshold()
     {
         await using var db = CreateDb();
-        var service = new ComplianceOperationsInventoryIngestionTenantService(db);
-        var target = Guid.NewGuid();
+        var service =
+            new ComplianceOperationsInventoryIngestionTenantService(
+                db);
+
+        var target =
+            Guid.NewGuid();
 
         var user =
             await IngestUserAsync(
@@ -49,7 +77,8 @@ public sealed class
 
         var profile =
             Assert.Single(
-                await db.Set<ComplianceServiceAccountProfile>()
+                await db
+                    .Set<ComplianceServiceAccountProfile>()
                     .ToArrayAsync());
 
         Assert.Equal(
@@ -57,7 +86,8 @@ public sealed class
             profile.ComplianceUserId);
 
         Assert.Equal(
-            ComplianceOperationsServiceAccountDetectionStatuses.Candidate,
+            ComplianceOperationsServiceAccountDetectionStatuses
+                .Likely,
             profile.DetectionStatus);
 
         var signals =
@@ -72,7 +102,6 @@ public sealed class
             "source-type",
             signals);
     }
-
     [Fact]
     public async Task Service_account_exclusion_setting_suppresses_candidate()
     {
@@ -493,11 +522,15 @@ public sealed class
     }
 
     [Fact]
-    public async Task Privileged_signal_completes_service_account_candidate_threshold()
+    public async Task Privileged_signal_promotes_possible_service_account_to_likely()
     {
         await using var db = CreateDb();
-        var service = new ComplianceOperationsInventoryIngestionTenantService(db);
-        var target = Guid.NewGuid();
+        var service =
+            new ComplianceOperationsInventoryIngestionTenantService(
+                db);
+
+        var target =
+            Guid.NewGuid();
 
         var userId =
             await IngestUserAsync(
@@ -508,10 +541,27 @@ public sealed class
                     "name-pattern"
                 ]);
 
+        var possibleProfile =
+            Assert.Single(
+                await db
+                    .Set<ComplianceServiceAccountProfile>()
+                    .ToArrayAsync());
+
         Assert.Equal(
-            0,
-            await db.Set<ComplianceServiceAccountProfile>()
-                .CountAsync());
+            ComplianceOperationsServiceAccountDetectionStatuses
+                .Possible,
+            possibleProfile.DetectionStatus);
+
+        var possibleSignals =
+            JsonSerializer.Deserialize<string[]>(
+                possibleProfile.CandidateSignalsJson)!;
+
+        Assert.Single(
+            possibleSignals);
+
+        Assert.Contains(
+            "name-pattern",
+            possibleSignals);
 
         await service.AcceptObservationAsync(
             PrivilegedCommand(
@@ -522,12 +572,18 @@ public sealed class
 
         var profile =
             Assert.Single(
-                await db.Set<ComplianceServiceAccountProfile>()
+                await db
+                    .Set<ComplianceServiceAccountProfile>()
                     .ToArrayAsync());
 
         Assert.Equal(
             userId,
             profile.ComplianceUserId);
+
+        Assert.Equal(
+            ComplianceOperationsServiceAccountDetectionStatuses
+                .Likely,
+            profile.DetectionStatus);
 
         var signals =
             JsonSerializer.Deserialize<string[]>(
@@ -541,7 +597,6 @@ public sealed class
             "privileged-assignment",
             signals);
     }
-
     [Fact]
     public async Task Software_product_normalizes_and_merges_across_sources()
     {
@@ -894,7 +949,7 @@ public sealed class
     }
 
     [Fact]
-    public async Task Latest_user_observation_replaces_prior_service_account_signals_for_same_binding()
+    public async Task Latest_user_observation_removes_stale_binding_signal_and_preserves_possible_profile()
     {
         await using var db = CreateDb();
         var service =
@@ -914,6 +969,17 @@ public sealed class
             idempotencyKey:
                 "user-replacement-first");
 
+        var initialProfile =
+            Assert.Single(
+                await db
+                    .Set<ComplianceServiceAccountProfile>()
+                    .ToArrayAsync());
+
+        Assert.Equal(
+            ComplianceOperationsServiceAccountDetectionStatuses
+                .Possible,
+            initialProfile.DetectionStatus);
+
         await IngestUserAsync(
             service,
             target,
@@ -931,13 +997,35 @@ public sealed class
 
         /*
          * The newer User observation explicitly removed name-pattern.
-         * The privileged-assignment signal alone is below threshold,
-         * so no stale historical signal may create a Candidate.
+         * The independent privileged-assignment signal remains valid,
+         * so the canonical profile remains Possible rather than
+         * retaining stale evidence or disappearing.
          */
+        var profile =
+            Assert.Single(
+                await db
+                    .Set<ComplianceServiceAccountProfile>()
+                    .ToArrayAsync());
+
         Assert.Equal(
-            0,
-            await db.Set<ComplianceServiceAccountProfile>()
-                .CountAsync());
+            ComplianceOperationsServiceAccountDetectionStatuses
+                .Possible,
+            profile.DetectionStatus);
+
+        var signals =
+            JsonSerializer.Deserialize<string[]>(
+                profile.CandidateSignalsJson)!;
+
+        Assert.Single(
+            signals);
+
+        Assert.Contains(
+            "privileged-assignment",
+            signals);
+
+        Assert.DoesNotContain(
+            "name-pattern",
+            signals);
     }
     private static TenantDbContext CreateDb()
     {

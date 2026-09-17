@@ -17,7 +17,7 @@ public sealed record
         bool GroupOwnerValidated,
         bool PrivilegedAssignmentValidated,
         bool UnknownPrivilegeRetentionValidated,
-        bool ServiceAccountCandidateValidated,
+        bool ServiceAccountLikelyValidated,
         bool SoftwareProductValidated,
         bool SoftwareVersionValidated,
         bool SoftwareInstallationValidated,
@@ -110,7 +110,7 @@ public sealed class
         var groupOwnerValidated = false;
         var privilegedAssignmentValidated = false;
         var unknownPrivilegeRetentionValidated = false;
-        var serviceAccountCandidateValidated = false;
+        var serviceAccountLikelyValidated = false;
         var softwareProductValidated = false;
         var softwareVersionValidated = false;
         var softwareInstallationValidated = false;
@@ -226,19 +226,33 @@ public sealed class
                         "compliance.inventory.remaining_live.user_projection_invalid",
                         "Canonical validation user was not created.");
 
-                Require(
+                var possibleServiceAccount =
                     await db
                         .Set<ComplianceServiceAccountProfile>()
                         .AsNoTracking()
-                        .CountAsync(
+                        .SingleAsync(
                             value =>
                                 value.TargetOrganizationId ==
                                     targetOrganizationId &&
                                 value.ComplianceUserId ==
                                     canonicalIds.UserId,
-                            cancellationToken) == 0,
-                    "compliance.inventory.remaining_live.service_account_threshold_early",
-                    "A single service-account signal incorrectly created a Candidate profile.");
+                            cancellationToken);
+
+                var possibleServiceAccountSignals =
+                    JsonSerializer.Deserialize<string[]>(
+                        possibleServiceAccount.CandidateSignalsJson) ??
+                    [];
+
+                Require(
+                    possibleServiceAccount.DetectionStatus ==
+                        ComplianceOperationsServiceAccountDetectionStatuses
+                            .Possible &&
+                    possibleServiceAccountSignals.Length == 1 &&
+                    possibleServiceAccountSignals.Contains(
+                        "name-pattern",
+                        StringComparer.Ordinal),
+                    "compliance.inventory.remaining_live.service_account_possible_invalid",
+                    "A single enabled service-account signal did not create the expected Possible profile.");
 
                 var groupResult =
                     await service.AcceptObservationAsync(
@@ -520,10 +534,10 @@ public sealed class
                         serviceAccount.CandidateSignalsJson) ??
                     [];
 
-                serviceAccountCandidateValidated =
+                serviceAccountLikelyValidated =
                     serviceAccount.DetectionStatus ==
                         ComplianceOperationsServiceAccountDetectionStatuses
-                            .Candidate &&
+                            .Likely &&
                     serviceAccountSignals.Contains(
                         "name-pattern",
                         StringComparer.Ordinal) &&
@@ -532,9 +546,9 @@ public sealed class
                         StringComparer.Ordinal);
 
                 Require(
-                    serviceAccountCandidateValidated,
-                    "compliance.inventory.remaining_live.service_account_invalid",
-                    "Live service-account evidence did not reach the governed candidate threshold.");
+                    serviceAccountLikelyValidated,
+                    "compliance.inventory.remaining_live.service_account_likely_invalid",
+                    "Live service-account evidence did not reach the governed Likely threshold.");
 
                 var unknownPrivilegeResult =
                     await service.AcceptObservationAsync(
@@ -995,7 +1009,7 @@ public sealed class
             groupOwnerValidated &&
             privilegedAssignmentValidated &&
             unknownPrivilegeRetentionValidated &&
-            serviceAccountCandidateValidated &&
+            serviceAccountLikelyValidated &&
             softwareProductValidated &&
             softwareVersionValidated &&
             softwareInstallationValidated &&
@@ -1015,7 +1029,7 @@ public sealed class
             groupOwnerValidated,
             privilegedAssignmentValidated,
             unknownPrivilegeRetentionValidated,
-            serviceAccountCandidateValidated,
+            serviceAccountLikelyValidated,
             softwareProductValidated,
             softwareVersionValidated,
             softwareInstallationValidated,

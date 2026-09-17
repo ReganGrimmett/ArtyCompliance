@@ -166,9 +166,12 @@ public static class ComplianceScheduledReviewScopeFilters
     private static readonly IReadOnlySet<string>
         DetectionStatuses =
         PropertySet(
-            ComplianceOperationsServiceAccountDetectionStatuses.Candidate,
+            ComplianceOperationsServiceAccountDetectionStatuses.Possible,
+            ComplianceOperationsServiceAccountDetectionStatuses.Likely,
             ComplianceOperationsServiceAccountDetectionStatuses.Confirmed,
-            ComplianceOperationsServiceAccountDetectionStatuses.Excluded);
+            ComplianceOperationsServiceAccountDetectionStatuses.NotServiceAccount,
+            ComplianceOperationsServiceAccountDetectionStatuses.LegacyCandidate,
+            ComplianceOperationsServiceAccountDetectionStatuses.LegacyExcluded);
 
     private static readonly IReadOnlySet<string>
         GovernanceStatuses =

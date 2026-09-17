@@ -13,6 +13,7 @@ public static class ComplianceOperationsInventoryModelConfiguration
         ConfigureSourceIngestion(modelBuilder);
         ConfigurePrivilegedAccess(modelBuilder);
         ConfigureServiceAccounts(modelBuilder);
+        ConfigureServiceAccountClassificationHistory(modelBuilder);
         ConfigureSoftware(modelBuilder);
         ConfigureSharePoint(modelBuilder);
     }
@@ -1155,8 +1156,11 @@ public static class ComplianceOperationsInventoryModelConfiguration
                     {
                         table.HasCheckConstraint(
                             "CK_compliance_service_account_detection_status",
-                            "\"DetectionStatus\" IN ('Candidate','Confirmed','Excluded')");
-                    });
+                            "\"DetectionStatus\" IN ('Possible','Likely','Confirmed','NotServiceAccount')");
+
+                        table.HasCheckConstraint(
+                            "CK_compliance_service_account_confirmed_subtype",
+                            "(\"DetectionStatus\" = 'Confirmed' AND \"Subtype\" IN ('BreakGlass','Automation','Application','Integration','SharedTechnical','Other','LegacyUnspecified')) OR (\"DetectionStatus\" <> 'Confirmed' AND \"Subtype\" IS NULL)");});
 
                 entity.HasKey(x => x.Id);
 
@@ -1224,6 +1228,107 @@ public static class ComplianceOperationsInventoryModelConfiguration
             });
     }
 
+    private static void ConfigureServiceAccountClassificationHistory(
+        ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<
+            ComplianceServiceAccountClassificationHistory>(
+                entity =>
+                {
+                    entity.ToTable(
+                        "compliance_service_account_classification_history",
+                        table =>
+                        {
+                            table.HasCheckConstraint(
+                                "CK_compliance_service_account_history_status",
+                                "\"DetectionStatus\" IN ('Confirmed','NotServiceAccount')");
+
+                            table.HasCheckConstraint(
+                                "CK_compliance_service_account_history_previous_status",
+                                "\"PreviousDetectionStatus\" IS NULL OR \"PreviousDetectionStatus\" IN ('Possible','Likely','Confirmed','NotServiceAccount')");
+
+                            table.HasCheckConstraint(
+                                "CK_compliance_service_account_history_subtype",
+                                "(\"DetectionStatus\" = 'Confirmed' AND \"Subtype\" IN ('BreakGlass','Automation','Application','Integration','SharedTechnical','Other','LegacyUnspecified')) OR (\"DetectionStatus\" = 'NotServiceAccount' AND \"Subtype\" IS NULL)");
+                        });
+
+                    entity.HasKey(
+                        x =>
+                            x.Id);
+
+                    entity.Property(
+                            x =>
+                                x.PreviousDetectionStatus)
+                        .HasMaxLength(30);
+
+                    entity.Property(
+                            x =>
+                                x.DetectionStatus)
+                        .HasMaxLength(30)
+                        .IsRequired();
+
+                    entity.Property(
+                            x =>
+                                x.PreviousSubtype)
+                        .HasMaxLength(100);
+
+                    entity.Property(
+                            x =>
+                                x.Subtype)
+                        .HasMaxLength(100);
+
+                    entity.Property(
+                            x =>
+                                x.AccessPath)
+                        .HasMaxLength(50);
+
+                    entity.Property(
+                            x =>
+                                x.Designation)
+                        .HasMaxLength(50);
+
+                    entity.Property(
+                            x =>
+                                x.Reason)
+                        .HasMaxLength(2000);
+
+                    entity.HasIndex(
+                        x =>
+                            new
+                            {
+                                x.TargetOrganizationId,
+                                x.ComplianceServiceAccountProfileId,
+                                x.OccurredAtUtc
+                            });
+
+                    entity.HasIndex(
+                        x =>
+                            new
+                            {
+                                x.TargetOrganizationId,
+                                x.ComplianceUserId,
+                                x.OccurredAtUtc
+                            });
+
+                    entity.HasOne<
+                            ComplianceServiceAccountProfile>()
+                        .WithMany()
+                        .HasForeignKey(
+                            x =>
+                                x.ComplianceServiceAccountProfileId)
+                        .OnDelete(
+                            DeleteBehavior.Restrict);
+
+                    entity.HasOne<
+                            ComplianceUser>()
+                        .WithMany()
+                        .HasForeignKey(
+                            x =>
+                                x.ComplianceUserId)
+                        .OnDelete(
+                            DeleteBehavior.Restrict);
+                });
+    }
     private static void ConfigureSoftware(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<ComplianceSoftwareProduct>(

@@ -1380,6 +1380,7 @@ public sealed partial class
             false);
     }
 
+    // STEP240GEB_POSSIBLE_LIKELY_DETECTION
     private async Task ApplyServiceAccountCandidateSignalsAsync(
         Guid targetOrganizationId,
         Guid complianceUserId,
@@ -1387,15 +1388,6 @@ public sealed partial class
         Guid? replacingUserBindingId,
         CancellationToken cancellationToken)
     {
-        /*
-         * Candidate evidence can arrive from independent source
-         * observations at different times. A signal that does not by
-         * itself reach the configured threshold must not be promoted to
-         * a Candidate row, but it also must not be forgotten.
-         *
-         * Immutable User source observations are therefore the durable
-         * evidence source for sub-threshold signals.
-         */
         var persistedSignals =
             await LoadCurrentUserServiceAccountSignalsAsync(
                 targetOrganizationId,
@@ -1411,25 +1403,19 @@ public sealed partial class
                 .Select(
                     value =>
                         value.Trim())
-                .ToArray() ??
+                .ToArray()
+            ??
             [];
 
         var signals =
             persistedSignals
-                .Concat(
-                    supplied)
-                .Distinct(
-                    StringComparer.Ordinal)
+                .Concat(supplied)
+                .Distinct(StringComparer.Ordinal)
                 .OrderBy(
                     value =>
                         value,
                     StringComparer.Ordinal)
                 .ToArray();
-
-        if (signals.Length == 0)
-        {
-            return;
-        }
 
         foreach (var signal in signals)
         {
@@ -1446,13 +1432,28 @@ public sealed partial class
             }
         }
 
+        var settings =
+            new ComplianceOperationsSettingsTenantService(
+                _db);
+
+        var section =
+            await settings.GetSectionAsync(
+                targetOrganizationId,
+                ComplianceOperationsSettingsSectionKeys
+                    .ServiceAccountRules,
+                "Service Account Rules",
+                cancellationToken);
+
         var rules =
-            await LoadComplianceOperationsSettingAsync<
-                ComplianceServiceAccountRulesConfiguration>(
-                    targetOrganizationId,
-                    ComplianceOperationsSettingsSectionKeys
-                        .ServiceAccountRules,
-                    cancellationToken);
+            section.Configuration
+                .Deserialize<
+                    ComplianceServiceAccountRulesConfiguration>(
+                        ComplianceOperationsSettingsDefaults
+                            .JsonOptions)
+            ??
+            throw Invalid(
+                "compliance.inventory.service_account.rules_invalid",
+                "Service-account detection rules could not be deserialized.");
 
         if (
             rules.ExcludedCanonicalUserIds.Contains(
@@ -1461,7 +1462,7 @@ public sealed partial class
             return;
         }
 
-        var enabled =
+        var enabledSignals =
             signals
                 .Where(
                     signal =>
@@ -1485,22 +1486,23 @@ public sealed partial class
                             complianceUserId,
                     cancellationToken);
 
-        if (
-            profile is null &&
-            enabled.Length <
-                rules.CandidateThreshold)
+        if (enabledSignals.Length == 0)
         {
-            /*
-             * Do not manufacture a Candidate governance row before the
-             * configured threshold is reached. Evidence remains durable
-             * in the immutable source observations.
-             */
             return;
         }
 
+        var automaticStatus =
+            ComplianceOperationsServiceAccountDetectionRules
+                .ResolveAutomaticStatus(
+                    enabledSignals.Length,
+                    rules.CandidateThreshold);
+
         var signalsJson =
             JsonSerializer.Serialize(
-                enabled);
+                enabledSignals);
+
+        var now =
+            DateTime.UtcNow;
 
         if (profile is null)
         {
@@ -1514,11 +1516,19 @@ public sealed partial class
                         complianceUserId,
 
                     DetectionStatus =
-                        ComplianceOperationsServiceAccountDetectionStatuses
-                            .Candidate,
+                        automaticStatus,
 
                     CandidateSignalsJson =
-                        signalsJson
+                        signalsJson,
+
+                    CreatedAtUtc =
+                        now,
+
+                    UpdatedAtUtc =
+                        now,
+
+                    ConcurrencyToken =
+                        Guid.NewGuid()
                 };
 
             _db.Set<ComplianceServiceAccountProfile>()
@@ -1526,6 +1536,14 @@ public sealed partial class
 
             return;
         }
+
+        var normalizedCurrentStatus =
+            ComplianceOperationsServiceAccountDetectionStatuses
+                .Normalize(
+                    profile.DetectionStatus);
+
+        var changed =
+            false;
 
         if (
             !string.Equals(
@@ -1536,19 +1554,78 @@ public sealed partial class
             profile.CandidateSignalsJson =
                 signalsJson;
 
-            /*
-             * Confirmed and Excluded are governed human decisions.
-             * Automated detection can refresh evidence but never
-             * downgrade either state back to Candidate.
-             */
-            profile.UpdatedAtUtc =
-                DateTime.UtcNow;
-
-            profile.ConcurrencyToken =
-                Guid.NewGuid();
+            changed =
+                true;
         }
-    }
 
+        if (
+            ComplianceOperationsServiceAccountDetectionStatuses
+                .IsAutomatic(
+                    normalizedCurrentStatus) &&
+            !string.Equals(
+                normalizedCurrentStatus,
+                automaticStatus,
+                StringComparison.Ordinal))
+        {
+            profile.DetectionStatus =
+                automaticStatus;
+
+            profile.Subtype =
+                null;
+
+            changed =
+                true;
+        }
+        else if (
+            string.Equals(
+                profile.DetectionStatus,
+                ComplianceOperationsServiceAccountDetectionStatuses
+                    .LegacyCandidate,
+                StringComparison.Ordinal))
+        {
+            profile.DetectionStatus =
+                automaticStatus;
+
+            profile.Subtype =
+                null;
+
+            changed =
+                true;
+        }
+        else if (
+            string.Equals(
+                profile.DetectionStatus,
+                ComplianceOperationsServiceAccountDetectionStatuses
+                    .LegacyExcluded,
+                StringComparison.Ordinal))
+        {
+            profile.DetectionStatus =
+                ComplianceOperationsServiceAccountDetectionStatuses
+                    .NotServiceAccount;
+
+            profile.Subtype =
+                null;
+
+            changed =
+                true;
+        }
+
+        /*
+         * Confirmed and NotServiceAccount are governed human decisions.
+         * Detection evidence may refresh, but automation cannot silently
+         * reverse either decision.
+         */
+        if (!changed)
+        {
+            return;
+        }
+
+        profile.UpdatedAtUtc =
+            now;
+
+        profile.ConcurrencyToken =
+            Guid.NewGuid();
+    }
     private async Task<IReadOnlyList<string>>
         LoadCurrentUserServiceAccountSignalsAsync(
             Guid targetOrganizationId,

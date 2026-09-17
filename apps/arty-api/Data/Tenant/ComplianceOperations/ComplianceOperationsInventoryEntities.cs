@@ -646,7 +646,7 @@ public sealed class ComplianceServiceAccountProfile
     public Guid ComplianceUserId { get; set; }
 
     public string DetectionStatus { get; set; } =
-        ComplianceOperationsServiceAccountDetectionStatuses.Candidate;
+        ComplianceOperationsServiceAccountDetectionStatuses.Possible;
 
     public string CandidateSignalsJson { get; set; } =
         "[]";
@@ -691,6 +691,41 @@ public sealed class ComplianceServiceAccountProfile
         Guid.NewGuid();
 }
 
+public sealed class ComplianceServiceAccountClassificationHistory
+{
+    public Guid Id { get; set; } =
+        Guid.NewGuid();
+
+    public Guid TargetOrganizationId { get; set; }
+
+    public Guid ComplianceServiceAccountProfileId { get; set; }
+
+    public Guid ComplianceUserId { get; set; }
+
+    public string? PreviousDetectionStatus { get; set; }
+
+    public string DetectionStatus { get; set; } =
+        ComplianceOperationsServiceAccountDetectionStatuses.Confirmed;
+
+    public string? PreviousSubtype { get; set; }
+
+    public string? Subtype { get; set; }
+
+    public Guid? ChangedByUserId { get; set; }
+
+    public Guid? ActorOrganizationId { get; set; }
+
+    public string? AccessPath { get; set; }
+
+    public string? Designation { get; set; }
+
+    public Guid? AccessGrantId { get; set; }
+
+    public string? Reason { get; set; }
+
+    public DateTime OccurredAtUtc { get; set; } =
+        DateTime.UtcNow;
+}
 public sealed class ComplianceSoftwareProduct
 {
     public Guid Id { get; set; } = Guid.NewGuid();
