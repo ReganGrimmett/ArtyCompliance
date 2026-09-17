@@ -825,6 +825,44 @@ public sealed class ComplianceSoftwareInstallation
         string.Empty;
 }
 
+public sealed class ComplianceSoftwareGovernanceHistory
+{
+    public Guid Id { get; set; } =
+        Guid.NewGuid();
+
+    public Guid TargetOrganizationId { get; set; }
+
+    public Guid ComplianceSoftwareProductId { get; set; }
+
+    public Guid? ComplianceSoftwareVersionId { get; set; }
+
+    public string GovernanceLevel { get; set; } =
+        ComplianceOperationsSoftwareGovernanceLevels.Product;
+
+    public string PreviousGovernanceStatus { get; set; } =
+        ComplianceOperationsSoftwareGovernanceStatuses.ReviewRequired;
+
+    public string GovernanceStatus { get; set; } =
+        ComplianceOperationsSoftwareGovernanceStatuses.ReviewRequired;
+
+    public string? PreviousGovernanceReason { get; set; }
+
+    public string? GovernanceReason { get; set; }
+
+    public Guid? ChangedByUserId { get; set; }
+
+    public Guid? ActorOrganizationId { get; set; }
+
+    public string? AccessPath { get; set; }
+
+    public string? Designation { get; set; }
+
+    public Guid? AccessGrantId { get; set; }
+
+    public DateTime OccurredAtUtc { get; set; } =
+        DateTime.UtcNow;
+}
+
 public sealed class ComplianceSharePointAccessRelationship
 {
     public Guid Id { get; set; } = Guid.NewGuid();

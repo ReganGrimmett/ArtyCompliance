@@ -15,6 +15,7 @@ public static class ComplianceOperationsInventoryModelConfiguration
         ConfigureServiceAccounts(modelBuilder);
         ConfigureServiceAccountClassificationHistory(modelBuilder);
         ConfigureSoftware(modelBuilder);
+        ConfigureSoftwareGovernanceHistory(modelBuilder);
         ConfigureSharePoint(modelBuilder);
     }
 
@@ -1517,6 +1518,111 @@ public static class ComplianceOperationsInventoryModelConfiguration
                     .HasForeignKey(
                         x => x.ComplianceSoftwareVersionId)
                     .OnDelete(DeleteBehavior.Restrict);
+            });
+    }
+
+    private static void ConfigureSoftwareGovernanceHistory(
+        ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<ComplianceSoftwareGovernanceHistory>(
+            entity =>
+            {
+                entity.ToTable(
+                    "compliance_software_governance_history",
+                    table =>
+                    {
+                        table.HasCheckConstraint(
+                            "CK_compliance_software_governance_history_level",
+                            "\"GovernanceLevel\" IN ('Product','Version')");
+
+                        table.HasCheckConstraint(
+                            "CK_compliance_software_governance_history_previous_status",
+                            "\"PreviousGovernanceStatus\" IN ('ReviewRequired','Authorized','Unauthorized','Exception')");
+
+                        table.HasCheckConstraint(
+                            "CK_compliance_software_governance_history_status",
+                            "\"GovernanceStatus\" IN ('ReviewRequired','Authorized','Unauthorized','Exception')");
+
+                        table.HasCheckConstraint(
+                            "CK_compliance_software_governance_history_scope",
+                            "(\"GovernanceLevel\" = 'Product' AND \"ComplianceSoftwareVersionId\" IS NULL) OR (\"GovernanceLevel\" = 'Version' AND \"ComplianceSoftwareVersionId\" IS NOT NULL)");
+                    });
+
+                entity.HasKey(
+                    value =>
+                        value.Id);
+
+                entity.Property(
+                        value =>
+                            value.GovernanceLevel)
+                    .HasMaxLength(20)
+                    .IsRequired();
+
+                entity.Property(
+                        value =>
+                            value.PreviousGovernanceStatus)
+                    .HasMaxLength(30)
+                    .IsRequired();
+
+                entity.Property(
+                        value =>
+                            value.GovernanceStatus)
+                    .HasMaxLength(30)
+                    .IsRequired();
+
+                entity.Property(
+                        value =>
+                            value.PreviousGovernanceReason)
+                    .HasMaxLength(4000);
+
+                entity.Property(
+                        value =>
+                            value.GovernanceReason)
+                    .HasMaxLength(4000);
+
+                entity.Property(
+                        value =>
+                            value.AccessPath)
+                    .HasMaxLength(50);
+
+                entity.Property(
+                        value =>
+                            value.Designation)
+                    .HasMaxLength(50);
+
+                entity.HasIndex(
+                    value =>
+                        new
+                        {
+                            value.TargetOrganizationId,
+                            value.ComplianceSoftwareProductId,
+                            value.OccurredAtUtc
+                        });
+
+                entity.HasIndex(
+                    value =>
+                        new
+                        {
+                            value.TargetOrganizationId,
+                            value.ComplianceSoftwareVersionId,
+                            value.OccurredAtUtc
+                        });
+
+                entity.HasOne<ComplianceSoftwareProduct>()
+                    .WithMany()
+                    .HasForeignKey(
+                        value =>
+                            value.ComplianceSoftwareProductId)
+                    .OnDelete(
+                        DeleteBehavior.Restrict);
+
+                entity.HasOne<ComplianceSoftwareVersion>()
+                    .WithMany()
+                    .HasForeignKey(
+                        value =>
+                            value.ComplianceSoftwareVersionId)
+                    .OnDelete(
+                        DeleteBehavior.Restrict);
             });
     }
 

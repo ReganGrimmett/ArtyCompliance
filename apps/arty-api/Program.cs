@@ -1977,6 +1977,8 @@ app.MapComplianceOperationsChangeReviewEndpoints();
 
 app.MapComplianceOperationsServiceAccountGovernanceEndpoints();
 
+app.MapComplianceOperationsSoftwareGovernanceEndpoints();
+
 app.MapComplianceOperationsScheduledReviewEndpoints();
 app.Run();
 public partial class Program { }

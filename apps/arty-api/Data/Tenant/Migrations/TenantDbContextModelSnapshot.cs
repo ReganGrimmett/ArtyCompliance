@@ -2611,6 +2611,87 @@ namespace Arty.Api.Data.Tenant.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSoftwareGovernanceHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ChangedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ComplianceSoftwareProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ComplianceSoftwareVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("GovernanceLevel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("GovernanceReason")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("GovernanceStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PreviousGovernanceReason")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("PreviousGovernanceStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ComplianceSoftwareProductId");
+
+                    b.HasIndex("ComplianceSoftwareVersionId");
+
+                    b.HasIndex("TargetOrganizationId", "ComplianceSoftwareProductId", "OccurredAtUtc");
+
+                    b.HasIndex("TargetOrganizationId", "ComplianceSoftwareVersionId", "OccurredAtUtc")
+                        .HasDatabaseName("IX_compliance_software_governance_history_TargetOrganizationI~1");
+
+                    b.ToTable("compliance_software_governance_history", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_compliance_software_governance_history_level", "\"GovernanceLevel\" IN ('Product','Version')");
+
+                            t.HasCheckConstraint("CK_compliance_software_governance_history_previous_status", "\"PreviousGovernanceStatus\" IN ('ReviewRequired','Authorized','Unauthorized','Exception')");
+
+                            t.HasCheckConstraint("CK_compliance_software_governance_history_scope", "(\"GovernanceLevel\" = 'Product' AND \"ComplianceSoftwareVersionId\" IS NULL) OR (\"GovernanceLevel\" = 'Version' AND \"ComplianceSoftwareVersionId\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_compliance_software_governance_history_status", "\"GovernanceStatus\" IN ('ReviewRequired','Authorized','Unauthorized','Exception')");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSoftwareInstallation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -15288,6 +15369,21 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasForeignKey("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceServiceAccountProfile", "ComplianceUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSoftwareGovernanceHistory", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSoftwareProduct", null)
+                        .WithMany()
+                        .HasForeignKey("ComplianceSoftwareProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSoftwareVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ComplianceSoftwareVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_compliance_software_governance_history_compliance_software~1");
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSoftwareInstallation", b =>

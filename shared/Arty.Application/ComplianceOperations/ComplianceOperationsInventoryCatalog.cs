@@ -292,6 +292,38 @@ public static class ComplianceOperationsSoftwareGovernanceStatuses
     public const string Authorized = "Authorized";
     public const string Unauthorized = "Unauthorized";
     public const string Exception = "Exception";
+
+    public static IReadOnlySet<string> All { get; } =
+        new HashSet<string>(
+            new[]
+            {
+                ReviewRequired,
+                Authorized,
+                Unauthorized,
+                Exception
+            },
+            StringComparer.Ordinal);
+
+    public static bool IsSupported(
+        string? value) =>
+        !string.IsNullOrWhiteSpace(value) &&
+        All.Contains(
+            value.Trim());
+}
+
+public static class ComplianceOperationsSoftwareGovernanceLevels
+{
+    public const string Product = "Product";
+    public const string Version = "Version";
+
+    public static IReadOnlySet<string> All { get; } =
+        new HashSet<string>(
+            new[]
+            {
+                Product,
+                Version
+            },
+            StringComparer.Ordinal);
 }
 
 public static class ComplianceOperationsPrincipalKinds
