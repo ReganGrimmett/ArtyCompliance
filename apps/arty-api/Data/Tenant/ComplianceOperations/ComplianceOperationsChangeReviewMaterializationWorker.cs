@@ -146,6 +146,22 @@ public sealed class
             new ComplianceOperationsChangeReviewMaterializationService(
                 controlPlane);
 
+        /*
+         * STEP240GHB_FINDING_NOTIFICATION_AUTHORITY
+         *
+         * Reuse the same authoritative control-plane and tenant
+         * maintenance cycle. Finding responsibility provenance is
+         * resolved through live RBAC/delegation before a human
+         * notification is retained.
+         */
+        var findingRecipientAuthority =
+            new ComplianceOperationsFindingRecipientAuthority(
+                controlPlane);
+
+        var findingNotifications =
+            new ComplianceOperationsFindingNotificationService(
+                findingRecipientAuthority);
+
         foreach (
             var targetOrganizationId
             in targetOrganizationIds)
@@ -178,6 +194,31 @@ public sealed class
                         result.Materialized,
                         result.Suppressed,
                         result.NotificationsCreated);
+                }
+
+                var findingNotificationResult =
+                    await findingNotifications
+                        .ProcessAsync(
+                            tenantDb,
+                            targetOrganizationId,
+                            DateTime.UtcNow,
+                            _options.BatchSize,
+                            cancellationToken);
+
+                if (
+                    findingNotificationResult.Examined > 0 ||
+                    findingNotificationResult.NotificationsWithdrawn > 0 ||
+                    findingNotificationResult.RoutingAuditsCreated > 0)
+                {
+                    _logger.LogInformation(
+                        "Compliance Operations Finding notification reconciliation completed for target {TargetOrganizationId}: examined={Examined}, authorityEvaluations={AuthorityEvaluations}, created={Created}, withdrawn={Withdrawn}, reactivated={Reactivated}, routingAudits={RoutingAudits}.",
+                        targetOrganizationId,
+                        findingNotificationResult.Examined,
+                        findingNotificationResult.AuthorityEvaluations,
+                        findingNotificationResult.NotificationsCreated,
+                        findingNotificationResult.NotificationsWithdrawn,
+                        findingNotificationResult.NotificationsReactivated,
+                        findingNotificationResult.RoutingAuditsCreated);
                 }
             }
             catch (OperationCanceledException)

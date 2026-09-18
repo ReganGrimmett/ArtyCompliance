@@ -27,6 +27,30 @@ public class ComplianceOperationsRecipientAuthority
         _requiredPermission;
 
     /*
+     * Optional canonical domain permission that must survive the
+     * same AccessPermissionPolicy ceiling as the Compliance
+     * Operations permission.
+     *
+     * Example:
+     * Finding notification routing requires both:
+     * - Compliance Operations workspace + subject visibility; and
+     * - ArtyPermissions.Finding.View.
+     */
+    private readonly string?
+        _requiredCompanionPermission;
+
+    /*
+     * Some shared routing surfaces require only the canonical
+     * subject-view permission plus a companion domain permission,
+     * rather than a fixed Compliance Operations action.
+     *
+     * This remains fail-closed and still evaluates the same
+     * AccessPermissionPolicy and ComplianceOperationsPermissionCatalog.
+     */
+    private readonly bool
+        _subjectViewOnly;
+
+    /*
      * STEP240FEB_SHARED_LIVE_RECIPIENT_AUTHORITY
      *
      * The authority calculation is shared by Change Reviews and
@@ -37,7 +61,9 @@ public class ComplianceOperationsRecipientAuthority
      */
     public ComplianceOperationsRecipientAuthority(
         ArtyDbContext controlDb,
-        string requiredPermission)
+        string requiredPermission,
+        string? requiredCompanionPermission = null,
+        bool subjectViewOnly = false)
     {
         _controlDb =
             controlDb ??
@@ -51,6 +77,23 @@ public class ComplianceOperationsRecipientAuthority
                 : throw new ArgumentException(
                     "A canonical Compliance Operations permission is required.",
                     nameof(requiredPermission));
+
+        if (
+            requiredCompanionPermission is not null &&
+            string.IsNullOrWhiteSpace(
+                requiredCompanionPermission))
+        {
+            throw new ArgumentException(
+                "A companion permission cannot be empty or whitespace.",
+                nameof(requiredCompanionPermission));
+        }
+
+        _requiredCompanionPermission =
+            requiredCompanionPermission?
+                .Trim();
+
+        _subjectViewOnly =
+            subjectViewOnly;
     }
 
     public async Task<IReadOnlyList<Guid>>
@@ -474,14 +517,18 @@ public class ComplianceOperationsRecipientAuthority
             designation,
             rolePermissions,
             _requiredPermission,
-            subject);
+            subject,
+            _requiredCompanionPermission,
+            _subjectViewOnly);
 
     internal static bool HasSubjectAuthorityForPermission(
         AccessPath accessPath,
         AccessDesignation? designation,
         IEnumerable<string> rolePermissions,
         string requiredPermission,
-        string subject)
+        string subject,
+        string? requiredCompanionPermission = null,
+        bool subjectViewOnly = false)
     {
         var effectivePermissions =
             AccessPermissionPolicy.Apply(
@@ -489,11 +536,50 @@ public class ComplianceOperationsRecipientAuthority
                 designation,
                 rolePermissions);
 
-        return ComplianceOperationsPermissionCatalog
-            .CanAccessSubject(
-                effectivePermissions,
-                requiredPermission,
-                subject);
+        var hasComplianceOperationsAuthority =
+            subjectViewOnly
+                ? HasSubjectViewAuthority(
+                    effectivePermissions,
+                    subject)
+                : ComplianceOperationsPermissionCatalog
+                    .CanAccessSubject(
+                        effectivePermissions,
+                        requiredPermission,
+                        subject);
+
+        if (!hasComplianceOperationsAuthority)
+        {
+            return false;
+        }
+
+        /*
+         * Companion permissions are evaluated only after the same
+         * access-path/designation ceiling has been applied. This keeps
+         * configured responsibility from becoming an authorization
+         * bypass for ProviderDelegated or ExternalGrant access.
+         */
+        return
+            requiredCompanionPermission is null ||
+            effectivePermissions.Contains(
+                requiredCompanionPermission,
+                StringComparer.Ordinal);
+    }
+
+    private static bool HasSubjectViewAuthority(
+        IEnumerable<string> effectivePermissions,
+        string subject)
+    {
+        var subjectView =
+            ComplianceOperationsPermissionCatalog
+                .SubjectView(
+                    subject);
+
+        return
+            subjectView is not null &&
+            ComplianceOperationsPermissionCatalog
+                .IsGranted(
+                    effectivePermissions,
+                    subjectView);
     }
 }
 
@@ -525,4 +611,47 @@ public sealed class
             rolePermissions,
             P.ChangeReviews.View,
             subject);
+}
+
+/*
+ * STEP240GHB_FINDING_LIVE_RECIPIENT_AUTHORITY
+ *
+ * AssessmentFinding.AssignedPrincipal* is durable responsibility
+ * provenance only. Notification recipients are always resolved through
+ * the same live direct/provider-delegated authority engine used by the
+ * rest of Compliance Operations.
+ *
+ * Finding.View is required in addition to the subject-specific
+ * Compliance Operations view permission enforced by CanAccessSubject.
+ */
+public sealed class
+    ComplianceOperationsFindingRecipientAuthority
+    : ComplianceOperationsRecipientAuthority
+{
+    public ComplianceOperationsFindingRecipientAuthority(
+        ArtyDbContext controlDb)
+        : base(
+            controlDb,
+            P.Workspace.View,
+            ArtyPermissions.Finding.View,
+            subjectViewOnly:
+                true)
+    {
+    }
+
+    internal static bool
+        HasSubjectViewAuthority(
+            AccessPath accessPath,
+            AccessDesignation? designation,
+            IEnumerable<string> rolePermissions,
+            string subject) =>
+        HasSubjectAuthorityForPermission(
+            accessPath,
+            designation,
+            rolePermissions,
+            P.Workspace.View,
+            subject,
+            ArtyPermissions.Finding.View,
+            subjectViewOnly:
+                true);
 }
