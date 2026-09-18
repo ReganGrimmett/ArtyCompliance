@@ -254,6 +254,12 @@ public sealed partial class
                     DateTime.UtcNow,
                 cancellationToken);
 
+await EvaluateUnauthorizedSoftwareAfterReconciliationAsync(
+                run,
+                run.CompletedAtUtc ??
+                    DateTime.UtcNow,
+                cancellationToken);
+
             return ToState(
                 run);
         }
@@ -356,6 +362,11 @@ public sealed partial class
 
         // STEP240GCB_DEVICE_COVERAGE_AFTER_RECONCILIATION
         await EvaluateDeviceCoverageAfterReconciliationAsync(
+            run,
+            now,
+            cancellationToken);
+
+await EvaluateUnauthorizedSoftwareAfterReconciliationAsync(
             run,
             now,
             cancellationToken);
@@ -635,6 +646,13 @@ public sealed partial class
 
             // STEP240GCB_DEVICE_COVERAGE_AFTER_DUPLICATE
             await EvaluateDeviceCoverageAfterPersistenceAsync(
+                command.TargetOrganizationId,
+                command.ObjectKind,
+                duplicateBinding.CanonicalObjectId,
+                DateTime.UtcNow,
+                cancellationToken);
+
+await EvaluateUnauthorizedSoftwareAfterPersistenceAsync(
                 command.TargetOrganizationId,
                 command.ObjectKind,
                 duplicateBinding.CanonicalObjectId,
@@ -1024,6 +1042,13 @@ public sealed partial class
 
         // STEP240GCB_DEVICE_COVERAGE_AFTER_OBSERVATION
         await EvaluateDeviceCoverageAfterPersistenceAsync(
+            command.TargetOrganizationId,
+            command.ObjectKind,
+            projection.CanonicalObjectId,
+            observedAtUtc,
+            cancellationToken);
+
+await EvaluateUnauthorizedSoftwareAfterPersistenceAsync(
             command.TargetOrganizationId,
             command.ObjectKind,
             projection.CanonicalObjectId,

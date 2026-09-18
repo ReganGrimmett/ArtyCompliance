@@ -85,6 +85,18 @@ public static class ComplianceOperationsAutomationFindingContracts
 
     public const string DeviceResponsibilityArea =
         "Devices";
+
+    public const string SoftwareInstallationLinkType =
+        "ComplianceSoftwareInstallation";
+
+    public const string SoftwareProductLinkType =
+        "ComplianceSoftwareProduct";
+
+    public const string SoftwareVersionLinkType =
+        "ComplianceSoftwareVersion";
+
+    public const string SoftwareResponsibilityArea =
+        "Software";
 }
 
 public sealed class ComplianceAutomationCondition

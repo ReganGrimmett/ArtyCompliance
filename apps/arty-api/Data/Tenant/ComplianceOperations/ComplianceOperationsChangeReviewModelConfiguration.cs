@@ -149,6 +149,14 @@ public static class
                     .OnDelete(
                         DeleteBehavior.Restrict);
 
+                entity.HasOne<ComplianceSoftwareGovernanceHistory>()
+                    .WithMany()
+                    .HasForeignKey(
+                        value =>
+                            value.SoftwareGovernanceHistoryId)
+                    .OnDelete(
+                        DeleteBehavior.Restrict);
+
                 entity.HasOne<ComplianceSourceObservation>()
                     .WithMany()
                     .HasForeignKey(
@@ -174,18 +182,7 @@ public static class
 
                         table.HasCheckConstraint(
                             "CK_compliance_normalized_changes_lineage",
-                            "(" +
-                            "\"AutomationConditionId\" IS NULL AND " +
-                            "\"SourceBindingId\" IS NOT NULL AND " +
-                            "\"TriggerObservationId\" IS NOT NULL" +
-                            ") OR (" +
-                            "\"AutomationConditionId\" IS NOT NULL AND " +
-                            "\"SourceBindingId\" IS NULL AND " +
-                            "\"BeforeObservationId\" IS NULL AND " +
-                            "\"TriggerObservationId\" IS NULL AND " +
-                            "\"SourceKey\" = 'ComplianceOperationsAutomation' AND " +
-                            "\"SourceAuthorityKey\" = 'System'" +
-                            ")");
+                            "(\"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NOT NULL AND \"TriggerObservationId\" IS NOT NULL) OR (\"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NOT NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsAutomation' AND \"SourceAuthorityKey\" = 'System') OR (\"SoftwareGovernanceHistoryId\" IS NOT NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System')");
                     });
             });
     }
@@ -344,6 +341,14 @@ public static class
                     .OnDelete(
                         DeleteBehavior.Restrict);
 
+                entity.HasOne<ComplianceSoftwareGovernanceHistory>()
+                    .WithMany()
+                    .HasForeignKey(
+                        value =>
+                            value.SoftwareGovernanceHistoryId)
+                    .OnDelete(
+                        DeleteBehavior.Restrict);
+
                 entity.HasOne<ComplianceSourceObservation>()
                     .WithMany()
                     .HasForeignKey(
@@ -369,18 +374,7 @@ public static class
 
                         table.HasCheckConstraint(
                             "CK_compliance_change_reviews_lineage",
-                            "(" +
-                            "\"AutomationConditionId\" IS NULL AND " +
-                            "\"SourceBindingId\" IS NOT NULL AND " +
-                            "\"TriggerObservationId\" IS NOT NULL" +
-                            ") OR (" +
-                            "\"AutomationConditionId\" IS NOT NULL AND " +
-                            "\"SourceBindingId\" IS NULL AND " +
-                            "\"BeforeObservationId\" IS NULL AND " +
-                            "\"TriggerObservationId\" IS NULL AND " +
-                            "\"SourceKey\" = 'ComplianceOperationsAutomation' AND " +
-                            "\"SourceAuthorityKey\" = 'System'" +
-                            ")");
+                            "(\"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NOT NULL AND \"TriggerObservationId\" IS NOT NULL) OR (\"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NOT NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsAutomation' AND \"SourceAuthorityKey\" = 'System') OR (\"SoftwareGovernanceHistoryId\" IS NOT NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System')");
                     });
             });
     }

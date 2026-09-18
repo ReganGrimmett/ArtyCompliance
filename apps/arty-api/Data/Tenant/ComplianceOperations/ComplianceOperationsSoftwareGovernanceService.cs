@@ -201,20 +201,41 @@ public sealed class ComplianceOperationsSoftwareGovernanceService
         product.ConcurrencyToken =
             Guid.NewGuid();
 
-        AddHistory(
+        var history =
+            AddHistory(
+                db,
+                product.TargetOrganizationId,
+                product.Id,
+                softwareVersionId:
+                    null,
+                ComplianceOperationsSoftwareGovernanceLevels
+                    .Product,
+                previousStatus,
+                governanceStatus,
+                previousReason,
+                reason,
+                current,
+                now);
+
+        QueueAuthorizationChanged(
             db,
-            product.TargetOrganizationId,
+            history,
+            ComplianceOperationsSourceObjectKinds
+                .SoftwareProduct,
             product.Id,
-            softwareVersionId:
-                null,
-            ComplianceOperationsSoftwareGovernanceLevels
-                .Product,
-            previousStatus,
-            governanceStatus,
-            previousReason,
-            reason,
-            current,
             now);
+
+        var unauthorizedAutomation =
+            new ComplianceOperationsUnauthorizedSoftwareAutomationService();
+
+        await unauthorizedAutomation
+            .EvaluateProductWithConfigurationAsync(
+                db,
+                product.TargetOrganizationId,
+                product.Id,
+                settings,
+                now,
+                cancellationToken);
 
         await SaveAsync(
             db,
@@ -357,19 +378,40 @@ public sealed class ComplianceOperationsSoftwareGovernanceService
         version.ConcurrencyToken =
             Guid.NewGuid();
 
-        AddHistory(
+        var history =
+            AddHistory(
+                db,
+                version.TargetOrganizationId,
+                product.Id,
+                version.Id,
+                ComplianceOperationsSoftwareGovernanceLevels
+                    .Version,
+                previousStatus,
+                governanceStatus,
+                previousReason,
+                reason,
+                current,
+                now);
+
+        QueueAuthorizationChanged(
             db,
-            version.TargetOrganizationId,
-            product.Id,
+            history,
+            ComplianceOperationsSourceObjectKinds
+                .SoftwareVersion,
             version.Id,
-            ComplianceOperationsSoftwareGovernanceLevels
-                .Version,
-            previousStatus,
-            governanceStatus,
-            previousReason,
-            reason,
-            current,
             now);
+
+        var unauthorizedAutomation =
+            new ComplianceOperationsUnauthorizedSoftwareAutomationService();
+
+        await unauthorizedAutomation
+            .EvaluateVersionWithConfigurationAsync(
+                db,
+                version.TargetOrganizationId,
+                version.Id,
+                settings,
+                now,
+                cancellationToken);
 
         await SaveAsync(
             db,
@@ -584,7 +626,7 @@ public sealed class ComplianceOperationsSoftwareGovernanceService
         return reason;
     }
 
-    private static void AddHistory(
+    private static ComplianceSoftwareGovernanceHistory AddHistory(
         TenantDbContext db,
         Guid targetOrganizationId,
         Guid softwareProductId,
@@ -597,53 +639,195 @@ public sealed class ComplianceOperationsSoftwareGovernanceService
         ActiveSecurityContext current,
         DateTime occurredAtUtc)
     {
+        var history =
+            new ComplianceSoftwareGovernanceHistory
+            {
+                TargetOrganizationId =
+                    targetOrganizationId,
+
+                ComplianceSoftwareProductId =
+                    softwareProductId,
+
+                ComplianceSoftwareVersionId =
+                    softwareVersionId,
+
+                GovernanceLevel =
+                    governanceLevel,
+
+                PreviousGovernanceStatus =
+                    previousStatus,
+
+                GovernanceStatus =
+                    governanceStatus,
+
+                PreviousGovernanceReason =
+                    previousReason,
+
+                GovernanceReason =
+                    governanceReason,
+
+                ChangedByUserId =
+                    current.UserId,
+
+                ActorOrganizationId =
+                    current.ActorOrganizationId,
+
+                AccessPath =
+                    current.AccessPath
+                        .ToString(),
+
+                Designation =
+                    current.Designation?
+                        .ToString(),
+
+                AccessGrantId =
+                    current.AccessGrantId,
+
+                OccurredAtUtc =
+                    occurredAtUtc
+            };
+
         db.Set<ComplianceSoftwareGovernanceHistory>()
             .Add(
-                new ComplianceSoftwareGovernanceHistory
+                history);
+
+        return history;
+    }
+
+    private static void QueueAuthorizationChanged(
+        TenantDbContext db,
+        ComplianceSoftwareGovernanceHistory history,
+        string subjectObjectKind,
+        Guid subjectObjectId,
+        DateTime detectedAtUtc)
+    {
+        const string changeType =
+            "software.authorization-changed";
+
+        var beforeSnapshotJson =
+            JsonSerializer.Serialize(
+                new
+                {
+                    history.GovernanceLevel,
+                    history.ComplianceSoftwareProductId,
+                    history.ComplianceSoftwareVersionId,
+                    governanceStatus =
+                        history.PreviousGovernanceStatus,
+                    governanceReason =
+                        history.PreviousGovernanceReason
+                });
+
+        var afterSnapshotJson =
+            JsonSerializer.Serialize(
+                new
+                {
+                    history.GovernanceLevel,
+                    history.ComplianceSoftwareProductId,
+                    history.ComplianceSoftwareVersionId,
+                    governanceStatus =
+                        history.GovernanceStatus,
+                    governanceReason =
+                        history.GovernanceReason
+                });
+
+        var idempotencyKey =
+            ComplianceOperationsGovernanceChangeContracts
+                .BuildIdempotencyKey(
+                    history.Id,
+                    changeType);
+
+        if (
+            db.Set<ComplianceNormalizedChange>()
+                .Local
+                .Any(
+                    value =>
+                        value.TargetOrganizationId ==
+                            history.TargetOrganizationId &&
+                        value.IdempotencyKey ==
+                            idempotencyKey))
+        {
+            return;
+        }
+
+        db.Set<ComplianceNormalizedChange>()
+            .Add(
+                new ComplianceNormalizedChange
                 {
                     TargetOrganizationId =
-                        targetOrganizationId,
+                        history.TargetOrganizationId,
 
-                    ComplianceSoftwareProductId =
-                        softwareProductId,
+                    IdempotencyKey =
+                        idempotencyKey,
 
-                    ComplianceSoftwareVersionId =
-                        softwareVersionId,
+                    ChangeType =
+                        changeType,
 
-                    GovernanceLevel =
-                        governanceLevel,
+                    CategoryKey =
+                        ComplianceOperationsChangeCategories
+                            .Software,
 
-                    PreviousGovernanceStatus =
-                        previousStatus,
+                    SubjectObjectKind =
+                        subjectObjectKind,
 
-                    GovernanceStatus =
-                        governanceStatus,
+                    SubjectObjectId =
+                        subjectObjectId,
 
-                    PreviousGovernanceReason =
-                        previousReason,
+                    AutomationConditionId =
+                        null,
 
-                    GovernanceReason =
-                        governanceReason,
+                    SoftwareGovernanceHistoryId =
+                        history.Id,
 
-                    ChangedByUserId =
-                        current.UserId,
+                    SourceKey =
+                        ComplianceOperationsGovernanceChangeContracts
+                            .SourceKey,
 
-                    ActorOrganizationId =
-                        current.ActorOrganizationId,
+                    SourceAuthorityKey =
+                        ComplianceOperationsGovernanceChangeContracts
+                            .SourceAuthorityKey,
 
-                    AccessPath =
-                        current.AccessPath
-                            .ToString(),
+                    SourceBindingId =
+                        null,
 
-                    Designation =
-                        current.Designation?
-                            .ToString(),
+                    BeforeObservationId =
+                        null,
 
-                    AccessGrantId =
-                        current.AccessGrantId,
+                    TriggerObservationId =
+                        null,
 
-                    OccurredAtUtc =
-                        occurredAtUtc
+                    BeforeSnapshotJson =
+                        beforeSnapshotJson,
+
+                    AfterSnapshotJson =
+                        afterSnapshotJson,
+
+                    TransitionFingerprint =
+                        ComplianceOperationsGovernanceChangeContracts
+                            .ComputeTransitionFingerprint(
+                                history.Id,
+                                subjectObjectId,
+                                changeType,
+                                beforeSnapshotJson,
+                                afterSnapshotJson),
+
+                    DetectedAtUtc =
+                        detectedAtUtc,
+
+                    ProcessingState =
+                        ComplianceOperationsNormalizedChangeStates
+                            .Pending,
+
+                    ProcessingFailureCode =
+                        null,
+
+                    ProcessedAtUtc =
+                        null,
+
+                    ConcurrencyToken =
+                        Guid.NewGuid(),
+
+                    CreatedAtUtc =
+                        detectedAtUtc
                 });
     }
 

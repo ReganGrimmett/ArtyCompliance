@@ -164,6 +164,106 @@ public static class ComplianceOperationsAutomationChangeContracts
                 StringComparison.Ordinal);
     }
 }
+public static class ComplianceOperationsGovernanceChangeContracts
+{
+    public const string SourceKey =
+        "ComplianceOperationsGovernance";
+
+    public const string SourceAuthorityKey =
+        "System";
+
+    public static string BuildIdempotencyKey(
+        Guid softwareGovernanceHistoryId,
+        string changeType)
+    {
+        if (softwareGovernanceHistoryId == Guid.Empty)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(softwareGovernanceHistoryId));
+        }
+
+        if (string.IsNullOrWhiteSpace(changeType))
+        {
+            throw new ArgumentException(
+                "Governance change type is required.",
+                nameof(changeType));
+        }
+
+        return
+            $"governance-change:{softwareGovernanceHistoryId:N}:" +
+            changeType.Trim();
+    }
+
+    public static string ComputeTransitionFingerprint(
+        Guid softwareGovernanceHistoryId,
+        Guid subjectObjectId,
+        string changeType,
+        string beforeSnapshotJson,
+        string afterSnapshotJson)
+    {
+        if (softwareGovernanceHistoryId == Guid.Empty)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(softwareGovernanceHistoryId));
+        }
+
+        if (subjectObjectId == Guid.Empty)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(subjectObjectId));
+        }
+
+        if (string.IsNullOrWhiteSpace(changeType))
+        {
+            throw new ArgumentException(
+                "Governance change type is required.",
+                nameof(changeType));
+        }
+
+        ArgumentNullException.ThrowIfNull(
+            beforeSnapshotJson);
+
+        ArgumentNullException.ThrowIfNull(
+            afterSnapshotJson);
+
+        var material =
+            string.Join(
+                "\u001f",
+                softwareGovernanceHistoryId.ToString("D"),
+                subjectObjectId.ToString("D"),
+                changeType.Trim(),
+                beforeSnapshotJson,
+                afterSnapshotJson);
+
+        return Convert.ToHexString(
+                SHA256.HashData(
+                    Encoding.UTF8.GetBytes(
+                        material)))
+            .ToLowerInvariant();
+    }
+
+    public static bool IsSoftwareGovernanceLineage(
+        ComplianceNormalizedChange change)
+    {
+        ArgumentNullException.ThrowIfNull(
+            change);
+
+        return
+            change.SoftwareGovernanceHistoryId.HasValue &&
+            !change.AutomationConditionId.HasValue &&
+            !change.SourceBindingId.HasValue &&
+            !change.BeforeObservationId.HasValue &&
+            !change.TriggerObservationId.HasValue &&
+            string.Equals(
+                change.SourceKey,
+                SourceKey,
+                StringComparison.Ordinal) &&
+            string.Equals(
+                change.SourceAuthorityKey,
+                SourceAuthorityKey,
+                StringComparison.Ordinal);
+    }
+}
 public static class
     ComplianceOperationsChangeReviewNotificationContracts
 {
@@ -372,6 +472,8 @@ public sealed class ComplianceNormalizedChange
 
     public Guid? AutomationConditionId { get; set; }
 
+    public Guid? SoftwareGovernanceHistoryId { get; set; }
+
     public string SourceKey { get; set; } =
         string.Empty;
 
@@ -432,6 +534,8 @@ public sealed class ComplianceChangeReview
     public Guid SubjectObjectId { get; set; }
 
     public Guid? AutomationConditionId { get; set; }
+
+    public Guid? SoftwareGovernanceHistoryId { get; set; }
 
     public string Title { get; set; } =
         string.Empty;

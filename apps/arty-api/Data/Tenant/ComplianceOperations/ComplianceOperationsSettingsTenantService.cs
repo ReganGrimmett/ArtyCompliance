@@ -193,6 +193,13 @@ public sealed class ComplianceOperationsSettingsTenantService
                 now,
                 cancellationToken);
 
+            await ReevaluateUnauthorizedSoftwareBeforeSettingsPersistenceAsync(
+                targetOrganizationId,
+                sectionKey,
+                normalizedConfigurationJson,
+                now,
+                cancellationToken);
+
             await SaveAsync(
                 cancellationToken);
 
@@ -271,6 +278,13 @@ public sealed class ComplianceOperationsSettingsTenantService
             cancellationToken);
 
         await ReevaluateDeviceInactivityBeforeSettingsPersistenceAsync(
+            targetOrganizationId,
+            sectionKey,
+            normalizedConfigurationJson,
+            updatedAtUtc,
+            cancellationToken);
+
+        await ReevaluateUnauthorizedSoftwareBeforeSettingsPersistenceAsync(
             targetOrganizationId,
             sectionKey,
             normalizedConfigurationJson,
@@ -501,6 +515,122 @@ public sealed class ComplianceOperationsSettingsTenantService
                 targetOrganizationId,
                 inactivity,
                 responsibilities,
+                evaluatedAtUtc,
+                cancellationToken);
+    }
+    // STEP240GGB_UNAUTHORIZED_SOFTWARE_SETTINGS_REEVALUATION
+    private async Task
+        ReevaluateUnauthorizedSoftwareBeforeSettingsPersistenceAsync(
+            Guid targetOrganizationId,
+            string sectionKey,
+            string normalizedConfigurationJson,
+            DateTime evaluatedAtUtc,
+            CancellationToken cancellationToken)
+    {
+        var softwareRulesChanged =
+            string.Equals(
+                sectionKey,
+                ComplianceOperationsSettingsSectionKeys
+                    .SoftwareRules,
+                StringComparison.Ordinal);
+
+        var responsibilitiesChanged =
+            string.Equals(
+                sectionKey,
+                ComplianceOperationsSettingsSectionKeys
+                    .Responsibilities,
+                StringComparison.Ordinal);
+
+        if (
+            !softwareRulesChanged &&
+            !responsibilitiesChanged)
+        {
+            return;
+        }
+
+        var automation =
+            new ComplianceOperationsUnauthorizedSoftwareAutomationService();
+
+        if (softwareRulesChanged)
+        {
+            var nextSoftwareRules =
+                JsonSerializer.Deserialize<
+                    ComplianceSoftwareRulesConfiguration>(
+                        normalizedConfigurationJson,
+                        ComplianceOperationsSettingsDefaults
+                            .JsonOptions)
+                ??
+                throw new
+                    ComplianceOperationsSettingsTenantPersistenceException(
+                        "Normalized Software Rules could not be deserialized for unauthorized Software reevaluation.");
+
+            var responsibilitiesSection =
+                await GetSectionAsync(
+                    targetOrganizationId,
+                    ComplianceOperationsSettingsSectionKeys
+                        .Responsibilities,
+                    "Responsibilities",
+                    cancellationToken);
+
+            var currentResponsibilities =
+                responsibilitiesSection.Configuration
+                    .Deserialize<
+                        ComplianceResponsibilitiesConfiguration>(
+                            ComplianceOperationsSettingsDefaults
+                                .JsonOptions)
+                ??
+                throw new
+                    ComplianceOperationsSettingsTenantPersistenceException(
+                        "Current Responsibilities could not be deserialized for unauthorized Software reevaluation.");
+
+            await automation
+                .EvaluateTargetWithConfigurationAsync(
+                    _db,
+                    targetOrganizationId,
+                    nextSoftwareRules,
+                    currentResponsibilities,
+                    evaluatedAtUtc,
+                    cancellationToken);
+
+            return;
+        }
+
+        var nextResponsibilities =
+            JsonSerializer.Deserialize<
+                ComplianceResponsibilitiesConfiguration>(
+                    normalizedConfigurationJson,
+                    ComplianceOperationsSettingsDefaults
+                        .JsonOptions)
+            ??
+            throw new
+                ComplianceOperationsSettingsTenantPersistenceException(
+                    "Normalized Responsibilities could not be deserialized for unauthorized Software reassignment.");
+
+        var softwareRulesSection =
+            await GetSectionAsync(
+                targetOrganizationId,
+                ComplianceOperationsSettingsSectionKeys
+                    .SoftwareRules,
+                "Software Rules",
+                cancellationToken);
+
+        var currentSoftwareRules =
+            softwareRulesSection.Configuration
+                .Deserialize<
+                    ComplianceSoftwareRulesConfiguration>(
+                        ComplianceOperationsSettingsDefaults
+                            .JsonOptions)
+            ??
+            throw new
+                ComplianceOperationsSettingsTenantPersistenceException(
+                    "Current Software Rules could not be deserialized for unauthorized Software reassignment.");
+
+        await automation
+            .EvaluateTargetWithConfigurationAsync(
+                _db,
+                targetOrganizationId,
+                currentSoftwareRules,
+                nextResponsibilities,
                 evaluatedAtUtc,
                 cancellationToken);
     }

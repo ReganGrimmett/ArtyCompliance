@@ -635,6 +635,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<DateTime?>("ResolvedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("SoftwareGovernanceHistoryId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("SourceAuthorityKey")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -692,6 +695,8 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasIndex("NormalizedChangeId")
                         .IsUnique();
 
+                    b.HasIndex("SoftwareGovernanceHistoryId");
+
                     b.HasIndex("SourceBindingId");
 
                     b.HasIndex("TriggerObservationId");
@@ -705,7 +710,7 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.ToTable("compliance_change_reviews", null, t =>
                         {
-                            t.HasCheckConstraint("CK_compliance_change_reviews_lineage", "(\"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NOT NULL AND \"TriggerObservationId\" IS NOT NULL) OR (\"AutomationConditionId\" IS NOT NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsAutomation' AND \"SourceAuthorityKey\" = 'System')");
+                            t.HasCheckConstraint("CK_compliance_change_reviews_lineage", "(\"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NOT NULL AND \"TriggerObservationId\" IS NOT NULL) OR (\"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NOT NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsAutomation' AND \"SourceAuthorityKey\" = 'System') OR (\"SoftwareGovernanceHistoryId\" IS NOT NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System')");
 
                             t.HasCheckConstraint("CK_compliance_change_reviews_status", "\"Status\" IN ('Pending','Approved','Declined','Resolved')");
                         });
@@ -1383,6 +1388,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
 
+                    b.Property<Guid?>("SoftwareGovernanceHistoryId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("SourceAuthorityKey")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -1422,6 +1430,8 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.HasIndex("BeforeObservationId");
 
+                    b.HasIndex("SoftwareGovernanceHistoryId");
+
                     b.HasIndex("SourceBindingId");
 
                     b.HasIndex("TriggerObservationId");
@@ -1435,7 +1445,7 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.ToTable("compliance_normalized_changes", null, t =>
                         {
-                            t.HasCheckConstraint("CK_compliance_normalized_changes_lineage", "(\"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NOT NULL AND \"TriggerObservationId\" IS NOT NULL) OR (\"AutomationConditionId\" IS NOT NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsAutomation' AND \"SourceAuthorityKey\" = 'System')");
+                            t.HasCheckConstraint("CK_compliance_normalized_changes_lineage", "(\"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NOT NULL AND \"TriggerObservationId\" IS NOT NULL) OR (\"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NOT NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsAutomation' AND \"SourceAuthorityKey\" = 'System') OR (\"SoftwareGovernanceHistoryId\" IS NOT NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System')");
 
                             t.HasCheckConstraint("CK_compliance_normalized_changes_processing_state", "\"ProcessingState\" IN ('Pending','Materialized','Suppressed','Failed')");
                         });
@@ -15154,6 +15164,11 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSoftwareGovernanceHistory", null)
+                        .WithMany()
+                        .HasForeignKey("SoftwareGovernanceHistoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSourceBinding", null)
                         .WithMany()
                         .HasForeignKey("SourceBindingId")
@@ -15254,6 +15269,11 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSourceObservation", null)
                         .WithMany()
                         .HasForeignKey("BeforeObservationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSoftwareGovernanceHistory", null)
+                        .WithMany()
+                        .HasForeignKey("SoftwareGovernanceHistoryId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSourceBinding", null)
