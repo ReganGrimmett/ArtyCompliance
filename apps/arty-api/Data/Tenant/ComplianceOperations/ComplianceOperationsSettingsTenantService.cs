@@ -200,6 +200,13 @@ public sealed class ComplianceOperationsSettingsTenantService
                 now,
                 cancellationToken);
 
+            await ReevaluateServiceAccountsBeforeSettingsPersistenceAsync(
+                targetOrganizationId,
+                sectionKey,
+                normalizedConfigurationJson,
+                now,
+                cancellationToken);
+
             await SaveAsync(
                 cancellationToken);
 
@@ -285,6 +292,13 @@ public sealed class ComplianceOperationsSettingsTenantService
             cancellationToken);
 
         await ReevaluateUnauthorizedSoftwareBeforeSettingsPersistenceAsync(
+            targetOrganizationId,
+            sectionKey,
+            normalizedConfigurationJson,
+            updatedAtUtc,
+            cancellationToken);
+
+        await ReevaluateServiceAccountsBeforeSettingsPersistenceAsync(
             targetOrganizationId,
             sectionKey,
             normalizedConfigurationJson,
@@ -633,6 +647,46 @@ public sealed class ComplianceOperationsSettingsTenantService
                 nextResponsibilities,
                 evaluatedAtUtc,
                 cancellationToken);
+    }
+    // STEP240GEF1_SERVICE_ACCOUNT_SETTINGS_REEVALUATION
+    private async Task
+        ReevaluateServiceAccountsBeforeSettingsPersistenceAsync(
+            Guid targetOrganizationId,
+            string sectionKey,
+            string normalizedConfigurationJson,
+            DateTime evaluatedAtUtc,
+            CancellationToken cancellationToken)
+    {
+        if (
+            !string.Equals(
+                sectionKey,
+                ComplianceOperationsSettingsSectionKeys
+                    .ServiceAccountRules,
+                StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var rules =
+            JsonSerializer.Deserialize<
+                ComplianceServiceAccountRulesConfiguration>(
+                    normalizedConfigurationJson,
+                    ComplianceOperationsSettingsDefaults
+                        .JsonOptions)
+            ??
+            throw new
+                ComplianceOperationsSettingsTenantPersistenceException(
+                    "Normalized Service Account Rules could not be deserialized for detection reevaluation.");
+
+        var evaluator =
+            new ComplianceOperationsServiceAccountDetectionService();
+
+        await evaluator.EvaluateTargetAsync(
+            _db,
+            targetOrganizationId,
+            rules,
+            evaluatedAtUtc,
+            cancellationToken);
     }
     // STEP240GCHB_DEVICE_COVERAGE_SETTINGS_REEVALUATION
     private async Task

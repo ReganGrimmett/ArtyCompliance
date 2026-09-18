@@ -96,7 +96,7 @@ public sealed class ComplianceEntraCollectorsTests
         Assert.Single(
             payload.Licenses);
 
-        Assert.Contains(
+        Assert.DoesNotContain(
             "name-pattern",
             payload.ServiceAccountSignals);
 

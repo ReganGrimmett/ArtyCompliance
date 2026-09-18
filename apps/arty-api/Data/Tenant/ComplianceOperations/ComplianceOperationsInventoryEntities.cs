@@ -651,6 +651,14 @@ public sealed class ComplianceServiceAccountProfile
     public string CandidateSignalsJson { get; set; } =
         "[]";
 
+    /*
+     * Automatic Possible/Likely profiles are retained for historical
+     * integrity when their detection evidence disappears, but are no
+     * longer active inventory. Human Confirmed/NotServiceAccount
+     * decisions remain sticky independently of signal count.
+     */
+    public bool IsActive { get; set; } = true;
+
     public string? Subtype { get; set; }
     public string? Purpose { get; set; }
 
@@ -716,6 +724,44 @@ public sealed class ComplianceServiceAccountClassificationHistory
     public Guid? ActorOrganizationId { get; set; }
 
     public string? AccessPath { get; set; }
+
+    public string? Designation { get; set; }
+
+    public Guid? AccessGrantId { get; set; }
+
+    public string? Reason { get; set; }
+
+    public DateTime OccurredAtUtc { get; set; } =
+        DateTime.UtcNow;
+}
+public sealed class ComplianceServiceAccountGovernanceHistory
+{
+    public Guid Id { get; set; } =
+        Guid.NewGuid();
+
+    public Guid TargetOrganizationId { get; set; }
+
+    public Guid ComplianceServiceAccountProfileId { get; set; }
+
+    public Guid ComplianceUserId { get; set; }
+
+    /*
+     * Canonical complete governance snapshots. The history row is
+     * append-only; snapshots make later audits independent of the
+     * mutable current profile.
+     */
+    public string BeforeSnapshotJson { get; set; } =
+        "{}";
+
+    public string AfterSnapshotJson { get; set; } =
+        "{}";
+
+    public Guid ChangedByUserId { get; set; }
+
+    public Guid ActorOrganizationId { get; set; }
+
+    public string AccessPath { get; set; } =
+        string.Empty;
 
     public string? Designation { get; set; }
 

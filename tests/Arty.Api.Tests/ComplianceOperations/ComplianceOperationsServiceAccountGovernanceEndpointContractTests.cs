@@ -47,6 +47,52 @@ public sealed class
     }
 
     [Fact]
+    public void Govern_endpoint_uses_dedicated_permission_and_metadata_contract()
+    {
+        var source =
+            ReadRepoFile(
+                "apps",
+                "arty-api",
+                "Endpoints",
+                "ComplianceOperationsServiceAccountGovernanceEndpoints.cs");
+
+        Assert.Contains(
+            "/{serviceAccountProfileId:guid}/govern",
+            source,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            ".ServiceAccounts.Govern",
+            source,
+            StringComparison.Ordinal);
+
+        foreach (
+            var expected in new[]
+            {
+                "GovernComplianceServiceAccountRequest",
+                "ExpectedConcurrencyToken",
+                "Purpose",
+                "BusinessOwnerUserId",
+                "TechnicalOwnerUserId",
+                "AssociatedApplicationService",
+                "InteractiveSignInAllowed",
+                "ExpectedPrivilegeLevel",
+                "ExpectedSystems",
+                "ExpirationOrReviewDateUtc",
+                "ReviewCadence",
+                "NextReviewAtUtc",
+                "Notes",
+                "ExceptionJustification",
+                "Reason"
+            })
+        {
+            Assert.Contains(
+                expected,
+                source,
+                StringComparison.Ordinal);
+        }
+    }
+    [Fact]
     public void Control_plane_authorization_precedes_tenant_database_access()
     {
         var source =

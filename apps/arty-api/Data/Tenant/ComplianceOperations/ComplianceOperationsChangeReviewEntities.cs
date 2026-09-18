@@ -474,6 +474,8 @@ public sealed class ComplianceNormalizedChange
 
     public Guid? SoftwareGovernanceHistoryId { get; set; }
 
+    public Guid? ServiceAccountGovernanceHistoryId { get; set; }
+
     public string SourceKey { get; set; } =
         string.Empty;
 
@@ -536,6 +538,8 @@ public sealed class ComplianceChangeReview
     public Guid? AutomationConditionId { get; set; }
 
     public Guid? SoftwareGovernanceHistoryId { get; set; }
+
+    public Guid? ServiceAccountGovernanceHistoryId { get; set; }
 
     public string Title { get; set; } =
         string.Empty;

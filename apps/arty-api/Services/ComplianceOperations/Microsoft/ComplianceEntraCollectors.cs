@@ -27,14 +27,6 @@ internal static class ComplianceEntraCollectorSupport
                     JsonIgnoreCondition.WhenWritingNull
             };
 
-    private static readonly Regex
-        ServiceAccountNamePattern =
-            new(
-                @"(^|[._\-\s])(svc|service|serviceaccount|service-account)([._\-\s]|$)",
-                RegexOptions.Compiled |
-                RegexOptions.IgnoreCase |
-                RegexOptions.CultureInvariant);
-
     private static readonly IReadOnlySet<string>
         ServiceEmployeeTypes =
             new HashSet<string>(
@@ -48,7 +40,6 @@ internal static class ComplianceEntraCollectorSupport
                     "system"
                 },
                 StringComparer.OrdinalIgnoreCase);
-
     public static Uri ResolveDeltaStartUri(
         ComplianceMicrosoftCollectorContext context,
         string initialRelativeUri)
@@ -507,27 +498,17 @@ internal static class ComplianceEntraCollectorSupport
             DateTime? lastSignInAtUtc,
             DateTime? lastNonInteractiveSignInAtUtc)
     {
+        /*
+         * displayName / UPN are retained in this collector contract
+         * because canonical Service Account detection evaluates them
+         * later against the target Organization's configured patterns.
+         */
+        _ = displayName;
+        _ = userPrincipalName;
+
         var signals =
             new HashSet<string>(
                 StringComparer.Ordinal);
-
-        var nameCandidate =
-            string.Join(
-                " ",
-                new[]
-                {
-                    displayName,
-                    userPrincipalName ??
-                        string.Empty
-                });
-
-        if (
-            ServiceAccountNamePattern.IsMatch(
-                nameCandidate))
-        {
-            signals.Add(
-                "name-pattern");
-        }
 
         if (
             lastNonInteractiveSignInAtUtc.HasValue &&
@@ -561,7 +542,6 @@ internal static class ComplianceEntraCollectorSupport
                 StringComparer.Ordinal)
             .ToArray();
     }
-
     public static string RelationshipId(
         params string[] segments) =>
         string.Join(

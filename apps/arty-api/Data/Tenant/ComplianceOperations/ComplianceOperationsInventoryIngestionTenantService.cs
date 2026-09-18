@@ -260,6 +260,12 @@ await EvaluateUnauthorizedSoftwareAfterReconciliationAsync(
                     DateTime.UtcNow,
                 cancellationToken);
 
+await ReevaluateServiceAccountsAfterReconciliationAsync(
+                run,
+                run.CompletedAtUtc ??
+                    DateTime.UtcNow,
+                cancellationToken);
+
             return ToState(
                 run);
         }
@@ -367,6 +373,11 @@ await EvaluateUnauthorizedSoftwareAfterReconciliationAsync(
             cancellationToken);
 
 await EvaluateUnauthorizedSoftwareAfterReconciliationAsync(
+            run,
+            now,
+            cancellationToken);
+
+await ReevaluateServiceAccountsAfterReconciliationAsync(
             run,
             now,
             cancellationToken);
@@ -653,6 +664,13 @@ await EvaluateUnauthorizedSoftwareAfterReconciliationAsync(
                 cancellationToken);
 
 await EvaluateUnauthorizedSoftwareAfterPersistenceAsync(
+                command.TargetOrganizationId,
+                command.ObjectKind,
+                duplicateBinding.CanonicalObjectId,
+                DateTime.UtcNow,
+                cancellationToken);
+
+await ReevaluateServiceAccountAfterPersistenceAsync(
                 command.TargetOrganizationId,
                 command.ObjectKind,
                 duplicateBinding.CanonicalObjectId,
@@ -1049,6 +1067,13 @@ await EvaluateUnauthorizedSoftwareAfterPersistenceAsync(
             cancellationToken);
 
 await EvaluateUnauthorizedSoftwareAfterPersistenceAsync(
+            command.TargetOrganizationId,
+            command.ObjectKind,
+            projection.CanonicalObjectId,
+            observedAtUtc,
+            cancellationToken);
+
+await ReevaluateServiceAccountAfterPersistenceAsync(
             command.TargetOrganizationId,
             command.ObjectKind,
             projection.CanonicalObjectId,

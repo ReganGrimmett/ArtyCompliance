@@ -1174,6 +1174,10 @@ public static class ComplianceOperationsInventoryModelConfiguration
                     .HasDefaultValue("[]")
                     .IsRequired();
 
+                entity.Property(x => x.IsActive)
+                    .HasDefaultValue(true)
+                    .IsRequired();
+
                 entity.Property(x => x.Subtype)
                     .HasMaxLength(100);
 
@@ -1214,6 +1218,7 @@ public static class ComplianceOperationsInventoryModelConfiguration
                         new
                         {
                             x.TargetOrganizationId,
+                            x.IsActive,
                             x.DetectionStatus
                         });
 
@@ -1226,7 +1231,106 @@ public static class ComplianceOperationsInventoryModelConfiguration
                     .HasForeignKey<ComplianceServiceAccountProfile>(
                         x => x.ComplianceUserId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+                /*
+                 * Owner references are canonical Users in the same
+                 * dedicated tenant database. The service layer also
+                 * enforces TargetOrganizationId equality.
+                 */
+                entity.HasOne<ComplianceUser>()
+                    .WithMany()
+                    .HasForeignKey(
+                        x => x.BusinessOwnerUserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne<ComplianceUser>()
+                    .WithMany()
+                    .HasForeignKey(
+                        x => x.TechnicalOwnerUserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(
+                    x =>
+                        new
+                        {
+                            x.TargetOrganizationId,
+                            x.BusinessOwnerUserId
+                        });
+
+                entity.HasIndex(
+                    x =>
+                        new
+                        {
+                            x.TargetOrganizationId,
+                            x.TechnicalOwnerUserId
+                        });
             });
+
+        modelBuilder.Entity<
+            ComplianceServiceAccountGovernanceHistory>(
+                entity =>
+                {
+                    entity.ToTable(
+                        "compliance_service_account_governance_history");
+
+                    entity.HasKey(
+                        x => x.Id);
+
+                    entity.Property(
+                            x => x.BeforeSnapshotJson)
+                        .HasColumnType("jsonb")
+                        .IsRequired();
+
+                    entity.Property(
+                            x => x.AfterSnapshotJson)
+                        .HasColumnType("jsonb")
+                        .IsRequired();
+
+                    entity.Property(
+                            x => x.AccessPath)
+                        .HasMaxLength(50)
+                        .IsRequired();
+
+                    entity.Property(
+                            x => x.Designation)
+                        .HasMaxLength(50);
+
+                    entity.Property(
+                            x => x.Reason)
+                        .HasMaxLength(2000);
+
+                    entity.HasIndex(
+                        x =>
+                            new
+                            {
+                                x.TargetOrganizationId,
+                                x.ComplianceServiceAccountProfileId,
+                                x.OccurredAtUtc
+                            });
+
+                    entity.HasIndex(
+                        x =>
+                            new
+                            {
+                                x.TargetOrganizationId,
+                                x.ComplianceUserId,
+                                x.OccurredAtUtc
+                            });
+
+                    entity.HasOne<
+                            ComplianceServiceAccountProfile>()
+                        .WithMany()
+                        .HasForeignKey(
+                            x =>
+                                x.ComplianceServiceAccountProfileId)
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    entity.HasOne<ComplianceUser>()
+                        .WithMany()
+                        .HasForeignKey(
+                            x => x.ComplianceUserId)
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
     }
 
     private static void ConfigureServiceAccountClassificationHistory(

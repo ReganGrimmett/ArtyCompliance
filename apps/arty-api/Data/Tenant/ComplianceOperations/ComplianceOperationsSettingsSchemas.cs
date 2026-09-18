@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Arty.Application.ComplianceOperations;
@@ -117,7 +118,22 @@ public sealed class CompliancePrivilegeCatalogConfiguration
 public sealed class ComplianceServiceAccountRulesConfiguration
 {
     public List<string> EnabledSignalKeys { get; set; } = [];
+
+    /*
+     * Regex expressions evaluated against the canonical User display
+     * name and UPN. This replaces connector-owned hardcoded naming
+     * heuristics and makes name detection tenant configurable.
+     *
+     * Initializer preserves backward compatibility for persisted
+     * Service Account Rules JSON created before Step 240GE.F1.
+     */
+    public List<string> NamePatterns { get; set; } =
+        ComplianceOperationsSettingsDefaults
+            .DefaultServiceAccountNamePatterns
+            .ToList();
+
     public int CandidateThreshold { get; set; }
+
     public List<Guid> ExcludedCanonicalUserIds { get; set; } = [];
 }
 
@@ -232,6 +248,13 @@ public static class ComplianceOperationsSettingsDefaults
                 "source-type"
             });
 
+    public static IReadOnlyList<string>
+        DefaultServiceAccountNamePatterns { get; } =
+        Array.AsReadOnly(
+            new[]
+            {
+                @"(^|[._\-\s])(svc|service|serviceaccount|service-account)([._\-\s]|$)"
+            });
     public static IReadOnlyList<string> SupportedChangeTypes { get; } =
         Array.AsReadOnly(
             new[]
@@ -326,6 +349,10 @@ public static class ComplianceOperationsSettingsDefaults
                             "privileged-assignment",
                             "source-type"
                         ],
+                        NamePatterns =
+                            DefaultServiceAccountNamePatterns
+                                .ToList(),
+
                         CandidateThreshold = 2,
                         ExcludedCanonicalUserIds = []
                     },
@@ -1069,6 +1096,10 @@ public static class ComplianceOperationsSettingsSchema
             value.EnabledSignalKeys,
             "Service account detection signals");
 
+        RequireNotNull(
+            value.NamePatterns,
+            "Service account name patterns");
+
         if (value.EnabledSignalKeys.Count == 0)
         {
             throw Validation(
@@ -1088,8 +1119,7 @@ public static class ComplianceOperationsSettingsSchema
                     .ServiceAccountSignalKeys
                     .Contains(
                         signal,
-                        StringComparer.Ordinal)
-            )
+                        StringComparer.Ordinal))
             {
                 throw Validation(
                     "compliance.settings.service_accounts.signal_invalid",
@@ -1097,11 +1127,66 @@ public static class ComplianceOperationsSettingsSchema
             }
         }
 
+        if (value.NamePatterns.Count > 32)
+        {
+            throw Validation(
+                "compliance.settings.service_accounts.name_pattern_limit",
+                "Service-account name-pattern configuration cannot exceed 32 expressions.");
+        }
+
+        value.NamePatterns =
+            value.NamePatterns
+                .Select(
+                    pattern =>
+                        pattern?.Trim() ??
+                        string.Empty)
+                .ToList();
+
+        if (
+            value.EnabledSignalKeys.Contains(
+                "name-pattern",
+                StringComparer.Ordinal) &&
+            value.NamePatterns.Count == 0)
+        {
+            throw Validation(
+                "compliance.settings.service_accounts.name_pattern_required",
+                "At least one service-account name pattern is required while name-pattern detection is enabled.");
+        }
+
+        EnsureUnique(
+            value.NamePatterns,
+            "compliance.settings.service_accounts.name_pattern_duplicate",
+            "Service-account name patterns must be unique.");
+
+        foreach (var pattern in value.NamePatterns)
+        {
+            EnsureText(
+                pattern,
+                500,
+                "Service account name pattern");
+
+            try
+            {
+                _ =
+                    new Regex(
+                        pattern,
+                        RegexOptions.IgnoreCase |
+                        RegexOptions.CultureInvariant,
+                        TimeSpan.FromMilliseconds(
+                            100));
+            }
+            catch (ArgumentException)
+            {
+                throw Validation(
+                    "compliance.settings.service_accounts.name_pattern_invalid",
+                    "Service-account name-pattern configuration contains an invalid regular expression.");
+            }
+        }
+
         if (
             value.CandidateThreshold < 1 ||
             value.CandidateThreshold >
-                value.EnabledSignalKeys.Count
-        )
+                value.EnabledSignalKeys.Count)
         {
             throw Validation(
                 "compliance.settings.service_accounts.threshold_invalid",

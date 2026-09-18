@@ -21,6 +21,12 @@ public static class
                     "/api/organizations/{organizationId:guid}/compliance-operations/service-accounts")
                 .EnforceTargetOrganizationBoundary();
 
+        group.MapPut(
+                "/{serviceAccountProfileId:guid}/govern",
+                GovernAsync)
+            .RequirePermission(
+                ArtyPermissions.ComplianceOperations
+                    .ServiceAccounts.Govern);
         group.MapPost(
                 "/{serviceAccountProfileId:guid}/confirm",
                 ConfirmAsync)
@@ -36,6 +42,54 @@ public static class
                     .ServiceAccounts.Exclude);
     }
 
+    private static Task<IResult>
+        GovernAsync(
+            Guid organizationId,
+            Guid serviceAccountProfileId,
+            GovernComplianceServiceAccountRequest request,
+            ComplianceOperationsAccessService accessService,
+            TenantDbContextResolver resolver,
+            CancellationToken cancellationToken)
+    {
+        return ExecuteAuthorizedAsync(
+            organizationId,
+            ArtyPermissions.ComplianceOperations
+                .ServiceAccounts.Govern,
+            accessService,
+            resolver,
+            (
+                db,
+                verifiedSecurity,
+                token) =>
+            {
+                var service =
+                    new
+                        ComplianceOperationsServiceAccountGovernanceService(
+                            verifiedSecurity);
+
+                return service.GovernAsync(
+                    db,
+                    new GovernComplianceServiceAccountCommand(
+                        organizationId,
+                        serviceAccountProfileId,
+                        request.ExpectedConcurrencyToken,
+                        request.Purpose,
+                        request.BusinessOwnerUserId,
+                        request.TechnicalOwnerUserId,
+                        request.AssociatedApplicationService,
+                        request.InteractiveSignInAllowed,
+                        request.ExpectedPrivilegeLevel,
+                        request.ExpectedSystems,
+                        request.ExpirationOrReviewDateUtc,
+                        request.ReviewCadence,
+                        request.NextReviewAtUtc,
+                        request.Notes,
+                        request.ExceptionJustification,
+                        request.Reason),
+                    token);
+            },
+            cancellationToken);
+    }
     private static Task<IResult>
         ConfirmAsync(
             Guid organizationId,
@@ -244,6 +298,22 @@ public static class
     }
 }
 
+public sealed record
+    GovernComplianceServiceAccountRequest(
+        Guid ExpectedConcurrencyToken,
+        string? Purpose,
+        Guid? BusinessOwnerUserId,
+        Guid? TechnicalOwnerUserId,
+        string? AssociatedApplicationService,
+        bool? InteractiveSignInAllowed,
+        string? ExpectedPrivilegeLevel,
+        IReadOnlyList<string>? ExpectedSystems,
+        DateTime? ExpirationOrReviewDateUtc,
+        string? ReviewCadence,
+        DateTime? NextReviewAtUtc,
+        string? Notes,
+        string? ExceptionJustification,
+        string? Reason);
 public sealed record
     ConfirmComplianceServiceAccountRequest(
         Guid ExpectedConcurrencyToken,

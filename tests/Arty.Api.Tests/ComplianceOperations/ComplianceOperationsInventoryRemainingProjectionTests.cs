@@ -24,10 +24,8 @@ public sealed class
             await IngestUserAsync(
                 service,
                 target,
-                "user-1",
-                [
-                    "name-pattern"
-                ]);
+                "svc-user-1",
+                []);
 
         var profile =
             Assert.Single(
@@ -69,9 +67,8 @@ public sealed class
             await IngestUserAsync(
                 service,
                 target,
-                "user-1",
+                "svc-user-1",
                 [
-                    "name-pattern",
                     "source-type"
                 ]);
 
@@ -963,11 +960,11 @@ public sealed class
             service,
             target,
             "user-replacement",
-            [
-                "name-pattern"
-            ],
+            [],
             idempotencyKey:
-                "user-replacement-first");
+                "user-replacement-first",
+            displayName:
+                "svc-user-replacement");
 
         var initialProfile =
             Assert.Single(
@@ -986,7 +983,9 @@ public sealed class
             "user-replacement",
             [],
             idempotencyKey:
-                "user-replacement-second");
+                "user-replacement-second",
+            displayName:
+                "user-replacement");
 
         await service.AcceptObservationAsync(
             PrivilegedCommand(
@@ -996,8 +995,9 @@ public sealed class
                 "entra.global-administrator"));
 
         /*
-         * The newer User observation explicitly removed name-pattern.
-         * The independent privileged-assignment signal remains valid,
+         * The newer User observation changes the canonical display name,
+         * so the configured name-pattern no longer matches. The
+         * independent privileged-assignment signal remains valid,
          * so the canonical profile remains Possible rather than
          * retaining stale evidence or disappearing.
          */
@@ -1044,7 +1044,8 @@ public sealed class
         Guid target,
         string sourceObjectId,
         IReadOnlyList<string> signals,
-        string? idempotencyKey = null)
+        string? idempotencyKey = null,
+        string? displayName = null)
     {
         var result =
             await service.AcceptObservationAsync(
@@ -1060,7 +1061,8 @@ public sealed class
                         new ComplianceUserObservationPayload
                         {
                             DisplayName =
-                                sourceObjectId,
+                                displayName ??
+                                    sourceObjectId,
 
                             UserPrincipalName =
                                 $"{sourceObjectId}@example.com",
@@ -1073,7 +1075,9 @@ public sealed class
 
                             ServiceAccountSignals =
                                 signals.ToList()
-                        })));
+                        },
+                        ComplianceOperationsSettingsDefaults
+                            .JsonOptions)));
 
         return Assert.IsType<Guid>(
             result.CanonicalObjectId);

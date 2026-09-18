@@ -28,6 +28,15 @@ public sealed class
     private const string GovernanceMigration =
         "20260917183541_Step240GEServiceAccountGovernance";
 
+    private const string HardeningPreviousMigration =
+        "20260918003042_Step240GGSoftwareGovernanceChangeLineage";
+
+    private const string HardeningMigration =
+        "20260918121806_Step240GEServiceAccountHardening";
+
+    private const string HardeningRollbackGuardMessage =
+        "Cannot roll back Step240GEServiceAccountHardening while immutable Service Account governance history exists. Explicit remediation is required before rollback.";
+
     [Fact]
     public async Task
         PostgreSql_governance_migration_applies_rolls_back_and_reapplies_with_historical_integrity()
@@ -387,6 +396,240 @@ public sealed class
             persisted.Subtype);
     }
 
+    // STEP240GEF3B_R5_POSTGRES_HARDENING_MIGRATION
+    [Fact]
+    public async Task
+        PostgreSql_hardening_migration_applies_rolls_back_and_reapplies_when_governance_history_is_empty()
+    {
+        if (!PostgreSqlRegressionIsRequired())
+        {
+            return;
+        }
+
+        var baseConnection =
+            RequireBaseConnection();
+
+        await using var database =
+            await TemporaryPostgreSqlDatabase
+                .CreateAsync(
+                    baseConnection);
+
+        await using var db =
+            CreateTenantDb(
+                database.ConnectionString);
+
+        var migrator =
+            db.Database
+                .GetService<IMigrator>();
+
+        await migrator.MigrateAsync(
+            HardeningPreviousMigration);
+
+        Assert.False(
+            await MigrationAppliedAsync(
+                database.ConnectionString,
+                HardeningMigration));
+
+        Assert.False(
+            await HardeningGovernanceHistoryTableExistsAsync(
+                database.ConnectionString));
+
+        Assert.False(
+            await ColumnExistsAsync(
+                database.ConnectionString,
+                "compliance_service_account_profiles",
+                "IsActive"));
+
+        await migrator.MigrateAsync(
+            HardeningMigration);
+
+        Assert.True(
+            await MigrationAppliedAsync(
+                database.ConnectionString,
+                HardeningMigration));
+
+        Assert.True(
+            await HardeningGovernanceHistoryTableExistsAsync(
+                database.ConnectionString));
+
+        Assert.True(
+            await ColumnExistsAsync(
+                database.ConnectionString,
+                "compliance_service_account_profiles",
+                "IsActive"));
+
+        Assert.True(
+            await ColumnExistsAsync(
+                database.ConnectionString,
+                "compliance_normalized_changes",
+                "ServiceAccountGovernanceHistoryId"));
+
+        Assert.True(
+            await ColumnExistsAsync(
+                database.ConnectionString,
+                "compliance_change_reviews",
+                "ServiceAccountGovernanceHistoryId"));
+
+        await migrator.MigrateAsync(
+            HardeningPreviousMigration);
+
+        Assert.False(
+            await MigrationAppliedAsync(
+                database.ConnectionString,
+                HardeningMigration));
+
+        Assert.False(
+            await HardeningGovernanceHistoryTableExistsAsync(
+                database.ConnectionString));
+
+        Assert.False(
+            await ColumnExistsAsync(
+                database.ConnectionString,
+                "compliance_service_account_profiles",
+                "IsActive"));
+
+        Assert.False(
+            await ColumnExistsAsync(
+                database.ConnectionString,
+                "compliance_normalized_changes",
+                "ServiceAccountGovernanceHistoryId"));
+
+        Assert.False(
+            await ColumnExistsAsync(
+                database.ConnectionString,
+                "compliance_change_reviews",
+                "ServiceAccountGovernanceHistoryId"));
+
+        await migrator.MigrateAsync(
+            HardeningMigration);
+
+        Assert.True(
+            await MigrationAppliedAsync(
+                database.ConnectionString,
+                HardeningMigration));
+
+        Assert.True(
+            await HardeningGovernanceHistoryTableExistsAsync(
+                database.ConnectionString));
+
+        Assert.True(
+            await ColumnExistsAsync(
+                database.ConnectionString,
+                "compliance_service_account_profiles",
+                "IsActive"));
+
+        Assert.True(
+            await ColumnExistsAsync(
+                database.ConnectionString,
+                "compliance_normalized_changes",
+                "ServiceAccountGovernanceHistoryId"));
+
+        Assert.True(
+            await ColumnExistsAsync(
+                database.ConnectionString,
+                "compliance_change_reviews",
+                "ServiceAccountGovernanceHistoryId"));
+    }
+
+    [Fact]
+    public async Task
+        PostgreSql_hardening_rollback_fails_closed_when_immutable_governance_history_exists()
+    {
+        if (!PostgreSqlRegressionIsRequired())
+        {
+            return;
+        }
+
+        var baseConnection =
+            RequireBaseConnection();
+
+        await using var database =
+            await TemporaryPostgreSqlDatabase
+                .CreateAsync(
+                    baseConnection);
+
+        await using var db =
+            CreateTenantDb(
+                database.ConnectionString);
+
+        var migrator =
+            db.Database
+                .GetService<IMigrator>();
+
+        await migrator.MigrateAsync(
+            HardeningMigration);
+
+        var targetOrganizationId =
+            Guid.NewGuid();
+
+        var seeded =
+            AddLegacyProfile(
+                db,
+                targetOrganizationId,
+                ComplianceOperationsServiceAccountDetectionStatuses
+                    .Confirmed,
+                ComplianceOperationsServiceAccountSubtypes
+                    .Automation,
+                "Hardening Rollback Guard");
+
+        await db.SaveChangesAsync();
+
+        db.ChangeTracker.Clear();
+
+        await InsertHardeningGovernanceHistoryAsync(
+            database.ConnectionString,
+            targetOrganizationId,
+            seeded.ProfileId);
+
+        Assert.Equal(
+            1,
+            await HardeningGovernanceHistoryCountAsync(
+                database.ConnectionString));
+
+        var exception =
+            await Assert.ThrowsAnyAsync<Exception>(
+                () =>
+                    migrator.MigrateAsync(
+                        HardeningPreviousMigration));
+
+        Assert.Contains(
+            HardeningRollbackGuardMessage,
+            exception.ToString(),
+            StringComparison.Ordinal);
+
+        Assert.True(
+            await MigrationAppliedAsync(
+                database.ConnectionString,
+                HardeningMigration));
+
+        Assert.True(
+            await HardeningGovernanceHistoryTableExistsAsync(
+                database.ConnectionString));
+
+        Assert.Equal(
+            1,
+            await HardeningGovernanceHistoryCountAsync(
+                database.ConnectionString));
+
+        Assert.True(
+            await ColumnExistsAsync(
+                database.ConnectionString,
+                "compliance_service_account_profiles",
+                "IsActive"));
+
+        Assert.True(
+            await ColumnExistsAsync(
+                database.ConnectionString,
+                "compliance_normalized_changes",
+                "ServiceAccountGovernanceHistoryId"));
+
+        Assert.True(
+            await ColumnExistsAsync(
+                database.ConnectionString,
+                "compliance_change_reviews",
+                "ServiceAccountGovernanceHistoryId"));
+    }
+
     private static async Task AssertAppliedStateAsync(
         TenantDbContext db,
         Guid candidateId,
@@ -473,13 +716,65 @@ public sealed class
             TenantDbContext db,
             Guid profileId)
     {
-        return await db
-            .Set<ComplianceServiceAccountProfile>()
-            .AsNoTracking()
-            .SingleAsync(
-                value =>
-                    value.Id ==
-                        profileId);
+        var connectionString =
+            db.Database.GetConnectionString();
+
+        Assert.False(
+            string.IsNullOrWhiteSpace(
+                connectionString),
+            "Tenant PostgreSQL connection string is required.");
+
+        await using var connection =
+            new NpgsqlConnection(
+                connectionString);
+
+        await connection.OpenAsync();
+
+        await using var command =
+            connection.CreateCommand();
+
+        command.CommandText =
+            """
+            SELECT
+                "DetectionStatus",
+                "Subtype"
+            FROM compliance_service_account_profiles
+            WHERE "Id" = @profileId;
+            """;
+
+        command.Parameters.AddWithValue(
+            "profileId",
+            profileId);
+
+        await using var reader =
+            await command.ExecuteReaderAsync();
+
+        Assert.True(
+            await reader.ReadAsync(),
+            $"Service Account profile was not found: {profileId}");
+
+        var detectionStatus =
+            reader.GetString(
+                0);
+
+        var subtype =
+            reader.IsDBNull(
+                1)
+                ? null
+                : reader.GetString(
+                    1);
+
+        return new ComplianceServiceAccountProfile
+        {
+            Id =
+                profileId,
+
+            DetectionStatus =
+                detectionStatus,
+
+            Subtype =
+                subtype
+        };
     }
 
     private static SeededLegacyProfile AddLegacyProfile(
@@ -489,75 +784,176 @@ public sealed class
         string? subtype,
         string displayName)
     {
-        var user =
-            new ComplianceUser
-            {
-                TargetOrganizationId =
-                    targetOrganizationId,
+        var connectionString =
+            db.Database.GetConnectionString();
 
-                DisplayName =
-                    displayName,
+        Assert.False(
+            string.IsNullOrWhiteSpace(
+                connectionString),
+            "Tenant PostgreSQL connection string is required.");
 
-                ClassificationKey =
-                    "Unclassified",
+        var userId =
+            Guid.NewGuid();
 
-                AggregateFingerprint =
-                    new string(
-                        'a',
-                        64),
+        var profileId =
+            Guid.NewGuid();
 
-                Version =
+        var now =
+            DateTime.UtcNow;
+
+        using var connection =
+            new NpgsqlConnection(
+                connectionString);
+
+        connection.Open();
+
+        using var transaction =
+            connection.BeginTransaction();
+
+        using (
+            var userCommand =
+                connection.CreateCommand())
+        {
+            userCommand.Transaction =
+                transaction;
+
+            userCommand.CommandText =
+                """
+                INSERT INTO compliance_users
+                (
+                    "Id",
+                    "TargetOrganizationId",
+                    "DisplayName",
+                    "UserType",
+                    "Status",
+                    "ClassificationKey",
+                    "FirstObservedAtUtc",
+                    "LastObservedAtUtc",
+                    "IsDeleted",
+                    "AggregateFingerprint",
+                    "Version",
+                    "ConcurrencyToken",
+                    "CreatedAtUtc",
+                    "UpdatedAtUtc"
+                )
+                VALUES
+                (
+                    @id,
+                    @targetOrganizationId,
+                    @displayName,
+                    'Unknown',
+                    'Unknown',
+                    'Unclassified',
+                    @observedAtUtc,
+                    @observedAtUtc,
+                    FALSE,
+                    @aggregateFingerprint,
                     1,
+                    @concurrencyToken,
+                    @observedAtUtc,
+                    @observedAtUtc
+                );
+                """;
 
-                CreatedAtUtc =
-                    DateTime.UtcNow,
+            userCommand.Parameters.AddWithValue(
+                "id",
+                userId);
 
-                UpdatedAtUtc =
-                    DateTime.UtcNow
-            };
+            userCommand.Parameters.AddWithValue(
+                "targetOrganizationId",
+                targetOrganizationId);
 
-        var profile =
-            new ComplianceServiceAccountProfile
-            {
-                TargetOrganizationId =
-                    targetOrganizationId,
+            userCommand.Parameters.AddWithValue(
+                "displayName",
+                displayName);
 
-                ComplianceUserId =
-                    user.Id,
+            userCommand.Parameters.AddWithValue(
+                "observedAtUtc",
+                now);
 
-                DetectionStatus =
-                    detectionStatus,
+            userCommand.Parameters.AddWithValue(
+                "aggregateFingerprint",
+                new string(
+                    'a',
+                    64));
 
-                CandidateSignalsJson =
-                    "[\"name-pattern\"]",
+            userCommand.Parameters.AddWithValue(
+                "concurrencyToken",
+                Guid.NewGuid());
 
-                Subtype =
-                    subtype,
+            userCommand.ExecuteNonQuery();
+        }
 
-                ExpectedSystemsJson =
-                    "[]",
+        using (
+            var profileCommand =
+                connection.CreateCommand())
+        {
+            profileCommand.Transaction =
+                transaction;
 
-                CreatedAtUtc =
-                    DateTime.UtcNow,
+            profileCommand.CommandText =
+                """
+                INSERT INTO compliance_service_account_profiles
+                (
+                    "Id",
+                    "TargetOrganizationId",
+                    "ComplianceUserId",
+                    "DetectionStatus",
+                    "Subtype",
+                    "CreatedAtUtc",
+                    "UpdatedAtUtc",
+                    "ConcurrencyToken"
+                )
+                VALUES
+                (
+                    @id,
+                    @targetOrganizationId,
+                    @complianceUserId,
+                    @detectionStatus,
+                    @subtype,
+                    @occurredAtUtc,
+                    @occurredAtUtc,
+                    @concurrencyToken
+                );
+                """;
 
-                UpdatedAtUtc =
-                    DateTime.UtcNow,
+            profileCommand.Parameters.AddWithValue(
+                "id",
+                profileId);
 
-                ConcurrencyToken =
-                    Guid.NewGuid()
-            };
+            profileCommand.Parameters.AddWithValue(
+                "targetOrganizationId",
+                targetOrganizationId);
 
-        db.Set<ComplianceUser>()
-            .Add(
-                user);
+            profileCommand.Parameters.AddWithValue(
+                "complianceUserId",
+                userId);
 
-        db.Set<ComplianceServiceAccountProfile>()
-            .Add(
-                profile);
+            profileCommand.Parameters.AddWithValue(
+                "detectionStatus",
+                detectionStatus);
+
+            profileCommand.Parameters.AddWithValue(
+                "subtype",
+                (object?)subtype ??
+                    DBNull.Value);
+
+            profileCommand.Parameters.AddWithValue(
+                "occurredAtUtc",
+                now);
+
+            profileCommand.Parameters.AddWithValue(
+                "concurrencyToken",
+                Guid.NewGuid());
+
+            profileCommand.ExecuteNonQuery();
+        }
+
+        transaction.Commit();
 
         return new(
-            user.Id,
-            profile.Id);
+            userId,
+            profileId);
     }
 
     private static TenantDbContext CreateTenantDb(
@@ -621,6 +1017,191 @@ public sealed class
         return Convert.ToInt32(
             await command.ExecuteScalarAsync()) ==
             1;
+    }
+
+    private static async Task<bool>
+        HardeningGovernanceHistoryTableExistsAsync(
+            string connectionString)
+    {
+        await using var connection =
+            new NpgsqlConnection(
+                connectionString);
+
+        await connection.OpenAsync();
+
+        await using var command =
+            connection.CreateCommand();
+
+        command.CommandText =
+            """
+            SELECT to_regclass(
+                'public.compliance_service_account_governance_history'
+            ) IS NOT NULL;
+            """;
+
+        var result =
+            await command.ExecuteScalarAsync();
+
+        return result is bool value &&
+            value;
+    }
+
+    private static async Task<bool>
+        ColumnExistsAsync(
+            string connectionString,
+            string tableName,
+            string columnName)
+    {
+        await using var connection =
+            new NpgsqlConnection(
+                connectionString);
+
+        await connection.OpenAsync();
+
+        await using var command =
+            connection.CreateCommand();
+
+        command.CommandText =
+            """
+            SELECT EXISTS (
+                SELECT 1
+                FROM information_schema.columns
+                WHERE table_schema = 'public'
+                  AND table_name = @tableName
+                  AND column_name = @columnName
+            );
+            """;
+
+        command.Parameters.AddWithValue(
+            "tableName",
+            tableName);
+
+        command.Parameters.AddWithValue(
+            "columnName",
+            columnName);
+
+        var result =
+            await command.ExecuteScalarAsync();
+
+        return result is bool value &&
+            value;
+    }
+
+    private static async Task<int>
+        HardeningGovernanceHistoryCountAsync(
+            string connectionString)
+    {
+        await using var connection =
+            new NpgsqlConnection(
+                connectionString);
+
+        await connection.OpenAsync();
+
+        await using var command =
+            connection.CreateCommand();
+
+        command.CommandText =
+            """
+            SELECT COUNT(*)
+            FROM compliance_service_account_governance_history;
+            """;
+
+        return Convert.ToInt32(
+            await command.ExecuteScalarAsync());
+    }
+
+    private static async Task
+        InsertHardeningGovernanceHistoryAsync(
+            string connectionString,
+            Guid targetOrganizationId,
+            Guid profileId)
+    {
+        await using var connection =
+            new NpgsqlConnection(
+                connectionString);
+
+        await connection.OpenAsync();
+
+        await using var command =
+            connection.CreateCommand();
+
+        command.CommandText =
+            """
+            INSERT INTO compliance_service_account_governance_history
+            (
+                "Id",
+                "TargetOrganizationId",
+                "ComplianceServiceAccountProfileId",
+                "ComplianceUserId",
+                "BeforeSnapshotJson",
+                "AfterSnapshotJson",
+                "ChangedByUserId",
+                "ActorOrganizationId",
+                "AccessPath",
+                "Reason",
+                "OccurredAtUtc"
+            )
+            VALUES
+            (
+                @id,
+                @targetOrganizationId,
+                @profileId,
+                (
+                    SELECT "ComplianceUserId"
+                    FROM compliance_service_account_profiles
+                    WHERE "Id" = @profileId
+                ),
+                CAST(@beforeSnapshotJson AS jsonb),
+                CAST(@afterSnapshotJson AS jsonb),
+                @changedByUserId,
+                @actorOrganizationId,
+                @accessPath,
+                @reason,
+                @occurredAtUtc
+            );
+            """;
+
+        command.Parameters.AddWithValue(
+            "id",
+            Guid.NewGuid());
+
+        command.Parameters.AddWithValue(
+            "targetOrganizationId",
+            targetOrganizationId);
+
+        command.Parameters.AddWithValue(
+            "profileId",
+            profileId);
+
+        command.Parameters.AddWithValue(
+            "beforeSnapshotJson",
+            "{}");
+
+        command.Parameters.AddWithValue(
+            "afterSnapshotJson",
+            "{\"governance\":\"seeded-for-rollback-guard\"}");
+
+        command.Parameters.AddWithValue(
+            "changedByUserId",
+            Guid.NewGuid());
+
+        command.Parameters.AddWithValue(
+            "actorOrganizationId",
+            targetOrganizationId);
+
+        command.Parameters.AddWithValue(
+            "accessPath",
+            "DirectMember");
+
+        command.Parameters.AddWithValue(
+            "reason",
+            "Step 240GE hardening rollback guard PostgreSQL regression.");
+
+        command.Parameters.AddWithValue(
+            "occurredAtUtc",
+            DateTime.UtcNow);
+
+        await command.ExecuteNonQueryAsync();
     }
 
     private static async Task<bool> HistoryTableExistsAsync(

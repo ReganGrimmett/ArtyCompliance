@@ -75,7 +75,7 @@ public sealed class
     public string Code { get; }
 }
 
-public sealed class
+public sealed partial class
     ComplianceOperationsServiceAccountGovernanceService
 {
     private const int MaximumReasonLength =
@@ -160,6 +160,9 @@ public sealed class
         authorized.Profile.DetectionStatus =
             ComplianceOperationsServiceAccountDetectionStatuses
                 .Confirmed;
+
+        authorized.Profile.IsActive =
+            true;
 
         authorized.Profile.Subtype =
             subtype;
@@ -264,6 +267,9 @@ public sealed class
         authorized.Profile.DetectionStatus =
             ComplianceOperationsServiceAccountDetectionStatuses
                 .NotServiceAccount;
+
+        authorized.Profile.IsActive =
+            true;
 
         authorized.Profile.Subtype =
             null;

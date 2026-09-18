@@ -579,6 +579,642 @@ public sealed class
             options);
     }
 
+    [Fact]
+    public async Task
+        Govern_updates_metadata_and_appends_attributed_history()
+    {
+        await using var db =
+            CreateDb();
+
+        var target =
+            Guid.NewGuid();
+
+        var actor =
+            Guid.NewGuid();
+
+        var seeded =
+            await SeedAsync(
+                db,
+                target,
+                ComplianceOperationsServiceAccountDetectionStatuses
+                    .Confirmed,
+                ComplianceOperationsServiceAccountSubtypes
+                    .Automation);
+
+        var businessOwner =
+            await SeedAsync(
+                db,
+                target,
+                ComplianceOperationsServiceAccountDetectionStatuses
+                    .Possible);
+
+        var technicalOwner =
+            await SeedAsync(
+                db,
+                target,
+                ComplianceOperationsServiceAccountDetectionStatuses
+                    .Possible);
+
+        var originalToken =
+            seeded.Profile.ConcurrencyToken;
+
+        var expiration =
+            DateTime.UtcNow.AddDays(
+                90);
+
+        var nextReview =
+            DateTime.UtcNow.AddDays(
+                30);
+
+        var service =
+            new ComplianceOperationsServiceAccountGovernanceService(
+                DirectSecurity(
+                    target,
+                    actor,
+                    P.ServiceAccounts.Govern));
+
+        var result =
+            await service.GovernAsync(
+                db,
+                new GovernComplianceServiceAccountCommand(
+                    target,
+                    seeded.Profile.Id,
+                    originalToken,
+                    "Runs nightly compliance automation.",
+                    businessOwner.User.Id,
+                    technicalOwner.User.Id,
+                    "Arty Compliance Worker",
+                    false,
+                    "Privileged",
+                    [
+                        "Entra",
+                        "Azure",
+                        "Entra"
+                    ],
+                    expiration,
+                    "Monthly",
+                    nextReview,
+                    "Reviewed with platform engineering.",
+                    "Interactive sign-in prohibited by design.",
+                    "Initial Service Account governance baseline."));
+
+        Assert.Equal(
+            "Runs nightly compliance automation.",
+            result.Purpose);
+
+        Assert.Equal(
+            businessOwner.User.Id,
+            result.BusinessOwnerUserId);
+
+        Assert.Equal(
+            technicalOwner.User.Id,
+            result.TechnicalOwnerUserId);
+
+        Assert.Equal(
+            "Arty Compliance Worker",
+            result.AssociatedApplicationService);
+
+        Assert.Equal(
+            false,
+            result.InteractiveSignInAllowed);
+
+        Assert.Equal(
+            "Privileged",
+            result.ExpectedPrivilegeLevel);
+
+        Assert.Equal(
+            new[]
+            {
+                "Azure",
+                "Entra"
+            },
+            result.ExpectedSystems);
+
+        Assert.Equal(
+            expiration,
+            result.ExpirationOrReviewDateUtc);
+
+        Assert.Equal(
+            "Monthly",
+            result.ReviewCadence);
+
+        Assert.Equal(
+            nextReview,
+            result.NextReviewAtUtc);
+
+        Assert.NotNull(
+            result.LastReviewedAtUtc);
+
+        Assert.NotEqual(
+            originalToken,
+            result.ConcurrencyToken);
+
+        var history =
+            Assert.Single(
+                await db
+                    .Set<
+                        ComplianceServiceAccountGovernanceHistory>()
+                    .AsNoTracking()
+                    .ToArrayAsync());
+
+        Assert.Equal(
+            seeded.Profile.Id,
+            history.ComplianceServiceAccountProfileId);
+
+        Assert.Equal(
+            seeded.User.Id,
+            history.ComplianceUserId);
+
+        Assert.Equal(
+            actor,
+            history.ChangedByUserId);
+
+        Assert.Equal(
+            target,
+            history.ActorOrganizationId);
+
+        Assert.Equal(
+            AccessPath.DirectMember.ToString(),
+            history.AccessPath);
+
+        Assert.Null(
+            history.AccessGrantId);
+
+        Assert.Equal(
+            "Initial Service Account governance baseline.",
+            history.Reason);
+
+        Assert.Contains(
+            "Runs nightly compliance automation.",
+            history.AfterSnapshotJson,
+            StringComparison.Ordinal);
+
+        Assert.DoesNotContain(
+            "Runs nightly compliance automation.",
+            history.BeforeSnapshotJson,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task
+        Govern_semantic_noop_does_not_rotate_token_or_append_history()
+    {
+        await using var db =
+            CreateDb();
+
+        var target =
+            Guid.NewGuid();
+
+        var seeded =
+            await SeedAsync(
+                db,
+                target,
+                ComplianceOperationsServiceAccountDetectionStatuses
+                    .Confirmed,
+                ComplianceOperationsServiceAccountSubtypes
+                    .Automation);
+
+        var service =
+            new ComplianceOperationsServiceAccountGovernanceService(
+                DirectSecurity(
+                    target,
+                    Guid.NewGuid(),
+                    P.ServiceAccounts.Govern));
+
+        var first =
+            await service.GovernAsync(
+                db,
+                new GovernComplianceServiceAccountCommand(
+                    target,
+                    seeded.Profile.Id,
+                    seeded.Profile.ConcurrencyToken,
+                    "Automated reporting account.",
+                    null,
+                    null,
+                    "Reporting",
+                    false,
+                    "Standard",
+                    [
+                        "Entra"
+                    ],
+                    null,
+                    "Quarterly",
+                    null,
+                    "Governed.",
+                    null,
+                    "Initial governance."));
+
+        var historyCount =
+            await db
+                .Set<
+                    ComplianceServiceAccountGovernanceHistory>()
+                .CountAsync();
+
+        var second =
+            await service.GovernAsync(
+                db,
+                new GovernComplianceServiceAccountCommand(
+                    target,
+                    seeded.Profile.Id,
+                    first.ConcurrencyToken,
+                    "Automated reporting account.",
+                    null,
+                    null,
+                    "Reporting",
+                    false,
+                    "Standard",
+                    [
+                        "Entra",
+                        "Entra"
+                    ],
+                    null,
+                    "Quarterly",
+                    null,
+                    "Governed.",
+                    null,
+                    "Different reason on semantic no-op."));
+
+        Assert.Equal(
+            first.ConcurrencyToken,
+            second.ConcurrencyToken);
+
+        Assert.Equal(
+            historyCount,
+            await db
+                .Set<
+                    ComplianceServiceAccountGovernanceHistory>()
+                .CountAsync());
+    }
+
+    [Fact]
+    public async Task
+        Govern_rejects_cross_target_owner()
+    {
+        await using var db =
+            CreateDb();
+
+        var target =
+            Guid.NewGuid();
+
+        var foreignTarget =
+            Guid.NewGuid();
+
+        var seeded =
+            await SeedAsync(
+                db,
+                target,
+                ComplianceOperationsServiceAccountDetectionStatuses
+                    .Likely);
+
+        var foreignOwner =
+            await SeedAsync(
+                db,
+                foreignTarget,
+                ComplianceOperationsServiceAccountDetectionStatuses
+                    .Possible);
+
+        var service =
+            new ComplianceOperationsServiceAccountGovernanceService(
+                DirectSecurity(
+                    target,
+                    Guid.NewGuid(),
+                    P.ServiceAccounts.Govern));
+
+        var exception =
+            await Assert.ThrowsAsync<
+                ComplianceOperationsServiceAccountGovernanceException>(
+                    () =>
+                        service.GovernAsync(
+                            db,
+                            new GovernComplianceServiceAccountCommand(
+                                target,
+                                seeded.Profile.Id,
+                                seeded.Profile.ConcurrencyToken,
+                                "Purpose",
+                                foreignOwner.User.Id,
+                                null,
+                                null,
+                                null,
+                                null,
+                                [],
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null)));
+
+        Assert.Equal(
+            StatusCodes.Status422UnprocessableEntity,
+            exception.StatusCode);
+
+        Assert.Equal(
+            "service-account.owner.not-found",
+            exception.Code);
+    }
+
+    [Fact]
+    public async Task
+        Govern_rejects_stale_concurrency_token()
+    {
+        await using var db =
+            CreateDb();
+
+        var target =
+            Guid.NewGuid();
+
+        var seeded =
+            await SeedAsync(
+                db,
+                target,
+                ComplianceOperationsServiceAccountDetectionStatuses
+                    .Likely);
+
+        var service =
+            new ComplianceOperationsServiceAccountGovernanceService(
+                DirectSecurity(
+                    target,
+                    Guid.NewGuid(),
+                    P.ServiceAccounts.Govern));
+
+        var exception =
+            await Assert.ThrowsAsync<
+                ComplianceOperationsServiceAccountGovernanceException>(
+                    () =>
+                        service.GovernAsync(
+                            db,
+                            new GovernComplianceServiceAccountCommand(
+                                target,
+                                seeded.Profile.Id,
+                                Guid.NewGuid(),
+                                "Purpose",
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                [],
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null)));
+
+        Assert.Equal(
+            StatusCodes.Status409Conflict,
+            exception.StatusCode);
+
+        Assert.Equal(
+            "service-account.concurrency.stale",
+            exception.Code);
+    }
+
+    [Fact]
+    public async Task
+        Provider_delegated_governance_preserves_grant_provenance()
+    {
+        await using var db =
+            CreateDb();
+
+        var target =
+            Guid.NewGuid();
+
+        var provider =
+            Guid.NewGuid();
+
+        var actor =
+            Guid.NewGuid();
+
+        var accessGrantId =
+            Guid.NewGuid();
+
+        var seeded =
+            await SeedAsync(
+                db,
+                target,
+                ComplianceOperationsServiceAccountDetectionStatuses
+                    .Confirmed,
+                ComplianceOperationsServiceAccountSubtypes
+                    .Integration);
+
+        var service =
+            new ComplianceOperationsServiceAccountGovernanceService(
+                Security(
+                    target,
+                    actor,
+                    provider,
+                    AccessPath.ProviderDelegated,
+                    accessGrantId,
+                    FullPermissions(
+                        P.ServiceAccounts.Govern)));
+
+        await service.GovernAsync(
+            db,
+            new GovernComplianceServiceAccountCommand(
+                target,
+                seeded.Profile.Id,
+                seeded.Profile.ConcurrencyToken,
+                "Provider-managed integration.",
+                null,
+                null,
+                "Provider Integration",
+                false,
+                "Standard",
+                [
+                    "Entra"
+                ],
+                null,
+                "Monthly",
+                null,
+                "Reviewed by delegated provider.",
+                null,
+                "Delegated governance update."));
+
+        var history =
+            Assert.Single(
+                await db
+                    .Set<
+                        ComplianceServiceAccountGovernanceHistory>()
+                    .AsNoTracking()
+                    .ToArrayAsync());
+
+        Assert.Equal(
+            actor,
+            history.ChangedByUserId);
+
+        Assert.Equal(
+            provider,
+            history.ActorOrganizationId);
+
+        Assert.Equal(
+            AccessPath.ProviderDelegated.ToString(),
+            history.AccessPath);
+
+        Assert.Equal(
+            accessGrantId,
+            history.AccessGrantId);
+    }
+    [Fact]
+    public async Task
+        Govern_queues_service_account_governance_change_with_history_lineage()
+    {
+        await using var db =
+            CreateDb();
+
+        var target =
+            Guid.NewGuid();
+
+        var seeded =
+            await SeedAsync(
+                db,
+                target,
+                ComplianceOperationsServiceAccountDetectionStatuses
+                    .Confirmed,
+                ComplianceOperationsServiceAccountSubtypes
+                    .Automation);
+
+        var service =
+            new ComplianceOperationsServiceAccountGovernanceService(
+                DirectSecurity(
+                    target,
+                    Guid.NewGuid(),
+                    P.ServiceAccounts.Govern));
+
+        var first =
+            await service.GovernAsync(
+                db,
+                new GovernComplianceServiceAccountCommand(
+                    target,
+                    seeded.Profile.Id,
+                    seeded.Profile.ConcurrencyToken,
+                    "Lineage test purpose.",
+                    null,
+                    null,
+                    "Lineage Test",
+                    false,
+                    "Standard",
+                    [
+                        "Entra"
+                    ],
+                    null,
+                    "Quarterly",
+                    null,
+                    "Lineage test.",
+                    null,
+                    "Governance lineage test."));
+
+        var history =
+            Assert.Single(
+                await db
+                    .Set<
+                        ComplianceServiceAccountGovernanceHistory>()
+                    .AsNoTracking()
+                    .ToArrayAsync());
+
+        var change =
+            Assert.Single(
+                await db
+                    .Set<ComplianceNormalizedChange>()
+                    .AsNoTracking()
+                    .ToArrayAsync());
+
+        Assert.Equal(
+            ComplianceOperationsServiceAccountGovernanceChangeContracts
+                .ChangeType,
+            change.ChangeType);
+
+        Assert.Equal(
+            ComplianceOperationsChangeCategories.ServiceAccounts,
+            change.CategoryKey);
+
+        Assert.Equal(
+            history.Id,
+            change.ServiceAccountGovernanceHistoryId);
+
+        Assert.Null(
+            change.SoftwareGovernanceHistoryId);
+
+        Assert.Null(
+            change.AutomationConditionId);
+
+        Assert.Null(
+            change.SourceBindingId);
+
+        Assert.Null(
+            change.BeforeObservationId);
+
+        Assert.Null(
+            change.TriggerObservationId);
+
+        Assert.Equal(
+            seeded.User.Id,
+            change.SubjectObjectId);
+
+        Assert.Equal(
+            ComplianceOperationsSourceObjectKinds.User,
+            change.SubjectObjectKind);
+
+        Assert.Equal(
+            ComplianceOperationsServiceAccountGovernanceChangeContracts
+                .SourceKey,
+            change.SourceKey);
+
+        Assert.Equal(
+            ComplianceOperationsServiceAccountGovernanceChangeContracts
+                .SourceAuthorityKey,
+            change.SourceAuthorityKey);
+
+        Assert.Equal(
+            ComplianceOperationsNormalizedChangeStates.Pending,
+            change.ProcessingState);
+
+        Assert.True(
+            ComplianceOperationsServiceAccountGovernanceChangeContracts
+                .IsServiceAccountGovernanceLineage(
+                    change));
+
+        /*
+         * Same semantic state with a different audit reason remains
+         * a true no-op and must not manufacture another history row
+         * or normalized Change.
+         */
+        await service.GovernAsync(
+            db,
+            new GovernComplianceServiceAccountCommand(
+                target,
+                seeded.Profile.Id,
+                first.ConcurrencyToken,
+                "Lineage test purpose.",
+                null,
+                null,
+                "Lineage Test",
+                false,
+                "Standard",
+                [
+                    "Entra",
+                    "Entra"
+                ],
+                null,
+                "Quarterly",
+                null,
+                "Lineage test.",
+                null,
+                "No-op retry."));
+
+        Assert.Equal(
+            1,
+            await db
+                .Set<
+                    ComplianceServiceAccountGovernanceHistory>()
+                .CountAsync());
+
+        Assert.Equal(
+            1,
+            await db
+                .Set<ComplianceNormalizedChange>()
+                .CountAsync());
+    }
     private static async Task<SeededProfile>
         SeedAsync(
             TenantDbContext db,

@@ -1854,6 +1854,7 @@ public sealed class
             ComplianceServiceAccountProfile> filtered =
             profiles.Where(
                 profile =>
+                    profile.IsActive &&
                     userMap.ContainsKey(
                         profile.ComplianceUserId));
 

@@ -587,6 +587,9 @@ private const string AlertRulesDisplayName =
                 SoftwareGovernanceHistoryId =
                     change.SoftwareGovernanceHistoryId,
 
+                ServiceAccountGovernanceHistoryId =
+                    change.ServiceAccountGovernanceHistoryId,
+
                 Title =
                     ComplianceChangeReviewMaterializationRules
                         .BuildTitle(
@@ -867,10 +870,13 @@ private const string AlertRulesDisplayName =
                         change) &&
                 !ComplianceOperationsGovernanceChangeContracts
                     .IsSoftwareGovernanceLineage(
+                        change) &&
+                !ComplianceOperationsServiceAccountGovernanceChangeContracts
+                    .IsServiceAccountGovernanceLineage(
                         change))
             {
                 throw new InvalidOperationException(
-                    "Source-free normalized Changes require canonical automation-condition or Software governance-history lineage.");
+                    "Source-free normalized Changes require canonical automation-condition, Software governance-history, or Service Account governance-history lineage.");
             }
 
             return false;
@@ -918,6 +924,7 @@ private const string AlertRulesDisplayName =
                         !value.AutomationConditionId.HasValue &&
 
                         !value.SoftwareGovernanceHistoryId.HasValue &&
+                            !value.ServiceAccountGovernanceHistoryId.HasValue &&
 
                         value.TriggerObservationId.HasValue &&
 
