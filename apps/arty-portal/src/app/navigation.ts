@@ -1,4 +1,4 @@
-﻿import {
+import {
   artyPermissions,
   hasPermission,
   type ArtyPermission,
@@ -71,7 +71,7 @@ const commonNavigation: readonly AppNavigationItem[] = [
   {
     label: 'Compliance Operations',
     path: '/compliance',
-    permission: artyPermissions.assessmentView,
+    permission: artyPermissions.complianceWorkspaceView,
     icon: 'compliance',
   },
   {

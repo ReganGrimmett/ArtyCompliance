@@ -1,4 +1,4 @@
-﻿import {
+import {
   describe,
   expect,
   test,
@@ -44,6 +44,8 @@ describe(
             [
               artyPermissions
                 .assessmentView,
+              artyPermissions
+                .complianceWorkspaceView,
               artyPermissions
                 .reportView,
             ],
