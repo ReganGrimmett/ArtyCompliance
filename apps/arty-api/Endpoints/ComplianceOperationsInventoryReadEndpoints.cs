@@ -67,9 +67,375 @@ public static class
                 GetPrivilegedAccessDetailAsync)
             .RequirePermission(
                 P.Workspace.View);
+        app.MapGet(
+                "/api/compliance-operations/targets/{targetKind}/{targetId:guid}/inventory/service-accounts",
+                ListServiceAccountsAsync)
+            .RequirePermission(
+                P.Workspace.View);
+
+        app.MapGet(
+                "/api/compliance-operations/targets/{targetKind}/{targetId:guid}/inventory/service-accounts/{profileId:guid}",
+                GetServiceAccountDetailAsync)
+            .RequirePermission(
+                P.Workspace.View);
+
+        app.MapGet(
+                "/api/compliance-operations/targets/{targetKind}/{targetId:guid}/inventory/software",
+                ListSoftwareAsync)
+            .RequirePermission(
+                P.Workspace.View);
+
+        app.MapGet(
+                "/api/compliance-operations/targets/{targetKind}/{targetId:guid}/inventory/software/{productId:guid}",
+                GetSoftwareDetailAsync)
+            .RequirePermission(
+                P.Workspace.View);
         return app;
     }
 
+    private static async Task<IResult>
+        ListServiceAccountsAsync(
+            string targetKind,
+            Guid targetId,
+            string? search,
+            string? detectionStatuses,
+            string? subtypes,
+            bool? includeInactive,
+            bool? privilegedOnly,
+            bool? pendingReviewOnly,
+            int? page,
+            int? pageSize,
+            string? sort,
+            string? direction,
+            ComplianceOperationsAccessService accessService,
+            TenantDbContextResolver resolver,
+            HttpContext http,
+            CancellationToken cancellationToken)
+    {
+        http.Response.Headers.CacheControl =
+            "no-store";
+
+        try
+        {
+            var service =
+                new
+                    ComplianceOperationsServiceAccountsSoftwareReadApiService(
+                        accessService,
+                        resolver);
+
+            return Results.Ok(
+                await service.ListServiceAccountsAsync(
+                    new ComplianceOperationsTarget(
+                        targetKind,
+                        targetId),
+                    new ComplianceOperationsServiceAccountsListQuery(
+                        search,
+                        detectionStatuses,
+                        subtypes,
+                        includeInactive ?? false,
+                        privilegedOnly ?? false,
+                        pendingReviewOnly ?? false,
+                        page ?? 1,
+                        pageSize ?? 25,
+                        sort,
+                        direction),
+                    cancellationToken));
+        }
+        catch (
+            ComplianceOperationsServiceAccountsSoftwareReadException
+                exception)
+        {
+            return Results.Problem(
+                statusCode:
+                    exception.StatusCode,
+                title:
+                    exception.Message,
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            exception.Code
+                    });
+        }
+        catch (
+            ComplianceOperationsAccessException exception)
+        {
+            return Results.Problem(
+                statusCode:
+                    exception.StatusCode,
+                title:
+                    exception.Message,
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            exception.Code
+                    });
+        }
+        catch (
+            OrganizationDataAuthorityUnavailableException)
+        {
+            return Results.Problem(
+                statusCode:
+                    StatusCodes.Status409Conflict,
+                title:
+                    "The target data authority is not available.",
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            "compliance.authority_unavailable"
+                    });
+        }
+    }
+
+    private static async Task<IResult>
+        GetServiceAccountDetailAsync(
+            string targetKind,
+            Guid targetId,
+            Guid profileId,
+            ComplianceOperationsAccessService accessService,
+            TenantDbContextResolver resolver,
+            HttpContext http,
+            CancellationToken cancellationToken)
+    {
+        http.Response.Headers.CacheControl =
+            "no-store";
+
+        try
+        {
+            var service =
+                new
+                    ComplianceOperationsServiceAccountsSoftwareReadApiService(
+                        accessService,
+                        resolver);
+
+            return Results.Ok(
+                await service.GetServiceAccountDetailAsync(
+                    new ComplianceOperationsTarget(
+                        targetKind,
+                        targetId),
+                    profileId,
+                    cancellationToken));
+        }
+        catch (
+            ComplianceOperationsServiceAccountsSoftwareReadException
+                exception)
+        {
+            return Results.Problem(
+                statusCode:
+                    exception.StatusCode,
+                title:
+                    exception.Message,
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            exception.Code
+                    });
+        }
+        catch (
+            ComplianceOperationsAccessException exception)
+        {
+            return Results.Problem(
+                statusCode:
+                    exception.StatusCode,
+                title:
+                    exception.Message,
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            exception.Code
+                    });
+        }
+        catch (
+            OrganizationDataAuthorityUnavailableException)
+        {
+            return Results.Problem(
+                statusCode:
+                    StatusCodes.Status409Conflict,
+                title:
+                    "The target data authority is not available.",
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            "compliance.authority_unavailable"
+                    });
+        }
+    }
+
+    private static async Task<IResult>
+        ListSoftwareAsync(
+            string targetKind,
+            Guid targetId,
+            string? search,
+            string? governanceStatuses,
+            string? publishers,
+            bool? installedOnly,
+            bool? pendingReviewOnly,
+            int? page,
+            int? pageSize,
+            string? sort,
+            string? direction,
+            ComplianceOperationsAccessService accessService,
+            TenantDbContextResolver resolver,
+            HttpContext http,
+            CancellationToken cancellationToken)
+    {
+        http.Response.Headers.CacheControl =
+            "no-store";
+
+        try
+        {
+            var service =
+                new
+                    ComplianceOperationsServiceAccountsSoftwareReadApiService(
+                        accessService,
+                        resolver);
+
+            return Results.Ok(
+                await service.ListSoftwareAsync(
+                    new ComplianceOperationsTarget(
+                        targetKind,
+                        targetId),
+                    new ComplianceOperationsSoftwareListQuery(
+                        search,
+                        governanceStatuses,
+                        publishers,
+                        installedOnly ?? false,
+                        pendingReviewOnly ?? false,
+                        page ?? 1,
+                        pageSize ?? 25,
+                        sort,
+                        direction),
+                    cancellationToken));
+        }
+        catch (
+            ComplianceOperationsServiceAccountsSoftwareReadException
+                exception)
+        {
+            return Results.Problem(
+                statusCode:
+                    exception.StatusCode,
+                title:
+                    exception.Message,
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            exception.Code
+                    });
+        }
+        catch (
+            ComplianceOperationsAccessException exception)
+        {
+            return Results.Problem(
+                statusCode:
+                    exception.StatusCode,
+                title:
+                    exception.Message,
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            exception.Code
+                    });
+        }
+        catch (
+            OrganizationDataAuthorityUnavailableException)
+        {
+            return Results.Problem(
+                statusCode:
+                    StatusCodes.Status409Conflict,
+                title:
+                    "The target data authority is not available.",
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            "compliance.authority_unavailable"
+                    });
+        }
+    }
+
+    private static async Task<IResult>
+        GetSoftwareDetailAsync(
+            string targetKind,
+            Guid targetId,
+            Guid productId,
+            ComplianceOperationsAccessService accessService,
+            TenantDbContextResolver resolver,
+            HttpContext http,
+            CancellationToken cancellationToken)
+    {
+        http.Response.Headers.CacheControl =
+            "no-store";
+
+        try
+        {
+            var service =
+                new
+                    ComplianceOperationsServiceAccountsSoftwareReadApiService(
+                        accessService,
+                        resolver);
+
+            return Results.Ok(
+                await service.GetSoftwareDetailAsync(
+                    new ComplianceOperationsTarget(
+                        targetKind,
+                        targetId),
+                    productId,
+                    cancellationToken));
+        }
+        catch (
+            ComplianceOperationsServiceAccountsSoftwareReadException
+                exception)
+        {
+            return Results.Problem(
+                statusCode:
+                    exception.StatusCode,
+                title:
+                    exception.Message,
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            exception.Code
+                    });
+        }
+        catch (
+            ComplianceOperationsAccessException exception)
+        {
+            return Results.Problem(
+                statusCode:
+                    exception.StatusCode,
+                title:
+                    exception.Message,
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            exception.Code
+                    });
+        }
+        catch (
+            OrganizationDataAuthorityUnavailableException)
+        {
+            return Results.Problem(
+                statusCode:
+                    StatusCodes.Status409Conflict,
+                title:
+                    "The target data authority is not available.",
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            "compliance.authority_unavailable"
+                    });
+        }
+    }
     private static async Task<IResult>
         ListGroupsAsync(
             string targetKind,
