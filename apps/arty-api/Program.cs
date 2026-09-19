@@ -1982,5 +1982,6 @@ app.MapComplianceOperationsSoftwareGovernanceEndpoints();
 
 app.MapComplianceOperationsScheduledReviewEndpoints();
 app.MapComplianceOperationsInventoryReadEndpoints();
+app.MapComplianceOperationsOverviewEndpoints();
 app.Run();
 public partial class Program { }
