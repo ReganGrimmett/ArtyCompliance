@@ -1026,6 +1026,7 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<Arty.Api.Services.ComplianceOperations.ComplianceOperationsAccessService>();
 
 builder.Services.AddScoped<Arty.Api.Services.ComplianceOperations.ComplianceOperationsSettingsService>();
+builder.Services.AddScoped<Arty.Api.Services.ComplianceOperations.ComplianceOperationsProviderPortfolioReadService>();
 builder.Services.AddScoped<Arty.Api.Services.ComplianceOperations.ComplianceOperationsSettingsLiveValidationMaintenanceService>();
 
 builder.Services.AddScoped<Arty.Api.Services.ComplianceOperations.ComplianceOperationsInventorySchemaLiveValidationMaintenanceService>();

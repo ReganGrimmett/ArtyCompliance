@@ -39,6 +39,86 @@ public static class ComplianceOperationsAccessEndpoints
                 }
             })
             .RequirePermission(ArtyPermissions.ComplianceOperations.Workspace.View);
+
+        app.MapGet(
+                "/api/compliance-operations/targets/{targetKind}/{targetId:guid}/portfolio",
+                async Task<IResult> (
+                    string targetKind,
+                    Guid targetId,
+                    string? search,
+                    int? page,
+                    int? pageSize,
+                    ComplianceOperationsProviderPortfolioReadService service,
+                    HttpContext http,
+                    CancellationToken cancellationToken) =>
+                {
+                    http.Response.Headers.CacheControl =
+                        "no-store";
+
+                    try
+                    {
+                        return Results.Ok(
+                            await service.GetAsync(
+                                new ComplianceOperationsTarget(
+                                    targetKind,
+                                    targetId),
+                                new ComplianceOperationsProviderPortfolioQuery(
+                                    search,
+                                    page ?? 1,
+                                    pageSize ?? 50),
+                                cancellationToken));
+                    }
+                    catch (
+                        ComplianceOperationsProviderPortfolioReadException
+                            exception)
+                    {
+                        return Results.Problem(
+                            statusCode:
+                                exception.StatusCode,
+                            title:
+                                exception.Message,
+                            extensions:
+                                new Dictionary<string, object?>
+                                {
+                                    ["code"] =
+                                        exception.Code
+                                });
+                    }
+                    catch (
+                        ComplianceOperationsAccessException
+                            exception)
+                    {
+                        return Results.Problem(
+                            statusCode:
+                                exception.StatusCode,
+                            title:
+                                exception.Message,
+                            extensions:
+                                new Dictionary<string, object?>
+                                {
+                                    ["code"] =
+                                        exception.Code
+                                });
+                    }
+                    catch (
+                        OrganizationDataAuthorityUnavailableException)
+                    {
+                        return Results.Problem(
+                            statusCode:
+                                StatusCodes.Status409Conflict,
+                            title:
+                                "The target data authority is not available.",
+                            extensions:
+                                new Dictionary<string, object?>
+                                {
+                                    ["code"] =
+                                        "compliance.authority_unavailable"
+                                });
+                    }
+                })
+            .RequirePermission(
+                ArtyPermissions.ComplianceOperations
+                    .Workspace.View);
         return app;
     }
 }
