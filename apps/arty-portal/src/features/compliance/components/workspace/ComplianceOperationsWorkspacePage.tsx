@@ -635,8 +635,8 @@ export default function
 
             <Button
               onClick={() =>
-                scrollTo(
-                  'compliance-asset-inventory',
+                navigate(
+                  '/compliance/inventory',
                 )
               }
               sx={{

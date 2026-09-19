@@ -34,6 +34,7 @@ import ArtimationAutomationWorkspacePage from '../features/artimation/Artimation
 import EvidenceWorkspacePage from '../features/evidence/components/workspace/EvidenceWorkspacePage'
 import FindingDetailWorkspacePage from '../features/findings/FindingDetailWorkspacePage'
 import ComplianceOperationsWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsWorkspacePage'
+import ComplianceOperationsInventoryWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsInventoryWorkspacePage'
 import FindingsWorkspacePage from '../features/findings/components/workspace/FindingsWorkspacePage'
 import POAMWorkspacePage from '../features/poam/components/workspace/POAMWorkspacePage'
 import SSPWorkspacePage from '../features/ssp/components/workspace/SSPWorkspacePage'
@@ -235,6 +236,19 @@ export const router =
               }
             >
               <ComplianceOperationsWorkspacePage />
+            </PermissionRoute>
+          ),
+        },
+        {
+          path: 'compliance/inventory',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions
+                  .complianceWorkspaceView
+              }
+            >
+              <ComplianceOperationsInventoryWorkspacePage />
             </PermissionRoute>
           ),
         },
