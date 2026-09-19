@@ -43,6 +43,8 @@ public static class
         MapComplianceOperationsScheduledReviewEndpoints(
             this WebApplication app)
     {
+        MapReadEndpoints(app);
+
         var group =
             app.MapGroup(
                     "/api/organizations/{organizationId:guid}/compliance-operations/scheduled-reviews")
@@ -68,6 +70,197 @@ public static class
             .RequirePermission(
                 ArtyPermissions.ComplianceOperations
                     .ScheduledReviews.Attest);
+    }
+
+    private static void MapReadEndpoints(
+        WebApplication app)
+    {
+        app.MapGet(
+                "/api/compliance-operations/targets/{targetKind}/{targetId:guid}/scheduled-reviews",
+                ListScheduledReviewsReadAsync)
+            .RequirePermission(
+                ArtyPermissions.ComplianceOperations
+                    .Workspace.View);
+
+        app.MapGet(
+                "/api/compliance-operations/targets/{targetKind}/{targetId:guid}/scheduled-reviews/{scheduledReviewId:guid}",
+                GetScheduledReviewReadAsync)
+            .RequirePermission(
+                ArtyPermissions.ComplianceOperations
+                    .Workspace.View);
+    }
+
+    private static async Task<IResult>
+        ListScheduledReviewsReadAsync(
+            string targetKind,
+            Guid targetId,
+            string? search,
+            string? statuses,
+            string? scopeKeys,
+            bool? assignedToMeOnly,
+            bool? overdueOnly,
+            int? page,
+            int? pageSize,
+            string? sort,
+            string? direction,
+            ComplianceOperationsAccessService accessService,
+            TenantDbContextResolver resolver,
+            HttpContext http,
+            CancellationToken cancellationToken)
+    {
+        http.Response.Headers.CacheControl =
+            "no-store";
+
+        try
+        {
+            var service =
+                new ComplianceOperationsReviewsReadApiService(
+                    accessService,
+                    resolver);
+
+            return Results.Ok(
+                await service.ListScheduledReviewsAsync(
+                    new ComplianceOperationsTarget(
+                        targetKind,
+                        targetId),
+                    new ComplianceOperationsScheduledReviewsListQuery(
+                        search,
+                        statuses,
+                        scopeKeys,
+                        assignedToMeOnly ?? false,
+                        overdueOnly ?? false,
+                        page ?? 1,
+                        pageSize ?? 25,
+                        sort,
+                        direction),
+                    cancellationToken));
+        }
+        catch (
+            ComplianceOperationsReviewsReadException
+                exception)
+        {
+            return Results.Problem(
+                statusCode:
+                    exception.StatusCode,
+                title:
+                    exception.Message,
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            exception.Code
+                    });
+        }
+        catch (
+            ComplianceOperationsAccessException
+                exception)
+        {
+            return Results.Problem(
+                statusCode:
+                    exception.StatusCode,
+                title:
+                    exception.Message,
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            exception.Code
+                    });
+        }
+        catch (
+            OrganizationDataAuthorityUnavailableException
+                exception)
+        {
+            return Results.Problem(
+                statusCode:
+                    StatusCodes.Status409Conflict,
+                title:
+                    "The target data authority is not available.",
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            exception.Code
+                    });
+        }
+    }
+
+    private static async Task<IResult>
+        GetScheduledReviewReadAsync(
+            string targetKind,
+            Guid targetId,
+            Guid scheduledReviewId,
+            ComplianceOperationsAccessService accessService,
+            TenantDbContextResolver resolver,
+            HttpContext http,
+            CancellationToken cancellationToken)
+    {
+        http.Response.Headers.CacheControl =
+            "no-store";
+
+        try
+        {
+            var service =
+                new ComplianceOperationsReviewsReadApiService(
+                    accessService,
+                    resolver);
+
+            return Results.Ok(
+                await service.GetScheduledReviewDetailAsync(
+                    new ComplianceOperationsTarget(
+                        targetKind,
+                        targetId),
+                    scheduledReviewId,
+                    cancellationToken));
+        }
+        catch (
+            ComplianceOperationsReviewsReadException
+                exception)
+        {
+            return Results.Problem(
+                statusCode:
+                    exception.StatusCode,
+                title:
+                    exception.Message,
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            exception.Code
+                    });
+        }
+        catch (
+            ComplianceOperationsAccessException
+                exception)
+        {
+            return Results.Problem(
+                statusCode:
+                    exception.StatusCode,
+                title:
+                    exception.Message,
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            exception.Code
+                    });
+        }
+        catch (
+            OrganizationDataAuthorityUnavailableException
+                exception)
+        {
+            return Results.Problem(
+                statusCode:
+                    StatusCodes.Status409Conflict,
+                title:
+                    "The target data authority is not available.",
+                extensions:
+                    new Dictionary<string, object?>
+                    {
+                        ["code"] =
+                            exception.Code
+                    });
+        }
     }
 
     private static Task<IResult>
