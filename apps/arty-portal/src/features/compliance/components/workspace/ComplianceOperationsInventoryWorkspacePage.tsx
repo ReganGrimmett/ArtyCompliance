@@ -61,6 +61,11 @@ import {
 } from '../../models/complianceOperationsInventoryWorkspaceModel'
 
 import {
+  buildComplianceInventoryDetailPath,
+  complianceInventoryRecordId,
+} from '../../models/complianceOperationsInventoryDetailModel'
+
+import {
   getComplianceOperationsInventory,
   type ComplianceOperationsInventoryListResponse,
   type ComplianceOperationsInventoryOverviewResponse,
@@ -1265,6 +1270,10 @@ function ListSurface(
       (
         pageSize: number,
       ) => void
+    onOpenRecord:
+      (
+        row: JsonObject,
+      ) => void
   },
 ) {
   const areaColumns =
@@ -1330,13 +1339,75 @@ function ListSurface(
                   index,
                 ) => (
                   <TableRow
-                    hover
+                    hover={Boolean(
+                      complianceInventoryRecordId(
+                        props.area,
+                        row,
+                      ),
+                    )}
                     key={
                       rowKey(
                         row,
                         index,
                       )
                     }
+                    role={
+                      complianceInventoryRecordId(
+                        props.area,
+                        row,
+                      )
+                        ? 'link'
+                        : undefined
+                    }
+                    tabIndex={
+                      complianceInventoryRecordId(
+                        props.area,
+                        row,
+                      )
+                        ? 0
+                        : undefined
+                    }
+                    onClick={
+                      complianceInventoryRecordId(
+                        props.area,
+                        row,
+                      )
+                        ? () =>
+                            props.onOpenRecord(
+                              row,
+                            )
+                        : undefined
+                    }
+                    onKeyDown={
+                      event => {
+                        if (
+                          (
+                            event.key ===
+                              'Enter' ||
+                            event.key ===
+                              ' '
+                          ) &&
+                          complianceInventoryRecordId(
+                            props.area,
+                            row,
+                          )
+                        ) {
+                          event.preventDefault()
+                          props.onOpenRecord(
+                            row,
+                          )
+                        }
+                      }
+                    }
+                    sx={{
+                      cursor:
+                        complianceInventoryRecordId(
+                          props.area,
+                          row,
+                        )
+                          ? 'pointer'
+                          : 'default',
+                    }}
                   >
                     {areaColumns.map(
                       column => (
@@ -2211,6 +2282,29 @@ export default function
               }
               response={
                 listResult
+              }
+              onOpenRecord={
+                row => {
+                  const recordId =
+                    complianceInventoryRecordId(
+                      listArea,
+                      row,
+                    )
+
+                  if (!recordId) {
+                    return
+                  }
+
+                  navigate(
+                    buildComplianceInventoryDetailPath(
+                      listArea,
+                      recordId,
+                      serializeComplianceInventoryQueryState(
+                        queryState,
+                      ).toString(),
+                    ),
+                  )
+                }
               }
               onSort={
                 changeSort
