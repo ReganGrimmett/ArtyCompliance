@@ -219,6 +219,53 @@ public sealed class ComplianceOperationsSettingsService
 
         try
         {
+            await ComplianceOperationsSettingsTenantReferenceValidator
+                .ValidateAsync(
+                    db,
+                    target.Id,
+                    definition.Key,
+                    normalized.ConfigurationJson,
+                    cancellationToken);
+
+            if (
+                string.Equals(
+                    definition.Key,
+                    ComplianceOperationsSettingsSectionKeys
+                        .DataSources,
+                    StringComparison.Ordinal) &&
+                await ComplianceOperationsSettingsTenantReferenceValidator
+                    .DataSourceBindingsChangedAsync(
+                        db,
+                        target.Id,
+                        normalized.ConfigurationJson,
+                        cancellationToken))
+            {
+                var configureAccess =
+                    await _access.RequireAsync(
+                        target,
+                        Arty.Application.Security.ArtyPermissions
+                            .ComplianceOperations
+                            .Sources
+                            .Configure,
+                        cancellationToken);
+
+                if (
+                    finalAccess.SecurityContext.UserId !=
+                        configureAccess.SecurityContext.UserId ||
+                    finalAccess.SecurityContext.ActorOrganizationId !=
+                        configureAccess.SecurityContext.ActorOrganizationId ||
+                    finalAccess.SecurityContext.AccessGrantId !=
+                        configureAccess.SecurityContext.AccessGrantId ||
+                    finalAccess.SecurityContext.AccessPath !=
+                        configureAccess.SecurityContext.AccessPath)
+                {
+                    throw new ComplianceOperationsSettingsException(
+                        StatusCodes.Status409Conflict,
+                        "compliance.settings.security_context_changed",
+                        "The active security context changed during Data Source configuration. Reload before retrying.");
+                }
+            }
+
             return await new
                 ComplianceOperationsSettingsTenantService(
                     db)
@@ -230,6 +277,15 @@ public sealed class ComplianceOperationsSettingsService
                     request.ExpectedConcurrencyToken,
                     actor,
                     cancellationToken);
+        }
+        catch (
+            ComplianceOperationsSettingsTenantReferenceException
+                exception)
+        {
+            throw new ComplianceOperationsSettingsException(
+                StatusCodes.Status422UnprocessableEntity,
+                exception.Code,
+                exception.Message);
         }
         catch (
             ComplianceOperationsSettingsTenantConcurrencyException

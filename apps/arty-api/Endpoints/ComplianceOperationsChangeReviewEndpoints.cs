@@ -31,6 +31,13 @@ public static class
                 ArtyPermissions.ComplianceOperations
                     .ChangeReviews.BulkApprove);
 
+        group.MapGet(
+                "/{changeReviewId:guid}/remediation-candidates",
+                ListRemediationCandidatesAsync)
+            .RequirePermission(
+                ArtyPermissions.ComplianceOperations
+                    .ChangeReviews.Decline);
+
         group.MapPut(
                 "/{changeReviewId:guid}/remediation",
                 AssociateRemediationAsync)
@@ -267,6 +274,48 @@ public static class
                             exception.Code
                     });
         }
+    }
+
+    private static Task<IResult>
+        ListRemediationCandidatesAsync(
+            Guid organizationId,
+            Guid changeReviewId,
+            string? search,
+            int? take,
+            ComplianceOperationsAccessService
+                accessService,
+            TenantDbContextResolver resolver,
+            HttpContext http,
+            CancellationToken cancellationToken)
+    {
+        http.Response.Headers.CacheControl =
+            "no-store";
+
+        return ExecuteAuthorizedAsync(
+            organizationId,
+            ArtyPermissions.ComplianceOperations
+                .ChangeReviews.Decline,
+            accessService,
+            resolver,
+            (
+                db,
+                verifiedSecurity,
+                token) =>
+            {
+                var service =
+                    new
+                        ComplianceOperationsChangeReviewRemediationCandidateReadService(
+                            verifiedSecurity);
+
+                return service.ListAsync(
+                    db,
+                    organizationId,
+                    changeReviewId,
+                    search,
+                    take ?? 25,
+                    token);
+            },
+            cancellationToken);
     }
 
     private static Task<IResult>

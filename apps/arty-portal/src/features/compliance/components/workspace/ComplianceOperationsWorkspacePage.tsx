@@ -463,6 +463,11 @@ export default function
 
   return (
     <Box
+      component="main"
+      aria-label="Compliance Operations overview"
+      aria-busy={
+        loading
+      }
       sx={{
         width:
           '100%',
@@ -645,6 +650,48 @@ export default function
               }}
             >
               Asset Inventory
+            </Button>
+
+            <Button
+              onClick={() =>
+                navigate(
+                  '/compliance/change-reviews',
+                )
+              }
+              sx={{
+                minHeight:
+                  40,
+              }}
+            >
+              Change Review Center
+            </Button>
+
+            <Button
+              onClick={() =>
+                navigate(
+                  '/compliance/scheduled-reviews',
+                )
+              }
+              sx={{
+                minHeight:
+                  40,
+              }}
+            >
+              Scheduled Review Center
+            </Button>
+
+            <Button
+              onClick={() =>
+                navigate(
+                  '/compliance/settings',
+                )
+              }
+              sx={{
+                minHeight:
+                  40,
+              }}
+            >
+              Settings
             </Button>
 
             <Button

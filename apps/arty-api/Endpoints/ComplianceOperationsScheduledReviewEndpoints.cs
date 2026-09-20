@@ -57,6 +57,13 @@ public static class
                 ArtyPermissions.ComplianceOperations
                     .ScheduledReviews.Execute);
 
+        group.MapGet(
+                "/{scheduledReviewId:guid}/items/{scheduledReviewItemId:guid}/remediation-candidates",
+                ListRemediationCandidatesAsync)
+            .RequirePermission(
+                ArtyPermissions.ComplianceOperations
+                    .ScheduledReviews.Execute);
+
         group.MapPost(
                 "/{scheduledReviewId:guid}/items/bulk-approve",
                 BulkApproveAsync)
@@ -261,6 +268,50 @@ public static class
                             exception.Code
                     });
         }
+    }
+
+    private static Task<IResult>
+        ListRemediationCandidatesAsync(
+            Guid organizationId,
+            Guid scheduledReviewId,
+            Guid scheduledReviewItemId,
+            string? search,
+            int? take,
+            ComplianceOperationsAccessService
+                accessService,
+            TenantDbContextResolver resolver,
+            HttpContext http,
+            CancellationToken cancellationToken)
+    {
+        http.Response.Headers.CacheControl =
+            "no-store";
+
+        return ExecuteAuthorizedAsync(
+            organizationId,
+            ArtyPermissions.ComplianceOperations
+                .ScheduledReviews.Execute,
+            accessService,
+            resolver,
+            (
+                db,
+                verifiedSecurity,
+                token) =>
+            {
+                var service =
+                    new
+                        ComplianceOperationsScheduledReviewRemediationCandidateReadService(
+                            verifiedSecurity);
+
+                return service.ListAsync(
+                    db,
+                    organizationId,
+                    scheduledReviewId,
+                    scheduledReviewItemId,
+                    search,
+                    take ?? 25,
+                    token);
+            },
+            cancellationToken);
     }
 
     private static Task<IResult>

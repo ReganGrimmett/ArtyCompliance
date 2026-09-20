@@ -36,6 +36,11 @@ import FindingDetailWorkspacePage from '../features/findings/FindingDetailWorksp
 import ComplianceOperationsWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsWorkspacePage'
 import ComplianceOperationsInventoryWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsInventoryWorkspacePage'
 import ComplianceOperationsInventoryDetailWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsInventoryDetailWorkspacePage'
+import ComplianceOperationsChangeReviewWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsChangeReviewWorkspacePage'
+import ComplianceOperationsChangeReviewDetailWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsChangeReviewDetailWorkspacePage'
+import ComplianceOperationsScheduledReviewWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsScheduledReviewWorkspacePage'
+import ComplianceOperationsScheduledReviewDetailWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsScheduledReviewDetailWorkspacePage'
+import ComplianceOperationsSettingsWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsSettingsWorkspacePage'
 import FindingsWorkspacePage from '../features/findings/components/workspace/FindingsWorkspacePage'
 import POAMWorkspacePage from '../features/poam/components/workspace/POAMWorkspacePage'
 import SSPWorkspacePage from '../features/ssp/components/workspace/SSPWorkspacePage'
@@ -263,6 +268,73 @@ export const router =
               }
             >
               <ComplianceOperationsInventoryDetailWorkspacePage />
+            </PermissionRoute>
+          ),
+        },
+
+        {
+          path: 'compliance/change-reviews',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions
+                  .complianceWorkspaceView
+              }
+            >
+              <ComplianceOperationsChangeReviewWorkspacePage />
+            </PermissionRoute>
+          ),
+        },
+        {
+          path: 'compliance/change-reviews/:changeReviewId',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions
+                  .complianceWorkspaceView
+              }
+            >
+              <ComplianceOperationsChangeReviewDetailWorkspacePage />
+            </PermissionRoute>
+          ),
+        },
+        {
+          path: 'compliance/scheduled-reviews',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions
+                  .complianceWorkspaceView
+              }
+            >
+              <ComplianceOperationsScheduledReviewWorkspacePage />
+            </PermissionRoute>
+          ),
+        },
+        {
+          path: 'compliance/scheduled-reviews/:scheduledReviewId',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions
+                  .complianceWorkspaceView
+              }
+            >
+              <ComplianceOperationsScheduledReviewDetailWorkspacePage />
+            </PermissionRoute>
+          ),
+        },
+
+        {
+          path: 'compliance/settings',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions
+                  .complianceWorkspaceView
+              }
+            >
+              <ComplianceOperationsSettingsWorkspacePage />
             </PermissionRoute>
           ),
         },

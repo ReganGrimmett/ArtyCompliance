@@ -1,4 +1,7 @@
 using Arty.Api.Authorization;
+using Arty.Api.Services;
+using Arty.Api.Data;
+using Arty.Api.Data.Tenant;
 using Arty.Api.Services.Authority;
 using Arty.Api.Services.ComplianceOperations;
 using Arty.Application.ComplianceOperations;
@@ -38,6 +41,33 @@ public static class ComplianceOperationsSettingsEndpoints
         group.MapPut(
                 "/{sectionKey}",
                 UpdateSectionAsync)
+            .RequirePermission(
+                ArtyPermissions
+                    .ComplianceOperations
+                    .Workspace
+                    .View);
+
+        group.MapGet(
+                "/{sectionKey}/selectors/principals",
+                ListPrincipalSelectorAsync)
+            .RequirePermission(
+                ArtyPermissions
+                    .ComplianceOperations
+                    .Workspace
+                    .View);
+
+        group.MapGet(
+                "/{sectionKey}/selectors/inventory",
+                ListInventorySelectorAsync)
+            .RequirePermission(
+                ArtyPermissions
+                    .ComplianceOperations
+                    .Workspace
+                    .View);
+
+        group.MapGet(
+                "/{sectionKey}/selectors/source-connections",
+                ListSourceConnectionSelectorAsync)
             .RequirePermission(
                 ArtyPermissions
                     .ComplianceOperations
@@ -84,6 +114,112 @@ public static class ComplianceOperationsSettingsEndpoints
                         targetKind,
                         targetId),
                     sectionKey,
+                    cancellationToken));
+    }
+
+    private static async Task<IResult>
+        ListPrincipalSelectorAsync(
+            string targetKind,
+            Guid targetId,
+            string sectionKey,
+            string kind,
+            string? search,
+            int? take,
+            ArtyDbContext controlDb,
+            ComplianceOperationsAccessService accessService,
+            TenantDbContextResolver resolver,
+            HttpContext http,
+            CancellationToken cancellationToken)
+    {
+        http.Response.Headers.CacheControl =
+            "no-store";
+
+        var service =
+            new ComplianceOperationsSettingsSelectorService(
+                controlDb,
+                accessService,
+                resolver);
+
+        return await ExecuteAsync(
+            () =>
+                service.ListPrincipalsAsync(
+                    new ComplianceOperationsTarget(
+                        targetKind,
+                        targetId),
+                    sectionKey,
+                    kind,
+                    search,
+                    take ?? 25,
+                    cancellationToken));
+    }
+
+    private static async Task<IResult>
+        ListInventorySelectorAsync(
+            string targetKind,
+            Guid targetId,
+            string sectionKey,
+            string kind,
+            string? search,
+            int? take,
+            ArtyDbContext controlDb,
+            ComplianceOperationsAccessService accessService,
+            TenantDbContextResolver resolver,
+            HttpContext http,
+            CancellationToken cancellationToken)
+    {
+        http.Response.Headers.CacheControl =
+            "no-store";
+
+        var service =
+            new ComplianceOperationsSettingsSelectorService(
+                controlDb,
+                accessService,
+                resolver);
+
+        return await ExecuteAsync(
+            () =>
+                service.ListInventoryAsync(
+                    new ComplianceOperationsTarget(
+                        targetKind,
+                        targetId),
+                    sectionKey,
+                    kind,
+                    search,
+                    take ?? 25,
+                    cancellationToken));
+    }
+
+    private static async Task<IResult>
+        ListSourceConnectionSelectorAsync(
+            string targetKind,
+            Guid targetId,
+            string sectionKey,
+            string? search,
+            int? take,
+            ArtyDbContext controlDb,
+            ComplianceOperationsAccessService accessService,
+            TenantDbContextResolver resolver,
+            HttpContext http,
+            CancellationToken cancellationToken)
+    {
+        http.Response.Headers.CacheControl =
+            "no-store";
+
+        var service =
+            new ComplianceOperationsSettingsSelectorService(
+                controlDb,
+                accessService,
+                resolver);
+
+        return await ExecuteAsync(
+            () =>
+                service.ListSourceConnectionsAsync(
+                    new ComplianceOperationsTarget(
+                        targetKind,
+                        targetId),
+                    sectionKey,
+                    search,
+                    take ?? 25,
                     cancellationToken));
     }
 

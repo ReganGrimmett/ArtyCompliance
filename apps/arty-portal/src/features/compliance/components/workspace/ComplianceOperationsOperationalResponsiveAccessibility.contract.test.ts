@@ -1,0 +1,488 @@
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest'
+
+import overview
+  from './ComplianceOperationsWorkspacePage.tsx?raw'
+import changeQueue
+  from './ComplianceOperationsChangeReviewWorkspacePage.tsx?raw'
+import changeDetail
+  from './ComplianceOperationsChangeReviewDetailWorkspacePage.tsx?raw'
+import changePicker
+  from './ComplianceOperationsChangeReviewRemediationPicker.tsx?raw'
+import scheduledQueue
+  from './ComplianceOperationsScheduledReviewWorkspacePage.tsx?raw'
+import scheduledDetail
+  from './ComplianceOperationsScheduledReviewDetailWorkspacePage.tsx?raw'
+import scheduledPicker
+  from './ComplianceOperationsScheduledReviewRemediationPicker.tsx?raw'
+import settings
+  from './ComplianceOperationsSettingsWorkspacePage.tsx?raw'
+import settingsEditor
+  from './ComplianceOperationsSettingsStructuredEditor.tsx?raw'
+
+describe(
+  'Compliance Operations operational responsive accessibility closure',
+  () => {
+    it(
+      'uses semantic main landmarks and publishes loading state on operational workspaces',
+      () => {
+        for (
+          const source of [
+            overview,
+            changeQueue,
+            changeDetail,
+            scheduledQueue,
+            scheduledDetail,
+            settings,
+          ]
+        ) {
+          expect(
+            source,
+          ).toContain(
+            'component="main"',
+          )
+
+          expect(
+            source,
+          ).toContain(
+            'aria-busy={',
+          )
+        }
+      },
+    )
+
+    it(
+      'keeps Change Review canonical workspace navigation persistent',
+      () => {
+        for (
+          const route of [
+            '/compliance/inventory',
+            '/compliance/scheduled-reviews',
+            '/compliance/settings',
+          ]
+        ) {
+          expect(
+            changeQueue,
+          ).toContain(
+            route,
+          )
+        }
+
+        expect(
+          changeQueue,
+        ).toContain(
+          'aria-current="page"',
+        )
+      },
+    )
+
+    it(
+      'makes the Change Review queue a labelled keyboard scroll region',
+      () => {
+        expect(
+          changeQueue,
+        ).toContain(
+          'aria-label="Change Reviews table scroll region"',
+        )
+
+        expect(
+          changeQueue,
+        ).toContain(
+          'role="region"',
+        )
+
+        expect(
+          changeQueue,
+        ).toContain(
+          'tabIndex={0}',
+        )
+
+        expect(
+          changeQueue,
+        ).toContain(
+          '1180',
+        )
+      },
+    )
+
+    it(
+      'retains keyboard navigation for Change Review rows',
+      () => {
+        expect(
+          changeQueue,
+        ).toContain(
+          'role="link"',
+        )
+
+        expect(
+          changeQueue,
+        ).toContain(
+          "event.key ===",
+        )
+
+        expect(
+          changeQueue,
+        ).toContain(
+          "'Enter'",
+        )
+      },
+    )
+
+    it(
+      'makes Change Review evidence and recipients labelled table regions',
+      () => {
+        expect(
+          changeDetail,
+        ).toContain(
+          'Change Review source evidence table scroll region',
+        )
+
+        expect(
+          changeDetail,
+        ).toContain(
+          'Change Review recipients table scroll region',
+        )
+
+        expect(
+          changeDetail,
+        ).toContain(
+          'minWidth:',
+        )
+      },
+    )
+
+    it(
+      'exposes Change Review decision commands as an accessible action group',
+      () => {
+        expect(
+          changeDetail,
+        ).toContain(
+          'role="group"',
+        )
+
+        expect(
+          changeDetail,
+        ).toContain(
+          'aria-label="Change Review governed actions"',
+        )
+      },
+    )
+
+    it(
+      'keeps the Change Review remediation picker fluid and encoding safe',
+      () => {
+        expect(
+          changePicker,
+        ).toContain(
+          'fullWidth',
+        )
+
+        expect(
+          changePicker,
+        ).not.toContain(
+          'â€”',
+        )
+
+        expect(
+          changePicker,
+        ).not.toContain(
+          'â€¢',
+        )
+      },
+    )
+
+    it(
+      'keeps Scheduled Review canonical workspace navigation persistent',
+      () => {
+        for (
+          const route of [
+            '/compliance',
+            '/compliance/inventory',
+            '/compliance/change-reviews',
+            '/compliance/settings',
+          ]
+        ) {
+          expect(
+            scheduledQueue,
+          ).toContain(
+            route,
+          )
+        }
+
+        expect(
+          scheduledQueue,
+        ).toContain(
+          'aria-current="page"',
+        )
+      },
+    )
+
+    it(
+      'uses one two four and seven column Scheduled Review metric layouts',
+      () => {
+        expect(
+          scheduledQueue,
+        ).toContain(
+          "'1fr'",
+        )
+
+        expect(
+          scheduledQueue,
+        ).toContain(
+          "'repeat(2,minmax(0,1fr))'",
+        )
+
+        expect(
+          scheduledQueue,
+        ).toContain(
+          "'repeat(4,minmax(0,1fr))'",
+        )
+
+        expect(
+          scheduledQueue,
+        ).toContain(
+          "'repeat(7,minmax(0,1fr))'",
+        )
+      },
+    )
+
+    it(
+      'makes the Scheduled Review queue a labelled keyboard scroll region',
+      () => {
+        expect(
+          scheduledQueue,
+        ).toContain(
+          'Scheduled Review queue table scroll region',
+        )
+
+        expect(
+          scheduledQueue,
+        ).toContain(
+          'tabIndex={0}',
+        )
+      },
+    )
+
+    it(
+      'makes Scheduled Review certification items a labelled scroll region',
+      () => {
+        expect(
+          scheduledDetail,
+        ).toContain(
+          'Scheduled Review certification items table scroll region',
+        )
+
+        expect(
+          scheduledDetail,
+        ).toContain(
+          '1180',
+        )
+      },
+    )
+
+    it(
+      'makes immutable Scheduled Review snapshots keyboard-scrollable',
+      () => {
+        expect(
+          scheduledDetail,
+        ).toContain(
+          'Scheduled Review immutable snapshot table scroll region',
+        )
+
+        expect(
+          scheduledDetail,
+        ).toContain(
+          'tabIndex={0}',
+        )
+      },
+    )
+
+    it(
+      'keeps Scheduled Review execution actions grouped and wrapping',
+      () => {
+        expect(
+          scheduledDetail,
+        ).toContain(
+          'aria-label="Scheduled Review completion actions"',
+        )
+
+        expect(
+          scheduledDetail,
+        ).toContain(
+          'aria-label="Scheduled Review certification item actions"',
+        )
+
+        expect(
+          scheduledDetail,
+        ).toContain(
+          "flexWrap:",
+        )
+      },
+    )
+
+    it(
+      'keeps the Scheduled Review remediation picker fluid',
+      () => {
+        expect(
+          scheduledPicker,
+        ).toContain(
+          'fullWidth',
+        )
+      },
+    )
+
+    it(
+      'keeps Settings inside a semantic canonical Compliance Operations workspace',
+      () => {
+        expect(
+          settings,
+        ).toContain(
+          'aria-label="Compliance Operations workspace navigation"',
+        )
+
+        expect(
+          settings,
+        ).toContain(
+          'aria-current="page"',
+        )
+
+        expect(
+          settings,
+        ).toContain(
+          '/compliance/change-reviews',
+        )
+
+        expect(
+          settings,
+        ).toContain(
+          '/compliance/scheduled-reviews',
+        )
+      },
+    )
+
+    it(
+      'uses horizontally scrollable Settings section navigation only on narrow screens',
+      () => {
+        expect(
+          settings,
+        ).toContain(
+          'aria-label="Compliance Operations settings sections"',
+        )
+
+        expect(
+          settings,
+        ).toContain(
+          'tabIndex={0}',
+        )
+
+        expect(
+          settings,
+        ).toContain(
+          "'max-content'",
+        )
+
+        expect(
+          settings,
+        ).toContain(
+          "lg:\n                    'column'",
+        )
+      },
+    )
+
+    it(
+      'keeps structured Settings loading and sticky save actions accessible',
+      () => {
+        expect(
+          settingsEditor,
+        ).toContain(
+          'aria-label="Loading structured Compliance Operations settings"',
+        )
+
+        expect(
+          settingsEditor,
+        ).toContain(
+          'aria-label="Settings save actions"',
+        )
+
+        expect(
+          settingsEditor,
+        ).toContain(
+          'role="status"',
+        )
+
+        expect(
+          settingsEditor,
+        ).toContain(
+          'bottom: 12',
+        )
+
+        expect(
+          settingsEditor,
+        ).toContain(
+          'xs: 10',
+        )
+      },
+    )
+
+    it(
+      'announces governed selector search activity',
+      () => {
+        expect(
+          settingsEditor,
+        ).toContain(
+          'aria-busy={loading}',
+        )
+
+        expect(
+          settingsEditor,
+        ).toContain(
+          'Searching authorized options',
+        )
+      },
+    )
+
+    it(
+      'preserves all existing authorization gates while hardening presentation',
+      () => {
+        expect(
+          changeQueue,
+        ).toContain(
+          '.canBulkApprove',
+        )
+
+        expect(
+          changeDetail,
+        ).toContain(
+          'canApprove &&',
+        )
+
+        expect(
+          changeDetail,
+        ).toContain(
+          'canDecline &&',
+        )
+
+        expect(
+          scheduledDetail,
+        ).toContain(
+          'canExecute &&',
+        )
+
+        expect(
+          scheduledDetail,
+        ).toContain(
+          'canAttest &&',
+        )
+
+        expect(
+          settings,
+        ).toContain(
+          'selectedSection.canManage',
+        )
+      },
+    )
+  },
+)
