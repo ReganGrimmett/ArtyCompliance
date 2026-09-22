@@ -1,3 +1,5 @@
+import ApplicationUsersPage from '../features/admin/users/ApplicationUsersPage'
+import { SettingsHubRoute, RegisteredWorkspaceSettingsPage } from '../features/settings/WorkspaceSettingsNavigation'
 import {
   createBrowserRouter,
   Navigate,
@@ -483,16 +485,35 @@ export const router =
         },
 
         {
+          path: 'admin/users',
+          element: (
+            <PermissionRoute permission={artyPermissions.usersView}>
+              <ApplicationUsersPage />
+            </PermissionRoute>
+          ),
+        },
+        {
+          path: 'admin/users/:userId',
+          element: (
+            <PermissionRoute permission={artyPermissions.usersView}>
+              <ApplicationUsersPage />
+            </PermissionRoute>
+          ),
+        },
+        {
           path: 'settings',
           element: (
-            <PermissionRoute
-              permission={
-                artyPermissions
-                  .organizationManage
-              }
-            >
+            <SettingsHubRoute>
               <SettingsPage />
-            </PermissionRoute>
+            </SettingsHubRoute>
+          ),
+        },
+        {
+          path: 'settings/workspaces/:workspaceKey',
+          element: (
+            <SettingsHubRoute>
+              <RegisteredWorkspaceSettingsPage />
+            </SettingsHubRoute>
           ),
         },
         {

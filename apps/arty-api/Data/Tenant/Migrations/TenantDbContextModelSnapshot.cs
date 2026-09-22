@@ -3348,6 +3348,10 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<int>("CanonicalObjectsUpdated")
                         .HasColumnType("integer");
 
+                    b.Property<string>("CapabilityLimitationCode")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
                     b.Property<DateTime?>("CompletedAtUtc")
                         .HasColumnType("timestamp with time zone");
 

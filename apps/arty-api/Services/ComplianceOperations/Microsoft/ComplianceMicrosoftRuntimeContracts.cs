@@ -11,16 +11,29 @@ public sealed class ComplianceMicrosoftRuntimeException
     public ComplianceMicrosoftRuntimeException(
         int statusCode,
         string code,
-        string message)
+        string message,
+        string? remoteCode = null)
         : base(message)
     {
         StatusCode = statusCode;
         Code = code;
+        RemoteCode =
+            string.IsNullOrWhiteSpace(
+                remoteCode)
+                ? null
+                : remoteCode.Trim();
     }
 
     public int StatusCode { get; }
 
     public string Code { get; }
+
+    /*
+     * RemoteCode is intentionally limited to the provider's machine
+     * error code. Remote error messages are never carried into Arty
+     * runtime exceptions because they can contain tenant-specific data.
+     */
+    public string? RemoteCode { get; }
 }
 
 public sealed record ComplianceMicrosoftCloudProfile(
@@ -107,7 +120,9 @@ public sealed record ComplianceMicrosoftCollectorContext(
 
 public sealed record ComplianceMicrosoftCollectorResult(
     string? CursorKind = null,
-    string? CursorValue = null);
+    string? CursorValue = null,
+    bool SnapshotAuthoritative = true,
+    string? CapabilityLimitationCode = null);
 
 public interface IComplianceMicrosoftInventoryCollector
 {
@@ -151,7 +166,8 @@ public sealed record ComplianceMicrosoftSyncResult(
     string Mode,
     Guid ConnectionId,
     Guid ConnectionVersionId,
-    bool WasReplay);
+    bool WasReplay,
+    string? CapabilityLimitationCode = null);
 
 public static class ComplianceMicrosoftRuntimeRules
 {

@@ -40,6 +40,19 @@ public sealed class ComplianceEntraCollectorsTests
                   "value": [
                     {
                       "id": "user-1",
+                      "signInActivity": {
+                        "lastSignInDateTime": null,
+                        "lastNonInteractiveSignInDateTime": "2026-09-14T12:00:00Z"
+                      }
+                    }
+                  ]
+                }
+                """,
+                """
+                {
+                  "value": [
+                    {
+                      "id": "user-1",
                       "displayName": "svc backup",
                       "userPrincipalName": "svc_backup@example.test",
                       "mail": "svc_backup@example.test",
@@ -52,11 +65,7 @@ public sealed class ComplianceEntraCollectorsTests
                         {
                           "skuId": "11111111-1111-1111-1111-111111111111"
                         }
-                      ],
-                      "signInActivity": {
-                        "lastSignInDateTime": null,
-                        "lastNonInteractiveSignInDateTime": "2026-09-14T12:00:00Z"
-                      }
+                      ]
                     }
                   ],
                   "@odata.deltaLink":
@@ -93,6 +102,9 @@ public sealed class ComplianceEntraCollectorsTests
             "Enabled",
             payload.Status);
 
+        Assert.True(
+            payload.SignInActivityObserved);
+
         Assert.Single(
             payload.Licenses);
 
@@ -109,11 +121,27 @@ public sealed class ComplianceEntraCollectorsTests
             payload.ServiceAccountSignals);
 
         Assert.Equal(
-            "MicrosoftGraphDeltaLink",
+            "MicrosoftGraphUsersDeltaLinkV2",
             result.CursorKind);
 
-        Assert.Single(
-            handler.Requests);
+        Assert.Equal(
+            2,
+            handler.Requests.Count);
+
+        Assert.Contains(
+            "$top=500",
+            handler.Requests[0].Query,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "signInActivity",
+            handler.Requests[0].Query,
+            StringComparison.Ordinal);
+
+        Assert.DoesNotContain(
+            "signInActivity",
+            handler.Requests[1].Query,
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -164,6 +192,7 @@ public sealed class ComplianceEntraCollectorsTests
         var collector =
             UsersCollector(
                 out var handler,
+                EmptyCollection(),
                 """
                 {
                   "value": [],
@@ -186,7 +215,7 @@ public sealed class ComplianceEntraCollectorsTests
                     ComplianceOperationsSyncModes.Full));
 
         Assert.Equal(
-            2,
+            3,
             handler.Requests.Count);
 
         Assert.Contains(
@@ -217,7 +246,7 @@ public sealed class ComplianceEntraCollectorsTests
                 Context(
                     new CapturingSink(),
                     ComplianceOperationsSyncModes.Delta,
-                    "MicrosoftGraphDeltaLink",
+                    "MicrosoftGraphUsersDeltaLinkV2",
                     previous));
 
         Assert.Equal(
@@ -225,6 +254,49 @@ public sealed class ComplianceEntraCollectorsTests
             Assert.Single(
                 handler.Requests)
                 .AbsoluteUri);
+    }
+
+    [Fact]
+    public async Task Users_delta_resets_legacy_signin_activity_cursor_without_rewriting_it()
+    {
+        var collector =
+            UsersCollector(
+                out var handler,
+                EmptyDelta(
+                    "https://graph.microsoft.com/v1.0/users/delta?$deltatoken=users-v2"));
+
+        var legacy =
+            "https://graph.microsoft.com/v1.0/users/delta?$deltatoken=legacy";
+
+        var result =
+            await collector.CollectAsync(
+                Context(
+                    new CapturingSink(),
+                    ComplianceOperationsSyncModes.Delta,
+                    "MicrosoftGraphDeltaLink",
+                    legacy));
+
+        var request =
+            Assert.Single(
+                handler.Requests);
+
+        Assert.NotEqual(
+            legacy,
+            request.AbsoluteUri);
+
+        Assert.Contains(
+            "/v1.0/users/delta?",
+            request.AbsoluteUri,
+            StringComparison.Ordinal);
+
+        Assert.DoesNotContain(
+            "signInActivity",
+            request.AbsoluteUri,
+            StringComparison.Ordinal);
+
+        Assert.Equal(
+            "MicrosoftGraphUsersDeltaLinkV2",
+            result.CursorKind);
     }
 
     [Fact]
@@ -545,19 +617,11 @@ public sealed class ComplianceEntraCollectorsTests
     }
 
     [Fact]
-    public void Privileged_collector_declares_schedule_and_group_permissions()
+    public void Privileged_collector_declares_base_directory_role_permissions()
     {
         var collector =
             PrivilegedCollector(
                 out _);
-
-        Assert.Contains(
-            "RoleAssignmentSchedule.Read.Directory",
-            collector.RequiredPermissions);
-
-        Assert.Contains(
-            "RoleEligibilitySchedule.Read.Directory",
-            collector.RequiredPermissions);
 
         Assert.Contains(
             "RoleManagement.Read.Directory",
@@ -566,6 +630,183 @@ public sealed class ComplianceEntraCollectorsTests
         Assert.Contains(
             "GroupMember.Read.All",
             collector.RequiredPermissions);
+
+        Assert.DoesNotContain(
+            "RoleAssignmentSchedule.Read.Directory",
+            collector.RequiredPermissions);
+
+        Assert.DoesNotContain(
+            "RoleEligibilitySchedule.Read.Directory",
+            collector.RequiredPermissions);
+    }
+
+    [Fact]
+    public async Task Privileged_collector_uses_base_assignments_when_PIM_permissions_are_not_configured()
+    {
+        var collector =
+            PrivilegedCollector(
+                out var handler,
+                BaseGlobalAdminResponse());
+
+        var result =
+            await collector.CollectAsync(
+                Context(
+                    new CapturingSink(),
+                    ComplianceOperationsSyncModes.Full,
+                    connection:
+                        Connection(
+                            approvedScopes:
+                            [
+                                "RoleManagement.Read.Directory",
+                                "GroupMember.Read.All"
+                            ])));
+
+        Assert.False(
+            result.SnapshotAuthoritative);
+
+        Assert.Equal(
+            "compliance.entra.pim.permissions_not_configured",
+            result.CapabilityLimitationCode);
+
+        var request =
+            Assert.Single(
+                handler.Requests);
+
+        Assert.True(
+            request.AbsolutePath.EndsWith(
+                "/roleAssignments",
+                StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Privileged_collector_falls_back_to_base_assignments_when_PIM_license_is_unavailable()
+    {
+        var collector =
+            PrivilegedCollectorWithResponses(
+                out var handler,
+                new(
+                    HttpStatusCode.BadRequest,
+                    """
+                    {
+                      "error": {
+                        "code": "AadPremiumLicenseRequired",
+                        "message": "Synthetic tenant licensing detail that must not escape."
+                      }
+                    }
+                    """),
+                new(
+                    HttpStatusCode.OK,
+                    """
+                    {
+                      "value": [
+                        {
+                          "id": "base-global-admin",
+                          "principalId": "user-1",
+                          "roleDefinitionId": "role-global-admin",
+                          "directoryScopeId": "/",
+                          "principal": {
+                            "@odata.type": "#microsoft.graph.user",
+                            "id": "user-1"
+                          },
+                          "roleDefinition": {
+                            "id": "role-global-admin",
+                            "templateId": "62e90394-69f5-4237-9190-012177145e10",
+                            "displayName": "Global Administrator"
+                          }
+                        }
+                      ]
+                    }
+                    """));
+
+        var sink =
+            new CapturingSink();
+
+        var result =
+            await collector.CollectAsync(
+                Context(
+                    sink,
+                    ComplianceOperationsSyncModes.Full));
+
+        Assert.False(
+            result.SnapshotAuthoritative);
+
+        Assert.Equal(
+            "compliance.entra.pim.license_required",
+            result.CapabilityLimitationCode);
+
+        var observation =
+            Assert.Single(
+                sink.Observations);
+
+        var payload =
+            Deserialize<CompliancePrivilegedAssignmentObservationPayload>(
+                observation.NormalizedPayloadJson);
+
+        Assert.False(
+            payload.IsPimAssignment);
+
+        Assert.Equal(
+            ComplianceOperationsPrivilegedAssignmentStates.Active,
+            payload.AssignmentState);
+
+        Assert.Contains(
+            ":base:",
+            payload.SourceAssignmentId,
+            StringComparison.Ordinal);
+
+        Assert.Equal(
+            2,
+            handler.Requests.Count);
+
+        Assert.Contains(
+            "/roleAssignmentScheduleInstances",
+            handler.Requests[0].AbsolutePath,
+            StringComparison.Ordinal);
+
+        Assert.True(
+            handler.Requests[1].AbsolutePath.EndsWith(
+                "/roleAssignments",
+                StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Privileged_collector_does_not_hide_nonlicense_PIM_failure()
+    {
+        var collector =
+            PrivilegedCollectorWithResponses(
+                out _,
+                new SyntheticGraphResponse(
+                    HttpStatusCode.BadRequest,
+                    """
+                    {
+                      "error": {
+                        "code": "Request_UnsupportedQuery",
+                        "message": "Synthetic remote detail."
+                      }
+                    }
+                    """));
+
+        var exception =
+            await Assert.ThrowsAsync<
+                ComplianceMicrosoftRuntimeException>(
+                    () =>
+                        collector.CollectAsync(
+                            Context(
+                                new CapturingSink(),
+                                ComplianceOperationsSyncModes.Full)));
+
+        Assert.Equal(
+            "compliance.microsoft.graph.request_failed",
+            exception.Code);
+
+        Assert.Equal(
+            "Request_UnsupportedQuery",
+            exception.RemoteCode);
+
+        Assert.DoesNotContain(
+            "Synthetic remote detail",
+            exception.Message,
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -838,6 +1079,7 @@ public sealed class ComplianceEntraCollectorsTests
         var collector =
             UsersCollector(
                 out var handler,
+                EmptyCollection(),
                 EmptyDelta(
                     "https://graph.microsoft.us/v1.0/users/delta?$deltatoken=high"));
 
@@ -853,10 +1095,15 @@ public sealed class ComplianceEntraCollectorsTests
                             "GCCHigh")));
 
         Assert.Equal(
-            "graph.microsoft.us",
-            Assert.Single(
-                handler.Requests)
-                .Host);
+            2,
+            handler.Requests.Count);
+
+        Assert.All(
+            handler.Requests,
+            request =>
+                Assert.Equal(
+                    "graph.microsoft.us",
+                    request.Host));
     }
 
     [Fact]
@@ -936,6 +1183,25 @@ public sealed class ComplianceEntraCollectorsTests
             graph);
     }
 
+    private static ComplianceEntraPrivilegedAccessCollector
+        PrivilegedCollectorWithResponses(
+            out QueueHandler handler,
+            params SyntheticGraphResponse[] responses)
+    {
+        handler =
+            new QueueHandler(
+                responses);
+
+        var graph =
+            new ComplianceMicrosoftGraphClient(
+                new FakeHttpClientFactory(
+                    handler),
+                new FakeTokenProvider());
+
+        return new(
+            graph);
+    }
+
     private static ComplianceMicrosoftGraphClient Graph(
         out QueueHandler handler,
         params string[] responses)
@@ -990,7 +1256,9 @@ public sealed class ComplianceEntraCollectorsTests
             string authorityRoot =
                 "https://login.microsoftonline.com",
             string cloud =
-                "Commercial")
+                "Commercial",
+            IReadOnlyList<string>? approvedScopes =
+                null)
     {
         return new(
             Guid.NewGuid(),
@@ -1015,6 +1283,7 @@ public sealed class ComplianceEntraCollectorsTests
                 new Uri(
                     authorityRoot).Host
             ],
+            approvedScopes ??
             [
                 "User.Read.All",
                 "AuditLog.Read.All",
@@ -1049,6 +1318,29 @@ public sealed class ComplianceEntraCollectorsTests
         {
           "value": [],
           "@odata.deltaLink": "{{deltaLink}}"
+        }
+        """;
+
+    private static string BaseGlobalAdminResponse() =>
+        """
+        {
+          "value": [
+            {
+              "id": "base-global-admin",
+              "principalId": "user-1",
+              "roleDefinitionId": "role-global-admin",
+              "directoryScopeId": "/",
+              "principal": {
+                "@odata.type": "#microsoft.graph.user",
+                "id": "user-1"
+              },
+              "roleDefinition": {
+                "id": "role-global-admin",
+                "templateId": "62e90394-69f5-4237-9190-012177145e10",
+                "displayName": "Global Administrator"
+              }
+            }
+          ]
         }
         """;
 
@@ -1157,17 +1449,32 @@ public sealed class ComplianceEntraCollectorsTests
                     false);
     }
 
+    private sealed record SyntheticGraphResponse(
+        HttpStatusCode StatusCode,
+        string Body);
+
     private sealed class QueueHandler
         : HttpMessageHandler
     {
-        private readonly Queue<string>
+        private readonly Queue<SyntheticGraphResponse>
             _responses;
 
         public QueueHandler(
             IEnumerable<string> responses)
+            : this(
+                responses.Select(
+                    value =>
+                        new SyntheticGraphResponse(
+                            HttpStatusCode.OK,
+                            value)))
+        {
+        }
+
+        public QueueHandler(
+            IEnumerable<SyntheticGraphResponse> responses)
         {
             _responses =
-                new Queue<string>(
+                new Queue<SyntheticGraphResponse>(
                     responses);
         }
 
@@ -1190,13 +1497,16 @@ public sealed class ComplianceEntraCollectorsTests
                     "No synthetic Graph response remains.");
             }
 
+            var response =
+                _responses.Dequeue();
+
             return Task.FromResult(
                 new HttpResponseMessage(
-                    HttpStatusCode.OK)
+                    response.StatusCode)
                 {
                     Content =
                         new StringContent(
-                            _responses.Dequeue(),
+                            response.Body,
                             System.Text.Encoding.UTF8,
                             "application/json")
                 });

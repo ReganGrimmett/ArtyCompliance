@@ -27,7 +27,7 @@ describe('Compliance Operations granular authorization and target binding', () =
 
   it("does not guess the prerequisite behind provider capability", () => {
     const live = { ...scope(), target: { kind: 'ProviderSelf' as const, id: targetId } }
-    const changed = { ...live, permissions: live.permissions.filter(key => key !== 'fixture.provider.view') }
+    const changed = { ...live, permissions: live.permissions.filter(key => key !== artyPermissions.providerOperationsView) }
     expect(resolveComplianceAccess(response(live), live, changed)).toBeNull()
   })
 
@@ -228,7 +228,7 @@ describe('Compliance Operations granular authorization and target binding', () =
   it('revokes all retained ProviderSelf capabilities when the canonical provider permission disappears', () => {
     const live = { ...scope(), target: { kind: 'ProviderSelf' as const, id: targetId } }
     const access = resolveComplianceAccess(response(live), live, live)
-    const revoked = { ...live, permissions: live.permissions.filter(key => key !== 'fixture.provider.view') }
+    const revoked = { ...live, permissions: live.permissions.filter(key => key !== artyPermissions.providerOperationsView) }
     expect(canComplianceOperation(access, revoked, P.devicesView)).toBe(false)
     expect(canComplianceOperation(access, revoked, P.workspaceView)).toBe(false)
   })

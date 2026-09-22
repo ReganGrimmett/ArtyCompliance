@@ -426,6 +426,137 @@ public sealed class ComplianceMicrosoftRuntimeFoundationTests
     }
 
     [Fact]
+    public async Task User_delta_without_activity_preserves_authoritative_signin_history()
+    {
+        await using var db =
+            CreateDb();
+
+        var target =
+            Guid.NewGuid();
+
+        var authority =
+            Guid.NewGuid().ToString("D");
+
+        var service =
+            new ComplianceOperationsInventoryIngestionTenantService(
+                db);
+
+        var firstSignIn =
+            new DateTime(
+                2026,
+                9,
+                18,
+                14,
+                0,
+                0,
+                DateTimeKind.Utc);
+
+        var firstNonInteractive =
+            new DateTime(
+                2026,
+                9,
+                19,
+                3,
+                30,
+                0,
+                DateTimeKind.Utc);
+
+        _ =
+            await service.AcceptObservationAsync(
+                new AcceptComplianceSourceObservationCommand(
+                    target,
+                    ComplianceOperationsSourceKeys.Entra,
+                    authority,
+                    ComplianceOperationsSourceObjectKinds.User,
+                    "user-activity-preservation",
+                    "activity-preservation:1",
+                    JsonSerializer.Serialize(
+                        new ComplianceUserObservationPayload
+                        {
+                            DisplayName =
+                                "Activity Preservation User",
+
+                            UserPrincipalName =
+                                "activity-preservation@example.invalid",
+
+                            UserType =
+                                "Member",
+
+                            Status =
+                                "Enabled",
+
+                            LastSignInAtUtc =
+                                firstSignIn,
+
+                            LastNonInteractiveSignInAtUtc =
+                                firstNonInteractive,
+
+                            SignInActivityObserved =
+                                true,
+
+                            ServiceAccountSignalsObserved =
+                                false
+                        })));
+
+        var before =
+            Assert.Single(
+                await db
+                    .Set<ComplianceUser>()
+                    .AsNoTracking()
+                    .ToArrayAsync());
+
+        _ =
+            await service.AcceptObservationAsync(
+                new AcceptComplianceSourceObservationCommand(
+                    target,
+                    ComplianceOperationsSourceKeys.Entra,
+                    authority,
+                    ComplianceOperationsSourceObjectKinds.User,
+                    "user-activity-preservation",
+                    "activity-preservation:2",
+                    JsonSerializer.Serialize(
+                        new ComplianceUserObservationPayload
+                        {
+                            DisplayName =
+                                "Activity Preservation User",
+
+                            UserPrincipalName =
+                                "activity-preservation@example.invalid",
+
+                            UserType =
+                                "Member",
+
+                            Status =
+                                "Enabled",
+
+                            SignInActivityObserved =
+                                false,
+
+                            ServiceAccountSignalsObserved =
+                                false
+                        })));
+
+        var after =
+            Assert.Single(
+                await db
+                    .Set<ComplianceUser>()
+                    .AsNoTracking()
+                    .ToArrayAsync());
+
+        Assert.Equal(
+            firstSignIn,
+            after.LastSignInAtUtc);
+
+        Assert.Equal(
+            firstNonInteractive,
+            after.LastNonInteractiveSignInAtUtc);
+
+        Assert.Equal(
+            before.Version,
+            after.Version);
+    }
+
+    [Fact]
     public async Task Orchestrator_uses_configured_connection_and_completes_canonical_ingestion()
     {
         await using var db =
@@ -562,6 +693,108 @@ public sealed class ComplianceMicrosoftRuntimeFoundationTests
         Assert.Equal(
             ComplianceOperationsSyncRunStatuses.Failed,
             failed.Status);
+    }
+
+    [Fact]
+    public async Task Orchestrator_partial_snapshot_preserves_inventory_and_reconciliation_authority()
+    {
+        await using var db =
+            CreateDb();
+
+        var target =
+            Guid.NewGuid();
+
+        var fixture =
+            await SeedConnectionAsync(
+                db,
+                target);
+
+        await ConfigureSourceAsync(
+            db,
+            target,
+            fixture.Connection.Id,
+            fixture.Version.Id);
+
+        var orchestrator =
+            new ComplianceMicrosoftInventoryOrchestratorTenantService(
+                new ComplianceMicrosoftConnectionTenantService());
+
+        _ =
+            await orchestrator.ExecuteAsync(
+                db,
+                new ComplianceMicrosoftSyncCommand(
+                    target,
+                    "Entra",
+                    ComplianceOperationsSyncModes.Full,
+                    "step240mfr6-prime"),
+                new FakeSnapshotCollector(
+                    emitObservation:
+                        true));
+
+        var baselineHealth =
+            await db
+                .Set<ComplianceSourceHealth>()
+                .AsNoTracking()
+                .SingleAsync(
+                    value =>
+                        value.TargetOrganizationId ==
+                            target &&
+                        value.SourceKey ==
+                            ComplianceOperationsSourceKeys.Entra);
+
+        Assert.True(
+            baselineHealth.LastReconciliationAtUtc.HasValue);
+
+        var baselineReconciliation =
+            baselineHealth.LastReconciliationAtUtc;
+
+        var result =
+            await orchestrator.ExecuteAsync(
+                db,
+                new ComplianceMicrosoftSyncCommand(
+                    target,
+                    "Entra",
+                    ComplianceOperationsSyncModes.Full,
+                    "step240mfr6-partial"),
+                new FakeSnapshotCollector(
+                    emitObservation:
+                        false,
+                    snapshotAuthoritative:
+                        false,
+                    capabilityLimitationCode:
+                        "compliance.entra.pim.license_required"));
+
+        Assert.Equal(
+            "compliance.entra.pim.license_required",
+            result.CapabilityLimitationCode);
+
+        var user =
+            Assert.Single(
+                await db
+                    .Set<ComplianceUser>()
+                    .AsNoTracking()
+                    .ToArrayAsync());
+
+        Assert.False(
+            user.IsDeleted);
+
+        var afterHealth =
+            await db
+                .Set<ComplianceSourceHealth>()
+                .AsNoTracking()
+                .SingleAsync(
+                    value =>
+                        value.TargetOrganizationId ==
+                            target &&
+                        value.SourceKey ==
+                            ComplianceOperationsSourceKeys.Entra);
+
+        Assert.Equal(
+            baselineReconciliation,
+            afterHealth.LastReconciliationAtUtc);
+
+        Assert.True(
+            afterHealth.LastSuccessfulSyncAtUtc.HasValue);
     }
 
     [Fact]
@@ -985,6 +1218,94 @@ public sealed class ComplianceMicrosoftRuntimeFoundationTests
         ArtimationConnectionVersion Version,
         Guid DirectoryTenantId,
         Guid ClientId);
+
+    private sealed class FakeSnapshotCollector
+        : IComplianceMicrosoftInventoryCollector,
+          IComplianceMicrosoftSnapshotReconciliationCollector
+    {
+        private readonly bool
+            _emitObservation;
+
+        private readonly bool
+            _snapshotAuthoritative;
+
+        private readonly string?
+            _capabilityLimitationCode;
+
+        public FakeSnapshotCollector(
+            bool emitObservation,
+            bool snapshotAuthoritative = true,
+            string? capabilityLimitationCode = null)
+        {
+            _emitObservation =
+                emitObservation;
+
+            _snapshotAuthoritative =
+                snapshotAuthoritative;
+
+            _capabilityLimitationCode =
+                capabilityLimitationCode;
+        }
+
+        public string SourceKey =>
+            ComplianceOperationsSourceKeys.Entra;
+
+        public string ScopeKey =>
+            ComplianceOperationsSyncScopes.Users;
+
+        public IReadOnlyCollection<string>
+            RequiredPermissions =>
+            [
+                "User.Read.All"
+            ];
+
+        public IReadOnlyCollection<string>
+            SnapshotObjectKinds =>
+            [
+                ComplianceOperationsSourceObjectKinds.User
+            ];
+
+        public bool ShouldReconcileSnapshot(
+            string mode) =>
+            mode is
+                ComplianceOperationsSyncModes.Full or
+                ComplianceOperationsSyncModes.Manual;
+
+        public async Task<ComplianceMicrosoftCollectorResult>
+            CollectAsync(
+                ComplianceMicrosoftCollectorContext context,
+                CancellationToken cancellationToken = default)
+        {
+            if (_emitObservation)
+            {
+                await context.Sink.AcceptAsync(
+                    new ComplianceMicrosoftObservationEnvelope(
+                        ComplianceOperationsSourceObjectKinds.User,
+                        "step240mfr6-snapshot-user",
+                        "step240mfr6-snapshot-user:" +
+                            context.SyncRunId.ToString("N"),
+                        JsonSerializer.Serialize(
+                            new ComplianceUserObservationPayload
+                            {
+                                DisplayName =
+                                    "Step 240M R6 Snapshot User",
+
+                                UserPrincipalName =
+                                    "step240mfr6@example.invalid",
+
+                                ServiceAccountSignalsObserved =
+                                    false
+                            })),
+                    cancellationToken);
+            }
+
+            return new(
+                SnapshotAuthoritative:
+                    _snapshotAuthoritative,
+                CapabilityLimitationCode:
+                    _capabilityLimitationCode);
+        }
+    }
 
     private sealed class FakeCollector
         : IComplianceMicrosoftInventoryCollector

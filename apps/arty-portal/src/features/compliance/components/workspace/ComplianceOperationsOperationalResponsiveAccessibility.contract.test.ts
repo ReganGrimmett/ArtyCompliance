@@ -343,11 +343,14 @@ describe(
           'aria-label="Compliance Operations workspace navigation"',
         )
 
-        expect(
-          settings,
-        ).toContain(
-          'aria-current="page"',
+        expect(settings).toMatch(
+          /aria-current\s*=\s*\{\s*selectedKey\s*===\s*definition\.key\s*\?\s*'page'\s*:\s*undefined\s*\}/,
         )
+        const settingsWorkspaceNavigation = settings.match(
+          /<Paper\s+component="nav"\s+aria-label="Compliance Operations workspace navigation"[\s\S]*?<\/Paper>/,
+        )?.[0]
+        expect(settingsWorkspaceNavigation).toBeDefined()
+        expect(settingsWorkspaceNavigation).not.toMatch(/>\s*Settings\s*</)
 
         expect(
           settings,

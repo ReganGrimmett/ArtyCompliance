@@ -499,6 +499,13 @@ public sealed class ComplianceSourceSyncRun
     public string? FailureCode { get; set; }
     public string? FailureSummary { get; set; }
 
+    /*
+     * A successful synchronization scope may retain a bounded
+     * capability limitation while still producing valid canonical
+     * inventory. Keep that machine-readable state with the run.
+     */
+    public string? CapabilityLimitationCode { get; set; }
+
     public Guid ConcurrencyToken { get; set; } =
         Guid.NewGuid();
 }

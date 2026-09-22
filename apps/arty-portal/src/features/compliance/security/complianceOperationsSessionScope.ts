@@ -3,6 +3,10 @@ import type {
 } from '../../../auth/ArtySessionContext'
 
 import {
+  artyPermissions,
+} from '../../../auth/permissions'
+
+import {
   complianceOperationsPermissions as P,
 } from './complianceOperationsPermissions'
 
@@ -28,9 +32,18 @@ export function complianceOperationsTargetKind(
     return null
   }
 
-  return context.permissions.includes(
-    P.workspaceViewProviderSelf,
-  )
+  const canUseProviderSelf =
+    context.permissions.includes(
+      P.workspaceView,
+    ) &&
+    context.permissions.includes(
+      P.workspaceViewProviderSelf,
+    ) &&
+    context.permissions.includes(
+      artyPermissions.providerOperationsView,
+    )
+
+  return canUseProviderSelf
     ? 'ProviderSelf'
     : 'Organization'
 }

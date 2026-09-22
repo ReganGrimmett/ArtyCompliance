@@ -166,7 +166,9 @@ public sealed class
                     existing.Mode,
                     connection,
                     wasReplay:
-                        true);
+                        true,
+                    capabilityLimitationCode:
+                        existing.CapabilityLimitationCode);
             }
 
             throw Failure(
@@ -254,7 +256,9 @@ public sealed class
                     raced.Mode,
                     connection,
                     wasReplay:
-                        true);
+                        true,
+                    capabilityLimitationCode:
+                        raced.CapabilityLimitationCode);
             }
 
             throw Failure(
@@ -300,6 +304,7 @@ public sealed class
                 collection);
 
             if (
+                collection.SnapshotAuthoritative &&
                 collector is
                     IComplianceAzureSnapshotReconciliationCollector
                         snapshotCollector &&
@@ -324,7 +329,11 @@ public sealed class
                         command.TargetOrganizationId,
                         started.SyncRunId,
                         collection.CursorKind,
-                        collection.CursorValue),
+                        collection.CursorValue,
+                        ReconciliationCompleted:
+                            collection.SnapshotAuthoritative,
+                        CapabilityLimitationCode:
+                            collection.CapabilityLimitationCode),
                     cancellationToken);
 
             return Result(
@@ -336,7 +345,9 @@ public sealed class
                 completed.Mode,
                 connection,
                 wasReplay:
-                    false);
+                    false,
+                capabilityLimitationCode:
+                    collection.CapabilityLimitationCode);
         }
         catch (Exception exception)
         {
@@ -724,7 +735,8 @@ public sealed class
         string scopeKey,
         string mode,
         ComplianceAzureResolvedConnection connection,
-        bool wasReplay) =>
+        bool wasReplay,
+        string? capabilityLimitationCode = null) =>
         new(
             syncRunId,
             status,
@@ -734,7 +746,8 @@ public sealed class
             mode,
             connection.ConnectionId,
             connection.ConnectionVersionId,
-            wasReplay);
+            wasReplay,
+            capabilityLimitationCode);
 
     private static ComplianceMicrosoftRuntimeException
         Failure(

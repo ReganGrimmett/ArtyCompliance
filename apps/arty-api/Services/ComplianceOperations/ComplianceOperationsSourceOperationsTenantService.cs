@@ -24,7 +24,8 @@ public sealed record ComplianceOperationsSourceHealthResult(
     int ReconciliationEveryHours,
     DateTime? NextReconciliationAtUtc,
     int ConsecutiveFailures,
-    bool IsReconciliationDue);
+    bool IsReconciliationDue,
+    IReadOnlyList<string>? CapabilityLimitationCodes = null);
 
 public static class ComplianceOperationsSourceHealthRules
 {
@@ -360,14 +361,105 @@ public sealed class
                     .FirstOrDefaultAsync(
                         cancellationToken);
 
-            results.Add(
+            var capabilityLimitationCodes =
+                new List<string>();
+
+            if (configured)
+            {
+                var successfulScopeKeys =
+                    await db
+                        .Set<ComplianceSourceSyncRun>()
+                        .AsNoTracking()
+                        .Where(
+                            value =>
+                                value.TargetOrganizationId ==
+                                    targetOrganizationId &&
+                                value.SourceKey ==
+                                    rule.SourceKey &&
+                                value.ConnectionId ==
+                                    rule.ConnectionId &&
+                                value.ConnectionVersionId ==
+                                    rule.ConnectionVersionId &&
+                                value.Status ==
+                                    ComplianceOperationsSyncRunStatuses
+                                        .Succeeded)
+                        .Select(
+                            value =>
+                                value.ScopeKey)
+                        .Distinct()
+                        .OrderBy(
+                            value =>
+                                value)
+                        .ToArrayAsync(
+                            cancellationToken);
+
+                foreach (
+                    var successfulScopeKey
+                    in successfulScopeKeys)
+                {
+                    var capabilityLimitationCode =
+                        await db
+                            .Set<ComplianceSourceSyncRun>()
+                            .AsNoTracking()
+                            .Where(
+                                value =>
+                                    value.TargetOrganizationId ==
+                                        targetOrganizationId &&
+                                    value.SourceKey ==
+                                        rule.SourceKey &&
+                                    value.ScopeKey ==
+                                        successfulScopeKey &&
+                                    value.ConnectionId ==
+                                        rule.ConnectionId &&
+                                    value.ConnectionVersionId ==
+                                        rule.ConnectionVersionId &&
+                                    value.Status ==
+                                        ComplianceOperationsSyncRunStatuses
+                                            .Succeeded)
+                            .OrderByDescending(
+                                value =>
+                                    value.StartedAtUtc)
+                            .ThenByDescending(
+                                value =>
+                                    value.Id)
+                            .Select(
+                                value =>
+                                    value.CapabilityLimitationCode)
+                            .FirstOrDefaultAsync(
+                                cancellationToken);
+
+                    if (
+                        !string.IsNullOrWhiteSpace(
+                            capabilityLimitationCode) &&
+                        !capabilityLimitationCodes.Any(
+                            existing =>
+                                string.Equals(
+                                    existing,
+                                    capabilityLimitationCode,
+                                    StringComparison.Ordinal)))
+                    {
+                        capabilityLimitationCodes.Add(
+                            capabilityLimitationCode.Trim());
+                    }
+                }
+            }
+
+            var evaluated =
                 ComplianceOperationsSourceHealthRules
                     .Evaluate(
                         rule,
                         health,
                         latestReconciliationAttempt,
                         activeSyncRunning,
-                        nowUtc));
+                        nowUtc);
+
+            results.Add(
+                evaluated with
+                {
+                    CapabilityLimitationCodes =
+                        capabilityLimitationCodes
+                            .AsReadOnly()
+                });
         }
 
         return results;
@@ -491,7 +583,8 @@ public sealed record
         string ScopeKey,
         string Mode,
         string Status,
-        bool WasReplay);
+        bool WasReplay,
+        string? CapabilityLimitationCode = null);
 
 public sealed record
     ComplianceOperationsSourceSyncDispatchResult(
@@ -638,7 +731,8 @@ public sealed class
                         result.Users.ScopeKey,
                         result.Users.Mode,
                         result.Users.Status,
-                        result.Users.WasReplay));
+                        result.Users.WasReplay,
+                        result.Users.CapabilityLimitationCode));
 
                 runs.Add(
                     Run(
@@ -646,7 +740,8 @@ public sealed class
                         result.Groups.ScopeKey,
                         result.Groups.Mode,
                         result.Groups.Status,
-                        result.Groups.WasReplay));
+                        result.Groups.WasReplay,
+                        result.Groups.CapabilityLimitationCode));
 
                 runs.Add(
                     Run(
@@ -654,7 +749,8 @@ public sealed class
                         result.PrivilegedAccess.ScopeKey,
                         result.PrivilegedAccess.Mode,
                         result.PrivilegedAccess.Status,
-                        result.PrivilegedAccess.WasReplay));
+                        result.PrivilegedAccess.WasReplay,
+                        result.PrivilegedAccess.CapabilityLimitationCode));
 
                 break;
             }
@@ -846,13 +942,15 @@ public sealed class
             string scopeKey,
             string mode,
             string status,
-            bool wasReplay) =>
+            bool wasReplay,
+            string? capabilityLimitationCode = null) =>
         new(
             syncRunId,
             scopeKey,
             mode,
             status,
-            wasReplay);
+            wasReplay,
+            capabilityLimitationCode);
 
     private static ComplianceMicrosoftRuntimeException
         Failure(

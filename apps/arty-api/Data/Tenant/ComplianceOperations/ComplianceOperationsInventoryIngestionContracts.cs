@@ -32,7 +32,9 @@ public sealed record
         Guid TargetOrganizationId,
         Guid SyncRunId,
         string? CursorKind = null,
-        string? CursorValue = null);
+        string? CursorValue = null,
+        bool ReconciliationCompleted = true,
+        string? CapabilityLimitationCode = null);
 
 public sealed record
     FailComplianceSourceSyncRunCommand(
@@ -89,7 +91,25 @@ public sealed class ComplianceUserObservationPayload
     public string? Department { get; set; }
     public DateTime? LastSignInAtUtc { get; set; }
     public DateTime? LastNonInteractiveSignInAtUtc { get; set; }
+
+    /*
+     * Entra delta does not support signInActivity in $select. This flag
+     * distinguishes an authoritative activity observation from a delta
+     * payload where activity was intentionally omitted.
+     *
+     * Default true preserves the pre-Step240M ingestion contract for
+     * existing producers that already supply these timestamps.
+     */
+    public bool SignInActivityObserved { get; set; } = true;
+
     public DateTime? SourceCreatedAtUtc { get; set; }
+
+    /*
+     * Service-account signals that depend on sign-in activity are only
+     * authoritative when the collector observed that activity. The
+     * default preserves existing non-Entra producers and tests.
+     */
+    public bool ServiceAccountSignalsObserved { get; set; } = true;
 
     public List<string>
         ServiceAccountSignals { get; set; } = [];

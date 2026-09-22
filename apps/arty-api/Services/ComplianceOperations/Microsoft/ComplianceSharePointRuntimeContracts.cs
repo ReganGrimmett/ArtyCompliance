@@ -82,7 +82,9 @@ public sealed record ComplianceSharePointCollectorContext(
 
 public sealed record ComplianceSharePointCollectorResult(
     string? CursorKind = null,
-    string? CursorValue = null);
+    string? CursorValue = null,
+    bool SnapshotAuthoritative = true,
+    string? CapabilityLimitationCode = null);
 
 public interface IComplianceSharePointInventoryCollector
 {
@@ -128,7 +130,8 @@ public sealed record ComplianceSharePointSyncResult(
     string Mode,
     Guid ConnectionId,
     Guid ConnectionVersionId,
-    bool WasReplay);
+    bool WasReplay,
+    string? CapabilityLimitationCode = null);
 
 public static class ComplianceSharePointRuntimeRules
 {

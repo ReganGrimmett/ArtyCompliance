@@ -67,7 +67,9 @@ public sealed record ComplianceAzureCollectorContext(
 
 public sealed record ComplianceAzureCollectorResult(
     string? CursorKind = null,
-    string? CursorValue = null);
+    string? CursorValue = null,
+    bool SnapshotAuthoritative = true,
+    string? CapabilityLimitationCode = null);
 
 public interface IComplianceAzureInventoryCollector
 {
@@ -110,7 +112,8 @@ public sealed record ComplianceAzureSyncResult(
     string Mode,
     Guid ConnectionId,
     Guid ConnectionVersionId,
-    bool WasReplay);
+    bool WasReplay,
+    string? CapabilityLimitationCode = null);
 public static class ComplianceAzureRuntimeRules
 {
     public const string ServiceType =

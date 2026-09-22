@@ -59,7 +59,9 @@ public sealed record ComplianceDefenderCollectorContext(
 
 public sealed record ComplianceDefenderCollectorResult(
     string? CursorKind = null,
-    string? CursorValue = null);
+    string? CursorValue = null,
+    bool SnapshotAuthoritative = true,
+    string? CapabilityLimitationCode = null);
 
 public interface IComplianceDefenderInventoryCollector
 {
@@ -102,7 +104,8 @@ public sealed record ComplianceDefenderSyncResult(
     string Mode,
     Guid ConnectionId,
     Guid ConnectionVersionId,
-    bool WasReplay);
+    bool WasReplay,
+    string? CapabilityLimitationCode = null);
 public static class ComplianceDefenderRuntimeRules
 {
     public const string ServiceType =

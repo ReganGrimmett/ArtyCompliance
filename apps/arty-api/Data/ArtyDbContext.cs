@@ -71,6 +71,7 @@ public partial class ArtyDbContext : DbContext
         ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        ConfigureApplicationUserSyncSources(modelBuilder);
 
         modelBuilder.ConfigureArtimationRunnerPersistence();
 

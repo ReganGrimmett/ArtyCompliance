@@ -1042,6 +1042,364 @@ namespace Arty.Api.Migrations
                     b.ToTable("third_party_access_grants", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Identity.Entities.ApplicationUserSyncManagedPrincipal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("DirectoryAccountEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("DirectoryObjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("FirstSeenAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FirstSeenRunId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsCurrent")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("LastSeenAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("LastSeenRunId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ManagedRoleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("MembershipId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("OwnsMembership")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("RemovedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FirstSeenRunId");
+
+                    b.HasIndex("LastSeenRunId");
+
+                    b.HasIndex("ManagedRoleId");
+
+                    b.HasIndex("MembershipId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("SourceId", "DirectoryObjectId")
+                        .IsUnique();
+
+                    b.HasIndex("SourceId", "UserId")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "IsCurrent");
+
+                    b.HasIndex("TargetOrganizationId", "SourceId")
+                        .HasDatabaseName("IX_application_user_sync_managed_principals_TargetOrganizatio~1");
+
+                    b.HasIndex("TargetOrganizationId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_application_user_sync_managed_principals_TargetOrganizatio~2")
+                        .HasFilter("\"OwnsMembership\" = TRUE");
+
+                    b.ToTable("application_user_sync_managed_principals", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Identity.Entities.ApplicationUserSyncRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CanonicalInactiveUserCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CreatedIdentityCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CreatedMembershipCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CreatedUserCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CurrentPrincipalCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("DisabledDirectoryUserCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EligibleDirectoryUserCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("FailureCode")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("FailureMessage")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<int?>("FailureStatusCode")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("IdempotencyKey")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("IgnoredNonUserGroupMembers")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("IgnoredServicePrincipalAssignments")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ObservedUserCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PagesRead")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PreservedMembershipCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<int>("RemovedMembershipCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("RequestedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SourceConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SourceVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SourceVersionNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("UpdatedUserCount")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SourceId")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'Running'");
+
+                    b.HasIndex("SourceVersionId");
+
+                    b.HasIndex("SourceId", "IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "SourceId", "StartedAtUtc");
+
+                    b.ToTable("application_user_sync_runs", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Identity.Entities.ApplicationUserSyncSource", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CurrentVersionNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("EnterpriseApplicationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("IdentityProviderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TargetOrganizationId", "IdentityProviderId", "EnterpriseApplicationId")
+                        .IsUnique();
+
+                    b.ToTable("application_user_sync_sources", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Identity.Entities.ApplicationUserSyncSourceVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ApplicationName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<Guid>("ApprovedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AssignmentPreviewCompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("AssignmentRequired")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("AuthorityIssuer")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ConnectionFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<Guid>("ConnectionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConnectionVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("DirectoryTenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("IdempotencyKey")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("InitialRoleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("InitialRoleName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("RolePermissionsFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("ServicePrincipalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InitialRoleId");
+
+                    b.HasIndex("SourceId", "IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("SourceId", "VersionNumber")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "SourceId");
+
+                    b.ToTable("application_user_sync_source_versions", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Identity.Entities.ArtyRole", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1446,6 +1804,88 @@ namespace Arty.Api.Migrations
                     b.Navigation("TargetOrganization");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Identity.Entities.ApplicationUserSyncManagedPrincipal", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Identity.Entities.ApplicationUserSyncRun", null)
+                        .WithMany()
+                        .HasForeignKey("FirstSeenRunId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Identity.Entities.ApplicationUserSyncRun", null)
+                        .WithMany()
+                        .HasForeignKey("LastSeenRunId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_application_user_sync_managed_principals_application_user_~1");
+
+                    b.HasOne("Arty.Api.Data.Identity.Entities.ArtyRole", null)
+                        .WithMany()
+                        .HasForeignKey("ManagedRoleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Entities.OrganizationMembership", null)
+                        .WithMany()
+                        .HasForeignKey("MembershipId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Arty.Api.Data.Identity.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Identity.Entities.ApplicationUserSyncSource", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "SourceId")
+                        .HasPrincipalKey("TargetOrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_application_user_sync_managed_principals_application_user_~2");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Identity.Entities.ApplicationUserSyncRun", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Identity.Entities.ApplicationUserSyncSourceVersion", null)
+                        .WithMany()
+                        .HasForeignKey("SourceVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Identity.Entities.ApplicationUserSyncSource", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "SourceId")
+                        .HasPrincipalKey("TargetOrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Identity.Entities.ApplicationUserSyncSource", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Entities.OrganizationIdentityProvider", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "IdentityProviderId")
+                        .HasPrincipalKey("OrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Identity.Entities.ApplicationUserSyncSourceVersion", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Identity.Entities.ArtyRole", null)
+                        .WithMany()
+                        .HasForeignKey("InitialRoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Identity.Entities.ApplicationUserSyncSource", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "SourceId")
+                        .HasPrincipalKey("TargetOrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Identity.Entities.RolePermission", b =>

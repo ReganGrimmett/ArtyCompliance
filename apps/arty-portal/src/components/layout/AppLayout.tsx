@@ -1,3 +1,6 @@
+import ApplicationUserAdministrationNavigation from '../../features/admin/users/ApplicationUserAdministrationNavigation'
+import WorkspaceSettingsProvider from '../../features/settings/WorkspaceSettingsProvider'
+import { useWorkspaceSettingsCatalog } from '../../features/settings/WorkspaceSettingsContext'
 import { useState } from 'react'
 import {
   AppBar,
@@ -146,7 +149,8 @@ function navigationIcon(
 
 }
 
-export default function AppLayout() {
+function AppLayoutContent() {
+  const settingsCatalog = useWorkspaceSettingsCatalog()
   const navigate = useNavigate()
   const location = useLocation()
   const theme = useTheme()
@@ -195,14 +199,14 @@ export default function AppLayout() {
       ),
       context?.permissions,
       accountCapabilities,
-    )
+    ).filter(item => item.icon !== 'admin')
 
   const settingsVisible =
     navigationForPermissions(
       settingsNavigation,
       context?.permissions,
       accountCapabilities,
-    ).length > 0
+    ).length > 0 || settingsCatalog.entries.length > 0
 
   const width =
     collapsed
@@ -464,6 +468,10 @@ export default function AppLayout() {
           )
         })}
       </List>
+      <ApplicationUserAdministrationNavigation
+        collapsed={collapsed}
+        onNavigate={() => setMobileOpen(false)}
+      />
 
       <Box sx={{ flex: 1 }} />
 
@@ -831,5 +839,13 @@ export default function AppLayout() {
         </Box>
       </Box>
     </Box>
+  )
+}
+
+export default function AppLayout() {
+  return (
+    <WorkspaceSettingsProvider>
+      <AppLayoutContent />
+    </WorkspaceSettingsProvider>
   )
 }

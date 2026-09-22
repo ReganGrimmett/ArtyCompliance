@@ -9,6 +9,10 @@ import type {
 } from '../../../auth/ArtySessionContext'
 
 import {
+  artyPermissions,
+} from '../../../auth/permissions'
+
+import {
   complianceOperationsPermissions as P,
 } from './complianceOperationsPermissions'
 
@@ -77,6 +81,7 @@ describe(
               permissions: [
                 P.workspaceView,
                 P.workspaceViewProviderSelf,
+                artyPermissions.providerOperationsView,
                 P.inventoryViewOverview,
               ],
             }),
@@ -87,6 +92,43 @@ describe(
       },
     )
 
+    it(
+      'falls back to Organization without canonical provider authority',
+      () => {
+        const value =
+          context({
+            permissions: [
+              P.workspaceView,
+              P.workspaceViewProviderSelf,
+              P.inventoryViewOverview,
+            ],
+          })
+
+        expect(
+          artyPermissions
+            .providerOperationsView,
+        ).toBe(
+          'provider.operations.view',
+        )
+
+        expect(
+          complianceOperationsTargetKind(
+            value,
+          ),
+        ).toBe(
+          'Organization',
+        )
+
+        expect(
+          complianceOperationsRequestScope(
+            value,
+            'workspace-session',
+          )?.target.kind,
+        ).toBe(
+          'Organization',
+        )
+      },
+    )
     it(
       'keeps provider delegation bound to the client Organization target',
       () => {

@@ -1,3 +1,6 @@
+import ArtyActionButton from '../../../../components/actions/ArtyActionButton'
+import SettingHelp from '../../../../components/settings/SettingHelp'
+import { complianceSettingHelp } from '../../models/complianceSettingsHelp'
 import {
   useCallback,
   useEffect,
@@ -9,7 +12,6 @@ import {
 import {
   Alert,
   Box,
-  Button,
   Card,
   CardContent,
   Chip,
@@ -718,6 +720,9 @@ export default function
                 variant="outlined"
               />
             )}
+            <ArtyActionButton intent="back" onClick={() => navigate('/compliance')}>
+              Back to Compliance Operations
+            </ArtyActionButton>
           </Stack>
         </Stack>
 
@@ -753,7 +758,7 @@ export default function
               },
             }}
           >
-            <Button
+            <ArtyActionButton intent="navigate"
               onClick={() =>
                 navigate(
                   '/compliance',
@@ -761,9 +766,9 @@ export default function
               }
             >
               Overview
-            </Button>
+            </ArtyActionButton>
 
-            <Button
+            <ArtyActionButton intent="navigate"
               onClick={() =>
                 navigate(
                   '/compliance/inventory',
@@ -771,9 +776,9 @@ export default function
               }
             >
               Asset Inventory
-            </Button>
+            </ArtyActionButton>
 
-            <Button
+            <ArtyActionButton intent="navigate"
               onClick={() =>
                 navigate(
                   '/compliance/change-reviews',
@@ -781,9 +786,9 @@ export default function
               }
             >
               Change Review Center
-            </Button>
+            </ArtyActionButton>
 
-            <Button
+            <ArtyActionButton intent="navigate"
               onClick={() =>
                 navigate(
                   '/compliance/scheduled-reviews',
@@ -791,14 +796,8 @@ export default function
               }
             >
               Scheduled Review Center
-            </Button>
+            </ArtyActionButton>
 
-            <Button
-              variant="contained"
-              aria-current="page"
-            >
-              Settings
-            </Button>
           </Stack>
         </Paper>
 
@@ -901,7 +900,7 @@ export default function
               >
                 {visibleDefinitions.map(
                   definition => (
-                    <Button
+                    <ArtyActionButton intent="navigate"
                       key={
                         definition.key
                       }
@@ -940,7 +939,7 @@ export default function
                       }}
                     >
                       {definition.label}
-                    </Button>
+                    </ArtyActionButton>
                   ),
                 )}
               </Stack>
@@ -961,6 +960,12 @@ export default function
                   0,
               }}
             >
+              {selectedKey && (
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 2 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Settings information</Typography>
+                  <SettingHelp metadata={complianceSettingHelp(selectedKey)} />
+                </Stack>
+              )}
               {/* STEP240LDCB2_STRUCTURED_EDITOR */}
               {selectedSection && (
                 selectedSection.canManage ? (

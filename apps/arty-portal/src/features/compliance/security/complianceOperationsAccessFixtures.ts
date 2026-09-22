@@ -1,4 +1,8 @@
 // Synthetic authorization responses for tests. Never used as application data.
+import {
+  artyPermissions,
+} from '../../../auth/permissions'
+
 import type { ComplianceRequestScope } from './complianceOperationsAccess'
 
 export const targetId = '10000000-0000-0000-0000-000000000001'
@@ -14,12 +18,12 @@ export function requirements(): Record<string, string[]> {
   "compliance.operations.portfolio.view": [
     "compliance.operations.portfolio.view",
     "compliance.operations.view",
-    "fixture.provider.view"
+    artyPermissions.providerOperationsView
   ],
   "compliance.operations.provider-self.view": [
     "compliance.operations.provider-self.view",
     "compliance.operations.view",
-    "fixture.provider.view"
+    artyPermissions.providerOperationsView
   ],
   "compliance.operations.inventory.users.view": [
     "compliance.operations.inventory.users.view",

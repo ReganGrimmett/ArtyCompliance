@@ -565,7 +565,20 @@ public sealed class ComplianceEntraUsersCollector
     : IComplianceMicrosoftInventoryCollector
 {
     private const string InitialUri =
-        "/v1.0/users/delta?$select=id,displayName,userPrincipalName,mail,userType,accountEnabled,department,employeeType,createdDateTime,assignedLicenses,signInActivity";
+        "/v1.0/users/delta?$select=id,displayName,userPrincipalName,mail,userType,accountEnabled,department,employeeType,createdDateTime,assignedLicenses";
+
+    private const string SignInActivityUri =
+        "/v1.0/users?$select=id,signInActivity&$top=500";
+
+    /*
+     * The cursor kind is versioned because Microsoft Graph delta tokens
+     * retain the original query shape. Pre-Step240M user cursors were
+     * created from a query that selected signInActivity, which Graph
+     * rejects for users/delta. Reset those legacy cursors rather than
+     * attempting to rewrite an opaque provider token.
+     */
+    private const string UsersDeltaCursorKind =
+        "MicrosoftGraphUsersDeltaLinkV2";
 
     private static readonly IReadOnlyCollection<string>
         Permissions =
@@ -603,11 +616,31 @@ public sealed class ComplianceEntraUsersCollector
             ComplianceMicrosoftCollectorContext context,
             CancellationToken cancellationToken = default)
     {
-        var start =
-            ComplianceEntraCollectorSupport
-                .ResolveDeltaStartUri(
+        IReadOnlyDictionary<string, SignInActivitySnapshot>?
+            signInActivity =
+                null;
+
+        /*
+         * Full/Manual reconciliation enriches every user with the
+         * supported /users signInActivity projection. Delta/Event stays
+         * lean and relies on canonical preservation until the next
+         * reconciliation, avoiding a full-directory scan for every
+         * near-real-time delta pass.
+         */
+        if (
+            context.Mode is
+                ComplianceOperationsSyncModes.Full or
+                ComplianceOperationsSyncModes.Manual)
+        {
+            signInActivity =
+                await LoadSignInActivityAsync(
                     context,
-                    InitialUri);
+                    cancellationToken);
+        }
+
+        var start =
+            ResolveUsersDeltaStartUri(
+                context);
 
         var delta =
             await ComplianceEntraCollectorSupport
@@ -666,6 +699,9 @@ public sealed class ComplianceEntraUsersCollector
                             upn ??
                             id;
 
+                        var activityObserved =
+                            false;
+
                         DateTime? lastSignIn =
                             null;
 
@@ -675,21 +711,39 @@ public sealed class ComplianceEntraUsersCollector
                         if (
                             user.TryGetProperty(
                                 "signInActivity",
-                                out var signInActivity) &&
-                            signInActivity.ValueKind ==
+                                out var embeddedActivity) &&
+                            embeddedActivity.ValueKind ==
                                 JsonValueKind.Object)
                         {
+                            activityObserved =
+                                true;
+
                             lastSignIn =
                                 ComplianceEntraCollectorSupport
                                     .OptionalUtc(
-                                        signInActivity,
+                                        embeddedActivity,
                                         "lastSignInDateTime");
 
                             lastNonInteractive =
                                 ComplianceEntraCollectorSupport
                                     .OptionalUtc(
-                                        signInActivity,
+                                        embeddedActivity,
                                         "lastNonInteractiveSignInDateTime");
+                        }
+                        else if (
+                            signInActivity is not null &&
+                            signInActivity.TryGetValue(
+                                id,
+                                out var activity))
+                        {
+                            activityObserved =
+                                true;
+
+                            lastSignIn =
+                                activity.LastSignInAtUtc;
+
+                            lastNonInteractive =
+                                activity.LastNonInteractiveSignInAtUtc;
                         }
 
                         var licenses =
@@ -781,21 +835,29 @@ public sealed class ComplianceEntraUsersCollector
                                 LastNonInteractiveSignInAtUtc =
                                     lastNonInteractive,
 
+                                SignInActivityObserved =
+                                    activityObserved,
+
                                 SourceCreatedAtUtc =
                                     ComplianceEntraCollectorSupport
                                         .OptionalUtc(
                                             user,
                                             "createdDateTime"),
 
+                                ServiceAccountSignalsObserved =
+                                    activityObserved,
+
                                 ServiceAccountSignals =
-                                    ComplianceEntraCollectorSupport
-                                        .UserServiceAccountSignals(
-                                            user,
-                                            displayName,
-                                            upn,
-                                            lastSignIn,
-                                            lastNonInteractive)
-                                        .ToList(),
+                                    activityObserved
+                                        ? ComplianceEntraCollectorSupport
+                                            .UserServiceAccountSignals(
+                                                user,
+                                                displayName,
+                                                upn,
+                                                lastSignIn,
+                                                lastNonInteractive)
+                                            .ToList()
+                                        : [],
 
                                 Licenses =
                                     licenses
@@ -821,10 +883,168 @@ public sealed class ComplianceEntraUsersCollector
                     cancellationToken);
 
         return new(
-            ComplianceEntraCollectorSupport
-                .DeltaCursorKind,
+            UsersDeltaCursorKind,
             delta.AbsoluteUri);
     }
+
+    private async Task<IReadOnlyDictionary<
+        string,
+        SignInActivitySnapshot>>
+        LoadSignInActivityAsync(
+            ComplianceMicrosoftCollectorContext context,
+            CancellationToken cancellationToken)
+    {
+        var activity =
+            new Dictionary<string, SignInActivitySnapshot>(
+                StringComparer.OrdinalIgnoreCase);
+
+        await ComplianceEntraCollectorSupport
+            .WalkCollectionAsync(
+                _graph,
+                context.Connection,
+                RequiredPermissions,
+                context.Execution,
+                ComplianceEntraCollectorSupport
+                    .GraphUri(
+                        context.Connection,
+                        SignInActivityUri),
+                (
+                    user,
+                    _) =>
+                {
+                    var id =
+                        ComplianceEntraCollectorSupport
+                            .RequiredId(
+                                user);
+
+                    DateTime? lastSignIn =
+                        null;
+
+                    DateTime? lastNonInteractive =
+                        null;
+
+                    if (
+                        user.TryGetProperty(
+                            "signInActivity",
+                            out var value) &&
+                        value.ValueKind ==
+                            JsonValueKind.Object)
+                    {
+                        lastSignIn =
+                            ComplianceEntraCollectorSupport
+                                .OptionalUtc(
+                                    value,
+                                    "lastSignInDateTime");
+
+                        lastNonInteractive =
+                            ComplianceEntraCollectorSupport
+                                .OptionalUtc(
+                                    value,
+                                    "lastNonInteractiveSignInDateTime");
+                    }
+
+                    activity[id] =
+                        new(
+                            lastSignIn,
+                            lastNonInteractive);
+
+                    return Task.CompletedTask;
+                },
+                cancellationToken);
+
+        return activity;
+    }
+
+    private static Uri ResolveUsersDeltaStartUri(
+        ComplianceMicrosoftCollectorContext context)
+    {
+        if (
+            context.Mode is
+                ComplianceOperationsSyncModes.Full or
+                ComplianceOperationsSyncModes.Manual)
+        {
+            return ComplianceEntraCollectorSupport
+                .GraphUri(
+                    context.Connection,
+                    InitialUri);
+        }
+
+        if (
+            context.Mode is not
+                ComplianceOperationsSyncModes.Delta and not
+                ComplianceOperationsSyncModes.Event)
+        {
+            throw ComplianceEntraCollectorSupport
+                .Failure(
+                    "compliance.entra.sync.mode_invalid",
+                    "Entra user inventory supports Full, Delta, Event, and Manual synchronization modes.");
+        }
+
+        if (
+            string.IsNullOrWhiteSpace(
+                context.CursorKind) ||
+            string.IsNullOrWhiteSpace(
+                context.CursorValue))
+        {
+            return ComplianceEntraCollectorSupport
+                .GraphUri(
+                    context.Connection,
+                    InitialUri);
+        }
+
+        /*
+         * The old generic cursor identifies the unsupported pre-repair
+         * query shape. Start a fresh delta round; never mutate or append
+         * query parameters to an opaque Microsoft delta token.
+         */
+        if (
+            string.Equals(
+                context.CursorKind,
+                ComplianceEntraCollectorSupport
+                    .DeltaCursorKind,
+                StringComparison.Ordinal))
+        {
+            return ComplianceEntraCollectorSupport
+                .GraphUri(
+                    context.Connection,
+                    InitialUri);
+        }
+
+        if (
+            !string.Equals(
+                context.CursorKind,
+                UsersDeltaCursorKind,
+                StringComparison.Ordinal))
+        {
+            throw ComplianceEntraCollectorSupport
+                .Failure(
+                    "compliance.entra.cursor.kind_invalid",
+                    "The persisted Entra users delta cursor kind is invalid.");
+        }
+
+        if (
+            !Uri.TryCreate(
+                context.CursorValue,
+                UriKind.Absolute,
+                out var cursorUri))
+        {
+            throw ComplianceEntraCollectorSupport
+                .Failure(
+                    "compliance.entra.cursor.value_invalid",
+                    "The persisted Entra users delta cursor value is invalid.");
+        }
+
+        ComplianceMicrosoftRuntimeRules
+            .ValidateGraphUri(
+                cursorUri,
+                context.Connection);
+
+        return cursorUri;
+    }
+
+    private sealed record SignInActivitySnapshot(
+        DateTime? LastSignInAtUtc,
+        DateTime? LastNonInteractiveSignInAtUtc);
 }
 
 public sealed class ComplianceEntraGroupsCollector
@@ -1258,14 +1478,48 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
     private const string EligibleUri =
         "/v1.0/roleManagement/directory/roleEligibilityScheduleInstances?$select=id,principalId,roleDefinitionId,directoryScopeId,appScopeId,startDateTime,endDateTime,memberType,roleEligibilityScheduleId&$expand=principal($select=id),roleDefinition($select=id,displayName,templateId)";
 
+    private const string BaseAssignmentsUri =
+        "/v1.0/roleManagement/directory/roleAssignments?$expand=principal";
+
+    private const string BaseRoleDefinitionsUri =
+        "/v1.0/roleManagement/directory/roleDefinitions?$select=id,displayName,templateId";
+
+    private const string PimLicenseRequiredRemoteCode =
+        "AadPremiumLicenseRequired";
+
+    private const string PimLicenseLimitationCode =
+        "compliance.entra.pim.license_required";
+
+    private const string PimPermissionLimitationCode =
+        "compliance.entra.pim.permissions_not_configured";
+
     private const string GlobalAdministratorTemplateId =
         "62e90394-69f5-4237-9190-012177145e10";
 
     private const string PrivilegedRoleAdministratorTemplateId =
         "e8611ab8-c189-46e8-94e1-60213ab1f814";
 
+    /*
+     * Base directory-role assignments are available independently of
+     * PIM licensing. These permissions are the minimum authoritative
+     * contract for privileged-access inventory.
+     */
     private static readonly IReadOnlyCollection<string>
         Permissions =
+            Array.AsReadOnly(
+                new[]
+                {
+                    "RoleManagement.Read.Directory",
+                    "GroupMember.Read.All"
+                });
+
+    /*
+     * PIM schedule data is optional enrichment. It is requested only
+     * when the configured Connection explicitly approves both schedule
+     * read permissions.
+     */
+    private static readonly IReadOnlyCollection<string>
+        PimPermissions =
             Array.AsReadOnly(
                 new[]
                 {
@@ -1336,34 +1590,192 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
                 "Entra privileged-access inventory requires Full or Manual snapshot synchronization.");
         }
 
+        if (!CanCollectPim(
+                context.Connection))
+        {
+            return await CollectBaseAssignmentsAsync(
+                context,
+                PimPermissionLimitationCode,
+                cancellationToken);
+        }
+
+        /*
+         * PIM is buffered until both schedule endpoints and any effective
+         * group expansion complete. A license failure can therefore
+         * downgrade to base roleAssignments without leaving a partial PIM
+         * snapshot in canonical inventory.
+         */
+        var bufferedSink =
+            new BufferedObservationSink();
+
+        var bufferedContext =
+            context with
+            {
+                Sink =
+                    bufferedSink
+            };
+
+        try
+        {
+            await CollectAssignmentsAsync(
+                bufferedContext,
+                ActiveUri,
+                ComplianceOperationsPrivilegedAssignmentStates
+                    .Active,
+                PimPermissions,
+                graphResource:
+                    "roleAssignmentScheduleInstances",
+                sourceAssignmentIdPrefix:
+                    string.Empty,
+                cancellationToken);
+
+            await CollectAssignmentsAsync(
+                bufferedContext,
+                EligibleUri,
+                ComplianceOperationsPrivilegedAssignmentStates
+                    .Eligible,
+                PimPermissions,
+                graphResource:
+                    "roleEligibilityScheduleInstances",
+                sourceAssignmentIdPrefix:
+                    string.Empty,
+                cancellationToken);
+
+            await bufferedSink.FlushAsync(
+                context.Sink,
+                cancellationToken);
+
+            return new();
+        }
+        catch (
+            ComplianceMicrosoftRuntimeException exception)
+            when (
+                string.Equals(
+                    exception.RemoteCode,
+                    PimLicenseRequiredRemoteCode,
+                    StringComparison.OrdinalIgnoreCase))
+        {
+            return await CollectBaseAssignmentsAsync(
+                context,
+                PimLicenseLimitationCode,
+                cancellationToken);
+        }
+    }
+
+    private async Task<ComplianceMicrosoftCollectorResult>
+        CollectBaseAssignmentsAsync(
+            ComplianceMicrosoftCollectorContext context,
+            string limitationCode,
+            CancellationToken cancellationToken)
+    {
         await CollectAssignmentsAsync(
             context,
-            ActiveUri,
+            BaseAssignmentsUri,
             ComplianceOperationsPrivilegedAssignmentStates
                 .Active,
-            cancellationToken);
+            RequiredPermissions,
+            graphResource:
+                "roleAssignments",
+            sourceAssignmentIdPrefix:
+                "base:",
+            cancellationToken,
+            token =>
+                LoadBaseRoleDefinitionsAsync(
+                    context,
+                    token));
 
-        await CollectAssignmentsAsync(
-            context,
-            EligibleUri,
-            ComplianceOperationsPrivilegedAssignmentStates
-                .Eligible,
-            cancellationToken);
+        /*
+         * Base assignments are valid inventory but are not an
+         * authoritative replacement for PIM schedule/eligibility data.
+         * Snapshot reconciliation must therefore not tombstone
+         * previously observed PIM assignments.
+         */
+        return new(
+            SnapshotAuthoritative:
+                false,
+            CapabilityLimitationCode:
+                limitationCode);
+    }
 
-        return new();
+    private async Task<
+        IReadOnlyDictionary<
+            string,
+            BaseRoleDefinitionSnapshot>>
+        LoadBaseRoleDefinitionsAsync(
+            ComplianceMicrosoftCollectorContext context,
+            CancellationToken cancellationToken)
+    {
+        var definitions =
+            new Dictionary<
+                string,
+                BaseRoleDefinitionSnapshot>(
+                    StringComparer.OrdinalIgnoreCase);
+
+        await ComplianceEntraCollectorSupport
+            .WalkCollectionAsync(
+                _graph,
+                context.Connection,
+                RequiredPermissions,
+                context.Execution,
+                ComplianceEntraCollectorSupport
+                    .GraphUri(
+                        context.Connection,
+                        BaseRoleDefinitionsUri),
+                (
+                    item,
+                    _) =>
+                {
+                    var id =
+                        ComplianceEntraCollectorSupport
+                            .RequiredId(
+                                item);
+
+                    definitions[id] =
+                        new BaseRoleDefinitionSnapshot(
+                            id,
+                            ComplianceEntraCollectorSupport
+                                .OptionalString(
+                                    item,
+                                    "displayName"),
+                            ComplianceEntraCollectorSupport
+                                .OptionalString(
+                                    item,
+                                    "templateId"));
+
+                    return Task.CompletedTask;
+                },
+                cancellationToken);
+
+        return definitions;
     }
 
     private async Task CollectAssignmentsAsync(
         ComplianceMicrosoftCollectorContext context,
         string relativeUri,
         string assignmentState,
-        CancellationToken cancellationToken)
+        IReadOnlyCollection<string> permissions,
+        string graphResource,
+        string sourceAssignmentIdPrefix,
+        CancellationToken cancellationToken,
+        Func<
+            CancellationToken,
+            Task<
+                IReadOnlyDictionary<
+                    string,
+                    BaseRoleDefinitionSnapshot>>>?
+            roleDefinitionLoader = null)
     {
+        IReadOnlyDictionary<
+            string,
+            BaseRoleDefinitionSnapshot>?
+            loadedRoleDefinitions =
+                null;
+
         await ComplianceEntraCollectorSupport
             .WalkCollectionAsync(
                 _graph,
                 context.Connection,
-                RequiredPermissions,
+                permissions,
                 context.Execution,
                 ComplianceEntraCollectorSupport
                     .GraphUri(
@@ -1374,6 +1786,7 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
                     token) =>
                 {
                     var assignmentId =
+                        sourceAssignmentIdPrefix +
                         ComplianceEntraCollectorSupport
                             .RequiredId(
                                 item);
@@ -1406,39 +1819,76 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
                             .ODataType(
                                 principal);
 
-                    if (
-                        !item.TryGetProperty(
-                            "roleDefinition",
-                            out var roleDefinition) ||
-                        roleDefinition.ValueKind !=
-                            JsonValueKind.Object)
-                    {
-                        throw ComplianceEntraCollectorSupport
-                            .Failure(
-                                "compliance.entra.privileged.role_definition_required",
-                                "Entra privileged assignment omitted expanded role definition information.");
-                    }
-
                     var roleDefinitionId =
                         ComplianceEntraCollectorSupport
                             .OptionalString(
                                 item,
-                                "roleDefinitionId") ??
-                        ComplianceEntraCollectorSupport
-                            .RequiredId(
-                                roleDefinition);
+                                "roleDefinitionId");
 
-                    var roleStableKey =
-                        StableRoleKey(
-                            roleDefinition,
-                            roleDefinitionId);
+                    string roleStableKey;
+                    string roleDisplayName;
 
-                    var roleDisplayName =
-                        ComplianceEntraCollectorSupport
-                            .OptionalString(
+                    if (
+                        item.TryGetProperty(
+                            "roleDefinition",
+                            out var roleDefinition) &&
+                        roleDefinition.ValueKind ==
+                            JsonValueKind.Object)
+                    {
+                        roleDefinitionId ??=
+                            ComplianceEntraCollectorSupport
+                                .RequiredId(
+                                    roleDefinition);
+
+                        roleStableKey =
+                            StableRoleKey(
                                 roleDefinition,
-                                "displayName") ??
-                        roleStableKey;
+                                roleDefinitionId);
+
+                        roleDisplayName =
+                            ComplianceEntraCollectorSupport
+                                .OptionalString(
+                                    roleDefinition,
+                                    "displayName") ??
+                            roleStableKey;
+                    }
+                    else
+                    {
+                        if (
+                            string.IsNullOrWhiteSpace(
+                                roleDefinitionId) ||
+                            roleDefinitionLoader is null)
+                        {
+                            throw ComplianceEntraCollectorSupport
+                                .Failure(
+                                    "compliance.entra.privileged.role_definition_required",
+                                    "Entra privileged assignment omitted resolvable role definition information.");
+                        }
+
+                        loadedRoleDefinitions ??=
+                            await roleDefinitionLoader(
+                                token);
+
+                        if (
+                            !loadedRoleDefinitions.TryGetValue(
+                                roleDefinitionId,
+                                out var roleDefinitionSnapshot))
+                        {
+                            throw ComplianceEntraCollectorSupport
+                                .Failure(
+                                    "compliance.entra.privileged.role_definition_not_found",
+                                    "Entra privileged assignment references an unavailable role definition.");
+                        }
+
+                        roleStableKey =
+                            StableRoleKey(
+                                roleDefinitionSnapshot.TemplateId,
+                                roleDefinitionSnapshot.Id);
+
+                        roleDisplayName =
+                            roleDefinitionSnapshot.DisplayName ??
+                            roleStableKey;
+                    }
 
                     if (
                         string.Equals(
@@ -1458,6 +1908,7 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
                             assignmentState,
                             ComplianceOperationsPrivilegedAssignmentPaths
                                 .Direct,
+                            graphResource,
                             token);
 
                         return;
@@ -1477,6 +1928,8 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
                             roleStableKey,
                             roleDisplayName,
                             assignmentState,
+                            permissions,
+                            graphResource,
                             token);
                     }
                 },
@@ -1491,6 +1944,8 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
         string roleStableKey,
         string roleDisplayName,
         string assignmentState,
+        IReadOnlyCollection<string> permissions,
+        string graphResource,
         CancellationToken cancellationToken)
     {
         var relative =
@@ -1503,7 +1958,7 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
             .WalkCollectionAsync(
                 _graph,
                 context.Connection,
-                RequiredPermissions,
+                permissions,
                 context.Execution,
                 ComplianceEntraCollectorSupport
                     .GraphUri(
@@ -1529,6 +1984,7 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
                         assignmentState,
                         ComplianceOperationsPrivilegedAssignmentPaths
                             .GroupBased,
+                        graphResource,
                         token);
                 },
                 cancellationToken);
@@ -1544,6 +2000,7 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
         string roleDisplayName,
         string assignmentState,
         string assignmentPath,
+        string graphResource,
         CancellationToken cancellationToken)
     {
         var sourceObjectId =
@@ -1711,14 +2168,79 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
                     sourceObjectId,
                     payload,
                     graphResource:
-                        assignmentState ==
-                            ComplianceOperationsPrivilegedAssignmentStates
-                                .Eligible
-                            ? "roleEligibilityScheduleInstances"
-                            : "roleAssignmentScheduleInstances",
+                        graphResource,
                     isDeleted:
                         false),
             cancellationToken);
+    }
+
+    private static bool CanCollectPim(
+        ComplianceMicrosoftResolvedConnection connection)
+    {
+        var approved =
+            connection.ApprovedScopes
+                .ToHashSet(
+                    StringComparer.OrdinalIgnoreCase);
+
+        return
+            approved.Contains(
+                "RoleAssignmentSchedule.Read.Directory") &&
+            approved.Contains(
+                "RoleEligibilitySchedule.Read.Directory");
+    }
+
+    private sealed record BaseRoleDefinitionSnapshot(
+        string Id,
+        string? DisplayName,
+        string? TemplateId);
+
+    private static string StableRoleKey(
+        string? templateId,
+        string roleDefinitionId)
+    {
+        if (
+            string.Equals(
+                templateId,
+                GlobalAdministratorTemplateId,
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return "entra.global-administrator";
+        }
+
+        if (
+            string.Equals(
+                templateId,
+                PrivilegedRoleAdministratorTemplateId,
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return "entra.privileged-role-administrator";
+        }
+
+        var identity =
+            templateId ??
+            roleDefinitionId;
+
+        var normalized =
+            Regex.Replace(
+                identity
+                    .Trim()
+                    .ToLowerInvariant(),
+                @"[^a-z0-9-]+",
+                "-",
+                RegexOptions.CultureInvariant)
+                .Trim('-');
+
+        if (string.IsNullOrWhiteSpace(
+                normalized))
+        {
+            throw ComplianceEntraCollectorSupport
+                .Failure(
+                    "compliance.entra.privileged.role_identity_invalid",
+                    "Entra privileged role identity is invalid.");
+        }
+
+        return
+            $"entra.role.{normalized}";
     }
 
     private static string StableRoleKey(
@@ -1774,6 +2296,44 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
 
         return
             $"entra.role.{normalized}";
+    }
+
+    private sealed class BufferedObservationSink
+        : IComplianceMicrosoftObservationSink
+    {
+        private readonly List<ComplianceMicrosoftObservationEnvelope>
+            _observations =
+                [];
+
+        public Task AcceptAsync(
+            ComplianceMicrosoftObservationEnvelope observation,
+            CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(
+                observation);
+
+            cancellationToken.ThrowIfCancellationRequested();
+
+            _observations.Add(
+                observation);
+
+            return Task.CompletedTask;
+        }
+
+        public async Task FlushAsync(
+            IComplianceMicrosoftObservationSink destination,
+            CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(
+                destination);
+
+            foreach (var observation in _observations)
+            {
+                await destination.AcceptAsync(
+                    observation,
+                    cancellationToken);
+            }
+        }
     }
 }
 

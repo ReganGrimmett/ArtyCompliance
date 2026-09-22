@@ -2,6 +2,7 @@ export const artyPermissions = {
   complianceWorkspaceView: 'compliance.operations.view',
   complianceWorkspaceViewPortfolio: 'compliance.operations.portfolio.view',
   complianceWorkspaceViewProviderSelf: 'compliance.operations.provider-self.view',
+  providerOperationsView: 'provider.operations.view',
   complianceUsersView: 'compliance.operations.inventory.users.view',
   complianceUsersExport: 'compliance.operations.inventory.users.export',
   complianceUsersGovern: 'compliance.operations.inventory.users.govern',

@@ -214,6 +214,11 @@ public sealed class ComplianceMicrosoftGraphClient
             var status =
                 response.StatusCode;
 
+            var remoteCode =
+                await ReadRemoteErrorCodeAsync(
+                    response.Content,
+                    cancellationToken);
+
             response.Dispose();
 
             if (
@@ -227,7 +232,8 @@ public sealed class ComplianceMicrosoftGraphClient
                 throw new ComplianceMicrosoftRuntimeException(
                     StatusCodes.Status503ServiceUnavailable,
                     "compliance.microsoft.graph.unavailable",
-                    "Microsoft Graph is temporarily unavailable.");
+                    "Microsoft Graph is temporarily unavailable.",
+                    remoteCode);
             }
 
             if (
@@ -239,19 +245,93 @@ public sealed class ComplianceMicrosoftGraphClient
                 throw new ComplianceMicrosoftRuntimeException(
                     StatusCodes.Status502BadGateway,
                     "compliance.microsoft.graph.authorization_rejected",
-                    "Microsoft Graph rejected the configured application authorization.");
+                    "Microsoft Graph rejected the configured application authorization.",
+                    remoteCode);
             }
 
             throw new ComplianceMicrosoftRuntimeException(
                 StatusCodes.Status502BadGateway,
                 "compliance.microsoft.graph.request_failed",
-                "Microsoft Graph rejected the inventory request.");
+                "Microsoft Graph rejected the inventory request.",
+                remoteCode);
         }
 
         throw new ComplianceMicrosoftRuntimeException(
             StatusCodes.Status503ServiceUnavailable,
             "compliance.microsoft.graph.retry_exhausted",
             "Microsoft Graph retry limit was exhausted.");
+    }
+
+    private static async Task<string?>
+        ReadRemoteErrorCodeAsync(
+            HttpContent content,
+            CancellationToken cancellationToken)
+    {
+        string json;
+
+        try
+        {
+            json =
+                await ReadBoundedStringAsync(
+                    content,
+                    cancellationToken);
+        }
+        catch (ComplianceMicrosoftRuntimeException)
+        {
+            /*
+             * Error metadata must never replace the primary HTTP failure.
+             * Oversized or unreadable provider bodies are treated as if
+             * no safe machine code was supplied.
+             */
+            return null;
+        }
+
+        try
+        {
+            using var document =
+                JsonDocument.Parse(
+                    json);
+
+            var root =
+                document.RootElement;
+
+            if (
+                root.ValueKind !=
+                    JsonValueKind.Object ||
+                !root.TryGetProperty(
+                    "error",
+                    out var error) ||
+                error.ValueKind !=
+                    JsonValueKind.Object ||
+                !error.TryGetProperty(
+                    "code",
+                    out var codeElement) ||
+                codeElement.ValueKind !=
+                    JsonValueKind.String)
+            {
+                return null;
+            }
+
+            var code =
+                codeElement.GetString()?
+                    .Trim();
+
+            if (
+                string.IsNullOrWhiteSpace(
+                    code) ||
+                code.Length > 200 ||
+                code.Any(
+                    char.IsControl))
+            {
+                return null;
+            }
+
+            return code;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     private static Uri? ReadOptionalGraphLink(

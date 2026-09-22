@@ -1,6 +1,7 @@
+import ArtyActionButton from '../../components/actions/ArtyActionButton'
+import { WorkspaceSettingsDirectory } from './WorkspaceSettingsNavigation'
 import {
   Box,
-  Button,
   Card,
   CardContent,
   Chip,
@@ -47,6 +48,8 @@ export default function SettingsPage() {
 
   const permissions =
     context?.permissions ?? []
+
+  const canAdminister = hasPermission(permissions, artyPermissions.organizationManage)
 
   const sections = [
     {
@@ -126,7 +129,7 @@ export default function SettingsPage() {
       >
         <Box>
           <Typography variant="h4">
-            Administration
+            Settings
           </Typography>
 
           <Typography
@@ -138,7 +141,7 @@ export default function SettingsPage() {
           </Typography>
         </Box>
 
-        <Button
+        <ArtyActionButton intent="navigate"
           variant="outlined"
           startIcon={
             <SwapHorizRoundedIcon />
@@ -148,7 +151,7 @@ export default function SettingsPage() {
           }
         >
           Switch workspace
-        </Button>
+        </ArtyActionButton>
       </Stack>
 
       <Card variant="outlined">
@@ -297,6 +300,9 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
+      <WorkspaceSettingsDirectory />
+
+      {canAdminister && (
       <Box>
         <Stack
           direction="row"
@@ -328,7 +334,7 @@ export default function SettingsPage() {
             gap: 1.5,
           }}
         >
-          {sections.map(
+          {sections.filter(section => section.enabled).map(
             section => (
               <Paper
                 key={section.title}
@@ -380,7 +386,7 @@ export default function SettingsPage() {
                   {section.description}
                 </Typography>
 
-                <Button
+                <ArtyActionButton intent="open"
                   size="small"
                   variant="outlined"
                   disabled={
@@ -400,12 +406,13 @@ export default function SettingsPage() {
                   {section.enabled
                     ? 'Open'
                     : 'Not permitted'}
-                </Button>
+                </ArtyActionButton>
               </Paper>
             ),
           )}
         </Box>
       </Box>
+      )}
 
       <Card variant="outlined">
         <CardContent>

@@ -324,21 +324,50 @@ public sealed class ComplianceOperationsServiceAccountsReadService
             where
                 profile.TargetOrganizationId ==
                     targetOrganizationId
-            select new ServiceAccountSeed(
-                profile.Id,
-                profile.ComplianceUserId,
-                user.DisplayName,
-                user.UserPrincipalName,
-                user.Email,
-                user.Status,
-                user.IsDeleted,
-                profile.DetectionStatus,
-                profile.CandidateSignalsJson,
-                profile.IsActive,
-                profile.Subtype,
-                profile.LastReviewedAtUtc,
-                profile.NextReviewAtUtc,
-                profile.UpdatedAtUtc);
+            select new ServiceAccountSeed
+                {
+                    ProfileId =
+                        profile.Id,
+
+                    ComplianceUserId =
+                        profile.ComplianceUserId,
+
+                    DisplayName =
+                        user.DisplayName,
+
+                    UserPrincipalName =
+                        user.UserPrincipalName,
+
+                    Email =
+                        user.Email,
+
+                    UserStatus =
+                        user.Status,
+
+                    UserDeleted =
+                        user.IsDeleted,
+
+                    DetectionStatus =
+                        profile.DetectionStatus,
+
+                    CandidateSignalsJson =
+                        profile.CandidateSignalsJson,
+
+                    IsActive =
+                        profile.IsActive,
+
+                    Subtype =
+                        profile.Subtype,
+
+                    LastReviewedAtUtc =
+                        profile.LastReviewedAtUtc,
+
+                    NextReviewAtUtc =
+                        profile.NextReviewAtUtc,
+
+                    UpdatedAtUtc =
+                        profile.UpdatedAtUtc
+                };
 
         if (!normalized.IncludeInactive)
         {
@@ -1167,22 +1196,48 @@ public sealed class ComplianceOperationsServiceAccountsReadService
             code,
             message);
 
-    private sealed record ServiceAccountSeed(
-        Guid ProfileId,
-        Guid ComplianceUserId,
-        string DisplayName,
-        string? UserPrincipalName,
-        string? Email,
-        string UserStatus,
-        bool UserDeleted,
-        string DetectionStatus,
-        string CandidateSignalsJson,
-        bool IsActive,
-        string? Subtype,
-        DateTime? LastReviewedAtUtc,
-        DateTime? NextReviewAtUtc,
-        DateTime UpdatedAtUtc);
+    /*
+     * STEP240M_SERVICE_ACCOUNT_RELATIONAL_PROJECTION
+     *
+     * Member initialization is intentionally used so EF Core
+     * relational providers can translate downstream filters,
+     * counts, sorting and paging completely in PostgreSQL.
+     * Client-side query evaluation is not permitted here.
+     */
+    private sealed class ServiceAccountSeed
+    {
+        public Guid ProfileId { get; init; }
 
+        public Guid ComplianceUserId { get; init; }
+
+        public string DisplayName { get; init; } =
+            string.Empty;
+
+        public string? UserPrincipalName { get; init; }
+
+        public string? Email { get; init; }
+
+        public string UserStatus { get; init; } =
+            string.Empty;
+
+        public bool UserDeleted { get; init; }
+
+        public string DetectionStatus { get; init; } =
+            string.Empty;
+
+        public string CandidateSignalsJson { get; init; } =
+            "[]";
+
+        public bool IsActive { get; init; }
+
+        public string? Subtype { get; init; }
+
+        public DateTime? LastReviewedAtUtc { get; init; }
+
+        public DateTime? NextReviewAtUtc { get; init; }
+
+        public DateTime UpdatedAtUtc { get; init; }
+    }
     private sealed record NormalizedQuery(
         string? Search,
         string[] DetectionStatuses,

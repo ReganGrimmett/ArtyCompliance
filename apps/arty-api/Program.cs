@@ -1363,6 +1363,28 @@ builder.Services
 builder.Services.AddHostedService<
     Arty.Api.Data.Tenant.ComplianceOperations
         .ComplianceOperationsScheduledReviewMaterializationWorker>();
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations
+        .ComplianceEntraSourceSyncLiveValidationMaintenanceService>();
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations
+        .ComplianceEntraCapabilityPersistenceLiveValidationMaintenanceService>();
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations
+        .ComplianceEntraDeepIntegrityLiveValidationMaintenanceService>();
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations
+        .ComplianceRemainingProviderSourceSyncLiveValidationMaintenanceService>();
+builder.Services.AddScoped<Arty.Api.Services.Administration.IApplicationUserAssignmentPages, Arty.Api.Services.Administration.ApplicationUserAssignmentPages>();
+builder.Services.AddScoped<Arty.Api.Services.Administration.IApplicationUserSyncConnectionResolver, Arty.Api.Services.Administration.ApplicationUserSyncConnectionResolver>();
+builder.Services.AddScoped<Arty.Api.Services.Administration.ApplicationUserAssignmentReader>();
+builder.Services.AddScoped<Arty.Api.Services.Administration.IApplicationUserSyncPreviewService>(services => services.GetRequiredService<Arty.Api.Services.Administration.ApplicationUserSyncPreviewService>());
+builder.Services.AddScoped<Arty.Api.Services.Administration.IApplicationUserSyncConfigurationCatalog, Arty.Api.Services.Administration.ApplicationUserSyncConfigurationCatalog>();
+builder.Services.AddScoped<Arty.Api.Services.Administration.ApplicationUserSyncConfigurationService>();
+builder.Services.AddScoped<Arty.Api.Services.Administration.ApplicationUserSynchronizationService>();
+builder.Services.AddScoped<Arty.Api.Services.Administration.ApplicationUserSyncSourceService>();
+builder.Services.AddScoped<Arty.Api.Services.Administration.ApplicationUserSyncPreviewService>();
+builder.Services.AddScoped<Arty.Api.Services.Administration.ApplicationUserDirectoryService>();
 var app = builder.Build();
 
 
@@ -1630,6 +1652,376 @@ if (
     args.Any(argument =>
         string.Equals(
             argument,
+            "--inspect-compliance-entra-live-operator-candidates",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var operatorInspectionScope =
+        app.Services.CreateScope();
+
+    var inspector =
+        operatorInspectionScope.ServiceProvider
+            .GetRequiredService<
+                Arty.Api.Services.ComplianceOperations
+                    .ComplianceEntraSourceSyncLiveValidationMaintenanceService>();
+
+    var result =
+        await inspector.InspectProvisioningOperatorsAsync(
+            Environment.GetEnvironmentVariable(
+                "ARTY_COMPLIANCE_LIVE_ENTRA_TENANT_ID"));
+
+    Console.WriteLine(
+        $"COMPLIANCE_ENTRA_OPERATOR_INSPECTION|organization={result.OrganizationId:D}|organizationName={result.OrganizationName}|directoryTenantId={result.DirectoryTenantId:D}|candidates={result.Candidates.Count}");
+
+    foreach (var candidate in result.Candidates)
+    {
+        Console.WriteLine(
+            $"COMPLIANCE_ENTRA_OPERATOR_CANDIDATE|userId={candidate.UserId:D}|displayName={candidate.DisplayName}|email={candidate.Email}|matchingEntraIdentity={candidate.MatchingEntraIdentity}|matchingEntraIdentityCount={candidate.MatchingEntraIdentityCount}");
+    }
+
+    Console.WriteLine(
+        "COMPLIANCE_ENTRA_OPERATOR_INSPECTION_COMPLETE");
+
+    return;
+}
+
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--provision-compliance-entra-source-sync-live",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var provisioningScope =
+        app.Services.CreateScope();
+
+    var provisioner =
+        provisioningScope.ServiceProvider
+            .GetRequiredService<
+                Arty.Api.Services.ComplianceOperations
+                    .ComplianceEntraSourceSyncLiveValidationMaintenanceService>();
+
+    var result =
+        await provisioner.ProvisionAsync(
+            new Arty.Api.Services.ComplianceOperations
+                .ComplianceEntraSourceSyncLiveProvisioningRequest(
+                    Environment.GetEnvironmentVariable(
+                        "ARTY_COMPLIANCE_LIVE_ENTRA_TENANT_ID"),
+                    Environment.GetEnvironmentVariable(
+                        "ARTY_COMPLIANCE_LIVE_ENTRA_CLIENT_ID"),
+                    Environment.GetEnvironmentVariable(
+                        "ARTY_COMPLIANCE_LIVE_ENTRA_CREDENTIAL_REFERENCE"),
+                    Environment.GetEnvironmentVariable(
+                        "ARTY_COMPLIANCE_LIVE_OPERATOR_USER_ID")));
+
+    Console.WriteLine(
+        $"COMPLIANCE_ENTRA_SOURCE_SYNC_PROVISIONED|organization={result.OrganizationId:D}|connectionId={result.ConnectionId:D}|connectionVersionId={result.ConnectionVersionId:D}|connectionVersion={result.ConnectionVersionNumber}|settingsVersion={result.SettingsVersion}|connectionResolved={result.ConnectionResolved}|entraSourceBound={result.EntraSourceBound}");
+
+    return;
+}
+
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--inspect-compliance-entra-source-sync-live-config",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var inspectionScope =
+        app.Services.CreateScope();
+
+    var inspector =
+        inspectionScope.ServiceProvider
+            .GetRequiredService<
+                Arty.Api.Services.ComplianceOperations
+                    .ComplianceEntraSourceSyncLiveValidationMaintenanceService>();
+
+    var inspectionStates =
+        await inspector.InspectAllAsync();
+
+    foreach (var state in inspectionStates)
+    {
+        var executableCandidates =
+            state.Candidates.Count(
+                candidate =>
+                    candidate.Executable);
+
+        Console.WriteLine(
+            $"COMPLIANCE_ENTRA_SOURCE_SYNC_CONFIG|organization={state.OrganizationId:D}|organizationName={state.OrganizationName}|organizationSlug={state.OrganizationSlug}|organizationActive={state.OrganizationActive}|entraExternalTenantIds={string.Join(",", state.EnabledEntraExternalTenantIds)}|dataSourcesPersisted={state.DataSourcesSectionPersisted}|entraRulePresent={state.EntraRulePresent}|configuredConnectionId={state.ConfiguredConnectionId}|configuredConnectionVersionId={state.ConfiguredConnectionVersionId}|configuredIdentityComplete={state.ConfiguredConnectionIdentityComplete}|graphCandidates={state.Candidates.Count}|executableCandidates={executableCandidates}");
+
+        foreach (var candidate in state.Candidates)
+        {
+            Console.WriteLine(
+                $"COMPLIANCE_ENTRA_SOURCE_SYNC_CONFIG_CANDIDATE|organization={state.OrganizationId:D}|connectionId={candidate.ConnectionId:D}|status={candidate.Status}|publishedVersion={candidate.PublishedVersionNumber}|connectionVersionId={candidate.ConnectionVersionId}|authenticationMode={candidate.AuthenticationMode}|credentialReferencePresent={candidate.CredentialReferencePresent}|credentialReferenceOpaque={candidate.CredentialReferenceOpaque}|executable={candidate.Executable}|failureCode={candidate.FailureCode}");
+        }
+    }
+
+    Console.WriteLine(
+        $"COMPLIANCE_ENTRA_SOURCE_SYNC_CONFIG_COMPLETE|tenants={inspectionStates.Count}");
+
+    return;
+}
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--validate-compliance-entra-source-sync-live",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var scope =
+        app.Services.CreateScope();
+
+    var validator =
+        scope.ServiceProvider
+            .GetRequiredService<
+                Arty.Api.Services.ComplianceOperations
+                    .ComplianceEntraSourceSyncLiveValidationMaintenanceService>();
+
+    var states =
+        await validator.ValidateAllAsync();
+
+    foreach (var state in states)
+    {
+        Console.WriteLine(
+            $"COMPLIANCE_ENTRA_SOURCE_SYNC_LIVE|organization={state.OrganizationId:D}|configured={state.EntraConfigured}|connectionId={state.ConnectionId}|connectionVersionId={state.ConnectionVersionId}|connectionIdentityComplete={state.ConnectionIdentityComplete}|runs={state.RunCount}|runScopes={state.RunScopesValidated}|runsPersisted={state.RunsPersisted}|health={state.SourceHealthValidated}|authority={state.SourceAuthorityKey}|users={state.UserBindingCount}|groups={state.GroupBindingCount}|privileged={state.PrivilegedBindingCount}|canonicalReferences={state.CanonicalReferencesValidated}|userInventory={state.UserInventoryObserved}|passed={state.Passed}|failureCode={state.FailureCode}|failureMessage={state.FailureMessage}");
+    }
+
+    var passed =
+        states.Count(
+            state =>
+                state.Passed);
+
+    Console.WriteLine(
+        $"COMPLIANCE_ENTRA_SOURCE_SYNC_LIVE_COMPLETE|tenants={states.Count}|passed={passed}|failed={states.Count - passed}");
+
+    if (states.Count == 0)
+    {
+        throw new InvalidOperationException(
+            "No canonically authoritative tenant has a configured Entra source connection.");
+    }
+
+    if (passed != states.Count)
+    {
+        throw new InvalidOperationException(
+            "One or more configured Entra source-sync live validations failed.");
+    }
+
+    return;
+}
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--validate-compliance-entra-deep-integrity-read-only",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var scope =
+        app.Services.CreateScope();
+
+    var validator =
+        scope.ServiceProvider
+            .GetRequiredService<
+                Arty.Api.Services.ComplianceOperations
+                    .ComplianceEntraDeepIntegrityLiveValidationMaintenanceService>();
+
+    var states =
+        await validator.ValidateAllAsync();
+
+    foreach (var state in states)
+    {
+        Console.WriteLine(
+            $"COMPLIANCE_ENTRA_DEEP_INTEGRITY|organization={state.OrganizationId:D}|configured={state.Configured}|postgres={state.PostgreSqlProvider}|isolationClean={state.IsolationClean}|healthHealthy={state.HealthHealthy}|runGroupFound={state.RunGroupFound}|runs={state.CorrelatedRunCount}|cursorValid={state.CursorValid}|users={state.UserBindingCount}|groups={state.GroupBindingCount}|privileged={state.PrivilegedBindingCount}|canonicalReferences={state.CanonicalReferencesValid}|userObservations={state.UserObservationCount}|userFlags={state.UserObservationFlagsValid}|serviceAccountSignalUsers={state.ServiceAccountSignalUserCount}|activeAutomaticCandidates={state.ActiveAutomaticServiceAccountCandidateCount}|serviceAccountConsistency={state.ServiceAccountConsistencyValid}|capabilityPersistenceObserved={state.CapabilityPersistenceObserved}|capabilityBackfillRequired={state.CapabilityBackfillRequired}|coreIntegrity={state.CoreIntegrityPassed}|passed={state.Passed}|failureCode={state.FailureCode}|failureMessage={state.FailureMessage}");
+    }
+
+    var configured =
+        states.Count(
+            state =>
+                state.Configured);
+
+    var passed =
+        states.Count(
+            state =>
+                state.Passed);
+
+    var backfillRequired =
+        states.Count(
+            state =>
+                state.CapabilityBackfillRequired);
+
+    Console.WriteLine(
+        $"COMPLIANCE_ENTRA_DEEP_INTEGRITY_COMPLETE|tenants={states.Count}|configured={configured}|passed={passed}|failed={states.Count - passed}|capabilityBackfillRequired={backfillRequired}|databaseChanged=false|graphCalled=false");
+
+    if (
+        states.Count == 0 ||
+        configured == 0 ||
+        passed != states.Count)
+    {
+        throw new InvalidOperationException(
+            "Compliance Entra deep-integrity validation failed.");
+    }
+
+    return;
+}
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--inspect-compliance-remaining-provider-source-sync-live-config",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var scope =
+        app.Services.CreateScope();
+
+    var inspector =
+        scope.ServiceProvider
+            .GetRequiredService<
+                Arty.Api.Services.ComplianceOperations
+                    .ComplianceRemainingProviderSourceSyncLiveValidationMaintenanceService>();
+
+    var states =
+        await inspector.InspectAllAsync();
+
+    foreach (var state in states)
+    {
+        var failureMessage =
+            string.IsNullOrWhiteSpace(
+                state.FailureMessage)
+                ? string.Empty
+                : state.FailureMessage.Replace(
+                    "|",
+                    "/",
+                    StringComparison.Ordinal);
+
+        Console.WriteLine(
+            $"COMPLIANCE_REMAINING_PROVIDER_CONFIG|organization={state.OrganizationId:D}|organizationName={state.OrganizationName}|organizationSlug={state.OrganizationSlug}|source={state.SourceKey}|rulePresent={state.RulePresent}|configured={state.Configured}|connectionIdentityComplete={state.ConnectionIdentityComplete}|connectionId={state.ConnectionId}|connectionVersionId={state.ConnectionVersionId}|configurationValid={state.ConfigurationValid}|failureCode={state.FailureCode}|failureMessage={failureMessage}");
+    }
+
+    var configuredCount =
+        states.Count(
+            state =>
+                state.Configured);
+
+    var invalidCount =
+        states.Count(
+            state =>
+                !state.ConfigurationValid);
+
+    Console.WriteLine(
+        $"COMPLIANCE_REMAINING_PROVIDER_CONFIG_COMPLETE|states={states.Count}|configured={configuredCount}|unconfigured={states.Count - configuredCount}|invalid={invalidCount}|databaseChanged=false|remoteApiCalled=false");
+
+    if (invalidCount != 0)
+    {
+        throw new InvalidOperationException(
+            "One or more remaining-provider data-source configurations are invalid.");
+    }
+
+    return;
+}
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--validate-compliance-remaining-provider-source-sync-live",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var scope =
+        app.Services.CreateScope();
+
+    var validator =
+        scope.ServiceProvider
+            .GetRequiredService<
+                Arty.Api.Services.ComplianceOperations
+                    .ComplianceRemainingProviderSourceSyncLiveValidationMaintenanceService>();
+
+    var states =
+        await validator.ValidateAllAsync();
+
+    foreach (var state in states)
+    {
+        var failureMessage =
+            string.IsNullOrWhiteSpace(
+                state.FailureMessage)
+                ? string.Empty
+                : state.FailureMessage.Replace(
+                    "|",
+                    "/",
+                    StringComparison.Ordinal);
+
+        Console.WriteLine(
+            $"COMPLIANCE_REMAINING_PROVIDER_SOURCE_SYNC_LIVE|organization={state.OrganizationId:D}|source={state.SourceKey}|configured={state.Configured}|connectionIdentityComplete={state.ConnectionIdentityComplete}|connectionId={state.ConnectionId}|connectionVersionId={state.ConnectionVersionId}|runs={state.RunCount}|runScopes={state.RunScopesValidated}|runsPersisted={state.RunsPersisted}|health={state.SourceHealthValidated}|boundObjects={state.BoundSourceObjectCount}|observations={state.ObservationCount}|passed={state.Passed}|failureCode={state.FailureCode}|failureMessage={failureMessage}");
+    }
+
+    var configuredCount =
+        states.Count(
+            state =>
+                state.Configured);
+
+    var passedCount =
+        states.Count(
+            state =>
+                state.Passed);
+
+    var failedCount =
+        states.Count -
+        passedCount;
+
+    Console.WriteLine(
+        $"COMPLIANCE_REMAINING_PROVIDER_SOURCE_SYNC_LIVE_COMPLETE|states={states.Count}|configured={configuredCount}|passed={passedCount}|failed={failedCount}");
+
+    if (failedCount != 0)
+    {
+        throw new InvalidOperationException(
+            "One or more remaining provider source-sync live validations failed.");
+    }
+
+    return;
+}
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--validate-compliance-entra-capability-persistence-live",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var scope =
+        app.Services.CreateScope();
+
+    var validator =
+        scope.ServiceProvider
+            .GetRequiredService<
+                Arty.Api.Services.ComplianceOperations
+                    .ComplianceEntraCapabilityPersistenceLiveValidationMaintenanceService>();
+
+    var states =
+        await validator.ValidateAllAsync();
+
+    foreach (var state in states)
+    {
+        Console.WriteLine(
+            $"COMPLIANCE_ENTRA_CAPABILITY_PERSISTENCE_LIVE|organization={state.OrganizationId:D}|authorityResolved={state.AuthorityResolved}|postgres={state.PostgreSqlProvider}|migrationApplied={state.MigrationApplied}|columnPresent={state.ColumnPresent}|columnTypeValid={state.ColumnTypeValid}|columnLengthValid={state.ColumnLengthValid}|columnNullable={state.ColumnNullable}|passed={state.Passed}|failureCode={state.FailureCode}|failureMessage={state.FailureMessage}");
+    }
+
+    var passed =
+        states.Count(
+            state =>
+                state.Passed);
+
+    Console.WriteLine(
+        $"COMPLIANCE_ENTRA_CAPABILITY_PERSISTENCE_LIVE_COMPLETE|tenants={states.Count}|passed={passed}|failed={states.Count - passed}|databaseChanged=false");
+
+    if (
+        states.Count == 0 ||
+        passed != states.Count)
+    {
+        throw new InvalidOperationException(
+            "Compliance Entra capability persistence live validation failed.");
+    }
+
+    return;
+}
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
             "--migrate-tenants",
             StringComparison.OrdinalIgnoreCase)))
 {
@@ -1836,6 +2228,11 @@ app.MapOrganizationsEndpoints();
 
 
 // Authentication endpoints
+Arty.Api.Endpoints.ApplicationUserSyncConfigurationEndpoints.MapApplicationUserSyncConfigurationEndpoints(app);
+Arty.Api.Endpoints.ApplicationUserSynchronizationEndpoints.MapApplicationUserSynchronizationEndpoints(app);
+Arty.Api.Endpoints.ApplicationUserSyncSourceEndpoints.MapApplicationUserSyncSourceEndpoints(app);
+Arty.Api.Endpoints.ApplicationUserSyncPreviewEndpoints.MapApplicationUserSyncPreviewEndpoints(app);
+Arty.Api.Endpoints.ApplicationUserDirectoryEndpoints.MapApplicationUserDirectoryEndpoints(app);
 app.MapAuthEndpoints();
 
 

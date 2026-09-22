@@ -1,3 +1,5 @@
+import ArtyActionButton from '../../../../components/actions/ArtyActionButton'
+import { WorkspaceSettingsAction } from '../../../settings/WorkspaceSettingsNavigation'
 import {
   useCallback,
   useEffect,
@@ -9,7 +11,6 @@ import {
 import {
   Alert,
   Box,
-  Button,
   Card,
   CardContent,
   Chip,
@@ -581,6 +582,7 @@ export default function
                 variant="outlined"
               />
             )}
+            <WorkspaceSettingsAction workspaceKey="compliance-operations" />
           </Stack>
         </Stack>
 
@@ -638,7 +640,7 @@ export default function
               Overview
             </Typography>
 
-            <Button
+            <ArtyActionButton intent="navigate"
               onClick={() =>
                 navigate(
                   '/compliance/inventory',
@@ -650,9 +652,9 @@ export default function
               }}
             >
               Asset Inventory
-            </Button>
+            </ArtyActionButton>
 
-            <Button
+            <ArtyActionButton intent="navigate"
               onClick={() =>
                 navigate(
                   '/compliance/change-reviews',
@@ -664,9 +666,9 @@ export default function
               }}
             >
               Change Review Center
-            </Button>
+            </ArtyActionButton>
 
-            <Button
+            <ArtyActionButton intent="navigate"
               onClick={() =>
                 navigate(
                   '/compliance/scheduled-reviews',
@@ -678,23 +680,10 @@ export default function
               }}
             >
               Scheduled Review Center
-            </Button>
+            </ArtyActionButton>
 
-            <Button
-              onClick={() =>
-                navigate(
-                  '/compliance/settings',
-                )
-              }
-              sx={{
-                minHeight:
-                  40,
-              }}
-            >
-              Settings
-            </Button>
 
-            <Button
+            <ArtyActionButton intent="navigate"
               onClick={() =>
                 scrollTo(
                   'compliance-findings-poam',
@@ -706,9 +695,9 @@ export default function
               }}
             >
               Findings / POA&amp;M
-            </Button>
+            </ArtyActionButton>
 
-            <Button
+            <ArtyActionButton intent="navigate"
               onClick={() =>
                 scrollTo(
                   'compliance-vulnerability-management',
@@ -720,7 +709,7 @@ export default function
               }}
             >
               Vulnerability Management
-            </Button>
+            </ArtyActionButton>
           </Stack>
         </Paper>
 
@@ -1009,7 +998,7 @@ export default function
                       .capabilities
                       .canViewPoam
                   ) && (
-                    <Button
+                    <ArtyActionButton intent="open"
                       variant="outlined"
                       onClick={() =>
                         navigate(
@@ -1018,7 +1007,7 @@ export default function
                       }
                     >
                       Open Findings / POA&amp;M
-                    </Button>
+                    </ArtyActionButton>
                   )}
                 </Stack>
 

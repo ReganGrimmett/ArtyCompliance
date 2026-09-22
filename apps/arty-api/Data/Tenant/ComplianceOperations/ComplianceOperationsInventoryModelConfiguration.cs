@@ -791,6 +791,10 @@ public static class ComplianceOperationsInventoryModelConfiguration
                 entity.Property(x => x.IdempotencyKey)
                     .HasMaxLength(200)
                     .IsRequired();
+                    entity.Property(
+                            x =>
+                                x.CapabilityLimitationCode)
+                        .HasMaxLength(250);
 
                 entity.Property(x => x.AccessPath)
                     .HasMaxLength(50);

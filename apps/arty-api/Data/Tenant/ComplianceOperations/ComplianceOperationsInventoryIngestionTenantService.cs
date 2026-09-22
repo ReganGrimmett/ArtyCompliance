@@ -283,6 +283,24 @@ await ReevaluateServiceAccountsAfterReconciliationAsync(
         var now =
             DateTime.UtcNow;
 
+        var capabilityLimitationCode =
+            string.IsNullOrWhiteSpace(
+                command.CapabilityLimitationCode)
+                ? null
+                : command.CapabilityLimitationCode.Trim();
+
+        if (
+            capabilityLimitationCode is not null &&
+            capabilityLimitationCode.Length > 250)
+        {
+            throw Invalid(
+                "compliance.inventory.sync.capability_limitation_invalid",
+                "Capability limitation codes cannot exceed 250 characters.");
+        }
+
+        run.CapabilityLimitationCode =
+            capabilityLimitationCode;
+
         if (
             !string.IsNullOrWhiteSpace(
                 command.CursorValue))
@@ -349,9 +367,12 @@ await ReevaluateServiceAccountsAfterReconciliationAsync(
             null;
 
         if (
-            run.Mode is
-                ComplianceOperationsSyncModes.Full or
-                ComplianceOperationsSyncModes.Manual)
+            command.ReconciliationCompleted &&
+            (
+                run.Mode is
+                    ComplianceOperationsSyncModes.Full or
+                    ComplianceOperationsSyncModes.Manual
+            ))
         {
             health.LastReconciliationAtUtc =
                 now;
@@ -1188,56 +1209,165 @@ await ReevaluateServiceAccountAfterPersistenceAsync(
                         cancellationToken);
         }
 
-        var changed =
-            created ||
-            !string.Equals(
-                user.AggregateFingerprint,
-                fingerprint,
-                StringComparison.Ordinal) ||
-            user.IsDeleted;
+        var displayName =
+            payload.DisplayName.Trim();
 
-        if (changed)
+        var userPrincipalName =
+            NormalizeOptional(
+                payload.UserPrincipalName);
+
+        var email =
+            NormalizeOptional(
+                payload.Email);
+
+        var userType =
+            NormalizeOrDefault(
+                payload.UserType,
+                "Unknown");
+
+        var status =
+            NormalizeOrDefault(
+                payload.Status,
+                "Unknown");
+
+        var department =
+            NormalizeOptional(
+                payload.Department);
+
+        var sourceCreatedAtUtc =
+            NormalizeOptionalUtc(
+                payload.SourceCreatedAtUtc);
+
+        var observedLastSignInAtUtc =
+            NormalizeOptionalUtc(
+                payload.LastSignInAtUtc);
+
+        var observedLastNonInteractiveSignInAtUtc =
+            NormalizeOptionalUtc(
+                payload.LastNonInteractiveSignInAtUtc);
+
+        /*
+         * signInActivity is a historical-last-activity signal. A delta
+         * payload that omitted the property must never clear a previously
+         * collected value, and even an authoritative observation must not
+         * move the stored last-activity timestamp backwards.
+         */
+        var effectiveLastSignInAtUtc =
+            payload.SignInActivityObserved
+                ? MaxOptionalUtc(
+                    user.LastSignInAtUtc,
+                    observedLastSignInAtUtc)
+                : user.LastSignInAtUtc;
+
+        var effectiveLastNonInteractiveSignInAtUtc =
+            payload.SignInActivityObserved
+                ? MaxOptionalUtc(
+                    user.LastNonInteractiveSignInAtUtc,
+                    observedLastNonInteractiveSignInAtUtc)
+                : user.LastNonInteractiveSignInAtUtc;
+
+        /*
+         * User observations can legitimately alternate between enriched
+         * Full/Manual payloads and lean Delta payloads. Compare canonical
+         * fields instead of the raw observation fingerprint so the
+         * enrichment shape itself cannot create false user revisions.
+         */
+        var userFieldsChanged =
+            created ||
+            user.IsDeleted ||
+            !string.Equals(
+                user.DisplayName,
+                displayName,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                user.UserPrincipalName,
+                userPrincipalName,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                user.Email,
+                email,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                user.UserType,
+                userType,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                user.Status,
+                status,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                user.Department,
+                department,
+                StringComparison.Ordinal) ||
+            user.SourceCreatedAtUtc !=
+                sourceCreatedAtUtc ||
+            user.LastSignInAtUtc !=
+                effectiveLastSignInAtUtc ||
+            user.LastNonInteractiveSignInAtUtc !=
+                effectiveLastNonInteractiveSignInAtUtc;
+
+        if (userFieldsChanged)
         {
             user.DisplayName =
-                payload.DisplayName.Trim();
+                displayName;
 
             user.UserPrincipalName =
-                NormalizeOptional(
-                    payload.UserPrincipalName);
+                userPrincipalName;
 
             user.Email =
-                NormalizeOptional(
-                    payload.Email);
+                email;
 
             user.UserType =
-                NormalizeOrDefault(
-                    payload.UserType,
-                    "Unknown");
+                userType;
 
             user.Status =
-                NormalizeOrDefault(
-                    payload.Status,
-                    "Unknown");
+                status;
 
             user.Department =
-                NormalizeOptional(
-                    payload.Department);
+                department;
 
             user.LastSignInAtUtc =
-                NormalizeOptionalUtc(
-                    payload.LastSignInAtUtc);
+                effectiveLastSignInAtUtc;
 
             user.LastNonInteractiveSignInAtUtc =
-                NormalizeOptionalUtc(
-                    payload.LastNonInteractiveSignInAtUtc);
+                effectiveLastNonInteractiveSignInAtUtc;
 
             user.SourceCreatedAtUtc =
-                NormalizeOptionalUtc(
-                    payload.SourceCreatedAtUtc);
+                sourceCreatedAtUtc;
 
             user.IsDeleted =
                 false;
+        }
 
+        user.LastObservedAtUtc =
+            Max(
+                user.LastObservedAtUtc,
+                observedAtUtc);
+
+        var licensesChanged =
+            await ReconcileUserLicensesAsync(
+                command,
+                user.Id,
+                payload.Licenses,
+                observedAtUtc,
+                cancellationToken);
+
+        if (payload.ServiceAccountSignalsObserved)
+        {
+            await ApplyServiceAccountCandidateSignalsAsync(
+                command.TargetOrganizationId,
+                user.Id,
+                payload.ServiceAccountSignals,
+                binding.Id,
+                cancellationToken);
+        }
+
+        var changed =
+            userFieldsChanged ||
+            licensesChanged;
+
+        if (changed)
+        {
             user.AggregateFingerprint =
                 fingerprint;
 
@@ -1253,25 +1383,6 @@ await ReevaluateServiceAccountAfterPersistenceAsync(
                 Guid.NewGuid();
         }
 
-        user.LastObservedAtUtc =
-            Max(
-                user.LastObservedAtUtc,
-                observedAtUtc);
-
-        await ReconcileUserLicensesAsync(
-            command,
-            user.Id,
-            payload.Licenses,
-            observedAtUtc,
-            cancellationToken);
-
-        await ApplyServiceAccountCandidateSignalsAsync(
-            command.TargetOrganizationId,
-            user.Id,
-            payload.ServiceAccountSignals,
-            binding.Id,
-            cancellationToken);
-
         return new(
             user.Id,
             created,
@@ -1280,7 +1391,7 @@ await ReevaluateServiceAccountAfterPersistenceAsync(
             false);
     }
 
-    private async Task ReconcileUserLicensesAsync(
+    private async Task<bool> ReconcileUserLicensesAsync(
         AcceptComplianceSourceObservationCommand command,
         Guid userId,
         IReadOnlyList<
@@ -1326,6 +1437,9 @@ await ReevaluateServiceAccountAfterPersistenceAsync(
                 .ToHashSet(
                     StringComparer.Ordinal);
 
+        var changed =
+            false;
+
         foreach (var existing in current)
         {
             if (
@@ -1338,6 +1452,9 @@ await ReevaluateServiceAccountAfterPersistenceAsync(
 
                 existing.LastObservedAtUtc =
                     observedAtUtc;
+
+                changed =
+                    true;
             }
         }
 
@@ -1345,6 +1462,23 @@ await ReevaluateServiceAccountAfterPersistenceAsync(
         {
             var sourceLicenseId =
                 payload.SourceLicenseId.Trim();
+
+            var skuId =
+                NormalizeOptional(
+                    payload.SkuId);
+
+            var skuPartNumber =
+                NormalizeOptional(
+                    payload.SkuPartNumber);
+
+            var displayName =
+                NormalizeOptional(
+                    payload.DisplayName);
+
+            var state =
+                NormalizeOrDefault(
+                    payload.State,
+                    "Assigned");
 
             var existing =
                 current.SingleOrDefault(
@@ -1381,24 +1515,44 @@ await ReevaluateServiceAccountAfterPersistenceAsync(
                 _db.Set<ComplianceUserLicense>()
                     .Add(
                         existing);
+
+                changed =
+                    true;
+            }
+            else if (
+                !string.Equals(
+                    existing.SkuId,
+                    skuId,
+                    StringComparison.Ordinal) ||
+                !string.Equals(
+                    existing.SkuPartNumber,
+                    skuPartNumber,
+                    StringComparison.Ordinal) ||
+                !string.Equals(
+                    existing.DisplayName,
+                    displayName,
+                    StringComparison.Ordinal) ||
+                !string.Equals(
+                    existing.State,
+                    state,
+                    StringComparison.Ordinal) ||
+                !existing.IsCurrent)
+            {
+                changed =
+                    true;
             }
 
             existing.SkuId =
-                NormalizeOptional(
-                    payload.SkuId);
+                skuId;
 
             existing.SkuPartNumber =
-                NormalizeOptional(
-                    payload.SkuPartNumber);
+                skuPartNumber;
 
             existing.DisplayName =
-                NormalizeOptional(
-                    payload.DisplayName);
+                displayName;
 
             existing.State =
-                NormalizeOrDefault(
-                    payload.State,
-                    "Assigned");
+                state;
 
             existing.IsCurrent =
                 true;
@@ -1406,6 +1560,8 @@ await ReevaluateServiceAccountAfterPersistenceAsync(
             existing.LastObservedAtUtc =
                 observedAtUtc;
         }
+
+        return changed;
     }
 
     private async Task<ProjectionResult>
@@ -3086,6 +3242,25 @@ await ReevaluateServiceAccountAfterPersistenceAsync(
             ? EnsureUtc(
                 value.Value)
             : null;
+    }
+
+    private static DateTime? MaxOptionalUtc(
+        DateTime? left,
+        DateTime? right)
+    {
+        if (!left.HasValue)
+        {
+            return right;
+        }
+
+        if (!right.HasValue)
+        {
+            return left;
+        }
+
+        return left.Value >= right.Value
+            ? left
+            : right;
     }
 
     private static DateTime EnsureUtc(
