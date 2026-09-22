@@ -276,7 +276,10 @@ public sealed class ComplianceOperationsUserDetailReadService
                         value.SourceLicenseId,
                         value.SkuId,
                         value.SkuPartNumber,
-                        value.DisplayName,
+                        value.DisplayName ??
+                            value.SkuPartNumber ??
+                            value.SkuId ??
+                            value.SourceLicenseId,
                         value.State,
                         value.LastObservedAtUtc))
             .ToArray();

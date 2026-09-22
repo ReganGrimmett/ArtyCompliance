@@ -1488,6 +1488,19 @@ await ReevaluateServiceAccountAfterPersistenceAsync(
                             sourceLicenseId,
                             StringComparison.Ordinal));
 
+            var effectiveSkuId =
+                skuId ??
+                existing?.SkuId;
+
+            var effectiveSkuPartNumber =
+                skuPartNumber ??
+                existing?.SkuPartNumber;
+
+            var effectiveDisplayName =
+                displayName ??
+                existing?.DisplayName ??
+                effectiveSkuPartNumber;
+
             if (existing is null)
             {
                 existing =
@@ -1522,15 +1535,15 @@ await ReevaluateServiceAccountAfterPersistenceAsync(
             else if (
                 !string.Equals(
                     existing.SkuId,
-                    skuId,
+                    effectiveSkuId,
                     StringComparison.Ordinal) ||
                 !string.Equals(
                     existing.SkuPartNumber,
-                    skuPartNumber,
+                    effectiveSkuPartNumber,
                     StringComparison.Ordinal) ||
                 !string.Equals(
                     existing.DisplayName,
-                    displayName,
+                    effectiveDisplayName,
                     StringComparison.Ordinal) ||
                 !string.Equals(
                     existing.State,
@@ -1543,13 +1556,13 @@ await ReevaluateServiceAccountAfterPersistenceAsync(
             }
 
             existing.SkuId =
-                skuId;
+                effectiveSkuId;
 
             existing.SkuPartNumber =
-                skuPartNumber;
+                effectiveSkuPartNumber;
 
             existing.DisplayName =
-                displayName;
+                effectiveDisplayName;
 
             existing.State =
                 state;

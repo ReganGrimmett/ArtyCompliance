@@ -1141,6 +1141,124 @@ public sealed class ComplianceEntraCollectorsTests
             StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Users_collector_enriches_license_metadata_when_permission_is_approved()
+    {
+        var skuId =
+            Guid.Parse(
+                "11111111-1111-1111-1111-111111111111");
+
+        var collector =
+            UsersCollector(
+                out var handler,
+                EmptyCollection(),
+                $$"""
+                {
+                  "value": [
+                    {
+                      "id": "tenant-sku-1",
+                      "skuId": "{{skuId:D}}",
+                      "skuPartNumber": "M365_BUSINESS_PREMIUM"
+                    }
+                  ]
+                }
+                """,
+                $$"""
+                {
+                  "value": [
+                    {
+                      "id": "user-license-friendly",
+                      "displayName": "License Friendly User",
+                      "userPrincipalName": "license-friendly@example.test",
+                      "userType": "Member",
+                      "accountEnabled": true,
+                      "assignedLicenses": [
+                        {
+                          "skuId": "{{skuId:D}}"
+                        }
+                      ]
+                    }
+                  ],
+                  "@odata.deltaLink":
+                    "https://graph.microsoft.com/v1.0/users/delta?$deltatoken=license-friendly"
+                }
+                """);
+
+        var sink =
+            new CapturingSink();
+
+        var result =
+            await collector.CollectAsync(
+                Context(
+                    sink,
+                    ComplianceOperationsSyncModes.Full,
+                    connection:
+                        Connection(
+                            approvedScopes:
+                            [
+                                "User.Read.All",
+                                "AuditLog.Read.All",
+                                "LicenseAssignment.Read.All"
+                            ])));
+
+        var observation =
+            Assert.Single(
+                sink.Observations);
+
+        var payload =
+            Deserialize<ComplianceUserObservationPayload>(
+                observation.NormalizedPayloadJson);
+
+        var license =
+            Assert.Single(
+                payload.Licenses);
+
+        Assert.Equal(
+            "M365_BUSINESS_PREMIUM",
+            license.SkuPartNumber);
+
+        Assert.Equal(
+            "M365_BUSINESS_PREMIUM",
+            license.DisplayName);
+
+        Assert.Null(
+            result.CapabilityLimitationCode);
+
+        Assert.Contains(
+            handler.Requests,
+            request =>
+                request.AbsolutePath.EndsWith(
+                    "/subscribedSkus",
+                    StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Users_collector_reports_license_metadata_limitation_without_broadening_permissions()
+    {
+        var collector =
+            UsersCollector(
+                out var handler,
+                EmptyCollection(),
+                EmptyDelta(
+                    "https://graph.microsoft.com/v1.0/users/delta?$deltatoken=no-license-metadata"));
+
+        var result =
+            await collector.CollectAsync(
+                Context(
+                    new CapturingSink(),
+                    ComplianceOperationsSyncModes.Full));
+
+        Assert.Equal(
+            "compliance.entra.licenses.metadata_permission_not_configured",
+            result.CapabilityLimitationCode);
+
+        Assert.DoesNotContain(
+            handler.Requests,
+            request =>
+                request.AbsolutePath.EndsWith(
+                    "/subscribedSkus",
+                    StringComparison.Ordinal));
+    }
     private static ComplianceEntraUsersCollector
         UsersCollector(
             out QueueHandler handler,

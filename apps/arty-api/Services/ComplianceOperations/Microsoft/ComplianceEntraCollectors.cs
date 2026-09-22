@@ -570,6 +570,23 @@ public sealed class ComplianceEntraUsersCollector
     private const string SignInActivityUri =
         "/v1.0/users?$select=id,signInActivity&$top=500";
 
+    private const string SubscribedSkusUri =
+        "/v1.0/subscribedSkus?$select=id,skuId,skuPartNumber";
+
+    private const string LicenseMetadataPermission =
+        "LicenseAssignment.Read.All";
+
+    private const string LicenseMetadataLimitationCode =
+        "compliance.entra.licenses.metadata_permission_not_configured";
+
+    private static readonly IReadOnlyCollection<string>
+        LicenseMetadataPermissions =
+            Array.AsReadOnly(
+                new[]
+                {
+                    LicenseMetadataPermission
+                });
+
     /*
      * The cursor kind is versioned because Microsoft Graph delta tokens
      * retain the original query shape. Pre-Step240M user cursors were
@@ -620,6 +637,19 @@ public sealed class ComplianceEntraUsersCollector
             signInActivity =
                 null;
 
+        IReadOnlyDictionary<string, LicenseMetadataSnapshot>?
+            licenseMetadata =
+                null;
+
+        var licenseMetadataApproved =
+            CanCollectLicenseMetadata(
+                context.Connection);
+
+        var capabilityLimitationCode =
+            licenseMetadataApproved
+                ? null
+                : LicenseMetadataLimitationCode;
+
         /*
          * Full/Manual reconciliation enriches every user with the
          * supported /users signInActivity projection. Delta/Event stays
@@ -636,6 +666,14 @@ public sealed class ComplianceEntraUsersCollector
                 await LoadSignInActivityAsync(
                     context,
                     cancellationToken);
+
+            if (licenseMetadataApproved)
+            {
+                licenseMetadata =
+                    await LoadLicenseMetadataAsync(
+                        context,
+                        cancellationToken);
+            }
         }
 
         var start =
@@ -773,6 +811,18 @@ public sealed class ComplianceEntraUsersCollector
                                     continue;
                                 }
 
+                                LicenseMetadataSnapshot?
+                                    metadata =
+                                        null;
+
+                                if (licenseMetadata is not null)
+                                {
+                                    _ =
+                                        licenseMetadata.TryGetValue(
+                                            skuId,
+                                            out metadata);
+                                }
+
                                 licenses.Add(
                                     new()
                                     {
@@ -781,6 +831,12 @@ public sealed class ComplianceEntraUsersCollector
 
                                         SkuId =
                                             skuId,
+
+                                        SkuPartNumber =
+                                            metadata?.SkuPartNumber,
+
+                                        DisplayName =
+                                            metadata?.SkuPartNumber,
 
                                         State =
                                             "Assigned"
@@ -884,8 +940,69 @@ public sealed class ComplianceEntraUsersCollector
 
         return new(
             UsersDeltaCursorKind,
-            delta.AbsoluteUri);
+            delta.AbsoluteUri,
+            CapabilityLimitationCode:
+                capabilityLimitationCode);
     }
+
+    private async Task<IReadOnlyDictionary<
+        string,
+        LicenseMetadataSnapshot>>
+        LoadLicenseMetadataAsync(
+            ComplianceMicrosoftCollectorContext context,
+            CancellationToken cancellationToken)
+    {
+        var result =
+            new Dictionary<string, LicenseMetadataSnapshot>(
+                StringComparer.OrdinalIgnoreCase);
+
+        await ComplianceEntraCollectorSupport
+            .WalkCollectionAsync(
+                _graph,
+                context.Connection,
+                LicenseMetadataPermissions,
+                context.Execution,
+                ComplianceEntraCollectorSupport
+                    .GraphUri(
+                        context.Connection,
+                        SubscribedSkusUri),
+                (
+                    item,
+                    _) =>
+                {
+                    var skuId =
+                        ComplianceEntraCollectorSupport
+                            .OptionalString(
+                                item,
+                                "skuId");
+
+                    var skuPartNumber =
+                        ComplianceEntraCollectorSupport
+                            .OptionalString(
+                                item,
+                                "skuPartNumber");
+
+                    if (
+                        skuId is not null &&
+                        skuPartNumber is not null)
+                    {
+                        result[skuId] =
+                            new(
+                                skuPartNumber);
+                    }
+
+                    return Task.CompletedTask;
+                },
+                cancellationToken);
+
+        return result;
+    }
+
+    private static bool CanCollectLicenseMetadata(
+        ComplianceMicrosoftResolvedConnection connection) =>
+        connection.ApprovedScopes.Contains(
+            LicenseMetadataPermission,
+            StringComparer.OrdinalIgnoreCase);
 
     private async Task<IReadOnlyDictionary<
         string,
@@ -1041,6 +1158,9 @@ public sealed class ComplianceEntraUsersCollector
 
         return cursorUri;
     }
+
+    private sealed record LicenseMetadataSnapshot(
+        string SkuPartNumber);
 
     private sealed record SignInActivitySnapshot(
         DateTime? LastSignInAtUtc,
