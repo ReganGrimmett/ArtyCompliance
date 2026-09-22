@@ -1,3 +1,5 @@
+import ArtyActionButton from '../../../../components/actions/ArtyActionButton'
+import { useComplianceWorkspace } from '../../context/ComplianceOperationsWorkspaceContext'
 import {
   useCallback,
   useEffect,
@@ -1516,6 +1518,7 @@ function ListSurface(
 
 export default function
   ComplianceOperationsInventoryWorkspacePage() {
+  const { refreshVersion: workspaceRefreshVersion, refresh: refreshWorkspaceStatus } = useComplianceWorkspace()
   const navigate =
     useNavigate()
 
@@ -1647,6 +1650,7 @@ export default function
           activeScopeKey,
           queryKey,
           refreshVersion,
+          workspaceRefreshVersion,
         ].join(
           '|',
         )
@@ -1973,21 +1977,18 @@ export default function
               Compliance Overview
             </Button>
 
-            <Button
-              variant="contained"
-              onClick={() =>
-                setRefreshVersion(
-                  value =>
-                    value +
-                    1,
-                )
-              }
-              disabled={
-                !requestKey
-              }
+            <ArtyActionButton
+              intent="refresh"
+              tooltip="Reload persisted Arty inventory without contacting external sources."
+              onClick={() => {
+                setRefreshVersion(value => value + 1)
+                refreshWorkspaceStatus()
+              }}
+              disabled={!requestKey}
+              loading={loading}
             >
               Refresh
-            </Button>
+            </ArtyActionButton>
           </Stack>
         </Stack>
 

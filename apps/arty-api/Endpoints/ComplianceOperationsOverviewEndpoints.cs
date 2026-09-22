@@ -20,6 +20,7 @@ public static class
             .RequirePermission(
                 P.Workspace.View);
 
+        app.MapComplianceOperationsWorkspaceRuntimeEndpoints();
         return app;
     }
 

@@ -343,6 +343,10 @@ public sealed class
                                 targetOrganizationId &&
                             value.SourceKey ==
                                 rule.SourceKey &&
+                            value.ConnectionId ==
+                                rule.ConnectionId &&
+                            value.ConnectionVersionId ==
+                                rule.ConnectionVersionId &&
                             (
                                 value.Mode ==
                                     ComplianceOperationsSyncModes

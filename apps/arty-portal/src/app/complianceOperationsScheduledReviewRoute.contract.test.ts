@@ -1,3 +1,6 @@
+import r3ChromeSource from '../features/compliance/components/workspace/ComplianceOperationsWorkspaceChrome.tsx?raw'
+import r3LayoutSource from '../components/layout/AppLayout.tsx?raw'
+
 import {
   describe,
   expect,
@@ -56,18 +59,16 @@ describe(
     it(
       'adds Scheduled Review Center to persistent Compliance Operations navigation',
       () => {
-        expect(
-          workspaceSource,
-        ).toContain(
-          'Scheduled Review Center',
-        )
-
-        expect(
-          workspaceSource,
-        ).toContain(
-          "'/compliance/scheduled-reviews'",
-        )
-      },
+    expect(workspaceSource).toContain('useComplianceWorkspace')
+            const start = r3ChromeSource.indexOf('{can(P.scheduledReviewsView) &&')
+            expect(start).toBeGreaterThanOrEqual(0)
+            const end = r3ChromeSource.indexOf('</ArtyActionButton>', start)
+            expect(end).toBeGreaterThan(start)
+            const action = r3ChromeSource.slice(start, end)
+            expect(action).toContain("navigate('/compliance/scheduled-reviews')")
+            expect(action).toMatch(/>\s*Scheduled reviews\s*$/)
+            expect(r3LayoutSource).toMatch(/<ComplianceOperationsWorkspaceChrome\b[^>]*>[\s\S]*?<Outlet\b[^>]*\/>[\s\S]*?<\/ComplianceOperationsWorkspaceChrome>/)
+  },
     )
 
     it(

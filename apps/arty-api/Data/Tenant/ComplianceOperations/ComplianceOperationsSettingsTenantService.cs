@@ -230,6 +230,7 @@ public sealed class ComplianceOperationsSettingsTenantService
 
         if (
             ConfigurationJsonSemanticallyEquals(
+                sectionKey,
                 current.ConfigurationJson,
                 normalizedConfigurationJson)
         )
@@ -314,6 +315,7 @@ public sealed class ComplianceOperationsSettingsTenantService
     }
 
     private static bool ConfigurationJsonSemanticallyEquals(
+        string sectionKey,
         string persistedJson,
         string normalizedJson)
     {
@@ -324,6 +326,26 @@ public sealed class ComplianceOperationsSettingsTenantService
         using var normalizedDocument =
             JsonDocument.Parse(
                 normalizedJson);
+
+        // Adding the default banner policy to an older Alert Rules document
+        // must not create a synthetic settings update, event or audit entry.
+        if (
+            string.Equals(sectionKey, ComplianceOperationsSettingsSectionKeys.AlertRules,
+                StringComparison.Ordinal) &&
+            persistedDocument.RootElement.ValueKind == JsonValueKind.Object &&
+            normalizedDocument.RootElement.ValueKind == JsonValueKind.Object &&
+            !persistedDocument.RootElement.TryGetProperty("pendingChangeBannerScope", out _) &&
+            normalizedDocument.RootElement.TryGetProperty("pendingChangeBannerScope", out var nextScope) &&
+            nextScope.ValueKind == JsonValueKind.String &&
+            string.Equals(nextScope.GetString(), CompliancePendingChangeBannerScopes.Workspace,
+                StringComparison.Ordinal))
+        {
+            var compatible = System.Text.Json.Nodes.JsonNode.Parse(normalizedJson)!.AsObject();
+            compatible.Remove("pendingChangeBannerScope");
+            using var compatibleDocument = JsonDocument.Parse(compatible.ToJsonString());
+            return JsonElement.DeepEquals(
+                persistedDocument.RootElement, compatibleDocument.RootElement);
+        }
 
         return JsonElement.DeepEquals(
             persistedDocument.RootElement,

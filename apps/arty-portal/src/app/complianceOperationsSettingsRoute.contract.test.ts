@@ -1,3 +1,7 @@
+import r3ChromeSource from '../features/compliance/components/workspace/ComplianceOperationsWorkspaceChrome.tsx?raw'
+import r3LayoutSource from '../components/layout/AppLayout.tsx?raw'
+import r3NavigationSource from '../features/compliance/models/complianceOperationsWorkspaceGuiModel.ts?raw'
+
 import { describe, expect, it } from 'vitest'
 import routerSource from './router.tsx?raw'
 import workspaceSource from '../features/compliance/components/workspace/ComplianceOperationsWorkspacePage.tsx?raw'
@@ -17,16 +21,24 @@ describe('Compliance Operations settings routing contract', () => {
   })
 
   it('moves the settings entry into header actions, not the normal workspace navigation', () => {
-    expect(workspaceSource).toContain('<WorkspaceSettingsAction workspaceKey="compliance-operations" />')
-    const headerAction = workspaceSource.indexOf('<WorkspaceSettingsAction')
-    const navigation = workspaceSource.indexOf('aria-label="Compliance Operations workspace navigation"')
-    expect(headerAction).toBeLessThan(navigation)
-    const homeNav = workspaceSource.slice(navigation, workspaceSource.indexOf('</Paper>', navigation))
-    expect(homeNav).not.toContain('>Settings<')
-    expect(homeNav).not.toContain("'/compliance/settings'")
-    const settingsNav = settingsSource.indexOf('aria-label="Compliance Operations workspace navigation"')
-    expect(settingsSource.slice(settingsNav, settingsSource.indexOf('</Paper>', settingsNav)))
-      .not.toMatch(/>\s*Settings\s*</)
+    expect(workspaceSource).not.toContain('<WorkspaceSettingsAction')
+            expect(r3ChromeSource).toContain('<WorkspaceSettingsAction workspaceKey="compliance-operations" />')
+            const navigation = r3ChromeSource.indexOf('aria-label="Compliance Operations workspace navigation"')
+            expect(navigation).toBeGreaterThanOrEqual(0)
+            const navigationEnd = r3ChromeSource.indexOf('</Box>', navigation)
+            expect(navigationEnd).toBeGreaterThan(navigation)
+            const headerAction = r3ChromeSource.indexOf('<WorkspaceSettingsAction')
+            expect(headerAction).toBeGreaterThan(navigationEnd)
+            const navigationBody = r3ChromeSource.slice(navigation, navigationEnd)
+            expect(navigationBody).not.toContain('WorkspaceSettingsAction')
+            expect(navigationBody).not.toMatch(/>\s*Settings\s*</)
+            expect(r3NavigationSource).not.toMatch(/\bkey:\s*['"]settings['"]/)
+            expect(r3NavigationSource).not.toContain("path: '/compliance/settings'")
+            const settingsNav = settingsSource.indexOf('aria-label="Compliance Operations workspace navigation"')
+            expect(settingsNav).toBeGreaterThanOrEqual(0)
+            expect(settingsSource.slice(settingsNav, settingsSource.indexOf('</Paper>', settingsNav)))
+              .not.toMatch(/>\s*Settings\s*</)
+            expect(r3LayoutSource).toMatch(/<ComplianceOperationsWorkspaceChrome\b[^>]*>[\s\S]*?<Outlet\b[^>]*\/>[\s\S]*?<\/ComplianceOperationsWorkspaceChrome>/)
   })
 
   it('registers main Settings through the same local editor without a parallel configuration store', () => {

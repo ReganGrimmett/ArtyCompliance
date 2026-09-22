@@ -1,3 +1,5 @@
+import CompliancePendingChangeBannerPolicyControl from './CompliancePendingChangeBannerPolicyControl'
+import { requestComplianceWorkspaceRefresh } from '../../models/complianceOperationsWorkspaceEvents'
 import {
   useEffect,
   useMemo,
@@ -2498,6 +2500,7 @@ function AlertRulesEditor(
     targetKind: string
     targetId: string
     sectionKey: string
+    canManage: boolean
     configuration: JsonObject
     onChange: (
       value: JsonObject,
@@ -2513,6 +2516,15 @@ function AlertRulesEditor(
 
   return (
     <Stack spacing={2}>
+      <SectionCard title="Pending change banner">
+        <CompliancePendingChangeBannerPolicyControl
+          value={props.configuration.pendingChangeBannerScope}
+          disabled={!props.canManage}
+          onChange={pendingChangeBannerScope => props.onChange({
+            ...props.configuration, pendingChangeBannerScope,
+          })}
+        />
+      </SectionCard>
       {rules.map(
         (
           rule,
@@ -3583,6 +3595,7 @@ function StructuredSection(
     targetKind: string
     targetId: string
     sectionKey: string
+    canManage: boolean
     configuration: JsonObject
     sourceKeys: string[]
     templates: ReviewTemplateOption[]
@@ -3645,6 +3658,7 @@ function StructuredSection(
     case 'alert-rules':
       return (
         <AlertRulesEditor
+          canManage={props.canManage}
           targetKind={
             props.targetKind
           }
@@ -4166,6 +4180,7 @@ ComplianceOperationsSettingsStructuredEditor(
         setNotice(
           'Settings saved successfully.',
         )
+        requestComplianceWorkspaceRefresh(props.targetKind, props.targetId)
       } catch (cause) {
         setError(
           complianceOperationsSettingsErrorMessage(
@@ -4309,6 +4324,7 @@ ComplianceOperationsSettingsStructuredEditor(
       ) : null}
 
       <StructuredSection
+        canManage={current.canManage && !saving}
         targetKind={
           props.targetKind
         }

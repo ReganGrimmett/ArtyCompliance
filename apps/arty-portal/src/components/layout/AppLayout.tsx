@@ -1,3 +1,6 @@
+import ComplianceOperationsWorkspaceProvider from '../../features/compliance/context/ComplianceOperationsWorkspaceProvider'
+import ComplianceOperationsWorkspaceChrome from '../../features/compliance/components/workspace/ComplianceOperationsWorkspaceChrome'
+import ComplianceOperationsSidebarNavigation from '../../features/compliance/components/workspace/ComplianceOperationsSidebarNavigation'
 import ApplicationUserAdministrationNavigation from '../../features/admin/users/ApplicationUserAdministrationNavigation'
 import WorkspaceSettingsProvider from '../../features/settings/WorkspaceSettingsProvider'
 import { useWorkspaceSettingsCatalog } from '../../features/settings/WorkspaceSettingsContext'
@@ -199,7 +202,7 @@ function AppLayoutContent() {
       ),
       context?.permissions,
       accountCapabilities,
-    ).filter(item => item.icon !== 'admin')
+    ).filter(item => item.icon !== 'admin' && item.path !== '/tasks' && item.path !== '/findings')
 
   const settingsVisible =
     navigationForPermissions(
@@ -408,6 +411,10 @@ function AppLayoutContent() {
 
       <List sx={{ px: 0.25 }}>
         {visibleNavigation.map(item => {
+          if (item.path === '/compliance') return (
+            <ComplianceOperationsSidebarNavigation key={item.path} collapsed={collapsed}
+              onNavigate={() => setMobileOpen(false)} />
+          )
           const selected =
             location.pathname === item.path
             || location.pathname.startsWith(
@@ -832,9 +839,9 @@ function AppLayoutContent() {
             },
           }}
         >
-          <Outlet
-            key={workspaceSessionKey ?? 'no-workspace'}
-          />
+          <ComplianceOperationsWorkspaceChrome key={workspaceSessionKey ?? 'no-workspace'}>
+            <Outlet key={workspaceSessionKey ?? 'no-workspace'} />
+          </ComplianceOperationsWorkspaceChrome>
           <GovernedRichTextReferenceContextualViewer />
         </Box>
       </Box>
@@ -845,7 +852,9 @@ function AppLayoutContent() {
 export default function AppLayout() {
   return (
     <WorkspaceSettingsProvider>
-      <AppLayoutContent />
+      <ComplianceOperationsWorkspaceProvider>
+        <AppLayoutContent />
+      </ComplianceOperationsWorkspaceProvider>
     </WorkspaceSettingsProvider>
   )
 }

@@ -83,6 +83,11 @@ public sealed class ComplianceAlertRuleDefinition
 
 public sealed class ComplianceAlertRulesConfiguration
 {
+    // Missing on older persisted JSON means the required workspace-wide default.
+    // Reads do not rewrite historical settings or increment their version.
+    public string PendingChangeBannerScope { get; set; } =
+        CompliancePendingChangeBannerScopes.Workspace;
+
     public List<ComplianceAlertRuleDefinition> Rules { get; set; } = [];
 }
 
@@ -909,6 +914,9 @@ public static class ComplianceOperationsSettingsSchema
         NormalizeAlertRules(
             ComplianceAlertRulesConfiguration value)
     {
+        CompliancePendingChangeBannerScopes.RequireValid(
+            value.PendingChangeBannerScope);
+
         RequireNotNull(
             value.Rules,
             "Alert rules");

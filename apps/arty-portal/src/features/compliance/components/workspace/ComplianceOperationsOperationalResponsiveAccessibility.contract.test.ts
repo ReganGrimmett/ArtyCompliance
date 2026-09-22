@@ -1,3 +1,5 @@
+import r3LayoutSource from '../../../../components/layout/AppLayout.tsx?raw'
+
 import {
   describe,
   expect,
@@ -39,19 +41,18 @@ describe(
             settings,
           ]
         ) {
-          expect(
-            source,
-          ).toContain(
-            'component="main"',
-          )
+          expect(source === overview ? r3LayoutSource : source).toContain('component="main"')
 
-          expect(
-            source,
-          ).toContain(
-            'aria-busy={',
-          )
+          expect(source).toContain(source === overview ? 'aria-busy={query.loading}' : 'aria-busy={')
         }
-      },
+
+    expect((r3LayoutSource.match(/component="main"/g) ?? []).length).toBe(1)
+    expect(overview).toContain('component="section"')
+    expect(overview).not.toContain('component="main"')
+    expect(overview).toContain('aria-label="Compliance Operations overview"')
+    expect(overview).toContain('aria-busy={query.loading}')
+    expect(r3LayoutSource).toMatch(/<ComplianceOperationsWorkspaceChrome\b[^>]*>[\s\S]*?<Outlet\b[^>]*\/>[\s\S]*?<\/ComplianceOperationsWorkspaceChrome>/)
+  },
     )
 
     it(

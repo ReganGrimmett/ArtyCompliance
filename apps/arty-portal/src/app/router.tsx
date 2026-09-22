@@ -1,3 +1,4 @@
+import ComplianceOperationsVulnerabilityWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsVulnerabilityWorkspacePage'
 import ApplicationUsersPage from '../features/admin/users/ApplicationUsersPage'
 import { SettingsHubRoute, RegisteredWorkspaceSettingsPage } from '../features/settings/WorkspaceSettingsNavigation'
 import {
@@ -327,6 +328,14 @@ export const router =
           ),
         },
 
+        {
+          path: 'compliance/vulnerabilities',
+          element: (
+            <PermissionRoute permission={artyPermissions.complianceVulnerabilityViewShell}>
+              <ComplianceOperationsVulnerabilityWorkspacePage />
+            </PermissionRoute>
+          ),
+        },
         {
           path: 'compliance/settings',
           element: (
