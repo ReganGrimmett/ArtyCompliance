@@ -145,6 +145,344 @@ public sealed class ApplicationUserSynchronizationService(
         }
     }
 
+    public async Task<ApplicationUserSynchronizationRunResult>
+        SynchronizeScheduledAsync(
+            Guid targetOrganizationId,
+            Guid sourceId,
+            Guid idempotencyKey,
+            CancellationToken cancellationToken = default)
+    {
+        if (
+            targetOrganizationId == Guid.Empty ||
+            sourceId == Guid.Empty ||
+            idempotencyKey == Guid.Empty)
+        {
+            throw Error(
+                400,
+                "scheduled_identity_invalid",
+                "Target, source, and operation identities are required for scheduled synchronization.");
+        }
+
+        /*
+         * Routine reconciliation is target-owned server work.
+         * It does not impersonate a currently signed-in administrator and
+         * does not use an external/delegated access grant. The immutable
+         * approved source version remains the authority for:
+         *   - Entra tenant/application identity,
+         *   - exact Microsoft connection version,
+         *   - initial Arty role and permission fingerprint.
+         *
+         * RequestedByUserId on the durable run retains the immutable
+         * source-version approver only as approval provenance. Security
+         * audit rows identify the execution as System and contain no
+         * interactive UserId.
+         */
+        const string reason =
+            "Routine server reconciliation of the approved Enterprise Application user source.";
+
+        var target =
+            new ApplicationUserDirectoryTarget(
+                "Organization",
+                targetOrganizationId);
+
+        RequireCleanUnitOfWork();
+
+        var source =
+            await RequiredSourceAsync(
+                targetOrganizationId,
+                sourceId,
+                cancellationToken);
+
+        var version =
+            await CurrentVersionAsync(
+                source,
+                cancellationToken);
+
+        if (!version.IsEnabled)
+        {
+            throw Error(
+                409,
+                "source_disabled",
+                "The approved synchronization source is disabled.");
+        }
+
+        var configuredApplicationText =
+            configuration["Entra:ClientId"];
+
+        if (
+            !Guid.TryParse(
+                configuredApplicationText,
+                out var configuredApplicationId) ||
+            configuredApplicationId == Guid.Empty ||
+            configuredApplicationId !=
+                source.EnterpriseApplicationId)
+        {
+            throw Error(
+                409,
+                "application_identity_mismatch",
+                "The approved Enterprise Application is not the application configured for Arty authentication.");
+        }
+
+        var systemContext =
+            await CreateScheduledSecurityContextAsync(
+                target,
+                version,
+                cancellationToken);
+
+        var fingerprint =
+            Fingerprint(
+                new
+                {
+                    Operation =
+                        "ScheduledSynchronize",
+
+                    TargetOrganizationId =
+                        targetOrganizationId,
+
+                    SourceId =
+                        sourceId,
+
+                    SourceVersionId =
+                        version.Id,
+
+                    SourceConcurrencyToken =
+                        source.ConcurrencyToken,
+
+                    IdempotencyKey =
+                        idempotencyKey
+                });
+
+        var replay =
+            await db.ApplicationUserSyncRuns
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    value =>
+                        value.SourceId ==
+                            sourceId &&
+                        value.IdempotencyKey ==
+                            idempotencyKey,
+                    cancellationToken);
+
+        if (replay is not null)
+        {
+            return Replay(
+                target,
+                replay,
+                fingerprint);
+        }
+
+        var validated =
+            await ValidateScheduledConfigurationAsync(
+                target,
+                source,
+                version,
+                systemContext,
+                cancellationToken);
+
+        await CloseStaleRunAsync(
+            target,
+            sourceId,
+            systemContext,
+            cancellationToken,
+            systemExecution:
+                true);
+
+        var run =
+            new ApplicationUserSyncRun
+            {
+                SourceId =
+                    sourceId,
+
+                TargetOrganizationId =
+                    targetOrganizationId,
+
+                SourceVersionId =
+                    version.Id,
+
+                SourceVersionNumber =
+                    version.VersionNumber,
+
+                SourceConcurrencyToken =
+                    source.ConcurrencyToken,
+
+                IdempotencyKey =
+                    idempotencyKey,
+
+                RequestFingerprint =
+                    fingerprint,
+
+                Status =
+                    ApplicationUserSyncRunStatuses
+                        .Running,
+
+                StartedAtUtc =
+                    DateTime.UtcNow,
+
+                /*
+                 * Approval provenance only. This is not an assertion that
+                 * the approver initiated the server-owned run.
+                 */
+                RequestedByUserId =
+                    version.ApprovedByUserId,
+
+                ActorOrganizationId =
+                    null,
+
+                AccessPath =
+                    "System",
+
+                Designation =
+                    "ScheduledEnterpriseApplicationSync",
+
+                AccessGrantId =
+                    null,
+
+                Reason =
+                    reason
+            };
+
+        db.ApplicationUserSyncRuns.Add(
+            run);
+
+        try
+        {
+            await db.SaveChangesAsync(
+                cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            db.ChangeTracker.Clear();
+
+            var raced =
+                await db.ApplicationUserSyncRuns
+                    .AsNoTracking()
+                    .SingleOrDefaultAsync(
+                        value =>
+                            value.SourceId ==
+                                sourceId &&
+                            value.IdempotencyKey ==
+                                idempotencyKey,
+                        cancellationToken);
+
+            if (raced is not null)
+            {
+                return Replay(
+                    target,
+                    raced,
+                    fingerprint);
+            }
+
+            throw;
+        }
+
+        try
+        {
+            var previewRequest =
+                new ApplicationUserSyncPreviewRequest(
+                    source.IdentityProviderId,
+                    source.EnterpriseApplicationId,
+                    version.ConnectionId,
+                    version.ConnectionVersionId);
+
+            var preview =
+                await previews.PreviewScheduledAsync(
+                    target,
+                    previewRequest,
+                    cancellationToken);
+
+            ValidatePreview(
+                preview,
+                target,
+                source,
+                version);
+
+            db.ChangeTracker.Clear();
+
+            var latestSource =
+                await RequiredSourceAsync(
+                    targetOrganizationId,
+                    sourceId,
+                    cancellationToken);
+
+            if (
+                latestSource.ConcurrencyToken !=
+                    source.ConcurrencyToken ||
+                latestSource.CurrentVersionNumber !=
+                    version.VersionNumber)
+            {
+                throw Error(
+                    409,
+                    "source_changed",
+                    "The approved source changed during scheduled synchronization.");
+            }
+
+            var latestVersion =
+                await CurrentVersionAsync(
+                    latestSource,
+                    cancellationToken);
+
+            if (
+                !latestVersion.IsEnabled ||
+                latestVersion.Id !=
+                    version.Id)
+            {
+                throw Error(
+                    409,
+                    "source_changed",
+                    "The approved source changed during scheduled synchronization.");
+            }
+
+            var latestSystemContext =
+                await CreateScheduledSecurityContextAsync(
+                    target,
+                    latestVersion,
+                    cancellationToken);
+
+            var lastValidation =
+                await ValidateScheduledConfigurationAsync(
+                    target,
+                    latestSource,
+                    latestVersion,
+                    latestSystemContext,
+                    cancellationToken);
+
+            if (
+                lastValidation.RoleFingerprint !=
+                    validated.RoleFingerprint ||
+                lastValidation.ConnectionFingerprint !=
+                    validated.ConnectionFingerprint ||
+                lastValidation.AuthorityStamp !=
+                    validated.AuthorityStamp)
+            {
+                throw Error(
+                    409,
+                    "source_dependency_changed",
+                    "Source authority, role, or connection changed during scheduled synchronization.");
+            }
+
+            return await ApplyAsync(
+                target,
+                latestSource,
+                latestVersion,
+                run.Id,
+                preview,
+                latestSystemContext,
+                cancellationToken,
+                systemExecution:
+                    true);
+        }
+        catch (Exception exception)
+        {
+            await FailRunAsync(
+                run.Id,
+                systemContext,
+                exception,
+                systemExecution:
+                    true);
+
+            throw;
+        }
+    }
     public async Task<ApplicationUserSynchronizationHealthResult> HealthAsync(
         ApplicationUserDirectoryTarget target, Guid sourceId,
         CancellationToken cancellationToken = default)
@@ -194,7 +532,8 @@ public sealed class ApplicationUserSynchronizationService(
         Guid runId,
         ApplicationUserSyncPreviewResult preview,
         ActiveSecurityContext current,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool systemExecution = false)
     {
         IDbContextTransaction? transaction = null;
         if (db.Database.IsRelational())
@@ -409,7 +748,8 @@ public sealed class ApplicationUserSynchronizationService(
 
             db.SecurityAuditEvents.Add(Audit(current, target.Id, run,
                 SecurityAuditOutcomes.Succeeded,
-                $"SourceId={source.Id:D};RunId={run.Id:D};CreatedUsers={createdUsers};CreatedMemberships={createdMemberships};RemovedMemberships={removedMemberships}."));
+                $"SourceId={source.Id:D};RunId={run.Id:D};CreatedUsers={createdUsers};CreatedMemberships={createdMemberships};RemovedMemberships={removedMemberships}.",
+                systemExecution));
             await db.SaveChangesAsync(cancellationToken);
             if (transaction is not null) await transaction.CommitAsync(cancellationToken);
             return Project(target, run, false);
@@ -505,12 +845,65 @@ public sealed class ApplicationUserSynchronizationService(
         removedMemberships++;
     }
 
+    private async Task<ActiveSecurityContext>
+        CreateScheduledSecurityContextAsync(
+            ApplicationUserDirectoryTarget target,
+            ApplicationUserSyncSourceVersion version,
+            CancellationToken cancellationToken)
+    {
+        var permissions =
+            await db.ArtyRoles
+                .AsNoTracking()
+                .Where(
+                    role =>
+                        role.Id ==
+                            version.InitialRoleId)
+                .SelectMany(
+                    role =>
+                        role.RolePermissions
+                            .Select(
+                                value =>
+                                    value.Permission.Name))
+                .ToArrayAsync(
+                    cancellationToken);
+
+        return new ActiveSecurityContext(
+            version.ApprovedByUserId,
+            target.Id,
+            target.Id,
+            null,
+            AccessPath.DirectMember,
+            null,
+            null,
+            permissions
+                .Where(
+                    value =>
+                        !string.IsNullOrWhiteSpace(
+                            value))
+                .ToHashSet(
+                    StringComparer.Ordinal));
+    }
+    private Task<ValidatedConfiguration>
+        ValidateScheduledConfigurationAsync(
+            ApplicationUserDirectoryTarget target,
+            ApplicationUserSyncSource source,
+            ApplicationUserSyncSourceVersion version,
+            ActiveSecurityContext current,
+            CancellationToken cancellationToken) =>
+        ValidateConfigurationAsync(
+            target,
+            source,
+            version,
+            current,
+            cancellationToken,
+            systemExecution: true);
     private async Task<ValidatedConfiguration> ValidateConfigurationAsync(
         ApplicationUserDirectoryTarget target,
         ApplicationUserSyncSource source,
         ApplicationUserSyncSourceVersion version,
         ActiveSecurityContext current,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool systemExecution = false)
     {
         var authority = await db.OrganizationIdentityProviders.AsNoTracking().SingleOrDefaultAsync(value =>
             value.Id == source.IdentityProviderId && value.OrganizationId == target.Id &&
@@ -543,8 +936,17 @@ public sealed class ApplicationUserSynchronizationService(
         if (roleFingerprint != version.RolePermissionsFingerprint || role.Name != version.InitialRoleName)
             throw Error(409, "role_changed", "The approved initial Arty role changed after source approval.");
 
-        var connection = await connections.ResolveAsync(target.Id, version.ConnectionId,
-            version.ConnectionVersionId, cancellationToken);
+        var connection = systemExecution
+            ? await connections.ResolveForScheduledSynchronizationAsync(
+                target.Id,
+                version.ConnectionId,
+                version.ConnectionVersionId,
+                cancellationToken)
+            : await connections.ResolveAsync(
+                target.Id,
+                version.ConnectionId,
+                version.ConnectionVersionId,
+                cancellationToken);
         var cloud = ComplianceMicrosoftRuntimeRules.ResolveCloud(connection.CloudEnvironment);
         if (connection.TargetOrganizationId != target.Id || connection.DirectoryTenantId != tenantId ||
             connection.ConnectionId != version.ConnectionId || connection.ConnectionVersionId != version.ConnectionVersionId ||
@@ -579,7 +981,8 @@ public sealed class ApplicationUserSynchronizationService(
         ApplicationUserDirectoryTarget target,
         Guid sourceId,
         ActiveSecurityContext current,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool systemExecution = false)
     {
         var active = await db.ApplicationUserSyncRuns.SingleOrDefaultAsync(value =>
             value.SourceId == sourceId && value.Status == ApplicationUserSyncRunStatuses.Running,
@@ -593,11 +996,16 @@ public sealed class ApplicationUserSynchronizationService(
         active.FailureCode = "users.sync.stale_run";
         active.FailureMessage = "A previous synchronization did not complete and was closed as stale.";
         db.SecurityAuditEvents.Add(Audit(current, target.Id, active, SecurityAuditOutcomes.Failed,
-            $"SourceId={sourceId:D};RunId={active.Id:D};Code={active.FailureCode}."));
+            $"SourceId={sourceId:D};RunId={active.Id:D};Code={active.FailureCode}.",
+            systemExecution));
         await db.SaveChangesAsync(cancellationToken);
     }
 
-    private async Task FailRunAsync(Guid runId, ActiveSecurityContext issued, Exception exception)
+    private async Task FailRunAsync(
+        Guid runId,
+        ActiveSecurityContext issued,
+        Exception exception,
+        bool systemExecution = false)
     {
         try
         {
@@ -612,7 +1020,8 @@ public sealed class ApplicationUserSynchronizationService(
             run.FailureMessage = failure.Message;
             db.SecurityAuditEvents.Add(Audit(issued, run.TargetOrganizationId, run,
                 SecurityAuditOutcomes.Failed,
-                $"SourceId={run.SourceId:D};RunId={run.Id:D};Code={failure.Code}."));
+                $"SourceId={run.SourceId:D};RunId={run.Id:D};Code={failure.Code}.",
+                systemExecution));
             await db.SaveChangesAsync();
         }
         catch
@@ -714,17 +1123,28 @@ public sealed class ApplicationUserSynchronizationService(
         Guid targetId,
         ApplicationUserSyncRun run,
         string outcome,
-        string reason) => new()
+        string reason,
+        bool systemExecution = false) => new()
     {
         EventType = outcome == SecurityAuditOutcomes.Succeeded
             ? "users.synchronization.succeeded" : "users.synchronization.failed",
         Outcome = outcome,
-        UserId = current.UserId.ToString("D"),
+        UserId = systemExecution
+            ? null
+            : current.UserId.ToString("D"),
         TargetOrganizationId = targetId,
-        ActorOrganizationId = current.ActorOrganizationId,
-        AccessPath = current.AccessPath.ToString(),
-        Designation = current.Designation?.ToString(),
-        AccessGrantId = current.AccessGrantId,
+        ActorOrganizationId = systemExecution
+            ? null
+            : current.ActorOrganizationId,
+        AccessPath = systemExecution
+            ? "System"
+            : current.AccessPath.ToString(),
+        Designation = systemExecution
+            ? "ScheduledEnterpriseApplicationSync"
+            : current.Designation?.ToString(),
+        AccessGrantId = systemExecution
+            ? null
+            : current.AccessGrantId,
         Permission = ArtyPermissions.Users.Manage,
         Reason = reason,
         CorrelationId = run.IdempotencyKey.ToString("D"),

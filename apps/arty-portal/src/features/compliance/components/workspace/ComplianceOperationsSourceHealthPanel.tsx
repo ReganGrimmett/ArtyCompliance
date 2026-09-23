@@ -19,6 +19,10 @@ import {
 import {
   complianceDateLabel, complianceSourceLabel, complianceSourceStatusLabel,
 } from '../../models/complianceOperationsWorkspaceGuiModel'
+import {
+  complianceCapabilityLimitationPresentation,
+  complianceSourceFailurePresentation,
+} from '../../models/complianceSourceOperationalPresentation'
 
 const sourceHelp = {
   name: 'Source collection and freshness',
@@ -106,12 +110,15 @@ function SourceHealthPanel() {
       }
       setSelected(null)
       runtime.refresh()
-    } catch {
+    } catch (caught) {
       if (!stillCurrent()) return
+      const failure =
+        complianceSourceFailurePresentation(
+          caught,
+          dispatched,
+        )
       setFailed(true)
-      setMessage(dispatched
-        ? 'The synchronization outcome could not be confirmed. Refresh source health, then use Sync to retry the same retained request. No automatic retry was issued.'
-        : 'The synchronization request could not be safely retained. No external request was started.')
+      setMessage(failure.message)
       setSelected(null)
       runtime.refresh()
     } finally {
@@ -171,9 +178,30 @@ function SourceHealthPanel() {
                 {' '}Last failure: {complianceDateLabel(source.lastFailureAtUtc)}.
               </Alert>}
               {source.capabilityLimitationCodes.length > 0 && <Alert severity="info">
-                {source.capabilityLimitationCodes.length} source-reported capability limitation(s). This does not by itself indicate a failed connection.
-                {technical && source.capabilityLimitationCodes.map(code =>
-                  <Typography key={code} component="div" variant="body2" sx={{ overflowWrap: 'anywhere', mt: 0.5 }}>{code}</Typography>)}
+                <Stack spacing={0.75}>
+                  {source.capabilityLimitationCodes.map(code => {
+                    const capability =
+                      complianceCapabilityLimitationPresentation(
+                        code,
+                      )
+
+                    return (
+                      <Box key={code}>
+                        <Typography component="div" variant="body2" sx={{ fontWeight: 700 }}>
+                          {capability.title}
+                        </Typography>
+                        <Typography component="div" variant="body2">
+                          {capability.detail}
+                        </Typography>
+                        {technical && (
+                          <Typography component="div" variant="caption" sx={{ overflowWrap: 'anywhere', mt: 0.25 }}>
+                            Technical code: {code}
+                          </Typography>
+                        )}
+                      </Box>
+                    )
+                  })}
+                </Stack>
               </Alert>}
               {!source.isConfigured && <Typography variant="body2" color="text.secondary">
                 Configure an approved connection in Data Sources before requesting collection.

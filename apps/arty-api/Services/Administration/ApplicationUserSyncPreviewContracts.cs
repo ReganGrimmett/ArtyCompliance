@@ -114,4 +114,11 @@ public interface IApplicationUserSyncConnectionResolver
     Task<ComplianceMicrosoftResolvedConnection> ResolveAsync(
         Guid targetOrganizationId, Guid connectionId, Guid connectionVersionId,
         CancellationToken cancellationToken);
+
+    Task<ComplianceMicrosoftResolvedConnection>
+        ResolveForScheduledSynchronizationAsync(
+            Guid targetOrganizationId,
+            Guid connectionId,
+            Guid connectionVersionId,
+            CancellationToken cancellationToken);
 }

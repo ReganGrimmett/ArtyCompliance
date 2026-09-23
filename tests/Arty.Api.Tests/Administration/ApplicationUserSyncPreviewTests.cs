@@ -513,6 +513,82 @@ public sealed class ApplicationUserSyncPreviewTests
             (await f.Directory.RequireManagementAsync(target)).TargetOrganizationId);
     }
 
+    [Fact]
+    public async Task Scheduled_preview_uses_server_owned_execution_without_interactive_user()
+    {
+        await using var f = await ServiceFixture.Create();
+
+        f.ClearInteractiveContext();
+
+        var result =
+            await f.Service.PreviewScheduledAsync(
+                f.Target,
+                f.Request);
+
+        Assert.Single(result.Users);
+        Assert.Equal(0, f.Connections.InteractiveCalls);
+        Assert.True(f.Connections.ScheduledCalls >= 2);
+        Assert.NotEmpty(f.Graph.Executions);
+
+        Assert.All(
+            f.Graph.Executions,
+            execution =>
+            {
+                Assert.Equal(
+                    f.Organization.Id,
+                    execution.TargetOrganizationId);
+
+                Assert.Null(
+                    execution.RequestedByUserId);
+
+                Assert.Null(
+                    execution.ActorOrganizationId);
+
+                Assert.Equal(
+                    "System",
+                    execution.AccessPath);
+
+                Assert.Equal(
+                    "ScheduledEnterpriseApplicationSync",
+                    execution.Designation);
+
+                Assert.Null(
+                    execution.AccessGrantId);
+            });
+    }
+
+    [Fact]
+    public async Task Reader_rejects_ambiguous_userless_execution_context()
+    {
+        var f =
+            new GraphFixture();
+
+        var execution =
+            new ComplianceMicrosoftExecutionContext(
+                f.Connection.TargetOrganizationId,
+                null,
+                null,
+                null,
+                null,
+                null);
+
+        var error =
+            await Assert.ThrowsAsync<ApplicationUserDirectoryException>(
+                () =>
+                    new ApplicationUserAssignmentReader(f)
+                        .ReadAsync(
+                            f.Connection,
+                            execution,
+                            f.ApplicationId,
+                            _ => Task.CompletedTask));
+
+        Assert.Equal(
+            "users.sync.preview.request_invalid",
+            error.Code);
+
+        Assert.Empty(
+            f.Requests);
+    }
     private sealed class GraphFixture : IApplicationUserAssignmentPages
     {
         public Guid ApplicationId { get; } = Guid.NewGuid();
@@ -525,6 +601,7 @@ public sealed class ApplicationUserSyncPreviewTests
         public List<JsonElement> Profiles { get; } = [];
         public Dictionary<Guid, JsonElement[]> Members { get; } = [];
         public List<Uri> Requests { get; } = [];
+        public List<ComplianceMicrosoftExecutionContext> Executions { get; } = [];
         public Func<Uri, int, ComplianceMicrosoftGraphPage?>? Override { get; set; }
         public Func<Task>? AfterRead { get; set; }
         public ComplianceMicrosoftResolvedConnection Connection { get; set; }
@@ -587,6 +664,7 @@ public sealed class ApplicationUserSyncPreviewTests
         {
             cancellationToken.ThrowIfCancellationRequested();
             Requests.Add(uri);
+            Executions.Add(execution);
             var page = Override?.Invoke(uri, Requests.Count);
             if (page is null)
             {
@@ -610,16 +688,37 @@ public sealed class ApplicationUserSyncPreviewTests
     private sealed class FakeConnections(GraphFixture graph) : IApplicationUserSyncConnectionResolver
     {
         public ComplianceMicrosoftResolvedConnection? Value { get; set; }
-        public int Calls { get; private set; }
+        public int InteractiveCalls { get; private set; }
+        public int ScheduledCalls { get; private set; }
+        public int Calls => InteractiveCalls + ScheduledCalls;
         public bool ChangeOnSecondResolution { get; set; }
+
         public Task<ComplianceMicrosoftResolvedConnection> ResolveAsync(
             Guid targetOrganizationId, Guid connectionId, Guid connectionVersionId,
             CancellationToken cancellationToken)
         {
-            Calls++;
+            InteractiveCalls++;
+            return Task.FromResult(Current());
+        }
+
+        public Task<ComplianceMicrosoftResolvedConnection>
+            ResolveForScheduledSynchronizationAsync(
+                Guid targetOrganizationId,
+                Guid connectionId,
+                Guid connectionVersionId,
+                CancellationToken cancellationToken)
+        {
+            ScheduledCalls++;
+            return Task.FromResult(Current());
+        }
+
+        private ComplianceMicrosoftResolvedConnection Current()
+        {
             var connection = Value ?? graph.Connection;
-            return Task.FromResult(ChangeOnSecondResolution && Calls > 1
-                ? connection with { ConnectionFingerprint = "changed" } : connection);
+
+            return ChangeOnSecondResolution && Calls > 1
+                ? connection with { ConnectionFingerprint = "changed" }
+                : connection;
         }
     }
 
@@ -713,6 +812,12 @@ public sealed class ApplicationUserSyncPreviewTests
             _accessor.HttpContext!.User = new ClaimsPrincipal(new ClaimsIdentity(claims, "Test"));
         }
 
+        public void ClearInteractiveContext()
+        {
+            _accessor.HttpContext!.User =
+                new ClaimsPrincipal(
+                    new ClaimsIdentity());
+        }
         public async Task DelegateActor(bool actorManage)
         {
             if (!actorManage)

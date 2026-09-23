@@ -24,10 +24,26 @@ public sealed class ApplicationUserAssignmentReader(
         ArgumentNullException.ThrowIfNull(connection);
         ArgumentNullException.ThrowIfNull(execution);
         ArgumentNullException.ThrowIfNull(verifyAuthority);
+        var interactiveExecution =
+            execution.RequestedByUserId.HasValue &&
+            execution.RequestedByUserId.Value != Guid.Empty;
+
+        var scheduledSystemExecution =
+            !execution.RequestedByUserId.HasValue &&
+            !execution.ActorOrganizationId.HasValue &&
+            string.Equals(
+                execution.AccessPath,
+                "System",
+                StringComparison.Ordinal) &&
+            string.Equals(
+                execution.Designation,
+                "ScheduledEnterpriseApplicationSync",
+                StringComparison.Ordinal) &&
+            !execution.AccessGrantId.HasValue;
+
         if (applicationId == Guid.Empty || connection.TargetOrganizationId == Guid.Empty ||
             execution.TargetOrganizationId != connection.TargetOrganizationId ||
-            !execution.RequestedByUserId.HasValue ||
-            execution.RequestedByUserId == Guid.Empty)
+            (!interactiveExecution && !scheduledSystemExecution))
             throw Error(400, "request_invalid", "A valid application and target execution context are required.");
         if (_limits.MaximumPages < 1 || _limits.MaximumUsers < 1 ||
             _limits.MaximumAssignments < 1 || _limits.MaximumOrigins < 1)

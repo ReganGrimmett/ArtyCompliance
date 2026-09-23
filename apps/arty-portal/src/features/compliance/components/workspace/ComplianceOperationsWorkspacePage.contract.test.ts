@@ -14,9 +14,15 @@ describe('Compliance Operations shell and Overview GUI contract', () => {
     expect(metric).toContain('<SettingHelp')
     expect(metric).toContain('<CardActionArea')
   })
-  it('uses shared persistent workspace navigation instead of another local copy', () => {
-    expect(chrome).toContain('Compliance Operations workspace navigation')
-    expect(chrome).toContain("position: 'sticky'")
+  it('keeps only the pending-change alert persistent while workspace navigation scrolls normally', () => {
+    const stickyIndex = chrome.indexOf('data-testid="compliance-pending-change-sticky"')
+    const stickyCloseIndex = chrome.indexOf('</Box>', stickyIndex)
+    const navigationIndex = chrome.indexOf('Compliance Operations workspace navigation')
+
+    expect(stickyIndex).toBeGreaterThanOrEqual(0)
+    expect(chrome.slice(stickyIndex, stickyCloseIndex)).toContain("position: 'sticky'")
+    expect(stickyCloseIndex).toBeGreaterThan(stickyIndex)
+    expect(navigationIndex).toBeGreaterThan(stickyCloseIndex)
     expect(source).not.toContain('component="nav"')
   })
   it('uses read-authorized pending categories without restricting the alert to approvers', () => {

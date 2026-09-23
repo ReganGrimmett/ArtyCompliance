@@ -583,6 +583,15 @@ public sealed class ApplicationUserSyncSourceTests
                 Array.Empty<ApplicationUserSyncPreviewItem>());
             return Transform?.Invoke(value) ?? value;
         }
+
+        public Task<ApplicationUserSyncPreviewResult> PreviewScheduledAsync(
+            ApplicationUserDirectoryTarget target,
+            ApplicationUserSyncPreviewRequest request,
+            CancellationToken cancellationToken = default) =>
+            PreviewAsync(
+                target,
+                request,
+                cancellationToken);
     }
 
     private sealed class Connections : IApplicationUserSyncConnectionResolver
@@ -592,6 +601,18 @@ public sealed class ApplicationUserSyncSourceTests
         public Task<ComplianceMicrosoftResolvedConnection> ResolveAsync(
             Guid targetOrganizationId, Guid connectionId, Guid connectionVersionId, CancellationToken cancellationToken) =>
             Fail ? throw new InvalidOperationException("Synthetic connection failure.") : Task.FromResult(Value);
+
+        public Task<ComplianceMicrosoftResolvedConnection>
+            ResolveForScheduledSynchronizationAsync(
+                Guid targetOrganizationId,
+                Guid connectionId,
+                Guid connectionVersionId,
+                CancellationToken cancellationToken) =>
+            ResolveAsync(
+                targetOrganizationId,
+                connectionId,
+                connectionVersionId,
+                cancellationToken);
     }
 
     private sealed class Fixture : IAsyncDisposable

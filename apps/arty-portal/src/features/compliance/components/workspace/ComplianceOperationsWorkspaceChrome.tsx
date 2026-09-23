@@ -27,12 +27,21 @@ export default function ComplianceOperationsWorkspaceChrome({ children }: { chil
   const entries = complianceWorkspaceNavigation(runtime.access, runtime.scope)
   return (
     <Stack spacing={2.5} sx={{ minWidth: 0 }}>
+      <Box
+        data-testid="compliance-pending-change-sticky"
+        sx={{
+          position: 'sticky',
+          top: { xs: 56, md: 60, xl: 64 },
+          zIndex: 10,
+          minWidth: 0,
+        }}
+      >
+        <ComplianceOperationsPendingChangeBanner />
+      </Box>
       <Paper variant="outlined" sx={{
-        position: 'sticky', top: { xs: 56, md: 60, xl: 64 }, zIndex: 10,
         bgcolor: 'background.paper', p: { xs: 1, md: 1.5 }, minWidth: 0,
       }}>
         <Stack spacing={1.5}>
-          <ComplianceOperationsPendingChangeBanner />
           <Stack direction={{ xs: 'column', lg: 'row' }} spacing={1.5} sx={{ alignItems: { lg: 'center' } }}>
             <Box component="nav" aria-label="Compliance Operations workspace navigation"
               sx={{ display: 'flex', gap: 0.5, overflowX: 'auto', minWidth: 0, flex: 1, py: 0.5 }}>

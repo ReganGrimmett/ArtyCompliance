@@ -80,4 +80,8 @@ public interface IApplicationUserSyncPreviewService
         ApplicationUserDirectoryTarget target,
         ApplicationUserSyncPreviewRequest request,
         CancellationToken cancellationToken = default);
-}
+
+    Task<ApplicationUserSyncPreviewResult> PreviewScheduledAsync(
+        ApplicationUserDirectoryTarget target,
+        ApplicationUserSyncPreviewRequest request,
+        CancellationToken cancellationToken = default);}

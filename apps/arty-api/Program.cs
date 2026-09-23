@@ -1368,6 +1368,9 @@ builder.Services.AddScoped<
         .ComplianceEntraSourceSyncLiveValidationMaintenanceService>();
 builder.Services.AddScoped<
     Arty.Api.Services.ComplianceOperations
+        .ComplianceEntraSourceBindingRepairMaintenanceService>();
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations
         .ComplianceEntraCapabilityPersistenceLiveValidationMaintenanceService>();
 builder.Services.AddScoped<
     Arty.Api.Services.ComplianceOperations
@@ -1382,6 +1385,8 @@ builder.Services.AddScoped<Arty.Api.Services.Administration.IApplicationUserSync
 builder.Services.AddScoped<Arty.Api.Services.Administration.IApplicationUserSyncConfigurationCatalog, Arty.Api.Services.Administration.ApplicationUserSyncConfigurationCatalog>();
 builder.Services.AddScoped<Arty.Api.Services.Administration.ApplicationUserSyncConfigurationService>();
 builder.Services.AddScoped<Arty.Api.Services.Administration.ApplicationUserSynchronizationService>();
+builder.Services.AddScoped<Arty.Api.Services.Administration.ApplicationUserScheduledSynchronizationSweepService>();
+builder.Services.AddHostedService<Arty.Api.Services.Administration.ApplicationUserScheduledSynchronizationHostedService>();
 builder.Services.AddScoped<Arty.Api.Services.Administration.ApplicationUserSyncSourceService>();
 builder.Services.AddScoped<Arty.Api.Services.Administration.ApplicationUserSyncPreviewService>();
 builder.Services.AddScoped<Arty.Api.Services.Administration.ApplicationUserDirectoryService>();
@@ -1715,6 +1720,69 @@ if (
 
     Console.WriteLine(
         $"COMPLIANCE_ENTRA_SOURCE_SYNC_PROVISIONED|organization={result.OrganizationId:D}|connectionId={result.ConnectionId:D}|connectionVersionId={result.ConnectionVersionId:D}|connectionVersion={result.ConnectionVersionNumber}|settingsVersion={result.SettingsVersion}|connectionResolved={result.ConnectionResolved}|entraSourceBound={result.EntraSourceBound}");
+
+    return;
+}
+
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--run-application-user-sync-sweep",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var applicationUserSyncScope =
+        app.Services.CreateScope();
+
+    var applicationUserSyncSweep =
+        applicationUserSyncScope.ServiceProvider
+            .GetRequiredService<
+                Arty.Api.Services.Administration
+                    .ApplicationUserScheduledSynchronizationSweepService>();
+
+    var applicationUserSyncResult =
+        await applicationUserSyncSweep
+            .SweepAsync(
+                force:
+                    true);
+
+    Console.WriteLine(
+        $"APPLICATION_USER_SYNC_SWEEP|evaluated={applicationUserSyncResult.EvaluatedSources}|due={applicationUserSyncResult.DueSources}|succeeded={applicationUserSyncResult.SucceededSources}|replayed={applicationUserSyncResult.ReplayedSources}|failed={applicationUserSyncResult.FailedSources}");
+
+    if (applicationUserSyncResult.FailedSources > 0)
+    {
+        throw new InvalidOperationException(
+            "One or more approved Enterprise Application user sources failed routine synchronization.");
+    }
+
+    return;
+}
+
+if (
+    args.Any(argument =>
+        string.Equals(
+            argument,
+            "--repair-compliance-entra-source-current-binding",
+            StringComparison.OrdinalIgnoreCase)))
+{
+    using var repairScope =
+        app.Services.CreateScope();
+
+    var repair =
+        repairScope.ServiceProvider
+            .GetRequiredService<
+                Arty.Api.Services.ComplianceOperations
+                    .ComplianceEntraSourceBindingRepairMaintenanceService>();
+
+    var result =
+        await repair.RepairAsync(
+            Environment.GetEnvironmentVariable(
+                "ARTY_COMPLIANCE_LIVE_ENTRA_TENANT_ID"),
+            Environment.GetEnvironmentVariable(
+                "ARTY_COMPLIANCE_LIVE_OPERATOR_USER_ID"));
+
+    Console.WriteLine(
+        $"COMPLIANCE_ENTRA_SOURCE_BINDING_REPAIR|organization={result.OrganizationId:D}|connectionId={result.ConnectionId:D}|previousConnectionVersionId={result.PreviousConnectionVersionId:D}|currentConnectionVersionId={result.CurrentConnectionVersionId:D}|currentConnectionVersion={result.CurrentConnectionVersionNumber}|changed={result.BindingChanged}|settingsVersion={result.SettingsVersion}");
 
     return;
 }

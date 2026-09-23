@@ -213,6 +213,46 @@ public sealed class ApplicationUserSynchronizationServiceTests
         Assert.NotNull(health.FailureCode);
     }
 
+    [Fact]
+    public async Task Scheduled_synchronization_uses_server_owned_preview_entry_point()
+    {
+        await using var f =
+            await Fixture.Create();
+
+        f.Preview.Users =
+            new[]
+            {
+                f.User()
+            };
+
+        var interactiveCalls =
+            f.Preview.Calls;
+
+        var scheduledCalls =
+            f.Preview.ScheduledCalls;
+
+        var result =
+            await f.SyncService.SynchronizeScheduledAsync(
+                f.Organization.Id,
+                f.SourceId,
+                Guid.NewGuid());
+
+        Assert.Equal(
+            ApplicationUserSyncRunStatuses.Succeeded,
+            result.Status);
+
+        Assert.Equal(
+            interactiveCalls,
+            f.Preview.Calls);
+
+        Assert.Equal(
+            scheduledCalls + 1,
+            f.Preview.ScheduledCalls);
+
+        Assert.Equal(
+            1,
+            result.CreatedMembershipCount);
+    }
     private sealed class Accessor : IHttpContextAccessor
     {
         public HttpContext? HttpContext { get; set; } = new DefaultHttpContext();
@@ -225,25 +265,67 @@ public sealed class ApplicationUserSynchronizationServiceTests
         public bool AssignmentRequired { get; set; } = true;
         public IReadOnlyList<ApplicationUserSyncPreviewItem> Users { get; set; } = Array.Empty<ApplicationUserSyncPreviewItem>();
         public int Calls { get; private set; }
+        public int ScheduledCalls { get; private set; }
+
         public Task<ApplicationUserSyncPreviewResult> PreviewAsync(
             ApplicationUserDirectoryTarget target, ApplicationUserSyncPreviewRequest request,
             CancellationToken cancellationToken = default)
         {
             Calls++;
+            return Result(target, request);
+        }
+
+        public Task<ApplicationUserSyncPreviewResult> PreviewScheduledAsync(
+            ApplicationUserDirectoryTarget target, ApplicationUserSyncPreviewRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            ScheduledCalls++;
+            return Result(target, request);
+        }
+
+        private Task<ApplicationUserSyncPreviewResult> Result(
+            ApplicationUserDirectoryTarget target,
+            ApplicationUserSyncPreviewRequest request)
+        {
             var now = DateTime.UtcNow;
-            return Task.FromResult(new ApplicationUserSyncPreviewResult(target.Kind, target.Id,
-                request.IdentityProviderId, request.EnterpriseApplicationId, ServicePrincipalId,
-                ApplicationName, true, AssignmentRequired, request.ConnectionId, request.ConnectionVersionId,
-                now.AddMilliseconds(-10), now, 2, 1, 1, Users));
+
+            return Task.FromResult(
+                new ApplicationUserSyncPreviewResult(
+                    target.Kind,
+                    target.Id,
+                    request.IdentityProviderId,
+                    request.EnterpriseApplicationId,
+                    ServicePrincipalId,
+                    ApplicationName,
+                    true,
+                    AssignmentRequired,
+                    request.ConnectionId,
+                    request.ConnectionVersionId,
+                    now.AddMilliseconds(-10),
+                    now,
+                    2,
+                    1,
+                    1,
+                    Users));
         }
     }
 
     private sealed class Connections : IApplicationUserSyncConnectionResolver
     {
         public required ComplianceMicrosoftResolvedConnection Value { get; set; }
+
         public Task<ComplianceMicrosoftResolvedConnection> ResolveAsync(
             Guid targetOrganizationId, Guid connectionId, Guid connectionVersionId,
-            CancellationToken cancellationToken) => Task.FromResult(Value);
+            CancellationToken cancellationToken) =>
+            Task.FromResult(Value);
+
+        public Task<ComplianceMicrosoftResolvedConnection>
+            ResolveForScheduledSynchronizationAsync(
+                Guid targetOrganizationId,
+                Guid connectionId,
+                Guid connectionVersionId,
+                CancellationToken cancellationToken) =>
+            Task.FromResult(Value);
     }
 
     private sealed class Fixture : IAsyncDisposable
