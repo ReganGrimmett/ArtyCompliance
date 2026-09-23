@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import overview from './ComplianceOperationsWorkspacePage.tsx?raw'
+import navigationModel from '../../models/complianceOperationsWorkspaceGuiModel.ts?raw'
 import shell from '../../../../components/layout/AppLayout.tsx?raw'
 import chrome from './ComplianceOperationsWorkspaceChrome.tsx?raw'
 import editor from './ComplianceOperationsSettingsStructuredEditor.tsx?raw'
@@ -12,10 +14,13 @@ describe('Batch C shared GUI integration wiring', () => {
     expect(shell).toContain('<Outlet')
     expect(shell).toContain("item.path !== '/tasks' && item.path !== '/findings'")
   })
-  it('keeps Settings as an action and preserves the existing Scheduled Review route', () => {
-    expect(chrome).toContain('<WorkspaceSettingsAction workspaceKey="compliance-operations"')
-    expect(chrome).toContain("navigate('/compliance/scheduled-reviews')")
-    expect(chrome).toContain("position: 'sticky'")
+  it('keeps Settings in shared tools and Scheduled Reviews in Overview navigation', () => {
+    expect(chrome).toMatch(/<WorkspaceSettingsAction\s+workspaceKey="compliance-operations"/)
+    expect(overview).toContain('navigationEntries.map')
+    expect(navigationModel).toContain("key: 'scheduled-reviews'")
+    expect(navigationModel).toContain("path: '/compliance/scheduled-reviews'")
+    expect(chrome).not.toContain('aria-label="Compliance Operations workspace navigation"')
+    expect(chrome).not.toContain("position: 'sticky'")
   })
   it('uses the existing governed settings editor and emits a read refresh after save', () => {
     expect(editor).toContain('props.configuration.pendingChangeBannerScope')

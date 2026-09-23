@@ -135,6 +135,21 @@ function access(
 }
 
 function overviewResponse() {
+  const trend = {
+    currentCount:
+      10,
+    previousPeriodCount:
+      8,
+    absoluteDelta:
+      2,
+    percentageDelta:
+      25,
+    windowDays:
+      30,
+    baselineAtUtc:
+      '2026-08-20T12:00:00Z',
+  }
+
   return {
     evaluatedAtUtc:
       '2026-09-19T12:00:00Z',
@@ -174,6 +189,20 @@ function overviewResponse() {
       pendingChangeReviews:
         2,
     },
+    groups: {
+      totalGroups:
+        5,
+      securityEnabledGroups:
+        4,
+      dynamicGroups:
+        2,
+      roleAssignableGroups:
+        1,
+      privilegedGroups:
+        1,
+      pendingReviewGroups:
+        1,
+    },
     software: {
       totalProducts:
         20,
@@ -192,7 +221,117 @@ function overviewResponse() {
       excludedUsers:
         1,
       pendingChangeReviews:
-        0,
+        1,
+    },
+    dashboard: {
+      trends: {
+        users:
+          trend,
+        devices:
+          {
+            ...trend,
+            currentCount:
+              8,
+          },
+        groups:
+          {
+            ...trend,
+            currentCount:
+              5,
+          },
+        privilegedAccess:
+          {
+            ...trend,
+            currentCount:
+              3,
+          },
+        serviceAccounts:
+          {
+            ...trend,
+            currentCount:
+              4,
+          },
+        software:
+          {
+            ...trend,
+            currentCount:
+              20,
+          },
+      },
+      distribution: [
+        {
+          categoryKey:
+            'Users',
+          displayName:
+            'Users',
+          count:
+            10,
+        },
+        {
+          categoryKey:
+            'Devices',
+          displayName:
+            'Devices',
+          count:
+            8,
+        },
+        {
+          categoryKey:
+            'Groups',
+          displayName:
+            'Groups',
+          count:
+            5,
+        },
+      ],
+      changesLast30Days: [
+        {
+          dateUtc:
+            '2026-09-18T00:00:00Z',
+          changeCount:
+            2,
+        },
+        {
+          dateUtc:
+            '2026-09-19T00:00:00Z',
+          changeCount:
+            3,
+        },
+      ],
+      topSoftware: [
+        {
+          productId:
+            '30000000-0000-0000-0000-000000000020',
+          displayName:
+            'Microsoft 365 Apps',
+          publisher:
+            'Microsoft',
+          installationCount:
+            8,
+          deviceCount:
+            8,
+          governanceStatus:
+            'Authorized',
+        },
+      ],
+      recentActivity: [
+        {
+          changeReviewId:
+            '30000000-0000-0000-0000-000000000021',
+          friendlyNumber:
+            'CR-000021',
+          categoryKey:
+            'Users',
+          changeType:
+            'Modified',
+          title:
+            'User attributes changed',
+          status:
+            'Pending',
+          detectedAtUtc:
+            '2026-09-19T11:30:00Z',
+        },
+      ],
     },
     changeReviews:
       {},
@@ -202,7 +341,6 @@ function overviewResponse() {
       [],
   }
 }
-
 function listResponse() {
   return {
     summary: {

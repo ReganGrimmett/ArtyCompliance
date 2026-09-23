@@ -32,7 +32,12 @@ describe('Shared workspace settings integration', () => {
   it('uses shared semantic actions on the inspected Compliance Operations surfaces', () => {
     expect(home).toContain('<ArtyActionButton intent="navigate"')
     expect(local).toContain('<ArtyActionButton intent="back"')
-    expect(home).not.toMatch(/<Button[\s>]/)
+    expect(home).toContain(
+      'aria-label="Compliance Operations primary navigation"',
+    )
+    expect(home).toMatch(
+      /<Button[\s>]/,
+    )
     expect(local).not.toMatch(/<Button[\s>]/)
   })
   it('adds help without replacing the canonical editor or its concurrency binding', () => {

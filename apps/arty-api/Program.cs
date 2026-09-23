@@ -210,6 +210,7 @@ builder.Services.AddScoped<
 
 
 builder.Services.AddScoped<TenantMigrationService>();
+builder.Services.AddScoped<CanonicalOrganizationDataMigrationService>();
 builder.Services.AddScoped<TargetFriendlyNumberPreflightMaintenanceService>();
 builder.Services.AddScoped<
     CmmcCorrectedFrameworkActivationMaintenanceService>();
@@ -2096,17 +2097,17 @@ if (
     using var scope =
         app.Services.CreateScope();
 
-    var tenantMigrationService =
+    var canonicalMigrationService =
         scope.ServiceProvider
             .GetRequiredService<
-                TenantMigrationService>();
+                CanonicalOrganizationDataMigrationService>();
 
     var migratedCount =
-        await tenantMigrationService
+        await canonicalMigrationService
             .MigrateAllAsync();
 
     app.Logger.LogInformation(
-        "Tenant migration completed for {TenantCount} provisioned tenant database(s).",
+        "Canonical Organization data migration completed for {TenantCount} authoritative tenant context(s).",
         migratedCount);
 
     return;

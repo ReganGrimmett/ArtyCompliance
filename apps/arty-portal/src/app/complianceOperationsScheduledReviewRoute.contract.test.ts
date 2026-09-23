@@ -1,6 +1,6 @@
+import workspaceNavigationModelSource from '../features/compliance/models/complianceOperationsWorkspaceGuiModel.ts?raw'
+import overviewNavigationSource from '../features/compliance/components/workspace/ComplianceOperationsWorkspacePage.tsx?raw'
 import r3ChromeSource from '../features/compliance/components/workspace/ComplianceOperationsWorkspaceChrome.tsx?raw'
-import r3LayoutSource from '../components/layout/AppLayout.tsx?raw'
-
 import {
   describe,
   expect,
@@ -56,21 +56,47 @@ describe(
       },
     )
 
-    it(
-      'adds Scheduled Review Center to persistent Compliance Operations navigation',
-      () => {
-    expect(workspaceSource).toContain('useComplianceWorkspace')
-            const start = r3ChromeSource.indexOf('{can(P.scheduledReviewsView) &&')
-            expect(start).toBeGreaterThanOrEqual(0)
-            const end = r3ChromeSource.indexOf('</ArtyActionButton>', start)
-            expect(end).toBeGreaterThan(start)
-            const action = r3ChromeSource.slice(start, end)
-            expect(action).toContain("navigate('/compliance/scheduled-reviews')")
-            expect(action).toMatch(/>\s*Scheduled reviews\s*$/)
-            expect(r3LayoutSource).toMatch(/<ComplianceOperationsWorkspaceChrome\b[^>]*>[\s\S]*?<Outlet\b[^>]*\/>[\s\S]*?<\/ComplianceOperationsWorkspaceChrome>/)
-  },
+  it('adds Scheduled Reviews to the permission-aware Overview primary navigation', () => {
+    expect(workspaceSource).toContain(
+      'useComplianceWorkspace',
     )
 
+    expect(
+      workspaceNavigationModelSource,
+    ).toContain(
+      'if (can(P.scheduledReviewsView))',
+    )
+
+    expect(
+      workspaceNavigationModelSource,
+    ).toContain(
+      "key: 'scheduled-reviews'",
+    )
+
+    expect(
+      workspaceNavigationModelSource,
+    ).toContain(
+      "path: '/compliance/scheduled-reviews'",
+    )
+
+    expect(
+      overviewNavigationSource,
+    ).toContain(
+      'aria-label="Compliance Operations primary navigation"',
+    )
+
+    expect(
+      overviewNavigationSource,
+    ).toContain(
+      'navigationEntries.map',
+    )
+
+    expect(
+      r3ChromeSource,
+    ).not.toContain(
+      'aria-label="Compliance Operations workspace navigation"',
+    )
+  })
     it(
       'does not introduce a separate top-level Scheduled Reviews route',
       () => {

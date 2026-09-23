@@ -1338,6 +1338,54 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("compliance_group_owners", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceInventoryMetricSnapshot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CapturedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Devices")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Groups")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PrivilegedUsers")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ServiceAccounts")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Software")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SourceSyncRunId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Users")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SourceSyncRunId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_compliance_inventory_metric_snapshot_sync_run");
+
+                    b.HasIndex("TargetOrganizationId", "CapturedAtUtc")
+                        .HasDatabaseName("IX_compliance_inventory_metric_snapshot_target_capture");
+
+                    b.ToTable("compliance_inventory_metric_snapshots", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_compliance_inventory_metric_snapshot_counts", "\"Users\" >= 0 AND \"Devices\" >= 0 AND \"Groups\" >= 0 AND \"PrivilegedUsers\" >= 0 AND \"ServiceAccounts\" >= 0 AND \"Software\" >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceNormalizedChange", b =>
                 {
                     b.Property<Guid>("Id")
@@ -15349,6 +15397,15 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceUser", null)
                         .WithMany()
                         .HasForeignKey("ComplianceUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceInventoryMetricSnapshot", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSourceSyncRun", null)
+                        .WithMany()
+                        .HasForeignKey("SourceSyncRunId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

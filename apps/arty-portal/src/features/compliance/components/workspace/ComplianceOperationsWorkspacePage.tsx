@@ -1,4 +1,4 @@
-import { Alert, Box, Paper, Skeleton, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, Paper, Skeleton, Stack, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import ArtyActionButton from '../../../../components/actions/ArtyActionButton'
 import type { SettingHelpMetadata } from '../../../../components/settings/SettingHelp'
@@ -10,7 +10,7 @@ import { useComplianceOperationsRead } from '../../hooks/useComplianceOperations
 import { canComplianceOperation } from '../../security/complianceOperationsAccess'
 import { complianceOperationsPermissions as P } from '../../security/complianceOperationsPermissions'
 import { pendingChangeReviewPath } from '../../models/complianceOperationsAttentionModel'
-import { complianceDateLabel, complianceInventoryMetricPath } from '../../models/complianceOperationsWorkspaceGuiModel'
+import { complianceDateLabel, complianceInventoryMetricPath, complianceWorkspaceNavigation } from '../../models/complianceOperationsWorkspaceGuiModel'
 import type { ComplianceInventoryArea } from '../../models/complianceOperationsInventoryWorkspaceModel'
 import ComplianceOperationsMetricCard from './ComplianceOperationsMetricCard'
 import ComplianceOperationsSourceHealthPanel from './ComplianceOperationsSourceHealthPanel'
@@ -50,6 +50,7 @@ export default function ComplianceOperationsWorkspacePage() {
     getComplianceOperationsOverview, allowed, runtime.refreshVersion)
   const overview = query.data
   const softwareReviews = overview ? softwareReviewCount(overview) : null
+  const navigationEntries = complianceWorkspaceNavigation(runtime.access, runtime.scope)
   return (
     <Box component="section" aria-label="Compliance Operations overview" aria-busy={query.loading} sx={{ width: '100%', minWidth: 0 }}>
       <Stack spacing={3}>
@@ -58,11 +59,59 @@ export default function ComplianceOperationsWorkspacePage() {
             <Typography variant="h4" component="h1" sx={{ fontWeight: 800 }}>Compliance Operations</Typography>
             <Typography color="text.secondary" sx={{ mt: 0.5 }}>{runtime.access?.targetName ?? 'Active workspace'}</Typography>
           </Box>
-          <ArtyActionButton intent="refresh" loading={query.loading} disabled={!allowed}
-            onClick={runtime.refresh} tooltip="Reload the latest persisted Arty overview. No external source is contacted.">
-            Refresh
-          </ArtyActionButton>
         </Stack>
+        <Paper
+          component="nav"
+          variant="outlined"
+          aria-label="Compliance Operations primary navigation"
+          sx={{
+            px: 1,
+            py: 1,
+            bgcolor: 'background.paper',
+            overflowX: 'auto',
+          }}
+        >
+          <Stack
+            direction="row"
+            spacing={0.5}
+            sx={{
+              minWidth: 'max-content',
+            }}
+          >
+            {navigationEntries.map(entry => (
+              <Button
+                key={entry.key}
+                variant={
+                  entry.key === 'overview'
+                    ? 'contained'
+                    : 'text'
+                }
+                disabled={!entry.enabled}
+                title={
+                  entry.enabled
+                    ? undefined
+                    : entry.unavailableReason
+                }
+                aria-current={
+                  entry.key === 'overview'
+                    ? 'page'
+                    : undefined
+                }
+                onClick={() =>
+                  navigate(
+                    entry.path,
+                  )
+                }
+                sx={{
+                  minHeight: 40,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {entry.label}
+              </Button>
+            ))}
+          </Stack>
+        </Paper>
         {!allowed && !runtime.loading && <Alert severity="info">Inventory overview access is not available for the current workspace.</Alert>}
         {query.error && <Alert severity="error">{query.error}</Alert>}
         {query.loading && !overview && allowed && <Skeleton variant="rounded" height={190} />}

@@ -61,6 +61,88 @@ export type ComplianceOperationsInventoryServiceAccountsSummary = {
   pendingChangeReviews: number | null
 }
 
+export type ComplianceOperationsInventoryGroupsSummary = {
+  totalGroups: number
+  securityEnabledGroups: number
+  dynamicGroups: number
+  roleAssignableGroups: number
+  privilegedGroups: number | null
+  pendingReviewGroups: number | null
+}
+
+export type ComplianceOperationsInventoryMetricTrend = {
+  currentCount: number
+  previousPeriodCount: number | null
+  absoluteDelta: number | null
+  percentageDelta: number | null
+  windowDays: number
+  baselineAtUtc: string | null
+}
+
+export type ComplianceOperationsInventoryTrendSummary = {
+  users:
+    ComplianceOperationsInventoryMetricTrend
+    | null
+  devices:
+    ComplianceOperationsInventoryMetricTrend
+    | null
+  groups:
+    ComplianceOperationsInventoryMetricTrend
+    | null
+  privilegedAccess:
+    ComplianceOperationsInventoryMetricTrend
+    | null
+  serviceAccounts:
+    ComplianceOperationsInventoryMetricTrend
+    | null
+  software:
+    ComplianceOperationsInventoryMetricTrend
+    | null
+}
+
+export type ComplianceOperationsInventoryDistributionItem = {
+  categoryKey: string
+  displayName: string
+  count: number
+}
+
+export type ComplianceOperationsInventoryDailyChangeSummary = {
+  dateUtc: string
+  changeCount: number
+}
+
+export type ComplianceOperationsInventoryTopSoftwareSummary = {
+  productId: string
+  displayName: string
+  publisher: string | null
+  installationCount: number
+  deviceCount: number | null
+  governanceStatus: string
+}
+
+export type ComplianceOperationsInventoryRecentActivitySummary = {
+  changeReviewId: string
+  friendlyNumber: string
+  categoryKey: string
+  changeType: string
+  title: string
+  status: string
+  detectedAtUtc: string
+}
+
+export type ComplianceOperationsInventoryDashboardAnalytics = {
+  trends:
+    ComplianceOperationsInventoryTrendSummary
+  distribution:
+    readonly ComplianceOperationsInventoryDistributionItem[]
+  changesLast30Days:
+    readonly ComplianceOperationsInventoryDailyChangeSummary[]
+  topSoftware:
+    readonly ComplianceOperationsInventoryTopSoftwareSummary[]
+  recentActivity:
+    readonly ComplianceOperationsInventoryRecentActivitySummary[]
+}
+
 export type ComplianceOperationsInventoryOverviewResponse = {
   evaluatedAtUtc: string
   currentAsOfUtc: string | null
@@ -73,12 +155,17 @@ export type ComplianceOperationsInventoryOverviewResponse = {
   devices:
     ComplianceOperationsInventoryDevicesSummary
     | null
+  groups:
+    ComplianceOperationsInventoryGroupsSummary
+    | null
   software:
     ComplianceOperationsInventorySoftwareSummary
     | null
   serviceAccounts:
     ComplianceOperationsInventoryServiceAccountsSummary
     | null
+  dashboard:
+    ComplianceOperationsInventoryDashboardAnalytics
   changeReviews:
     JsonObject
     | null
@@ -89,7 +176,6 @@ export type ComplianceOperationsInventoryOverviewResponse = {
     readonly JsonObject[]
     | null
 }
-
 export type ComplianceOperationsInventoryListResponse = {
   summary: JsonObject
   items: readonly JsonObject[]
@@ -294,6 +380,292 @@ function serviceAccountSummary(
   )
 }
 
+function signedInteger(
+  value: unknown,
+): value is number {
+  return (
+    typeof value ===
+      'number' &&
+    Number.isSafeInteger(
+      value,
+    )
+  )
+}
+
+function nullableSignedInteger(
+  value: unknown,
+): value is number | null {
+  return (
+    value ===
+      null ||
+    signedInteger(
+      value,
+    )
+  )
+}
+
+function finiteNumber(
+  value: unknown,
+): value is number {
+  return (
+    typeof value ===
+      'number' &&
+    Number.isFinite(
+      value,
+    )
+  )
+}
+
+function nullableFiniteNumber(
+  value: unknown,
+): value is number | null {
+  return (
+    value ===
+      null ||
+    finiteNumber(
+      value,
+    )
+  )
+}
+
+function text(
+  value: unknown,
+): value is string {
+  return (
+    typeof value ===
+      'string' &&
+    value.trim().length >
+      0
+  )
+}
+
+function nullableText(
+  value: unknown,
+): value is string | null {
+  return (
+    value ===
+      null ||
+    typeof value ===
+      'string'
+  )
+}
+
+function groupsSummary(
+  value: unknown,
+): value is ComplianceOperationsInventoryGroupsSummary {
+  return (
+    object(
+      value,
+    ) &&
+    count(
+      value.totalGroups,
+    ) &&
+    count(
+      value.securityEnabledGroups,
+    ) &&
+    count(
+      value.dynamicGroups,
+    ) &&
+    count(
+      value.roleAssignableGroups,
+    ) &&
+    nullableCount(
+      value.privilegedGroups,
+    ) &&
+    nullableCount(
+      value.pendingReviewGroups,
+    )
+  )
+}
+
+function metricTrend(
+  value: unknown,
+): value is ComplianceOperationsInventoryMetricTrend {
+  return (
+    object(
+      value,
+    ) &&
+    count(
+      value.currentCount,
+    ) &&
+    nullableCount(
+      value.previousPeriodCount,
+    ) &&
+    nullableSignedInteger(
+      value.absoluteDelta,
+    ) &&
+    nullableFiniteNumber(
+      value.percentageDelta,
+    ) &&
+    count(
+      value.windowDays,
+    ) &&
+    value.windowDays >
+      0 &&
+    nullableUtcDate(
+      value.baselineAtUtc,
+    )
+  )
+}
+
+function trendSummary(
+  value: unknown,
+): value is ComplianceOperationsInventoryTrendSummary {
+  if (
+    !object(
+      value,
+    )
+  ) {
+    return false
+  }
+
+  return [
+    'users',
+    'devices',
+    'groups',
+    'privilegedAccess',
+    'serviceAccounts',
+    'software',
+  ].every(
+    key =>
+      value[key] ===
+        null ||
+      metricTrend(
+        value[key],
+      ),
+  )
+}
+
+function distributionItem(
+  value: unknown,
+): value is ComplianceOperationsInventoryDistributionItem {
+  return (
+    object(
+      value,
+    ) &&
+    text(
+      value.categoryKey,
+    ) &&
+    text(
+      value.displayName,
+    ) &&
+    count(
+      value.count,
+    )
+  )
+}
+
+function dailyChange(
+  value: unknown,
+): value is ComplianceOperationsInventoryDailyChangeSummary {
+  return (
+    object(
+      value,
+    ) &&
+    utcDate(
+      value.dateUtc,
+    ) &&
+    count(
+      value.changeCount,
+    )
+  )
+}
+
+function topSoftware(
+  value: unknown,
+): value is ComplianceOperationsInventoryTopSoftwareSummary {
+  return (
+    object(
+      value,
+    ) &&
+    text(
+      value.productId,
+    ) &&
+    text(
+      value.displayName,
+    ) &&
+    nullableText(
+      value.publisher,
+    ) &&
+    count(
+      value.installationCount,
+    ) &&
+    nullableCount(
+      value.deviceCount,
+    ) &&
+    text(
+      value.governanceStatus,
+    )
+  )
+}
+
+function recentActivity(
+  value: unknown,
+): value is ComplianceOperationsInventoryRecentActivitySummary {
+  return (
+    object(
+      value,
+    ) &&
+    text(
+      value.changeReviewId,
+    ) &&
+    text(
+      value.friendlyNumber,
+    ) &&
+    text(
+      value.categoryKey,
+    ) &&
+    text(
+      value.changeType,
+    ) &&
+    text(
+      value.title,
+    ) &&
+    text(
+      value.status,
+    ) &&
+    utcDate(
+      value.detectedAtUtc,
+    )
+  )
+}
+
+function dashboardAnalytics(
+  value: unknown,
+): value is ComplianceOperationsInventoryDashboardAnalytics {
+  return (
+    object(
+      value,
+    ) &&
+    trendSummary(
+      value.trends,
+    ) &&
+    Array.isArray(
+      value.distribution,
+    ) &&
+    value.distribution.every(
+      distributionItem,
+    ) &&
+    Array.isArray(
+      value.changesLast30Days,
+    ) &&
+    value.changesLast30Days.every(
+      dailyChange,
+    ) &&
+    Array.isArray(
+      value.topSoftware,
+    ) &&
+    value.topSoftware.every(
+      topSoftware,
+    ) &&
+    Array.isArray(
+      value.recentActivity,
+    ) &&
+    value.recentActivity.every(
+      recentActivity,
+    )
+  )
+}
 export function parseComplianceOperationsInventoryOverview(
   value: unknown,
 ): ComplianceOperationsInventoryOverviewResponse {
@@ -329,6 +701,13 @@ export function parseComplianceOperationsInventoryOverview(
       )
     ) ||
     (
+      value.groups !==
+        null &&
+      !groupsSummary(
+        value.groups,
+      )
+    ) ||
+    (
       value.software !==
         null &&
       !softwareSummary(
@@ -341,6 +720,9 @@ export function parseComplianceOperationsInventoryOverview(
       !serviceAccountSummary(
         value.serviceAccounts,
       )
+    ) ||
+    !dashboardAnalytics(
+      value.dashboard,
     ) ||
     (
       value.changeReviews !==
@@ -391,6 +773,10 @@ export function parseComplianceOperationsInventoryOverview(
       value.devices as
         ComplianceOperationsInventoryDevicesSummary
         | null,
+    groups:
+      value.groups as
+        ComplianceOperationsInventoryGroupsSummary
+        | null,
     software:
       value.software as
         ComplianceOperationsInventorySoftwareSummary
@@ -399,6 +785,9 @@ export function parseComplianceOperationsInventoryOverview(
       value.serviceAccounts as
         ComplianceOperationsInventoryServiceAccountsSummary
         | null,
+    dashboard:
+      value.dashboard as
+        ComplianceOperationsInventoryDashboardAnalytics,
     changeReviews:
       value.changeReviews as
         JsonObject
@@ -413,7 +802,6 @@ export function parseComplianceOperationsInventoryOverview(
         | null,
   }
 }
-
 export function parseComplianceOperationsInventoryList(
   value: unknown,
 ): ComplianceOperationsInventoryListResponse {

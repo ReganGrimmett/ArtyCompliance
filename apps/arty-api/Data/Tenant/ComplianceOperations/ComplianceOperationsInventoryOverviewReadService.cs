@@ -78,8 +78,10 @@ public sealed record
         ComplianceOperationsInventoryUsersSummary? Users,
         ComplianceOperationsInventoryPrivilegedSummary? PrivilegedUsers,
         ComplianceOperationsInventoryDevicesSummary? Devices,
+        ComplianceOperationsGroupsSummary? Groups,
         ComplianceOperationsInventorySoftwareSummary? Software,
         ComplianceOperationsInventoryServiceAccountsSummary? ServiceAccounts,
+        ComplianceOperationsInventoryDashboardAnalytics Dashboard,
         ComplianceOperationsInventoryChangeReviewSummary? ChangeReviews,
         ComplianceOperationsInventoryScheduledReviewSummary? ScheduledReviews,
         IReadOnlyList<
@@ -171,6 +173,25 @@ public sealed class
                     cancellationToken)
                 : null;
 
+        var groups =
+            CanView(
+                permissions,
+                P.Groups.View)
+                ? (
+                    await new ComplianceOperationsGroupsReadService()
+                        .ListAsync(
+                            db,
+                            targetOrganizationId,
+                            permissions,
+                            new ComplianceOperationsGroupsListQuery(
+                                Page:
+                                    1,
+                                PageSize:
+                                    1),
+                            cancellationToken)
+                ).Summary
+                : null;
+
         var software =
             CanView(
                 permissions,
@@ -192,6 +213,21 @@ public sealed class
                     permissions,
                     cancellationToken)
                 : null;
+
+        var dashboard =
+            await ComplianceOperationsInventoryDashboardReadService
+                .ProjectAsync(
+                    db,
+                    targetOrganizationId,
+                    permissions,
+                    evaluatedAtUtc,
+                    users,
+                    privilegedUsers,
+                    devices,
+                    groups,
+                    software,
+                    serviceAccounts,
+                    cancellationToken);
 
         var changeReviews =
             CanView(
@@ -294,8 +330,10 @@ public sealed class
             users,
             privilegedUsers,
             devices,
+            groups,
             software,
             serviceAccounts,
+            dashboard,
             changeReviews,
             scheduledReviews,
             sourceHealth);

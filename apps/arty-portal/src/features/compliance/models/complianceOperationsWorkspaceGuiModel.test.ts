@@ -32,9 +32,9 @@ describe('Batch C canonical workspace navigation and metric links', () => {
   it('rejects access projected for another session', () => {
     expect(complianceWorkspaceNavigation(access(scope()), { ...scope(), sessionKey: 'other' })).toEqual([])
   })
-  it('provides six intended section entries without adding Settings or a second review queue', () => {
+  it('provides seven intended section entries without adding Settings', () => {
     expect(complianceWorkspaceNavigation(access(scope()), scope()).map(item => item.key))
-      .toEqual(['overview', 'inventory', 'changes', 'tasks', 'findings', 'vulnerability'])
+      .toEqual(['overview', 'inventory', 'changes', 'tasks', 'findings', 'vulnerability', 'scheduled-reviews'])
   })
   it('does not make the captured preview-only Tasks page a production destination', () => {
     const item = complianceWorkspaceNavigation(access(scope()), scope()).find(entry => entry.key === 'tasks')!

@@ -71,6 +71,9 @@ export function complianceWorkspaceNavigation(
   if (can(P.vulnerabilityViewShell))
     entries.push({ key: 'vulnerability', label: 'Vulnerability Management',
       path: '/compliance/vulnerabilities', enabled: true })
+  if (can(P.scheduledReviewsView))
+    entries.push({ key: 'scheduled-reviews', label: 'Scheduled reviews',
+      path: '/compliance/scheduled-reviews', enabled: true })
   return entries
 }
 

@@ -1,3 +1,4 @@
+import overviewNavigationSource from '../features/compliance/components/workspace/ComplianceOperationsWorkspacePage.tsx?raw'
 import r3ChromeSource from '../features/compliance/components/workspace/ComplianceOperationsWorkspaceChrome.tsx?raw'
 import r3LayoutSource from '../components/layout/AppLayout.tsx?raw'
 import { complianceInventoryMetricPath as r3InventoryPath } from '../features/compliance/models/complianceOperationsWorkspaceGuiModel'
@@ -80,8 +81,8 @@ describe(
             const destination = r3InventoryPath('users')
             expect(destination.split('?')[0]).toBe('/compliance/inventory')
             expect(new URLSearchParams(destination.split('?')[1]).get('area')).toBe('users')
-            expect(r3ChromeSource).toContain('complianceWorkspaceNavigation(runtime.access, runtime.scope)')
-            expect(r3ChromeSource).toContain('onClick={() => navigate(entry.path)}')
+            expect(r3ChromeSource).toMatch(/complianceWorkspaceNavigation\(\s*runtime\.access,\s*runtime\.scope,?\s*\)/)
+            expect(overviewNavigationSource).toMatch(/onClick=\{\(\)\s*=>\s*navigate\(\s*entry\.path\s*,?\s*\)\s*\}/)
             expect(r3LayoutSource).toMatch(/<ComplianceOperationsWorkspaceChrome\b[^>]*>[\s\S]*?<Outlet\b[^>]*\/>[\s\S]*?<\/ComplianceOperationsWorkspaceChrome>/)
   },
     )

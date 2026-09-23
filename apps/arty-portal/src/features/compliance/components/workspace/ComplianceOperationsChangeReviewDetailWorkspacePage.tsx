@@ -45,6 +45,8 @@ import {
   useArtySession,
 } from '../../../../auth/ArtySessionContext'
 
+import { useComplianceWorkspace } from '../../context/ComplianceOperationsWorkspaceContext'
+
 import {
   complianceScopeKey,
 } from '../../security/complianceOperationsAccess'
@@ -639,6 +641,7 @@ function DetailLoading() {
 
 export default function
   ComplianceOperationsChangeReviewDetailWorkspacePage() {
+  const { refreshVersion: workspaceRefreshVersion } = useComplianceWorkspace()
   const navigate =
     useNavigate()
 
@@ -988,6 +991,7 @@ export default function
       readScope,
       recordKey,
       refreshVersion,
+      workspaceRefreshVersion,
       validReviewId,
     ],
   )
@@ -1358,20 +1362,6 @@ export default function
               Back to Change Reviews
             </Button>
 
-            <Button
-              onClick={() =>
-                setRefreshVersion(
-                  value =>
-                    value +
-                    1,
-                )
-              }
-              disabled={
-                loading
-              }
-            >
-              Refresh
-            </Button>
           </Stack>
         </Stack>
 

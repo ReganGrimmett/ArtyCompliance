@@ -1,3 +1,4 @@
+import overviewNavigationSource from './ComplianceOperationsWorkspacePage.tsx?raw'
 import r3ChromeSource from './ComplianceOperationsWorkspaceChrome.tsx?raw'
 import { complianceWorkspaceNavigation as r3Navigation } from '../../models/complianceOperationsWorkspaceGuiModel'
 import { complianceScopeKey, type ComplianceAccess, type ComplianceRequestScope } from '../../security/complianceOperationsAccess'
@@ -25,7 +26,7 @@ describe(
             expect(r3Navigation(null, current.scope)).toEqual([])
             const denied = r3NavigationContext([P.workspaceView, P.inventoryViewOverview])
             expect(r3Navigation(denied.access, denied.scope).some(item => item.key === 'changes')).toBe(false)
-            expect(r3ChromeSource).toContain('complianceWorkspaceNavigation(runtime.access, runtime.scope)')
+            expect(r3ChromeSource).toMatch(/complianceWorkspaceNavigation\(\s*runtime\.access,\s*runtime\.scope,?\s*\)/)
   },
     )
 
@@ -40,7 +41,7 @@ describe(
             expect(inventory?.path.split('?')[0]).toBe('/compliance/inventory')
             const keys = entries.filter(item => item.key === 'inventory' || item.key === 'changes').map(item => item.key)
             expect(keys).toEqual(['inventory', 'changes'])
-            expect(r3ChromeSource).toContain('onClick={() => navigate(entry.path)}')
+            expect(overviewNavigationSource).toMatch(/onClick=\{\(\)\s*=>\s*navigate\(\s*entry\.path\s*,?\s*\)\s*\}/)
   },
     )
   },

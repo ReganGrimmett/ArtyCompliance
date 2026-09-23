@@ -1,4 +1,9 @@
-import ArtyActionButton from '../../../../components/actions/ArtyActionButton'
+import AdminPanelSettingsRoundedIcon from '@mui/icons-material/AdminPanelSettingsRounded'
+import AppsRoundedIcon from '@mui/icons-material/AppsRounded'
+import DevicesRoundedIcon from '@mui/icons-material/DevicesRounded'
+import GroupsRoundedIcon from '@mui/icons-material/GroupsRounded'
+import KeyRoundedIcon from '@mui/icons-material/KeyRounded'
+import PeopleRoundedIcon from '@mui/icons-material/PeopleRounded'
 import { useComplianceWorkspace } from '../../context/ComplianceOperationsWorkspaceContext'
 import {
   useCallback,
@@ -70,6 +75,7 @@ import {
 import {
   getComplianceOperationsInventory,
   type ComplianceOperationsInventoryListResponse,
+  type ComplianceOperationsInventoryMetricTrend,
   type ComplianceOperationsInventoryOverviewResponse,
   type ComplianceOperationsInventoryResult,
 } from '../../../../services/api/complianceOperationsInventory'
@@ -975,10 +981,1238 @@ function LoadingInventory() {
   )
 }
 
+const dashboardPalette = [
+  '#2e7d32',
+  '#1976d2',
+  '#7b1fa2',
+  '#d32f2f',
+  '#00897b',
+  '#3f51b5',
+] as const
+
+function trendLabel(
+  trend:
+    ComplianceOperationsInventoryMetricTrend
+    | null,
+) {
+  if (
+    !trend ||
+    trend.absoluteDelta ===
+      null
+  ) {
+    return 'Baseline pending'
+  }
+
+  const delta =
+    trend.absoluteDelta
+
+  const deltaPrefix =
+    delta >
+      0
+      ? '+'
+      : ''
+
+  const percentage =
+    trend.percentageDelta
+
+  const percentageText =
+    percentage ===
+      null
+      ? ''
+      : ` (${
+          percentage >
+          0
+            ? '+'
+            : ''
+        }${percentage.toLocaleString()}%)`
+
+  return `${deltaPrefix}${delta.toLocaleString()}${percentageText}`
+}
+
+function TrendChip(
+  props: {
+    trend:
+      ComplianceOperationsInventoryMetricTrend
+      | null
+  },
+) {
+  const delta =
+    props.trend
+      ?.absoluteDelta
+
+  const color:
+    | 'default'
+    | 'success'
+    | 'error' =
+    delta ===
+      null ||
+    delta ===
+      undefined ||
+    delta ===
+      0
+      ? 'default'
+      : delta >
+          0
+        ? 'success'
+        : 'error'
+
+  return (
+    <Stack
+      direction="row"
+      spacing={0.75}
+      useFlexGap
+      sx={{
+        flexWrap:
+          'wrap',
+        alignItems:
+          'center',
+      }}
+    >
+      <Chip
+        size="small"
+        variant="outlined"
+        color={color}
+        label={
+          trendLabel(
+            props.trend,
+          )
+        }
+        sx={{
+          height:
+            24,
+          fontWeight:
+            700,
+        }}
+      />
+
+      <Typography
+        variant="caption"
+        color="text.secondary"
+      >
+        vs. last 30 days
+      </Typography>
+    </Stack>
+  )
+}
+
+function OverviewMetricCard(
+  props: {
+    area:
+      Exclude<
+        ComplianceInventoryArea,
+        'overview'
+      >
+    label: string
+    value:
+      number
+      | null
+    detail?: string
+    trend:
+      ComplianceOperationsInventoryMetricTrend
+      | null
+    icon: ReactNode
+    accent: string
+    onOpenArea:
+      (
+        area:
+          Exclude<
+            ComplianceInventoryArea,
+            'overview'
+          >,
+      ) => void
+  },
+) {
+  return (
+    <Card
+      component="button"
+      type="button"
+      aria-label={`Open ${props.label} inventory`}
+      onClick={() =>
+        props.onOpenArea(
+          props.area,
+        )
+      }
+      sx={{
+        appearance:
+          'none',
+        width:
+          '100%',
+        minWidth:
+          0,
+        height:
+          '100%',
+        p:
+          0,
+        textAlign:
+          'left',
+        font:
+          'inherit',
+        color:
+          'inherit',
+        bgcolor:
+          'background.paper',
+        border:
+          '1px solid',
+        borderColor:
+          'divider',
+        borderRadius:
+          2.5,
+        cursor:
+          'pointer',
+        transition:
+          'transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease',
+        '&:hover': {
+          transform:
+            'translateY(-2px)',
+          boxShadow:
+            4,
+          borderColor:
+            props.accent,
+        },
+        '&:focus-visible': {
+          outline:
+            '3px solid',
+          outlineColor:
+            'primary.main',
+          outlineOffset:
+            2,
+        },
+      }}
+    >
+      <CardContent
+        sx={{
+          p:
+            2,
+          '&:last-child': {
+            pb:
+              2,
+          },
+        }}
+      >
+        <Stack
+          spacing={1.5}
+        >
+          <Stack
+            direction="row"
+            spacing={1.25}
+            sx={{
+              alignItems:
+                'center',
+            }}
+          >
+            <Box
+              sx={{
+                width:
+                  38,
+                height:
+                  38,
+                borderRadius:
+                  2,
+                display:
+                  'grid',
+                placeItems:
+                  'center',
+                color:
+                  props.accent,
+                bgcolor:
+                  'action.hover',
+                flexShrink:
+                  0,
+                '& svg': {
+                  fontSize:
+                    22,
+                },
+              }}
+            >
+              {props.icon}
+            </Box>
+
+            <Typography
+              variant="subtitle2"
+              color="text.secondary"
+              sx={{
+                fontWeight:
+                  800,
+                letterSpacing:
+                  0.15,
+              }}
+            >
+              {props.label}
+            </Typography>
+          </Stack>
+
+          <Typography
+            variant="h4"
+            sx={{
+              fontWeight:
+                800,
+              lineHeight:
+                1,
+              fontVariantNumeric:
+                'tabular-nums',
+            }}
+          >
+            {
+              props.value ===
+                null
+                ? 'Restricted'
+                : props.value.toLocaleString()
+            }
+          </Typography>
+
+          <TrendChip
+            trend={
+              props.trend
+            }
+          />
+
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{
+              minHeight:
+                40,
+            }}
+          >
+            {
+              props.detail ??
+              (
+                props.value ===
+                  null
+                  ? 'Additional details require inventory permission.'
+                  : 'No additional inventory detail.'
+              )
+            }
+          </Typography>
+        </Stack>
+      </CardContent>
+    </Card>
+  )
+}
+
+function distributionGradient(
+  items:
+    ComplianceOperationsInventoryOverviewResponse[
+      'dashboard'
+    ][
+      'distribution'
+    ],
+) {
+  const total =
+    items.reduce(
+      (
+        sum,
+        item,
+      ) =>
+        sum +
+        item.count,
+      0,
+    )
+
+  if (
+    total <=
+    0
+  ) {
+    return null
+  }
+
+  let consumed =
+    0
+
+  const stops =
+    items.map(
+      (
+        item,
+        index,
+      ) => {
+        const start =
+          (
+            consumed /
+            total
+          ) *
+          100
+
+        consumed +=
+          item.count
+
+        const end =
+          (
+            consumed /
+            total
+          ) *
+          100
+
+        const color =
+          dashboardPalette[
+            index %
+            dashboardPalette.length
+          ]
+
+        return `${color} ${start}% ${end}%`
+      },
+    )
+
+  return `conic-gradient(${stops.join(', ')})`
+}
+
+function changeSeriesPoints(
+  values:
+    ComplianceOperationsInventoryOverviewResponse[
+      'dashboard'
+    ][
+      'changesLast30Days'
+    ],
+) {
+  if (
+    values.length ===
+    0
+  ) {
+    return ''
+  }
+
+  const width =
+    600
+
+  const height =
+    170
+
+  const horizontalPadding =
+    14
+
+  const verticalPadding =
+    16
+
+  const maximum =
+    Math.max(
+      1,
+      ...values.map(
+        value =>
+          value.changeCount,
+      ),
+    )
+
+  return values
+    .map(
+      (
+        value,
+        index,
+      ) => {
+        const x =
+          values.length ===
+          1
+            ? width /
+              2
+            : horizontalPadding +
+              (
+                index /
+                (
+                  values.length -
+                  1
+                )
+              ) *
+                (
+                  width -
+                  (
+                    horizontalPadding *
+                    2
+                  )
+                )
+
+        const y =
+          height -
+          verticalPadding -
+          (
+            value.changeCount /
+            maximum
+          ) *
+            (
+              height -
+              (
+                verticalPadding *
+                2
+              )
+            )
+
+        return `${x.toFixed(1)},${y.toFixed(1)}`
+      },
+    )
+    .join(
+      ' ',
+    )
+}
+
+function shortDate(
+  value: string,
+) {
+  return new Intl.DateTimeFormat(
+    undefined,
+    {
+      month:
+        'short',
+      day:
+        'numeric',
+    },
+  ).format(
+    new Date(
+      value,
+    ),
+  )
+}
+
+function DashboardPanel(
+  props: {
+    title: string
+    subtitle?: string
+    action?: ReactNode
+    children: ReactNode
+  },
+) {
+  return (
+    <Paper
+      variant="outlined"
+      sx={{
+        minWidth:
+          0,
+        height:
+          '100%',
+        borderRadius:
+          2.5,
+        overflow:
+          'hidden',
+      }}
+    >
+      <Stack
+        direction={{
+          xs:
+            'column',
+          sm:
+            'row',
+        }}
+        spacing={1}
+        sx={{
+          px:
+            2,
+          py:
+            1.75,
+          borderBottom:
+            '1px solid',
+          borderColor:
+            'divider',
+          alignItems: {
+            sm:
+              'center',
+          },
+          justifyContent:
+            'space-between',
+        }}
+      >
+        <Box>
+          <Typography
+            variant="subtitle1"
+            sx={{
+              fontWeight:
+                800,
+            }}
+          >
+            {props.title}
+          </Typography>
+
+          {props.subtitle && (
+            <Typography
+              variant="caption"
+              color="text.secondary"
+            >
+              {props.subtitle}
+            </Typography>
+          )}
+        </Box>
+
+        {props.action}
+      </Stack>
+
+      <Box
+        sx={{
+          p:
+            2,
+          minWidth:
+            0,
+        }}
+      >
+        {props.children}
+      </Box>
+    </Paper>
+  )
+}
+
+function AssetDistributionPanel(
+  props: {
+    value:
+      ComplianceOperationsInventoryOverviewResponse
+  },
+) {
+  const items =
+    props.value
+      .dashboard
+      .distribution
+
+  const total =
+    items.reduce(
+      (
+        sum,
+        item,
+      ) =>
+        sum +
+        item.count,
+      0,
+    )
+
+  const gradient =
+    distributionGradient(
+      items,
+    )
+
+  return (
+    <DashboardPanel
+      title="Asset Distribution"
+      subtitle="Current authorized inventory by category"
+    >
+      {
+        items.length ===
+          0
+          ? (
+            <Typography
+              variant="body2"
+              color="text.secondary"
+            >
+              No authorized inventory categories are available.
+            </Typography>
+          )
+          : (
+            <Stack
+              direction={{
+                xs:
+                  'column',
+                sm:
+                  'row',
+              }}
+              spacing={2.5}
+              sx={{
+                alignItems:
+                  'center',
+              }}
+            >
+              <Box
+                role="img"
+                aria-label="Asset distribution donut chart"
+                sx={{
+                  width:
+                    168,
+                  height:
+                    168,
+                  borderRadius:
+                    '50%',
+                  flexShrink:
+                    0,
+                  display:
+                    'grid',
+                  placeItems:
+                    'center',
+                  background:
+                    gradient ??
+                    'action.hover',
+                }}
+              >
+                <Box
+                  sx={{
+                    width:
+                      104,
+                    height:
+                      104,
+                    borderRadius:
+                      '50%',
+                    bgcolor:
+                      'background.paper',
+                    display:
+                      'grid',
+                    placeItems:
+                      'center',
+                    textAlign:
+                      'center',
+                    boxShadow:
+                      'inset 0 0 0 1px rgba(0,0,0,0.06)',
+                  }}
+                >
+                  <Box>
+                    <Typography
+                      variant="h5"
+                      sx={{
+                        fontWeight:
+                          800,
+                      }}
+                    >
+                      {total.toLocaleString()}
+                    </Typography>
+
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                    >
+                      assets
+                    </Typography>
+                  </Box>
+                </Box>
+              </Box>
+
+              <Box
+                sx={{
+                  width:
+                    '100%',
+                  display:
+                    'grid',
+                  gridTemplateColumns: {
+                    xs:
+                      '1fr',
+                    sm:
+                      'repeat(2,minmax(0,1fr))',
+                  },
+                  gap:
+                    1,
+                }}
+              >
+                {items.map(
+                  (
+                    item,
+                    index,
+                  ) => (
+                    <Stack
+                      key={
+                        item.categoryKey
+                      }
+                      direction="row"
+                      spacing={1}
+                      sx={{
+                        minWidth:
+                          0,
+                        alignItems:
+                          'center',
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          width:
+                            10,
+                          height:
+                            10,
+                          borderRadius:
+                            '50%',
+                          bgcolor:
+                            dashboardPalette[
+                              index %
+                              dashboardPalette.length
+                            ],
+                          flexShrink:
+                            0,
+                        }}
+                      />
+
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          flex:
+                            1,
+                          minWidth:
+                            0,
+                        }}
+                      >
+                        {item.displayName}
+                      </Typography>
+
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          fontWeight:
+                            800,
+                          fontVariantNumeric:
+                            'tabular-nums',
+                        }}
+                      >
+                        {item.count.toLocaleString()}
+                      </Typography>
+                    </Stack>
+                  ),
+                )}
+              </Box>
+            </Stack>
+          )
+      }
+    </DashboardPanel>
+  )
+}
+
+function AssetChangesPanel(
+  props: {
+    value:
+      ComplianceOperationsInventoryOverviewResponse
+  },
+) {
+  if (
+    props.value
+      .changeReviews ===
+    null
+  ) {
+    return (
+      <DashboardPanel
+        title="Asset Changes (Last 30 Days)"
+        subtitle="Canonical detected inventory changes"
+      >
+        <Typography
+          variant="body2"
+          color="text.secondary"
+        >
+          Change Review permission is required to view inventory change analytics.
+        </Typography>
+      </DashboardPanel>
+    )
+  }
+
+  const values =
+    props.value
+      .dashboard
+      .changesLast30Days
+
+  const total =
+    values.reduce(
+      (
+        sum,
+        value,
+      ) =>
+        sum +
+        value.changeCount,
+      0,
+    )
+
+  const points =
+    changeSeriesPoints(
+      values,
+    )
+
+  return (
+    <DashboardPanel
+      title="Asset Changes (Last 30 Days)"
+      subtitle={`${total.toLocaleString()} detected changes`}
+    >
+      {
+        values.length ===
+          0
+          ? (
+            <Typography
+              variant="body2"
+              color="text.secondary"
+            >
+              No change history is available for this period.
+            </Typography>
+          )
+          : (
+            <Stack
+              spacing={1}
+            >
+              <svg
+                viewBox="0 0 600 170"
+                role="img"
+                aria-label="Asset changes over the last 30 days line chart"
+                style={{
+                  width:
+                    '100%',
+                  height:
+                    190,
+                  display:
+                    'block',
+                }}
+              >
+                <line
+                  x1="14"
+                  y1="154"
+                  x2="586"
+                  y2="154"
+                  stroke="rgba(0,0,0,0.14)"
+                  strokeWidth="1"
+                />
+
+                <line
+                  x1="14"
+                  y1="16"
+                  x2="14"
+                  y2="154"
+                  stroke="rgba(0,0,0,0.10)"
+                  strokeWidth="1"
+                />
+
+                <polyline
+                  points={points}
+                  fill="none"
+                  stroke="#1976d2"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+
+              <Stack
+                direction="row"
+                sx={{
+                  justifyContent:
+                    'space-between',
+                }}
+              >
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                >
+                  {shortDate(
+                    values[0]!.dateUtc,
+                  )}
+                </Typography>
+
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                >
+                  {shortDate(
+                    values[
+                      values.length -
+                      1
+                    ]!.dateUtc,
+                  )}
+                </Typography>
+              </Stack>
+            </Stack>
+          )
+      }
+    </DashboardPanel>
+  )
+}
+
+function TopSoftwarePanel(
+  props: {
+    value:
+      ComplianceOperationsInventoryOverviewResponse
+    onOpenArea:
+      (
+        area:
+          Exclude<
+            ComplianceInventoryArea,
+            'overview'
+          >,
+      ) => void
+  },
+) {
+  const rows =
+    props.value
+      .dashboard
+      .topSoftware
+
+  return (
+    <DashboardPanel
+      title="Top Software by Installations"
+      subtitle="Current canonical software installation inventory"
+      action={
+        props.value.software
+          ? (
+            <Button
+              size="small"
+              onClick={() =>
+                props.onOpenArea(
+                  'software',
+                )
+              }
+            >
+              View all
+            </Button>
+          )
+          : undefined
+      }
+    >
+      {
+        props.value.software ===
+          null
+          ? (
+            <Typography
+              variant="body2"
+              color="text.secondary"
+            >
+              Software inventory permission is required.
+            </Typography>
+          )
+          : rows.length ===
+              0
+            ? (
+              <Typography
+                variant="body2"
+                color="text.secondary"
+              >
+                No software installations are currently available.
+              </Typography>
+            )
+            : (
+              <TableContainer
+                sx={{
+                  overflowX:
+                    'auto',
+                }}
+              >
+                <Table
+                  size="small"
+                  aria-label="Top software by installations"
+                >
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>
+                        Software
+                      </TableCell>
+                      <TableCell>
+                        Governance
+                      </TableCell>
+                      <TableCell
+                        align="right"
+                      >
+                        Installations
+                      </TableCell>
+                      <TableCell
+                        align="right"
+                      >
+                        Devices
+                      </TableCell>
+                    </TableRow>
+                  </TableHead>
+
+                  <TableBody>
+                    {rows.map(
+                      row => (
+                        <TableRow
+                          key={
+                            row.productId
+                          }
+                          hover
+                        >
+                          <TableCell>
+                            <Stack
+                              spacing={0.25}
+                            >
+                              <Typography
+                                variant="body2"
+                                sx={{
+                                  fontWeight:
+                                    700,
+                                }}
+                              >
+                                {row.displayName}
+                              </Typography>
+
+                              {row.publisher && (
+                                <Typography
+                                  variant="caption"
+                                  color="text.secondary"
+                                >
+                                  {row.publisher}
+                                </Typography>
+                              )}
+                            </Stack>
+                          </TableCell>
+
+                          <TableCell>
+                            <Chip
+                              size="small"
+                              variant="outlined"
+                              label={
+                                row.governanceStatus
+                              }
+                            />
+                          </TableCell>
+
+                          <TableCell
+                            align="right"
+                          >
+                            {row.installationCount.toLocaleString()}
+                          </TableCell>
+
+                          <TableCell
+                            align="right"
+                          >
+                            {
+                              row.deviceCount ===
+                                null
+                                ? 'Restricted'
+                                : row.deviceCount.toLocaleString()
+                            }
+                          </TableCell>
+                        </TableRow>
+                      ),
+                    )}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )
+      }
+    </DashboardPanel>
+  )
+}
+
+function RecentInventoryActivityPanel(
+  props: {
+    value:
+      ComplianceOperationsInventoryOverviewResponse
+  },
+) {
+  const rows =
+    props.value
+      .dashboard
+      .recentActivity
+
+  return (
+    <DashboardPanel
+      title="Recent Inventory Activity"
+      subtitle="Latest authorized Change Review activity"
+    >
+      {
+        props.value
+          .changeReviews ===
+          null
+          ? (
+            <Typography
+              variant="body2"
+              color="text.secondary"
+            >
+              Change Review permission is required to view recent inventory activity.
+            </Typography>
+          )
+          : rows.length ===
+              0
+            ? (
+              <Typography
+                variant="body2"
+                color="text.secondary"
+              >
+                No recent inventory activity is available.
+              </Typography>
+            )
+            : (
+              <TableContainer
+                sx={{
+                  overflowX:
+                    'auto',
+                }}
+              >
+                <Table
+                  size="small"
+                  aria-label="Recent inventory activity"
+                >
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>
+                        Change
+                      </TableCell>
+                      <TableCell>
+                        Category
+                      </TableCell>
+                      <TableCell>
+                        Type
+                      </TableCell>
+                      <TableCell>
+                        Status
+                      </TableCell>
+                      <TableCell
+                        align="right"
+                      >
+                        Detected
+                      </TableCell>
+                    </TableRow>
+                  </TableHead>
+
+                  <TableBody>
+                    {rows.map(
+                      row => (
+                        <TableRow
+                          key={
+                            row.changeReviewId
+                          }
+                          hover
+                        >
+                          <TableCell>
+                            <Stack
+                              spacing={0.25}
+                            >
+                              <Typography
+                                variant="body2"
+                                sx={{
+                                  fontWeight:
+                                    700,
+                                }}
+                              >
+                                {row.friendlyNumber}
+                              </Typography>
+
+                              <Typography
+                                variant="caption"
+                                color="text.secondary"
+                              >
+                                {row.title}
+                              </Typography>
+                            </Stack>
+                          </TableCell>
+
+                          <TableCell>
+                            {row.categoryKey}
+                          </TableCell>
+
+                          <TableCell>
+                            {row.changeType}
+                          </TableCell>
+
+                          <TableCell>
+                            <Chip
+                              size="small"
+                              variant="outlined"
+                              label={
+                                row.status
+                              }
+                            />
+                          </TableCell>
+
+                          <TableCell
+                            align="right"
+                            sx={{
+                              whiteSpace:
+                                'nowrap',
+                            }}
+                          >
+                            {displayDate(
+                              row.detectedAtUtc,
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ),
+                    )}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )
+      }
+    </DashboardPanel>
+  )
+}
+
 function OverviewSurface(
   props: {
     value:
       ComplianceOperationsInventoryOverviewResponse
+    onOpenArea:
+      (
+        area:
+          Exclude<
+            ComplianceInventoryArea,
+            'overview'
+          >,
+      ) => void
   },
 ) {
   const {
@@ -986,23 +2220,84 @@ function OverviewSurface(
   } =
     props
 
-  const osDetail =
+  const userDetail =
+    value.users
+      ? [
+          `${value.users.guestUsers.toLocaleString()} guest`,
+          value.users.pendingChangeReviews ===
+            null
+            ? null
+            : `${value.users.pendingChangeReviews.toLocaleString()} pending review`,
+        ]
+          .filter(
+            (
+              item,
+            ): item is string =>
+              Boolean(
+                item,
+              ),
+          )
+          .join(
+            ' · ',
+          )
+      : undefined
+
+  const deviceDetail =
     value.devices
-      ?.operatingSystems
-      .map(
-        item =>
-          `${item.operatingSystem} (${item.deviceCount})`,
-      )
-      .join(
-        ' · ',
-      ) ||
-    'No discovered operating systems'
+      ? `${
+          value.devices.operatingSystems.length
+        } discovered OS ${
+          value.devices.operatingSystems.length ===
+          1
+            ? 'type'
+            : 'types'
+        }`
+      : undefined
+
+  const groupDetail =
+    value.groups
+      ? [
+          value.groups.privilegedGroups ===
+            null
+            ? null
+            : `${value.groups.privilegedGroups.toLocaleString()} privileged`,
+          `${value.groups.dynamicGroups.toLocaleString()} dynamic`,
+          `${value.groups.securityEnabledGroups.toLocaleString()} security enabled`,
+        ]
+          .filter(
+            (
+              item,
+            ): item is string =>
+              Boolean(
+                item,
+              ),
+          )
+          .join(
+            ' · ',
+          )
+      : undefined
+
+  const privilegedDetail =
+    value.privilegedUsers
+      ? `${value.privilegedUsers.activeAssignments.toLocaleString()} active assignments`
+      : undefined
+
+  const serviceAccountDetail =
+    value.serviceAccounts
+      ? `${value.serviceAccounts.candidateServiceAccounts.toLocaleString()} candidates`
+      : undefined
+
+  const softwareDetail =
+    value.software
+      ? `${value.software.reviewRequiredProducts.toLocaleString()} review required · ${value.software.unauthorizedProducts.toLocaleString()} unauthorized`
+      : undefined
 
   return (
     <Stack
       spacing={2}
     >
       <Box
+        aria-label="Asset Inventory key metrics"
         sx={{
           display:
             'grid',
@@ -1014,95 +2309,211 @@ function OverviewSurface(
             lg:
               'repeat(3,minmax(0,1fr))',
             xl:
-              'repeat(5,minmax(0,1fr))',
+              'repeat(6,minmax(0,1fr))',
           },
           gap:
             1.5,
         }}
       >
-        <MetricCard
+        <OverviewMetricCard
+          area="users"
           label="Total Users"
           value={
             value.users
-              ? value
-                  .users
-                  .totalUsers
-                  .toLocaleString()
-              : 'Restricted'
+              ?.totalUsers ??
+            null
           }
           detail={
-            value.users
-              ? `${value.users.guestUsers.toLocaleString()} guest users`
-              : undefined
+            userDetail
+          }
+          trend={
+            value.dashboard
+              .trends
+              .users
+          }
+          icon={
+            <PeopleRoundedIcon />
+          }
+          accent="#2e7d32"
+          onOpenArea={
+            props.onOpenArea
           }
         />
 
-        <MetricCard
-          label="Privileged Users"
-          value={
-            value.privilegedUsers
-              ? value
-                  .privilegedUsers
-                  .distinctPrivilegedUsers
-                  .toLocaleString()
-              : 'Restricted'
-          }
-          detail={
-            value.privilegedUsers
-              ? `${value.privilegedUsers.activeAssignments.toLocaleString()} active assignments`
-              : undefined
-          }
-        />
-
-        <MetricCard
+        <OverviewMetricCard
+          area="devices"
           label="Devices"
           value={
             value.devices
-              ? value
-                  .devices
-                  .totalDevices
-                  .toLocaleString()
-              : 'Restricted'
+              ?.totalDevices ??
+            null
           }
           detail={
-            value.devices
-              ? osDetail
-              : undefined
+            deviceDetail
+          }
+          trend={
+            value.dashboard
+              .trends
+              .devices
+          }
+          icon={
+            <DevicesRoundedIcon />
+          }
+          accent="#1976d2"
+          onOpenArea={
+            props.onOpenArea
           }
         />
 
-        <MetricCard
+        <OverviewMetricCard
+          area="groups"
+          label="Groups"
+          value={
+            value.groups
+              ?.totalGroups ??
+            null
+          }
+          detail={
+            groupDetail
+          }
+          trend={
+            value.dashboard
+              .trends
+              .groups
+          }
+          icon={
+            <GroupsRoundedIcon />
+          }
+          accent="#7b1fa2"
+          onOpenArea={
+            props.onOpenArea
+          }
+        />
+
+        <OverviewMetricCard
+          area="privileged-access"
+          label="Privileged Access"
+          value={
+            value
+              .privilegedUsers
+              ?.distinctPrivilegedUsers ??
+            null
+          }
+          detail={
+            privilegedDetail
+          }
+          trend={
+            value.dashboard
+              .trends
+              .privilegedAccess
+          }
+          icon={
+            <AdminPanelSettingsRoundedIcon />
+          }
+          accent="#d32f2f"
+          onOpenArea={
+            props.onOpenArea
+          }
+        />
+
+        <OverviewMetricCard
+          area="service-accounts"
+          label="Service Accounts"
+          value={
+            value
+              .serviceAccounts
+              ?.confirmedServiceAccounts ??
+            null
+          }
+          detail={
+            serviceAccountDetail
+          }
+          trend={
+            value.dashboard
+              .trends
+              .serviceAccounts
+          }
+          icon={
+            <KeyRoundedIcon />
+          }
+          accent="#00897b"
+          onOpenArea={
+            props.onOpenArea
+          }
+        />
+
+        <OverviewMetricCard
+          area="software"
           label="Software"
           value={
             value.software
-              ? value
-                  .software
-                  .totalProducts
-                  .toLocaleString()
-              : 'Restricted'
+              ?.totalProducts ??
+            null
           }
           detail={
-            value.software
-              ? `${value.software.reviewRequiredProducts.toLocaleString()} awaiting governance review`
-              : undefined
+            softwareDetail
+          }
+          trend={
+            value.dashboard
+              .trends
+              .software
+          }
+          icon={
+            <AppsRoundedIcon />
+          }
+          accent="#3f51b5"
+          onOpenArea={
+            props.onOpenArea
+          }
+        />
+      </Box>
+
+      <Box
+        sx={{
+          display:
+            'grid',
+          gridTemplateColumns: {
+            xs:
+              '1fr',
+            lg:
+              'minmax(0,0.85fr) minmax(0,1.35fr)',
+          },
+          gap:
+            1.5,
+        }}
+      >
+        <AssetDistributionPanel
+          value={value}
+        />
+
+        <AssetChangesPanel
+          value={value}
+        />
+      </Box>
+
+      <Box
+        sx={{
+          display:
+            'grid',
+          gridTemplateColumns: {
+            xs:
+              '1fr',
+            lg:
+              'minmax(0,0.9fr) minmax(0,1.4fr)',
+          },
+          gap:
+            1.5,
+        }}
+      >
+        <TopSoftwarePanel
+          value={value}
+          onOpenArea={
+            props.onOpenArea
           }
         />
 
-        <MetricCard
-          label="Service Accounts"
-          value={
-            value.serviceAccounts
-              ? value
-                  .serviceAccounts
-                  .confirmedServiceAccounts
-                  .toLocaleString()
-              : 'Restricted'
-          }
-          detail={
-            value.serviceAccounts
-              ? `${value.serviceAccounts.candidateServiceAccounts.toLocaleString()} candidates`
-              : undefined
-          }
+        <RecentInventoryActivityPanel
+          value={value}
         />
       </Box>
 
@@ -1121,7 +2532,6 @@ function OverviewSurface(
     </Stack>
   )
 }
-
 function SummarySurface(
   props: {
     area:
@@ -1518,7 +2928,7 @@ function ListSurface(
 
 export default function
   ComplianceOperationsInventoryWorkspacePage() {
-  const { refreshVersion: workspaceRefreshVersion, refresh: refreshWorkspaceStatus } = useComplianceWorkspace()
+  const { refreshVersion: workspaceRefreshVersion } = useComplianceWorkspace()
   const navigate =
     useNavigate()
 
@@ -1630,13 +3040,6 @@ export default function
       ),
     )
 
-  const [
-    refreshVersion,
-    setRefreshVersion,
-  ] =
-    useState(
-      0,
-    )
 
   const queryKey =
     serializeComplianceInventoryQueryState(
@@ -1649,7 +3052,6 @@ export default function
       ? [
           activeScopeKey,
           queryKey,
-          refreshVersion,
           workspaceRefreshVersion,
         ].join(
           '|',
@@ -1781,7 +3183,6 @@ export default function
       queryState,
       readScope,
       requestKey,
-      refreshVersion,
     ],
   )
 
@@ -1957,39 +3358,6 @@ export default function
             </Typography>
           </Box>
 
-          <Stack
-            direction="row"
-            spacing={1}
-            useFlexGap
-            sx={{
-              flexWrap:
-                'wrap',
-            }}
-          >
-            <Button
-              variant="outlined"
-              onClick={() =>
-                navigate(
-                  '/compliance',
-                )
-              }
-            >
-              Compliance Overview
-            </Button>
-
-            <ArtyActionButton
-              intent="refresh"
-              tooltip="Reload persisted Arty inventory without contacting external sources."
-              onClick={() => {
-                setRefreshVersion(value => value + 1)
-                refreshWorkspaceStatus()
-              }}
-              disabled={!requestKey}
-              loading={loading}
-            >
-              Refresh
-            </ArtyActionButton>
-          </Stack>
         </Stack>
 
         {context
@@ -2039,12 +3407,7 @@ export default function
           variant="outlined"
           aria-label="Asset Inventory views"
           sx={{
-            position:
-              'sticky',
-            top:
-              72,
-            zIndex:
-              5,
+
             px:
               1,
             py:
@@ -2245,6 +3608,9 @@ export default function
           <OverviewSurface
             value={
               overviewResult
+            }
+            onOpenArea={
+              changeArea
             }
           />
         )}

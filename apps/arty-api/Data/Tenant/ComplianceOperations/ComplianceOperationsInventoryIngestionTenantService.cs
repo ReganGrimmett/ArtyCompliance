@@ -266,6 +266,15 @@ await ReevaluateServiceAccountsAfterReconciliationAsync(
                     DateTime.UtcNow,
                 cancellationToken);
 
+
+            await ComplianceOperationsInventoryMetricSnapshotService
+                .CaptureAsync(
+                    _db,
+                    run,
+                    run.CompletedAtUtc ??
+                        DateTime.UtcNow,
+                    cancellationToken);
+
             return ToState(
                 run);
         }
@@ -403,7 +412,16 @@ await ReevaluateServiceAccountsAfterReconciliationAsync(
             now,
             cancellationToken);
 
-        return ToState(
+
+            await ComplianceOperationsInventoryMetricSnapshotService
+                .CaptureAsync(
+                    _db,
+                    run,
+                    run.CompletedAtUtc ??
+                        DateTime.UtcNow,
+                    cancellationToken);
+
+            return ToState(
             run);
     }
 

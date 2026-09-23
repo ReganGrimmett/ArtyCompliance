@@ -45,6 +45,7 @@ import {
 import {
   useArtySession,
 } from '../../../../auth/ArtySessionContext'
+import { useComplianceWorkspace } from '../../context/ComplianceOperationsWorkspaceContext'
 
 import ComplianceOperationsScheduledReviewRemediationPicker, {
   type ComplianceOperationsScheduledReviewRemediationSelection,
@@ -411,6 +412,7 @@ function DetailLoading() {
 
 export default function
   ComplianceOperationsScheduledReviewDetailWorkspacePage() {
+  const { refreshVersion: workspaceRefreshVersion } = useComplianceWorkspace()
   const navigate =
     useNavigate()
 
@@ -741,6 +743,7 @@ export default function
       readScope,
       recordKey,
       refreshVersion,
+      workspaceRefreshVersion,
       validReviewId,
     ],
   )
@@ -1304,20 +1307,6 @@ export default function
               Back to Scheduled Reviews
             </Button>
 
-            <Button
-              onClick={() =>
-                setRefreshVersion(
-                  value =>
-                    value +
-                    1,
-                )
-              }
-              disabled={
-                loading
-              }
-            >
-              Refresh
-            </Button>
           </Stack>
         </Stack>
 

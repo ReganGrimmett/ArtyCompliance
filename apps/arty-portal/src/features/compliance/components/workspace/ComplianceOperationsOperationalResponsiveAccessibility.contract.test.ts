@@ -56,30 +56,33 @@ describe(
     )
 
     it(
-      'keeps Change Review canonical workspace navigation persistent',
+      'keeps Change Review navigation nonpersistent and delegated to shared chrome',
       () => {
-        for (
-          const route of [
-            '/compliance/inventory',
-            '/compliance/scheduled-reviews',
-            '/compliance/settings',
-          ]
-        ) {
-          expect(
-            changeQueue,
-          ).toContain(
-            route,
-          )
-        }
+        expect(
+          overview,
+        ).toContain(
+          'aria-label="Compliance Operations primary navigation"',
+        )
 
         expect(
           changeQueue,
-        ).toContain(
+        ).not.toContain(
+          'aria-label="Change Review workspace navigation"',
+        )
+
+        expect(
+          changeQueue,
+        ).not.toContain(
+          'Compliance Overview',
+        )
+
+        expect(
+          changeQueue,
+        ).not.toContain(
           'aria-current="page"',
         )
       },
     )
-
     it(
       'makes the Change Review queue a labelled keyboard scroll region',
       () => {
@@ -196,31 +199,33 @@ describe(
     )
 
     it(
-      'keeps Scheduled Review canonical workspace navigation persistent',
+      'keeps Scheduled Review navigation nonpersistent and delegated to shared chrome',
       () => {
-        for (
-          const route of [
-            '/compliance',
-            '/compliance/inventory',
-            '/compliance/change-reviews',
-            '/compliance/settings',
-          ]
-        ) {
-          expect(
-            scheduledQueue,
-          ).toContain(
-            route,
-          )
-        }
+        expect(
+          overview,
+        ).toContain(
+          'aria-label="Compliance Operations primary navigation"',
+        )
 
         expect(
           scheduledQueue,
-        ).toContain(
+        ).not.toContain(
+          'aria-label="Compliance Operations workspace navigation"',
+        )
+
+        expect(
+          scheduledQueue,
+        ).not.toContain(
+          'Compliance Overview',
+        )
+
+        expect(
+          scheduledQueue,
+        ).not.toContain(
           'aria-current="page"',
         )
       },
     )
-
     it(
       'uses one two four and seven column Scheduled Review metric layouts',
       () => {

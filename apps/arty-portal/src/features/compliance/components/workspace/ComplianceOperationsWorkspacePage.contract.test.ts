@@ -14,21 +14,110 @@ describe('Compliance Operations shell and Overview GUI contract', () => {
     expect(metric).toContain('<SettingHelp')
     expect(metric).toContain('<CardActionArea')
   })
-  it('keeps only the pending-change alert persistent while workspace navigation scrolls normally', () => {
-    const stickyIndex = chrome.indexOf('data-testid="compliance-pending-change-sticky"')
-    const stickyCloseIndex = chrome.indexOf('</Box>', stickyIndex)
-    const navigationIndex = chrome.indexOf('Compliance Operations workspace navigation')
+  it('keeps shared chrome focused on status while Overview owns compact primary navigation', () => {
+    const bannerIndex =
+      chrome.indexOf(
+        '<ComplianceOperationsPendingChangeBanner />',
+      )
 
-    expect(stickyIndex).toBeGreaterThanOrEqual(0)
-    expect(chrome.slice(stickyIndex, stickyCloseIndex)).toContain("position: 'sticky'")
-    expect(stickyCloseIndex).toBeGreaterThan(stickyIndex)
-    expect(navigationIndex).toBeGreaterThan(stickyCloseIndex)
-    expect(source).not.toContain('component="nav"')
+    const breadcrumbIndex =
+      chrome.indexOf(
+        'aria-label="Breadcrumb"',
+      )
+
+    const toolsIndex =
+      chrome.indexOf(
+        'Compliance Operations workspace tools',
+      )
+
+    const titleIndex =
+      source.indexOf(
+        'Compliance Operations</Typography>',
+      )
+
+    const navigationIndex =
+      source.indexOf(
+        'aria-label="Compliance Operations primary navigation"',
+      )
+
+    expect(
+      bannerIndex,
+    ).toBeGreaterThanOrEqual(
+      0,
+    )
+
+    expect(
+      breadcrumbIndex,
+    ).toBeGreaterThan(
+      bannerIndex,
+    )
+
+    expect(
+      toolsIndex,
+    ).toBeGreaterThan(
+      breadcrumbIndex,
+    )
+
+    expect(
+      chrome,
+    ).not.toContain(
+      'aria-label="Compliance Operations workspace navigation"',
+    )
+
+    expect(
+      source,
+    ).toContain(
+      'aria-label="Compliance Operations primary navigation"',
+    )
+
+    expect(
+      navigationIndex,
+    ).toBeGreaterThan(
+      titleIndex,
+    )
+
+    expect(
+      source,
+    ).toContain(
+      'navigationEntries.map',
+    )
+
+    expect(
+      source,
+    ).toContain(
+      "entry.key === 'overview'",
+    )
+
+    expect(
+      source,
+    ).toContain(
+      "? 'contained'",
+    )
+
+    expect(
+      source,
+    ).toContain(
+      ": 'text'",
+    )
+
+    expect(
+      chrome,
+    ).not.toContain(
+      "position: 'sticky'",
+    )
+
+    expect(
+      chrome.match(
+        /<ComplianceOperationsPendingChangeBanner \/>/g,
+      )?.length,
+    ).toBe(
+      1,
+    )
   })
   it('uses read-authorized pending categories without restricting the alert to approvers', () => {
     expect(banner).toContain('P.changeReviewsView')
     expect(banner).toContain('result.attention.categories.map')
-    expect(banner).toContain('pendingChangeReviewPath(category.categoryKey)')
+    expect(banner).toMatch(/pendingChangeReviewPath\(\s*category\.categoryKey\s*,?\s*\)/)
     expect(source).not.toContain('canActOnChanges')
   })
   it('retains the canonical deferred vulnerability message without fabricated metrics', () => {
@@ -36,5 +125,26 @@ describe('Compliance Operations shell and Overview GUI contract', () => {
     expect(source).toContain('.message')
     expect(source).not.toContain('CVSS')
     expect(source).not.toContain('CVE')
+  })
+  it('hides the root Overview breadcrumb and relies on the canonical workspace refresh control', () => {
+    expect(chrome).toContain(
+      "const rootOverviewRoute = location.pathname === '/compliance'",
+    )
+
+    expect(chrome).toMatch(
+      /\{!rootOverviewRoute && \(\s*<Breadcrumbs/,
+    )
+
+    expect(chrome).toContain(
+      'Refresh status',
+    )
+
+    expect(source).not.toContain(
+      'tooltip="Reload the latest persisted Arty overview. No external source is contacted."',
+    )
+
+    expect(source).not.toContain(
+      'onClick={runtime.refresh}',
+    )
   })
 })

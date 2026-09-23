@@ -49,6 +49,8 @@ import {
   useArtySession,
 } from '../../../../auth/ArtySessionContext'
 
+import { useComplianceWorkspace } from '../../context/ComplianceOperationsWorkspaceContext'
+
 import {
   complianceScopeKey,
 } from '../../security/complianceOperationsAccess'
@@ -217,6 +219,7 @@ function statusColor(
 
 export default function
   ComplianceOperationsChangeReviewWorkspacePage() {
+  const { refreshVersion: workspaceRefreshVersion } = useComplianceWorkspace()
   const navigate =
     useNavigate()
 
@@ -589,6 +592,7 @@ export default function
       queryState,
       readScope,
       refreshVersion,
+      workspaceRefreshVersion,
       requestKey,
     ],
   )
@@ -842,7 +846,7 @@ export default function
                   ? ''
                   : 's'
               } approved.`
-            : `${result.succeededCount} approved; ${result.failedCount} failed. Refresh and review the failed records before retrying.`,
+            : `${result.succeededCount} approved; ${result.failedCount} failed. Use Refresh status and review the failed records before retrying.`,
         )
         setRefreshVersion(
           value =>
@@ -987,95 +991,6 @@ export default function
           </Stack>
         </Stack>
 
-        <Paper
-          variant="outlined"
-          component="nav"
-          aria-label="Change Review workspace navigation"
-          sx={{
-            px:
-              1.5,
-            py:
-              1,
-            position:
-              'sticky',
-            top:
-              72,
-            zIndex:
-              5,
-            bgcolor:
-              'background.paper',
-          }}
-        >
-          <Stack
-            direction="row"
-            spacing={1}
-            useFlexGap
-            sx={{
-              flexWrap:
-                'wrap',
-            }}
-          >
-            <Button
-              onClick={() =>
-                navigate(
-                  '/compliance',
-                )
-              }
-            >
-              Compliance Overview
-            </Button>
-
-            <Button
-              onClick={() =>
-                navigate(
-                  '/compliance/inventory',
-                )
-              }
-            >
-              Asset Inventory
-            </Button>
-
-            <Button
-              variant="contained"
-              disableElevation
-              aria-current="page"
-            >
-              Change Review Center
-            </Button>
-
-            <Button
-              onClick={() =>
-                navigate(
-                  '/compliance/scheduled-reviews',
-                )
-              }
-            >
-              Scheduled Review Center
-            </Button>
-
-            <Button
-              onClick={() =>
-                navigate(
-                  '/compliance/settings',
-                )
-              }
-            >
-              Settings
-            </Button>
-
-            <Button
-              onClick={() =>
-                setRefreshVersion(
-                  value =>
-                    value +
-                    1,
-                )
-              }
-            >
-              Refresh
-            </Button>
-          </Stack>
-        </Paper>
 
         {!activeScopeKey && (
           <Alert

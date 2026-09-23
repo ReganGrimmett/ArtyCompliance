@@ -40,41 +40,148 @@ function PendingBanner({
     catch { /* Presentation remains usable when preference storage is unavailable. */ }
   }
   return (
-    <Alert severity="warning" variant="outlined" icon={false}
-      data-testid="pending-change-banner" sx={{ width: '100%', minWidth: 0 }}>
-      <Stack spacing={1}>
-        <Stack direction="row" spacing={1.5} useFlexGap
-          sx={{ alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between' }}>
-          <Typography component="p" role="status" aria-live="polite" aria-atomic="true"
-            sx={{ m: 0, fontWeight: 750, fontSize: '1rem' }}>
+    <Alert
+      severity="warning"
+      variant="outlined"
+      data-testid="pending-change-banner"
+      sx={{
+        width: '100%',
+        minWidth: 0,
+        py: 0.25,
+        '& .MuiAlert-message': {
+          width: '100%',
+          minWidth: 0,
+        },
+      }}
+    >
+      <Stack
+        direction={{
+          xs: 'column',
+          md: 'row',
+        }}
+        spacing={1.5}
+        useFlexGap
+        sx={{
+          width: '100%',
+          minWidth: 0,
+          alignItems: {
+            xs: 'stretch',
+            md: 'center',
+          },
+        }}
+      >
+        <Box
+          sx={{
+            minWidth: {
+              md: 250,
+            },
+            flexShrink: 0,
+          }}
+        >
+          <Typography
+            component="p"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            sx={{
+              m: 0,
+              fontWeight: 800,
+              fontSize: '0.95rem',
+            }}
+          >
             {result.attention.pendingCount.toLocaleString()} changes requiring review
           </Typography>
-          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
-            <ArtyActionButton intent="navigate" onClick={() => navigate(pendingChangeReviewPath())}>
-              Review changes
-            </ArtyActionButton>
-            <ArtyActionButton intent="neutral" onClick={toggle}
-              aria-expanded={!collapsed} aria-controls={contentId}>
-              {collapsed ? 'Expand details' : 'Collapse details'}
-            </ArtyActionButton>
-          </Stack>
-        </Stack>
-        <Collapse in={!collapsed}>
-          <Box id={contentId}>
-            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mb: 1 }}>
-              {result.attention.categories.map(category => (
-                <ArtyActionButton key={category.categoryKey} intent="navigate" variant="text"
-                  aria-label={`Review ${category.displayName}: ${category.pendingCount} pending`}
-                  onClick={() => navigate(pendingChangeReviewPath(category.categoryKey))}>
-                  {category.displayName}: {category.pendingCount.toLocaleString()}
-                </ArtyActionButton>
-              ))}
-            </Stack>
-            <Typography variant="body2" color="text.secondary">
+
+          {!collapsed && (
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{
+                display: 'block',
+                mt: 0.25,
+              }}
+            >
               Oldest pending change: {complianceDateLabel(result.attention.oldestPendingAtUtc)}
             </Typography>
+          )}
+        </Box>
+
+        <Collapse
+          in={!collapsed}
+          sx={{
+            minWidth: 0,
+            flex: 1,
+          }}
+        >
+          <Box
+            id={contentId}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              flexWrap: 'wrap',
+              minWidth: 0,
+            }}
+          >
+            {result.attention.categories.map(category => (
+              <ArtyActionButton
+                key={category.categoryKey}
+                intent="navigate"
+                variant="outlined"
+                aria-label={`Review ${category.displayName}: ${category.pendingCount} pending`}
+                onClick={() =>
+                  navigate(
+                    pendingChangeReviewPath(
+                      category.categoryKey,
+                    ),
+                  )
+                }
+                sx={{
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {category.displayName}: {category.pendingCount.toLocaleString()}
+              </ArtyActionButton>
+            ))}
           </Box>
         </Collapse>
+
+        <ArtyActionButton
+          intent="neutral"
+          variant="outlined"
+          onClick={toggle}
+          aria-label={
+            collapsed
+              ? 'Expand pending change details'
+              : 'Collapse pending change details'
+          }
+          aria-expanded={!collapsed}
+          aria-controls={contentId}
+          tooltip={
+            collapsed
+              ? 'Expand pending change details'
+              : 'Collapse pending change details'
+          }
+          sx={{
+            minWidth: 38,
+            width: 38,
+            px: 0,
+            flexShrink: 0,
+            alignSelf: {
+              xs: 'flex-end',
+              md: 'center',
+            },
+            fontSize: '1rem',
+            lineHeight: 1,
+          }}
+        >
+          <Box
+            component="span"
+            aria-hidden="true"
+          >
+            {collapsed ? '⌄' : '⌃'}
+          </Box>
+        </ArtyActionButton>
       </Stack>
     </Alert>
   )

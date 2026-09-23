@@ -39,6 +39,7 @@ import {
 import {
   useArtySession,
 } from '../../../../auth/ArtySessionContext'
+import { useComplianceWorkspace } from '../../context/ComplianceOperationsWorkspaceContext'
 
 import {
   complianceScopeKey,
@@ -169,6 +170,7 @@ function toggleValue<
 
 export default function
   ComplianceOperationsScheduledReviewWorkspacePage() {
+  const { refreshVersion: workspaceRefreshVersion } = useComplianceWorkspace()
   const navigate =
     useNavigate()
 
@@ -259,7 +261,7 @@ export default function
 
   const requestKey =
     activeScopeKey
-      ? `${activeScopeKey}:${queryKey}`
+      ? `${activeScopeKey}:${queryKey}:${workspaceRefreshVersion}`
       : null
 
   const [
@@ -293,13 +295,6 @@ export default function
       null,
     )
 
-  const [
-    refreshVersion,
-    setRefreshVersion,
-  ] =
-    useState(
-      0,
-    )
 
   const response =
     responseState?.key ===
@@ -408,7 +403,6 @@ export default function
     [
       query,
       readScope,
-      refreshVersion,
       requestKey,
     ],
   )
@@ -563,126 +557,8 @@ export default function
             </Typography>
           </Box>
 
-          <Stack
-            direction="row"
-            spacing={1}
-            useFlexGap
-            sx={{
-              flexWrap:
-                'wrap',
-            }}
-          >
-            <Button
-              variant="outlined"
-              onClick={() =>
-                navigate(
-                  '/compliance',
-                )
-              }
-            >
-              Compliance Overview
-            </Button>
-
-            <Button
-              onClick={() =>
-                setRefreshVersion(
-                  value =>
-                    value +
-                    1,
-                )
-              }
-              disabled={
-                loading
-              }
-            >
-              Refresh
-            </Button>
-          </Stack>
         </Stack>
 
-        <Paper
-          component="nav"
-          aria-label="Compliance Operations workspace navigation"
-          variant="outlined"
-          sx={{
-            position:
-              'sticky',
-            top:
-              72,
-            zIndex:
-              5,
-            maxWidth:
-              '100%',
-            px:
-              1,
-            py:
-              1,
-            bgcolor:
-              'background.paper',
-          }}
-        >
-          <Stack
-            direction="row"
-            spacing={1}
-            useFlexGap
-            sx={{
-              flexWrap:
-                'wrap',
-              '& > .MuiButton-root': {
-                minHeight:
-                  40,
-              },
-            }}
-          >
-            <Button
-              onClick={() =>
-                navigate(
-                  '/compliance',
-                )
-              }
-            >
-              Overview
-            </Button>
-
-            <Button
-              onClick={() =>
-                navigate(
-                  '/compliance/inventory',
-                )
-              }
-            >
-              Asset Inventory
-            </Button>
-
-            <Button
-              onClick={() =>
-                navigate(
-                  '/compliance/change-reviews',
-                )
-              }
-            >
-              Change Review Center
-            </Button>
-
-            <Button
-              variant="contained"
-              disableElevation
-              aria-current="page"
-            >
-              Scheduled Review Center
-            </Button>
-
-            <Button
-              onClick={() =>
-                navigate(
-                  '/compliance/settings',
-                )
-              }
-            >
-              Settings
-            </Button>
-          </Stack>
-        </Paper>
 
         {!activeScopeKey && (
           <Alert
