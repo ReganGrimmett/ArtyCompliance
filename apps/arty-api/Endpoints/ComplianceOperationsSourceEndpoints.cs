@@ -1,4 +1,5 @@
 using Arty.Api.Authorization;
+using Arty.Api.Data;
 using Arty.Api.Data.Tenant.ComplianceOperations;
 using Arty.Api.Services;
 using Arty.Api.Services.ComplianceOperations;
@@ -92,6 +93,7 @@ public static class ComplianceOperationsSourceEndpoints
             string sourceKey,
             ComplianceOperationsManualSourceSyncRequest request,
             TenantDbContextResolver resolver,
+            ArtyDbContext controlPlane,
             ICurrentSecurityContext securityContext,
             ComplianceOperationsSourceSyncDispatcherTenantService
                 dispatcher,
@@ -178,6 +180,52 @@ public static class ComplianceOperationsSourceEndpoints
                         execution.Designation,
                         execution.AccessGrantId),
                     cancellationToken);
+
+            /*
+             * STEP240OBR33CR3B_MANUAL_SYNC_CHANGE_REVIEW_HANDOFF
+             *
+             * Source ingestion persists normalized changes before this
+             * point. Do not return a successful Manual Sync receipt until
+             * the source-driven changes produced by these exact sync runs
+             * have been handed to the governed Change Review pipeline.
+             *
+             * Clearing tracked sync entities avoids stale tracker state
+             * while retaining the same authorized tenant database.
+             */
+            db.ChangeTracker.Clear();
+
+            var materialization =
+                new ComplianceOperationsChangeReviewMaterializationService(
+                    controlPlane);
+
+            _ =
+                await materialization
+                    .ProcessPendingForSyncRunsAsync(
+                        db,
+                        organizationId,
+                        result.Runs
+                            .Select(
+                                value =>
+                                    value.SyncRunId)
+                            .ToArray(),
+                        cancellationToken);
+
+            /*
+             * Opportunistically drain one bounded batch of older pending
+             * changes as recovery for successful source syncs completed
+             * before this handoff existed. The background worker remains
+             * authoritative for any remaining backlog.
+             */
+            db.ChangeTracker.Clear();
+
+            _ =
+                await materialization
+                    .ProcessPendingAsync(
+                        db,
+                        organizationId,
+                        maximumChanges:
+                            1000,
+                        cancellationToken);
 
             return Results.Ok(
                 result);

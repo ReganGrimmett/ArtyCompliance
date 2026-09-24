@@ -58,6 +58,10 @@ import ComplianceOperationsInventoryDetailPanels
 import ComplianceOperationsInventoryGovernanceActions
   from './ComplianceOperationsInventoryGovernanceActions'
 
+import {
+  retainComplianceInventoryDetail,
+} from '../../models/complianceOperationsInventoryDetailSessionModel'
+
 function displayDate(
   value: string | null,
 ) {
@@ -246,7 +250,8 @@ export default function
       0,
     )
 
-  const requestKey =
+  // STEP240OBR33CR2A_STABLE_DETAIL_RESOURCE
+  const resourceKey =
     activeScopeKey &&
     area &&
     recordId &&
@@ -255,11 +260,16 @@ export default function
           activeScopeKey,
           area,
           recordId.toLowerCase(),
+        ].join('|')
+      : null
+
+  const requestKey =
+    resourceKey
+      ? [
+          resourceKey,
           refreshVersion,
           workspaceRefreshVersion,
-        ].join(
-          '|',
-        )
+        ].join('|')
       : null
 
   const [
@@ -268,6 +278,7 @@ export default function
   ] =
     useState<{
       key: string
+      resourceKey: string
       value:
         ComplianceOperationsInventoryDetailResponse
     } | null>(
@@ -294,10 +305,12 @@ export default function
     )
 
   const result =
-    resultState?.key ===
-      requestKey
-      ? resultState.value
-      : null
+    retainComplianceInventoryDetail(
+      resultState,
+      resourceKey,
+      requestKey,
+      completedKey,
+    )
 
   const error =
     errorState?.key ===
@@ -316,6 +329,7 @@ export default function
     () => {
       if (
         !requestKey ||
+        !resourceKey ||
         !area ||
         !recordId
       ) {
@@ -343,6 +357,7 @@ export default function
               setResultState({
                 key:
                   requestKey,
+                resourceKey,
                 value,
               })
 
@@ -391,6 +406,7 @@ export default function
       readScope,
       recordId,
       requestKey,
+      resourceKey,
       refreshVersion,
     ],
   )
@@ -608,6 +624,7 @@ export default function
           >
             {result && (
               <ComplianceOperationsInventoryGovernanceActions
+                key={resourceKey}
                 detail={
                   result
                 }

@@ -1,3 +1,8 @@
+// STEP240OBR33CR2B1_REVIEW_POLICY_SUMMARY
+import {
+  serviceAccountReviewPolicySummary,
+} from './complianceOperationsServiceAccountReviewPolicyModel'
+
 import {
   complianceOperationsPermissions as P,
   type ComplianceOperationsPermission,
@@ -143,7 +148,7 @@ export const complianceSettingsSectionDefinitions:
       label:
         'Service Account Rules',
       description:
-        'Configure detection signals, name patterns, candidate threshold, and governed exclusions.',
+        'Configure detection signals, name patterns, candidate threshold, governed exclusions, and allowed review cadences.',
       group:
         'Automation',
       viewPermission:
@@ -497,6 +502,7 @@ export function complianceSettingsConfigurationSummary(
 
     case 'service-account-rules': {
       return [
+        ...serviceAccountReviewPolicySummary(configuration),
         {
           label:
             'Enabled signals',

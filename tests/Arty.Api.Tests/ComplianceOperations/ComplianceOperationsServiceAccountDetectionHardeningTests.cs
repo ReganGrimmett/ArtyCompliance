@@ -471,7 +471,7 @@ public sealed class
 
         await db.SaveChangesAsync();
 
-        Assert.True(
+        Assert.False(
             profile.IsActive);
 
         Assert.Equal(

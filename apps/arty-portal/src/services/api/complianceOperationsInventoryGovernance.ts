@@ -21,9 +21,16 @@ import {
   validComplianceInventoryRecordId,
 } from '../../features/compliance/models/complianceOperationsInventoryDetailModel'
 
-import type {
-  ComplianceInventoryOwnerCandidate,
+import {
+  isComplianceServiceAccountSubtype,
+  type ComplianceInventoryOwnerCandidate,
 } from '../../features/compliance/models/complianceOperationsInventoryGovernanceModel'
+
+import {
+  readServiceAccountSchedulePreview,
+  type ServiceAccountReviewScheduleInput,
+  type ServiceAccountReviewSchedulePreview,
+} from '../../features/compliance/models/complianceOperationsServiceAccountScheduleModel'
 
 type ReadScope =
   () =>
@@ -72,6 +79,7 @@ export type GovernComplianceServiceAccountRequest =
     notes: string | null
     exceptionJustification: string | null
     reason: string | null
+    reviewSchedule?: ServiceAccountReviewScheduleInput
   }>
 
 export type ConfirmComplianceServiceAccountRequest =
@@ -79,6 +87,7 @@ export type ConfirmComplianceServiceAccountRequest =
     expectedConcurrencyToken: string
     subtype: string
     reason: string | null
+    governance?: GovernComplianceServiceAccountRequest
   }>
 
 export type ExcludeComplianceServiceAccountRequest =
@@ -667,7 +676,7 @@ export function governComplianceServiceAccount(
   )
 }
 
-export function confirmComplianceServiceAccount(
+export async function confirmComplianceServiceAccount(
   readScope: ReadScope,
   profileId: string,
   request:
@@ -692,6 +701,21 @@ export function confirmComplianceServiceAccount(
     )
   }
 
+  if (request.governance) {
+    if (
+      request.governance.expectedConcurrencyToken !== request.expectedConcurrencyToken ||
+      !request.governance.reviewSchedule
+    ) {
+      throw new Error('Confirmation requires one governance draft bound to the opening concurrency token.')
+    }
+    await authorizeMutation(readScope, P.serviceAccountsGovern, signal)
+  }
+
+  // Reject display labels and persistence-only sentinels before issuing a request.
+  if (!isComplianceServiceAccountSubtype(request.subtype)) {
+    throw new Error('Select a supported Service Account subtype.')
+  }
+
   return postMutation(
     readScope,
     P.serviceAccountsConfirm,
@@ -704,6 +728,26 @@ export function confirmComplianceServiceAccount(
     request,
     signal,
   )
+}
+
+export async function previewComplianceServiceAccountReviewSchedule(
+  readScope: ReadScope,
+  profileId: string,
+  expectedConcurrencyToken: string,
+  reviewSchedule: ServiceAccountReviewScheduleInput,
+  signal?: AbortSignal,
+): Promise<ServiceAccountReviewSchedulePreview> {
+  requireGuid(profileId, 'Service Account profile identifier')
+  requireGuid(expectedConcurrencyToken, 'Service Account concurrency token')
+  const data = await postMutation(
+    readScope,
+    P.serviceAccountsGovern,
+    organizationId =>
+      `/api/organizations/${encodeURIComponent(organizationId)}/compliance-operations/service-accounts/${encodeURIComponent(profileId)}/review-schedule-preview`,
+    { expectedConcurrencyToken, reviewSchedule },
+    signal,
+  )
+  return readServiceAccountSchedulePreview(data, reviewSchedule)
 }
 
 export function excludeComplianceServiceAccount(

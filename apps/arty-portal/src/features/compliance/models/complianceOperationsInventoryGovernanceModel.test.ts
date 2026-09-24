@@ -311,11 +311,11 @@ describe(
         expect(
           complianceServiceAccountSubtypes,
         ).toEqual([
-          'Break-Glass Account',
-          'Automation Account',
-          'Application Account',
-          'Integration Account',
-          'Shared Technical Account',
+          'BreakGlass',
+          'Automation',
+          'Application',
+          'Integration',
+          'SharedTechnical',
           'Other',
         ])
       },

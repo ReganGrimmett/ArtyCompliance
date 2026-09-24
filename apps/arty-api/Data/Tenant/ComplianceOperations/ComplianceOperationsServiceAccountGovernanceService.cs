@@ -1,5 +1,6 @@
 using Arty.Application.ComplianceOperations;
 using Arty.Application.Security;
+using Arty.Domain.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using P =
@@ -151,6 +152,34 @@ public sealed partial class
                 authorized.Profile);
         }
 
+        // STEP240OBR33B_CONFIRMATION_READINESS_AND_LINEAGE
+        await RequireConfirmationReadyAsync(
+            db,
+            authorized.Profile,
+            cancellationToken);
+
+        var confirmationPolicy =
+            await ComplianceServiceAccountReviewScheduling.LoadPolicyAsync(
+                db, command.TargetOrganizationId, cancellationToken);
+        ComplianceServiceAccountReviewSchedulePreview? confirmationSchedule = null;
+        if (confirmationPolicy.Projection.IsConfigured || authorized.Profile.ReviewAnchorUtc.HasValue)
+        {
+            if (!authorized.Profile.ReviewAnchorUtc.HasValue ||
+                string.IsNullOrWhiteSpace(authorized.Profile.ReviewCadence))
+                throw Validation("service-account.review-schedule.required",
+                    "Open Confirm Service Account and complete the governance form with a review start date.");
+            confirmationSchedule = ComplianceServiceAccountReviewScheduling.Calculate(
+                confirmationPolicy,
+                new ComplianceServiceAccountReviewScheduleInput(
+                    authorized.Profile.ReviewAnchorUtc.Value,
+                    authorized.Profile.ReviewCadence,
+                    confirmationPolicy.Projection.PolicyToken),
+                DateTime.UtcNow);
+        }
+
+        var beforeSnapshot =
+            BuildMetadataSnapshot(
+                authorized.Profile);
         var previousSubtype =
             authorized.Profile.Subtype;
 
@@ -179,12 +208,19 @@ public sealed partial class
         authorized.Profile.ExcludedByUserId =
             null;
 
+        if (confirmationSchedule is not null)
+            ComplianceServiceAccountReviewScheduling.Apply(
+                authorized.Profile, confirmationSchedule, confirmationPolicy);
+
         authorized.Profile.LastReviewedAtUtc =
             now;
 
         Touch(
             authorized.Profile,
             now);
+        var afterSnapshot =
+            BuildMetadataSnapshot(
+                authorized.Profile);
 
         AddClassificationHistory(
             db,
@@ -198,6 +234,14 @@ public sealed partial class
             reason,
             now);
 
+        AppendGovernanceHistoryAndQueueChange(
+            db,
+            authorized.Profile,
+            authorized.Current,
+            beforeSnapshot,
+            afterSnapshot,
+            reason,
+            now);
         await SaveAsync(
             db,
             cancellationToken);
@@ -258,6 +302,10 @@ public sealed partial class
                 authorized.Profile);
         }
 
+        // STEP240OBR33B_EXCLUSION_LINEAGE
+        var beforeSnapshot =
+            BuildMetadataSnapshot(
+                authorized.Profile);
         var previousSubtype =
             authorized.Profile.Subtype;
 
@@ -269,7 +317,7 @@ public sealed partial class
                 .NotServiceAccount;
 
         authorized.Profile.IsActive =
-            true;
+            false;
 
         authorized.Profile.Subtype =
             null;
@@ -297,6 +345,9 @@ public sealed partial class
         Touch(
             authorized.Profile,
             now);
+        var afterSnapshot =
+            BuildMetadataSnapshot(
+                authorized.Profile);
 
         AddClassificationHistory(
             db,
@@ -311,6 +362,14 @@ public sealed partial class
             reason,
             now);
 
+        AppendGovernanceHistoryAndQueueChange(
+            db,
+            authorized.Profile,
+            authorized.Current,
+            beforeSnapshot,
+            afterSnapshot,
+            reason,
+            now);
         await SaveAsync(
             db,
             cancellationToken);
@@ -339,6 +398,8 @@ public sealed partial class
 
         if (
             current is null ||
+            current.AccessPath ==
+                AccessPath.ExternalGrant ||
             !ComplianceOperationsTargetPolicy.CanUse(
                 current,
                 target,

@@ -1,5 +1,6 @@
 import {
   type ReactNode,
+  type FormEvent,
   useCallback,
   useEffect,
   useMemo,
@@ -9,6 +10,8 @@ import {
 import {
   Alert,
   Autocomplete,
+  Box,
+  Tooltip,
   Button,
   Dialog,
   DialogActions,
@@ -21,6 +24,8 @@ import {
   Typography,
 } from '@mui/material'
 
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
+
 import type {
   ComplianceRequestScope,
 } from '../../security/complianceOperationsAccess'
@@ -29,8 +34,8 @@ import {
   classificationGovernanceSnapshot,
   classificationTransitionRequiresReason,
   complianceServiceAccountSubtypes,
+  complianceServiceAccountSubtypeLabel,
   normalizedExpectedSystems,
-  optionalUtcDateFromInput,
   serviceAccountGovernanceSnapshot,
   softwareProductConcurrencyToken,
   softwareProductGovernanceStatus,
@@ -52,11 +57,20 @@ import {
   governComplianceSoftwareProduct,
   governComplianceSoftwareVersion,
   searchComplianceInventoryOwnerCandidates,
+  previewComplianceServiceAccountReviewSchedule,
   setComplianceDeviceClassification,
   setComplianceUserClassification,
   type ComplianceInventoryGovernanceCapabilities,
   type ComplianceSoftwareGovernanceDecision,
 } from '../../../../services/api/complianceOperationsInventoryGovernance'
+
+import {
+  readServiceAccountSchedulePolicy,
+  serviceAccountScheduleInput,
+  serviceAccountGovernanceFormErrors,
+  type ServiceAccountGovernanceForm as ServiceGovernanceForm,
+  type ServiceAccountReviewSchedulePreview,
+} from '../../models/complianceOperationsServiceAccountScheduleModel'
 
 type ReadScope =
   () =>
@@ -72,29 +86,6 @@ type Props = {
     () => void
 }
 
-type ServiceGovernanceForm = {
-  purpose: string
-  businessOwner:
-    ComplianceInventoryOwnerCandidate
-    | null
-  technicalOwner:
-    ComplianceInventoryOwnerCandidate
-    | null
-  associatedApplicationService: string
-  interactiveSignInAllowed:
-    ''
-    | 'true'
-    | 'false'
-  expectedPrivilegeLevel: string
-  expectedSystems: string
-  expirationOrReviewDate: string
-  reviewCadence: string
-  nextReviewDate: string
-  notes: string
-  exceptionJustification: string
-  reason: string
-}
-
 type DialogState =
   | {
       kind:
@@ -103,14 +94,17 @@ type DialogState =
   | {
       kind:
         'service-govern'
+      detail: ComplianceOperationsInventoryDetailResponse
     }
   | {
       kind:
         'service-confirm'
+      detail: ComplianceOperationsInventoryDetailResponse
     }
   | {
       kind:
         'service-exclude'
+      detail: ComplianceOperationsInventoryDetailResponse
     }
   | {
       kind:
@@ -186,6 +180,8 @@ function OwnerPicker(
     readScope:
       ReadScope
     disabled: boolean
+    required?: boolean
+    error?: string
   },
 ) {
   const [
@@ -363,7 +359,9 @@ function OwnerPicker(
             label={
               props.label
             }
-            helperText="Search canonical Users in the current Organization."
+            required={props.required}
+            error={Boolean(props.error)}
+            helperText={props.error ?? 'Search canonical Users in the current Organization.'}
           />
         )
       }
@@ -375,498 +373,247 @@ function ServiceGovernanceDialog(
   props: {
     open: boolean
     busy: boolean
-    readScope:
-      ReadScope
-    detail:
-      ComplianceOperationsInventoryDetailResponse
-    onClose:
-      () => void
-    onSave:
-      (
-        form:
-          ServiceGovernanceForm,
-      ) => void
+    mode: 'edit' | 'confirm'
+    readScope: ReadScope
+    detail: ComplianceOperationsInventoryDetailResponse
+    mutationError: string | null
+    onClose: () => void
+    onSave: (form: ServiceGovernanceForm) => void
   },
 ) {
-  const snapshot =
-    useMemo(
-      () =>
-        serviceAccountGovernanceSnapshot(
-          props.detail,
-        ),
-      [
-        props.detail,
-      ],
-    )
+  const snapshot = useMemo(
+    () => serviceAccountGovernanceSnapshot(props.detail), [props.detail],
+  )
+  const policy = useMemo(
+    () => readServiceAccountSchedulePolicy(props.detail.data.reviewPolicy), [props.detail],
+  )
+  const confirming = props.mode === 'confirm'
+  // The caller pins props.detail to the opening record and concurrency token.
+  // No refresh effect resets this draft.
+  const [form, setForm] = useState<ServiceGovernanceForm>(() => ({
+    purpose: snapshot?.purpose ?? '',
+    businessOwner: snapshot?.businessOwner ?? null,
+    technicalOwner: snapshot?.technicalOwner ?? null,
+    associatedApplicationService: snapshot?.associatedApplicationService ?? '',
+    interactiveSignInAllowed: snapshot?.interactiveSignInAllowed === true ? 'true'
+      : snapshot?.interactiveSignInAllowed === false ? 'false' : '',
+    expectedPrivilegeLevel: snapshot?.expectedPrivilegeLevel ?? '',
+    expectedSystems: snapshot?.expectedSystems.join(', ') ?? '',
+    reviewAnchorDate: snapshot?.reviewAnchorDate || new Date().toISOString().slice(0, 10),
+    // An unsupported saved cadence is shown, never silently replaced.
+    reviewCadence: snapshot?.reviewCadence || policy?.defaultReviewCadenceKey || '',
+    policyToken: policy?.policyToken ?? '',
+    subtype: snapshot?.subtype ?? '',
+    notes: snapshot?.notes ?? '',
+    exceptionJustification: snapshot?.exceptionJustification ?? '',
+    reason: '',
+  }))
+  const [submitted, setSubmitted] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const errors = serviceAccountGovernanceFormErrors(form, policy, confirming)
+  const fieldError = (key: string) => submitted ? errors[key] : undefined
+  const reviewAnchorDate = form.reviewAnchorDate
+  const reviewCadence = form.reviewCadence
+  const policyToken = form.policyToken
+  const input = useMemo(
+    () => serviceAccountScheduleInput({ reviewAnchorDate, reviewCadence, policyToken }, policy),
+    [reviewAnchorDate, reviewCadence, policyToken, policy],
+  )
+  const previewKey = input ? JSON.stringify([
+    props.detail.recordId, snapshot?.concurrencyToken, input,
+  ]) : null
+  const [previewState, setPreviewState] = useState<{
+    key: string
+    value: ServiceAccountReviewSchedulePreview | null
+    error: string | null
+  } | null>(null)
+  const preview = previewKey && previewState?.key === previewKey ? previewState.value : null
+  const previewError = previewKey && previewState?.key === previewKey ? previewState.error : null
 
-  const initial =
-    useMemo<ServiceGovernanceForm>(
-      () => ({
-        purpose:
-          snapshot?.purpose ??
-          '',
-        businessOwner:
-          snapshot?.businessOwner ??
-          null,
-        technicalOwner:
-          snapshot?.technicalOwner ??
-          null,
-        associatedApplicationService:
-          snapshot?.associatedApplicationService ??
-          '',
-        interactiveSignInAllowed:
-          snapshot
-            ?.interactiveSignInAllowed ===
-            true
-            ? 'true'
-            : snapshot
-                ?.interactiveSignInAllowed ===
-                false
-              ? 'false'
-              : '',
-        expectedPrivilegeLevel:
-          snapshot?.expectedPrivilegeLevel ??
-          '',
-        expectedSystems:
-          snapshot
-            ?.expectedSystems
-            .join(
-              ', ',
-            ) ??
-          '',
-        expirationOrReviewDate:
-          snapshot?.expirationOrReviewDate ??
-          '',
-        reviewCadence:
-          snapshot?.reviewCadence ??
-          '',
-        nextReviewDate:
-          snapshot?.nextReviewDate ??
-          '',
-        notes:
-          snapshot?.notes ??
-          '',
-        exceptionJustification:
-          snapshot?.exceptionJustification ??
-          '',
-        reason:
-          '',
-      }),
-      [
-        snapshot,
-      ],
-    )
+  useEffect(() => {
+    if (!props.open || !input || !previewKey || !snapshot?.concurrencyToken) return
+    const controller = new AbortController()
+    let active = true
+    const timer = window.setTimeout(() => {
+      void previewComplianceServiceAccountReviewSchedule(
+        props.readScope, props.detail.recordId, snapshot.concurrencyToken!,
+        input, controller.signal,
+      ).then(value => {
+        if (active && !controller.signal.aborted) setPreviewState({ key: previewKey, value, error: null })
+      }).catch(caught => {
+        if (active && !controller.signal.aborted) setPreviewState({
+          key: previewKey, value: null, error: complianceInventoryGovernanceErrorMessage(caught),
+        })
+      })
+    }, 200)
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [props.open, props.readScope, props.detail.recordId, snapshot?.concurrencyToken, input, previewKey])
 
-  const [
-    form,
-    setForm,
-  ] =
-    useState(
-      initial,
-    )
-
-
-  const set =
-    (
-      key:
-        keyof ServiceGovernanceForm,
-      value:
-        ServiceGovernanceForm[
-          keyof ServiceGovernanceForm
-        ],
-    ) =>
-      setForm(
-        current =>
-          ({
-            ...current,
-            [key]:
-              value,
-          }) as ServiceGovernanceForm,
-      )
-
-  if (!props.open) {
-    return null
+  const change = <K extends keyof ServiceGovernanceForm>(key: K, value: ServiceGovernanceForm[K]) => {
+    setForm(current => ({ ...current, [key]: value }))
+    setSubmitError(null)
+  }
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (props.busy) return
+    setSubmitted(true)
+    if (Object.keys(errors).length) {
+      setSubmitError('Complete the highlighted fields before submitting.')
+      return
+    }
+    if (!preview || previewError) {
+      setSubmitError(previewError ?? 'Wait for the current server-calculated schedule before submitting.')
+      return
+    }
+    setSubmitError(null)
+    props.onSave(form)
   }
 
   return (
     <Dialog
-      open={
-        props.open
-      }
-      onClose={
-        props.busy
-          ? undefined
-          : props.onClose
-      }
+      open={props.open}
+      onClose={() => { if (!props.busy) props.onClose() }}
       fullWidth
       maxWidth="md"
-      aria-labelledby="service-account-governance-dialog-title"
+      aria-labelledby="service-account-governance-title"
     >
-      <DialogTitle
-        id="service-account-governance-dialog-title"
-      >
-        Edit Arty Governance Data
-      </DialogTitle>
+      <form onSubmit={submit} noValidate>
+        <DialogTitle id="service-account-governance-title">
+          {confirming ? 'Confirm Service Account' : 'Edit Service Account Governance'}
+        </DialogTitle>
+        <DialogContent dividers>
+          <Stack spacing={2.25} sx={{ pt: 1 }}>
+            <Typography variant="body1">
+              {confirming
+                ? 'Complete the required governance details below. Governance and confirmation are saved together.'
+                : 'Review ownership, purpose, and the Organization-defined review schedule.'}
+            </Typography>
+            {(submitError || props.mutationError) && (
+              <Alert severity="error" role="alert">{submitError ?? props.mutationError}</Alert>
+            )}
+            <Typography variant="body2" color="text.secondary">
+              Microsoft observed identity data remains read-only. This form updates only Arty governance metadata.
+            </Typography>
+            {!policy?.isConfigured && (
+              <Alert severity="warning">
+                An authorized administrator must configure allowed review periods and a default in Service Account Rules.
+                No dates or policy defaults will be invented.
+              </Alert>
+            )}
 
-      <DialogContent
-        dividers
-      >
-        <Stack
-          spacing={2}
-          sx={{
-            pt:
-              0.5,
-          }}
-        >
-          <Alert
-            severity="info"
-            variant="outlined"
-          >
-            Microsoft observed identity data remains read-only. This form updates only Arty governance metadata.
-          </Alert>
-
-          <TextField
-            label="Purpose"
-            value={
-              form.purpose
-            }
-            onChange={
-              event =>
-                set(
-                  'purpose',
-                  event.target.value,
-                )
-            }
-            disabled={
-              props.busy
-            }
-            multiline
-            minRows={2}
-          />
-
-          <Stack
-            direction={{
-              xs:
-                'column',
-              md:
-                'row',
-            }}
-            spacing={2}
-          >
-            <Stack
-              sx={{
-                flex:
-                  1,
-              }}
-            >
-              <OwnerPicker
-                label="Business Owner"
-                value={
-                  form.businessOwner
-                }
-                onChange={
-                  value =>
-                    set(
-                      'businessOwner',
-                      value,
-                    )
-                }
-                readScope={
-                  props.readScope
-                }
-                disabled={
-                  props.busy
-                }
-              />
-            </Stack>
-
-            <Stack
-              sx={{
-                flex:
-                  1,
-              }}
-            >
-              <OwnerPicker
-                label="Technical Owner"
-                value={
-                  form.technicalOwner
-                }
-                onChange={
-                  value =>
-                    set(
-                      'technicalOwner',
-                      value,
-                    )
-                }
-                readScope={
-                  props.readScope
-                }
-                disabled={
-                  props.busy
-                }
-              />
-            </Stack>
-          </Stack>
-
-          <TextField
-            label="Associated Application / Service"
-            value={
-              form.associatedApplicationService
-            }
-            onChange={
-              event =>
-                set(
-                  'associatedApplicationService',
-                  event.target.value,
-                )
-            }
-            disabled={
-              props.busy
-            }
-          />
-
-          <TextField
-            select
-            label="Interactive Sign-In Allowed?"
-            value={
-              form.interactiveSignInAllowed
-            }
-            onChange={
-              event =>
-                set(
-                  'interactiveSignInAllowed',
-                  event.target.value,
-                )
-            }
-            disabled={
-              props.busy
-            }
-          >
-            <MenuItem
-              value=""
-            >
-              Not specified
-            </MenuItem>
-
-            <MenuItem
-              value="true"
-            >
-              Yes
-            </MenuItem>
-
-            <MenuItem
-              value="false"
-            >
-              No
-            </MenuItem>
-          </TextField>
-
-          <TextField
-            label="Expected Privilege Level"
-            value={
-              form.expectedPrivilegeLevel
-            }
-            onChange={
-              event =>
-                set(
-                  'expectedPrivilegeLevel',
-                  event.target.value,
-                )
-            }
-            disabled={
-              props.busy
-            }
-          />
-
-          <TextField
-            label="Expected Systems"
-            value={
-              form.expectedSystems
-            }
-            onChange={
-              event =>
-                set(
-                  'expectedSystems',
-                  event.target.value,
-                )
-            }
-            disabled={
-              props.busy
-            }
-            helperText="Comma-separated canonical system names."
-          />
-
-          <Stack
-            direction={{
-              xs:
-                'column',
-              md:
-                'row',
-            }}
-            spacing={2}
-          >
+            {confirming && (
+              <TextField
+                select fullWidth required label="Service Account Subtype"
+                value={form.subtype} disabled={props.busy}
+                error={Boolean(fieldError('subtype'))} helperText={fieldError('subtype')}
+                onChange={event => change('subtype', event.target.value)}
+              >
+                <MenuItem value="" disabled>Select a subtype</MenuItem>
+                {form.subtype && !complianceServiceAccountSubtypes.some(key => key === form.subtype) && (
+                  <MenuItem value={form.subtype} disabled>Saved subtype requires a new selection</MenuItem>
+                )}
+                {complianceServiceAccountSubtypes.map(subtype => (
+                  <MenuItem key={subtype} value={subtype}>{complianceServiceAccountSubtypeLabel(subtype)}</MenuItem>
+                ))}
+              </TextField>
+            )}
             <TextField
-              label="Expiration / Review Date"
-              type="date"
-              value={
-                form.expirationOrReviewDate
-              }
-              onChange={
-                event =>
-                  set(
-                    'expirationOrReviewDate',
-                    event.target.value,
-                  )
-              }
-              disabled={
-                props.busy
-              }
-              slotProps={{
-                inputLabel: {
-                  shrink:
-                    true,
-                },
-              }}
-              sx={{
-                flex:
-                  1,
-              }}
+              fullWidth multiline minRows={2} label="Purpose" required={confirming}
+              value={form.purpose} disabled={props.busy}
+              onChange={event => change('purpose', event.target.value)}
+              error={Boolean(fieldError('purpose'))} helperText={fieldError('purpose')}
             />
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ '& > *': { flex: 1, minWidth: 0 } }}>
+              <OwnerPicker label="Business Owner" required={confirming} value={form.businessOwner}
+                onChange={value => change('businessOwner', value)} readScope={props.readScope}
+                disabled={props.busy} error={fieldError('businessOwner')} />
+              <OwnerPicker label="Technical Owner" required={confirming} value={form.technicalOwner}
+                onChange={value => change('technicalOwner', value)} readScope={props.readScope}
+                disabled={props.busy} error={fieldError('technicalOwner')} />
+            </Stack>
+            <TextField fullWidth label="Associated Application / Service" required={confirming}
+              value={form.associatedApplicationService} disabled={props.busy}
+              onChange={event => change('associatedApplicationService', event.target.value)}
+              error={Boolean(fieldError('associatedApplicationService'))} helperText={fieldError('associatedApplicationService')} />
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ '& > *': { flex: 1 } }}>
+              <TextField select fullWidth label="Interactive Sign-In Policy" required={confirming}
+                value={form.interactiveSignInAllowed} disabled={props.busy}
+                onChange={event => change('interactiveSignInAllowed', event.target.value as '' | 'true' | 'false')}
+                error={Boolean(fieldError('interactiveSignInAllowed'))} helperText={fieldError('interactiveSignInAllowed')}>
+                <MenuItem value="">Not specified</MenuItem>
+                <MenuItem value="false">Interactive sign-in not allowed</MenuItem>
+                <MenuItem value="true">Interactive sign-in allowed</MenuItem>
+              </TextField>
+              <TextField fullWidth label="Expected Privilege Level" required={confirming}
+                value={form.expectedPrivilegeLevel} disabled={props.busy}
+                onChange={event => change('expectedPrivilegeLevel', event.target.value)}
+                error={Boolean(fieldError('expectedPrivilegeLevel'))} helperText={fieldError('expectedPrivilegeLevel')} />
+            </Stack>
+            <TextField fullWidth label="Expected Systems" required={confirming} value={form.expectedSystems}
+              disabled={props.busy} onChange={event => change('expectedSystems', event.target.value)}
+              error={Boolean(fieldError('expectedSystems'))} helperText={fieldError('expectedSystems') ?? 'Separate expected systems with commas.'} />
 
-            <TextField
-              label="Next Review Date"
-              type="date"
-              value={
-                form.nextReviewDate
-              }
-              onChange={
-                event =>
-                  set(
-                    'nextReviewDate',
-                    event.target.value,
-                  )
-              }
-              disabled={
-                props.busy
-              }
-              slotProps={{
-                inputLabel: {
-                  shrink:
-                    true,
-                },
-              }}
-              sx={{
-                flex:
-                  1,
-              }}
-            />
+            <Typography variant="h6">Review schedule</Typography>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ '& > *': { flex: 1 } }}>
+              <TextField fullWidth type="date" required label="Review Start Date (UTC)"
+                value={form.reviewAnchorDate} disabled={props.busy}
+                slotProps={{ inputLabel: { shrink: true } }}
+                onChange={event => change('reviewAnchorDate', event.target.value)}
+                error={Boolean(fieldError('reviewAnchorDate'))} helperText={fieldError('reviewAnchorDate')} />
+              <TextField fullWidth select required label="Review Cadence" value={form.reviewCadence}
+                disabled={props.busy || !policy?.isConfigured}
+                onChange={event => change('reviewCadence', event.target.value)}
+                error={Boolean(fieldError('reviewCadence'))} helperText={fieldError('reviewCadence') ?? 'Allowed periods come from Service Account Rules.'}>
+                <MenuItem value="" disabled>Select a review period</MenuItem>
+                {form.reviewCadence && !policy?.allowedCadences.some(option => option.key === form.reviewCadence) && (
+                  <MenuItem value={form.reviewCadence} disabled>{form.reviewCadence} (select an allowed replacement)</MenuItem>
+                )}
+                {policy?.allowedCadences.map(option => <MenuItem key={option.key} value={option.key}>{option.label}</MenuItem>)}
+              </TextField>
+            </Stack>
+            {previewError && <Alert severity="error" role="alert">{previewError}</Alert>}
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ '& > *': { flex: 1 } }}>
+              <TextField fullWidth label="Next Review Date"
+                value={preview?.nextReviewAtUtc.slice(0, 10) ?? (input ? 'Calculating...' : 'Select a valid schedule')}
+                slotProps={{ input: { readOnly: true } }} />
+              <TextField fullWidth label="Governance Expiration"
+                value={preview ? preview.governanceExpiresAtUtc?.slice(0, 10) ?? 'No separate expiration' : 'Calculated from admin policy'}
+                slotProps={{ input: { readOnly: true } }} />
+            </Stack>
+            <Typography variant="body2" color="text.secondary">
+              Arty calculates dates using the established calendar recurrence rules and the selected start date.
+              A completed governance review advances the next occurrence; reading a record never clears an overdue review.
+              Months without the selected day are skipped by the calendar.
+              Governance expiration does not disable Microsoft accounts or expire credentials.
+            </Typography>
+            {snapshot?.expirationOrReviewDate && (
+              <Alert severity="info">
+                Legacy expiration / review date: {snapshot.expirationOrReviewDate}. This historical value is preserved separately and is not used as the review start date.
+              </Alert>
+            )}
+            <TextField fullWidth multiline minRows={2} label="Notes (optional)" value={form.notes}
+              disabled={props.busy} onChange={event => change('notes', event.target.value)}
+              error={Boolean(fieldError('notes'))} helperText={fieldError('notes')} />
+            <TextField fullWidth multiline minRows={2} label="Exception Justification (when applicable)"
+              value={form.exceptionJustification} disabled={props.busy}
+              onChange={event => change('exceptionJustification', event.target.value)}
+              error={Boolean(fieldError('exceptionJustification'))} helperText={fieldError('exceptionJustification')} />
+            <TextField fullWidth multiline minRows={2} label="Reason (optional)" value={form.reason}
+              disabled={props.busy} onChange={event => change('reason', event.target.value)}
+              error={Boolean(fieldError('reason'))} helperText={fieldError('reason')} />
           </Stack>
-
-          <TextField
-            label="Review Cadence"
-            value={
-              form.reviewCadence
-            }
-            onChange={
-              event =>
-                set(
-                  'reviewCadence',
-                  event.target.value,
-                )
-            }
-            disabled={
-              props.busy
-            }
-            helperText="Example: Monthly, Quarterly, or Annual."
-          />
-
-          <TextField
-            label="Notes"
-            value={
-              form.notes
-            }
-            onChange={
-              event =>
-                set(
-                  'notes',
-                  event.target.value,
-                )
-            }
-            disabled={
-              props.busy
-            }
-            multiline
-            minRows={2}
-          />
-
-          <TextField
-            label="Exception / Justification"
-            value={
-              form.exceptionJustification
-            }
-            onChange={
-              event =>
-                set(
-                  'exceptionJustification',
-                  event.target.value,
-                )
-            }
-            disabled={
-              props.busy
-            }
-            multiline
-            minRows={2}
-          />
-
-          <TextField
-            label="Change Reason"
-            value={
-              form.reason
-            }
-            onChange={
-              event =>
-                set(
-                  'reason',
-                  event.target.value,
-                )
-            }
-            disabled={
-              props.busy
-            }
-            multiline
-            minRows={2}
-          />
-        </Stack>
-      </DialogContent>
-
-      <DialogActions>
-        <Button
-          onClick={
-            props.onClose
-          }
-          disabled={
-            props.busy
-          }
-        >
-          Cancel
-        </Button>
-
-        <Button
-          variant="contained"
-          onClick={() =>
-            props.onSave(
-              form,
-            )
-          }
-          disabled={
-            props.busy ||
-            !snapshot
-              ?.concurrencyToken
-          }
-        >
-          Save Governance
-        </Button>
-      </DialogActions>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <Button onClick={props.onClose} disabled={props.busy}>Cancel</Button>
+          <Button variant="contained" type="submit" disabled={props.busy}>
+            {props.busy ? 'Saving...' : confirming ? 'Save and Confirm' : 'Save Governance'}
+          </Button>
+        </DialogActions>
+      </form>
     </Dialog>
   )
 }
@@ -1080,14 +827,6 @@ export default function
       null,
     )
 
-  const [
-    confirmSubtype,
-    setConfirmSubtype,
-  ] =
-    useState(
-      '',
-    )
-
   const versions =
     useMemo(
       () =>
@@ -1117,14 +856,26 @@ export default function
       'authorize',
     )
 
+  // STEP240OBR33CR2A_PINNED_SERVICE_DIALOG
+  // Background refresh must not replace the concurrency token for an open draft.
+  const serviceDialogDetail =
+    dialog &&
+    (
+      dialog.kind === 'service-govern' ||
+      dialog.kind === 'service-confirm' ||
+      dialog.kind === 'service-exclude'
+    )
+      ? dialog.detail
+      : props.detail
+
   const serviceSnapshot =
     useMemo(
       () =>
         serviceAccountGovernanceSnapshot(
-          props.detail,
+          serviceDialogDetail,
         ),
       [
-        props.detail,
+        serviceDialogDetail,
       ],
     )
 
@@ -1288,124 +1039,50 @@ export default function
       ],
     )
 
-  const saveServiceGovernance =
-    (
-      form:
-        ServiceGovernanceForm,
-    ) => {
-      if (
-        !serviceSnapshot
-          ?.concurrencyToken
-      ) {
-        setFeedback({
-          severity:
-            'error',
-          message:
-            'The Service Account concurrency token is unavailable. Refresh the record before editing governance.',
-        })
-        return
-      }
-
-      void run(
-        () =>
-          governComplianceServiceAccount(
-            props.readScope,
-            props.detail.recordId,
-            {
-              expectedConcurrencyToken:
-                serviceSnapshot.concurrencyToken!,
-              purpose:
-                nullable(
-                  form.purpose,
-                ),
-              businessOwnerUserId:
-                form.businessOwner
-                  ?.id ??
-                null,
-              technicalOwnerUserId:
-                form.technicalOwner
-                  ?.id ??
-                null,
-              associatedApplicationService:
-                nullable(
-                  form.associatedApplicationService,
-                ),
-              interactiveSignInAllowed:
-                form.interactiveSignInAllowed ===
-                  ''
-                  ? null
-                  : form.interactiveSignInAllowed ===
-                    'true',
-              expectedPrivilegeLevel:
-                nullable(
-                  form.expectedPrivilegeLevel,
-                ),
-              expectedSystems:
-                normalizedExpectedSystems(
-                  form.expectedSystems,
-                ),
-              expirationOrReviewDateUtc:
-                optionalUtcDateFromInput(
-                  form.expirationOrReviewDate,
-                ),
-              reviewCadence:
-                nullable(
-                  form.reviewCadence,
-                ),
-              nextReviewAtUtc:
-                optionalUtcDateFromInput(
-                  form.nextReviewDate,
-                ),
-              notes:
-                nullable(
-                  form.notes,
-                ),
-              exceptionJustification:
-                nullable(
-                  form.exceptionJustification,
-                ),
-              reason:
-                nullable(
-                  form.reason,
-                ),
-            },
-          ),
-        'Service Account governance was updated.',
-      )
+  const saveServiceGovernance = (form: ServiceGovernanceForm) => {
+    if (!serviceSnapshot?.concurrencyToken) return
+    const policy = readServiceAccountSchedulePolicy(serviceDialogDetail.data.reviewPolicy)
+    const reviewSchedule = serviceAccountScheduleInput(form, policy)
+    const confirming = dialog?.kind === 'service-confirm'
+    if (!reviewSchedule || Object.keys(serviceAccountGovernanceFormErrors(form, policy, confirming)).length) {
+      setFeedback({ severity: 'error', message: 'Complete the required governance fields and select a valid review schedule.' })
+      return
+    }
+    const governance = {
+      expectedConcurrencyToken: serviceSnapshot.concurrencyToken,
+      purpose: nullable(form.purpose),
+      businessOwnerUserId: form.businessOwner?.id ?? null,
+      technicalOwnerUserId: form.technicalOwner?.id ?? null,
+      associatedApplicationService: nullable(form.associatedApplicationService),
+      interactiveSignInAllowed: form.interactiveSignInAllowed === '' ? null : form.interactiveSignInAllowed === 'true',
+      expectedPrivilegeLevel: nullable(form.expectedPrivilegeLevel),
+      expectedSystems: normalizedExpectedSystems(form.expectedSystems),
+      expirationOrReviewDateUtc: null,
+      reviewCadence: form.reviewCadence,
+      nextReviewAtUtc: null,
+      notes: nullable(form.notes),
+      exceptionJustification: nullable(form.exceptionJustification),
+      reason: nullable(form.reason),
+      reviewSchedule,
     }
 
-  const confirmServiceAccount =
-    (
-      reason:
-        string,
-    ) => {
-      if (
-        !serviceSnapshot
-          ?.concurrencyToken ||
-        !confirmSubtype
-      ) {
-        return
-      }
-
-      void run(
-        () =>
-          confirmComplianceServiceAccount(
-            props.readScope,
-            props.detail.recordId,
+    // One request, one server-side transaction, and one post-mutation refresh.
+    void run(
+      () => confirming
+        ? confirmComplianceServiceAccount(
+            props.readScope, serviceDialogDetail.recordId,
             {
-              expectedConcurrencyToken:
-                serviceSnapshot.concurrencyToken!,
-              subtype:
-                confirmSubtype,
-              reason:
-                nullable(
-                  reason,
-                ),
+              expectedConcurrencyToken: governance.expectedConcurrencyToken,
+              subtype: form.subtype,
+              reason: governance.reason,
+              governance,
             },
-          ),
-        'Service Account was confirmed.',
-      )
-    }
+          )
+        : governComplianceServiceAccount(props.readScope, serviceDialogDetail.recordId, governance),
+      confirming ? 'Service Account governance was saved and the account was confirmed.'
+        : 'Service Account governance was updated.',
+    )
+  }
 
   const excludeServiceAccount =
     (
@@ -1592,13 +1269,13 @@ export default function
     false
 
   const excluded =
-    serviceSnapshot
-      ?.detectionStatus
-      .toLowerCase()
-      .includes(
-        'not a service account',
-      ) ??
-    false
+    [
+      'NotServiceAccount',
+      'Excluded',
+      'Not a Service Account',
+    ].includes(
+      serviceSnapshot?.detectionStatus ?? '',
+    )
 
   const softwareDecisionAllowed =
     (
@@ -1619,28 +1296,11 @@ export default function
           : capabilities
               .canSoftwareAuthorizeVersion
 
-  const openServiceConfirmation =
-    () => {
-      const subtype =
-        serviceSnapshot
-          ?.subtype
-
-      setConfirmSubtype(
-        subtype &&
-        complianceServiceAccountSubtypes
-          .includes(
-            subtype as
-              typeof complianceServiceAccountSubtypes[number],
-          )
-          ? subtype
-          : '',
-      )
-
-      setDialog({
-        kind:
-          'service-confirm',
-      })
-    }
+  const openServiceConfirmation = () => {
+    if (busy || !capabilities.canServiceAccountsGovern || !capabilities.canServiceAccountsConfirm) return
+    setFeedback(null)
+    setDialog({ kind: 'service-confirm', detail: props.detail })
+  }
 
   const openSoftwareVersionGovernance =
     () => {
@@ -1759,6 +1419,7 @@ export default function
                   setDialog({
                     kind:
                       'service-govern',
+                    detail: props.detail,
                   })
                 }
                 disabled={
@@ -1778,19 +1439,42 @@ export default function
                 onClick={
                   openServiceConfirmation
                 }
-                disabled={
-                  busy ||
-                  !serviceSnapshot
-                    ?.confirmationReady
-                }
-                title={
-                  serviceSnapshot
-                    ?.confirmationReady
-                    ? undefined
-                    : 'Complete Purpose, Business Owner, Technical Owner, Associated Application / Service, and Review Cadence before confirmation.'
-                }
+                disabled={busy || !capabilities.canServiceAccountsGovern}
               >
-                Confirm Service Account
+                <Box
+                  component="span"
+                  sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}
+                >
+                  Confirm Service Account
+                  {/* STEP240OBR33CR2B2LR1_CONFIRM_INFO_ICON */}
+                  <Tooltip
+                    arrow
+                    placement="top"
+                    title={
+                      <Box sx={{ maxWidth: 420, p: 0.25 }}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>
+                          Complete governance details in the confirmation form.
+                        </Typography>
+                        <Typography variant="body2">
+                          Complete Purpose, Business Owner, Technical Owner, Associated Application / Service, Review Cadence before confirming this Service Account.
+                        </Typography>
+                      </Box>
+                    }
+                  >
+                    <Box
+                      component="span"
+                      tabIndex={0}
+                      role="img"
+                      aria-label="Service Account confirmation requirements"
+                      sx={{ display: 'inline-flex', alignItems: 'center' }}
+                      onClick={event => event.stopPropagation()}
+                      onMouseDown={event => event.stopPropagation()}
+                      onKeyDown={event => event.stopPropagation()}
+                    >
+                      <InfoOutlinedIcon fontSize="small" />
+                    </Box>
+                  </Tooltip>
+                </Box>
               </Button>
             )}
 
@@ -1804,6 +1488,7 @@ export default function
                   setDialog({
                     kind:
                       'service-exclude',
+                    detail: props.detail,
                   })
                 }
                 disabled={
@@ -1909,6 +1594,7 @@ export default function
         )}
       </Stack>
 
+      {/* STEP240OBR33CR2B2LR1_CONFIRM_INFO_BOX_REMOVED */}
       {capabilityError && (
         <Alert
           severity="warning"
@@ -2022,101 +1708,19 @@ export default function
       {props.detail.area ===
         'service-accounts' && (
         <>
-          <ServiceGovernanceDialog
-            key={
-              dialog?.kind ===
-                'service-govern'
-                ? 'service-govern-open'
-                : 'service-govern-closed'
-            }
-            open={
-              dialog?.kind ===
-              'service-govern'
-            }
-            busy={
-              busy
-            }
-            readScope={
-              props.readScope
-            }
-            detail={
-              props.detail
-            }
-            onClose={() =>
-              setDialog(
-                null,
-              )
-            }
-            onSave={
-              saveServiceGovernance
-            }
-          />
-
-          <SimpleDecisionDialog
-            key={
-              dialog?.kind ===
-                'service-confirm'
-                ? 'service-confirm-open'
-                : 'service-confirm-closed'
-            }
-            open={
-              dialog?.kind ===
-              'service-confirm'
-            }
-            title="Confirm Service Account"
-            description="Confirmation is a governed decision. The required governance metadata must already be complete."
-            busy={
-              busy
-            }
-            reasonRequired={
-              false
-            }
-            confirmLabel="Confirm Service Account"
-            confirmDisabled={
-              !confirmSubtype
-            }
-            onClose={() =>
-              setDialog(
-                null,
-              )
-            }
-            onConfirm={
-              confirmServiceAccount
-            }
-          >
-            <TextField
-              select
-              label="Subtype"
-              value={
-                confirmSubtype
-              }
-              onChange={
-                event =>
-                  setConfirmSubtype(
-                    event.target.value,
-                  )
-              }
-              required
-              disabled={
-                busy
-              }
-            >
-              {complianceServiceAccountSubtypes.map(
-                subtype => (
-                  <MenuItem
-                    key={
-                      subtype
-                    }
-                    value={
-                      subtype
-                    }
-                  >
-                    {subtype}
-                  </MenuItem>
-                ),
-              )}
-            </TextField>
-          </SimpleDecisionDialog>
+          {(dialog?.kind === 'service-govern' || dialog?.kind === 'service-confirm') && (
+            <ServiceGovernanceDialog
+              key={dialog.kind}
+              open
+              mode={dialog.kind === 'service-confirm' ? 'confirm' : 'edit'}
+              busy={busy}
+              readScope={props.readScope}
+              detail={serviceDialogDetail}
+              mutationError={feedback?.severity === 'error' ? feedback.message : null}
+              onClose={() => { if (!busy) setDialog(null) }}
+              onSave={saveServiceGovernance}
+            />
+          )}
 
           <SimpleDecisionDialog
             key={

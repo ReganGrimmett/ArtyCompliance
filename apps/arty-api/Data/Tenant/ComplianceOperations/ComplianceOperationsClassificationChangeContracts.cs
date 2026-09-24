@@ -11,6 +11,36 @@ namespace Arty.Api.Data.Tenant.ComplianceOperations;
 /// Human classification changes use the existing immutable classification history.
 /// They never impersonate a provider observation or another governance domain.
 /// </summary>
+/*
+ * STEP240OBR33CR3D_CLASSIFICATION_LINEAGE_FAILURE
+ *
+ * This exception is reserved for a persisted normalized classification
+ * change whose immutable historical lineage cannot be validated.
+ * It is intentionally distinct from infrastructure, serialization,
+ * concurrency, and programming failures so the Change Review
+ * materializer can quarantine only deterministic poison-pill work.
+ */
+public sealed class ComplianceOperationsClassificationLineageException
+    : InvalidOperationException
+{
+    public ComplianceOperationsClassificationLineageException(
+        string code,
+        string message)
+        : base(message)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            throw new ArgumentException(
+                "A classification lineage failure code is required.",
+                nameof(code));
+        }
+
+        Code = code.Trim();
+    }
+
+    public string Code { get; }
+}
+
 public static class ComplianceOperationsClassificationChangeContracts
 {
     public const string UserChangeType = "users.classification-changed";
@@ -160,7 +190,9 @@ public static class ComplianceOperationsClassificationChangeContracts
             change.TargetOrganizationId != targetOrganizationId ||
             !IsClassificationLineage(change))
         {
-            throw new InvalidOperationException("Classification change lineage is invalid.");
+            throw new ComplianceOperationsClassificationLineageException(
+                "classification-lineage-invalid",
+                "Classification change lineage is invalid.");
         }
 
         ComplianceNormalizedChange expected;
@@ -174,7 +206,8 @@ public static class ComplianceOperationsClassificationChangeContracts
                     value => value.Id == userHistoryId &&
                         value.TargetOrganizationId == targetOrganizationId,
                     cancellationToken)
-                ?? throw new InvalidOperationException(
+                ?? throw new ComplianceOperationsClassificationLineageException(
+                    "classification-history-not-found",
                     "Classification history was not found in the target Organization.");
 
             expected = CreateForUser(history);
@@ -193,7 +226,8 @@ public static class ComplianceOperationsClassificationChangeContracts
                     value => value.Id == deviceHistoryId &&
                         value.TargetOrganizationId == targetOrganizationId,
                     cancellationToken)
-                ?? throw new InvalidOperationException(
+                ?? throw new ComplianceOperationsClassificationLineageException(
+                    "classification-history-not-found",
                     "Classification history was not found in the target Organization.");
 
             expected = CreateForDevice(history);
@@ -212,7 +246,8 @@ public static class ComplianceOperationsClassificationChangeContracts
             !string.Equals(change.AfterSnapshotJson, expected.AfterSnapshotJson, StringComparison.Ordinal) ||
             !string.Equals(change.TransitionFingerprint, expected.TransitionFingerprint, StringComparison.Ordinal))
         {
-            throw new InvalidOperationException(
+            throw new ComplianceOperationsClassificationLineageException(
+                "classification-history-mismatch",
                 "Classification change does not match its authoritative history.");
         }
     }

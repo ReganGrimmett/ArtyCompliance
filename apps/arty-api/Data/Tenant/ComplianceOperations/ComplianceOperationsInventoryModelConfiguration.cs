@@ -13,6 +13,7 @@ public static class ComplianceOperationsInventoryModelConfiguration
         ConfigureSourceIngestion(modelBuilder);
         ConfigurePrivilegedAccess(modelBuilder);
         ConfigureServiceAccounts(modelBuilder);
+        ComplianceOperationsServiceAccountReviewScheduleModelConfiguration.Configure(modelBuilder);
         ConfigureServiceAccountClassificationHistory(modelBuilder);
         ConfigureSoftware(modelBuilder);
         ConfigureSoftwareGovernanceHistory(modelBuilder);

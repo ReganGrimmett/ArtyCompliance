@@ -346,6 +346,127 @@ private const string AlertRulesDisplayName =
             notificationsCreated);
     }
 
+    /*
+     * STEP240OBR33CR3B_SYNC_RUN_MATERIALIZATION
+     *
+     * A user-initiated source synchronization must not report success
+     * while the normalized changes emitted by those completed sync runs
+     * are still waiting for the periodic materialization worker.
+     *
+     * Scope this direct handoff by authoritative target + SyncRunId.
+     * The periodic worker remains the durable fallback for event-driven
+     * changes, automation changes, crash recovery, and unrelated backlog.
+     */
+    public async Task<ComplianceChangeReviewMaterializationResult>
+        ProcessPendingForSyncRunsAsync(
+            TenantDbContext db,
+            Guid targetOrganizationId,
+            IReadOnlyCollection<Guid> syncRunIds,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(
+            db);
+
+        ArgumentNullException.ThrowIfNull(
+            syncRunIds);
+
+        if (targetOrganizationId == Guid.Empty)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(targetOrganizationId));
+        }
+
+        var normalizedSyncRunIds =
+            syncRunIds
+                .Where(
+                    value =>
+                        value != Guid.Empty)
+                .Distinct()
+                .ToArray();
+
+        if (normalizedSyncRunIds.Length == 0)
+        {
+            return new(
+                0,
+                0,
+                0,
+                0);
+        }
+
+        var pendingIds =
+            await (
+                from change in db
+                    .Set<ComplianceNormalizedChange>()
+                    .AsNoTracking()
+                join observation in db
+                    .Set<ComplianceSourceObservation>()
+                    .AsNoTracking()
+                    on change.TriggerObservationId
+                    equals (Guid?)observation.Id
+                where
+                    change.TargetOrganizationId ==
+                        targetOrganizationId &&
+                    change.ProcessingState ==
+                        ComplianceOperationsNormalizedChangeStates
+                            .Pending &&
+                    observation.TargetOrganizationId ==
+                        targetOrganizationId &&
+                    observation.SyncRunId.HasValue &&
+                    normalizedSyncRunIds.Contains(
+                        observation.SyncRunId.Value)
+                orderby
+                    change.DetectedAtUtc,
+                    change.Id
+                select change.Id)
+                .ToArrayAsync(
+                    cancellationToken);
+
+        var examined =
+            0;
+
+        var materialized =
+            0;
+
+        var suppressed =
+            0;
+
+        var notificationsCreated =
+            0;
+
+        foreach (var normalizedChangeId in pendingIds)
+        {
+            cancellationToken
+                .ThrowIfCancellationRequested();
+
+            var result =
+                await MaterializeOneWithRetryAsync(
+                    db,
+                    targetOrganizationId,
+                    normalizedChangeId,
+                    cancellationToken);
+
+            examined++;
+
+            if (result.Materialized)
+            {
+                materialized++;
+            }
+
+            if (result.Suppressed)
+            {
+                suppressed++;
+            }
+
+            notificationsCreated +=
+                result.NotificationsCreated;
+        }
+
+        return new(
+            examined,
+            materialized,
+            suppressed,
+            notificationsCreated);
+    }
     private async Task<MaterializeOneResult>
         MaterializeOneWithRetryAsync(
             TenantDbContext db,
@@ -370,6 +491,35 @@ private const string AlertRulesDisplayName =
                     targetOrganizationId,
                     normalizedChangeId,
                     cancellationToken);
+            }
+            catch (
+                ComplianceOperationsClassificationLineageException
+                    exception)
+                when (
+                    !cancellationToken
+                        .IsCancellationRequested)
+            {
+                /*
+                 * STEP240OBR33CR3D_POISON_PILL_ISOLATION
+                 *
+                 * The normalized change is already durable, but its
+                 * historical classification lineage is irreconcilable.
+                 * Mark only that deterministic work item Failed so a
+                 * single stale/corrupt historical row cannot starve
+                 * unrelated source-driven Change Reviews.
+                 *
+                 * Do not catch other InvalidOperationException values:
+                 * infrastructure/configuration/programming failures
+                 * remain fail-fast.
+                 */
+                await MarkDeterministicFailureAsync(
+                    db,
+                    targetOrganizationId,
+                    normalizedChangeId,
+                    exception.Code,
+                    cancellationToken);
+
+                return MaterializeOneResult.NoOp;
             }
             catch (Exception exception)
                 when (
@@ -400,6 +550,71 @@ private const string AlertRulesDisplayName =
         throw new InvalidOperationException(
             "Serializable Change Review materialization did not converge after the allowed retry attempts.",
             finalException);
+    }
+    private static async Task MarkDeterministicFailureAsync(
+        TenantDbContext db,
+        Guid targetOrganizationId,
+        Guid normalizedChangeId,
+        string failureCode,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(
+            db);
+
+        if (
+            targetOrganizationId == Guid.Empty ||
+            normalizedChangeId == Guid.Empty ||
+            string.IsNullOrWhiteSpace(
+                failureCode))
+        {
+            throw new ArgumentException(
+                "Deterministic Change Review failure coordinates are invalid.");
+        }
+
+        /*
+         * MaterializeOneAsync owns a SERIALIZABLE transaction. By the
+         * time control reaches this helper the failed transaction has
+         * unwound/disposed. Clear all tracked state before reloading the
+         * durable normalized change.
+         */
+        db.ChangeTracker.Clear();
+
+        var change =
+            await db
+                .Set<ComplianceNormalizedChange>()
+                .SingleOrDefaultAsync(
+                    value =>
+                        value.Id ==
+                            normalizedChangeId &&
+                        value.TargetOrganizationId ==
+                            targetOrganizationId &&
+                        value.ProcessingState ==
+                            ComplianceOperationsNormalizedChangeStates
+                                .Pending,
+                    cancellationToken);
+
+        if (change is null)
+        {
+            return;
+        }
+
+        change.ProcessingState =
+            ComplianceOperationsNormalizedChangeStates
+                .Failed;
+
+        change.ProcessingFailureCode =
+            failureCode.Trim();
+
+        change.ProcessedAtUtc =
+            DateTime.UtcNow;
+
+        change.ConcurrencyToken =
+            Guid.NewGuid();
+
+        await db.SaveChangesAsync(
+            cancellationToken);
+
+        db.ChangeTracker.Clear();
     }
     private async Task<MaterializeOneResult>
         MaterializeOneAsync(

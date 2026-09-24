@@ -156,6 +156,13 @@ public sealed record ComplianceOperationsServiceAccountSourceDetail(
         Presentation { get; init; }
 }
 
+public sealed record ComplianceOperationsServiceAccountDetectionSignalDetail(
+    string SignalKey,
+    string DisplayName,
+    bool Enabled,
+    bool Observed,
+    string State);
+
 public sealed record ComplianceOperationsServiceAccountDetailResponse(
     Guid ProfileId,
     Guid ComplianceUserId,
@@ -199,7 +206,16 @@ public sealed record ComplianceOperationsServiceAccountDetailResponse(
     IReadOnlyList<ComplianceOperationsServiceAccountGovernanceHistoryDetail>
         GovernanceHistory,
     IReadOnlyList<ComplianceOperationsServiceAccountSourceDetail>?
-        SourceDetails);
+        SourceDetails)
+{
+    public IReadOnlyList<
+        ComplianceOperationsServiceAccountDetectionSignalDetail>
+        DetectionSignals { get; init; } =
+            [];
+    public DateTime? ReviewAnchorUtc { get; init; }
+    public DateTime? GovernanceExpiresAtUtc { get; init; }
+    public ComplianceServiceAccountReviewPolicyProjection? ReviewPolicy { get; init; }
+}
 
 public sealed class ComplianceOperationsServiceAccountsSoftwareReadException
     : Exception
@@ -374,10 +390,22 @@ public sealed class ComplianceOperationsServiceAccountsReadService
 
         if (!normalized.IncludeInactive)
         {
+            /*
+             * Human NotServiceAccount decisions remain durable records
+             * but are never part of the default active Service Account
+             * inventory, including pre-R33.B rows that may still carry
+             * the historical IsActive=true value.
+             */
             baseQuery =
                 baseQuery.Where(
                     value =>
-                        value.IsActive);
+                        value.IsActive &&
+                        value.DetectionStatus !=
+                            ComplianceOperationsServiceAccountDetectionStatuses
+                                .NotServiceAccount &&
+                        value.DetectionStatus !=
+                            ComplianceOperationsServiceAccountDetectionStatuses
+                                .LegacyExcluded);
         }
 
         if (normalized.Search is not null)
@@ -1871,6 +1899,19 @@ public sealed class ComplianceOperationsServiceAccountDetailReadService
                             })
                     .ToArray();
         }
+        // STEP240OBR33B_DETECTION_SIGNAL_PRESENTATION
+        var candidateSignals =
+            ComplianceOperationsServiceAccountsReadService
+                .ParseStringArray(
+                    profile.CandidateSignalsJson,
+                    "compliance.service_accounts.signals_invalid");
+
+        var detectionSignals =
+            await ProjectDetectionSignalsAsync(
+                db,
+                targetOrganizationId,
+                candidateSignals,
+                cancellationToken);
         return new(
             profile.Id,
             profile.ComplianceUserId,
@@ -1884,10 +1925,7 @@ public sealed class ComplianceOperationsServiceAccountDetailReadService
                     profile.DetectionStatus),
             profile.IsActive,
             profile.Subtype,
-            ComplianceOperationsServiceAccountsReadService
-                .ParseStringArray(
-                    profile.CandidateSignalsJson,
-                    "compliance.service_accounts.signals_invalid"),
+            candidateSignals,
             profile.Purpose,
             businessOwner,
             technicalOwner,
@@ -1916,9 +1954,115 @@ public sealed class ComplianceOperationsServiceAccountDetailReadService
             linkedWork,
             classificationHistory,
             governanceHistory,
-            sourceDetails);
+            sourceDetails)
+        {
+            DetectionSignals =
+                detectionSignals,
+            ReviewAnchorUtc = profile.ReviewAnchorUtc,
+            GovernanceExpiresAtUtc = profile.GovernanceExpiresAtUtc,
+            ReviewPolicy = await ComplianceServiceAccountReviewScheduling.ProjectForDetailAsync(
+                db, targetOrganizationId, cancellationToken)
+        };
     }
 
+    private static async Task<
+        IReadOnlyList<ComplianceOperationsServiceAccountDetectionSignalDetail>>
+        ProjectDetectionSignalsAsync(
+            TenantDbContext db,
+            Guid targetOrganizationId,
+            IReadOnlyList<string> observedSignals,
+            CancellationToken cancellationToken)
+    {
+        var settings =
+            new ComplianceOperationsSettingsTenantService(
+                db);
+
+        var section =
+            await settings.GetSectionAsync(
+                targetOrganizationId,
+                ComplianceOperationsSettingsSectionKeys
+                    .ServiceAccountRules,
+                "Service Account Rules",
+                cancellationToken);
+
+        var rules =
+            section.Configuration
+                .Deserialize<
+                    ComplianceServiceAccountRulesConfiguration>(
+                        ComplianceOperationsSettingsDefaults
+                            .JsonOptions)
+            ??
+            throw ComplianceOperationsServiceAccountsReadService
+                .Error(
+                    409,
+                    "compliance.service_accounts.rules_invalid",
+                    "Service Account detection rules could not be read.");
+
+        var enabled =
+            rules.EnabledSignalKeys
+                .ToHashSet(
+                    StringComparer.Ordinal);
+
+        var observed =
+            observedSignals
+                .ToHashSet(
+                    StringComparer.Ordinal);
+
+        return ComplianceOperationsSettingsDefaults
+            .ServiceAccountSignalKeys
+            .Select(
+                signal =>
+                {
+                    var isEnabled =
+                        enabled.Contains(
+                            signal);
+
+                    var isObserved =
+                        isEnabled &&
+                        observed.Contains(
+                            signal);
+
+                    var state =
+                        !isEnabled
+                            ? "Disabled"
+                            : isObserved
+                                ? "Observed"
+                                : "Not Observed";
+
+                    return new
+                        ComplianceOperationsServiceAccountDetectionSignalDetail(
+                            signal,
+                            ServiceAccountSignalDisplayName(
+                                signal),
+                            isEnabled,
+                            isObserved,
+                            state);
+                })
+            .ToArray();
+    }
+
+    private static string ServiceAccountSignalDisplayName(
+        string signal) =>
+        signal switch
+        {
+            "name-pattern" =>
+                "Name Pattern",
+
+            "sign-in-pattern" =>
+                "Sign-In Pattern",
+
+            "application-association" =>
+                "Application Association",
+
+            "privileged-assignment" =>
+                "Privileged Assignment",
+
+            "source-type" =>
+                "Source Type",
+
+            _ =>
+                signal
+        };
     private static ComplianceOperationsServiceAccountOwnerReference
         Owner(
             bool visible,

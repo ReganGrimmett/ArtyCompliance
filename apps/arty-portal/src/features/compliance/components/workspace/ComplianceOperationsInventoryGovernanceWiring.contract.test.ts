@@ -1,4 +1,8 @@
 import {
+  retainComplianceInventoryDetail,
+} from '../../models/complianceOperationsInventoryDetailSessionModel'
+
+import {
   describe,
   expect,
   it,
@@ -102,11 +106,77 @@ describe(
           'requestKey',
         )
 
-        expect(
-          pageSource,
-        ).toContain(
-          'resultState?.key ===',
+        // STEP240OBR33CR2AVR1_DETAIL_PUBLICATION_CONTRACT
+        const publicationSource = pageSource.replace(/\s+/g, '')
+
+        expect(publicationSource).toContain(
+          'constresult=retainComplianceInventoryDetail(resultState,resourceKey,requestKey,completedKey,)',
         )
+
+        expect(publicationSource).toContain(
+          'if(active&&!controller.signal.aborted){setResultState({key:requestKey,resourceKey,value,})',
+        )
+
+        expect(publicationSource).toContain(
+          'return()=>{active=falsecontroller.abort()}',
+        )
+
+        expect(publicationSource).toContain(
+          '<ComplianceOperationsInventoryGovernanceActionskey={resourceKey}',
+        )
+
+        const openingDetail = { concurrencyToken: 'opening-token' }
+        const publishedDetail = {
+          key: 'request-1',
+          resourceKey: 'organization-a|session-a|users|user-a',
+          value: openingDetail,
+        }
+
+        // A refresh may retain only the same authorized resource.
+        expect(retainComplianceInventoryDetail(
+          publishedDetail,
+          publishedDetail.resourceKey,
+          'request-2',
+          'request-1',
+        )).toBe(openingDetail)
+
+        // A completed failed refresh must remove retained content.
+        expect(retainComplianceInventoryDetail(
+          publishedDetail,
+          publishedDetail.resourceKey,
+          'request-2',
+          'request-2',
+        )).toBeNull()
+
+        // Resource isolation must hold even if request keys match.
+        for (const otherResource of [
+          null,
+          'organization-b|session-a|users|user-a',
+          'organization-a|session-b|users|user-a',
+          'organization-a|session-a|users|user-b',
+          'organization-a|session-a|devices|user-a',
+        ]) {
+          expect(retainComplianceInventoryDetail(
+            publishedDetail,
+            otherResource,
+            'request-1',
+            'request-1',
+          )).toBeNull()
+        }
+
+        // A completed successful refresh publishes its new authority.
+        const refreshedDetail = { concurrencyToken: 'refreshed-token' }
+
+        expect(retainComplianceInventoryDetail(
+          {
+            ...publishedDetail,
+            key: 'request-2',
+            value: refreshedDetail,
+          },
+          publishedDetail.resourceKey,
+          'request-2',
+          'request-2',
+        )).toBe(refreshedDetail)
       },
     )
 

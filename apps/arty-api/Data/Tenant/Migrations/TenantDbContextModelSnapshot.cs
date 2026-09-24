@@ -2646,6 +2646,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<DateTime?>("ExpirationOrReviewDateUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("GovernanceExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<bool?>("InteractiveSignInAllowed")
                         .HasColumnType("boolean");
 
@@ -2668,9 +2671,15 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<DateTime?>("ReviewAnchorUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("ReviewCadence")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ReviewPolicySnapshotJson")
+                        .HasColumnType("jsonb");
 
                     b.Property<string>("Subtype")
                         .HasMaxLength(100)
@@ -2706,6 +2715,8 @@ namespace Arty.Api.Data.Tenant.Migrations
                             t.HasCheckConstraint("CK_compliance_service_account_confirmed_subtype", "(\"DetectionStatus\" = 'Confirmed' AND \"Subtype\" IN ('BreakGlass','Automation','Application','Integration','SharedTechnical','Other','LegacyUnspecified')) OR (\"DetectionStatus\" <> 'Confirmed' AND \"Subtype\" IS NULL)");
 
                             t.HasCheckConstraint("CK_compliance_service_account_detection_status", "\"DetectionStatus\" IN ('Possible','Likely','Confirmed','NotServiceAccount')");
+
+                            t.HasCheckConstraint("CK_service_account_review_schedule_complete", "(\"ReviewAnchorUtc\" IS NULL AND \"ReviewPolicySnapshotJson\" IS NULL AND \"GovernanceExpiresAtUtc\" IS NULL)\nOR (\"ReviewAnchorUtc\" IS NOT NULL AND \"ReviewPolicySnapshotJson\" IS NOT NULL\n    AND \"ReviewCadence\" IS NOT NULL AND \"NextReviewAtUtc\" IS NOT NULL\n    AND \"NextReviewAtUtc\" > \"ReviewAnchorUtc\"\n    AND (\"GovernanceExpiresAtUtc\" IS NULL OR \"GovernanceExpiresAtUtc\" > \"ReviewAnchorUtc\"))");
                         });
                 });
 

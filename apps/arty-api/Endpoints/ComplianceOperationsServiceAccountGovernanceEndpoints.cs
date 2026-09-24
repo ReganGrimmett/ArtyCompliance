@@ -35,6 +35,12 @@ public static class
                     .ServiceAccounts.Confirm);
 
         group.MapPost(
+                "/{serviceAccountProfileId:guid}/review-schedule-preview",
+                PreviewReviewScheduleAsync)
+            .RequirePermission(
+                ArtyPermissions.ComplianceOperations.ServiceAccounts.Govern);
+
+        group.MapPost(
                 "/{serviceAccountProfileId:guid}/not-service-account",
                 MarkNotServiceAccountAsync)
             .RequirePermission(
@@ -69,27 +75,38 @@ public static class
 
                 return service.GovernAsync(
                     db,
-                    new GovernComplianceServiceAccountCommand(
-                        organizationId,
-                        serviceAccountProfileId,
-                        request.ExpectedConcurrencyToken,
-                        request.Purpose,
-                        request.BusinessOwnerUserId,
-                        request.TechnicalOwnerUserId,
-                        request.AssociatedApplicationService,
-                        request.InteractiveSignInAllowed,
-                        request.ExpectedPrivilegeLevel,
-                        request.ExpectedSystems,
-                        request.ExpirationOrReviewDateUtc,
-                        request.ReviewCadence,
-                        request.NextReviewAtUtc,
-                        request.Notes,
-                        request.ExceptionJustification,
-                        request.Reason),
+                    MapGovernanceCommand(organizationId, serviceAccountProfileId, request),
                     token);
             },
             cancellationToken);
     }
+    private static GovernComplianceServiceAccountCommand MapGovernanceCommand(
+        Guid organizationId, Guid profileId, GovernComplianceServiceAccountRequest request) =>
+        new(
+            organizationId, profileId, request.ExpectedConcurrencyToken,
+            request.Purpose, request.BusinessOwnerUserId, request.TechnicalOwnerUserId,
+            request.AssociatedApplicationService, request.InteractiveSignInAllowed,
+            request.ExpectedPrivilegeLevel, request.ExpectedSystems,
+            request.ExpirationOrReviewDateUtc, request.ReviewCadence, request.NextReviewAtUtc,
+            request.Notes, request.ExceptionJustification, request.Reason)
+        {
+            ReviewSchedule = request.ReviewSchedule
+        };
+
+    private static Task<IResult> PreviewReviewScheduleAsync(
+        Guid organizationId, Guid serviceAccountProfileId,
+        PreviewComplianceServiceAccountReviewScheduleRequest request,
+        ComplianceOperationsAccessService accessService, TenantDbContextResolver resolver,
+        CancellationToken cancellationToken) =>
+        ExecuteAuthorizedAsync(
+            organizationId, ArtyPermissions.ComplianceOperations.ServiceAccounts.Govern,
+            accessService, resolver,
+            (db, security, token) =>
+                new ComplianceOperationsServiceAccountGovernanceService(security)
+                    .PreviewReviewScheduleAsync(db, organizationId, serviceAccountProfileId,
+                        request.ExpectedConcurrencyToken, request.ReviewSchedule, token),
+            cancellationToken);
+
     private static Task<IResult>
         ConfirmAsync(
             Guid organizationId,
@@ -99,6 +116,24 @@ public static class
             TenantDbContextResolver resolver,
             CancellationToken cancellationToken)
     {
+        if (request.Governance is not null)
+        {
+            return ExecuteAuthorizedAsync(
+                organizationId, ArtyPermissions.ComplianceOperations.ServiceAccounts.Confirm,
+                accessService, resolver,
+                (db, security, token) =>
+                    new ComplianceOperationsServiceAccountGovernanceService(security)
+                        .ConfirmWithGovernanceAsync(
+                            db,
+                            new ConfirmComplianceServiceAccountCommand(
+                                organizationId, serviceAccountProfileId,
+                                request.ExpectedConcurrencyToken, request.Subtype, request.Reason),
+                            MapGovernanceCommand(organizationId, serviceAccountProfileId, request.Governance),
+                            token),
+                cancellationToken,
+                additionalPermission: ArtyPermissions.ComplianceOperations.ServiceAccounts.Govern);
+        }
+
         return ExecuteAuthorizedAsync(
             organizationId,
             ArtyPermissions.ComplianceOperations
@@ -179,7 +214,8 @@ public static class
                 CancellationToken,
                 Task<TResult>>
                 operation,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            string? additionalPermission = null)
     {
         try
         {
@@ -197,6 +233,17 @@ public static class
                         organizationId),
                     permission,
                     cancellationToken);
+
+            if (additionalPermission is not null)
+            {
+                // Both authorities must be verified before any tenant database is opened.
+                access = await accessService.RequireAsync(
+                    new ComplianceOperationsTarget(
+                        ComplianceOperationsTarget.Organization, organizationId),
+                    additionalPermission, cancellationToken);
+                // The service rechecks the complete permission union against this
+                // final verified context, preventing a permission-change race.
+            }
 
             await using var db =
                 await resolver.CreateAsync(
@@ -313,12 +360,22 @@ public sealed record
         DateTime? NextReviewAtUtc,
         string? Notes,
         string? ExceptionJustification,
-        string? Reason);
+        string? Reason)
+{
+    public ComplianceServiceAccountReviewScheduleInput? ReviewSchedule { get; init; }
+}
 public sealed record
     ConfirmComplianceServiceAccountRequest(
         Guid ExpectedConcurrencyToken,
         string Subtype,
-        string? Reason);
+        string? Reason)
+{
+    public GovernComplianceServiceAccountRequest? Governance { get; init; }
+}
+
+public sealed record PreviewComplianceServiceAccountReviewScheduleRequest(
+    Guid ExpectedConcurrencyToken,
+    ComplianceServiceAccountReviewScheduleInput ReviewSchedule);
 
 public sealed record
     MarkComplianceServiceAccountNotServiceAccountRequest(

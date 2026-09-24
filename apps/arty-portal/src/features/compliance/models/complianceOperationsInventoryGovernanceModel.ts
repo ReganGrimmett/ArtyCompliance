@@ -34,6 +34,8 @@ export type ComplianceServiceAccountGovernanceSnapshot =
     expectedPrivilegeLevel: string
     expectedSystems: readonly string[]
     expirationOrReviewDate: string
+    reviewAnchorDate: string
+    governanceExpirationDate: string
     reviewCadence: string
     nextReviewDate: string
     notes: string
@@ -41,6 +43,11 @@ export type ComplianceServiceAccountGovernanceSnapshot =
     detectionStatus: string
     subtype: string
     confirmationReady: boolean
+    confirmationMissingFields:
+      readonly string[]
+    confirmationBlockedReason:
+      string
+      | null
   }>
 
 export type ComplianceSoftwareVersionGovernanceTarget =
@@ -241,15 +248,47 @@ function strings(
     : []
 }
 
+// STEP240OBR33CR2A_CANONICAL_SUBTYPE_KEYS
 export const complianceServiceAccountSubtypes =
   Object.freeze([
-    'Break-Glass Account',
-    'Automation Account',
-    'Application Account',
-    'Integration Account',
-    'Shared Technical Account',
+    'BreakGlass',
+    'Automation',
+    'Application',
+    'Integration',
+    'SharedTechnical',
     'Other',
   ] as const)
+
+export type ComplianceServiceAccountSubtype =
+  (typeof complianceServiceAccountSubtypes)[number]
+
+const serviceAccountSubtypeLabels:
+  Readonly<Record<ComplianceServiceAccountSubtype, string>> =
+    Object.freeze({
+      BreakGlass: 'Break-Glass Account',
+      Automation: 'Automation Account',
+      Application: 'Application Account',
+      Integration: 'Integration Account',
+      SharedTechnical: 'Shared Technical Account',
+      Other: 'Other',
+    })
+
+export function isComplianceServiceAccountSubtype(
+  value: unknown,
+): value is ComplianceServiceAccountSubtype {
+  return (
+    typeof value === 'string' &&
+    complianceServiceAccountSubtypes.some(key => key === value)
+  )
+}
+
+export function complianceServiceAccountSubtypeLabel(
+  value: string,
+): string {
+  return isComplianceServiceAccountSubtype(value)
+    ? serviceAccountSubtypeLabels[value]
+    : 'Unsupported subtype'
+}
 
 export function classificationGovernanceSnapshot(
   detail:
@@ -367,6 +406,43 @@ export function serviceAccountGovernanceSnapshot(
       data.reviewCadence,
     )
 
+  // STEP240OBR33B_EXACT_CONFIRMATION_READINESS
+  const confirmationMissingFields =
+    [
+      !purpose.trim()
+        ? 'Purpose'
+        : null,
+      !businessOwner
+        ? 'Business Owner'
+        : null,
+      !technicalOwner
+        ? 'Technical Owner'
+        : null,
+      !associatedApplicationService.trim()
+        ? 'Associated Application / Service'
+        : null,
+      !reviewCadence.trim()
+        ? 'Review Cadence'
+        : null,
+    ]
+      .filter(
+        (
+          value,
+        ): value is string =>
+          value !==
+          null,
+      )
+
+  const confirmationReady =
+    confirmationMissingFields.length ===
+      0
+
+  const confirmationBlockedReason =
+    confirmationReady
+      ? null
+      : `Complete ${confirmationMissingFields.join(
+          ', ',
+        )} before confirming this Service Account.`
   return {
     concurrencyToken:
       guid(
@@ -392,6 +468,8 @@ export function serviceAccountGovernanceSnapshot(
       dateInput(
         data.expirationOrReviewDateUtc,
       ),
+    reviewAnchorDate: dateInput(data.reviewAnchorUtc),
+    governanceExpirationDate: dateInput(data.governanceExpiresAtUtc),
     reviewCadence,
     nextReviewDate:
       dateInput(
@@ -413,14 +491,9 @@ export function serviceAccountGovernanceSnapshot(
       optionalString(
         data.subtype,
       ),
-    confirmationReady:
-      Boolean(
-        purpose.trim() &&
-        businessOwner &&
-        technicalOwner &&
-        associatedApplicationService.trim() &&
-        reviewCadence.trim(),
-      ),
+    confirmationReady,
+    confirmationMissingFields,
+    confirmationBlockedReason,
   }
 }
 

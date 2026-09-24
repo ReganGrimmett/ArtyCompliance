@@ -98,22 +98,45 @@ describe(
     )
 
     it(
-      'requires confirmation governance readiness before enabling confirmation',
+      'shows missing governance requirements while allowing authorized confirmation entry',
       () => {
+        for (
+          const marker
+          of [
+            'openServiceConfirmation',
+            "kind: 'service-confirm'",
+            'Complete governance details in the confirmation form.',
+            'Service Account confirmation requirements',
+            'Complete Purpose, Business Owner, Technical Owner, Associated Application / Service, Review Cadence before confirming this Service Account.',
+            'serviceAccountGovernanceFormErrors(form, policy, confirming)',
+          ]
+        ) {
+          expect(
+            source,
+          ).toContain(
+            marker,
+          )
+        }
+
         expect(
           source,
-        ).toContain(
+        ).not.toContain(
           'confirmationReady',
         )
 
         expect(
           source,
-        ).toContain(
-          'Complete Purpose, Business Owner, Technical Owner, Associated Application / Service, and Review Cadence before confirmation.',
+        ).not.toContain(
+          'confirmationBlockedReason',
+        )
+
+        expect(
+          source,
+        ).not.toContain(
+          'Confirm Service Account is unavailable.',
         )
       },
     )
-
     it(
       'requires reason-driven adverse and exception decisions',
       () => {

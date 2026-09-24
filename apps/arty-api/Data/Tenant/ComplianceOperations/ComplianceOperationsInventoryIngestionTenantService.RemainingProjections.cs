@@ -369,10 +369,15 @@ public sealed partial class
                 payloadJson);
 
         /*
-         * Privileged inventory is governed by the canonical target-specific
-         * Privilege Catalog. Unknown/disabled roles remain retained source
-         * observations but are deliberately not promoted to canonical
-         * privileged assignments.
+         * STEP240OBR33CR3E_PRIVILEGED_SOURCE_TRUTH
+         *
+         * An authoritative Entra/Azure privileged assignment is inventory
+         * truth and must be projected even when the role has not yet been
+         * classified in the target-specific Privilege Catalog.
+         *
+         * The Privilege Catalog remains the governed authority for curated
+         * role labels/classification metadata when an enabled entry exists;
+         * it no longer acts as a discovery suppression list.
          */
         var roleStableKey =
             NormalizeOptional(
@@ -382,7 +387,7 @@ public sealed partial class
         {
             MarkUnboundProjection(
                 binding,
-                "PrivilegeCatalogNotEnabled");
+                "PrivilegedRoleIdentityMissing");
 
             return new(
                 null,
@@ -400,30 +405,30 @@ public sealed partial class
                         .PrivilegeCatalog,
                     cancellationToken);
 
-        var role =
+        var catalogEntry =
             catalog.Entries
                 .SingleOrDefault(
                     value =>
-                        value.IsEnabled &&
                         string.Equals(
                             value.StableRoleKey,
                             roleStableKey,
                             StringComparison.Ordinal));
 
-        if (role is null)
-        {
-            MarkUnboundProjection(
-                binding,
-                "PrivilegeCatalogNotEnabled");
+        var governedRole =
+            catalogEntry is
+            {
+                IsEnabled:
+                    true
+            }
+                ? catalogEntry
+                : null;
 
-            return new(
-                null,
-                false,
-                false,
-                0,
-                false);
-        }
-
+        var roleDisplayName =
+            NormalizeOptional(
+                governedRole?.DisplayName) ??
+            NormalizeOptional(
+                payload.RoleDisplayName) ??
+            roleStableKey;
         ValidateRequired(
             payload.UserSourceObjectId,
             nameof(payload.UserSourceObjectId),
@@ -563,7 +568,11 @@ public sealed partial class
             row.ComplianceGroupId != groupId ||
             !string.Equals(
                 row.RoleStableKey,
-                role.StableRoleKey,
+                roleStableKey,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                row.RoleDisplayName,
+                roleDisplayName,
                 StringComparison.Ordinal) ||
             !string.Equals(
                 row.AssignmentState,
@@ -592,14 +601,15 @@ public sealed partial class
                 sourceAssignmentId;
 
             row.RoleStableKey =
-                role.StableRoleKey;
+                roleStableKey;
 
             /*
-             * The configured Privilege Catalog is the governed display
-             * authority, not source-specific role-label drift.
+             * An enabled Privilege Catalog entry may provide the governed
+             * display label. Otherwise preserve the authoritative source
+             * role display name rather than dropping the assignment.
              */
             row.RoleDisplayName =
-                role.DisplayName;
+                roleDisplayName;
 
             row.AssignmentState =
                 assignmentState;
@@ -653,7 +663,9 @@ public sealed partial class
         BindProjection(
             binding,
             row.Id,
-            "PrivilegeCatalog");
+            governedRole is not null
+                ? "PrivilegeCatalog"
+                : "AuthoritativeSource");
 
         await ApplyServiceAccountCandidateSignalsAsync(
             command.TargetOrganizationId,

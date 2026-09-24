@@ -1,3 +1,10 @@
+// STEP240OBR33CR2B1_STRUCTURED_POLICY_EDITOR
+import ComplianceOperationsServiceAccountReviewPolicyEditor
+  from './ComplianceOperationsServiceAccountReviewPolicyEditor'
+import {
+  serviceAccountReviewPolicySaveError,
+} from '../../models/complianceOperationsServiceAccountReviewPolicyModel'
+
 import CompliancePendingChangeBannerPolicyControl from './CompliancePendingChangeBannerPolicyControl'
 import { requestComplianceWorkspaceRefresh } from '../../models/complianceOperationsWorkspaceEvents'
 import {
@@ -84,6 +91,7 @@ const reviewScopeKeys = [
 
 const serviceAccountSignalKeys = [
   'name-pattern',
+  'naming-convention-deviation',
   'sign-in-pattern',
   'application-association',
   'privileged-assignment',
@@ -3086,12 +3094,149 @@ function PrivilegeCatalogEditor(
   )
 }
 
+// STEP240OBR33CR2B2LR1_NAMING_CONVENTION_EDITOR
+// STEP240OBR33CR2B2LR1R5_PATTERN_EXCLUSIONS_REMOVED
+function serviceAccountNamingConventionSaveError(
+  configuration: JsonObject,
+): string | null {
+  const enabled =
+    stringArray(configuration.enabledSignalKeys)
+      .includes('naming-convention-deviation')
+
+  const rules =
+    array(configuration.namingConventionPatterns)
+      .map(object)
+
+  for (const rule of rules) {
+    const mode = text(rule.mode, 'Include')
+    const pattern = text(rule.pattern).trim()
+
+    if (mode === 'Exclude') {
+      return 'Pattern-level naming exclusions are no longer supported. Remove this row and use Governed Exclusions for approved account exceptions.'
+    }
+
+    if (mode !== 'Include' || !pattern) {
+      return 'Every approved naming-convention row requires a regex pattern.'
+    }
+  }
+
+  if (
+    enabled &&
+    !rules.some(rule =>
+      text(rule.mode, 'Include') === 'Include' &&
+      Boolean(text(rule.pattern).trim()),
+    )
+  ) {
+    return 'Add at least one approved naming-convention pattern before enabling this detection signal.'
+  }
+
+  return null
+}
+
+function ServiceAccountNamingConventionEditor(
+  props: Readonly<{
+    configuration: JsonObject
+    disabled: boolean
+    onChange: (value: JsonObject) => void
+  }>,
+) {
+  const rules =
+    array(
+      props.configuration.namingConventionPatterns,
+    ).map(object)
+
+  const update = (
+    index: number,
+    next: JsonObject,
+  ) => {
+    const values = [...rules]
+    values[index] = next
+    props.onChange({
+      ...props.configuration,
+      namingConventionPatterns: values,
+    })
+  }
+
+  const validationError =
+    serviceAccountNamingConventionSaveError(
+      props.configuration,
+    )
+
+  return (
+    <Stack spacing={1.5}>
+      <Typography variant="body2" color="text.secondary">
+        Approved patterns define compliant UPN username formats. Accounts that do not match an approved pattern raise the naming-convention deviation signal. Use Governed Exclusions for approved account exceptions. Patterns evaluate only the UPN value before @. Example: ^[a-z]+\.[a-z][a-z&apos;-]*$
+      </Typography>
+
+      {validationError && (
+        <Alert severity="warning" variant="outlined">
+          {validationError}
+        </Alert>
+      )}
+
+      {rules.map((rule, index) => (
+        <Stack
+          key={`${text(rule.pattern)}:${index}`}
+          direction={{ xs: 'column', md: 'row' }}
+          spacing={1}
+          sx={{ alignItems: { xs: 'stretch', md: 'center' } }}
+        >
+          <TextField
+            fullWidth
+            size="small"
+            label="Approved regex pattern"
+            value={text(rule.pattern)}
+            disabled={props.disabled}
+            onChange={event =>
+              update(index, {
+                ...rule,
+                mode: 'Include',
+                pattern: event.target.value,
+              })
+            }
+          />
+
+          <Button
+            variant="outlined"
+            disabled={props.disabled}
+            onClick={() =>
+              props.onChange({
+                ...props.configuration,
+                namingConventionPatterns:
+                  rules.filter((_, itemIndex) => itemIndex !== index),
+              })
+            }
+          >
+            Remove
+          </Button>
+        </Stack>
+      ))}
+
+      <Button
+        variant="outlined"
+        disabled={props.disabled}
+        onClick={() =>
+          props.onChange({
+            ...props.configuration,
+            namingConventionPatterns: [
+              ...rules,
+              { mode: 'Include', pattern: '' },
+            ],
+          })
+        }
+      >
+        Add approved naming pattern
+      </Button>
+    </Stack>
+  )
+}
 function ServiceAccountRulesEditor(
   props: Readonly<{
     targetKind: string
     targetId: string
     sectionKey: string
     configuration: JsonObject
+    disabled: boolean
     onChange: (
       value: JsonObject,
     ) => void
@@ -3104,6 +3249,14 @@ function ServiceAccountRulesEditor(
 
   return (
     <Stack spacing={2}>
+      <SectionCard title="Review cadence policy">
+        <ComplianceOperationsServiceAccountReviewPolicyEditor
+          configuration={props.configuration}
+          disabled={props.disabled}
+          onChange={props.onChange}
+        />
+      </SectionCard>
+
       <SectionCard
         title="Detection signals"
       >
@@ -3141,7 +3294,11 @@ function ServiceAccountRulesEditor(
                   }}
                 />
               }
-              label={signal}
+              label={
+                signal === 'naming-convention-deviation'
+                  ? 'Naming convention deviation'
+                  : signal
+              }
             />
           ),
         )}
@@ -3186,6 +3343,15 @@ function ServiceAccountRulesEditor(
                 value,
             })
           }
+        />
+      </SectionCard>
+      <SectionCard
+        title="Naming convention deviation"
+      >
+        <ServiceAccountNamingConventionEditor
+          configuration={props.configuration}
+          disabled={props.disabled}
+          onChange={props.onChange}
         />
       </SectionCard>
 
@@ -3597,6 +3763,7 @@ function StructuredSection(
     sectionKey: string
     canManage: boolean
     configuration: JsonObject
+    disabled?: boolean
     sourceKeys: string[]
     templates: ReviewTemplateOption[]
     onChange: (
@@ -3728,6 +3895,7 @@ function StructuredSection(
     case 'service-account-rules':
       return (
         <ServiceAccountRulesEditor
+          disabled={props.disabled ?? true}
           targetKind={
             props.targetKind
           }
@@ -4080,6 +4248,16 @@ ComplianceOperationsSettingsStructuredEditor(
     ],
   )
 
+  // STEP240OBR33CR2B1_REVIEW_POLICY_SAVE_GATE
+  const reviewPolicySaveBlocked =
+    current.sectionKey === 'service-account-rules' &&
+    serviceAccountReviewPolicySaveError(configuration) !== null
+
+  // STEP240OBR33CR2B2LR1_NAMING_CONVENTION_SAVE_GATE
+  const namingConventionSaveBlocked =
+    current.sectionKey === 'service-account-rules' &&
+    serviceAccountNamingConventionSaveError(configuration) !== null
+
   const dirty =
     useMemo(
       () =>
@@ -4142,8 +4320,7 @@ ComplianceOperationsSettingsStructuredEditor(
   const save =
     async () => {
       if (
-        !current.canManage ||
-        !dirty
+        !current.canManage || !dirty || reviewPolicySaveBlocked || namingConventionSaveBlocked
       ) {
         return
       }
@@ -4324,6 +4501,7 @@ ComplianceOperationsSettingsStructuredEditor(
       ) : null}
 
       <StructuredSection
+        disabled={saving || !current.canManage}
         canManage={current.canManage && !saving}
         targetKind={
           props.targetKind
@@ -4392,9 +4570,7 @@ ComplianceOperationsSettingsStructuredEditor(
               void save()
             }
             disabled={
-              saving ||
-              !dirty ||
-              !current.canManage
+              saving || !dirty || !current.canManage || reviewPolicySaveBlocked || namingConventionSaveBlocked
             }
           >
             {saving

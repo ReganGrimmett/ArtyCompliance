@@ -118,7 +118,7 @@ public sealed class ComplianceOperationsClassificationLineageTests
             default: throw new ArgumentOutOfRangeException(nameof(field));
         }
 
-        await Assert.ThrowsAsync<InvalidOperationException>(
+        await Assert.ThrowsAsync<ComplianceOperationsClassificationLineageException>(
             () => C.ValidatePersistedAsync(db, fixture.Target, change));
     }
 
@@ -143,13 +143,13 @@ public sealed class ComplianceOperationsClassificationLineageTests
         var fixture = await SeedAsync(db, device);
         var change = fixture.CreateChange();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(
+        await Assert.ThrowsAsync<ComplianceOperationsClassificationLineageException>(
             () => C.ValidatePersistedAsync(db, Guid.NewGuid(), change));
 
         if (device) change.DeviceClassificationHistoryId = Guid.NewGuid();
         else change.UserClassificationHistoryId = Guid.NewGuid();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(
+        await Assert.ThrowsAsync<ComplianceOperationsClassificationLineageException>(
             () => C.ValidatePersistedAsync(db, fixture.Target, change));
     }
 
@@ -161,7 +161,7 @@ public sealed class ComplianceOperationsClassificationLineageTests
         await using var db = CreateDb();
         var fixture = await SeedAsync(db, device, subjectTarget: Guid.NewGuid());
 
-        await Assert.ThrowsAsync<InvalidOperationException>(
+        await Assert.ThrowsAsync<ComplianceOperationsClassificationLineageException>(
             () => C.ValidatePersistedAsync(db, fixture.Target, fixture.CreateChange()));
     }
 

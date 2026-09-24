@@ -683,6 +683,12 @@ public sealed class ComplianceServiceAccountProfile
 
     public DateTime? ExpirationOrReviewDateUtc { get; set; }
 
+    // STEP240OBR33CR2B2_REVIEW_SCHEDULE_PERSISTENCE
+    // Nullable legacy rows require explicit enrollment, not an invented anchor.
+    public DateTime? ReviewAnchorUtc { get; set; }
+    public DateTime? GovernanceExpiresAtUtc { get; set; }
+    public string? ReviewPolicySnapshotJson { get; set; }
+
     public string? ReviewCadence { get; set; }
     public string? Notes { get; set; }
     public string? ExceptionJustification { get; set; }

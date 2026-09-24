@@ -403,17 +403,24 @@ public sealed class
     }
 
     [Fact]
-    public async Task Unknown_privileged_role_remains_source_observation_only()
+    public async Task Unknown_privileged_role_projects_authoritative_assignment_without_catalog_governance()
     {
-        await using var db = CreateDb();
-        var service = new ComplianceOperationsInventoryIngestionTenantService(db);
-        var target = Guid.NewGuid();
+        await using var db =
+            CreateDb();
 
-        await IngestUserAsync(
-            service,
-            target,
-            "user-1",
-            []);
+        var service =
+            new ComplianceOperationsInventoryIngestionTenantService(
+                db);
+
+        var target =
+            Guid.NewGuid();
+
+        var userId =
+            await IngestUserAsync(
+                service,
+                target,
+                "user-1",
+                []);
 
         var result =
             await service.AcceptObservationAsync(
@@ -423,31 +430,51 @@ public sealed class
                     "user-1",
                     "entra.not-configured"));
 
-        Assert.Null(
-            result.CanonicalObjectId);
+        var assignment =
+            Assert.Single(
+                await db
+                    .Set<CompliancePrivilegedAssignment>()
+                    .ToArrayAsync());
 
         Assert.Equal(
-            0,
-            await db.Set<CompliancePrivilegedAssignment>()
-                .CountAsync());
+            userId,
+            assignment.ComplianceUserId);
+
+        Assert.Equal(
+            "entra.not-configured",
+            assignment.RoleStableKey);
+
+        Assert.Equal(
+            "entra.not-configured",
+            assignment.RoleDisplayName);
+
+        Assert.Equal(
+            ComplianceOperationsPrivilegedAssignmentStates
+                .Active,
+            assignment.AssignmentState);
+
+        Assert.Equal(
+            assignment.Id,
+            result.CanonicalObjectId);
 
         var binding =
-            await db.Set<ComplianceSourceBinding>()
+            await db
+                .Set<ComplianceSourceBinding>()
                 .SingleAsync(
                     value =>
                         value.ObjectKind ==
-                            ComplianceOperationsSourceObjectKinds
-                                .PrivilegedAssignment);
+                        ComplianceOperationsSourceObjectKinds
+                            .PrivilegedAssignment);
 
         Assert.Equal(
-            ComplianceOperationsSourceBindingStates.Unbound,
+            ComplianceOperationsSourceBindingStates
+                .Bound,
             binding.BindingState);
 
         Assert.Equal(
-            "PrivilegeCatalogNotEnabled",
+            "AuthoritativeSource",
             binding.MatchMethod);
     }
-
     [Fact]
     public async Task Group_based_privileged_assignment_links_group()
     {
@@ -518,6 +545,123 @@ public sealed class
             assignment.AssignmentPath);
     }
 
+    [Fact]
+    public async Task Group_based_non_catalog_privileged_assignment_projects_authoritative_source_truth()
+    {
+        await using var db =
+            CreateDb();
+
+        var service =
+            new ComplianceOperationsInventoryIngestionTenantService(
+                db);
+
+        var target =
+            Guid.NewGuid();
+
+        var userId =
+            await IngestUserAsync(
+                service,
+                target,
+                "custom-admin-user",
+                []);
+
+        var groupId =
+            await IngestGroupAsync(
+                service,
+                target,
+                "custom-admin-group");
+
+        var payload =
+            new CompliancePrivilegedAssignmentObservationPayload
+            {
+                UserSourceObjectId =
+                    "custom-admin-user",
+
+                GroupSourceObjectId =
+                    "custom-admin-group",
+
+                SourceAssignmentId =
+                    "assignment-custom-group-1",
+
+                RoleStableKey =
+                    "entra.role.custom-group-role",
+
+                RoleDisplayName =
+                    "Custom Group Privileged Role",
+
+                AssignmentState =
+                    ComplianceOperationsPrivilegedAssignmentStates
+                        .Active,
+
+                AssignmentPath =
+                    ComplianceOperationsPrivilegedAssignmentPaths
+                        .GroupBased
+            };
+
+        var result =
+            await service.AcceptObservationAsync(
+                new(
+                    target,
+                    ComplianceOperationsSourceKeys.Entra,
+                    "tenant-01",
+                    ComplianceOperationsSourceObjectKinds
+                        .PrivilegedAssignment,
+                    "assignment-custom-group-1",
+                    "assignment-custom-group-obs-1",
+                    JsonSerializer.Serialize(
+                        payload)));
+
+        var assignment =
+            Assert.Single(
+                await db
+                    .Set<CompliancePrivilegedAssignment>()
+                    .ToArrayAsync());
+
+        Assert.Equal(
+            userId,
+            assignment.ComplianceUserId);
+
+        Assert.Equal(
+            groupId,
+            assignment.ComplianceGroupId);
+
+        Assert.Equal(
+            "entra.role.custom-group-role",
+            assignment.RoleStableKey);
+
+        Assert.Equal(
+            "Custom Group Privileged Role",
+            assignment.RoleDisplayName);
+
+        Assert.Equal(
+            ComplianceOperationsPrivilegedAssignmentPaths
+                .GroupBased,
+            assignment.AssignmentPath);
+
+        Assert.Equal(
+            assignment.Id,
+            result.CanonicalObjectId);
+
+        var binding =
+            await db
+                .Set<ComplianceSourceBinding>()
+                .SingleAsync(
+                    value =>
+                        value.ObjectKind ==
+                            ComplianceOperationsSourceObjectKinds
+                                .PrivilegedAssignment &&
+                        value.SourceObjectId ==
+                            "assignment-custom-group-1");
+
+        Assert.Equal(
+            ComplianceOperationsSourceBindingStates
+                .Bound,
+            binding.BindingState);
+
+        Assert.Equal(
+            "AuthoritativeSource",
+            binding.MatchMethod);
+    }
     [Fact]
     public async Task Privileged_signal_promotes_possible_service_account_to_likely()
     {

@@ -122,7 +122,18 @@ public sealed class CompliancePrivilegeCatalogConfiguration
 
 public sealed class ComplianceServiceAccountRulesConfiguration
 {
+    // STEP240OBR33CR2B1_REVIEW_POLICY_CONFIGURATION
+    // Missing historical fields remain unconfigured rather than inheriting new authority.
+    public List<string> AllowedReviewCadenceKeys { get; set; } = [];
+    public string? DefaultReviewCadenceKey { get; set; }
+    // Null means no separate Arty governance-expiration deadline.
+    public string? GovernanceExpirationCadenceKey { get; set; }
+
     public List<string> EnabledSignalKeys { get; set; } = [];
+
+    // STEP240OBR33CR2B2LR1_NAMING_CONVENTION_CONFIGURATION
+    public List<ComplianceServiceAccountNamingConventionPattern>
+        NamingConventionPatterns { get; set; } = [];
 
     /*
      * Regex expressions evaluated against the canonical User display
@@ -247,6 +258,7 @@ public static class ComplianceOperationsSettingsDefaults
             new[]
             {
                 "name-pattern",
+                "naming-convention-deviation",
                 "sign-in-pattern",
                 "application-association",
                 "privileged-assignment",
@@ -1210,6 +1222,25 @@ public static class ComplianceOperationsSettingsSchema
             value.ExcludedCanonicalUserIds,
             "Service-account exclusions");
 
+        // STEP240OBR33CR2B1_REVIEW_POLICY_NORMALIZATION
+        var reviewPolicy = ComplianceServiceAccountReviewPolicyRules.Normalize(
+            value.AllowedReviewCadenceKeys,
+            value.DefaultReviewCadenceKey);
+        value.AllowedReviewCadenceKeys = reviewPolicy.AllowedReviewCadenceKeys.ToList();
+        value.DefaultReviewCadenceKey = reviewPolicy.DefaultReviewCadenceKey;
+        value.GovernanceExpirationCadenceKey =
+            ComplianceServiceAccountReviewScheduling.NormalizeExpirationCadence(
+                value.GovernanceExpirationCadenceKey, reviewPolicy.IsConfigured);
+
+        // STEP240OBR33CR2B2LR1_NAMING_CONVENTION_NORMALIZATION
+        value.NamingConventionPatterns =
+            ComplianceServiceAccountNamingConventionRules
+                .Normalize(
+                    value.NamingConventionPatterns,
+                    value.EnabledSignalKeys.Contains(
+                        ComplianceServiceAccountNamingConventionRules.SignalKey,
+                        StringComparer.Ordinal))
+                .ToList();
         return Pack(
             value,
             []);

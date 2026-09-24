@@ -67,14 +67,15 @@ export const complianceSettingsHelp: Readonly<Record<ComplianceSettingsSectionKe
     example: 'Review the sensitivity assigned to a directory administrator role.',
     consequence: 'Changing this catalog does not change permissions in Microsoft or assign an Arty role.',
   },
+  // STEP240OBR33CR2B1_REVIEW_POLICY_HELP
   'service-account-rules': {
     name: 'Service Account Rules',
-    description: 'Configure how possible service accounts are identified.',
-    controls: 'Supported signals, account name patterns, candidate thresholds, and exclusions.',
+    description: 'Configure service account detection and tenant-owned review cadence policy.',
+    controls: 'Supported signals, account name patterns, candidate thresholds, exclusions, allowed review cadences, and an explicitly selected default.',
     scope,
     expectedBehavior: 'Configured signals inform candidate detection; detection is separate from a human confirmation.',
-    example: 'Use an approved naming pattern as one indicator and review other available evidence before confirming.',
-    consequence: 'An unavailable source signal must not be treated as evidence that an account is or is not a service account.',
+    example: 'Flag UPN usernames that do not match an approved naming convention, and use Governed Exclusions for approved account exceptions.',
+    consequence: 'An unavailable signal is not proof of account type. Policy edits do not rewrite historical governance or stored account dates; the default must remain in the allowed set.',
   },
   'software-rules': {
     name: 'Software Rules',

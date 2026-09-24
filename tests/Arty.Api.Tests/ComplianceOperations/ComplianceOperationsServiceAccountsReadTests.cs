@@ -336,6 +336,74 @@ public sealed class ComplianceOperationsServiceAccountsReadTests
             visible.SourceDetails);
     }
 
+    [Fact]
+    public async Task Detail_projects_observed_and_not_observed_detection_signals()
+    {
+        await using var db =
+            CreateDb();
+
+        var target =
+            Guid.NewGuid();
+
+        var seeded =
+            AddServiceAccount(
+                db,
+                target,
+                "svc-signal-state",
+                ComplianceOperationsServiceAccountDetectionStatuses
+                    .Likely);
+
+        await db.SaveChangesAsync();
+
+        var detail =
+            await new
+                ComplianceOperationsServiceAccountDetailReadService()
+                .GetAsync(
+                    db,
+                    target,
+                    seeded.Profile.Id,
+                    ViewPermissions());
+
+        Assert.Equal(
+            ComplianceOperationsSettingsDefaults
+                .ServiceAccountSignalKeys
+                .Count,
+            detail.DetectionSignals.Count);
+
+        var observed =
+            Assert.Single(
+                detail.DetectionSignals,
+                value =>
+                    value.SignalKey ==
+                    "source-type");
+
+        Assert.True(
+            observed.Enabled);
+
+        Assert.True(
+            observed.Observed);
+
+        Assert.Equal(
+            "Observed",
+            observed.State);
+
+        var notObserved =
+            Assert.Single(
+                detail.DetectionSignals,
+                value =>
+                    value.SignalKey ==
+                    "name-pattern");
+
+        Assert.True(
+            notObserved.Enabled);
+
+        Assert.False(
+            notObserved.Observed);
+
+        Assert.Equal(
+            "Not Observed",
+            notObserved.State);
+    }
     private static SeededServiceAccount AddServiceAccount(
         TenantDbContext db,
         Guid target,

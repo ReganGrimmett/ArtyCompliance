@@ -19,6 +19,7 @@ import {
 import {
   complianceDateLabel, complianceSourceLabel, complianceSourceStatusLabel,
 } from '../../models/complianceOperationsWorkspaceGuiModel'
+import { requestComplianceWorkspaceRefresh } from '../../models/complianceOperationsWorkspaceEvents'
 import {
   complianceCapabilityLimitationPresentation,
   complianceSourceFailurePresentation,
@@ -103,13 +104,39 @@ function SourceHealthPanel() {
         completeComplianceSyncIntent(window.sessionStorage, key, intent)
         setMessage(receipt.result.runs.every(run => run.wasReplay)
           ? 'The original synchronization receipt was returned. No duplicate request was created.'
-          : 'Synchronization completed. Refreshing persisted inventory and review status.')
+          : 'Synchronization completed. Updating all Compliance Operations views.')
       } else {
         setFailed(true)
         setMessage('The source returned a non-success receipt. Review source health; the request identity has been retained.')
       }
       setSelected(null)
-      runtime.refresh()
+
+      /*
+       * STEP240OBR33CR3E_SYNC_FANOUT
+       *
+       * Successful external collection updates multiple persisted
+       * Compliance Operations projections. Publish one target-scoped
+       * invalidation so every mounted workspace and every other open
+       * Arty tab for this target reloads from canonical server state.
+       *
+       * A failed/uncertain sync still refreshes only source health.
+       */
+      if (succeeded) {
+        requestComplianceWorkspaceRefresh(
+          scope.target.kind,
+          scope.target.id,
+          {
+            reason:
+              'source-sync',
+
+            sourceKey:
+              source.sourceKey,
+          },
+        )
+      }
+      else {
+        runtime.refresh()
+      }
     } catch (caught) {
       if (!stillCurrent()) return
       const failure =

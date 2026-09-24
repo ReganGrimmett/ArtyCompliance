@@ -3719,49 +3719,33 @@ function ServiceAccountPanel(
             />
           </SectionFrame>
 
-          <SectionFrame
-            title="Candidate Signals"
-            caption="Signals explain why Arty identified this account as a Service Account candidate."
-          >
-            <Stack
-              direction="row"
-              spacing={0.75}
-              useFlexGap
-              sx={{
-                flexWrap:
-                  'wrap',
-              }}
-            >
-              {strings(
-                data.candidateSignals,
-              ).map(
-                signal => (
-                  <Chip
-                    key={
-                      signal
-                    }
-                    size="small"
-                    variant="outlined"
-                    label={
-                      signal
-                    }
-                  />
-                ),
-              )}
-
-              {strings(
-                data.candidateSignals,
-              ).length ===
-                0 && (
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                >
-                  No candidate signals are present.
-                </Typography>
-              )}
-            </Stack>
-          </SectionFrame>
+          <StandardTable
+            title="Detection Signals"
+            caption="Shows each configured Service Account detection signal and whether Arty currently observes supporting evidence. Not Observed means the configured signal is not currently supported by canonical evidence; it does not assert that the external provider supplied a negative fact."
+            value={
+              data.detectionSignals
+            }
+            columns={[
+              {
+                label:
+                  'Signal',
+                key:
+                  'displayName',
+              },
+              {
+                label:
+                  'State',
+                key:
+                  'state',
+                kind:
+                  'status',
+              },
+            ]}
+            emptyMessage="No Service Account detection signal configuration is available."
+            onOpen={
+              props.onOpenInventoryRecord
+            }
+          />
         </Stack>
       )
   }

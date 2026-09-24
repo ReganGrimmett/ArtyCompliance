@@ -19,6 +19,9 @@ public sealed class ComplianceOperationsServiceAccountDetectionService
     private const string NamePatternSignal =
         "name-pattern";
 
+    private const string NamingConventionDeviationSignal =
+        ComplianceServiceAccountNamingConventionRules.SignalKey;
+
     private const string PrivilegedAssignmentSignal =
         "privileged-assignment";
 
@@ -242,17 +245,24 @@ public sealed class ComplianceOperationsServiceAccountDetectionService
                 .Normalize(
                     profile.DetectionStatus);
 
-        var isHumanDecision =
+        // STEP240OBR33B_STICKY_DECISION_ACTIVITY
+        var confirmedDecision =
             string.Equals(
                 normalizedCurrentStatus,
                 ComplianceOperationsServiceAccountDetectionStatuses
                     .Confirmed,
-                StringComparison.Ordinal) ||
+                StringComparison.Ordinal);
+
+        var notServiceAccountDecision =
             string.Equals(
                 normalizedCurrentStatus,
                 ComplianceOperationsServiceAccountDetectionStatuses
                     .NotServiceAccount,
                 StringComparison.Ordinal);
+
+        var isHumanDecision =
+            confirmedDecision ||
+            notServiceAccountDecision;
 
         var signalsJson =
             JsonSerializer.Serialize(
@@ -292,6 +302,12 @@ public sealed class ComplianceOperationsServiceAccountDetectionService
                 ComplianceOperationsServiceAccountDetectionStatuses
                     .NotServiceAccount;
 
+            confirmedDecision =
+                false;
+
+            notServiceAccountDecision =
+                true;
+
             isHumanDecision =
                 true;
 
@@ -299,10 +315,17 @@ public sealed class ComplianceOperationsServiceAccountDetectionService
                 true;
         }
 
+        /*
+         * Confirmed is active governed Service Account inventory.
+         * NotServiceAccount remains a sticky human decision and durable
+         * profile, but it is intentionally not active Service Account
+         * inventory. Automatic candidates require current evidence.
+         */
         var shouldBeActive =
             !user.IsDeleted &&
+            !notServiceAccountDecision &&
             (
-                isHumanDecision ||
+                confirmedDecision ||
                 (
                     !excluded &&
                     enabledSignals.Length > 0
@@ -545,6 +568,29 @@ public sealed class ComplianceOperationsServiceAccountDetectionService
              */
             signals.Remove(
                 NamePatternSignal);
+        }
+
+        // STEP240OBR33CR2B2LR1_NAMING_CONVENTION_DETECTION
+        if (
+            rules.EnabledSignalKeys.Contains(
+                NamingConventionDeviationSignal,
+                StringComparer.Ordinal) &&
+            ComplianceServiceAccountNamingConventionRules.IsDeviation(
+                user.UserPrincipalName,
+                rules.NamingConventionPatterns))
+        {
+            signals.Add(
+                NamingConventionDeviationSignal);
+        }
+        else
+        {
+            /*
+             * Missing UPN, a matching approved naming pattern, or a disabled
+             * signal must never create deviation evidence. Account-specific
+             * exceptions are handled by Governed Exclusions.
+             */
+            signals.Remove(
+                NamingConventionDeviationSignal);
         }
 
         return signals
