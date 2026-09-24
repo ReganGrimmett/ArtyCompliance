@@ -65,6 +65,13 @@ public static class
         ArgumentNullException.ThrowIfNull(
             change);
 
+        // STEP240OBR32FC1_IsServiceAccountGovernanceLineage
+        if (ComplianceOperationsClassificationChangeContracts.HasClassificationReference(change))
+        {
+            return false;
+        }
+
+
         return
             change.ServiceAccountGovernanceHistoryId.HasValue &&
             !change.SoftwareGovernanceHistoryId.HasValue &&

@@ -590,6 +590,11 @@ private const string AlertRulesDisplayName =
                 ServiceAccountGovernanceHistoryId =
                     change.ServiceAccountGovernanceHistoryId,
 
+                // STEP240OBR32FC1_COPY_CLASSIFICATION_LINEAGE
+                UserClassificationHistoryId = change.UserClassificationHistoryId,
+                DeviceClassificationHistoryId = change.DeviceClassificationHistoryId,
+
+
                 Title =
                     ComplianceChangeReviewMaterializationRules
                         .BuildTitle(
@@ -638,6 +643,14 @@ private const string AlertRulesDisplayName =
 
         db.Set<ComplianceChangeReview>()
             .Add(review);
+
+        // STEP240OBR32FC1_LINK_CLASSIFICATION_REVIEW
+        if (ComplianceOperationsClassificationChangeContracts.HasClassificationReference(change))
+        {
+            await ComplianceOperationsClassificationChangeContracts.AttachReviewAsync(
+                db, targetOrganizationId, change, review, cancellationToken);
+        }
+
 
         foreach (
             var principal
@@ -850,6 +863,15 @@ private const string AlertRulesDisplayName =
             Guid targetOrganizationId,
             CancellationToken cancellationToken)
     {
+
+        // STEP240OBR32FC1_VALIDATE_CLASSIFICATION_HISTORY
+        if (ComplianceOperationsClassificationChangeContracts.HasClassificationReference(change))
+        {
+            await ComplianceOperationsClassificationChangeContracts.ValidatePersistedAsync(
+                db, targetOrganizationId, change, cancellationToken);
+            return false;
+        }
+
         var hasSourceBinding =
             change.SourceBindingId.HasValue;
 
@@ -925,6 +947,11 @@ private const string AlertRulesDisplayName =
 
                         !value.SoftwareGovernanceHistoryId.HasValue &&
                             !value.ServiceAccountGovernanceHistoryId.HasValue &&
+
+                        // STEP240OBR32FC1_SOURCE_DEDUPE_EXCLUDES_CLASSIFICATION
+                        !value.UserClassificationHistoryId.HasValue &&
+                        !value.DeviceClassificationHistoryId.HasValue &&
+
 
                         value.TriggerObservationId.HasValue &&
 

@@ -24,6 +24,7 @@ import {
   Checkbox,
   Chip,
   FormControlLabel,
+  MenuItem,
   Paper,
   Skeleton,
   Stack,
@@ -72,6 +73,10 @@ import {
   complianceInventoryRecordId,
 } from '../../models/complianceOperationsInventoryDetailModel'
 
+import {
+  complianceInventoryClassificationLabel,
+  complianceInventoryStatusPresentation,
+} from '../../models/complianceOperationsInventoryPresentationModel'
 import {
   getComplianceOperationsInventory,
   type ComplianceOperationsInventoryListResponse,
@@ -804,11 +809,89 @@ function displayCount(
 function cellValue(
   row: JsonObject,
   column: InventoryColumn,
+  onOpenPrivilegedRoles?:
+    () => void,
 ): ReactNode {
   const value =
     row[
       column.field
     ]
+
+  if (
+    column.field ===
+    'privilegedRoleCount'
+  ) {
+    if (
+      typeof value !==
+        'number' ||
+      !Number.isFinite(
+        value,
+      ) ||
+      value <
+        0
+    ) {
+      return (
+        <Typography
+          component="span"
+          variant="body2"
+          color="text.secondary"
+        >
+          Not available
+        </Typography>
+      )
+    }
+
+    if (
+      value ===
+      0
+    ) {
+      return (
+        <Typography
+          component="span"
+          variant="body2"
+          color="text.secondary"
+        >
+          N/A
+        </Typography>
+      )
+    }
+
+    if (!onOpenPrivilegedRoles) {
+      return value.toLocaleString()
+    }
+
+    return (
+      <Button
+        size="small"
+        variant="text"
+        onClick={
+          event => {
+            event.stopPropagation()
+            onOpenPrivilegedRoles()
+          }
+        }
+        onKeyDown={
+          event =>
+            event.stopPropagation()
+        }
+        aria-label={`${value.toLocaleString()} privileged roles; open Privileged Access`}
+        sx={{
+          minWidth:
+            0,
+          px:
+            0,
+          fontWeight:
+            700,
+          textTransform:
+            'none',
+        }}
+      >
+        {
+          value.toLocaleString()
+        }
+      </Button>
+    )
+  }
 
   if (
     value ===
@@ -855,14 +938,46 @@ function cellValue(
     'string'
   ) {
     if (
-      column.kind ===
-      'status'
+      column.field ===
+      'classificationKey'
     ) {
+      const label =
+        complianceInventoryClassificationLabel(
+          value,
+        )
+
       return (
         <Chip
           size="small"
           variant="outlined"
-          label={value}
+          label={
+            label
+          }
+          aria-label={`Classification: ${label}`}
+        />
+      )
+    }
+
+    if (
+      column.kind ===
+      'status'
+    ) {
+      const presentation =
+        complianceInventoryStatusPresentation(
+          value,
+        )
+
+      return (
+        <Chip
+          size="small"
+          variant="outlined"
+          color={
+            presentation.tone
+          }
+          label={
+            presentation.label
+          }
+          aria-label={`${column.label}: ${presentation.label}`}
         />
       )
     }
@@ -872,7 +987,6 @@ function cellValue(
 
   return '—'
 }
-
 function rowKey(
   row: JsonObject,
   index: number,
@@ -2587,6 +2701,278 @@ function SummarySurface(
   )
 }
 
+function readableInventoryFilterKey(
+  key: string,
+) {
+  return key
+    .replace(
+      /([a-z0-9])([A-Z])/g,
+      '$1 $2',
+    )
+    .replace(
+      /[-_]+/g,
+      ' ',
+    )
+    .replace(
+      /\b\w/g,
+      value =>
+        value.toUpperCase(),
+    )
+}
+
+function ActiveInventoryViewState(
+  props: {
+    state:
+      ComplianceInventoryQueryState
+    definition:
+      ReturnType<
+        typeof complianceInventoryAreaDefinition
+      >
+  },
+) {
+  const entries:
+    Array<{
+      key: string
+      label: string
+    }> = []
+
+  const search =
+    props.state.search.trim()
+
+  if (search) {
+    entries.push({
+      key:
+        'search',
+      label:
+        `Search: ${search}`,
+    })
+  }
+
+  if (
+    props.state.pendingReviewOnly
+  ) {
+    entries.push({
+      key:
+        'pending-review',
+      label:
+        'Pending review',
+    })
+  }
+
+  if (
+    props.state.focusOnly &&
+    props.definition.focusFilter
+  ) {
+    entries.push({
+      key:
+        'focus',
+      label:
+        props.definition
+          .focusFilter
+          .label,
+    })
+  }
+
+  for (
+    const [
+      key,
+      value,
+    ]
+    of Object.entries(
+      props.state.filters,
+    )
+  ) {
+    const normalized =
+      value.trim()
+
+    if (!normalized) {
+      continue
+    }
+
+    entries.push({
+      key:
+        `filter-${key}`,
+      label:
+        `${readableInventoryFilterKey(
+          key,
+        )}: ${normalized}`,
+    })
+  }
+
+  const groupDefinition =
+    props.definition
+      .groupFields
+      .find(
+        value =>
+          value.key ===
+          props.state.groupBy,
+      )
+
+  if (groupDefinition) {
+    entries.push({
+      key:
+        'group-by',
+      label:
+        `Grouped by ${groupDefinition.label}`,
+    })
+  }
+
+  if (
+    entries.length ===
+    0
+  ) {
+    return null
+  }
+
+  return (
+    <Stack
+      direction="row"
+      spacing={0.75}
+      useFlexGap
+      aria-label="Active Asset Inventory view state"
+      sx={{
+        flexWrap:
+          'wrap',
+        alignItems:
+          'center',
+      }}
+    >
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        sx={{
+          fontWeight:
+            700,
+        }}
+      >
+        Active:
+      </Typography>
+
+      {entries.map(
+        entry => (
+          <Chip
+            key={
+              entry.key
+            }
+            size="small"
+            variant="outlined"
+            label={
+              entry.label
+            }
+          />
+        ),
+      )}
+    </Stack>
+  )
+}
+
+type InventoryGroupSpan = {
+  label: string
+  rowSpan: number
+}
+
+function inventoryGroupLabel(
+  value: unknown,
+) {
+  if (
+    value ===
+      null ||
+    value ===
+      undefined ||
+    value ===
+      ''
+  ) {
+    return 'Not specified'
+  }
+
+  if (
+    typeof value ===
+    'boolean'
+  ) {
+    return value
+      ? 'Yes'
+      : 'No'
+  }
+
+  if (
+    typeof value ===
+    'number'
+  ) {
+    return value.toLocaleString()
+  }
+
+  if (
+    typeof value ===
+    'string'
+  ) {
+    return (
+      value.trim() ||
+      'Not specified'
+    )
+  }
+
+  return 'Other'
+}
+
+function inventoryGroupSpans(
+  rows:
+    readonly JsonObject[],
+  field: string,
+) {
+  const spans =
+    new Map<
+      number,
+      InventoryGroupSpan
+    >()
+
+  let start =
+    0
+
+  while (
+    start <
+    rows.length
+  ) {
+    const label =
+      inventoryGroupLabel(
+        rows[start][
+          field
+        ],
+      )
+
+    let end =
+      start +
+      1
+
+    while (
+      end <
+        rows.length &&
+      inventoryGroupLabel(
+        rows[end][
+          field
+        ],
+      ) ===
+        label
+    ) {
+      end +=
+        1
+    }
+
+    spans.set(
+      start,
+      {
+        label,
+        rowSpan:
+          end -
+          start,
+      },
+    )
+
+    start =
+      end
+  }
+
+  return spans
+}
 function SortableHeader(
   props: {
     column:
@@ -2685,6 +3071,8 @@ function ListSurface(
     onOpenRecord:
       (
         row: JsonObject,
+        tab?:
+          'privileged-access',
       ) => void
   },
 ) {
@@ -2692,6 +3080,37 @@ function ListSurface(
     columns[
       props.area
     ]
+
+  const groupDefinition =
+    complianceInventoryAreaDefinition(
+      props.area,
+    )
+      .groupFields
+      .find(
+        value =>
+          value.key ===
+          props.state.groupBy,
+      )
+
+  const visibleColumns =
+    groupDefinition
+      ? areaColumns.filter(
+          column =>
+            column.field !==
+            groupDefinition.field,
+        )
+      : areaColumns
+
+  const groupSpans =
+    groupDefinition
+      ? inventoryGroupSpans(
+          props.response.items,
+          groupDefinition.field,
+        )
+      : new Map<
+          number,
+          InventoryGroupSpan
+        >()
 
   return (
     <Paper
@@ -2701,6 +3120,40 @@ function ListSurface(
           'hidden',
       }}
     >
+      {groupDefinition && (
+        <Box
+          sx={{
+            px:
+              2,
+            py:
+              1.25,
+            borderBottom:
+              1,
+            borderColor:
+              'divider',
+            bgcolor:
+              'action.hover',
+          }}
+        >
+          <Typography
+            variant="body2"
+            sx={{
+              fontWeight:
+                800,
+            }}
+          >
+            Grouped by {groupDefinition.label}
+          </Typography>
+
+          <Typography
+            variant="caption"
+            color="text.secondary"
+          >
+            Grouping follows canonical server-side sort and pagination.
+          </Typography>
+        </Box>
+      )}
+
       <TableContainer
         sx={{
           overflowX:
@@ -2720,7 +3173,22 @@ function ListSurface(
         >
           <TableHead>
             <TableRow>
-              {areaColumns.map(
+              {groupDefinition && (
+                <TableCell
+                  sx={{
+                    fontWeight:
+                      700,
+                    whiteSpace:
+                      'nowrap',
+                    minWidth:
+                      170,
+                  }}
+                >
+                  {groupDefinition.label}
+                </TableCell>
+              )}
+
+              {visibleColumns.map(
                 column => (
                   <SortableHeader
                     key={
@@ -2749,103 +3217,165 @@ function ListSurface(
                 (
                   row,
                   index,
-                ) => (
-                  <TableRow
-                    hover={Boolean(
-                      complianceInventoryRecordId(
-                        props.area,
-                        row,
-                      ),
-                    )}
-                    key={
-                      rowKey(
-                        row,
-                        index,
-                      )
-                    }
-                    role={
-                      complianceInventoryRecordId(
-                        props.area,
-                        row,
-                      )
-                        ? 'link'
-                        : undefined
-                    }
-                    tabIndex={
-                      complianceInventoryRecordId(
-                        props.area,
-                        row,
-                      )
-                        ? 0
-                        : undefined
-                    }
-                    onClick={
-                      complianceInventoryRecordId(
-                        props.area,
-                        row,
-                      )
-                        ? () =>
-                            props.onOpenRecord(
-                              row,
-                            )
-                        : undefined
-                    }
-                    onKeyDown={
-                      event => {
-                        if (
-                          (
-                            event.key ===
-                              'Enter' ||
-                            event.key ===
-                              ' '
-                          ) &&
-                          complianceInventoryRecordId(
-                            props.area,
-                            row,
-                          )
-                        ) {
-                          event.preventDefault()
-                          props.onOpenRecord(
-                            row,
-                          )
-                        }
-                      }
-                    }
-                    sx={{
-                      cursor:
-                        complianceInventoryRecordId(
-                          props.area,
-                          row,
+                ) => {
+                  const recordId =
+                    complianceInventoryRecordId(
+                      props.area,
+                      row,
+                    )
+
+                  const groupSpan =
+                    groupSpans.get(
+                      index,
+                    )
+
+                  return (
+                    <TableRow
+                      hover={
+                        Boolean(
+                          recordId,
                         )
-                          ? 'pointer'
-                          : 'default',
-                    }}
-                  >
-                    {areaColumns.map(
-                      column => (
+                      }
+                      key={
+                        rowKey(
+                          row,
+                          index,
+                        )
+                      }
+                      role={
+                        recordId
+                          ? 'link'
+                          : undefined
+                      }
+                      tabIndex={
+                        recordId
+                          ? 0
+                          : undefined
+                      }
+                      onClick={
+                        recordId
+                          ? () =>
+                              props.onOpenRecord(
+                                row,
+                              )
+                          : undefined
+                      }
+                      onKeyDown={
+                        recordId
+                          ? event => {
+                              if (
+                                event.key ===
+                                  'Enter' ||
+                                event.key ===
+                                  ' '
+                              ) {
+                                event.preventDefault()
+
+                                props.onOpenRecord(
+                                  row,
+                                )
+                              }
+                            }
+                          : undefined
+                      }
+                      sx={{
+                        cursor:
+                          recordId
+                            ? 'pointer'
+                            : 'default',
+                      }}
+                    >
+                      {groupDefinition &&
+                        groupSpan && (
                         <TableCell
-                          key={
-                            column.field
+                          rowSpan={
+                            groupSpan.rowSpan
+                          }
+                          onClick={
+                            event =>
+                              event.stopPropagation()
                           }
                           sx={{
-                            whiteSpace:
-                              column.kind ===
-                                'text'
-                                ? 'normal'
-                                : 'nowrap',
+                            verticalAlign:
+                              'top',
+                            minWidth:
+                              170,
+                            bgcolor:
+                              'action.hover',
+                            borderRight:
+                              1,
+                            borderColor:
+                              'divider',
                           }}
                         >
-                          {
-                            cellValue(
-                              row,
-                              column,
-                            )
-                          }
+                          <Stack
+                            spacing={0.25}
+                          >
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                fontWeight:
+                                  800,
+                              }}
+                            >
+                              {groupSpan.label}
+                            </Typography>
+
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                            >
+                              {
+                                groupSpan
+                                  .rowSpan
+                                  .toLocaleString()
+                              } {
+                                groupSpan.rowSpan ===
+                                  1
+                                  ? 'record'
+                                  : 'records'
+                              }
+                            </Typography>
+                          </Stack>
                         </TableCell>
-                      ),
-                    )}
-                  </TableRow>
-                ),
+                      )}
+
+                      {visibleColumns.map(
+                        column => (
+                          <TableCell
+                            key={
+                              column.field
+                            }
+                            sx={{
+                              whiteSpace:
+                                column.kind ===
+                                  'text'
+                                  ? 'normal'
+                                  : 'nowrap',
+                            }}
+                          >
+                            {
+                              cellValue(
+                                row,
+                                column,
+                                props.area ===
+                                    'users' &&
+                                  column.field ===
+                                    'privilegedRoleCount'
+                                  ? () =>
+                                      props.onOpenRecord(
+                                        row,
+                                        'privileged-access',
+                                      )
+                                  : undefined,
+                              )
+                            }
+                          </TableCell>
+                        ),
+                      )}
+                    </TableRow>
+                  )
+                },
               )}
 
             {props
@@ -2856,7 +3386,12 @@ function ListSurface(
               <TableRow>
                 <TableCell
                   colSpan={
-                    areaColumns.length
+                    visibleColumns.length +
+                    (
+                      groupDefinition
+                        ? 1
+                        : 0
+                    )
                   }
                   align="center"
                   sx={{
@@ -2925,7 +3460,6 @@ function ListSurface(
     </Paper>
   )
 }
-
 export default function
   ComplianceOperationsInventoryWorkspacePage() {
   const { refreshVersion: workspaceRefreshVersion } = useComplianceWorkspace()
@@ -3262,6 +3796,8 @@ export default function
             'asc'
             ? 'desc'
             : 'asc',
+        groupBy:
+          '',
         page:
           1,
       })
@@ -3547,6 +4083,105 @@ export default function
                 Search
               </Button>
 
+              <TextField
+                select
+                size="small"
+                label="Group By"
+                value={
+                  queryState.groupBy ??
+                  ''
+                }
+                disabled={
+                  definition
+                    .groupFields
+                    .length ===
+                  0
+                }
+                onChange={
+                  event => {
+                    const groupBy =
+                      event
+                        .target
+                        .value
+
+                    const group =
+                      definition
+                        .groupFields
+                        .find(
+                          value =>
+                            value.key ===
+                            groupBy,
+                        )
+
+                    patchState({
+                      groupBy,
+                      page:
+                        1,
+                      ...(
+                        group
+                          ? {
+                              sort:
+                                group.sort,
+                              direction:
+                                'asc' as const,
+                            }
+                          : {}
+                      ),
+                    })
+                  }
+                }
+                sx={{
+                  minWidth:
+                    190,
+                }}
+              >
+                <MenuItem value="">
+                  No grouping
+                </MenuItem>
+
+                {definition
+                  .groupFields
+                  .map(
+                    group => (
+                      <MenuItem
+                        key={
+                          group.key
+                        }
+                        value={
+                          group.key
+                        }
+                      >
+                        {
+                          group.label
+                        }
+                      </MenuItem>
+                    ),
+                  )}
+              </TextField>
+
+              <Button
+                type="button"
+                variant="text"
+                onClick={() =>
+                  patchState({
+                    search:
+                      '',
+                    pendingReviewOnly:
+                      false,
+                    focusOnly:
+                      false,
+                    filters:
+                      {},
+                    groupBy:
+                      '',
+                    page:
+                      1,
+                  })
+                }
+              >
+                Clear filters
+              </Button>
+
               <FormControlLabel
                 control={
                   <Checkbox
@@ -3620,6 +4255,15 @@ export default function
           <Stack
             spacing={1.5}
           >
+            <ActiveInventoryViewState
+              state={
+                queryState
+              }
+              definition={
+                definition
+              }
+            />
+
             <SummarySurface
               area={
                 listArea
@@ -3651,7 +4295,10 @@ export default function
                 listResult
               }
               onOpenRecord={
-                row => {
+                (
+                  row,
+                  tab,
+                ) => {
                   const recordId =
                     complianceInventoryRecordId(
                       listArea,
@@ -3661,15 +4308,34 @@ export default function
                   if (!recordId) {
                     return
                   }
-
-                  navigate(
+                  const detailPath =
                     buildComplianceInventoryDetailPath(
                       listArea,
                       recordId,
                       serializeComplianceInventoryQueryState(
                         queryState,
                       ).toString(),
-                    ),
+                    )
+
+                  if (tab) {
+                    const separator =
+                      detailPath.includes(
+                        '?',
+                      )
+                        ? '&'
+                        : '?'
+
+                    navigate(
+                      `${detailPath}${separator}tab=${encodeURIComponent(
+                        tab,
+                      )}`,
+                    )
+
+                    return
+                  }
+
+                  navigate(
+                    detailPath,
                   )
                 }
               }

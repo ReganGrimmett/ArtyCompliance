@@ -51,6 +51,46 @@ export type ComplianceSoftwareVersionGovernanceTarget =
     concurrencyToken: string
   }>
 
+/*
+ * STEP240OBR32FC3B_CLASSIFICATION_MODEL
+ *
+ * These values mirror the stable persisted Compliance Operations
+ * classification contract. They are not provider-observed values.
+ */
+export type ComplianceClassificationGovernanceArea =
+  'users'
+  | 'devices'
+
+export type ComplianceClassificationGovernanceSnapshot =
+  Readonly<{
+    area:
+      ComplianceClassificationGovernanceArea
+    classificationKey: string
+    concurrencyToken: string
+    options:
+      readonly string[]
+  }>
+
+export const complianceUserClassificationKeys =
+  Object.freeze([
+    'CUI',
+    'SPA',
+    'CRMA',
+    'OOS',
+    'Unclassified',
+  ] as const)
+
+export const complianceDeviceClassificationKeys =
+  Object.freeze([
+    'CUI',
+    'SPA',
+    'CRMA',
+    'SA',
+    'OT',
+    'GFE',
+    'OOS',
+    'Unclassified',
+  ] as const)
 function object(
   value: unknown,
 ): value is JsonObject {
@@ -210,6 +250,83 @@ export const complianceServiceAccountSubtypes =
     'Shared Technical Account',
     'Other',
   ] as const)
+
+export function classificationGovernanceSnapshot(
+  detail:
+    ComplianceOperationsInventoryDetailResponse,
+): ComplianceClassificationGovernanceSnapshot | null {
+  if (
+    detail.area !==
+      'users' &&
+    detail.area !==
+      'devices'
+  ) {
+    return null
+  }
+
+  if (
+    !object(
+      detail.data.overview,
+    )
+  ) {
+    return null
+  }
+
+  const classificationKey =
+    optionalString(
+      detail.data
+        .overview
+        .classificationKey,
+    ).trim()
+
+  const concurrencyToken =
+    guid(
+      detail.data
+        .overview
+        .concurrencyToken,
+    )
+
+  const options:
+    readonly string[] =
+      detail.area ===
+        'users'
+        ? complianceUserClassificationKeys
+        : complianceDeviceClassificationKeys
+
+  if (
+    !classificationKey ||
+    !concurrencyToken ||
+    !options.some(
+      value =>
+        value ===
+        classificationKey,
+    )
+  ) {
+    return null
+  }
+
+  return {
+    area:
+      detail.area,
+    classificationKey,
+    concurrencyToken,
+    options,
+  }
+}
+
+export function classificationTransitionRequiresReason(
+  currentClassificationKey:
+    string,
+  nextClassificationKey:
+    string,
+) {
+  return (
+    currentClassificationKey ===
+      'OOS' ||
+    nextClassificationKey ===
+      'OOS'
+  )
+}
 
 export function serviceAccountGovernanceSnapshot(
   detail:

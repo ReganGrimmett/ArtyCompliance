@@ -614,6 +614,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<DateTime>("DetectedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("DeviceClassificationHistoryId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime?>("DueAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -689,6 +692,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("UserClassificationHistoryId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AutomationConditionId");
@@ -706,8 +712,18 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.HasIndex("TriggerObservationId");
 
+                    b.HasIndex("TargetOrganizationId", "DeviceClassificationHistoryId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_comp_cr_device_classification_history")
+                        .HasFilter("\"DeviceClassificationHistoryId\" IS NOT NULL");
+
                     b.HasIndex("TargetOrganizationId", "FriendlyNumber")
                         .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "UserClassificationHistoryId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_comp_cr_user_classification_history")
+                        .HasFilter("\"UserClassificationHistoryId\" IS NOT NULL");
 
                     b.HasIndex("TargetOrganizationId", "CategoryKey", "DetectedAtUtc");
 
@@ -715,7 +731,7 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.ToTable("compliance_change_reviews", null, t =>
                         {
-                            t.HasCheckConstraint("CK_compliance_change_reviews_lineage", "(\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NOT NULL AND \"TriggerObservationId\" IS NOT NULL) OR (\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NOT NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsAutomation' AND \"SourceAuthorityKey\" = 'System') OR (\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NOT NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System') OR (\"ServiceAccountGovernanceHistoryId\" IS NOT NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System')");
+                            t.HasCheckConstraint("CK_compliance_change_reviews_lineage", "(((\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NOT NULL AND \"TriggerObservationId\" IS NOT NULL) OR (\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NOT NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsAutomation' AND \"SourceAuthorityKey\" = 'System') OR (\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NOT NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System') OR (\"ServiceAccountGovernanceHistoryId\" IS NOT NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System')) AND \"UserClassificationHistoryId\" IS NULL AND \"DeviceClassificationHistoryId\" IS NULL) OR (\"AutomationConditionId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System' AND \"UserClassificationHistoryId\" IS NOT NULL AND \"DeviceClassificationHistoryId\" IS NULL AND \"CategoryKey\" = 'Users' AND \"SubjectObjectKind\" = 'User' AND \"ChangeType\" = 'users.classification-changed') OR (\"AutomationConditionId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System' AND \"DeviceClassificationHistoryId\" IS NOT NULL AND \"UserClassificationHistoryId\" IS NULL AND \"CategoryKey\" = 'Devices' AND \"SubjectObjectKind\" = 'Device' AND \"ChangeType\" = 'devices.classification-changed')");
 
                             t.HasCheckConstraint("CK_compliance_change_reviews_status", "\"Status\" IN ('Pending','Approved','Declined','Resolved')");
                         });
@@ -1424,6 +1440,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<DateTime>("DetectedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("DeviceClassificationHistoryId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("IdempotencyKey")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -1480,6 +1499,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<Guid?>("TriggerObservationId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("UserClassificationHistoryId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AutomationConditionId");
@@ -1494,8 +1516,18 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.HasIndex("TriggerObservationId");
 
+                    b.HasIndex("TargetOrganizationId", "DeviceClassificationHistoryId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_comp_nc_device_classification_history")
+                        .HasFilter("\"DeviceClassificationHistoryId\" IS NOT NULL");
+
                     b.HasIndex("TargetOrganizationId", "IdempotencyKey")
                         .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "UserClassificationHistoryId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_comp_nc_user_classification_history")
+                        .HasFilter("\"UserClassificationHistoryId\" IS NOT NULL");
 
                     b.HasIndex("TargetOrganizationId", "ProcessingState", "DetectedAtUtc");
 
@@ -1503,7 +1535,7 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.ToTable("compliance_normalized_changes", null, t =>
                         {
-                            t.HasCheckConstraint("CK_compliance_normalized_changes_lineage", "(\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NOT NULL AND \"TriggerObservationId\" IS NOT NULL) OR (\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NOT NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsAutomation' AND \"SourceAuthorityKey\" = 'System') OR (\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NOT NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System') OR (\"ServiceAccountGovernanceHistoryId\" IS NOT NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System')");
+                            t.HasCheckConstraint("CK_compliance_normalized_changes_lineage", "(((\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NOT NULL AND \"TriggerObservationId\" IS NOT NULL) OR (\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NOT NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsAutomation' AND \"SourceAuthorityKey\" = 'System') OR (\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NOT NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System') OR (\"ServiceAccountGovernanceHistoryId\" IS NOT NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System')) AND \"UserClassificationHistoryId\" IS NULL AND \"DeviceClassificationHistoryId\" IS NULL) OR (\"AutomationConditionId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System' AND \"UserClassificationHistoryId\" IS NOT NULL AND \"DeviceClassificationHistoryId\" IS NULL AND \"CategoryKey\" = 'Users' AND \"SubjectObjectKind\" = 'User' AND \"ChangeType\" = 'users.classification-changed') OR (\"AutomationConditionId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System' AND \"DeviceClassificationHistoryId\" IS NOT NULL AND \"UserClassificationHistoryId\" IS NULL AND \"CategoryKey\" = 'Devices' AND \"SubjectObjectKind\" = 'Device' AND \"ChangeType\" = 'devices.classification-changed')");
 
                             t.HasCheckConstraint("CK_compliance_normalized_changes_processing_state", "\"ProcessingState\" IN ('Pending','Materialized','Suppressed','Failed')");
                         });
@@ -15320,6 +15352,18 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .WithMany()
                         .HasForeignKey("TriggerObservationId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceDeviceClassificationHistory", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "DeviceClassificationHistoryId")
+                        .HasPrincipalKey("TargetOrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceUserClassificationHistory", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "UserClassificationHistoryId")
+                        .HasPrincipalKey("TargetOrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceChangeReviewEvent", b =>
@@ -15442,6 +15486,18 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasForeignKey("TriggerObservationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("FK_compliance_normalized_changes_compliance_source_observatio~1");
+
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceDeviceClassificationHistory", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "DeviceClassificationHistoryId")
+                        .HasPrincipalKey("TargetOrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceUserClassificationHistory", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "UserClassificationHistoryId")
+                        .HasPrincipalKey("TargetOrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.CompliancePrivilegedAssignment", b =>

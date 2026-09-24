@@ -151,7 +151,10 @@ public sealed record ComplianceOperationsServiceAccountSourceDetail(
     DateTime? IngestedAtUtc,
     bool? ObservationDeleted,
     string? NormalizedPayloadJson,
-    string? TechnicalMetadataJson);
+    string? TechnicalMetadataJson){
+    public ComplianceOperationsSourceDetailPresentation?
+        Presentation { get; init; }
+}
 
 public sealed record ComplianceOperationsServiceAccountDetailResponse(
     Guid ProfileId,
@@ -1351,6 +1354,18 @@ public sealed class ComplianceOperationsServiceAccountDetailReadService
                     permissions,
                     P.ServiceAccounts.ViewSourceDetails);
 
+        var canViewSourceHealth =
+            ComplianceOperationsPermissionCatalog
+                .IsGranted(
+                    permissions,
+                    P.Sources.ViewHealth);
+
+        var canViewTechnical =
+            canViewSourceDetails &&
+            ComplianceOperationsPermissionCatalog
+                .IsGranted(
+                    permissions,
+                    P.Sources.ViewTechnical);
         var canViewChanges =
             ComplianceOperationsPermissionCatalog
                 .CanAccessSubject(
@@ -1807,6 +1822,55 @@ public sealed class ComplianceOperationsServiceAccountDetailReadService
                     cancellationToken);
         }
 
+        // STEP240OBR32EB_SERVICE_ACCOUNT_SOURCE_PRESENTATION
+        if (sourceDetails is not null)
+        {
+            var sourceHealth =
+                await ComplianceOperationsSourceDetailProjection
+                    .LoadHealthAsync(
+                        db,
+                        targetOrganizationId,
+                        sourceDetails.Select(
+                            value =>
+                                new ComplianceOperationsSourceAuthority(
+                                    value.SourceKey,
+                                    value.SourceAuthorityKey)),
+                        canViewSourceHealth,
+                        cancellationToken);
+
+            sourceDetails =
+                sourceDetails
+                    .Select(
+                        value =>
+                            value with
+                            {
+                                Presentation =
+                                    ComplianceOperationsSourceDetailProjection
+                                        .Create(
+                                            value.SourceKey,
+                                            value.SourceAuthorityKey,
+                                            user.DisplayName,
+                                            ComplianceOperationsSourceObjectKinds
+                                                .User,
+                                            value.BindingState,
+                                            value.LatestObservedAtUtc,
+                                            canViewSourceHealth,
+                                            sourceHealth),
+
+                                NormalizedPayloadJson =
+                                    ComplianceOperationsSourceDetailProjection
+                                        .RestrictedTechnical(
+                                            canViewTechnical,
+                                            value.NormalizedPayloadJson),
+
+                                TechnicalMetadataJson =
+                                    ComplianceOperationsSourceDetailProjection
+                                        .RestrictedTechnical(
+                                            canViewTechnical,
+                                            value.TechnicalMetadataJson)
+                            })
+                    .ToArray();
+        }
         return new(
             profile.Id,
             profile.ComplianceUserId,

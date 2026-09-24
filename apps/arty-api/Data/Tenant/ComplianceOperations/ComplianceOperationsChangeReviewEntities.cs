@@ -149,6 +149,13 @@ public static class ComplianceOperationsAutomationChangeContracts
         ArgumentNullException.ThrowIfNull(
             change);
 
+        // STEP240OBR32FC1_IsAutomationLineage
+        if (ComplianceOperationsClassificationChangeContracts.HasClassificationReference(change))
+        {
+            return false;
+        }
+
+
         return
             change.AutomationConditionId.HasValue &&
             !change.SourceBindingId.HasValue &&
@@ -247,6 +254,13 @@ public static class ComplianceOperationsGovernanceChangeContracts
     {
         ArgumentNullException.ThrowIfNull(
             change);
+
+        // STEP240OBR32FC1_IsSoftwareGovernanceLineage
+        if (ComplianceOperationsClassificationChangeContracts.HasClassificationReference(change))
+        {
+            return false;
+        }
+
 
         return
             change.SoftwareGovernanceHistoryId.HasValue &&
@@ -476,6 +490,10 @@ public sealed class ComplianceNormalizedChange
 
     public Guid? ServiceAccountGovernanceHistoryId { get; set; }
 
+    public Guid? UserClassificationHistoryId { get; set; }
+
+    public Guid? DeviceClassificationHistoryId { get; set; }
+
     public string SourceKey { get; set; } =
         string.Empty;
 
@@ -540,6 +558,10 @@ public sealed class ComplianceChangeReview
     public Guid? SoftwareGovernanceHistoryId { get; set; }
 
     public Guid? ServiceAccountGovernanceHistoryId { get; set; }
+
+    public Guid? UserClassificationHistoryId { get; set; }
+
+    public Guid? DeviceClassificationHistoryId { get; set; }
 
     public string Title { get; set; } =
         string.Empty;

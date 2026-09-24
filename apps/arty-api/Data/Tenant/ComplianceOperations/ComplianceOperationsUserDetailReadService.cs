@@ -13,6 +13,7 @@ public sealed record ComplianceOperationsUserDetailOverview(
     string ClassificationKey,
     string? Department,
     int Version,
+    Guid ConcurrencyToken,
     DateTime FirstObservedAtUtc,
     DateTime LastObservedAtUtc,
     DateTime UpdatedAtUtc);
@@ -123,7 +124,10 @@ public sealed record ComplianceOperationsUserSourceDetail(
     int? MatchConfidence,
     DateTime? LatestSourceModifiedAtUtc,
     DateTime LatestObservedAtUtc,
-    int Version);
+    int Version){
+    public ComplianceOperationsSourceDetailPresentation?
+        Presentation { get; init; }
+}
 
 public sealed record ComplianceOperationsUserDetailResponse(
     ComplianceOperationsUserDetailOverview Overview,
@@ -231,6 +235,11 @@ public sealed class ComplianceOperationsUserDetailReadService
                     permissions,
                     P.Users.ViewSourceDetails);
 
+        var canViewSourceHealth =
+            ComplianceOperationsPermissionCatalog
+                .IsGranted(
+                    permissions,
+                    P.Sources.ViewHealth);
         var canViewChanges =
             ComplianceOperationsPermissionCatalog
                 .CanAccessSubject(
@@ -530,6 +539,43 @@ public sealed class ComplianceOperationsUserDetailReadService
                 .ToArray();
         }
 
+        // STEP240OBR32EB_USER_SOURCE_PRESENTATION
+        if (sourceDetails is not null)
+        {
+            var sourceHealth =
+                await ComplianceOperationsSourceDetailProjection
+                    .LoadHealthAsync(
+                        db,
+                        targetOrganizationId,
+                        sourceDetails.Select(
+                            value =>
+                                new ComplianceOperationsSourceAuthority(
+                                    value.SourceKey,
+                                    value.SourceAuthorityKey)),
+                        canViewSourceHealth,
+                        cancellationToken);
+
+            sourceDetails =
+                sourceDetails
+                    .Select(
+                        value =>
+                            value with
+                            {
+                                Presentation =
+                                    ComplianceOperationsSourceDetailProjection
+                                        .Create(
+                                            value.SourceKey,
+                                            value.SourceAuthorityKey,
+                                            user.DisplayName,
+                                            ComplianceOperationsSourceObjectKinds
+                                                .User,
+                                            value.BindingState,
+                                            value.LatestObservedAtUtc,
+                                            canViewSourceHealth,
+                                            sourceHealth)
+                            })
+                    .ToArray();
+        }
         ComplianceChangeReview[] changeRows =
             [];
 
@@ -759,6 +805,7 @@ public sealed class ComplianceOperationsUserDetailReadService
                 user.ClassificationKey,
                 user.Department,
                 user.Version,
+                user.ConcurrencyToken,
                 user.FirstObservedAtUtc,
                 user.LastObservedAtUtc,
                 user.UpdatedAtUtc),

@@ -21,12 +21,19 @@ export type ComplianceInventoryFocusFilter = {
   label: string
 }
 
+export type ComplianceInventoryGroupField = Readonly<{
+  key: string
+  label: string
+  field: string
+  sort: string
+}>
 export type ComplianceInventoryAreaDefinition = {
   key: ComplianceInventoryArea
   label: string
   endpoint: string
   permission: ComplianceOperationsPermission
   sortFields: readonly string[]
+  groupFields: readonly ComplianceInventoryGroupField[]
   defaultSort: string
   filterKeys: readonly string[]
   focusFilter: ComplianceInventoryFocusFilter | null
@@ -39,6 +46,7 @@ export type ComplianceInventoryQueryState = {
   pageSize: number
   sort: string
   direction: ComplianceInventorySortDirection
+  groupBy?: string
   pendingReviewOnly: boolean
   focusOnly: boolean
   filters: Readonly<Record<string, string>>
@@ -65,6 +73,8 @@ export const complianceInventoryAreaDefinitions:
         P.inventoryViewOverview,
       sortFields:
         [],
+      groupFields:
+        [],
       defaultSort:
         '',
       filterKeys:
@@ -89,6 +99,32 @@ export const complianceInventoryAreaDefinitions:
         'classification',
         'department',
         'lastsignin',
+      ],
+      groupFields: [
+        {
+          key: 'status',
+          label: 'Status',
+          field: 'status',
+          sort: 'status',
+        },
+        {
+          key: 'classification',
+          label: 'Classification',
+          field: 'classificationKey',
+          sort: 'classification',
+        },
+        {
+          key: 'usertype',
+          label: 'User Type',
+          field: 'userType',
+          sort: 'usertype',
+        },
+        {
+          key: 'department',
+          label: 'Department',
+          field: 'department',
+          sort: 'department',
+        },
       ],
       defaultSort:
         'name',
@@ -120,6 +156,26 @@ export const complianceInventoryAreaDefinitions:
         'os',
         'osversion',
       ],
+      groupFields: [
+        {
+          key: 'classification',
+          label: 'Classification',
+          field: 'classificationKey',
+          sort: 'classification',
+        },
+        {
+          key: 'os',
+          label: 'Operating System',
+          field: 'operatingSystem',
+          sort: 'os',
+        },
+        {
+          key: 'osversion',
+          label: 'OS Version',
+          field: 'operatingSystemVersion',
+          sort: 'osversion',
+        },
+      ],
       defaultSort:
         'name',
       filterKeys: [
@@ -150,6 +206,32 @@ export const complianceInventoryAreaDefinitions:
         'roleassignable',
         'security',
         'lastseen',
+      ],
+      groupFields: [
+        {
+          key: 'type',
+          label: 'Type',
+          field: 'groupType',
+          sort: 'type',
+        },
+        {
+          key: 'membership',
+          label: 'Membership',
+          field: 'membershipType',
+          sort: 'membership',
+        },
+        {
+          key: 'roleassignable',
+          label: 'Role Assignable',
+          field: 'isRoleAssignable',
+          sort: 'roleassignable',
+        },
+        {
+          key: 'security',
+          label: 'Security Enabled',
+          field: 'isSecurityEnabled',
+          sort: 'security',
+        },
       ],
       defaultSort:
         'name',
@@ -183,6 +265,32 @@ export const complianceInventoryAreaDefinitions:
         'expiration',
         'lastseen',
       ],
+      groupFields: [
+        {
+          key: 'role',
+          label: 'Role',
+          field: 'roleDisplayName',
+          sort: 'role',
+        },
+        {
+          key: 'state',
+          label: 'Assignment State',
+          field: 'assignmentState',
+          sort: 'state',
+        },
+        {
+          key: 'path',
+          label: 'Assignment Path',
+          field: 'assignmentPath',
+          sort: 'path',
+        },
+        {
+          key: 'scope',
+          label: 'Scope',
+          field: 'scopeDisplayName',
+          sort: 'scope',
+        },
+      ],
       defaultSort:
         'role',
       filterKeys: [
@@ -213,6 +321,20 @@ export const complianceInventoryAreaDefinitions:
         'nextreview',
         'updated',
       ],
+      groupFields: [
+        {
+          key: 'status',
+          label: 'Detection Status',
+          field: 'detectionStatus',
+          sort: 'status',
+        },
+        {
+          key: 'subtype',
+          label: 'Subtype',
+          field: 'subtype',
+          sort: 'subtype',
+        },
+      ],
       defaultSort:
         'name',
       filterKeys: [
@@ -241,6 +363,20 @@ export const complianceInventoryAreaDefinitions:
         'publisher',
         'governance',
         'lastseen',
+      ],
+      groupFields: [
+        {
+          key: 'publisher',
+          label: 'Publisher',
+          field: 'publisher',
+          sort: 'publisher',
+        },
+        {
+          key: 'governance',
+          label: 'Authorization Status',
+          field: 'governanceStatus',
+          sort: 'governance',
+        },
       ],
       defaultSort:
         'name',
@@ -350,6 +486,8 @@ export function defaultComplianceInventoryQueryState(
       definition.defaultSort,
     direction:
       'asc',
+    groupBy:
+      '',
     pendingReviewOnly:
       false,
     focusOnly:
@@ -401,6 +539,26 @@ export function parseComplianceInventoryQueryState(
       ? 'desc'
       : 'asc'
 
+  const requestedGroupBy =
+    (
+      params.get(
+        'groupBy',
+      ) ??
+      ''
+    ).trim()
+
+  const groupDefinition =
+    definition.groupFields.find(
+      value =>
+        value.key ===
+        requestedGroupBy,
+    )
+
+  const groupBy =
+    groupDefinition
+      ?.key ??
+    ''
+
   const filters:
     Record<string, string> = {}
 
@@ -447,12 +605,17 @@ export function parseComplianceInventoryQueryState(
         ? requestedPageSize
         : 25,
     sort:
-      definition.sortFields.includes(
-        requestedSort,
-      )
-        ? requestedSort
-        : definition.defaultSort,
+      groupDefinition
+        ?.sort ??
+      (
+        definition.sortFields.includes(
+          requestedSort,
+        )
+          ? requestedSort
+          : definition.defaultSort
+      ),
     direction,
+    groupBy,
     pendingReviewOnly:
       booleanValue(
         params.get(
@@ -525,13 +688,29 @@ export function serializeComplianceInventoryQueryState(
     ).toString(),
   )
 
+  const serializedGroupBy =
+    (
+      state.groupBy ??
+      ''
+    ).trim()
+
+  const groupDefinition =
+    definition.groupFields.find(
+      value =>
+        value.key ===
+        serializedGroupBy,
+    )
   params.set(
     'sort',
-    definition.sortFields.includes(
-      state.sort,
-    )
-      ? state.sort
-      : definition.defaultSort,
+    groupDefinition
+      ?.sort ??
+    (
+      definition.sortFields.includes(
+        state.sort,
+      )
+        ? state.sort
+        : definition.defaultSort
+    ),
   )
 
   params.set(
@@ -542,6 +721,12 @@ export function serializeComplianceInventoryQueryState(
       : 'asc',
   )
 
+  if (groupDefinition) {
+    params.set(
+      'groupBy',
+      groupDefinition.key,
+    )
+  }
   if (
     state.pendingReviewOnly
   ) {
@@ -604,6 +789,12 @@ export function buildComplianceInventoryApiQuery(
 
   serialized.delete(
     'area',
+  )
+
+  // Group By is presentation state. Its selected field already
+  // determines the canonical server-side sort.
+  serialized.delete(
+    'groupBy',
   )
 
   return serialized

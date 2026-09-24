@@ -1,3 +1,4 @@
+import { useComplianceWorkspace } from '../../context/ComplianceOperationsWorkspaceContext'
 import {
   useCallback,
   useEffect,
@@ -107,6 +108,11 @@ function DetailSkeleton() {
 
 export default function
   ComplianceOperationsInventoryDetailWorkspacePage() {
+  const {
+    refreshVersion:
+      workspaceRefreshVersion,
+  } =
+    useComplianceWorkspace()
   const navigate =
     useNavigate()
 
@@ -250,6 +256,7 @@ export default function
           area,
           recordId.toLowerCase(),
           refreshVersion,
+          workspaceRefreshVersion,
         ].join(
           '|',
         )
@@ -626,22 +633,6 @@ export default function
               }
             >
               Back to Asset Inventory
-            </Button>
-
-            <Button
-              variant="contained"
-              disabled={
-                !requestKey
-              }
-              onClick={() =>
-                setRefreshVersion(
-                  value =>
-                    value +
-                    1,
-                )
-              }
-            >
-              Refresh
             </Button>
           </Stack>
         </Stack>

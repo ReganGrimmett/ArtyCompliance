@@ -19,6 +19,10 @@ public static class
 
         ConfigureEvents(
             modelBuilder);
+
+        // STEP240OBR32FC1_CLASSIFICATION_LINEAGE_MODEL
+        ComplianceOperationsClassificationLineageModelConfiguration.Configure(modelBuilder);
+
     }
 
     private static void ConfigureNormalizedChanges(
@@ -190,10 +194,12 @@ public static class
 
                         table.HasCheckConstraint(
                             "CK_compliance_normalized_changes_lineage",
-                            "(\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NOT NULL AND \"TriggerObservationId\" IS NOT NULL) OR " +
+                            ComplianceOperationsClassificationChangeContracts.ExtendLegacyLineage(
+                                "(\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NOT NULL AND \"TriggerObservationId\" IS NOT NULL) OR " +
                             "(\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NOT NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsAutomation' AND \"SourceAuthorityKey\" = 'System') OR " +
                             "(\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NOT NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System') OR " +
-                            "(\"ServiceAccountGovernanceHistoryId\" IS NOT NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System')");
+                            "(\"ServiceAccountGovernanceHistoryId\" IS NOT NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System')"
+                            ));
                     });
             });
     }
@@ -393,10 +399,12 @@ public static class
 
                         table.HasCheckConstraint(
                             "CK_compliance_change_reviews_lineage",
-                            "(\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NOT NULL AND \"TriggerObservationId\" IS NOT NULL) OR " +
+                            ComplianceOperationsClassificationChangeContracts.ExtendLegacyLineage(
+                                "(\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NOT NULL AND \"TriggerObservationId\" IS NOT NULL) OR " +
                             "(\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NOT NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsAutomation' AND \"SourceAuthorityKey\" = 'System') OR " +
                             "(\"ServiceAccountGovernanceHistoryId\" IS NULL AND \"SoftwareGovernanceHistoryId\" IS NOT NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System') OR " +
-                            "(\"ServiceAccountGovernanceHistoryId\" IS NOT NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System')");
+                            "(\"ServiceAccountGovernanceHistoryId\" IS NOT NULL AND \"SoftwareGovernanceHistoryId\" IS NULL AND \"AutomationConditionId\" IS NULL AND \"SourceBindingId\" IS NULL AND \"BeforeObservationId\" IS NULL AND \"TriggerObservationId\" IS NULL AND \"SourceKey\" = 'ComplianceOperationsGovernance' AND \"SourceAuthorityKey\" = 'System')"
+                            ));
                     });
             });
     }

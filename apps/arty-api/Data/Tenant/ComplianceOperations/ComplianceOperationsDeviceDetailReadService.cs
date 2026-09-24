@@ -15,6 +15,7 @@ public sealed record ComplianceOperationsDeviceDetailOverview(
     string? DeviceTypeUnavailableReason,
     string ClassificationKey,
     int Version,
+    Guid ConcurrencyToken,
     DateTime FirstObservedAtUtc,
     DateTime LastObservedAtUtc,
     DateTime UpdatedAtUtc);
@@ -85,7 +86,10 @@ public sealed record ComplianceOperationsDeviceSourceDetail(
     string? NormalizedPayloadJson,
     string? TechnicalMetadataJson,
     IReadOnlyList<ComplianceOperationsDeviceIdentifierDetail>
-        Identifiers);
+        Identifiers){
+    public ComplianceOperationsSourceDetailPresentation?
+        Presentation { get; init; }
+}
 
 public sealed record ComplianceOperationsDeviceSoftwareDetail(
     Guid InstallationId,
@@ -236,6 +240,18 @@ public sealed class ComplianceOperationsDeviceDetailReadService
                     permissions,
                     P.Devices.ViewSourceDetails);
 
+        var canViewSourceHealth =
+            ComplianceOperationsPermissionCatalog
+                .IsGranted(
+                    permissions,
+                    P.Sources.ViewHealth);
+
+        var canViewTechnical =
+            canViewSourceDetails &&
+            ComplianceOperationsPermissionCatalog
+                .IsGranted(
+                    permissions,
+                    P.Sources.ViewTechnical);
         var canViewSoftware =
             ComplianceOperationsPermissionCatalog
                 .IsGranted(
@@ -367,6 +383,55 @@ public sealed class ComplianceOperationsDeviceDetailReadService
                     cancellationToken);
         }
 
+        // STEP240OBR32EB_DEVICE_SOURCE_PRESENTATION
+        if (sourceDetails is not null)
+        {
+            var sourceHealth =
+                await ComplianceOperationsSourceDetailProjection
+                    .LoadHealthAsync(
+                        db,
+                        targetOrganizationId,
+                        sourceDetails.Select(
+                            value =>
+                                new ComplianceOperationsSourceAuthority(
+                                    value.SourceKey,
+                                    value.SourceAuthorityKey)),
+                        canViewSourceHealth,
+                        cancellationToken);
+
+            sourceDetails =
+                sourceDetails
+                    .Select(
+                        value =>
+                            value with
+                            {
+                                Presentation =
+                                    ComplianceOperationsSourceDetailProjection
+                                        .Create(
+                                            value.SourceKey,
+                                            value.SourceAuthorityKey,
+                                            device.DisplayName,
+                                            ComplianceOperationsSourceObjectKinds
+                                                .Device,
+                                            value.BindingState,
+                                            value.LatestObservedAtUtc,
+                                            canViewSourceHealth,
+                                            sourceHealth),
+
+                                NormalizedPayloadJson =
+                                    ComplianceOperationsSourceDetailProjection
+                                        .RestrictedTechnical(
+                                            canViewTechnical,
+                                            value.NormalizedPayloadJson),
+
+                                TechnicalMetadataJson =
+                                    ComplianceOperationsSourceDetailProjection
+                                        .RestrictedTechnical(
+                                            canViewTechnical,
+                                            value.TechnicalMetadataJson)
+                            })
+                    .ToArray();
+        }
         IReadOnlyList<ComplianceOperationsDeviceSoftwareDetail>?
             software =
                 null;
@@ -652,6 +717,7 @@ public sealed class ComplianceOperationsDeviceDetailReadService
                 "CanonicalDeviceTypeUnavailable",
                 device.ClassificationKey,
                 device.Version,
+                device.ConcurrencyToken,
                 device.FirstObservedAtUtc,
                 device.LastObservedAtUtc,
                 device.UpdatedAtUtc),

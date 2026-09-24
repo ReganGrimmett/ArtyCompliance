@@ -36,12 +36,24 @@ type JsonObject =
 export type ComplianceInventoryGovernanceCapabilities =
   Readonly<{
     organizationMutationAvailable: boolean
+    canUsersClassify: boolean
+    canDevicesClassify: boolean
     canServiceAccountsGovern: boolean
     canServiceAccountsConfirm: boolean
     canServiceAccountsExclude: boolean
     canSoftwareAuthorizeProduct: boolean
     canSoftwareAuthorizeVersion: boolean
     canSoftwareMarkUnauthorized: boolean
+  }>
+
+/*
+ * STEP240OBR32FC3B_CLASSIFICATION_API
+ */
+export type SetComplianceClassificationRequest =
+  Readonly<{
+    expectedConcurrencyToken: string
+    classificationKey: string
+    reason: string | null
   }>
 
 export type GovernComplianceServiceAccountRequest =
@@ -326,6 +338,10 @@ export async function getComplianceInventoryGovernanceCapabilities(
     return {
       organizationMutationAvailable:
         false,
+      canUsersClassify:
+        false,
+      canDevicesClassify:
+        false,
       canServiceAccountsGovern:
         false,
       canServiceAccountsConfirm:
@@ -371,6 +387,14 @@ export async function getComplianceInventoryGovernanceCapabilities(
   return {
     organizationMutationAvailable:
       true,
+    canUsersClassify:
+      can(
+        P.usersClassify,
+      ),
+    canDevicesClassify:
+      can(
+        P.devicesClassify,
+      ),
     canServiceAccountsGovern:
       can(
         P.serviceAccountsGovern,
@@ -520,6 +544,96 @@ export async function searchComplianceInventoryOwnerCandidates(
         value !==
         null,
     )
+}
+
+function validateClassificationMutation(
+  request:
+    SetComplianceClassificationRequest,
+) {
+  requireGuid(
+    request.expectedConcurrencyToken,
+    'Classification concurrency token',
+  )
+
+  if (
+    !request.classificationKey
+      .trim()
+  ) {
+    throw new Error(
+      'Asset Type classification is required.',
+    )
+  }
+
+  if (
+    request.reason !==
+      null &&
+    request.reason.length >
+      2000
+  ) {
+    throw new Error(
+      'Classification reason cannot exceed 2000 characters.',
+    )
+  }
+}
+
+export function setComplianceUserClassification(
+  readScope: ReadScope,
+  userId: string,
+  request:
+    SetComplianceClassificationRequest,
+  signal?: AbortSignal,
+) {
+  requireGuid(
+    userId,
+    'User identifier',
+  )
+
+  validateClassificationMutation(
+    request,
+  )
+
+  return putMutation(
+    readScope,
+    P.usersClassify,
+    organizationId =>
+      `/api/organizations/${encodeURIComponent(
+        organizationId,
+      )}/compliance-operations/users/${encodeURIComponent(
+        userId,
+      )}/classification`,
+    request,
+    signal,
+  )
+}
+
+export function setComplianceDeviceClassification(
+  readScope: ReadScope,
+  deviceId: string,
+  request:
+    SetComplianceClassificationRequest,
+  signal?: AbortSignal,
+) {
+  requireGuid(
+    deviceId,
+    'Device identifier',
+  )
+
+  validateClassificationMutation(
+    request,
+  )
+
+  return putMutation(
+    readScope,
+    P.devicesClassify,
+    organizationId =>
+      `/api/organizations/${encodeURIComponent(
+        organizationId,
+      )}/compliance-operations/devices/${encodeURIComponent(
+        deviceId,
+      )}/classification`,
+    request,
+    signal,
+  )
 }
 
 export function governComplianceServiceAccount(

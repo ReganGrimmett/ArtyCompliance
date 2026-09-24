@@ -117,6 +117,11 @@ const definitions:
           'linkedWork',
         ),
         tab(
+          'source-details',
+          'Source Details',
+          'sourceDetails',
+        ),
+        tab(
           'history',
           'History',
           'history',
@@ -249,9 +254,9 @@ const definitions:
           'reviews',
         ),
         tab(
-          'history',
-          'History',
-          'history',
+          'source-details',
+          'Source Details',
+          'sourceDetails',
         ),
       ],
     },

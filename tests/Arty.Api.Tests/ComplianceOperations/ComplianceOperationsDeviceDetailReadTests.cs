@@ -212,6 +212,10 @@ public sealed class ComplianceOperationsDeviceDetailReadTests
             ViewPermissions()
                 .Append(
                     P.Devices.ViewSourceDetails)
+                .Append(
+                    P.Sources.ViewHealth)
+                .Append(
+                    P.Sources.ViewTechnical)
                 .ToArray();
 
         var result =

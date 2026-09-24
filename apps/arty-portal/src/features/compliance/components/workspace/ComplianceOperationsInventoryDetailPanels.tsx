@@ -30,6 +30,14 @@ import type {
   ComplianceOperationsInventoryDetailResponse,
 } from '../../../../services/api/complianceOperationsInventoryDetail'
 
+import {
+  complianceSourceLabel,
+} from '../../models/complianceOperationsWorkspaceGuiModel'
+import {
+  complianceInventoryClassificationLabel,
+  complianceInventoryHumanLabel,
+  complianceInventoryStatusPresentation,
+} from '../../models/complianceOperationsInventoryPresentationModel'
 type JsonObject =
   ComplianceInventoryDetailJsonObject
 
@@ -225,22 +233,24 @@ function displayValue(
     kind ===
     'status'
   ) {
-    const label =
-      text(
+    const presentation =
+      complianceInventoryStatusPresentation(
         value,
       )
 
-    return label
-      ? (
-        <Chip
-          size="small"
-          variant="outlined"
-          label={
-            label
-          }
-        />
-        )
-      : 'Not available'
+    return (
+      <Chip
+        size="small"
+        variant="outlined"
+        color={
+          presentation.tone
+        }
+        label={
+          presentation.label
+        }
+        aria-label={`Status: ${presentation.label}`}
+      />
+    )
   }
 
   if (
@@ -266,7 +276,6 @@ function displayValue(
   ) ??
   'Not available'
 }
-
 function field(
   value: unknown,
   key: string,
@@ -278,14 +287,42 @@ function field(
       value,
     )
 
-  return displayValue(
+  const raw =
     source[
       key
-    ],
+    ]
+
+  if (
+    typeof raw ===
+      'string' &&
+    key
+      .toLowerCase()
+      .includes(
+        'classification',
+      )
+  ) {
+    const label =
+      complianceInventoryClassificationLabel(
+        raw,
+      )
+
+    return (
+      <Chip
+        size="small"
+        variant="outlined"
+        label={
+          label
+        }
+        aria-label={`Classification: ${label}`}
+      />
+    )
+  }
+
+  return displayValue(
+    raw,
     kind,
   )
 }
-
 function recordKey(
   row: JsonObject,
   index: number,
@@ -800,50 +837,628 @@ const linkedWorkColumns:
     },
   ]
 
-const sourceColumns:
-  readonly TableColumn[] = [
+const technicalSourceFields =
+  [
     {
       label:
-        'Source',
-      key:
-        'sourceKey',
-    },
-    {
-      label:
-        'Authority',
+        'Source Authority',
       key:
         'sourceAuthorityKey',
     },
     {
       label:
-        'Source Object',
+        'Source Object ID',
       key:
         'sourceObjectId',
     },
     {
       label:
-        'Binding',
+        'Binding ID',
       key:
-        'bindingState',
-      kind:
-        'status',
+        'bindingId',
     },
     {
       label:
-        'Match',
+        'Canonical Object ID',
+      key:
+        'canonicalObjectId',
+    },
+    {
+      label:
+        'Connection ID',
+      key:
+        'connectionId',
+    },
+    {
+      label:
+        'Connection Version ID',
+      key:
+        'connectionVersionId',
+    },
+    {
+      label:
+        'Sync Run ID',
+      key:
+        'syncRunId',
+    },
+    {
+      label:
+        'Observation ID',
+      key:
+        'latestObservationId',
+    },
+    {
+      label:
+        'Source Event ID',
+      key:
+        'sourceEventId',
+    },
+    {
+      label:
+        'Source Version',
+      key:
+        'sourceVersion',
+    },
+    {
+      label:
+        'Match Method',
       key:
         'matchMethod',
     },
     {
       label:
-        'Last Observed',
+        'Match Confidence',
       key:
-        'latestObservedAtUtc',
-      kind:
-        'date',
+        'matchConfidence',
     },
-  ]
+    {
+      label:
+        'Binding Version',
+      key:
+        'version',
+    },
+    {
+      label:
+        'Source Modified',
+      key:
+        'sourceModifiedAtUtc',
+    },
+    {
+      label:
+        'Observed',
+      key:
+        'observedAtUtc',
+    },
+    {
+      label:
+        'Ingested',
+      key:
+        'ingestedAtUtc',
+    },
+  ] as const
 
+function SourceDetailField(
+  props: {
+    label: string
+    value: ReactNode
+  },
+) {
+  return (
+    <Box
+      sx={{
+        minWidth:
+          0,
+      }}
+    >
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        sx={{
+          display:
+            'block',
+          fontWeight:
+            700,
+        }}
+      >
+        {props.label}
+      </Typography>
+
+      <Box
+        sx={{
+          mt:
+            0.25,
+          minWidth:
+            0,
+          overflowWrap:
+            'anywhere',
+        }}
+      >
+        {props.value}
+      </Box>
+    </Box>
+  )
+}
+
+function copySourceTechnicalValue(
+  value: string,
+) {
+  if (
+    typeof navigator ===
+      'undefined' ||
+    !navigator.clipboard ||
+    typeof navigator.clipboard.writeText !==
+      'function'
+  ) {
+    return
+  }
+
+  void navigator.clipboard
+    .writeText(
+      value,
+    )
+    .catch(
+      () =>
+        undefined,
+    )
+}
+
+function SourceDetailsSurface(
+  props: {
+    title: string
+    caption: string
+    value: unknown
+    emptyMessage: string
+  },
+) {
+  const sourceRows =
+    rows(
+      props.value,
+    )
+
+  return (
+    <SectionFrame
+      title={
+        props.title
+      }
+      caption={
+        props.caption
+      }
+    >
+      {sourceRows.length ===
+        0
+        ? (
+          <Alert
+            severity="info"
+            variant="outlined"
+          >
+            {
+              props.emptyMessage
+            }
+          </Alert>
+          )
+        : (
+          <Stack
+            spacing={1.25}
+          >
+            {sourceRows.map(
+              (
+                row,
+                index,
+              ) => {
+                const presentation =
+                  asObject(
+                    row.presentation,
+                  )
+
+                const sourceKey =
+                  text(
+                    row.sourceKey,
+                  )
+
+                const sourceSystem =
+                  sourceKey
+                    ? complianceSourceLabel(
+                        sourceKey,
+                      )
+                    : 'Not available'
+
+                const sourceObjectName =
+                  text(
+                    presentation
+                      .sourceObjectName,
+                  ) ??
+                  'Not available'
+
+                const objectType =
+                  text(
+                    presentation
+                      .objectType,
+                  ) ??
+                  'Not available'
+
+                const lastObserved =
+                  displayValue(
+                    presentation
+                      .lastObservedAtUtc ??
+                    row.latestObservedAtUtc,
+                    'date',
+                  )
+
+                const healthVisibilityKnown =
+                  typeof presentation
+                    .healthVisible ===
+                    'boolean'
+
+                const healthVisible =
+                  presentation
+                    .healthVisible ===
+                    true
+
+                const lastSuccessfulSync =
+                  !healthVisibilityKnown
+                    ? 'Not available'
+                    : healthVisible
+                      ? displayValue(
+                          presentation
+                            .lastSuccessfulSyncAtUtc,
+                          'date',
+                        )
+                      : 'Restricted'
+
+                const sourceStatus =
+                  healthVisible
+                    ? text(
+                        presentation
+                          .sourceStatus,
+                      )
+                    : null
+
+                const sourceStatusPresentation =
+                  sourceStatus
+                    ? complianceInventoryStatusPresentation(
+                        sourceStatus,
+                      )
+                    : null
+
+                const sourceStatusValue:
+                  ReactNode =
+                  !healthVisibilityKnown
+                    ? 'Not available'
+                    : !healthVisible
+                      ? 'Restricted'
+                      : sourceStatusPresentation
+                        ? (
+                          <Chip
+                            size="small"
+                            variant="outlined"
+                            color={
+                              sourceStatusPresentation
+                                .tone
+                            }
+                            label={
+                              sourceStatusPresentation
+                                .label
+                            }
+                            aria-label={`Source Status: ${sourceStatusPresentation.label}`}
+                          />
+                          )
+                        : 'Not available'
+
+                const relationship =
+                  text(
+                    presentation
+                      .relationship,
+                  )
+
+                const technicalValues =
+                  technicalSourceFields
+                    .map(
+                      field => {
+                        const value =
+                          text(
+                            row[
+                              field.key
+                            ],
+                          )
+
+                        return {
+                          ...field,
+                          value,
+                        }
+                      },
+                    )
+                    .filter(
+                      (
+                        field,
+                      ): field is
+                        typeof field & {
+                          value: string
+                        } =>
+                        field.value !==
+                        null,
+                    )
+
+                return (
+                  <Paper
+                    key={
+                      recordKey(
+                        row,
+                        index,
+                      )
+                    }
+                    variant="outlined"
+                    sx={{
+                      p: {
+                        xs:
+                          1.5,
+                        md:
+                          2,
+                      },
+                      minWidth:
+                        0,
+                    }}
+                  >
+                    <Stack
+                      spacing={1.5}
+                    >
+                      <Stack
+                        direction={{
+                          xs:
+                            'column',
+                          sm:
+                            'row',
+                        }}
+                        spacing={1}
+                        useFlexGap
+                        sx={{
+                          alignItems: {
+                            xs:
+                              'flex-start',
+                            sm:
+                              'center',
+                          },
+                          justifyContent:
+                            'space-between',
+                          flexWrap:
+                            'wrap',
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            minWidth:
+                              0,
+                          }}
+                        >
+                          <Typography
+                            variant="subtitle1"
+                            sx={{
+                              fontWeight:
+                                750,
+                              overflowWrap:
+                                'anywhere',
+                            }}
+                          >
+                            {
+                              sourceObjectName
+                            }
+                          </Typography>
+
+                          <Typography
+                            variant="body2"
+                            color="text.secondary"
+                          >
+                            {
+                              sourceSystem
+                            } · {
+                              objectType
+                            }
+                          </Typography>
+                        </Box>
+
+                        {
+                          sourceStatusValue
+                        }
+                      </Stack>
+
+                      <Box
+                        sx={{
+                          display:
+                            'grid',
+                          gridTemplateColumns: {
+                            xs:
+                              '1fr',
+                            md:
+                              'repeat(2, minmax(0, 1fr))',
+                            xl:
+                              'repeat(3, minmax(0, 1fr))',
+                          },
+                          gap:
+                            1.5,
+                        }}
+                      >
+                        <SourceDetailField
+                          label="Source System"
+                          value={
+                            sourceSystem
+                          }
+                        />
+
+                        <SourceDetailField
+                          label="Source Object Name"
+                          value={
+                            sourceObjectName
+                          }
+                        />
+
+                        <SourceDetailField
+                          label="Object Type"
+                          value={
+                            objectType
+                          }
+                        />
+
+                        <SourceDetailField
+                          label="Last Observed"
+                          value={
+                            lastObserved
+                          }
+                        />
+
+                        <SourceDetailField
+                          label="Last Successful Sync"
+                          value={
+                            lastSuccessfulSync
+                          }
+                        />
+
+                        <SourceDetailField
+                          label="Source Status"
+                          value={
+                            sourceStatusValue
+                          }
+                        />
+
+                        <SourceDetailField
+                          label="Relevant Source Relationship"
+                          value={
+                            relationship
+                              ? complianceInventoryHumanLabel(
+                                  relationship,
+                                )
+                              : 'Not available'
+                          }
+                        />
+                      </Box>
+
+                      {technicalValues.length >
+                        0 && (
+                        <Box
+                          component="details"
+                          sx={{
+                            borderTop:
+                              1,
+                            borderColor:
+                              'divider',
+                            pt:
+                              1,
+                          }}
+                        >
+                          <Box
+                            component="summary"
+                            sx={{
+                              cursor:
+                                'pointer',
+                              fontWeight:
+                                700,
+                              userSelect:
+                                'none',
+                            }}
+                          >
+                            Technical Details
+                          </Box>
+
+                          <Box
+                            sx={{
+                              mt:
+                                1.25,
+                              display:
+                                'grid',
+                              gridTemplateColumns: {
+                                xs:
+                                  '1fr',
+                                lg:
+                                  'repeat(2, minmax(0, 1fr))',
+                              },
+                              gap:
+                                1,
+                            }}
+                          >
+                            {technicalValues.map(
+                              field => (
+                                <Stack
+                                  key={
+                                    field.key
+                                  }
+                                  direction="row"
+                                  spacing={1}
+                                  useFlexGap
+                                  sx={{
+                                    alignItems:
+                                      'flex-start',
+                                    justifyContent:
+                                      'space-between',
+                                    minWidth:
+                                      0,
+                                    borderBottom:
+                                      1,
+                                    borderColor:
+                                      'divider',
+                                    pb:
+                                      0.75,
+                                  }}
+                                >
+                                  <Box
+                                    sx={{
+                                      minWidth:
+                                        0,
+                                    }}
+                                  >
+                                    <Typography
+                                      variant="caption"
+                                      color="text.secondary"
+                                      sx={{
+                                        display:
+                                          'block',
+                                        fontWeight:
+                                          700,
+                                      }}
+                                    >
+                                      {
+                                        field.label
+                                      }
+                                    </Typography>
+
+                                    <Typography
+                                      variant="body2"
+                                      sx={{
+                                        overflowWrap:
+                                          'anywhere',
+                                      }}
+                                    >
+                                      {
+                                        field.value
+                                      }
+                                    </Typography>
+                                  </Box>
+
+                                  <Button
+                                    size="small"
+                                    variant="text"
+                                    aria-label={`Copy ${field.label}`}
+                                    onClick={() =>
+                                      copySourceTechnicalValue(
+                                        field.value,
+                                      )
+                                    }
+                                  >
+                                    Copy
+                                  </Button>
+                                </Stack>
+                              ),
+                            )}
+                          </Box>
+                        </Box>
+                      )}
+                    </Stack>
+                  </Paper>
+                )
+              },
+            )}
+          </Stack>
+          )}
+    </SectionFrame>
+  )
+}
 function StandardTable(
   props: {
     title: string
@@ -906,7 +1521,7 @@ function UserPanel(
         >
           <SectionFrame
             title="Identity"
-            caption="Canonical identity values projected from authorized source data."
+            caption="Identity values projected from authorized source data."
           >
             <FieldGrid
               source={
@@ -937,28 +1552,21 @@ function UserPanel(
             />
           </SectionFrame>
 
-          {data.sourceDetails !==
-            null &&
-            data.sourceDetails !==
-              undefined && (
-            <StandardTable
-              title="Source Provenance"
-              caption="Restricted provider payloads are not rendered; only governed source lineage is shown."
-              value={
-                data.sourceDetails
-              }
-              columns={
-                sourceColumns
-              }
-              emptyMessage="No authorized source lineage is available."
-              onOpen={
-                props.onOpenInventoryRecord
-              }
-            />
-          )}
+
         </Stack>
       )
 
+    case 'source-details':
+      return (
+        <SourceDetailsSurface
+          title="User Source Details"
+          caption="Human-readable source provenance is shown first. Expand Technical Details only when identifiers are required for troubleshooting."
+          value={
+            data.sourceDetails
+          }
+          emptyMessage="No authorized User source details are available."
+        />
+      )
     case 'licenses':
       return (
         <StandardTable
@@ -1459,7 +2067,7 @@ function DevicePanel(
       return (
         <SectionFrame
           title="Identity & Hardware"
-          caption="Canonical hardware and operating-system attributes observed from authorized sources."
+          caption="Hardware and operating-system attributes observed from authorized sources."
         >
           <FieldGrid
             source={
@@ -1629,21 +2237,13 @@ function DevicePanel(
               )
 
       return (
-        <StandardTable
-          title={
-            title
-          }
-          caption="Only governed source lineage is displayed. Raw provider payloads and technical metadata are not rendered in the normal workspace."
+        <SourceDetailsSurface
+          title={`${title} Source Details`}
+          caption="Human-readable source provenance is shown first. Technical identifiers remain available only in the expandable Technical Details section."
           value={
             sourceRows
           }
-          columns={
-            sourceColumns
-          }
           emptyMessage={`No ${title} source observation is available for this Device.`}
-          onOpen={
-            props.onOpenInventoryRecord
-          }
         />
       )
     }
@@ -1865,7 +2465,7 @@ function DevicePanel(
 
           <SectionFrame
             title="Device Found In"
-            caption="Primary-user association is shown only when the canonical backend relationship is available."
+            caption="Primary-user association is shown only when the authorized backend relationship is available."
           >
             <Stack
               spacing={1}
@@ -1896,7 +2496,7 @@ function DevicePanel(
                     severity="info"
                     variant="outlined"
                   >
-                    Canonical User to Device association is unavailable. Arty does not infer ownership from source observations.
+                    User-to-device relationship data is unavailable. Arty does not infer ownership from source observations.
                   </Alert>
                   )}
 
@@ -2129,7 +2729,7 @@ function GroupPanel(
           severity="info"
           variant="outlined"
         >
-          Canonical Group SharePoint access is not present in the current authorized detail projection. Arty does not fabricate this relationship from source observations.
+          Group SharePoint access is not present in the current authorized detail projection. Arty does not fabricate this relationship from source observations.
         </Alert>
       )
 
@@ -2167,21 +2767,15 @@ function GroupPanel(
         />
       )
 
-    case 'history':
+    case 'source-details':
       return (
-        <StandardTable
-          title="History"
-          caption="Authorized source lineage is shown without exposing raw provider payloads."
+        <SourceDetailsSurface
+          title="Group Source Details"
+          caption="Group source records and related membership, ownership, and SharePoint relationships are presented using administrator-readable provenance."
           value={
             data.sourceDetails
           }
-          columns={
-            sourceColumns
-          }
-          emptyMessage="No authorized Group source history is available."
-          onOpen={
-            props.onOpenInventoryRecord
-          }
+          emptyMessage="No authorized Group source details are available."
         />
       )
 
@@ -2311,14 +2905,6 @@ function PrivilegedPanel(
                   key:
                     'userPrincipalName',
                 },
-                {
-                  label:
-                    'Canonical User Available',
-                  key:
-                    'canonicalUserAvailable',
-                  kind:
-                    'boolean',
-                },
               ]}
             />
           </Stack>
@@ -2373,14 +2959,6 @@ function PrivilegedPanel(
                 data.group
               }
               fields={[
-                {
-                  label:
-                    'Canonical Group Available',
-                  key:
-                    'canonicalGroupAvailable',
-                  kind:
-                    'boolean',
-                },
                 {
                   label:
                     'Role Assignable',
@@ -2456,19 +3034,13 @@ function PrivilegedPanel(
 
     case 'source-details':
       return (
-        <StandardTable
-          title="Source Details"
-          caption="Governed source lineage only. PIM activation-session history is intentionally not part of this workspace."
+        <SourceDetailsSurface
+          title="Privileged Access Source Details"
+          caption="Governed assignment provenance is shown without making provider identifiers the primary information. PIM activation-session history is intentionally not part of this workspace."
           value={
             data.sourceDetails
           }
-          columns={
-            sourceColumns
-          }
-          emptyMessage="No authorized source details are available."
-          onOpen={
-            props.onOpenInventoryRecord
-          }
+          emptyMessage="No authorized Privileged Access source details are available."
         />
       )
 
@@ -2487,12 +3059,6 @@ function PrivilegedPanel(
                   'Role',
                 key:
                   'roleDisplayName',
-              },
-              {
-                label:
-                  'Role Key',
-                key:
-                  'roleStableKey',
               },
               {
                 label:
@@ -3068,19 +3634,13 @@ function ServiceAccountPanel(
 
     case 'source-details':
       return (
-        <StandardTable
-          title="Source Details"
+        <SourceDetailsSurface
+          title="Service Account Source Details"
           caption="Source lineage is permission restricted. Credential secrets and raw provider payloads are never rendered."
           value={
             data.sourceDetails
           }
-          columns={
-            sourceColumns
-          }
-          emptyMessage="No authorized source details are available."
-          onOpen={
-            props.onOpenInventoryRecord
-          }
+          emptyMessage="No authorized Service Account source details are available."
         />
       )
 
@@ -3525,19 +4085,13 @@ function SoftwarePanel(
 
     case 'source-details':
       return (
-        <StandardTable
-          title="Source Details"
-          caption="Governed source lineage only; raw normalized payloads and technical metadata are not rendered."
+        <SourceDetailsSurface
+          title="Software Source Details"
+          caption="Product, version, and installation provenance is presented without promoting provider identifiers into the primary workspace."
           value={
             data.sourceDetails
           }
-          columns={
-            sourceColumns
-          }
-          emptyMessage="No authorized source details are available."
-          onOpen={
-            props.onOpenInventoryRecord
-          }
+          emptyMessage="No authorized Software source details are available."
         />
       )
 

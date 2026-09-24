@@ -26,6 +26,8 @@ import type {
 } from '../../security/complianceOperationsAccess'
 
 import {
+  classificationGovernanceSnapshot,
+  classificationTransitionRequiresReason,
   complianceServiceAccountSubtypes,
   normalizedExpectedSystems,
   optionalUtcDateFromInput,
@@ -50,6 +52,8 @@ import {
   governComplianceSoftwareProduct,
   governComplianceSoftwareVersion,
   searchComplianceInventoryOwnerCandidates,
+  setComplianceDeviceClassification,
+  setComplianceUserClassification,
   type ComplianceInventoryGovernanceCapabilities,
   type ComplianceSoftwareGovernanceDecision,
 } from '../../../../services/api/complianceOperationsInventoryGovernance'
@@ -94,6 +98,10 @@ type ServiceGovernanceForm = {
 type DialogState =
   | {
       kind:
+        'classification'
+    }
+  | {
+      kind:
         'service-govern'
     }
   | {
@@ -119,6 +127,10 @@ type DialogState =
 const emptyCapabilities:
   ComplianceInventoryGovernanceCapabilities = {
     organizationMutationAvailable:
+      false,
+    canUsersClassify:
+      false,
+    canDevicesClassify:
       false,
     canServiceAccountsGovern:
       false,
@@ -992,7 +1004,14 @@ export default function
   ComplianceOperationsInventoryGovernanceActions(
     props: Props,
   ) {
+  /*
+   * STEP240OBR32FC3B_CLASSIFICATION_GUI
+   */
   const governanceArea =
+    props.detail.area ===
+      'users' ||
+    props.detail.area ===
+      'devices' ||
     props.detail.area ===
       'service-accounts' ||
     props.detail.area ===
@@ -1131,6 +1150,35 @@ export default function
       ],
     )
 
+  const classificationSnapshot =
+    useMemo(
+      () =>
+        classificationGovernanceSnapshot(
+          props.detail,
+        ),
+      [
+        props.detail,
+      ],
+    )
+
+  const [
+    selectedClassification,
+    setSelectedClassification,
+  ] =
+    useState(
+      '',
+    )
+
+  const classificationReasonRequired =
+    Boolean(
+      classificationSnapshot &&
+      selectedClassification &&
+      classificationTransitionRequiresReason(
+        classificationSnapshot
+          .classificationKey,
+        selectedClassification,
+      ),
+    )
   useEffect(
     () => {
       if (!capabilityKey) {
@@ -1460,6 +1508,80 @@ export default function
       )
     }
 
+  const openClassification =
+    () => {
+      if (
+        !classificationSnapshot
+      ) {
+        return
+      }
+
+      setSelectedClassification(
+        classificationSnapshot
+          .classificationKey,
+      )
+
+      setDialog({
+        kind:
+          'classification',
+      })
+    }
+
+  const saveClassification =
+    (
+      reason:
+        string,
+    ) => {
+      if (
+        !classificationSnapshot ||
+        !selectedClassification ||
+        selectedClassification ===
+          classificationSnapshot
+            .classificationKey
+      ) {
+        return
+      }
+
+      const request = {
+        expectedConcurrencyToken:
+          classificationSnapshot
+            .concurrencyToken,
+        classificationKey:
+          selectedClassification,
+        reason:
+          nullable(
+            reason,
+          ),
+      }
+
+      if (
+        classificationSnapshot.area ===
+          'users'
+      ) {
+        void run(
+          () =>
+            setComplianceUserClassification(
+              props.readScope,
+              props.detail.recordId,
+              request,
+            ),
+          'User Asset Type classification was updated.',
+        )
+
+        return
+      }
+
+      void run(
+        () =>
+          setComplianceDeviceClassification(
+            props.readScope,
+            props.detail.recordId,
+            request,
+          ),
+        'Device Asset Type classification was updated.',
+      )
+    }
+
   const confirmed =
     serviceSnapshot
       ?.detectionStatus
@@ -1543,6 +1665,24 @@ export default function
       })
     }
 
+  const hasClassificationActions =
+    Boolean(
+      classificationSnapshot &&
+      (
+        (
+          props.detail.area ===
+            'users' &&
+          capabilities
+            .canUsersClassify
+        ) ||
+        (
+          props.detail.area ===
+            'devices' &&
+          capabilities
+            .canDevicesClassify
+        )
+      ),
+    )
   const hasServiceActions =
     props.detail.area ===
       'service-accounts' &&
@@ -1575,6 +1715,7 @@ export default function
     )
 
   if (
+    !hasClassificationActions &&
     !hasServiceActions &&
     !hasSoftwareActions &&
     !capabilityError
@@ -1595,6 +1736,19 @@ export default function
         role="group"
         aria-label="Inventory governance actions"
       >
+        {hasClassificationActions && (
+          <Button
+            variant="outlined"
+            onClick={
+              openClassification
+            }
+            disabled={
+              busy
+            }
+          >
+            Edit Asset Type
+          </Button>
+        )}
         {hasServiceActions && (
           <>
             {capabilities
@@ -1768,6 +1922,103 @@ export default function
         </Alert>
       )}
 
+      {(
+        props.detail.area ===
+          'users' ||
+        props.detail.area ===
+          'devices'
+      ) && (
+        <SimpleDecisionDialog
+          key={
+            dialog?.kind ===
+              'classification'
+              ? 'classification-open'
+              : 'classification-closed'
+          }
+          open={
+            dialog?.kind ===
+            'classification'
+          }
+          title="Edit Asset Type Classification"
+          description={
+            classificationSnapshot
+              ? `Current classification: ${classificationSnapshot.classificationKey}. This updates Arty's canonical classification and preserves classification history and Change Review lineage.`
+              : 'Classification governance is unavailable for this record.'
+          }
+          busy={
+            busy
+          }
+          reasonRequired={
+            classificationReasonRequired
+          }
+          confirmLabel="Save Classification"
+          confirmDisabled={
+            !classificationSnapshot ||
+            !selectedClassification ||
+            selectedClassification ===
+              classificationSnapshot
+                ?.classificationKey
+          }
+          onClose={() =>
+            setDialog(
+              null,
+            )
+          }
+          onConfirm={
+            saveClassification
+          }
+        >
+          <TextField
+            select
+            label="Asset Type Classification"
+            value={
+              selectedClassification
+            }
+            onChange={
+              event =>
+                setSelectedClassification(
+                  event.target.value,
+                )
+            }
+            disabled={
+              busy
+            }
+            required
+            helperText="Classification is Arty governance metadata. Source-observed identity and device data remain unchanged."
+          >
+            {classificationSnapshot
+              ?.options
+              .map(
+                option => (
+                  <MenuItem
+                    key={
+                      option
+                    }
+                    value={
+                      option
+                    }
+                  >
+                    {
+                      option ===
+                        'OOS'
+                        ? 'OOS (Out of Scope)'
+                        : option
+                    }
+                  </MenuItem>
+                ),
+              )}
+          </TextField>
+
+          {classificationReasonRequired && (
+            <Alert
+              severity="warning"
+              variant="outlined"
+            >
+              A justification is required when entering or leaving the Out of Scope classification.
+            </Alert>
+          )}
+        </SimpleDecisionDialog>
+      )}
       {props.detail.area ===
         'service-accounts' && (
         <>

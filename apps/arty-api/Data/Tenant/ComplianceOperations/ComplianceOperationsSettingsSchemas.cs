@@ -273,6 +273,7 @@ public static class ComplianceOperationsSettingsDefaults
                 "users.user-type-changed",
                 "users.guest-changed",
                 "users.profile-changed",
+                "users.classification-changed",
 
                 "groups.member-added",
                 "groups.member-removed",

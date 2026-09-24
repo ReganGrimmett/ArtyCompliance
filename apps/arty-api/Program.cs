@@ -2442,6 +2442,8 @@ Arty.Api.Endpoints.ComplianceMicrosoftGraphChangeNotificationEndpoints.MapCompli
 
 app.MapComplianceOperationsChangeReviewEndpoints();
 
+app.MapComplianceOperationsClassificationGovernanceEndpoints();
+
 app.MapComplianceOperationsServiceAccountGovernanceEndpoints();
 
 app.MapComplianceOperationsSoftwareGovernanceEndpoints();

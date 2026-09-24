@@ -159,7 +159,10 @@ public sealed record ComplianceOperationsGroupSourceDetail(
     DateTime? IngestedAtUtc,
     bool? ObservationDeleted,
     string? NormalizedPayloadJson,
-    string? TechnicalMetadataJson);
+    string? TechnicalMetadataJson){
+    public ComplianceOperationsSourceDetailPresentation?
+        Presentation { get; init; }
+}
 
 public sealed record ComplianceOperationsGroupDetailResponse(
     ComplianceOperationsGroupDetailOverview Overview,
@@ -1437,6 +1440,18 @@ public sealed class ComplianceOperationsGroupDetailReadService
                     permissions,
                     P.Groups.ViewSourceDetails);
 
+        var canViewSourceHealth =
+            ComplianceOperationsPermissionCatalog
+                .IsGranted(
+                    permissions,
+                    P.Sources.ViewHealth);
+
+        var canViewTechnical =
+            canViewSourceDetails &&
+            ComplianceOperationsPermissionCatalog
+                .IsGranted(
+                    permissions,
+                    P.Sources.ViewTechnical);
         var canViewChanges =
             ComplianceOperationsPermissionCatalog
                 .CanAccessSubject(
@@ -2014,6 +2029,54 @@ public sealed class ComplianceOperationsGroupDetailReadService
                     cancellationToken);
         }
 
+        // STEP240OBR32EB_GROUP_SOURCE_PRESENTATION
+        if (sourceDetails is not null)
+        {
+            var sourceHealth =
+                await ComplianceOperationsSourceDetailProjection
+                    .LoadHealthAsync(
+                        db,
+                        targetOrganizationId,
+                        sourceDetails.Select(
+                            value =>
+                                new ComplianceOperationsSourceAuthority(
+                                    value.SourceKey,
+                                    value.SourceAuthorityKey)),
+                        canViewSourceHealth,
+                        cancellationToken);
+
+            sourceDetails =
+                sourceDetails
+                    .Select(
+                        value =>
+                            value with
+                            {
+                                Presentation =
+                                    ComplianceOperationsSourceDetailProjection
+                                        .Create(
+                                            value.SourceKey,
+                                            value.SourceAuthorityKey,
+                                            group.DisplayName,
+                                            value.ObjectKind,
+                                            value.BindingState,
+                                            value.LatestObservedAtUtc,
+                                            canViewSourceHealth,
+                                            sourceHealth),
+
+                                NormalizedPayloadJson =
+                                    ComplianceOperationsSourceDetailProjection
+                                        .RestrictedTechnical(
+                                            canViewTechnical,
+                                            value.NormalizedPayloadJson),
+
+                                TechnicalMetadataJson =
+                                    ComplianceOperationsSourceDetailProjection
+                                        .RestrictedTechnical(
+                                            canViewTechnical,
+                                            value.TechnicalMetadataJson)
+                            })
+                    .ToArray();
+        }
         return new(
             new(
                 group.Id,
