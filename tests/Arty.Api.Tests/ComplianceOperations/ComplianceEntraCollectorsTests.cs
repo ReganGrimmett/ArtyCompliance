@@ -685,6 +685,9 @@ public sealed class ComplianceEntraCollectorsTests
             PrivilegedCollectorWithResponses(
                 out var handler,
                 new(
+                    HttpStatusCode.OK,
+                    BaseGlobalAdminResponse()),
+                new(
                     HttpStatusCode.BadRequest,
                     """
                     {
@@ -692,29 +695,6 @@ public sealed class ComplianceEntraCollectorsTests
                         "code": "AadPremiumLicenseRequired",
                         "message": "Synthetic tenant licensing detail that must not escape."
                       }
-                    }
-                    """),
-                new(
-                    HttpStatusCode.OK,
-                    """
-                    {
-                      "value": [
-                        {
-                          "id": "base-global-admin",
-                          "principalId": "user-1",
-                          "roleDefinitionId": "role-global-admin",
-                          "directoryScopeId": "/",
-                          "principal": {
-                            "@odata.type": "#microsoft.graph.user",
-                            "id": "user-1"
-                          },
-                          "roleDefinition": {
-                            "id": "role-global-admin",
-                            "templateId": "62e90394-69f5-4237-9190-012177145e10",
-                            "displayName": "Global Administrator"
-                          }
-                        }
-                      ]
                     }
                     """));
 
@@ -758,24 +738,29 @@ public sealed class ComplianceEntraCollectorsTests
             2,
             handler.Requests.Count);
 
+        Assert.True(
+            handler.Requests[0]
+                .AbsolutePath
+                .EndsWith(
+                    "/roleAssignments",
+                    StringComparison.Ordinal));
+
         Assert.Contains(
             "/roleAssignmentScheduleInstances",
-            handler.Requests[0].AbsolutePath,
+            handler.Requests[1]
+                .AbsolutePath,
             StringComparison.Ordinal);
-
-        Assert.True(
-            handler.Requests[1].AbsolutePath.EndsWith(
-                "/roleAssignments",
-                StringComparison.Ordinal));
     }
-
     [Fact]
     public async Task Privileged_collector_does_not_hide_nonlicense_PIM_failure()
     {
         var collector =
             PrivilegedCollectorWithResponses(
-                out _,
-                new SyntheticGraphResponse(
+                out var handler,
+                new(
+                    HttpStatusCode.OK,
+                    EmptyCollection()),
+                new(
                     HttpStatusCode.BadRequest,
                     """
                     {
@@ -807,14 +792,32 @@ public sealed class ComplianceEntraCollectorsTests
             "Synthetic remote detail",
             exception.Message,
             StringComparison.Ordinal);
-    }
 
+        Assert.Equal(
+            2,
+            handler.Requests.Count);
+
+        Assert.True(
+            handler.Requests[0]
+                .AbsolutePath
+                .EndsWith(
+                    "/roleAssignments",
+                    StringComparison.Ordinal));
+
+        Assert.Contains(
+            "/roleAssignmentScheduleInstances",
+            handler.Requests[1]
+                .AbsolutePath,
+            StringComparison.Ordinal);
+    }
     [Fact]
     public async Task Privileged_collector_maps_direct_global_administrator()
     {
         var collector =
             PrivilegedCollector(
                 out _,
+                // STEP240OBR33CR3GR1VR1_BASE_PREFLIGHT
+                EmptyCollection(),
                 ActiveGlobalAdminResponse(),
                 EmptyCollection());
 
@@ -854,6 +857,8 @@ public sealed class ComplianceEntraCollectorsTests
         var collector =
             PrivilegedCollector(
                 out _,
+                // STEP240OBR33CR3GR1VR1_BASE_PREFLIGHT
+                EmptyCollection(),
                 EmptyCollection(),
                 """
                 {
@@ -912,6 +917,8 @@ public sealed class ComplianceEntraCollectorsTests
         var collector =
             PrivilegedCollector(
                 out _,
+                // STEP240OBR33CR3GR1VR1_BASE_PREFLIGHT
+                EmptyCollection(),
                 """
                 {
                   "value": [
@@ -981,6 +988,8 @@ public sealed class ComplianceEntraCollectorsTests
         var collector =
             PrivilegedCollector(
                 out _,
+                // STEP240OBR33CR3GR1VR1_BASE_PREFLIGHT
+                EmptyCollection(),
                 """
                 {
                   "value": [

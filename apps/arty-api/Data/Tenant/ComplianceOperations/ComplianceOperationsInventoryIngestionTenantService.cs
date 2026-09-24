@@ -687,32 +687,137 @@ await ReevaluateServiceAccountsAfterReconciliationAsync(
 
             var duplicateBinding =
                 await _db.Set<ComplianceSourceBinding>()
-                    .AsNoTracking()
                     .SingleAsync(
                         value =>
                             value.Id ==
                                 duplicate.SourceBindingId,
                         cancellationToken);
 
+            /*
+             * STEP240OBR33CR3GR2R3_LEGACY_PRIVILEGED_REPROJECTION
+             *
+             * Before R3.E, authoritative Entra privileged assignments whose
+             * role was not enabled in Privilege Catalog were intentionally
+             * left Unbound with MatchMethod=PrivilegeCatalogNotEnabled.
+             *
+             * R3.E changed the authority model: every valid Entra role
+             * assignment is inventory truth and Privilege Catalog is only
+             * governance/enrichment.
+             *
+             * Microsoft collector observations use stable idempotency
+             * identities. Without this recovery branch, a later source sync
+             * reaches the Duplicate fast path and never executes the corrected
+             * privileged projection, permanently stranding the legacy row.
+             *
+             * Re-project only that exact obsolete state. The observation
+             * remains a Duplicate and no source-change event is generated.
+             */
+            ProjectionResult? recoveredPrivilegedProjection =
+                null;
+
+            var recoverLegacyPrivilegedBinding =
+                !command.IsDeleted &&
+                string.Equals(
+                    command.ObjectKind,
+                    ComplianceOperationsSourceObjectKinds
+                        .PrivilegedAssignment,
+                    StringComparison.Ordinal) &&
+                !duplicateBinding.CanonicalObjectId.HasValue &&
+                string.Equals(
+                    duplicateBinding.BindingState,
+                    ComplianceOperationsSourceBindingStates
+                        .Unbound,
+                    StringComparison.Ordinal) &&
+                string.Equals(
+                    duplicateBinding.MatchMethod,
+                    "PrivilegeCatalogNotEnabled",
+                    StringComparison.Ordinal);
+
+            if (recoverLegacyPrivilegedBinding)
+            {
+                recoveredPrivilegedProjection =
+                    await ProjectPrivilegedAssignmentAsync(
+                        command,
+                        duplicateBinding,
+                        payloadJson,
+                        fingerprint,
+                        observedAtUtc,
+                        cancellationToken);
+
+                duplicateBinding.LatestObservedAtUtc =
+                    Max(
+                        duplicateBinding.LatestObservedAtUtc,
+                        observedAtUtc);
+
+                if (sourceModifiedAtUtc.HasValue)
+                {
+                    duplicateBinding.LatestSourceModifiedAtUtc =
+                        sourceModifiedAtUtc;
+                }
+
+                duplicateBinding.LastContentFingerprint =
+                    fingerprint;
+
+                duplicateBinding.Version++;
+
+                duplicateBinding.UpdatedAtUtc =
+                    DateTime.UtcNow;
+
+                duplicateBinding.ConcurrencyToken =
+                    Guid.NewGuid();
+
+                if (run is not null)
+                {
+                    if (recoveredPrivilegedProjection.Created)
+                    {
+                        run.CanonicalObjectsCreated++;
+                    }
+                    else if (recoveredPrivilegedProjection.Changed)
+                    {
+                        run.CanonicalObjectsUpdated++;
+                    }
+
+                    run.AmbiguousMatches +=
+                        recoveredPrivilegedProjection
+                            .AmbiguousMatchCount;
+
+                    run.ConcurrencyToken =
+                        Guid.NewGuid();
+                }
+
+                /*
+                 * Deliberately do not call QueueNormalizedChangesAsync here.
+                 * This is projection repair of an already-recorded source
+                 * observation, not a newly detected external change.
+                 */
+                await _db.SaveChangesAsync(
+                    cancellationToken);
+            }
+
+            var effectiveCanonicalObjectId =
+                recoveredPrivilegedProjection?
+                    .CanonicalObjectId ??
+                duplicateBinding.CanonicalObjectId;
+
             // STEP240GCB_DEVICE_COVERAGE_AFTER_DUPLICATE
             await EvaluateDeviceCoverageAfterPersistenceAsync(
                 command.TargetOrganizationId,
                 command.ObjectKind,
-                duplicateBinding.CanonicalObjectId,
+                effectiveCanonicalObjectId,
                 DateTime.UtcNow,
                 cancellationToken);
 
 await EvaluateUnauthorizedSoftwareAfterPersistenceAsync(
                 command.TargetOrganizationId,
                 command.ObjectKind,
-                duplicateBinding.CanonicalObjectId,
+                effectiveCanonicalObjectId,
                 DateTime.UtcNow,
                 cancellationToken);
 
 await ReevaluateServiceAccountAfterPersistenceAsync(
                 command.TargetOrganizationId,
                 command.ObjectKind,
-                duplicateBinding.CanonicalObjectId,
+                effectiveCanonicalObjectId,
                 DateTime.UtcNow,
                 cancellationToken);
 
@@ -721,7 +826,7 @@ await ReevaluateServiceAccountAfterPersistenceAsync(
                 duplicate.SourceBindingId,
                 ComplianceOperationsObservationDispositions
                     .Duplicate,
-                duplicateBinding.CanonicalObjectId,
+                effectiveCanonicalObjectId,
                 false,
                 false,
                 0);

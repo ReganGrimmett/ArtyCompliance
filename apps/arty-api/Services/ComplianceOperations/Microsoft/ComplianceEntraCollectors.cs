@@ -1710,35 +1710,73 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
                 "Entra privileged-access inventory requires Full or Manual snapshot synchronization.");
         }
 
-        if (!CanCollectPim(
-                context.Connection))
-        {
-            return await CollectBaseAssignmentsAsync(
-                context,
-                PimPermissionLimitationCode,
-                cancellationToken);
-        }
-
         /*
-         * PIM is buffered until both schedule endpoints and any effective
-         * group expansion complete. A license failure can therefore
-         * downgrade to base roleAssignments without leaving a partial PIM
-         * snapshot in canonical inventory.
+         * STEP240OBR33CR3GR1_ACTIVE_SOURCE_UNION
+         *
+         * unifiedRoleAssignment is the canonical Microsoft Graph source
+         * for currently active Entra directory-role assignments.
+         *
+         * Always collect that active assignment set, regardless of whether
+         * the target Connection can also access PIM schedule APIs.
+         *
+         * PIM active schedule instances then enrich the same stable
+         * assignment identity while eligibility schedule instances add
+         * eligible assignments that have no active roleAssignment row.
+         *
+         * Keeping base observations buffered separately ensures a PIM
+         * licensing failure cannot discard valid active assignment truth
+         * and cannot leak a partial PIM snapshot.
          */
-        var bufferedSink =
+        var baseSink =
             new BufferedObservationSink();
 
-        var bufferedContext =
+        var baseContext =
             context with
             {
                 Sink =
-                    bufferedSink
+                    baseSink
+            };
+
+        _ =
+            await CollectBaseAssignmentsAsync(
+                baseContext,
+                PimPermissionLimitationCode,
+                cancellationToken);
+
+        if (!CanCollectPim(
+                context.Connection))
+        {
+            await baseSink.FlushAsync(
+                context.Sink,
+                cancellationToken);
+
+            return new(
+                SnapshotAuthoritative:
+                    false,
+                CapabilityLimitationCode:
+                    PimPermissionLimitationCode);
+        }
+
+        var pimSink =
+            new BufferedObservationSink();
+
+        var pimContext =
+            context with
+            {
+                Sink =
+                    pimSink
             };
 
         try
         {
+            /*
+             * Active schedule instances use roleAssignmentOriginId when
+             * available and the same "base:" namespace as roleAssignments.
+             * This makes PIM metadata enrich the canonical active assignment
+             * rather than creating a second inventory row.
+             */
             await CollectAssignmentsAsync(
-                bufferedContext,
+                pimContext,
                 ActiveUri,
                 ComplianceOperationsPrivilegedAssignmentStates
                     .Active,
@@ -1746,11 +1784,15 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
                 graphResource:
                     "roleAssignmentScheduleInstances",
                 sourceAssignmentIdPrefix:
-                    string.Empty,
-                cancellationToken);
+                    "base:",
+                cancellationToken,
+                roleDefinitionLoader:
+                    null,
+                preferRoleAssignmentOriginId:
+                    true);
 
             await CollectAssignmentsAsync(
-                bufferedContext,
+                pimContext,
                 EligibleUri,
                 ComplianceOperationsPrivilegedAssignmentStates
                     .Eligible,
@@ -1761,7 +1803,16 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
                     string.Empty,
                 cancellationToken);
 
-            await bufferedSink.FlushAsync(
+            /*
+             * Base active assignments are accepted first. PIM active
+             * observations sharing the same source identity are accepted
+             * afterward and therefore enrich the same canonical projection.
+             */
+            await baseSink.FlushAsync(
+                context.Sink,
+                cancellationToken);
+
+            await pimSink.FlushAsync(
                 context.Sink,
                 cancellationToken);
 
@@ -1775,13 +1826,22 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
                     PimLicenseRequiredRemoteCode,
                     StringComparison.OrdinalIgnoreCase))
         {
-            return await CollectBaseAssignmentsAsync(
-                context,
-                PimLicenseLimitationCode,
+            /*
+             * PIM is optional enrichment. Active unifiedRoleAssignments
+             * remain valid source truth even when the tenant cannot expose
+             * PIM schedule data.
+             */
+            await baseSink.FlushAsync(
+                context.Sink,
                 cancellationToken);
+
+            return new(
+                SnapshotAuthoritative:
+                    false,
+                CapabilityLimitationCode:
+                    PimLicenseLimitationCode);
         }
     }
-
     private async Task<ComplianceMicrosoftCollectorResult>
         CollectBaseAssignmentsAsync(
             ComplianceMicrosoftCollectorContext context,
@@ -1883,7 +1943,8 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
                 IReadOnlyDictionary<
                     string,
                     BaseRoleDefinitionSnapshot>>>?
-            roleDefinitionLoader = null)
+            roleDefinitionLoader = null,
+        bool preferRoleAssignmentOriginId = false)
     {
         IReadOnlyDictionary<
             string,
@@ -1905,11 +1966,24 @@ public sealed class ComplianceEntraPrivilegedAccessCollector
                     item,
                     token) =>
                 {
-                    var assignmentId =
-                        sourceAssignmentIdPrefix +
+                    var sourceAssignmentId =
                         ComplianceEntraCollectorSupport
                             .RequiredId(
                                 item);
+
+                    if (preferRoleAssignmentOriginId)
+                    {
+                        sourceAssignmentId =
+                            ComplianceEntraCollectorSupport
+                                .OptionalString(
+                                    item,
+                                    "roleAssignmentOriginId") ??
+                            sourceAssignmentId;
+                    }
+
+                    var assignmentId =
+                        sourceAssignmentIdPrefix +
+                        sourceAssignmentId;
 
                     var principalId =
                         ComplianceEntraCollectorSupport

@@ -386,6 +386,12 @@ const columns:
       },
       {
         label:
+          'Group',
+        field:
+          'groupDisplayName',
+      },
+      {
+        label:
           'PIM',
         field:
           'isPimAssignment',

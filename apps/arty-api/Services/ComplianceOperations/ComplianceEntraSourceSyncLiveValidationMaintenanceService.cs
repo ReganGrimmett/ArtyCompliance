@@ -9,6 +9,7 @@ using Arty.Api.Services.ComplianceOperations.Microsoft;
 using Arty.Application.Artimation;
 using Arty.Application.ComplianceOperations;
 using Microsoft.EntityFrameworkCore;
+using P = Arty.Application.Security.ArtyPermissions.ComplianceOperations;
 
 namespace Arty.Api.Services.ComplianceOperations;
 
@@ -27,6 +28,16 @@ public sealed record
         int UserBindingCount,
         int GroupBindingCount,
         int PrivilegedBindingCount,
+        int PrivilegedTotalBindingCount,
+        int PrivilegedUnboundBindingCount,
+        int PrivilegedObservationCount,
+        int PrivilegedCurrentCanonicalCount,
+        string PrivilegedUnboundMatchMethods,
+        int PrivilegedReadTotalCount,
+        int PrivilegedReadDistinctUserCount,
+        int PrivilegedReadDirectCount,
+        int PrivilegedReadGroupBasedCount,
+        bool PrivilegedReadProjectionValidated,
         bool CanonicalReferencesValidated,
         bool UserInventoryObserved,
         bool Passed,
@@ -1521,6 +1532,238 @@ public sealed class
             state.PrivilegedBindingCount =
                 privilegedIds.Length;
 
+            /*
+             * STEP240OBR33CR3GR2R2_PRIVILEGED_DROP_DIAGNOSTICS
+             *
+             * The legacy PrivilegedBindingCount intentionally counts only
+             * Bound privileged canonical IDs. That number cannot distinguish
+             * collector under-emission from projection/reference failures.
+             *
+             * Capture the complete source-binding surface so live acceptance
+             * can identify the exact failing boundary without exposing
+             * credentials or raw Microsoft Graph response bodies.
+             */
+            var privilegedBindingDiagnostics =
+                await db
+                    .Set<ComplianceSourceBinding>()
+                    .AsNoTracking()
+                    .Where(
+                        value =>
+                            value.TargetOrganizationId ==
+                                targetOrganizationId &&
+                            value.SourceKey ==
+                                ComplianceOperationsSourceKeys
+                                    .Entra &&
+                            value.SourceAuthorityKey ==
+                                sourceAuthorityKey &&
+                            value.ObjectKind ==
+                                ComplianceOperationsSourceObjectKinds
+                                    .PrivilegedAssignment)
+                    .Select(
+                        value =>
+                            new
+                            {
+                                value.BindingState,
+                                value.CanonicalObjectId,
+                                value.MatchMethod
+                            })
+                    .ToArrayAsync(
+                        cancellationToken);
+
+            state.PrivilegedTotalBindingCount =
+                privilegedBindingDiagnostics.Length;
+
+            state.PrivilegedUnboundBindingCount =
+                privilegedBindingDiagnostics.Count(
+                    value =>
+                        !value.CanonicalObjectId.HasValue ||
+                        !string.Equals(
+                            value.BindingState,
+                            ComplianceOperationsSourceBindingStates
+                                .Bound,
+                            StringComparison.Ordinal));
+
+            state.PrivilegedObservationCount =
+                await db
+                    .Set<ComplianceSourceObservation>()
+                    .AsNoTracking()
+                    .CountAsync(
+                        value =>
+                            value.TargetOrganizationId ==
+                                targetOrganizationId &&
+                            value.SourceKey ==
+                                ComplianceOperationsSourceKeys
+                                    .Entra &&
+                            value.SourceAuthorityKey ==
+                                sourceAuthorityKey &&
+                            value.ObjectKind ==
+                                ComplianceOperationsSourceObjectKinds
+                                    .PrivilegedAssignment,
+                        cancellationToken);
+
+            state.PrivilegedCurrentCanonicalCount =
+                await db
+                    .Set<CompliancePrivilegedAssignment>()
+                    .AsNoTracking()
+                    .CountAsync(
+                        value =>
+                            value.TargetOrganizationId ==
+                                targetOrganizationId &&
+                            value.SourceKey ==
+                                ComplianceOperationsSourceKeys
+                                    .Entra &&
+                            value.SourceAuthorityKey ==
+                                sourceAuthorityKey &&
+                            value.IsCurrent,
+                        cancellationToken);
+
+            state.PrivilegedUnboundMatchMethods =
+                string.Join(
+                    ",",
+                    privilegedBindingDiagnostics
+                        .Where(
+                            value =>
+                                !value.CanonicalObjectId.HasValue ||
+                                !string.Equals(
+                                    value.BindingState,
+                                    ComplianceOperationsSourceBindingStates
+                                        .Bound,
+                                    StringComparison.Ordinal))
+                        .Select(
+                            value =>
+                                string.IsNullOrWhiteSpace(
+                                    value.MatchMethod)
+                                    ? "<none>"
+                                    : value.MatchMethod!)
+                        .Distinct(
+                            StringComparer.Ordinal)
+                        .OrderBy(
+                            value =>
+                                value,
+                            StringComparer.Ordinal));
+
+            /*
+             * STEP240OBR33CR3GR3_LIVE_PRIVILEGED_READ_PROJECTION
+             *
+             * Validate the same read projection consumed by Asset Inventory.
+             * The maintenance validator intentionally grants only the
+             * canonical view permissions required to expose user/group
+             * identity and review-aware privileged metadata.
+             */
+            var privilegedReadPermissions =
+                new[]
+                {
+                    P.Workspace.View,
+                    P.Users.View,
+                    P.Groups.View,
+                    P.PrivilegedAccess.View,
+                    P.ChangeReviews.View
+                };
+
+            var privilegedRead =
+                await new ComplianceOperationsPrivilegedAccessReadService()
+                    .ListAsync(
+                        db,
+                        targetOrganizationId,
+                        privilegedReadPermissions,
+                        new ComplianceOperationsPrivilegedAccessListQuery(
+                            Page:
+                                1,
+                            PageSize:
+                                200,
+                            Sort:
+                                "role",
+                            Direction:
+                                "asc"),
+                        cancellationToken);
+
+            var canonicalDirectCount =
+                await db
+                    .Set<CompliancePrivilegedAssignment>()
+                    .AsNoTracking()
+                    .CountAsync(
+                        value =>
+                            value.TargetOrganizationId ==
+                                targetOrganizationId &&
+                            value.SourceKey ==
+                                ComplianceOperationsSourceKeys
+                                    .Entra &&
+                            value.SourceAuthorityKey ==
+                                sourceAuthorityKey &&
+                            value.IsCurrent &&
+                            value.AssignmentPath ==
+                                ComplianceOperationsPrivilegedAssignmentPaths
+                                    .Direct,
+                        cancellationToken);
+
+            var canonicalGroupBasedCount =
+                await db
+                    .Set<CompliancePrivilegedAssignment>()
+                    .AsNoTracking()
+                    .CountAsync(
+                        value =>
+                            value.TargetOrganizationId ==
+                                targetOrganizationId &&
+                            value.SourceKey ==
+                                ComplianceOperationsSourceKeys
+                                    .Entra &&
+                            value.SourceAuthorityKey ==
+                                sourceAuthorityKey &&
+                            value.IsCurrent &&
+                            value.AssignmentPath ==
+                                ComplianceOperationsPrivilegedAssignmentPaths
+                                    .GroupBased,
+                        cancellationToken);
+
+            state.PrivilegedReadTotalCount =
+                privilegedRead.TotalCount;
+
+            state.PrivilegedReadDistinctUserCount =
+                privilegedRead.Summary
+                    .DistinctPrivilegedUsers;
+
+            state.PrivilegedReadDirectCount =
+                privilegedRead.Summary
+                    .DirectAssignments;
+
+            state.PrivilegedReadGroupBasedCount =
+                privilegedRead.Summary
+                    .GroupBasedAssignments;
+
+            state.PrivilegedReadProjectionValidated =
+                privilegedRead.TotalCount ==
+                    state.PrivilegedCurrentCanonicalCount &&
+                privilegedRead.Summary.TotalAssignments ==
+                    state.PrivilegedCurrentCanonicalCount &&
+                privilegedRead.Summary.DirectAssignments ==
+                    canonicalDirectCount &&
+                privilegedRead.Summary.GroupBasedAssignments ==
+                    canonicalGroupBasedCount &&
+                privilegedRead.Items.All(
+                    value =>
+                        value.CanonicalUserAvailable &&
+                        !string.IsNullOrWhiteSpace(
+                            value.UserDisplayName) &&
+                        !string.IsNullOrWhiteSpace(
+                            value.RoleStableKey) &&
+                        !string.IsNullOrWhiteSpace(
+                            value.RoleDisplayName) &&
+                        (
+                            value.AssignmentPath !=
+                                ComplianceOperationsPrivilegedAssignmentPaths
+                                    .GroupBased ||
+                            (
+                                value.GroupDetailsVisible &&
+                                value.ComplianceGroupId.HasValue &&
+                                !string.IsNullOrWhiteSpace(
+                                    value.GroupDisplayName)
+                            )
+                        ));
+
+            Require(
+                state.PrivilegedReadProjectionValidated,
+                "compliance.entra.live.privileged_read_projection_invalid",
+                "Live Privileged Access read projection does not match canonical Entra privileged inventory.");
             var canonicalUserCount =
                 userIds.Length == 0
                     ? 0
@@ -1727,6 +1970,27 @@ public sealed class
 
         public int PrivilegedBindingCount { get; set; }
 
+        public int PrivilegedTotalBindingCount { get; set; }
+
+        public int PrivilegedUnboundBindingCount { get; set; }
+
+        public int PrivilegedObservationCount { get; set; }
+
+        public int PrivilegedCurrentCanonicalCount { get; set; }
+
+        public string PrivilegedUnboundMatchMethods { get; set; } =
+            string.Empty;
+
+        public int PrivilegedReadTotalCount { get; set; }
+
+        public int PrivilegedReadDistinctUserCount { get; set; }
+
+        public int PrivilegedReadDirectCount { get; set; }
+
+        public int PrivilegedReadGroupBasedCount { get; set; }
+
+        public bool PrivilegedReadProjectionValidated { get; set; }
+
         public bool CanonicalReferencesValidated { get; set; }
 
         public bool UserInventoryObserved { get; set; }
@@ -1750,6 +2014,16 @@ public sealed class
                 UserBindingCount,
                 GroupBindingCount,
                 PrivilegedBindingCount,
+                PrivilegedTotalBindingCount,
+                PrivilegedUnboundBindingCount,
+                PrivilegedObservationCount,
+                PrivilegedCurrentCanonicalCount,
+                PrivilegedUnboundMatchMethods,
+                PrivilegedReadTotalCount,
+                PrivilegedReadDistinctUserCount,
+                PrivilegedReadDirectCount,
+                PrivilegedReadGroupBasedCount,
+                PrivilegedReadProjectionValidated,
                 CanonicalReferencesValidated,
                 UserInventoryObserved,
                 passed,
