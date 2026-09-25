@@ -72,6 +72,16 @@ import {
 } from '../../models/complianceOperationsChangeReviewWorkspaceModel'
 
 import {
+  complianceChangeReviewCategoryLabel,
+  complianceChangeReviewChangeTypeLabel,
+  complianceChangeReviewSubjectLabel,
+} from '../../models/complianceOperationsChangeReviewPresentationModel'
+
+import ComplianceOperationsChangeReviewInlineActionDialog, {
+  type ComplianceOperationsChangeReviewInlineAction,
+} from './ComplianceOperationsChangeReviewInlineActionDialog'
+
+import {
   bulkApproveComplianceChangeReviews,
   complianceChangeReviewErrorMessage,
   getComplianceOperationsChangeReviews,
@@ -387,6 +397,17 @@ export default function
     setOperationMessage,
   ] =
     useState<string | null>(
+      null,
+    )
+
+  const [
+    inlineAction,
+    setInlineAction,
+  ] =
+    useState<
+      ComplianceOperationsChangeReviewInlineAction
+      | null
+    >(
       null,
     )
 
@@ -793,6 +814,49 @@ export default function
           field,
         direction,
       })
+    }
+
+  const completeInlineAction =
+    (
+      itemId:
+        string,
+      message:
+        string,
+    ) => {
+      setInlineAction(
+        null,
+      )
+
+      setSelectedIds(
+        current => {
+          const next =
+            new Set(
+              current,
+            )
+
+          next.delete(
+            itemId,
+          )
+
+          return next
+        },
+      )
+
+      setOperationMessage(
+        message,
+      )
+
+      /*
+       * STEP240OBR34D_MUTATION_REFRESH
+       * Re-read the server-backed queue after every successful inline
+       * decision. The refreshed record carries the new concurrency
+       * token and canonical lifecycle state.
+       */
+      setRefreshVersion(
+        value =>
+          value +
+          1,
+      )
     }
 
   const runBulkApproval =
@@ -1436,7 +1500,7 @@ export default function
                   aria-label="Change Reviews"
                   sx={{
                     minWidth:
-                      1180,
+                      1320,
                   }}
                 >
                   <TableHead>
@@ -1587,6 +1651,12 @@ export default function
                           Detected
                         </TableSortLabel>
                       </TableCell>
+
+                      <TableCell
+                        align="right"
+                      >
+                        Actions
+                      </TableCell>
                     </TableRow>
                   </TableHead>
 
@@ -1597,8 +1667,8 @@ export default function
                         <TableCell
                           colSpan={
                             organizationTarget
-                              ? 8
-                              : 7
+                              ? 9
+                              : 8
                           }
                         >
                           <Typography
@@ -1719,10 +1789,14 @@ export default function
                                 sx={{
                                   maxWidth:
                                     420,
+                                  fontWeight:
+                                    700,
                                 }}
                               >
                                 {
-                                  item.title
+                                  complianceChangeReviewChangeTypeLabel(
+                                    item.changeType,
+                                  )
                                 }
                               </Typography>
                               <Typography
@@ -1730,14 +1804,18 @@ export default function
                                 color="text.secondary"
                               >
                                 {
-                                  item.changeType
+                                  complianceChangeReviewSubjectLabel(
+                                    item.subjectObjectKind,
+                                  )
                                 }
                               </Typography>
                             </TableCell>
 
                             <TableCell>
                               {
-                                item.categoryKey
+                                complianceChangeReviewCategoryLabel(
+                                  item.categoryKey,
+                                )
                               }
                             </TableCell>
 
@@ -1778,6 +1856,101 @@ export default function
                                   item.detectedAtUtc,
                                 )
                               }
+                            </TableCell>
+
+                            <TableCell
+                              align="right"
+                              onClick={
+                                event =>
+                                  event.stopPropagation()
+                              }
+                              onKeyDown={
+                                event =>
+                                  event.stopPropagation()
+                              }
+                            >
+                              {/* STEP240OBR34D_INLINE_ROW_ACTIONS */}
+                              <Stack
+                                direction="row"
+                                spacing={0.75}
+                                useFlexGap
+                                sx={{
+                                  justifyContent:
+                                    'flex-end',
+                                  flexWrap:
+                                    'wrap',
+                                  minWidth:
+                                    150,
+                                }}
+                              >
+                                {organizationTarget &&
+                                  item.status ===
+                                    'Pending' &&
+                                  item.capabilities
+                                    .canApprove && (
+                                  <Button
+                                    size="small"
+                                    variant="outlined"
+                                    disabled={
+                                      actionBusy
+                                    }
+                                    aria-label={`Approve ${item.friendlyNumber}`}
+                                    onClick={() =>
+                                      setInlineAction({
+                                        kind:
+                                          'approve',
+                                        item,
+                                      })
+                                    }
+                                  >
+                                    Approve
+                                  </Button>
+                                )}
+
+                                {organizationTarget &&
+                                  item.status ===
+                                    'Pending' &&
+                                  item.capabilities
+                                    .canDecline && (
+                                  <Button
+                                    size="small"
+                                    variant="outlined"
+                                    color="error"
+                                    disabled={
+                                      actionBusy
+                                    }
+                                    aria-label={`Decline ${item.friendlyNumber}`}
+                                    onClick={() =>
+                                      setInlineAction({
+                                        kind:
+                                          'decline',
+                                        item,
+                                      })
+                                    }
+                                  >
+                                    Decline
+                                  </Button>
+                                )}
+
+                                {(
+                                  !organizationTarget ||
+                                  item.status !==
+                                    'Pending' ||
+                                  (
+                                    !item.capabilities
+                                      .canApprove &&
+                                    !item.capabilities
+                                      .canDecline
+                                  )
+                                ) && (
+                                  <Typography
+                                    variant="caption"
+                                    color="text.secondary"
+                                  >
+                                    View only
+                                  </Typography>
+                                )}
+                              </Stack>
                             </TableCell>
                           </TableRow>
                         )
@@ -1843,6 +2016,34 @@ export default function
           </>
         )}
       </Stack>
+
+      {activeScopeKey && (
+        <ComplianceOperationsChangeReviewInlineActionDialog
+          key={
+            inlineAction
+              ? `${inlineAction.kind}:${inlineAction.item.id}`
+              : 'closed'
+          }
+
+          readScope={
+            readScope
+          }
+          scopeKey={
+            activeScopeKey
+          }
+          action={
+            inlineAction
+          }
+          onClose={() =>
+            setInlineAction(
+              null,
+            )
+          }
+          onCompleted={
+            completeInlineAction
+          }
+        />
+      )}
 
       <Dialog
         open={

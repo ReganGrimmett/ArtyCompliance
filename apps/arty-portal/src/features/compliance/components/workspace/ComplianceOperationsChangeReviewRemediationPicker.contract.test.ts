@@ -84,7 +84,7 @@ describe(
         expect(
           source,
         ).toContain(
-          'No remediation domains are visible under your current Task, Finding, and POA&amp;M permissions.',
+          'No existing remediation domains are visible under your current Task, Finding, and POA&amp;M permissions.',
         )
       },
     )

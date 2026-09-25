@@ -107,7 +107,7 @@ describe(
         expect(
           changeQueue,
         ).toContain(
-          '1180',
+          '1320',
         )
       },
     )

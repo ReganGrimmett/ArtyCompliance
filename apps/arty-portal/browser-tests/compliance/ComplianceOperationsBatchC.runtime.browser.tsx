@@ -139,12 +139,12 @@ for (const mode of ['light', 'dark'] as const) {
     })
     it('retains the compact ribbon preference and links a category to canonical Pending reviews', async () => {
       await render(<ComplianceOperationsPendingChangeBanner />, mode)
-      await click('Collapse details')
+      await click('Collapse pending change details')
       await expect.element(page.getByText('3 changes requiring review', { exact: true })).toBeVisible()
       expect(JSON.parse(window.localStorage.getItem(pendingChangePreferenceKey(user, live))!).collapsed).toBe(true)
       await render(<ComplianceOperationsPendingChangeBanner />, mode, '/compliance/change-reviews')
-      await expect.element(page.getByRole('button', { name: 'Expand details' })).toBeVisible()
-      await click('Expand details')
+      await expect.element(page.getByRole('button', { name: 'Expand pending change details' })).toBeVisible()
+      await click('Expand pending change details')
       await click('Review Groups: 1 pending')
       const route = host!.querySelector('output')!.textContent!
       expect(route).toContain('/compliance/change-reviews?')

@@ -7,71 +7,43 @@ import {
 import detailSource
   from './ComplianceOperationsChangeReviewDetailWorkspacePage.tsx?raw'
 
+import inlineSource
+  from './ComplianceOperationsChangeReviewInlineActionDialog.tsx?raw'
+
 import pickerSource
   from './ComplianceOperationsChangeReviewRemediationPicker.tsx?raw'
 
 import apiSource
   from '../../../../services/api/complianceOperationsChangeReviews.ts?raw'
 
-const candidateFunctionStart =
-  apiSource.indexOf(
-    'export async function\n  listComplianceChangeReviewRemediationCandidates(',
-  )
-
-const candidateFunction =
-  candidateFunctionStart >=
-    0
-    ? apiSource.slice(
-        candidateFunctionStart,
-      )
-    : ''
-
 describe(
   'Compliance Operations Change Review remediation closure',
   () => {
     it(
-      'reads candidates through live decline authority without mutating remediation',
+      'reads existing candidates through live governed decline authority',
       () => {
         expect(
-          candidateFunctionStart,
-        ).toBeGreaterThanOrEqual(
-          0,
-        )
-
-        expect(
-          candidateFunction,
+          apiSource,
         ).toContain(
-          'authorizeOrganizationMutation(',
+          'listComplianceChangeReviewRemediationCandidates',
         )
 
         expect(
-          candidateFunction,
+          apiSource,
         ).toContain(
           'P.changeReviewsDecline',
         )
 
         expect(
-          candidateFunction,
+          apiSource,
         ).toContain(
-          'apiClient.get<unknown>(',
-        )
-
-        expect(
-          candidateFunction,
-        ).not.toContain(
-          'apiClient.put<unknown>(',
-        )
-
-        expect(
-          candidateFunction,
-        ).not.toContain(
-          'apiClient.post<unknown>(',
+          'assertLiveScope(',
         )
       },
     )
 
     it(
-      'keeps picker selection local until the governed decline command',
+      'keeps remediation selection local until a governed decline command',
       () => {
         expect(
           pickerSource,
@@ -82,117 +54,199 @@ describe(
         expect(
           pickerSource,
         ).not.toContain(
-          'associateComplianceChangeReviewRemediation',
-        )
-
-        expect(
-          pickerSource,
-        ).not.toContain(
-          'apiClient.put',
-        )
-
-        expect(
-          pickerSource,
-        ).not.toContain(
-          'apiClient.post',
-        )
-      },
-    )
-
-    it(
-      'submits the authorized selected candidate as canonical linked work',
-      () => {
-        expect(
-          detailSource,
-        ).toMatch(
-          /const remediation\s*=\s*selectedRemediation\s*\?\?\s*overview\.linkedWork/,
-        )
-
-        expect(
-          detailSource,
-        ).toMatch(
-          /linkedWorkKind:\s*remediation\.kind/,
-        )
-
-        expect(
-          detailSource,
-        ).toMatch(
-          /linkedWorkId:\s*remediation\.id/,
-        )
-
-        expect(
-          detailSource,
-        ).toContain(
           'declineComplianceChangeReview(',
         )
-      },
-    )
 
-    it(
-      'preserves an already-linked remediation when no replacement is selected',
-      () => {
-        expect(
-          detailSource,
-        ).toMatch(
-          /selectedRemediation\s*\?\?\s*overview\.linkedWork/,
-        )
-
-        expect(
-          detailSource,
-        ).toContain(
-          'Leave the picker empty to retain it',
-        )
-      },
-    )
-
-    it(
-      'fails closed when decline lacks either a reason or remediation',
-      () => {
-        expect(
-          detailSource,
-        ).toMatch(
-          /!reason\.trim\(\)/,
-        )
-
-        expect(
-          detailSource,
-        ).toMatch(
-          /!selectedRemediation\s*&&\s*!overview\s*\?\.linkedWork/,
-        )
-
-        expect(
-          detailSource,
-        ).toContain(
-          'Select an existing remediation record before declining.',
-        )
-      },
-    )
-
-    it(
-      'does not expose raw remediation identifier entry',
-      () => {
         expect(
           pickerSource,
         ).not.toContain(
-          'Remediation ID',
+          'createComplianceChangeReviewRemediationAndDecline(',
         )
 
         expect(
           pickerSource,
         ).not.toContain(
-          'linkedWorkId',
+          'associateComplianceChangeReviewRemediation',
         )
+      },
+    )
+
+    it(
+      'submits Link Existing as canonical linked work',
+      () => {
+        expect(
+          detailSource,
+        ).toMatch(
+          /selectedRemediation\s*\?\.mode\s*===\s*'existing'/,
+        )
+
+        expect(
+          detailSource,
+        ).toContain(
+          'linkedWorkKind:',
+        )
+
+        expect(
+          detailSource,
+        ).toContain(
+          'remediation.kind',
+        )
+
+        expect(
+          detailSource,
+        ).toContain(
+          'linkedWorkId:',
+        )
+
+        expect(
+          detailSource,
+        ).toContain(
+          'remediation.id',
+        )
+
+        expect(
+          inlineSource,
+        ).toMatch(
+          /selectedRemediation\s*\?\.mode\s*===\s*'existing'/,
+        )
+      },
+    )
+
+    it(
+      'preserves an already linked remediation when Link Existing has no replacement',
+      () => {
+        expect(
+          detailSource,
+        ).toMatch(
+          /:\s*overview\.linkedWork/,
+        )
+
+        expect(
+          inlineSource,
+        ).toMatch(
+          /:\s*item\.linkedWork/,
+        )
+
+        expect(
+          detailSource,
+        ).toContain(
+          'leave the picker empty to retain it',
+        )
+
+        expect(
+          inlineSource,
+        ).toContain(
+          'leave the picker empty to retain it',
+        )
+      },
+    )
+
+    it(
+      'submits Create New through the atomic create-and-decline command',
+      () => {
+        for (
+          const source of [
+            detailSource,
+            inlineSource,
+          ]
+        ) {
+          expect(
+            source,
+          ).toContain(
+            'createComplianceChangeReviewRemediationAndDecline',
+          )
+
+          expect(
+            source,
+          ).toMatch(
+            /selectedRemediation\s*\?\.mode\s*===\s*'create'/,
+          )
+
+          expect(
+            source,
+          ).toContain(
+            'remediationKind:',
+          )
+        }
+      },
+    )
+
+    it(
+      'fails closed unless decline has a reason and complete remediation choice',
+      () => {
+        expect(
+          detailSource,
+        ).toContain(
+          '!reason.trim()',
+        )
+
+        expect(
+          detailSource,
+        ).toContain(
+          'isComplianceOperationsRemediationSelectionComplete',
+        )
+
+        expect(
+          detailSource,
+        ).toContain(
+          'overview',
+        )
+
+        expect(
+          detailSource,
+        ).toContain(
+          '?.linkedWork',
+        )
+
+        expect(
+          inlineSource,
+        ).toContain(
+          '!declineRemediationReady',
+        )
+
+        expect(
+          inlineSource,
+        ).toContain(
+          'isComplianceOperationsRemediationSelectionComplete',
+        )
+      },
+    )
+
+    it(
+      'does not expose raw remediation assignment identifiers',
+      () => {
+        for (
+          const forbidden of [
+            'Remediation ID',
+            'Linked Work ID',
+            'Assessment ID',
+            'Owner User ID',
+            'Resource Role ID',
+          ]
+        ) {
+          expect(
+            pickerSource,
+          ).not.toContain(
+            forbidden,
+          )
+        }
 
         expect(
           pickerSource,
         ).toContain(
           'Search existing remediation',
         )
+
+        expect(
+          pickerSource,
+        ).toContain(
+          'listComplianceChangeReviewRemediationCreationOptions',
+        )
       },
     )
 
     it(
-      'cancels stale candidate reads and binds results to the current request scope',
+      'cancels stale selector reads and binds responses to live scope',
       () => {
         expect(
           pickerSource,

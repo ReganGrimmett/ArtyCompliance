@@ -2230,6 +2230,8 @@ export type ComplianceOperationsRemediationCandidatesResponse =
     categoryKey: ComplianceChangeReviewCategory
     availableKinds:
       readonly ComplianceOperationsRemediationCandidateKind[]
+    creatableKinds:
+      readonly ComplianceOperationsRemediationCandidateKind[]
     items:
       readonly ComplianceOperationsRemediationCandidate[]
   }>
@@ -2327,6 +2329,13 @@ function parseRemediationCandidatesResponse(
     !Array.isArray(
       value.availableKinds,
     ) ||
+    (
+      value.creatableKinds !==
+        undefined &&
+      !Array.isArray(
+        value.creatableKinds,
+      )
+    ) ||
     !Array.isArray(
       value.items,
     )
@@ -2357,6 +2366,21 @@ function parseRemediationCandidatesResponse(
             `availableKinds[${index}]`,
           ),
       ),
+    creatableKinds:
+      Array.isArray(
+        value.creatableKinds,
+      )
+        ? value.creatableKinds.map(
+            (
+              item,
+              index,
+            ) =>
+              remediationKind(
+                item,
+                `creatableKinds[${index}]`,
+              ),
+          )
+        : [],
     items:
       value.items.map(
         parseRemediationCandidate,
@@ -2364,6 +2388,421 @@ function parseRemediationCandidatesResponse(
   }
 }
 
+export type ComplianceOperationsRemediationCreationOptionKind =
+  | 'Assessment'
+  | 'User'
+  | 'ResourceRole'
+
+export type ComplianceOperationsRemediationCreationOption =
+  Readonly<{
+    kind:
+      ComplianceOperationsRemediationCreationOptionKind
+    id: string
+    displayName: string
+    detail: string | null
+    organizationId: string | null
+    organizationName: string | null
+  }>
+
+export type ComplianceOperationsRemediationCreationOptionsResponse =
+  Readonly<{
+    changeReviewId: string
+    categoryKey: ComplianceChangeReviewCategory
+    optionKind:
+      ComplianceOperationsRemediationCreationOptionKind
+    creatableKinds:
+      readonly ComplianceOperationsRemediationCandidateKind[]
+    items:
+      readonly ComplianceOperationsRemediationCreationOption[]
+  }>
+
+function remediationCreationOptionKind(
+  value: unknown,
+  field: string,
+): ComplianceOperationsRemediationCreationOptionKind {
+  const normalized =
+    requiredString(
+      value,
+      field,
+    )
+
+  if (
+    normalized !==
+      'Assessment' &&
+    normalized !==
+      'User' &&
+    normalized !==
+      'ResourceRole'
+  ) {
+    throw new Error(
+      `Change Review response field '${field}' is invalid.`,
+    )
+  }
+
+  return normalized
+}
+
+function optionalRemediationCreationText(
+  value: unknown,
+  field: string,
+) {
+  if (
+    value ===
+      null ||
+    value ===
+      undefined
+  ) {
+    return null
+  }
+
+  if (
+    typeof value !==
+      'string'
+  ) {
+    throw new Error(
+      `Change Review response field '${field}' is invalid.`,
+    )
+  }
+
+  const normalized =
+    value.trim()
+
+  return normalized ||
+    null
+}
+
+function parseRemediationCreationOption(
+  value: unknown,
+): ComplianceOperationsRemediationCreationOption {
+  if (!object(value)) {
+    throw new Error(
+      'Change Review remediation creation option is invalid.',
+    )
+  }
+
+  return {
+    kind:
+      remediationCreationOptionKind(
+        value.kind,
+        'kind',
+      ),
+    id:
+      requiredId(
+        value.id,
+        'id',
+      ),
+    displayName:
+      requiredString(
+        value.displayName,
+        'displayName',
+      ),
+    detail:
+      optionalRemediationCreationText(
+        value.detail,
+        'detail',
+      ),
+    organizationId:
+      optionalId(
+        value.organizationId,
+        'organizationId',
+      ),
+    organizationName:
+      optionalRemediationCreationText(
+        value.organizationName,
+        'organizationName',
+      ),
+  }
+}
+
+function parseRemediationCreationOptionsResponse(
+  value: unknown,
+): ComplianceOperationsRemediationCreationOptionsResponse {
+  if (
+    !object(value) ||
+    !Array.isArray(
+      value.creatableKinds,
+    ) ||
+    !Array.isArray(
+      value.items,
+    )
+  ) {
+    throw new Error(
+      'Change Review remediation creation options response is invalid.',
+    )
+  }
+
+  return {
+    changeReviewId:
+      requiredId(
+        value.changeReviewId,
+        'changeReviewId',
+      ),
+    categoryKey:
+      remediationCandidateCategory(
+        value.categoryKey,
+      ),
+    optionKind:
+      remediationCreationOptionKind(
+        value.optionKind,
+        'optionKind',
+      ),
+    creatableKinds:
+      value.creatableKinds.map(
+        (
+          item,
+          index,
+        ) =>
+          remediationKind(
+            item,
+            `creatableKinds[${index}]`,
+          ),
+      ),
+    items:
+      value.items.map(
+        parseRemediationCreationOption,
+      ),
+  }
+}
+
+export async function
+  listComplianceChangeReviewRemediationCreationOptions(
+    readScope:
+      () =>
+        ComplianceRequestScope
+        | null,
+    request: Readonly<{
+      changeReviewId: string
+      categoryKey: ComplianceChangeReviewCategory
+      optionKind:
+        ComplianceOperationsRemediationCreationOptionKind
+      search?: string
+      take?: number
+    }>,
+    signal?: AbortSignal,
+  ) {
+    const {
+      issued,
+      issuedKey,
+    } =
+      await authorizeOrganizationMutation(
+        readScope,
+        P.changeReviewsDecline,
+        request.categoryKey,
+        signal,
+      )
+
+    const params =
+      new URLSearchParams()
+
+    params.set(
+      'optionKind',
+      remediationCreationOptionKind(
+        request.optionKind,
+        'optionKind',
+      ),
+    )
+
+    const search =
+      request.search?.trim()
+
+    if (search) {
+      params.set(
+        'search',
+        search.slice(
+          0,
+          200,
+        ),
+      )
+    }
+
+    const take =
+      Math.max(
+        1,
+        Math.min(
+          50,
+          request.take ??
+            25,
+        ),
+      )
+
+    params.set(
+      'take',
+      String(
+        take,
+      ),
+    )
+
+    const response =
+      await apiClient.get<unknown>(
+        `${organizationMutationBase(
+          issued.target.id,
+        )}/${encodeURIComponent(
+          requiredId(
+            request.changeReviewId,
+            'changeReviewId',
+          ),
+        )}/remediation-creation-options?${params.toString()}`,
+        {
+          signal,
+        },
+      )
+
+    assertLiveScope(
+      readScope,
+      issuedKey,
+      signal,
+    )
+
+    const parsed =
+      parseRemediationCreationOptionsResponse(
+        response.data,
+      )
+
+    if (
+      parsed.changeReviewId !==
+        request.changeReviewId ||
+      parsed.categoryKey !==
+        request.categoryKey ||
+      parsed.optionKind !==
+        request.optionKind
+    ) {
+      throw new Error(
+        'Change Review remediation creation options do not match the requested record or selector kind.',
+      )
+    }
+
+    return parsed
+  }
+export type ComplianceOperationsChangeReviewTaskCreationInput =
+  Readonly<{
+    title: string
+    description?: string | null
+    priority?:
+      | 'Low'
+      | 'Normal'
+      | 'High'
+      | 'Critical'
+      | null
+    ownerUserId?: string | null
+    ownerResourceRoleDefinitionId?: string | null
+    startAtUtc?: string | null
+    dueAtUtc?: string | null
+  }>
+
+export type ComplianceOperationsChangeReviewFindingCreationInput =
+  Readonly<{
+    assessmentId: string
+    title: string
+    statement: string
+    findingTypeKey?: string | null
+    impact?: string | null
+    recommendation?: string | null
+    severityKey?: string | null
+  }>
+
+export type ComplianceOperationsChangeReviewPoamCreationInput =
+  Readonly<{
+    assessmentId: string
+    title: string
+    deficiency: string
+    remediationPlan: string
+    responsibleUserId?: string | null
+    responsibleParty?: string | null
+    targetCompletionDateUtc?: string | null
+  }>
+
+export type ComplianceOperationsChangeReviewCreateRemediationRequest =
+  Readonly<{
+    changeReviewId: string
+    categoryKey: ComplianceChangeReviewCategory
+    expectedConcurrencyToken: string
+    reason: string
+    remediationKind:
+      ComplianceOperationsRemediationCandidateKind
+    task?:
+      ComplianceOperationsChangeReviewTaskCreationInput
+      | null
+    finding?:
+      ComplianceOperationsChangeReviewFindingCreationInput
+      | null
+    poam?:
+      ComplianceOperationsChangeReviewPoamCreationInput
+      | null
+  }>
+
+export async function
+  createComplianceChangeReviewRemediationAndDecline(
+    readScope:
+      () =>
+        ComplianceRequestScope
+        | null,
+    request:
+      ComplianceOperationsChangeReviewCreateRemediationRequest,
+    signal?: AbortSignal,
+  ) {
+    const {
+      issued,
+      issuedKey,
+    } =
+      await authorizeOrganizationMutation(
+        readScope,
+        P.changeReviewsDecline,
+        request.categoryKey,
+        signal,
+      )
+
+    const remediationKindValue =
+      remediationKind(
+        request.remediationKind,
+        'remediationKind',
+      )
+
+    const response =
+      await apiClient.post<unknown>(
+        `${organizationMutationBase(
+          issued.target.id,
+        )}/${encodeURIComponent(
+          requiredId(
+            request.changeReviewId,
+            'changeReviewId',
+          ),
+        )}/decline/create-remediation`,
+        {
+          expectedConcurrencyToken:
+            requiredId(
+              request.expectedConcurrencyToken,
+              'expectedConcurrencyToken',
+            ),
+          reason:
+            normalizeReason(
+              request.reason,
+              true,
+            ),
+          remediationKind:
+            remediationKindValue,
+          task:
+            request.task ??
+            null,
+          finding:
+            request.finding ??
+            null,
+          poam:
+            request.poam ??
+            null,
+        },
+        {
+          signal,
+        },
+      )
+
+    assertLiveScope(
+      readScope,
+      issuedKey,
+      signal,
+    )
+
+    return response.data
+  }
 export async function
   listComplianceChangeReviewRemediationCandidates(
     readScope:

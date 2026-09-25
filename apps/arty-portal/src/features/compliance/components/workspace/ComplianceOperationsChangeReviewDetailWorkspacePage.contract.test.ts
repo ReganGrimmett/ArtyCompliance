@@ -142,12 +142,12 @@ describe(
     )
 
     it(
-      'requires an authorized candidate or existing remediation when decline is submitted',
+      'requires an existing remediation or complete Create New remediation when decline is submitted',
       () => {
         expect(
           source,
         ).toContain(
-          "Select an existing remediation record before declining.",
+          "Select an existing remediation or create a new remediation before declining.",
         )
         expect(
           source,

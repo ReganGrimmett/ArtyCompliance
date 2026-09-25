@@ -60,13 +60,39 @@ import {
   complianceChangeReviewReturnPath,
 } from '../../models/complianceOperationsChangeReviewWorkspaceModel'
 
-import ComplianceOperationsChangeReviewRemediationPicker, {
+import {
+  complianceChangeReviewAccessContextLabel,
+  complianceChangeReviewCategoryLabel,
+  complianceChangeReviewChangeTypeLabel,
+  complianceChangeReviewEventLabel,
+  complianceChangeReviewFieldLabel,
+  complianceChangeReviewRecipientKindLabel,
+  complianceChangeReviewRecipientResolutionLabel,
+  complianceChangeReviewSourceAuthorityLabel,
+  complianceChangeReviewSourceLabel,
+  complianceChangeReviewSubjectLabel,
+} from '../../models/complianceOperationsChangeReviewPresentationModel'
+
+import {
+  complianceChangeReviewActorOrganizationLabel,
+  complianceChangeReviewDecisionEvent,
+  complianceChangeReviewDecisionLabel,
+  complianceChangeReviewEventSummary,
+  complianceChangeReviewEventTransitionLabel,
+} from '../../models/complianceOperationsChangeReviewHistoryPresentationModel'
+
+import ComplianceOperationsChangeReviewRemediationPicker
+  from './ComplianceOperationsChangeReviewRemediationPicker'
+
+import {
+  isComplianceOperationsRemediationSelectionComplete,
   type ComplianceOperationsRemediationSelection,
-} from './ComplianceOperationsChangeReviewRemediationPicker'
+} from './ComplianceOperationsChangeReviewRemediationSelection'
 
 import {
   approveComplianceChangeReview,
   complianceChangeReviewErrorMessage,
+  createComplianceChangeReviewRemediationAndDecline,
   declineComplianceChangeReview,
   getComplianceOperationsChangeReviewDetail,
   manageComplianceChangeReviewSupportCase,
@@ -420,15 +446,21 @@ function SnapshotEvidence(
         <Field
           label="Source"
           value={
-            props.evidence
-              .sourceKey
+            complianceChangeReviewSourceLabel(
+              props.evidence
+                .sourceKey,
+            )
           }
         />
         <Field
           label="Source Authority"
           value={
-            props.evidence
-              .sourceAuthorityKey
+            complianceChangeReviewSourceAuthorityLabel(
+              props.evidence
+                .sourceKey,
+              props.evidence
+                .sourceAuthorityKey,
+            )
           }
         />
         <Field
@@ -530,7 +562,11 @@ function SnapshotEvidence(
                             700,
                         }}
                       >
-                        {key}
+                        {
+                          complianceChangeReviewFieldLabel(
+                            key,
+                          )
+                        }
                       </TableCell>
                       <TableCell>
                         {
@@ -613,7 +649,11 @@ function EventDetails(
                 'anywhere',
             }}
           >
-            {row.key}: {row.value}
+            {
+              complianceChangeReviewFieldLabel(
+                row.key,
+              )
+            }: {row.value}
           </Typography>
         ),
       )}
@@ -1079,13 +1119,71 @@ export default function
             break
 
           case 'decline': {
+            if (
+              selectedRemediation
+                ?.mode ===
+                'create'
+            ) {
+              if (
+                !isComplianceOperationsRemediationSelectionComplete(
+                  selectedRemediation,
+                )
+              ) {
+                throw new Error(
+                  'Complete the required remediation creation fields before declining.',
+                )
+              }
+
+              await createComplianceChangeReviewRemediationAndDecline(
+                readScope,
+                {
+                  changeReviewId:
+                    overview.id,
+                  categoryKey:
+                    overview.categoryKey,
+                  expectedConcurrencyToken:
+                    overview.concurrencyToken,
+                  reason,
+                  remediationKind:
+                    selectedRemediation
+                      .kind,
+                  task:
+                    selectedRemediation
+                      .kind ===
+                      'Task'
+                      ? selectedRemediation
+                          .task
+                      : null,
+                  finding:
+                    selectedRemediation
+                      .kind ===
+                      'Finding'
+                      ? selectedRemediation
+                          .finding
+                      : null,
+                  poam:
+                    selectedRemediation
+                      .kind ===
+                      'POAM'
+                      ? selectedRemediation
+                          .poam
+                      : null,
+                },
+              )
+
+              break
+            }
+
             const remediation =
-              selectedRemediation ??
-              overview.linkedWork
+              selectedRemediation
+                ?.mode ===
+                'existing'
+                ? selectedRemediation
+                : overview.linkedWork
 
             if (!remediation) {
               throw new Error(
-                'Select an existing remediation record before declining.',
+                'Select an existing remediation or create a new remediation before declining.',
               )
             }
 
@@ -1105,6 +1203,7 @@ export default function
                   remediation.id,
               },
             )
+
             break
           }
 
@@ -1193,6 +1292,19 @@ export default function
     detail?.overview ??
     null
 
+  /*
+   * STEP240OBR34C_CANONICAL_DECISION_EVENT
+   *
+   * Decision attribution remains anchored to the persisted approval
+   * or decline event. Do not infer actor context from current session
+   * state or from the current review status.
+   */
+  const decisionEvent =
+    detail
+      ? complianceChangeReviewDecisionEvent(
+          detail.events,
+        )
+      : null
   const subjectPath =
     overview
       ? buildComplianceChangeReviewSubjectPath(
@@ -1457,7 +1569,9 @@ export default function
 
                   <Chip
                     label={
-                      overview.categoryKey
+                      complianceChangeReviewCategoryLabel(
+                        overview.categoryKey,
+                      )
                     }
                     variant="outlined"
                   />
@@ -1475,13 +1589,17 @@ export default function
                   <Field
                     label="Change Type"
                     value={
-                      overview.changeType
+                      complianceChangeReviewChangeTypeLabel(
+                          overview.changeType,
+                        )
                     }
                   />
                   <Field
                     label="Subject Type"
                     value={
-                      overview.subjectObjectKind
+                      complianceChangeReviewSubjectLabel(
+                          overview.subjectObjectKind,
+                        )
                     }
                   />
                   <Field
@@ -1690,7 +1808,7 @@ export default function
                       severity="info"
                       variant="outlined"
                     >
-                      Decline requires an existing open Task, Finding, or POA&amp;M item. Select it in the governed decline dialog; raw identifier entry is not permitted.
+                      Decline requires a canonical remediation. Link an authorized open Task, Finding, or POA&amp;M item or create a new one in the governed decline dialog; raw identifier entry is not permitted.
                     </Alert>
                   )}
                 </Stack>
@@ -1774,11 +1892,41 @@ export default function
                     </Typography>
 
                     <Field
+                      label="Decision"
+                      value={
+                        complianceChangeReviewDecisionLabel(
+                          decisionEvent?.eventType ??
+                            null,
+                        )
+                      }
+                    />
+                    <Field
                       label="Decision Actor"
                       value={
                         displayUser(
                           detail.decisionActor,
                         )
+                      }
+                    />
+                    <Field
+                      label="Actor Organization"
+                      value={
+                        decisionEvent
+                          ? complianceChangeReviewActorOrganizationLabel(
+                              decisionEvent.accessPath,
+                            )
+                          : 'Not recorded'
+                      }
+                    />
+                    <Field
+                      label="Access Context"
+                      value={
+                        decisionEvent
+                          ? complianceChangeReviewAccessContextLabel(
+                              decisionEvent.accessPath,
+                              decisionEvent.designation,
+                            )
+                          : 'Not recorded'
                       }
                     />
                     <Field
@@ -1892,12 +2040,16 @@ export default function
                                 >
                                   <TableCell>
                                     {
-                                      recipient.principalKind
+                                      complianceChangeReviewRecipientKindLabel(
+                                        recipient.principalKind,
+                                      )
                                     }
                                   </TableCell>
                                   <TableCell>
                                     {
-                                      recipient.resolutionSource
+                                      complianceChangeReviewRecipientResolutionLabel(
+                                        recipient.resolutionSource,
+                                      )
                                     }
                                   </TableCell>
                                   <TableCell>
@@ -1935,6 +2087,14 @@ export default function
                   >
                     History
                   </Typography>
+
+                  <Alert
+                    severity="info"
+                    variant="outlined"
+                    aria-label="Canonical Change Review history"
+                  >
+                    Decision and lifecycle history is rendered from the persisted Change Review event stream. Actor identity remains permission-aware, while direct-member, provider-delegated, and system execution contexts remain distinct.
+                  </Alert>
 
                   {detail
                     .events
@@ -1980,7 +2140,9 @@ export default function
                                 }}
                               >
                                 {
-                                  event.eventType
+                                  complianceChangeReviewEventLabel(
+                                    event.eventType,
+                                  )
                                 }
                               </Typography>
                               <Typography
@@ -1997,10 +2159,65 @@ export default function
 
                             <Typography
                               variant="body2"
+                              color="text.secondary"
+                            >
+                              {
+                                complianceChangeReviewEventSummary(
+                                  event.eventType,
+                                  event.detailsJson,
+                                )
+                              }
+                            </Typography>
+
+                            {
+                              complianceChangeReviewEventTransitionLabel(
+                                event.detailsJson,
+                              ) && (
+                                <Chip
+                                  size="small"
+                                  variant="outlined"
+                                  label={
+                                    complianceChangeReviewEventTransitionLabel(
+                                      event.detailsJson,
+                                    )!
+                                  }
+                                  sx={{
+                                    alignSelf:
+                                      'flex-start',
+                                  }}
+                                />
+                              )
+                            }
+
+                            <Typography
+                              variant="body2"
                             >
                               Actor: {
                                 displayUser(
                                   event.actorUser,
+                                )
+                              }
+                            </Typography>
+
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                            >
+                              Context: {
+                                complianceChangeReviewAccessContextLabel(
+                                  event.accessPath,
+                                  event.designation,
+                                )
+                              }
+                            </Typography>
+
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                            >
+                              Actor Organization: {
+                                complianceChangeReviewActorOrganizationLabel(
+                                  event.accessPath,
                                 )
                               }
                             </Typography>
@@ -2042,7 +2259,12 @@ export default function
           closeAction
         }
         fullWidth
-        maxWidth="sm"
+        maxWidth={
+          actionKind ===
+            'decline'
+            ? 'md'
+            : 'sm'
+        }
       >
         <DialogTitle>
           {
@@ -2080,7 +2302,7 @@ export default function
                   severity="warning"
                   variant="outlined"
                 >
-                  Decline requires a reason and an authorized open remediation record. The backend revalidates subject authority, remediation-domain permission, lifecycle state, and archive state when the decision is submitted.
+                  Decline requires a reason plus a canonical remediation. Link an authorized open record or create a new Task, Finding, or POA&M. The backend revalidates subject authority, creation or link authority, lifecycle state, archive state, assignment authority, and concurrency before committing.
                 </Alert>
 
                 {overview
@@ -2089,11 +2311,14 @@ export default function
                     severity="info"
                     variant="outlined"
                   >
-                    This Change Review already has a linked {overview.linkedWork.kind} remediation. Leave the picker empty to retain it, or select a replacement while the review is still pending.
+                    This Change Review already has a linked {overview.linkedWork.kind} remediation. In Link Existing mode, leave the picker empty to retain it; otherwise select a replacement or create a new remediation.
                   </Alert>
                 )}
 
                 <ComplianceOperationsChangeReviewRemediationPicker
+                  key={
+                    `change-review-remediation:${recordKey}`
+                  }
                   readScope={
                     readScope
                   }
@@ -2252,10 +2477,15 @@ export default function
                   'decline' &&
                 (
                   !reason.trim() ||
-                  (
-                    !selectedRemediation &&
-                    !overview
-                      ?.linkedWork
+                  !(
+                    selectedRemediation
+                      ? isComplianceOperationsRemediationSelectionComplete(
+                          selectedRemediation,
+                        )
+                      : Boolean(
+                          overview
+                            ?.linkedWork,
+                        )
                   )
                 )
               )

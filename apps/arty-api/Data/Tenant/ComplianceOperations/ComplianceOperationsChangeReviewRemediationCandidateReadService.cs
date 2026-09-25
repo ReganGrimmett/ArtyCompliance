@@ -26,6 +26,7 @@ public sealed record
         Guid ChangeReviewId,
         string CategoryKey,
         IReadOnlyList<string> AvailableKinds,
+        IReadOnlyList<string> CreatableKinds,
         IReadOnlyList<
             ComplianceOperationsChangeReviewRemediationCandidate>
             Items);
@@ -164,6 +165,10 @@ public sealed class
         var availableKinds =
             new List<string>();
 
+
+        var creatableKinds =
+            new List<string>();
+
         var candidates =
             new List<
                 ComplianceOperationsChangeReviewRemediationCandidate>();
@@ -216,6 +221,49 @@ public sealed class
                     cancellationToken));
         }
 
+        /*
+         * Existing-remediation visibility and Create New authority are
+         * intentionally separate. A user may be permitted to link an
+         * existing canonical record without being permitted to create one.
+         *
+         * Creation also requires the corresponding read permission because
+         * the decline lifecycle immediately validates and links the new
+         * canonical remediation record.
+         */
+        if (
+            current.Permissions.Contains(
+                ArtyPermissions.Work.View) &&
+            current.Permissions.Contains(
+                ArtyPermissions.Work.Create))
+        {
+            creatableKinds.Add(
+                ComplianceOperationsLinkedWorkKinds
+                    .Task);
+        }
+
+        if (
+            current.Permissions.Contains(
+                ArtyPermissions.Finding.View) &&
+            current.Permissions.Contains(
+                ArtyPermissions.Finding.Create))
+        {
+            creatableKinds.Add(
+                ComplianceOperationsLinkedWorkKinds
+                    .Finding);
+        }
+
+        if (
+            current.Permissions.Contains(
+                ArtyPermissions.Poam.View) &&
+            current.Permissions.Contains(
+                ArtyPermissions.Poam.Create) &&
+            current.Permissions.Contains(
+                ArtyPermissions.Poam.Manage))
+        {
+            creatableKinds.Add(
+                ComplianceOperationsLinkedWorkKinds
+                    .Poam);
+        }
         var items =
             candidates
                 .OrderBy(
@@ -240,6 +288,7 @@ public sealed class
             review.Id,
             review.CategoryKey,
             availableKinds.ToArray(),
+            creatableKinds.ToArray(),
             items);
     }
 

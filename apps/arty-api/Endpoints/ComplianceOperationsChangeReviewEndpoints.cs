@@ -1,6 +1,9 @@
 using Arty.Api.Authorization;
 using Arty.Api.Data.Tenant;
 using Arty.Api.Data.Tenant.ComplianceOperations;
+using Arty.Api.Data.Tenant.Findings;
+using Arty.Api.Data.Tenant.Poam;
+using Arty.Api.Data.Tenant.WorkManagement;
 using Arty.Api.Services;
 using Arty.Api.Services.Authority;
 using Arty.Api.Services.ComplianceOperations;
@@ -34,6 +37,29 @@ public static class
         group.MapGet(
                 "/{changeReviewId:guid}/remediation-candidates",
                 ListRemediationCandidatesAsync)
+            .RequirePermission(
+                ArtyPermissions.ComplianceOperations
+                    .ChangeReviews.Decline);
+        group.MapGet(
+                "/{changeReviewId:guid}/remediation-creation-options",
+                ListRemediationCreationOptionsAsync)
+            .RequirePermission(
+                ArtyPermissions.ComplianceOperations
+                    .ChangeReviews.Decline);
+
+        /*
+         * Atomic Create New remediation + Decline.
+         *
+         * The existing /decline route remains the canonical path when
+         * linking an already existing Task, Finding, or POA&M item.
+         *
+         * This route creates canonical remediation under target
+         * authority and applies the decline decision in the same
+         * relational transaction.
+         */
+        group.MapPost(
+                "/{changeReviewId:guid}/decline/create-remediation",
+                CreateRemediationAndDeclineAsync)
             .RequirePermission(
                 ArtyPermissions.ComplianceOperations
                     .ChangeReviews.Decline);
@@ -319,6 +345,51 @@ public static class
     }
 
     private static Task<IResult>
+        ListRemediationCreationOptionsAsync(
+            Guid organizationId,
+            Guid changeReviewId,
+            string optionKind,
+            string? search,
+            int? take,
+            Arty.Api.Data.ArtyDbContext controlDb,
+            ComplianceOperationsAccessService
+                accessService,
+            TenantDbContextResolver resolver,
+            HttpContext http,
+            CancellationToken cancellationToken)
+    {
+        http.Response.Headers.CacheControl =
+            "no-store";
+
+        return ExecuteAuthorizedAsync(
+            organizationId,
+            ArtyPermissions.ComplianceOperations
+                .ChangeReviews.Decline,
+            accessService,
+            resolver,
+            (
+                db,
+                verifiedSecurity,
+                token) =>
+            {
+                var service =
+                    new
+                        ComplianceOperationsChangeReviewRemediationCreationSelectorService(
+                            controlDb,
+                            verifiedSecurity);
+
+                return service.ListAsync(
+                    db,
+                    organizationId,
+                    changeReviewId,
+                    optionKind,
+                    search,
+                    take ?? 25,
+                    token);
+            },
+            cancellationToken);
+    }
+    private static Task<IResult>
         BulkApproveAsync(
             Guid organizationId,
             BulkApproveComplianceChangeReviewsRequest request,
@@ -520,6 +591,149 @@ public static class
     }
 
     private static Task<IResult>
+        CreateRemediationAndDeclineAsync(
+            Guid organizationId,
+            Guid changeReviewId,
+            CreateComplianceChangeReviewRemediationAndDeclineRequest
+                request,
+            Arty.Api.Data.ArtyDbContext controlDb,
+            ComplianceOperationsAccessService
+                accessService,
+            TenantDbContextResolver resolver,
+            CancellationToken cancellationToken)
+    {
+        return ExecuteAuthorizedAsync(
+            organizationId,
+            ArtyPermissions.ComplianceOperations
+                .ChangeReviews.Decline,
+            accessService,
+            resolver,
+            async (
+                db,
+                verifiedSecurity,
+                token) =>
+            {
+                /*
+                 * Preserve the canonical Change Review security pattern:
+                 * all mutation services are constructed from the
+                 * security context revalidated by ExecuteAuthorizedAsync.
+                 */
+                var lifecycleService =
+                    new
+                        ComplianceOperationsChangeReviewLifecycleService(
+                            verifiedSecurity);
+
+                /*
+                 * STEP240OBR34EEBB1_ASSIGNMENT_AUTHORITY
+                 *
+                 * Owner/responsible-user IDs cross the tenant/control-plane
+                 * boundary. Validate them against live active memberships
+                 * before the canonical mutation service persists them.
+                 */
+                var assignmentAuthority =
+                    new
+                        ComplianceOperationsChangeReviewRemediationCreationSelectorService(
+                            controlDb,
+                            verifiedSecurity);
+
+                if (
+                    string.Equals(
+                        request.RemediationKind,
+                        ComplianceOperationsLinkedWorkKinds
+                            .Task,
+                        StringComparison.Ordinal))
+                {
+                    await assignmentAuthority
+                        .RequireAssignableUserAsync(
+                            db,
+                            organizationId,
+                            changeReviewId,
+                            ComplianceOperationsLinkedWorkKinds
+                                .Task,
+                            request.Task?
+                                .OwnerUserId,
+                            token);
+                }
+
+                if (
+                    string.Equals(
+                        request.RemediationKind,
+                        ComplianceOperationsLinkedWorkKinds
+                            .Poam,
+                        StringComparison.Ordinal))
+                {
+                    await assignmentAuthority
+                        .RequireAssignableUserAsync(
+                            db,
+                            organizationId,
+                            changeReviewId,
+                            ComplianceOperationsLinkedWorkKinds
+                                .Poam,
+                            request.Poam?
+                                .ResponsibleUserId,
+                            token);
+                }
+                var service =
+                    new
+                        ComplianceOperationsChangeReviewRemediationCreationService(
+                            verifiedSecurity,
+                            lifecycleService,
+                            new WorkManagementTenantService(
+                                verifiedSecurity),
+                            new FindingTenantService(
+                                verifiedSecurity),
+                            new PoamTenantService(
+                                verifiedSecurity));
+
+                return await service.CreateAndDeclineAsync(
+                    db,
+                    new
+                        CreateAndDeclineComplianceChangeReviewRemediationCommand(
+                            organizationId,
+                            changeReviewId,
+                            request.ExpectedConcurrencyToken,
+                            request.Reason,
+                            request.RemediationKind,
+                            request.Task is null
+                                ? null
+                                : new
+                                    ComplianceOperationsChangeReviewTaskCreationInput(
+                                        request.Task.Title,
+                                        request.Task.Description,
+                                        request.Task.Priority,
+                                        request.Task.OwnerUserId,
+                                        request.Task
+                                            .OwnerResourceRoleDefinitionId,
+                                        request.Task.StartAtUtc,
+                                        request.Task.DueAtUtc),
+                            request.Finding is null
+                                ? null
+                                : new
+                                    ComplianceOperationsChangeReviewFindingCreationInput(
+                                        request.Finding.AssessmentId,
+                                        request.Finding.Title,
+                                        request.Finding.Statement,
+                                        request.Finding.FindingTypeKey,
+                                        request.Finding.Impact,
+                                        request.Finding.Recommendation,
+                                        request.Finding.SeverityKey),
+                            request.Poam is null
+                                ? null
+                                : new
+                                    ComplianceOperationsChangeReviewPoamCreationInput(
+                                        request.Poam.AssessmentId,
+                                        request.Poam.Title,
+                                        request.Poam.Deficiency,
+                                        request.Poam.RemediationPlan,
+                                        request.Poam.ResponsibleUserId,
+                                        request.Poam.ResponsibleParty,
+                                        request.Poam
+                                            .TargetCompletionDateUtc)),
+                    token);
+            },
+            cancellationToken);
+    }
+    private static Task<IResult>
         DeclineAsync(
             Guid organizationId,
             Guid changeReviewId,
@@ -710,7 +924,63 @@ public static class
                 statusCode:
                     exception.StatusCode);
         }
-    }
+        /*
+         * STEP240OBR34EF_CANONICAL_REMEDIATION_FAILURE_MAPPING
+         *
+         * Canonical Task, Finding, and POA&M services own their
+         * validation, authorization, not-found, and concurrency
+         * semantics. Preserve those status codes and messages at
+         * the Change Review HTTP boundary rather than allowing
+         * expected domain rejection to escape as an unhandled 500.
+         */
+        catch (
+            WorkManagementTenantException
+                exception)
+        {
+            return Results.Json(
+                new
+                {
+                    error =
+                        exception.Message,
+
+                    code =
+                        "change-review.remediation.task.rejected"
+                },
+                statusCode:
+                    exception.StatusCode);
+        }
+        catch (
+            FindingTenantException
+                exception)
+        {
+            return Results.Json(
+                new
+                {
+                    error =
+                        exception.Message,
+
+                    code =
+                        "change-review.remediation.finding.rejected"
+                },
+                statusCode:
+                    exception.StatusCode);
+        }
+        catch (
+            PoamTenantException
+                exception)
+        {
+            return Results.Json(
+                new
+                {
+                    error =
+                        exception.Message,
+
+                    code =
+                        "change-review.remediation.poam.rejected"
+                },
+                statusCode:
+                    exception.StatusCode);
+        }    }
 
     private sealed class
         VerifiedCurrentSecurityContext
@@ -771,6 +1041,47 @@ public sealed record
         Guid ExpectedConcurrencyToken,
         string? Reason);
 
+public sealed record
+    CreateComplianceChangeReviewRemediationAndDeclineRequest(
+        Guid ExpectedConcurrencyToken,
+        string Reason,
+        string RemediationKind,
+        ComplianceChangeReviewTaskRemediationCreateRequest?
+            Task = null,
+        ComplianceChangeReviewFindingRemediationCreateRequest?
+            Finding = null,
+        ComplianceChangeReviewPoamRemediationCreateRequest?
+            Poam = null);
+
+public sealed record
+    ComplianceChangeReviewTaskRemediationCreateRequest(
+        string Title,
+        string? Description = null,
+        string? Priority = null,
+        Guid? OwnerUserId = null,
+        Guid? OwnerResourceRoleDefinitionId = null,
+        DateTime? StartAtUtc = null,
+        DateTime? DueAtUtc = null);
+
+public sealed record
+    ComplianceChangeReviewFindingRemediationCreateRequest(
+        Guid AssessmentId,
+        string Title,
+        string Statement,
+        string? FindingTypeKey = null,
+        string? Impact = null,
+        string? Recommendation = null,
+        string? SeverityKey = null);
+
+public sealed record
+    ComplianceChangeReviewPoamRemediationCreateRequest(
+        Guid AssessmentId,
+        string Title,
+        string Deficiency,
+        string RemediationPlan,
+        Guid? ResponsibleUserId = null,
+        string? ResponsibleParty = null,
+        DateTime? TargetCompletionDateUtc = null);
 public sealed record
     DeclineComplianceChangeReviewRequest(
         Guid ExpectedConcurrencyToken,
