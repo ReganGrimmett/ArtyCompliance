@@ -59,11 +59,9 @@ export function complianceWorkspaceNavigation(
   if (can(P.changeReviewsView))
     entries.push({ key: 'changes', label: 'Change Review Center',
       path: '/compliance/change-reviews', enabled: true })
-  // Explicit later-roadmap dependency: Batch H replaces the captured preview-only Tasks page.
-  // Do not mount taskWorkspacePreview or fabricate a production task queue.
   if (scope.permissions.includes(artyPermissions.workView))
-    entries.push({ key: 'tasks', label: 'Tasks / My Tasks', path: '/tasks', enabled: false,
-      unavailableReason: 'The canonical Tasks workspace is not available in this build.' })
+    entries.push({ key: 'tasks', label: 'Tasks / My Tasks',
+      path: '/compliance/tasks', enabled: true })
   if (scope.permissions.includes(artyPermissions.findingView) || scope.permissions.includes('poam.view'))
     entries.push({ key: 'findings', label: 'Findings / POA&M',
       path: scope.permissions.includes(artyPermissions.findingView) ? '/findings' : '/poam',
@@ -80,6 +78,7 @@ export function complianceWorkspaceNavigation(
 export function complianceNavigationSelected(entry: ComplianceNavigationEntry, pathname: string): boolean {
   if (entry.key === 'overview') return pathname === '/compliance' || pathname === '/compliance/'
   if (entry.key === 'findings') return within(pathname, '/findings') || within(pathname, '/poam')
+  if (entry.key === 'tasks') return within(pathname, '/compliance/tasks') || within(pathname, '/tasks')
   return within(pathname, entry.path.split('?')[0])
 }
 

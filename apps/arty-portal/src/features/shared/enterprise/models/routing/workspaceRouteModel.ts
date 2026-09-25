@@ -78,8 +78,8 @@ permission:"View",
 
 {
 id:"tasks",
-path:"/tasks",
-label:"Tasks",
+path:"/compliance/tasks",
+label:"Tasks / My Tasks",
 scope:"shared",
 permission:"View",
 },

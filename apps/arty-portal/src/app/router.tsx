@@ -44,6 +44,9 @@ import ComplianceOperationsChangeReviewDetailWorkspacePage from '../features/com
 import ComplianceOperationsScheduledReviewWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsScheduledReviewWorkspacePage'
 import ComplianceOperationsScheduledReviewDetailWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsScheduledReviewDetailWorkspacePage'
 import ComplianceOperationsSettingsWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsSettingsWorkspacePage'
+import TasksWorkspaceExperience from '../features/tasks/components/workspace/TasksWorkspaceExperience'
+import TaskWorkspaceExperience from '../features/tasks/components/workspace/TaskWorkspaceExperience'
+import LegacyTaskWorkspaceRedirect from '../features/tasks/components/workspace/LegacyTaskWorkspaceRedirect'
 import FindingsWorkspacePage from '../features/findings/components/workspace/FindingsWorkspacePage'
 import POAMWorkspacePage from '../features/poam/components/workspace/POAMWorkspacePage'
 import SSPWorkspacePage from '../features/ssp/components/workspace/SSPWorkspacePage'
@@ -328,6 +331,57 @@ export const router =
           ),
         },
 
+        {
+          path: 'compliance/tasks',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions.workView
+              }
+            >
+              <TasksWorkspaceExperience />
+            </PermissionRoute>
+          ),
+        },
+        {
+          path: 'compliance/tasks/:workItemId',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions.workView
+              }
+            >
+              <TaskWorkspaceExperience />
+            </PermissionRoute>
+          ),
+        },
+        {
+          path: 'tasks',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions.workView
+              }
+            >
+              <Navigate
+                to="/compliance/tasks"
+                replace
+              />
+            </PermissionRoute>
+          ),
+        },
+        {
+          path: 'tasks/:workItemId',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions.workView
+              }
+            >
+              <LegacyTaskWorkspaceRedirect />
+            </PermissionRoute>
+          ),
+        },
         {
           path: 'compliance/vulnerabilities',
           element: (

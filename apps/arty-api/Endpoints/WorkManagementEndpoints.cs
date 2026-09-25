@@ -286,6 +286,394 @@ group.MapPost(
             .RequirePermission(
                 ArtyPermissions.Work.Assign);
 
+        /*
+         * STEP240OBR35BB2BA_TASK_WORKSPACE_MUTATIONS
+         *
+         * Production Tasks / My Tasks writes use canonical Work
+         * Management mutations behind a scope-aware workspace
+         * authority boundary.
+         */
+        group.MapGet(
+            "/workspace/options/{kind}",
+            async (
+                Guid organizationId,
+                string kind,
+                string intent,
+                string? search,
+                int? take,
+                ArtyDbContext controlDb,
+                TenantDbContextResolver resolver,
+                ICurrentSecurityContext securityContext,
+                WorkManagementTenantService workManagement,
+                CancellationToken cancellationToken) =>
+            await ExecuteAsync(
+                async () =>
+                {
+                    await using var db =
+                        await resolver.CreateAsync(
+                            organizationId,
+                            cancellationToken);
+
+                    var workspace =
+                        new WorkManagementTaskWorkspaceMutationService(
+                            controlDb,
+                            securityContext,
+                            workManagement);
+
+                    return Results.Ok(
+                        await workspace.ListOptionsAsync(
+                            db,
+                            organizationId,
+                            kind,
+                            intent,
+                            search,
+                            take ?? 50,
+                            cancellationToken));
+                }))
+            .RequirePermission(
+                ArtyPermissions.Work.View);
+
+        group.MapPost(
+            "/workspace/items",
+            async (
+                Guid organizationId,
+                CreateWorkItemRequest request,
+                ArtyDbContext controlDb,
+                TenantDbContextResolver resolver,
+                ICurrentSecurityContext securityContext,
+                WorkManagementTenantService workManagement,
+                CancellationToken cancellationToken) =>
+            await ExecuteAsync(
+                async () =>
+                {
+                    await using var db =
+                        await resolver.CreateAsync(
+                            organizationId,
+                            cancellationToken);
+
+                    var workspace =
+                        new WorkManagementTaskWorkspaceMutationService(
+                            controlDb,
+                            securityContext,
+                            workManagement);
+
+                    return Results.Ok(
+                        await workspace.CreateAsync(
+                            db,
+                            organizationId,
+                            request,
+                            cancellationToken));
+                }))
+            .RequirePermission(
+                ArtyPermissions.Work.Create);
+
+        group.MapPut(
+            "/workspace/items/{workItemId:guid}",
+            async (
+                Guid organizationId,
+                Guid workItemId,
+                UpdateWorkItemRequest request,
+                ArtyDbContext controlDb,
+                TenantDbContextResolver resolver,
+                ICurrentSecurityContext securityContext,
+                WorkManagementTenantService workManagement,
+                CancellationToken cancellationToken) =>
+            await ExecuteAsync(
+                async () =>
+                {
+                    await using var db =
+                        await resolver.CreateAsync(
+                            organizationId,
+                            cancellationToken);
+
+                    var workspace =
+                        new WorkManagementTaskWorkspaceMutationService(
+                            controlDb,
+                            securityContext,
+                            workManagement);
+
+                    return Results.Ok(
+                        await workspace.UpdateAsync(
+                            db,
+                            organizationId,
+                            workItemId,
+                            request,
+                            cancellationToken));
+                }))
+            .RequirePermission(
+                ArtyPermissions.Work.Manage);
+
+        group.MapPost(
+            "/workspace/items/{workItemId:guid}/workflow",
+            async (
+                Guid organizationId,
+                Guid workItemId,
+                TransitionWorkItemRequest request,
+                ArtyDbContext controlDb,
+                TenantDbContextResolver resolver,
+                ICurrentSecurityContext securityContext,
+                WorkManagementTenantService workManagement,
+                CancellationToken cancellationToken) =>
+            await ExecuteAsync(
+                async () =>
+                {
+                    await using var db =
+                        await resolver.CreateAsync(
+                            organizationId,
+                            cancellationToken);
+
+                    var workspace =
+                        new WorkManagementTaskWorkspaceMutationService(
+                            controlDb,
+                            securityContext,
+                            workManagement);
+
+                    return Results.Ok(
+                        await workspace.TransitionAsync(
+                            db,
+                            organizationId,
+                            workItemId,
+                            request,
+                            cancellationToken));
+                }))
+            .RequirePermission(
+                ArtyPermissions.Work.Manage);
+
+        group.MapPost(
+            "/workspace/items/{workItemId:guid}/archive",
+            async (
+                Guid organizationId,
+                Guid workItemId,
+                ArchiveWorkItemRequest request,
+                ArtyDbContext controlDb,
+                TenantDbContextResolver resolver,
+                ICurrentSecurityContext securityContext,
+                WorkManagementTenantService workManagement,
+                CancellationToken cancellationToken) =>
+            await ExecuteAsync(
+                async () =>
+                {
+                    await using var db =
+                        await resolver.CreateAsync(
+                            organizationId,
+                            cancellationToken);
+
+                    var workspace =
+                        new WorkManagementTaskWorkspaceMutationService(
+                            controlDb,
+                            securityContext,
+                            workManagement);
+
+                    return Results.Ok(
+                        await workspace.ArchiveAsync(
+                            db,
+                            organizationId,
+                            workItemId,
+                            request,
+                            restore: false,
+                            cancellationToken));
+                }))
+            .RequirePermission(
+                ArtyPermissions.Work.Manage);
+
+        group.MapPost(
+            "/workspace/items/{workItemId:guid}/restore",
+            async (
+                Guid organizationId,
+                Guid workItemId,
+                ArchiveWorkItemRequest request,
+                ArtyDbContext controlDb,
+                TenantDbContextResolver resolver,
+                ICurrentSecurityContext securityContext,
+                WorkManagementTenantService workManagement,
+                CancellationToken cancellationToken) =>
+            await ExecuteAsync(
+                async () =>
+                {
+                    await using var db =
+                        await resolver.CreateAsync(
+                            organizationId,
+                            cancellationToken);
+
+                    var workspace =
+                        new WorkManagementTaskWorkspaceMutationService(
+                            controlDb,
+                            securityContext,
+                            workManagement);
+
+                    return Results.Ok(
+                        await workspace.ArchiveAsync(
+                            db,
+                            organizationId,
+                            workItemId,
+                            request,
+                            restore: true,
+                            cancellationToken));
+                }))
+            .RequirePermission(
+                ArtyPermissions.Work.Manage);
+
+        group.MapPost(
+            "/workspace/items/{workItemId:guid}/assignments",
+            async (
+                Guid organizationId,
+                Guid workItemId,
+                AssignWorkItemRequest request,
+                ArtyDbContext controlDb,
+                TenantDbContextResolver resolver,
+                ICurrentSecurityContext securityContext,
+                WorkManagementTenantService workManagement,
+                CancellationToken cancellationToken) =>
+            await ExecuteAsync(
+                async () =>
+                {
+                    await using var db =
+                        await resolver.CreateAsync(
+                            organizationId,
+                            cancellationToken);
+
+                    var workspace =
+                        new WorkManagementTaskWorkspaceMutationService(
+                            controlDb,
+                            securityContext,
+                            workManagement);
+
+                    return Results.Ok(
+                        await workspace.AssignAsync(
+                            db,
+                            organizationId,
+                            workItemId,
+                            request,
+                            cancellationToken));
+                }))
+            .RequirePermission(
+                ArtyPermissions.Work.Assign);
+
+        group.MapPost(
+            "/workspace/assignments/{assignmentId:guid}/end",
+            async (
+                Guid organizationId,
+                Guid assignmentId,
+                EndWorkItemAssignmentRequest request,
+                ArtyDbContext controlDb,
+                TenantDbContextResolver resolver,
+                ICurrentSecurityContext securityContext,
+                WorkManagementTenantService workManagement,
+                CancellationToken cancellationToken) =>
+            await ExecuteAsync(
+                async () =>
+                {
+                    await using var db =
+                        await resolver.CreateAsync(
+                            organizationId,
+                            cancellationToken);
+
+                    var workspace =
+                        new WorkManagementTaskWorkspaceMutationService(
+                            controlDb,
+                            securityContext,
+                            workManagement);
+
+                    await workspace.EndAssignmentAsync(
+                        db,
+                        organizationId,
+                        assignmentId,
+                        request,
+                        cancellationToken);
+
+                    return Results.NoContent();
+                }))
+            .RequirePermission(
+                ArtyPermissions.Work.Assign);
+        /*
+         * STEP240OBR35BB1_TASK_WORKSPACE_ENDPOINTS
+         *
+         * Workspace-grade reads are additive to the existing canonical
+         * Work Management CRUD API. Existing callers of /items remain
+         * backward compatible.
+         */
+        group.MapGet(
+            "/workspace/items",
+            async (
+                Guid organizationId,
+                string? search,
+                string? statuses,
+                string? priorities,
+                bool? assignedToMeOnly,
+                Guid? assessmentId,
+                bool? includeArchived,
+                int? page,
+                int? pageSize,
+                string? sort,
+                string? direction,
+                TenantDbContextResolver resolver,
+                ICurrentSecurityContext securityContext,
+                CancellationToken cancellationToken) =>
+            await ExecuteAsync(
+                async () =>
+                {
+                    await using var db =
+                        await resolver.CreateAsync(
+                            organizationId,
+                            cancellationToken);
+
+                    var workspace =
+                        new WorkManagementWorkspaceReadService(
+                            securityContext);
+
+                    return Results.Ok(
+                        await workspace.ListAsync(
+                            db,
+                            organizationId,
+                            new WorkItemWorkspaceQuery(
+                                search,
+                                statuses,
+                                priorities,
+                                assignedToMeOnly ??
+                                    false,
+                                assessmentId,
+                                includeArchived ??
+                                    false,
+                                page ??
+                                    1,
+                                pageSize ??
+                                    25,
+                                sort,
+                                direction),
+                            cancellationToken));
+                }))
+            .RequirePermission(
+                ArtyPermissions.Work.View);
+
+        group.MapGet(
+            "/workspace/items/{workItemId:guid}",
+            async (
+                Guid organizationId,
+                Guid workItemId,
+                TenantDbContextResolver resolver,
+                ICurrentSecurityContext securityContext,
+                CancellationToken cancellationToken) =>
+            await ExecuteAsync(
+                async () =>
+                {
+                    await using var db =
+                        await resolver.CreateAsync(
+                            organizationId,
+                            cancellationToken);
+
+                    var workspace =
+                        new WorkManagementWorkspaceReadService(
+                            securityContext);
+
+                    return Results.Ok(
+                        await workspace.GetAsync(
+                            db,
+                            organizationId,
+                            workItemId,
+                            cancellationToken));
+                }))
+            .RequirePermission(
+                ArtyPermissions.Work.View);
         group.MapGet(
             "/items",
             async (

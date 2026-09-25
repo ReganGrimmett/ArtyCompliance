@@ -75,8 +75,8 @@ permission:"View",
 
 {
 id:"tasks",
-label:"Tasks / My Work",
-route:"/tasks",
+label:"Tasks / My Tasks",
+route:"/compliance/tasks",
 scope:"shared",
 permission:"View",
 },

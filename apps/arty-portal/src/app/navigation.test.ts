@@ -47,6 +47,8 @@ describe(
               artyPermissions
                 .complianceWorkspaceView,
               artyPermissions
+                .workView,
+              artyPermissions
                 .reportView,
             ],
           ).map(

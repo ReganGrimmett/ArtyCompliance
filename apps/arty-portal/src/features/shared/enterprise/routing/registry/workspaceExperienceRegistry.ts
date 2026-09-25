@@ -59,8 +59,8 @@ permission:"View",
 
 {
 id:"tasks",
-route:"/tasks",
-label:"Tasks / My Work",
+route:"/compliance/tasks",
+label:"Tasks / My Tasks",
 scope:"shared",
 permission:"View",
 },

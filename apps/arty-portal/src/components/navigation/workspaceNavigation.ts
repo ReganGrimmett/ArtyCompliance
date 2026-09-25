@@ -24,8 +24,8 @@ export const workspaceNavigation:
         path: "/artifacts"
     },
     {
-        label: "Tasks / My Work",
-        path: "/tasks"
+        label: "Tasks / My Tasks",
+        path: "/compliance/tasks"
     },
     {
         label: "Findings / POA&M",

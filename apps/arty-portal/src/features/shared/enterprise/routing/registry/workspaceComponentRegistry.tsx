@@ -53,7 +53,7 @@ component:lazy(
 
 {
 id:"tasks",
-route:"/tasks",
+route:"/compliance/tasks",
 component:lazy(
 ()=>import("../../../../tasks/components/workspace/TasksWorkspaceExperience")
 ),

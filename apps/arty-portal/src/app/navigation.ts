@@ -77,7 +77,7 @@ const commonNavigation: readonly AppNavigationItem[] = [
   {
     label: 'Tasks / My Tasks',
     path: '/tasks',
-    permission: artyPermissions.assessmentView,
+    permission: artyPermissions.workView,
     icon: 'task',
   },
   {
