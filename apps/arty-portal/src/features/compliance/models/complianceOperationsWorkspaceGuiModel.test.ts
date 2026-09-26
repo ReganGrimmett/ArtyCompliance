@@ -36,10 +36,11 @@ describe('Batch C canonical workspace navigation and metric links', () => {
     expect(complianceWorkspaceNavigation(access(scope()), scope()).map(item => item.key))
       .toEqual(['overview', 'inventory', 'changes', 'tasks', 'findings', 'vulnerability', 'scheduled-reviews'])
   })
-  it('does not make the captured preview-only Tasks page a production destination', () => {
+  it('uses the canonical Tasks workspace as a production destination', () => {
     const item = complianceWorkspaceNavigation(access(scope()), scope()).find(entry => entry.key === 'tasks')!
-    expect(item.enabled).toBe(false)
-    expect(item.unavailableReason).toContain('not available')
+    expect(item.enabled).toBe(true)
+    expect(item.path).toBe('/compliance/tasks')
+    expect(item.unavailableReason).toBeUndefined()
   })
   it('uses work.view rather than assessment.view to present the Tasks dependency', () => {
     const current = { ...scope(), permissions: scope().permissions.filter(value => value !== 'work.view') }
@@ -51,9 +52,9 @@ describe('Batch C canonical workspace navigation and metric links', () => {
     expect(items.map(item => item.key)).toEqual(['inventory'])
     expect(new URLSearchParams(items[0].path.split('?')[1]).get('area')).toBe('devices')
   })
-  it('preserves existing Finding and POA&M deep links and selected navigation state', () => {
+  it('uses the canonical Findings and POA&M workspace while preserving legacy deep-link selection', () => {
     const item = complianceWorkspaceNavigation(access(scope()), scope()).find(entry => entry.key === 'findings')!
-    expect(item.path).toBe('/findings')
+    expect(item.path).toBe('/compliance/findings')
     expect(complianceNavigationSelected(item, '/findings/record')).toBe(true)
     expect(complianceNavigationSelected(item, '/poam')).toBe(true)
   })
@@ -67,9 +68,9 @@ describe('Batch C canonical workspace navigation and metric links', () => {
     expect(isComplianceOperationsLocation('/findings-malicious')).toBe(false)
     expect(isComplianceOperationsLocation('/compliance/inventory/users/record')).toBe(true)
   })
-  it('applies workspace banner policy to existing deep links and central workspace Settings', () => {
+  it('maps legacy deep links into canonical Compliance Operations workspaces', () => {
     expect(complianceBannerLocation('/findings/record')).toBe('/compliance/findings')
-    expect(complianceBannerLocation('/poam')).toBe('/compliance/poam')
+    expect(complianceBannerLocation('/poam')).toBe('/compliance/findings')
     expect(complianceBannerLocation('/settings/workspaces/compliance-operations')).toBe('/compliance/settings')
   })
   it('encodes the canonical operating-system filter without changing target coordinates', () => {

@@ -26,7 +26,9 @@ describe('Batch C shared GUI integration wiring', () => {
     expect(editor).toContain('props.configuration.pendingChangeBannerScope')
     expect(editor).toContain('disabled={!props.canManage}')
     expect(editor).toContain('saveComplianceSettingsEditorSection(')
-    expect(editor).toContain('requestComplianceWorkspaceRefresh(props.targetKind, props.targetId)')
+    expect(editor).toMatch(
+      /requestComplianceWorkspaceRefresh\(\s*props\.targetKind,\s*props\.targetId,\s*\)/,
+    )
   })
   it('never runs Manual Sync from an interval or a mount effect', () => {
     expect(provider).not.toContain('syncComplianceWorkspaceSource')

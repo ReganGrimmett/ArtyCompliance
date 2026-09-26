@@ -46,8 +46,8 @@ describe(
         )
         expect(
           source,
-        ).toContain(
-          "activeScope\n                ?.target\n                .kind ===\n                'Organization'",
+        ).toMatch(
+          /activeScope\s*\?\s*\.target\s*\.kind\s*===\s*'Organization'/,
         )
       },
     )

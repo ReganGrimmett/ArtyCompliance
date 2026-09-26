@@ -36,6 +36,7 @@ const other = '10000000-0000-0000-0000-000000000002'
 const user = '20000000-0000-0000-0000-000000000001'
 const now = '2026-09-22T12:00:00Z'
 const runId = '30000000-0000-0000-0000-000000000001'
+const grant = '40000000-0000-0000-0000-000000000001'
 let live: ComplianceRequestScope
 let root: Root | null = null
 let host: HTMLDivElement | null = null
@@ -45,6 +46,33 @@ function scope(id = target): ComplianceRequestScope {
     targetOrganizationId: id, actorOrganizationId: id, accessPath: 'DirectMember',
     designation: null, accessGrantId: null, permissions: [...Object.values(P), 'work.view', 'finding.view'] }
 }
+function providerSelfScope(): ComplianceRequestScope {
+  const current = scope(target)
+  return {
+    ...current,
+    sessionKey: 'session-provider-self',
+    target: {
+      kind: 'ProviderSelf',
+      id: target,
+    },
+  }
+}
+
+function delegatedScope(): ComplianceRequestScope {
+  return {
+    ...scope(target),
+    sessionKey: 'session-provider-delegated',
+    target: {
+      kind: 'Organization',
+      id: target,
+    },
+    actorOrganizationId: other,
+    accessPath: 'ProviderDelegated',
+    designation: 'Consultant',
+    accessGrantId: grant,
+  }
+}
+
 function access(current: ComplianceRequestScope): ComplianceAccess {
   return { scopeKey: complianceScopeKey(current)!, target: current.target,
     targetName: current.target.id === target ? 'Test organization' : 'Other organization',
@@ -107,8 +135,30 @@ async function render(node: ReactNode, mode: ArtyThemeMode, path = '/compliance/
     </ThemeProvider>)
   })
 }
+async function settleMuiTransitions() {
+  await new Promise<void>(
+    resolve => {
+      window.setTimeout(
+        resolve,
+        350,
+      )
+    },
+  )
+}
+
 async function click(name: string) {
-  await act(async () => { await userEvent.click(page.getByRole('button', { name, exact: true })) })
+  await act(async () => {
+    await userEvent.click(
+      page.getByRole(
+        'button',
+        {
+          name,
+          exact: true,
+        },
+      ),
+    )
+    await settleMuiTransitions()
+  })
 }
 beforeEach(() => {
   vi.resetAllMocks()
@@ -130,6 +180,126 @@ afterEach(async () => {
 
 for (const mode of ['light', 'dark'] as const) {
   describe(`Batch C workspace GUI in ${mode}`, () => {
+    it('binds ProviderSelf browser requests to the provider-owned target', async () => {
+      live = providerSelfScope()
+
+      expect(
+        complianceScopeKey(live),
+      ).not.toBeNull()
+
+      await render(
+        <ComplianceOperationsSourceHealthPanel />,
+        mode,
+      )
+
+      await expect.element(
+        page.getByText(
+          'Microsoft Entra',
+          {
+            exact: true,
+          },
+        ),
+      ).toBeVisible()
+
+      const requested =
+        (
+          transport.health.mock.calls[0][0] as
+            () => ComplianceRequestScope | null
+        )()!
+
+      expect(
+        requested.target.kind,
+      ).toBe(
+        'ProviderSelf',
+      )
+
+      expect(
+        requested.target.id,
+      ).toBe(
+        target,
+      )
+
+      expect(
+        requested.actorOrganizationId,
+      ).toBe(
+        target,
+      )
+
+      expect(
+        requested.accessPath,
+      ).toBe(
+        'DirectMember',
+      )
+
+      expect(
+        requested.accessGrantId,
+      ).toBeNull()
+    })
+
+    it('binds delegated browser requests to the target while preserving actor and grant identity', async () => {
+      live = delegatedScope()
+
+      expect(
+        complianceScopeKey(live),
+      ).not.toBeNull()
+
+      await render(
+        <ComplianceOperationsPendingChangeBanner />,
+        mode,
+      )
+
+      await expect.element(
+        page.getByText(
+          '3 changes requiring review',
+          {
+            exact: true,
+          },
+        ),
+      ).toBeVisible()
+
+      const requested =
+        (
+          transport.attention.mock.calls[0][0] as
+            () => ComplianceRequestScope | null
+        )()!
+
+      expect(
+        requested.target.kind,
+      ).toBe(
+        'Organization',
+      )
+
+      expect(
+        requested.target.id,
+      ).toBe(
+        target,
+      )
+
+      expect(
+        requested.actorOrganizationId,
+      ).toBe(
+        other,
+      )
+
+      expect(
+        requested.accessPath,
+      ).toBe(
+        'ProviderDelegated',
+      )
+
+      expect(
+        requested.designation,
+      ).toBe(
+        'Consultant',
+      )
+
+      expect(
+        requested.accessGrantId,
+      ).toBe(
+        grant,
+      )
+    })
+
     it('shows expanded pending category counts including Groups and Service Accounts', async () => {
       await render(<ComplianceOperationsPendingChangeBanner />, mode)
       await expect.element(page.getByText('3 changes requiring review', { exact: true })).toBeVisible()
@@ -210,10 +380,17 @@ for (const mode of ['light', 'dark'] as const) {
       await click('Sync Microsoft Entra')
       await expect.element(page.getByRole('dialog')).toBeVisible()
       const start = document.querySelector<HTMLButtonElement>('[role="dialog"] button[data-action-intent="sync"]')!
-      await act(async () => { start.click(); start.click() })
+      await act(async () => {
+        start.click()
+        start.click()
+        await settleMuiTransitions()
+      })
       expect(transport.sync).toHaveBeenCalledTimes(1)
       expect(window.sessionStorage.length).toBe(1)
-      await act(async () => { finish!(receipt()) })
+      await act(async () => {
+        finish!(receipt())
+        await settleMuiTransitions()
+      })
       await expect.poll(() => window.sessionStorage.length).toBe(0)
     })
     it('retains the same request identity for an explicit retry after an uncertain response', async () => {
@@ -243,7 +420,12 @@ for (const mode of ['light', 'dark'] as const) {
       await click('About Devices')
       await expect.element(page.getByRole('dialog')).toBeVisible()
       expect(host!.querySelector('output')!.textContent).toBe('/compliance')
-      await act(async () => { await userEvent.keyboard('{Escape}') })
+      await act(async () => {
+        await userEvent.keyboard(
+          '{Escape}',
+        )
+        await settleMuiTransitions()
+      })
       await expect.poll(() => document.querySelector('[role="dialog"]')).toBeNull()
       const action = host!.querySelector<HTMLButtonElement>('button[aria-label="Open Devices inventory"]')!
       await act(async () => { action.focus(); await userEvent.keyboard('{Enter}') })

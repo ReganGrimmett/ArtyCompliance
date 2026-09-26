@@ -29,7 +29,7 @@ export const workspaceNavigation:
     },
     {
         label: "Findings / POA&M",
-        path: "/compliance/compliance/findings"
+        path: "/compliance/findings"
     },
     {
         label: "Reporting & Analytics",

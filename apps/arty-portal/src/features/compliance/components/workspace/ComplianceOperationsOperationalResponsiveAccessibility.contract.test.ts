@@ -346,27 +346,27 @@ describe(
         expect(
           settings,
         ).toContain(
-          'aria-label="Compliance Operations workspace navigation"',
+          'aria-label="Compliance Operations settings sections"',
         )
 
         expect(settings).toMatch(
           /aria-current\s*=\s*\{\s*selectedKey\s*===\s*definition\.key\s*\?\s*'page'\s*:\s*undefined\s*\}/,
         )
         const settingsWorkspaceNavigation = settings.match(
-          /<Paper\s+component="nav"\s+aria-label="Compliance Operations workspace navigation"[\s\S]*?<\/Paper>/,
+          /<Paper[\s\S]*?component="nav"\s+aria-label="Compliance Operations settings sections"[\s\S]*?<\/Paper>/,
         )?.[0]
         expect(settingsWorkspaceNavigation).toBeDefined()
         expect(settingsWorkspaceNavigation).not.toMatch(/>\s*Settings\s*</)
 
         expect(
           settings,
-        ).toContain(
+        ).not.toContain(
           '/compliance/change-reviews',
         )
 
         expect(
           settings,
-        ).toContain(
+        ).not.toContain(
           '/compliance/scheduled-reviews',
         )
       },
@@ -395,8 +395,8 @@ describe(
 
         expect(
           settings,
-        ).toContain(
-          "lg:\n                    'column'",
+        ).toMatch(
+          /aria-label="Compliance Operations settings sections"[\s\S]*?direction=\{\{[\s\S]*?xs:\s*'row',[\s\S]*?lg:\s*'column'/,
         )
       },
     )
