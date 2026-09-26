@@ -745,8 +745,9 @@ public sealed partial class
                         normalizedKey,
 
                     GovernanceStatus =
-                        ComplianceOperationsSoftwareGovernanceStatuses
-                            .ReviewRequired,
+                        await ResolveNewSoftwareProductGovernanceStatusAsync(
+                            command.TargetOrganizationId,
+                            cancellationToken),
 
                     FirstObservedAtUtc =
                         observedAtUtc,
@@ -1494,8 +1495,9 @@ public sealed partial class
                         publisher,
 
                     GovernanceStatus =
-                        ComplianceOperationsSoftwareGovernanceStatuses
-                            .ReviewRequired,
+                        await ResolveNewSoftwareProductGovernanceStatusAsync(
+                            targetOrganizationId,
+                            cancellationToken),
 
                     FirstObservedAtUtc =
                         observedAtUtc,
@@ -1905,6 +1907,30 @@ public sealed partial class
         return binding.CanonicalObjectId.Value;
     }
 
+    /*
+     * ReviewNewProducts governs only the initial state assigned to a
+     * newly discovered canonical Software Product. It never rewrites
+     * an existing product governance decision or governance history.
+     */
+    private async Task<string>
+        ResolveNewSoftwareProductGovernanceStatusAsync(
+            Guid targetOrganizationId,
+            CancellationToken cancellationToken)
+    {
+        var rules =
+            await LoadComplianceOperationsSettingAsync<
+                ComplianceSoftwareRulesConfiguration>(
+                    targetOrganizationId,
+                    ComplianceOperationsSettingsSectionKeys
+                        .SoftwareRules,
+                    cancellationToken);
+
+        return rules.ReviewNewProducts
+            ? ComplianceOperationsSoftwareGovernanceStatuses
+                .ReviewRequired
+            : ComplianceOperationsSoftwareGovernanceStatuses
+                .Authorized;
+    }
     private async Task<T>
         LoadComplianceOperationsSettingAsync<T>(
             Guid targetOrganizationId,

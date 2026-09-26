@@ -140,36 +140,48 @@ describe(
 
         expect(
           source,
-        ).toContain(
-          "section:\n            key",
+        ).toMatch(
+          /setSearchParams\(\s*\{\s*section:\s*key,\s*\},\s*\{\s*replace:\s*true,/,
         )
       },
     )
 
     it(
-      'keeps Settings inside Compliance Operations navigation',
+      'uses the canonical Compliance Operations shell without duplicating workspace navigation',
       () => {
         expect(
           source,
         ).toContain(
-          "'/compliance'",
+          "navigate('/compliance')",
         )
 
         expect(
           source,
         ).toContain(
+          'aria-label="Compliance Operations settings sections"',
+        )
+
+        expect(
+          source,
+        ).not.toContain(
+          'aria-label="Compliance Operations workspace navigation"',
+        )
+
+        expect(
+          source,
+        ).not.toContain(
           "'/compliance/inventory'",
         )
 
         expect(
           source,
-        ).toContain(
+        ).not.toContain(
           "'/compliance/change-reviews'",
         )
 
         expect(
           source,
-        ).toContain(
+        ).not.toContain(
           "'/compliance/scheduled-reviews'",
         )
       },

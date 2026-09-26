@@ -67,6 +67,10 @@ type Props = {
   targetKind: string
   targetId: string
   section: ComplianceOperationsSettingsSection
+  onSaved?: (
+    section:
+      ComplianceOperationsSettingsSection,
+  ) => void
 }
 
 const operationalAreas = [
@@ -372,6 +376,7 @@ function PrincipalMultiPicker(
     kind: 'User' | 'Role'
     label: string
     value: PrincipalReference[]
+    replaceSelection?: boolean
     onChange: (
       value: PrincipalReference[],
     ) => void
@@ -404,6 +409,113 @@ function PrincipalMultiPicker(
         value.kind ===
         props.kind,
     )
+
+const selectedResolutionKey =
+    selected
+      .map(
+        keyForPrincipal,
+      )
+      .sort()
+      .join('|')
+
+  useEffect(
+    () => {
+      const selectedReferences =
+        props.value.filter(
+          value =>
+            value.kind ===
+            props.kind,
+        )
+
+      if (selectedReferences.length === 0) {
+        return
+      }
+
+      const controller =
+        new AbortController()
+
+      const expected =
+        new Set(
+          selectedReferences.map(
+            keyForPrincipal,
+          ),
+        )
+
+      void listComplianceSettingsPrincipalOptions(
+        props.targetKind,
+        props.targetId,
+        props.sectionKey,
+        props.kind,
+        '',
+        Math.min(
+          50,
+          Math.max(
+            1,
+            selectedReferences.length,
+          ),
+        ),
+        controller.signal,
+        selectedReferences.map(
+          value =>
+            value.id,
+        ),
+      )
+        .then(
+          resolved => {
+            if (
+              controller.signal.aborted
+            ) {
+              return
+            }
+
+            setLabels(
+              current => {
+                const updated = {
+                  ...current,
+                }
+
+                for (
+                  const item of
+                    resolved
+                ) {
+                  const key =
+                    `${item.kind}:` +
+                    `${item.organizationId}:` +
+                    item.id
+
+                  if (
+                    expected.has(
+                      key,
+                    )
+                  ) {
+                    updated[key] =
+                      item.displayName
+                  }
+                }
+
+                return updated
+              },
+            )
+          },
+        )
+        .catch(
+          () => {
+            // Preserve the non-identifying configured fallback label.
+          },
+        )
+
+      return () =>
+        controller.abort()
+    },
+    [
+      props.kind,
+      props.sectionKey,
+      props.targetId,
+      props.targetKind,
+      props.value,
+      selectedResolutionKey,
+    ],
+  )
 
   const searchOptions =
     async () => {
@@ -497,13 +609,15 @@ function PrincipalMultiPicker(
         )
 
       const currentKind =
-        selected.filter(
-          value =>
-            keyForPrincipal(
-              value,
-            ) !==
-            key,
-        )
+        props.replaceSelection
+          ? []
+          : selected.filter(
+              value =>
+                keyForPrincipal(
+                  value,
+                ) !==
+                key,
+            )
 
       props.onChange([
         ...otherKinds,
@@ -749,6 +863,7 @@ function PrincipalSinglePicker(
         props.label
       }
       value={selected}
+      replaceSelection={true}
       onChange={values =>
         props.onChange(
           values.find(
@@ -860,6 +975,95 @@ function InventoryMultiPicker(
     useState<string | null>(
       null,
     )
+
+const selectedResolutionKey =
+    [...props.value]
+      .sort()
+      .join('|')
+
+  useEffect(
+    () => {
+      if (
+        props.value.length === 0
+      ) {
+        return
+      }
+
+      const controller =
+        new AbortController()
+
+      const expected =
+        new Set(
+          props.value,
+        )
+
+      void listComplianceSettingsInventoryOptions(
+        props.targetKind,
+        props.targetId,
+        props.sectionKey,
+        props.kind,
+        '',
+        Math.min(
+          50,
+          Math.max(
+            1,
+            props.value.length,
+          ),
+        ),
+        controller.signal,
+        props.value,
+      )
+        .then(
+          resolved => {
+            if (
+              controller.signal.aborted
+            ) {
+              return
+            }
+
+            setLabels(
+              current => {
+                const updated = {
+                  ...current,
+                }
+
+                for (
+                  const item of
+                    resolved
+                ) {
+                  if (
+                    expected.has(
+                      item.id,
+                    )
+                  ) {
+                    updated[item.id] =
+                      item.displayName
+                  }
+                }
+
+                return updated
+              },
+            )
+          },
+        )
+        .catch(
+          () => {
+            // Preserve the non-identifying configured fallback label.
+          },
+        )
+
+      return () =>
+        controller.abort()
+    },
+    [
+      props.kind,
+      props.sectionKey,
+      props.targetId,
+      props.targetKind,
+      props.value,
+      selectedResolutionKey,
+    ],
+  )
 
   const searchOptions =
     async () => {
@@ -1152,6 +1356,80 @@ function SourceConnectionPicker(
         option.connectionVersionId ===
           props.connectionVersionId,
     )
+
+useEffect(
+    () => {
+      if (
+        !props.connectionId ||
+        !props.connectionVersionId
+      ) {
+        return
+      }
+
+      const controller =
+        new AbortController()
+
+      // Resolve persisted source connection without broad catalog enumeration.
+      void listComplianceSettingsSourceConnectionOptions(
+        props.targetKind,
+        props.targetId,
+        props.sectionKey,
+        '',
+        1,
+        controller.signal,
+        {
+          connectionId:
+            props.connectionId,
+
+          connectionVersionId:
+            props.connectionVersionId,
+        },
+      )
+        .then(
+          resolved => {
+            if (
+              controller.signal.aborted ||
+              resolved.length === 0
+            ) {
+              return
+            }
+
+            setOptions(
+              current => {
+                const next =
+                  resolved[0]
+
+                return [
+                  next,
+                  ...current.filter(
+                    item =>
+                      item.connectionId !==
+                        next.connectionId ||
+                      item.connectionVersionId !==
+                        next.connectionVersionId,
+                  ),
+                ]
+              },
+            )
+          },
+        )
+        .catch(
+          () => {
+            // Preserve the configured source connection fallback label.
+          },
+        )
+
+      return () =>
+        controller.abort()
+    },
+    [
+      props.connectionId,
+      props.connectionVersionId,
+      props.sectionKey,
+      props.targetId,
+      props.targetKind,
+    ],
+  )
 
   const searchOptions =
     async () => {
@@ -4357,7 +4635,15 @@ ComplianceOperationsSettingsStructuredEditor(
         setNotice(
           'Settings saved successfully.',
         )
-        requestComplianceWorkspaceRefresh(props.targetKind, props.targetId)
+
+        props.onSaved?.(
+          saved,
+        )
+
+        requestComplianceWorkspaceRefresh(
+          props.targetKind,
+          props.targetId,
+        )
       } catch (cause) {
         setError(
           complianceOperationsSettingsErrorMessage(

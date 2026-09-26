@@ -106,7 +106,8 @@ public sealed class
             string kind,
             string? search,
             int take,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            string? ids = null)
     {
         var definition =
             RequireSelectorSection(
@@ -127,7 +128,8 @@ public sealed class
                 cancellationToken);
 
         var normalizedKind =
-            kind?.Trim();
+            kind?.Trim() ??
+            string.Empty;
 
         if (
             !string.Equals(
@@ -147,6 +149,10 @@ public sealed class
         var normalizedSearch =
             NormalizeSearch(
                 search);
+
+        var exactIds =
+            NormalizeIds(
+                ids);
 
         ValidateTake(
             take);
@@ -169,6 +175,7 @@ public sealed class
                 await ListUsersAsync(
                     organizations,
                     normalizedSearch,
+                    exactIds,
                     take,
                     cancellationToken));
         }
@@ -179,6 +186,7 @@ public sealed class
             await ListRolesAsync(
                 organizations,
                 normalizedSearch,
+                exactIds,
                 take,
                 cancellationToken));
     }
@@ -191,7 +199,8 @@ public sealed class
             string kind,
             string? search,
             int take,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            string? ids = null)
     {
         var normalizedKind =
             kind?.Trim();
@@ -259,6 +268,10 @@ public sealed class
             NormalizeSearch(
                 search);
 
+        var exactIds =
+            NormalizeIds(
+                ids);
+
         ValidateTake(
             take);
 
@@ -281,6 +294,15 @@ public sealed class
                             value.TargetOrganizationId ==
                                 target.Id &&
                             !value.IsDeleted);
+
+            if (exactIds.Length > 0)
+            {
+                query =
+                    query.Where(
+                        value =>
+                            exactIds.Contains(
+                                value.Id));
+            }
 
             if (normalizedSearch is not null)
             {
@@ -350,6 +372,15 @@ public sealed class
                             target.Id &&
                         !value.IsDeleted);
 
+        if (exactIds.Length > 0)
+        {
+            deviceQuery =
+                deviceQuery.Where(
+                    value =>
+                        exactIds.Contains(
+                            value.Id));
+        }
+
         if (normalizedSearch is not null)
         {
             deviceQuery =
@@ -416,7 +447,9 @@ public sealed class
             string sectionKey,
             string? search,
             int take,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            Guid? connectionId = null,
+            Guid? connectionVersionId = null)
     {
         var definition =
             RequireSelectorSection(
@@ -425,6 +458,17 @@ public sealed class
                     ComplianceOperationsSettingsSectionKeys
                         .DataSources
                 ]);
+
+        if (
+            connectionId.HasValue !=
+                connectionVersionId.HasValue ||
+            connectionId == Guid.Empty ||
+            connectionVersionId == Guid.Empty)
+        {
+            throw Validation(
+                "compliance.settings.selector.connection_identity_incomplete",
+                "Connection and connection version must be supplied together.");
+        }
 
         var initialAccess =
             await RequireManageAsync(
@@ -465,6 +509,19 @@ public sealed class
                         value.Connection
                             .CurrentPublishedVersionNumber ==
                             value.VersionNumber);
+
+        if (
+            connectionId.HasValue &&
+            connectionVersionId.HasValue)
+        {
+            query =
+                query.Where(
+                    value =>
+                        value.ArtimationConnectionId ==
+                            connectionId.Value &&
+                        value.Id ==
+                            connectionVersionId.Value);
+        }
 
         if (normalizedSearch is not null)
         {
@@ -564,6 +621,7 @@ public sealed class
             IReadOnlyList<
                 AllowedOrganization> organizations,
             string? search,
+            IReadOnlyCollection<Guid> exactIds,
             int take,
             CancellationToken cancellationToken)
     {
@@ -583,6 +641,22 @@ public sealed class
                             value.OrganizationId) &&
                         value.Organization.IsActive &&
                         value.User.IsActive);
+
+        if (exactIds.Count > 0)
+        {
+            var exactUserIds =
+                exactIds
+                    .Select(
+                        value =>
+                            value.ToString("D"))
+                    .ToArray();
+
+            query =
+                query.Where(
+                    value =>
+                        exactUserIds.Contains(
+                            value.UserId));
+        }
 
         if (search is not null)
         {
@@ -680,6 +754,7 @@ public sealed class
             IReadOnlyList<
                 AllowedOrganization> organizations,
             string? search,
+            IReadOnlyCollection<Guid> exactIds,
             int take,
             CancellationToken cancellationToken)
     {
@@ -690,6 +765,18 @@ public sealed class
                     value =>
                         value.Scope ==
                             "Organization");
+
+        if (exactIds.Count > 0)
+        {
+            var exactRoleIds =
+                exactIds.ToArray();
+
+            query =
+                query.Where(
+                    value =>
+                        exactRoleIds.Contains(
+                            value.Id));
+        }
 
         if (search is not null)
         {
@@ -849,6 +936,54 @@ public sealed class
         return definition;
     }
 
+    private static Guid[]
+        NormalizeIds(
+            string? ids)
+    {
+        if (
+            string.IsNullOrWhiteSpace(
+                ids))
+        {
+            return [];
+        }
+
+        var values =
+            ids.Split(
+                ',',
+                StringSplitOptions.RemoveEmptyEntries |
+                StringSplitOptions.TrimEntries);
+
+        if (
+            values.Length >
+                MaximumTake)
+        {
+            throw Validation(
+                "compliance.settings.selector.ids_invalid",
+                $"Settings selector exact IDs cannot exceed {MaximumTake} values.");
+        }
+
+        var result =
+            new HashSet<Guid>();
+
+        foreach (var value in values)
+        {
+            if (
+                !Guid.TryParse(
+                    value,
+                    out var id) ||
+                id == Guid.Empty)
+            {
+                throw Validation(
+                    "compliance.settings.selector.ids_invalid",
+                    "Settings selector exact IDs must contain valid non-empty GUID values.");
+            }
+
+            result.Add(
+                id);
+        }
+
+        return result.ToArray();
+    }
     private static string?
         NormalizeSearch(
             string? search)

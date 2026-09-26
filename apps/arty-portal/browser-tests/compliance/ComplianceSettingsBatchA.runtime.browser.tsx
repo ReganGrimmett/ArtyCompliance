@@ -30,6 +30,16 @@ async function render(node: ReactNode, mode: ArtyThemeMode) {
   })
 }
 
+async function settleMuiTransitions() {
+  await new Promise<void>(
+    resolve => {
+      window.setTimeout(
+        resolve,
+        350,
+      )
+    },
+  )
+}
 afterEach(async () => {
   await act(async () => root?.unmount())
   host?.remove()
@@ -63,10 +73,14 @@ for (const mode of ['light', 'dark'] as const) {
       await act(async () => {
         trigger.focus()
         await userEvent.keyboard('{Enter}')
+        await settleMuiTransitions()
       })
       await expect.element(page.getByRole('dialog')).toBeVisible()
       await expect.element(page.getByText('Example', { exact: true })).toBeVisible()
-      await act(async () => { await userEvent.keyboard('{Escape}') })
+      await act(async () => {
+        await userEvent.keyboard('{Escape}')
+        await settleMuiTransitions()
+      })
       await expect.poll(() => document.querySelector('[role="dialog"]')).toBeNull()
       await expect.poll(() => document.activeElement === trigger).toBe(true)
     })

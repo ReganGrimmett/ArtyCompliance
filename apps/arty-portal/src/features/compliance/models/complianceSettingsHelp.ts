@@ -100,9 +100,9 @@ export const complianceSettingsHelp: Readonly<Record<ComplianceSettingsSectionKe
     description: 'Configure the supported relationship between operations and assessments.',
     controls: 'The available assessment integration mode.',
     scope,
-    expectedBehavior: 'The selected mode controls the supported integration behavior.',
+    expectedBehavior: 'Assessment integration is manual in the current Compliance Operations scope; this setting does not start background synchronization or automatic Assessment mutation.',
     example: 'Use the available manual integration mode when assessment imports require a deliberate action.',
-    consequence: 'This setting is not permission to rewrite prior assessment evidence.',
+    consequence: 'Unsupported automatic modes cannot be enabled here. Assessment imports remain deliberate authorized actions and this setting cannot rewrite prior assessment evidence.',
   },
   'data-sources': {
     name: 'Data Sources',

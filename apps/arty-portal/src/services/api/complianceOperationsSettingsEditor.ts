@@ -81,6 +81,7 @@ function settingsSectionPath(
 function selectorQuery(
   search: string,
   take: number,
+  ids: readonly string[] = [],
 ) {
   const params =
     new URLSearchParams()
@@ -110,6 +111,31 @@ function selectorQuery(
       ),
     ),
   )
+
+  const exactIds =
+    Array.from(
+      new Set(
+        ids
+          .map(
+            value =>
+              value.trim(),
+          )
+          .filter(
+            Boolean,
+          ),
+      ),
+    )
+      .slice(
+        0,
+        50,
+      )
+
+  if (exactIds.length > 0) {
+    params.set(
+      'ids',
+      exactIds.join(','),
+    )
+  }
 
   return params
 }
@@ -198,11 +224,13 @@ export async function listComplianceSettingsPrincipalOptions(
   search = '',
   take = 25,
   signal?: AbortSignal,
+  ids: readonly string[] = [],
 ): Promise<ComplianceSettingsPrincipalOption[]> {
   const params =
     selectorQuery(
       search,
       take,
+      ids,
     )
 
   params.set(
@@ -249,11 +277,13 @@ export async function listComplianceSettingsInventoryOptions(
   search = '',
   take = 25,
   signal?: AbortSignal,
+  ids: readonly string[] = [],
 ): Promise<ComplianceSettingsInventoryOption[]> {
   const params =
     selectorQuery(
       search,
       take,
+      ids,
     )
 
   params.set(
@@ -299,12 +329,28 @@ export async function listComplianceSettingsSourceConnectionOptions(
   search = '',
   take = 25,
   signal?: AbortSignal,
+  exact?: Readonly<{
+    connectionId: string
+    connectionVersionId: string
+  }>,
 ): Promise<ComplianceSettingsSourceConnectionOption[]> {
   const params =
     selectorQuery(
       search,
       take,
     )
+
+  if (exact) {
+    params.set(
+      'connectionId',
+      exact.connectionId,
+    )
+
+    params.set(
+      'connectionVersionId',
+      exact.connectionVersionId,
+    )
+  }
 
   const response =
     await apiClient.get<SourceConnectionSelectorResponse>(

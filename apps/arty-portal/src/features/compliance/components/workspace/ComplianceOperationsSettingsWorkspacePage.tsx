@@ -587,6 +587,51 @@ export default function
         )
       : null
 
+  const onSectionSaved =
+    useCallback(
+      (
+        saved:
+          ComplianceOperationsSettingsSection,
+      ) => {
+        if (!activeScopeKey) {
+          return
+        }
+
+        setBundleState(
+          current => {
+            if (
+              !current ||
+              current.scopeKey !==
+                activeScopeKey
+            ) {
+              return current
+            }
+
+            return {
+              scopeKey:
+                current.scopeKey,
+
+              value: {
+                ...current.value,
+
+                sections:
+                  current.value.sections.map(
+                    section =>
+                      section.sectionKey ===
+                        saved.sectionKey
+                        ? saved
+                        : section,
+                  ),
+              },
+            }
+          },
+        )
+      },
+      [
+        activeScopeKey,
+      ],
+    )
+
   const selectSection =
     (
       key:
@@ -725,81 +770,6 @@ export default function
             </ArtyActionButton>
           </Stack>
         </Stack>
-
-        <Paper
-          component="nav"
-          aria-label="Compliance Operations workspace navigation"
-          variant="outlined"
-          sx={{
-            position:
-              'sticky',
-            top:
-              72,
-            zIndex:
-              5,
-            px:
-              1,
-            py:
-              1,
-            bgcolor:
-              'background.paper',
-          }}
-        >
-          <Stack
-            direction="row"
-            spacing={1}
-            useFlexGap
-            sx={{
-              flexWrap:
-                'wrap',
-              '& > .MuiButton-root': {
-                minHeight:
-                  40,
-              },
-            }}
-          >
-            <ArtyActionButton intent="navigate"
-              onClick={() =>
-                navigate(
-                  '/compliance',
-                )
-              }
-            >
-              Overview
-            </ArtyActionButton>
-
-            <ArtyActionButton intent="navigate"
-              onClick={() =>
-                navigate(
-                  '/compliance/inventory',
-                )
-              }
-            >
-              Asset Inventory
-            </ArtyActionButton>
-
-            <ArtyActionButton intent="navigate"
-              onClick={() =>
-                navigate(
-                  '/compliance/change-reviews',
-                )
-              }
-            >
-              Change Review Center
-            </ArtyActionButton>
-
-            <ArtyActionButton intent="navigate"
-              onClick={() =>
-                navigate(
-                  '/compliance/scheduled-reviews',
-                )
-              }
-            >
-              Scheduled Review Center
-            </ArtyActionButton>
-
-          </Stack>
-        </Paper>
 
         {!activeScopeKey && (
           <Alert
@@ -974,6 +944,7 @@ export default function
                     targetKind={bundle!.targetKind}
                     targetId={bundle!.targetId}
                     section={selectedSection}
+                    onSaved={onSectionSaved}
                   />
                 ) : (
                   <SectionSummary

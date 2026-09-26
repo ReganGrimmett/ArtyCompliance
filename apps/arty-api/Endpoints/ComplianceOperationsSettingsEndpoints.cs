@@ -124,6 +124,7 @@ public static class ComplianceOperationsSettingsEndpoints
             string sectionKey,
             string kind,
             string? search,
+            string? ids,
             int? take,
             ArtyDbContext controlDb,
             ComplianceOperationsAccessService accessService,
@@ -150,7 +151,8 @@ public static class ComplianceOperationsSettingsEndpoints
                     kind,
                     search,
                     take ?? 25,
-                    cancellationToken));
+                    cancellationToken,
+                    ids));
     }
 
     private static async Task<IResult>
@@ -160,6 +162,7 @@ public static class ComplianceOperationsSettingsEndpoints
             string sectionKey,
             string kind,
             string? search,
+            string? ids,
             int? take,
             ArtyDbContext controlDb,
             ComplianceOperationsAccessService accessService,
@@ -186,7 +189,8 @@ public static class ComplianceOperationsSettingsEndpoints
                     kind,
                     search,
                     take ?? 25,
-                    cancellationToken));
+                    cancellationToken,
+                    ids));
     }
 
     private static async Task<IResult>
@@ -195,6 +199,8 @@ public static class ComplianceOperationsSettingsEndpoints
             Guid targetId,
             string sectionKey,
             string? search,
+            Guid? connectionId,
+            Guid? connectionVersionId,
             int? take,
             ArtyDbContext controlDb,
             ComplianceOperationsAccessService accessService,
@@ -220,7 +226,9 @@ public static class ComplianceOperationsSettingsEndpoints
                     sectionKey,
                     search,
                     take ?? 25,
-                    cancellationToken));
+                    cancellationToken,
+                    connectionId,
+                    connectionVersionId));
     }
 
     private static async Task<IResult> UpdateSectionAsync(
