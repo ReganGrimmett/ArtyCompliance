@@ -27,7 +27,7 @@ export function isComplianceOperationsLocation(pathname: string): boolean {
 export function complianceBannerLocation(pathname: string): string {
   if (within(pathname, '/compliance')) return pathname
   if (within(pathname, '/findings')) return '/compliance/findings'
-  if (within(pathname, '/poam')) return '/compliance/poam'
+  if (within(pathname, '/poam')) return '/compliance/findings'
   if (within(pathname, '/tasks')) return '/compliance/tasks'
   if (pathname === '/settings/workspaces/compliance-operations') return '/compliance/settings'
   return pathname
@@ -62,9 +62,9 @@ export function complianceWorkspaceNavigation(
   if (scope.permissions.includes(artyPermissions.workView))
     entries.push({ key: 'tasks', label: 'Tasks / My Tasks',
       path: '/compliance/tasks', enabled: true })
-  if (scope.permissions.includes(artyPermissions.findingView) || scope.permissions.includes('poam.view'))
+  if (scope.permissions.includes(artyPermissions.findingView) || scope.permissions.includes(artyPermissions.poamView))
     entries.push({ key: 'findings', label: 'Findings / POA&M',
-      path: scope.permissions.includes(artyPermissions.findingView) ? '/findings' : '/poam',
+      path: '/compliance/findings',
       enabled: true })
   if (can(P.vulnerabilityViewShell))
     entries.push({ key: 'vulnerability', label: 'Vulnerability Management',
@@ -77,7 +77,7 @@ export function complianceWorkspaceNavigation(
 
 export function complianceNavigationSelected(entry: ComplianceNavigationEntry, pathname: string): boolean {
   if (entry.key === 'overview') return pathname === '/compliance' || pathname === '/compliance/'
-  if (entry.key === 'findings') return within(pathname, '/findings') || within(pathname, '/poam')
+  if (entry.key === 'findings') return within(pathname, '/compliance/findings') || within(pathname, '/findings') || within(pathname, '/poam')
   if (entry.key === 'tasks') return within(pathname, '/compliance/tasks') || within(pathname, '/tasks')
   return within(pathname, entry.path.split('?')[0])
 }

@@ -51,7 +51,7 @@ permission:"View",
 
 {
 id:"findings",
-route:"/findings",
+route:"/compliance/compliance/findings",
 label:"Findings / POA&M",
 scope:"shared",
 permission:"View",

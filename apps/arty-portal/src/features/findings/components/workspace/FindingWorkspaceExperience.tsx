@@ -2,7 +2,7 @@ import {
   useEffect,
   useMemo,
   useState,
-} from "react"
+} from 'react'
 
 import {
   Alert,
@@ -11,297 +11,398 @@ import {
   CardContent,
   Checkbox,
   FormControlLabel,
+  MenuItem,
   Stack,
   TablePagination,
   TextField,
   Typography,
-} from "@mui/material"
+} from '@mui/material'
 
 import {
   useNavigate,
-} from "react-router-dom"
+} from 'react-router-dom'
 
 import {
-  useArtySession,
-} from "../../../../auth/ArtySessionContext"
+  artyPermissions,
+} from '../../../../auth/permissions'
 
 import {
   getFindingInventory,
-  getFindingsWorkspace,
+  getFindingWorkspaceSummary,
   type FindingInventoryItem,
   type FindingInventoryResponse,
   type FindingInventorySort,
-  type FindingWorkspaceReadModel,
+  type FindingWorkspaceSummary,
   type InventorySortDirection,
-} from "../../../../services/api/findingsWorkspace"
+} from '../../../../services/api/findingsWorkspace'
 
-import EnterpriseWorkspaceLayout from "../../../shared/enterprise/components/EnterpriseWorkspaceLayout"
-import InteractiveWorkspaceTable from "../../../shared/enterprise/components/InteractiveWorkspaceTable"
-import WorkspaceBoundaryGuard from "../../../shared/enterprise/components/WorkspaceBoundaryGuard"
-import WorkspaceSavedViewSelector from "../../../shared/enterprise/components/WorkspaceSavedViewSelector"
-import WorkspaceSearchToolbar from "../../../shared/enterprise/components/WorkspaceSearchToolbar"
+import EnterpriseWorkspaceLayout
+  from '../../../shared/enterprise/components/EnterpriseWorkspaceLayout'
+
+import InteractiveWorkspaceTable
+  from '../../../shared/enterprise/components/InteractiveWorkspaceTable'
+
+import WorkspaceSearchToolbar
+  from '../../../shared/enterprise/components/WorkspaceSearchToolbar'
 
 import type {
   WorkspaceTableColumn,
-} from "../../../shared/enterprise/models/workspaceTableModel"
+} from '../../../shared/enterprise/models/workspaceTableModel'
 
-import FindingRiskSummaryCards from "../FindingRiskSummaryCards"
+import {
+  useComplianceWorkspace,
+} from '../../../compliance/context/ComplianceOperationsWorkspaceContext'
 
+type FindingGroupBy =
+  | 'none'
+  | 'status'
+  | 'severity'
+  | 'assessment'
+  | 'type'
 
-type FindingViewPreset = {
-  id:string
-  name:string
-  status?:string
-  severity?:string
-}
-
-
-const findingViews:
-FindingViewPreset[] =
-[
+const findingColumns:
+WorkspaceTableColumn<FindingInventoryItem>[] = [
   {
-    id:"open",
-    name:"Open Findings",
-    status:"Open",
+    field:
+      'reference',
+    label:
+      'Reference',
+    sortable:
+      true,
+    width:
+      130,
+    getValue:
+      row =>
+        row.referenceCode,
   },
   {
-    id:"critical",
-    name:"Critical Findings",
-    severity:"Critical",
+    field:
+      'title',
+    label:
+      'Finding',
+    sortable:
+      true,
+    width:
+      260,
+    getValue:
+      row =>
+        row.title,
   },
   {
-    id:"high-risk",
-    name:"High Risk",
-    severity:"High",
+    field:
+      'assessment',
+    label:
+      'Assessment',
+    sortable:
+      true,
+    width:
+      220,
+    getValue:
+      row =>
+        row.assessmentName ??
+        'Organization-wide',
+  },
+  {
+    field:
+      'severity',
+    label:
+      'Severity',
+    sortable:
+      true,
+    width:
+      120,
+    getValue:
+      row =>
+        row.severityKey ??
+        '',
+    renderCell:
+      row =>
+        row.severityKey ??
+        'Not set',
+  },
+  {
+    field:
+      'status',
+    label:
+      'Status',
+    sortable:
+      true,
+    width:
+      140,
+    getValue:
+      row =>
+        row.lifecycleState,
+  },
+  {
+    field:
+      'type',
+    label:
+      'Type',
+    width:
+      150,
+    getValue:
+      row =>
+        row.findingTypeKey,
+  },
+  {
+    field:
+      'updated',
+    label:
+      'Last Updated',
+    sortable:
+      true,
+    width:
+      150,
+    getValue:
+      row =>
+        row.updatedAtUtc ??
+        row.createdAtUtc,
+    renderCell:
+      row =>
+        formatDate(
+          row.updatedAtUtc ??
+          row.createdAtUtc,
+        ),
   },
 ]
 
-
 function formatDate(
-  value:string|null,
-){
-  if(!value){
-    return "—"
+  value:
+    string |
+    null |
+    undefined,
+) {
+  if (!value) {
+    return 'Not available'
   }
 
-  const date=
+  const parsed =
     new Date(
       value,
     )
 
-  if(Number.isNaN(date.getTime())){
-    return value
-  }
-
-  return date.toLocaleDateString()
+  return Number.isNaN(
+    parsed.getTime(),
+  )
+    ? 'Not available'
+    : parsed.toLocaleDateString()
 }
 
+function MetricCard(
+  props: {
+    label: string
+    value: number
+  },
+) {
+  return (
+    <Card
+      variant="outlined"
+      sx={{
+        flex:
+          1,
+        minWidth:
+          180,
+      }}
+    >
+      <CardContent>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+        >
+          {props.label}
+        </Typography>
 
-const findingColumns:
-WorkspaceTableColumn<FindingInventoryItem>[] =
-[
-  {
-    field:"reference",
-    label:"Reference",
-    sortable:true,
-    width:120,
-    getValue:row=>row.referenceCode,
-  },
-  {
-    field:"title",
-    label:"Finding",
-    sortable:true,
-    width:240,
-    getValue:row=>row.title,
-  },
-  {
-    field:"assessment",
-    label:"Assessment",
-    sortable:true,
-    width:200,
-    getValue:row=>row.assessmentName,
-  },
-  {
-    field:"severity",
-    label:"Severity",
-    sortable:true,
-    width:110,
-    getValue:row=>row.severityKey ?? "",
-    renderCell:row=>row.severityKey ?? "—",
-  },
-  {
-    field:"status",
-    label:"Status",
-    sortable:true,
-    width:130,
-    getValue:row=>row.lifecycleState,
-  },
-  {
-    field:"type",
-    label:"Type",
-    sortable:false,
-    width:130,
-    getValue:row=>row.findingTypeKey,
-  },
-  {
-    field:"updated",
-    label:"Last Updated",
-    sortable:true,
-    width:130,
-    getValue:row=>
-      row.updatedAtUtc ??
-      row.createdAtUtc,
-    renderCell:row=>
-      formatDate(
-        row.updatedAtUtc ??
-        row.createdAtUtc,
-      ),
-  },
-]
+        <Typography
+          variant="h4"
+          sx={{
+            mt:
+              0.5,
+            fontWeight:
+              800,
+          }}
+        >
+          {props.value}
+        </Typography>
+      </CardContent>
+    </Card>
+  )
+}
 
+function findingGroupLabel(
+  row: FindingInventoryItem,
+  groupBy: FindingGroupBy,
+) {
+  switch (groupBy) {
+    case 'status':
+      return row.lifecycleState
+    case 'severity':
+      return row.severityKey ??
+        'Not set'
+    case 'assessment':
+      return row.assessmentName ??
+        'Organization-wide'
+    case 'type':
+      return row.findingTypeKey
+    default:
+      return 'All Findings'
+  }
+}
 
-export default function FindingWorkspaceExperience(){
-  const navigate=
+export default function
+FindingWorkspaceExperience() {
+  const navigate =
     useNavigate()
 
-  const {
-    context,
-  }=useArtySession()
+  const runtime =
+    useComplianceWorkspace()
 
-  const organizationId=
-    context?.targetOrganizationId ??
+  const organizationId =
+    runtime.scope
+      ?.targetOrganizationId ??
     null
 
+  const canRead =
+    Boolean(
+      runtime.scope
+        ?.permissions
+        .includes(
+          artyPermissions
+            .complianceWorkspaceView,
+        ) &&
+      runtime.scope
+        ?.permissions
+        .includes(
+          artyPermissions
+            .findingView,
+        ),
+    )
+
   const [
-    workspace,
-    setWorkspace,
-  ]=
-    useState<FindingWorkspaceReadModel|null>(
+    summary,
+    setSummary,
+  ] =
+    useState<
+      FindingWorkspaceSummary |
+      null
+    >(
       null,
     )
 
   const [
     inventory,
     setInventory,
-  ]=
-    useState<FindingInventoryResponse|null>(
+  ] =
+    useState<
+      FindingInventoryResponse |
+      null
+    >(
       null,
     )
 
   const [
     search,
     setSearch,
-  ]=
-    useState("")
+  ] =
+    useState(
+      '',
+    )
 
   const [
     debouncedSearch,
     setDebouncedSearch,
-  ]=
-    useState("")
+  ] =
+    useState(
+      '',
+    )
 
   const [
     status,
     setStatus,
-  ]=
-    useState("")
+  ] =
+    useState(
+      '',
+    )
 
   const [
     severity,
     setSeverity,
-  ]=
-    useState("")
+  ] =
+    useState(
+      '',
+    )
 
   const [
     includeArchived,
     setIncludeArchived,
-  ]=
-    useState(false)
+  ] =
+    useState(
+      false,
+    )
 
   const [
-    selectedViewId,
-    setSelectedViewId,
-  ]=
-    useState("")
+    groupBy,
+    setGroupBy,
+  ] =
+    useState<FindingGroupBy>(
+      'none',
+    )
 
   const [
     sortBy,
     setSortBy,
-  ]=
+  ] =
     useState<FindingInventorySort>(
-      "updated",
+      'updated',
     )
 
   const [
     sortDirection,
     setSortDirection,
-  ]=
+  ] =
     useState<InventorySortDirection>(
-      "desc",
+      'desc',
     )
 
   const [
     page,
     setPage,
-  ]=
-    useState(1)
+  ] =
+    useState(
+      1,
+    )
 
   const [
     pageSize,
     setPageSize,
-  ]=
-    useState(50)
+  ] =
+    useState(
+      50,
+    )
 
   const [
-    refreshKey,
-    setRefreshKey,
-  ]=
-    useState(0)
+    loading,
+    setLoading,
+  ] =
+    useState(
+      false,
+    )
 
   const [
-    summaryLoading,
-    setSummaryLoading,
-  ]=
-    useState(false)
-
-  const [
-    inventoryLoading,
-    setInventoryLoading,
-  ]=
-    useState(false)
-
-  const [
-    summaryError,
-    setSummaryError,
-  ]=
-    useState<string|null>(
+    error,
+    setError,
+  ] =
+    useState<
+      string |
+      null
+    >(
       null,
     )
-
-  const [
-    inventoryError,
-    setInventoryError,
-  ]=
-    useState<string|null>(
-      null,
-    )
-
-
-  const hasFilters=
-    Boolean(
-      search.trim() ||
-      status.trim() ||
-      severity.trim() ||
-      includeArchived ||
-      selectedViewId,
-    )
-
 
   useEffect(
-    ()=>{
-      const timer=
+    () => {
+      const timer =
         window.setTimeout(
-          ()=>{
+          () => {
             setDebouncedSearch(
               search.trim(),
             )
@@ -309,7 +410,7 @@ export default function FindingWorkspaceExperience(){
           300,
         )
 
-      return ()=>{
+      return () => {
         window.clearTimeout(
           timer,
         )
@@ -320,156 +421,162 @@ export default function FindingWorkspaceExperience(){
     ],
   )
 
-
   useEffect(
-    ()=>{
-
-      if(!organizationId){
+    () => {
+      if (
+        !organizationId ||
+        !canRead
+      ) {
         return
       }
 
-      const activeOrganizationId=
-        organizationId
+      const controller =
+        new AbortController()
 
-      let active=true
-
-      async function load(){
-        setSummaryLoading(
-          true,
+      void getFindingWorkspaceSummary(
+        organizationId,
+        controller.signal,
+      )
+        .then(
+          value => {
+            if (
+              !controller
+                .signal
+                .aborted
+            ) {
+              setSummary(
+                value,
+              )
+            }
+          },
+        )
+        .catch(
+          () => {
+            if (
+              !controller
+                .signal
+                .aborted
+            ) {
+              setSummary(
+                null,
+              )
+            }
+          },
         )
 
-        setSummaryError(
-          null,
-        )
-
-        try{
-          const result=
-            await getFindingsWorkspace(
-              activeOrganizationId,
-            )
-
-          if(active){
-            setWorkspace(
-              result,
-            )
-          }
-        }
-        catch{
-          if(active){
-            setWorkspace(
-              null,
-            )
-
-            setSummaryError(
-              "Unable to load the findings summary.",
-            )
-          }
-        }
-        finally{
-          if(active){
-            setSummaryLoading(
-              false,
-            )
-          }
-        }
+      return () => {
+        controller.abort()
       }
-
-      void load()
-
-      return ()=>{
-        active=false
-      }
-
     },
     [
+      canRead,
       organizationId,
-      refreshKey,
+      runtime.refreshVersion,
     ],
   )
 
-
   useEffect(
-    ()=>{
-
-      if(!organizationId){
+    () => {
+      if (
+        !organizationId ||
+        !canRead
+      ) {
         return
       }
 
-      const activeOrganizationId=
-        organizationId
+      const controller =
+        new AbortController()
 
-      let active=true
+      void Promise.resolve().then(
+        () => {
+          if (
+            !controller
+              .signal
+              .aborted
+          ) {
+            setLoading(
+              true,
+            )
 
-      async function load(){
-        setInventoryLoading(
-          true,
+            setError(
+              null,
+            )
+          }
+        },
+      )
+
+      void getFindingInventory(
+        organizationId,
+        {
+          search:
+            debouncedSearch ||
+            undefined,
+          status:
+            status ||
+            undefined,
+          severity:
+            severity.trim() ||
+            undefined,
+          includeArchived,
+          sortBy,
+          sortDirection,
+          page,
+          pageSize,
+        },
+        controller.signal,
+      )
+        .then(
+          value => {
+            if (
+              !controller
+                .signal
+                .aborted
+            ) {
+              setInventory(
+                value,
+              )
+            }
+          },
+        )
+        .catch(
+          () => {
+            if (
+              !controller
+                .signal
+                .aborted
+            ) {
+              setError(
+                'Unable to load the authorized Finding portfolio.',
+              )
+            }
+          },
+        )
+        .finally(
+          () => {
+            if (
+              !controller
+                .signal
+                .aborted
+            ) {
+              setLoading(
+                false,
+              )
+            }
+          },
         )
 
-        setInventoryError(
-          null,
-        )
-
-        try{
-          const result=
-            await getFindingInventory(
-              activeOrganizationId,
-              {
-                search:
-                  debouncedSearch ||
-                  undefined,
-
-                status:
-                  status.trim() ||
-                  undefined,
-
-                severity:
-                  severity.trim() ||
-                  undefined,
-
-                includeArchived,
-                sortBy,
-                sortDirection,
-                page,
-                pageSize,
-              },
-            )
-
-          if(active){
-            setInventory(
-              result,
-            )
-          }
-        }
-        catch{
-          if(active){
-            setInventoryError(
-              "Unable to load the finding inventory.",
-            )
-          }
-        }
-        finally{
-          if(active){
-            setInventoryLoading(
-              false,
-            )
-          }
-        }
+      return () => {
+        controller.abort()
       }
-
-      void load()
-
-      return ()=>{
-        active=false
-      }
-
     },
     [
+      canRead,
       debouncedSearch,
       includeArchived,
       organizationId,
       page,
       pageSize,
-      refreshKey,
+      runtime.refreshVersion,
       severity,
       sortBy,
       sortDirection,
@@ -477,397 +584,561 @@ export default function FindingWorkspaceExperience(){
     ],
   )
 
+  const summaryIsCurrent =
+    summary?.organizationId ===
+      organizationId
 
-  const savedViewOptions=
+  const groups =
     useMemo(
-      ()=>
-        findingViews.map(
-          view=>({
-            id:view.id,
-            name:view.name,
-          }),
-        ),
-      [],
+      () => {
+        const rows =
+          inventory
+            ?.organizationId ===
+          organizationId
+            ? inventory.items
+            : []
+
+        if (
+          groupBy ===
+          'none'
+        ) {
+          return [
+            {
+              key:
+                'all',
+              label:
+                null,
+              rows,
+            },
+          ]
+        }
+
+        const grouped =
+          new Map<
+            string,
+            FindingInventoryItem[]
+          >()
+
+        for (
+          const row
+          of rows
+        ) {
+          const label =
+            findingGroupLabel(
+              row,
+              groupBy,
+            )
+
+          const current =
+            grouped.get(
+              label,
+            ) ??
+            []
+
+          current.push(
+            row,
+          )
+
+          grouped.set(
+            label,
+            current,
+          )
+        }
+
+        return Array.from(
+          grouped.entries(),
+        )
+          .sort(
+            (
+              left,
+              right,
+            ) =>
+              left[0]
+                .localeCompare(
+                  right[0],
+                ),
+          )
+          .map(
+            (
+              [
+                label,
+                rows,
+              ],
+            ) => ({
+              key:
+                label,
+              label,
+              rows,
+            }),
+          )
+      },
+      [
+        groupBy,
+        inventory,
+        organizationId,
+      ],
     )
 
-
-  function applyView(
-    viewId:string,
-  ){
-    setSelectedViewId(
-      viewId,
-    )
-
-    const view=
-      findingViews.find(
-        candidate =>
-          candidate.id ===
-          viewId,
+  const clearFilters =
+    () => {
+      setSearch(
+        '',
       )
-
-    setStatus(
-      view?.status ??
-      "",
-    )
-
-    setSeverity(
-      view?.severity ??
-      "",
-    )
-
-    setPage(
-      1,
-    )
-  }
-
-
-  function clearFilters(){
-    setSearch("")
-    setDebouncedSearch("")
-    setStatus("")
-    setSeverity("")
-    setIncludeArchived(false)
-    setSelectedViewId("")
-    setPage(1)
-  }
-
-
-  function handleSort(
-    field:string,
-    direction:InventorySortDirection,
-  ){
-    if(
-      field !== "reference" &&
-      field !== "title" &&
-      field !== "assessment" &&
-      field !== "severity" &&
-      field !== "status" &&
-      field !== "created" &&
-      field !== "updated"
-    ){
-      return
+      setDebouncedSearch(
+        '',
+      )
+      setStatus(
+        '',
+      )
+      setSeverity(
+        '',
+      )
+      setIncludeArchived(
+        false,
+      )
+      setGroupBy(
+        'none',
+      )
+      setPage(
+        1,
+      )
     }
 
-    setSortBy(
-      field,
-    )
+  const handleSort =
+    (
+      field: string,
+      direction:
+        InventorySortDirection,
+    ) => {
+      if (
+        field !==
+          'reference' &&
+        field !==
+          'title' &&
+        field !==
+          'assessment' &&
+        field !==
+          'severity' &&
+        field !==
+          'status' &&
+        field !==
+          'created' &&
+        field !==
+          'updated'
+      ) {
+        return
+      }
 
-    setSortDirection(
-      direction,
-    )
+      setSortBy(
+        field,
+      )
 
-    setPage(
-      1,
-    )
-  }
+      setSortDirection(
+        direction,
+      )
 
+      setPage(
+        1,
+      )
+    }
 
   return (
-    <WorkspaceBoundaryGuard>
-      <EnterpriseWorkspaceLayout
-        title="Findings / POA&M"
-        description="Manage findings, risk posture, remediation, accepted risk, and related compliance activity."
+    <EnterpriseWorkspaceLayout
+      title="Findings"
+      description="Review canonical Findings across the active Compliance Operations target."
+    >
+      <Stack
+        spacing={2.5}
       >
-        <Stack spacing={2.5}>
-          {
-            !organizationId && (
-              <Alert severity="info">
-                Select an organization workspace to review findings.
-              </Alert>
-            )
-          }
+        {!runtime.scope && (
+          <Alert
+            severity="warning"
+          >
+            Findings are unavailable because no authorized workspace target is active.
+          </Alert>
+        )}
 
-          {
-            organizationId &&
-            summaryLoading &&
-            !workspace && (
-              <Alert severity="info">
-                Loading findings workspace.
-              </Alert>
-            )
-          }
+        {runtime.scope &&
+          !canRead && (
+          <Alert
+            severity="info"
+          >
+            You do not have permission to view Findings for this target.
+          </Alert>
+        )}
 
-          {
-            summaryError && (
-              <Alert severity="error">
-                {summaryError}
-              </Alert>
-            )
-          }
+        {canRead &&
+          summaryIsCurrent &&
+          summary && (
+          <Stack
+            direction={{
+              xs:
+                'column',
+              md:
+                'row',
+            }}
+            spacing={1.5}
+          >
+            <MetricCard
+              label="Total Findings"
+              value={
+                summary
+                  .totalFindings
+              }
+            />
 
-          {
-            workspace && (
-              <FindingRiskSummaryCards
-                summary={{
-                  totalFindings:
-                    workspace.totalFindings,
+            <MetricCard
+              label="Open Findings"
+              value={
+                summary
+                  .openFindings
+              }
+            />
 
-                  openFindings:
-                    workspace.openFindings,
+            <MetricCard
+              label="Critical"
+              value={
+                summary
+                  .criticalFindings
+              }
+            />
 
-                  criticalFindings:
-                    workspace.criticalFindings,
+            <MetricCard
+              label="High Risk"
+              value={
+                summary
+                  .highRiskFindings
+              }
+            />
+          </Stack>
+        )}
 
-                  highRiskFindings:
-                    workspace.highRiskFindings,
+        {canRead && (
+          <Card
+            variant="outlined"
+          >
+            <CardContent>
+              <Stack
+                spacing={2}
+              >
+                <WorkspaceSearchToolbar
+                  search={
+                    search
+                  }
+                  onSearch={
+                    value => {
+                      setSearch(
+                        value,
+                      )
+                      setPage(
+                        1,
+                      )
+                    }
+                  }
+                  placeholder="Search Finding, reference, assessment, type, status, or severity"
+                  onRefresh={
+                    runtime
+                      .refresh
+                  }
+                />
 
-                  overdueRemediations:
-                    workspace.overdueRemediations,
-
-                  acceptedRiskItems:
-                    workspace.acceptedRiskItems,
-                }}
-              />
-            )
-          }
-
-          {
-            organizationId && (
-              <Card variant="outlined">
-                <CardContent>
-                  <Stack spacing={2}>
-                    <Stack
-                      direction={{
-                        xs:"column",
-                        lg:"row",
-                      }}
-                      spacing={1.5}
-                      sx={{
-                        justifyContent:"space-between",
-                      }}
-                    >
-                      <Stack spacing={0.25}>
-                        <Typography variant="h6">
-                          Finding Portfolio
-                        </Typography>
-
-                        <Typography
-                          color="text.secondary"
-                          variant="body2"
-                        >
-                          Search and manage findings across assessments in the active organization.
-                        </Typography>
-                      </Stack>
-
-                      <WorkspaceSavedViewSelector
-                        views={savedViewOptions}
-                        value={selectedViewId}
-                        onChange={applyView}
-                      />
-                    </Stack>
-
-                    <WorkspaceSearchToolbar
-                      search={search}
-                      onSearch={
-                        value=>{
-                          setSearch(
-                            value,
-                          )
-
-                          setPage(
-                            1,
-                          )
-                        }
+                <Stack
+                  direction={{
+                    xs:
+                      'column',
+                    md:
+                      'row',
+                  }}
+                  spacing={1.5}
+                  useFlexGap
+                  sx={{
+                    alignItems: {
+                      xs:
+                        'stretch',
+                      md:
+                        'center',
+                    },
+                    flexWrap:
+                      'wrap',
+                  }}
+                >
+                  <TextField
+                    select
+                    size="small"
+                    label="Status"
+                    value={
+                      status
+                    }
+                    onChange={
+                      event => {
+                        setStatus(
+                          event
+                            .target
+                            .value,
+                        )
+                        setPage(
+                          1,
+                        )
                       }
-                      placeholder="Search finding, reference, assessment, type, status, or severity"
-                      onRefresh={
-                        ()=>{
-                          setRefreshKey(
-                            value =>
-                              value+1,
-                          )
-                        }
-                      }
-                    />
-
-                    <Stack
-                      direction={{
-                        xs:"column",
-                        md:"row",
-                      }}
-                      spacing={1.5}
-                      sx={{
-                        alignItems:{
-                          xs:"stretch",
-                          md:"center",
-                        },
-                      }}
+                    }
+                    sx={{
+                      minWidth:
+                        180,
+                    }}
+                  >
+                    <MenuItem
+                      value=""
                     >
-                      <TextField
-                        size="small"
-                        label="Status"
-                        value={status}
+                      All statuses
+                    </MenuItem>
+                    <MenuItem
+                      value="Open"
+                    >
+                      Open
+                    </MenuItem>
+                    <MenuItem
+                      value="UnderReview"
+                    >
+                      Under review
+                    </MenuItem>
+                    <MenuItem
+                      value="Resolved"
+                    >
+                      Resolved
+                    </MenuItem>
+                    <MenuItem
+                      value="Closed"
+                    >
+                      Closed
+                    </MenuItem>
+                  </TextField>
+
+                  <TextField
+                    size="small"
+                    label="Severity"
+                    value={
+                      severity
+                    }
+                    onChange={
+                      event => {
+                        setSeverity(
+                          event
+                            .target
+                            .value,
+                        )
+                        setPage(
+                          1,
+                        )
+                      }
+                    }
+                    placeholder="Critical, High..."
+                    sx={{
+                      minWidth:
+                        180,
+                    }}
+                  />
+
+                  <TextField
+                    select
+                    size="small"
+                    label="Group By"
+                    value={
+                      groupBy
+                    }
+                    onChange={
+                      event =>
+                        setGroupBy(
+                          event
+                            .target
+                            .value as
+                            FindingGroupBy,
+                        )
+                    }
+                    sx={{
+                      minWidth:
+                        180,
+                    }}
+                  >
+                    <MenuItem value="none">
+                      No grouping
+                    </MenuItem>
+                    <MenuItem value="status">
+                      Status
+                    </MenuItem>
+                    <MenuItem value="severity">
+                      Severity
+                    </MenuItem>
+                    <MenuItem value="assessment">
+                      Assessment
+                    </MenuItem>
+                    <MenuItem value="type">
+                      Type
+                    </MenuItem>
+                  </TextField>
+
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={
+                          includeArchived
+                        }
                         onChange={
-                          event=>{
-                            setStatus(
-                              event.target.value,
+                          event => {
+                            setIncludeArchived(
+                              event
+                                .target
+                                .checked,
                             )
-
-                            setSelectedViewId("")
-                            setPage(1)
+                            setPage(
+                              1,
+                            )
                           }
                         }
-                        placeholder="Lifecycle state"
-                        sx={{
-                          minWidth:180,
-                        }}
                       />
+                    }
+                    label="Include archived"
+                  />
 
-                      <TextField
-                        size="small"
-                        label="Severity"
-                        value={severity}
-                        onChange={
-                          event=>{
-                            setSeverity(
-                              event.target.value,
-                            )
+                  {(
+                    search ||
+                    status ||
+                    severity ||
+                    includeArchived ||
+                    groupBy !==
+                      'none'
+                  ) && (
+                    <Button
+                      variant="text"
+                      onClick={
+                        clearFilters
+                      }
+                    >
+                      Clear Filters
+                    </Button>
+                  )}
+                </Stack>
 
-                            setSelectedViewId("")
-                            setPage(1)
-                          }
+                {error && (
+                  <Alert
+                    severity="error"
+                  >
+                    {error}
+                  </Alert>
+                )}
+
+                {loading && (
+                  <Alert
+                    severity="info"
+                  >
+                    Loading Findings.
+                  </Alert>
+                )}
+
+                {!loading &&
+                  !error &&
+                  groups.map(
+                    group => (
+                      <Stack
+                        key={
+                          group.key
                         }
-                        placeholder="Critical, High, Medium..."
-                        sx={{
-                          minWidth:180,
-                        }}
-                      />
-
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            checked={includeArchived}
-                            onChange={
-                              event=>{
-                                setIncludeArchived(
-                                  event.target.checked,
-                                )
-
-                                setPage(
-                                  1,
-                                )
-                              }
-                            }
-                          />
-                        }
-                        label="Include archived"
-                      />
-
-                      {
-                        hasFilters && (
-                          <Button
-                            variant="text"
-                            onClick={clearFilters}
+                        spacing={1}
+                      >
+                        {group.label && (
+                          <Typography
+                            variant="subtitle1"
+                            sx={{
+                              fontWeight:
+                                800,
+                            }}
                           >
-                            Clear Filters
-                          </Button>
-                        )
-                      }
-                    </Stack>
+                            {group.label} ({group.rows.length})
+                          </Typography>
+                        )}
 
-                    {
-                      inventoryError && (
-                        <Alert
-                          severity="error"
-                          action={
-                            <Button
-                              color="inherit"
-                              size="small"
-                              onClick={
-                                ()=>{
-                                  setRefreshKey(
-                                    value =>
-                                      value+1,
-                                  )
-                                }
-                              }
-                            >
-                              Retry
-                            </Button>
+                        <InteractiveWorkspaceTable<FindingInventoryItem>
+                          columns={
+                            findingColumns
                           }
-                        >
-                          {inventoryError}
-                        </Alert>
+                          rows={
+                            group.rows
+                          }
+                          sortField={
+                            sortBy
+                          }
+                          sortDirection={
+                            sortDirection
+                          }
+                          onSort={
+                            handleSort
+                          }
+                          onSelect={
+                            findingId =>
+                              navigate(
+                                `/compliance/findings/finding/${findingId}`,
+                              )
+                          }
+                          emptyMessage="No authorized Findings match the current filters."
+                        />
+                      </Stack>
+                    ),
+                  )}
+
+                <TablePagination
+                  component="div"
+                  count={
+                    inventory
+                      ?.organizationId ===
+                    organizationId
+                      ? inventory.totalCount
+                      : 0
+                  }
+                  page={
+                    Math.max(
+                      page -
+                        1,
+                      0,
+                    )
+                  }
+                  rowsPerPage={
+                    pageSize
+                  }
+                  rowsPerPageOptions={[
+                    25,
+                    50,
+                    100,
+                    200,
+                  ]}
+                  onPageChange={
+                    (
+                      _event,
+                      nextPage,
+                    ) =>
+                      setPage(
+                        nextPage +
+                          1,
+                      )
+                  }
+                  onRowsPerPageChange={
+                    event => {
+                      setPageSize(
+                        Number(
+                          event
+                            .target
+                            .value,
+                        ),
+                      )
+                      setPage(
+                        1,
                       )
                     }
-
-                    {
-                      inventoryLoading && (
-                        <Alert severity="info">
-                          Loading finding inventory.
-                        </Alert>
-                      )
-                    }
-
-                    <InteractiveWorkspaceTable<FindingInventoryItem>
-                      columns={findingColumns}
-                      rows={
-                        inventory?.items ??
-                        []
-                      }
-                      sortField={sortBy}
-                      sortDirection={sortDirection}
-                      onSort={handleSort}
-                      onSelect={
-                        findingId=>
-                          navigate(
-                            `/findings/${findingId}`,
-                          )
-                      }
-                      emptyMessage={
-                        hasFilters
-                          ? "No findings match the current filters."
-                          : "No findings are available for this organization."
-                      }
-                    />
-
-                    <TablePagination
-                      component="div"
-                      count={
-                        inventory?.totalCount ??
-                        0
-                      }
-                      page={
-                        Math.max(
-                          page-1,
-                          0,
-                        )
-                      }
-                      rowsPerPage={pageSize}
-                      rowsPerPageOptions={[
-                        25,
-                        50,
-                        100,
-                        200,
-                      ]}
-                      onPageChange={
-                        (_event,newPage)=>{
-                          setPage(
-                            newPage+1,
-                          )
-                        }
-                      }
-                      onRowsPerPageChange={
-                        event=>{
-                          setPageSize(
-                            Number(
-                              event.target.value,
-                            ),
-                          )
-
-                          setPage(
-                            1,
-                          )
-                        }
-                      }
-                    />
-                  </Stack>
-                </CardContent>
-              </Card>
-            )
-          }
-        </Stack>
-      </EnterpriseWorkspaceLayout>
-    </WorkspaceBoundaryGuard>
+                  }
+                />
+              </Stack>
+            </CardContent>
+          </Card>
+        )}
+      </Stack>
+    </EnterpriseWorkspaceLayout>
   )
 }

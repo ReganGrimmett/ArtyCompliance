@@ -70,7 +70,7 @@ permission:"View",
 
 {
 id:"findings",
-path:"/findings",
+path:"/compliance/compliance/findings",
 label:"Findings / POA&M",
 scope:"shared",
 permission:"View",

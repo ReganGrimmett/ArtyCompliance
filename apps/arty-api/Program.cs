@@ -2428,6 +2428,8 @@ app.MapTagEndpoints();
 app.MapAssessmentClosureEndpoints();
 
 Arty.Api.Endpoints.OrganizationInventoryEndpoints.MapOrganizationInventoryEndpoints(app);
+Arty.Api.Endpoints.FindingsPoamWorkspaceReadEndpoints.MapFindingsPoamWorkspaceReadEndpoints(app);
+Arty.Api.Endpoints.FindingsPoamRelationshipReadEndpoints.MapFindingsPoamRelationshipReadEndpoints(app);
 Arty.Api.Endpoints.ComplianceOperationsAccessEndpoints.MapComplianceOperationsAccessEndpoints(app);
 
 Arty.Api.Endpoints.GovernedRichTextReferenceEndpoints

@@ -1,7 +1,6 @@
 import {
   apiClient,
-} from "./client"
-
+} from './client'
 
 export type AssessmentPoamSummary = {
   id: string
@@ -9,14 +8,12 @@ export type AssessmentPoamSummary = {
   title?: string | null
 }
 
-
 function poamBase(
   organizationId: string,
   assessmentId: string,
 ) {
   return `/api/organizations/${organizationId}/assessments/${assessmentId}/poam`
 }
-
 
 export async function listAssessmentPoamPlans(
   organizationId: string,
@@ -33,18 +30,19 @@ export async function listAssessmentPoamPlans(
   return response.data
 }
 
-
+/*
+ * Plan identity is target-wide. Keep assessmentId in the public
+ * signature for existing callers, but never manufacture the
+ * nonexistent assessment-scoped detail route.
+ */
 export async function getAssessmentPoamPlan(
   organizationId: string,
-  assessmentId: string,
+  _assessmentId: string,
   planId: string,
 ) {
   const response =
     await apiClient.get(
-      `${poamBase(
-        organizationId,
-        assessmentId,
-      )}/${planId}`,
+      `/api/organizations/${organizationId}/poam/${planId}`,
     )
 
   return response.data

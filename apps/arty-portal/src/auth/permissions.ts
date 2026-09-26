@@ -139,6 +139,25 @@ export const artyPermissions = {
 
   findingView:
     'finding.view',
+  findingCreate:
+    'finding.create',
+  findingManage:
+    'finding.manage',
+  findingReview:
+    'finding.review',
+  findingClose:
+    'finding.close',
+
+  poamView:
+    'poam.view',
+  poamCreate:
+    'poam.create',
+  poamManage:
+    'poam.manage',
+  poamValidate:
+    'poam.validate',
+  poamClose:
+    'poam.close',
 
   workView: 'work.view',
   workCreate: 'work.create',

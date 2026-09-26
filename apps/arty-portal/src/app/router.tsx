@@ -47,8 +47,9 @@ import ComplianceOperationsSettingsWorkspacePage from '../features/compliance/co
 import TasksWorkspaceExperience from '../features/tasks/components/workspace/TasksWorkspaceExperience'
 import TaskWorkspaceExperience from '../features/tasks/components/workspace/TaskWorkspaceExperience'
 import LegacyTaskWorkspaceRedirect from '../features/tasks/components/workspace/LegacyTaskWorkspaceRedirect'
-import FindingsWorkspacePage from '../features/findings/components/workspace/FindingsWorkspacePage'
-import POAMWorkspacePage from '../features/poam/components/workspace/POAMWorkspacePage'
+import FindingsPoamWorkspacePage from '../features/findings/components/workspace/FindingsPoamWorkspacePage'
+import LegacyFindingWorkspaceRedirect from '../features/findings/components/workspace/LegacyFindingWorkspaceRedirect'
+import POAMDetailWorkspacePage from '../features/poam/components/workspace/POAMDetailWorkspacePage'
 import SSPWorkspacePage from '../features/ssp/components/workspace/SSPWorkspacePage'
 import SettingsPage from '../features/settings/SettingsPage'
 import LoginPage from '../features/auth/LoginPage'
@@ -405,33 +406,20 @@ export const router =
         },
 
         {
-          path: 'findings',
+          path: 'compliance/findings',
           element: (
             <PermissionRoute
               permission={
-                artyPermissions.findingView
+                artyPermissions
+                  .complianceWorkspaceView
               }
             >
-              <FindingsWorkspacePage />
+              <FindingsPoamWorkspacePage />
             </PermissionRoute>
           ),
         },
-
         {
-          path: 'findings/workspace',
-          element: (
-            <PermissionRoute
-              permission={
-                artyPermissions.findingView
-              }
-            >
-              <FindingsWorkspacePage />
-            </PermissionRoute>
-          ),
-        },
-
-        {
-          path: 'findings/:findingId',
+          path: 'compliance/findings/finding/:findingId',
           element: (
             <PermissionRoute
               permission={
@@ -443,9 +431,72 @@ export const router =
           ),
         },
         {
+          path: 'compliance/findings/poam/:planId',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions.poamView
+              }
+            >
+              <POAMDetailWorkspacePage />
+            </PermissionRoute>
+          ),
+        },
+        {
+          path: 'findings',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions.findingView
+              }
+            >
+              <Navigate
+                to="/compliance/findings?view=findings"
+                replace
+              />
+            </PermissionRoute>
+          ),
+        },
+        {
+          path: 'findings/workspace',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions.findingView
+              }
+            >
+              <Navigate
+                to="/compliance/findings?view=findings"
+                replace
+              />
+            </PermissionRoute>
+          ),
+        },
+        {
+          path: 'findings/:findingId',
+          element: (
+            <PermissionRoute
+              permission={
+                artyPermissions.findingView
+              }
+            >
+              <LegacyFindingWorkspaceRedirect />
+            </PermissionRoute>
+          ),
+        },
+        {
           path: 'poam',
           element: (
-            <POAMWorkspacePage />
+            <PermissionRoute
+              permission={
+                artyPermissions.poamView
+              }
+            >
+              <Navigate
+                to="/compliance/findings?view=poam"
+                replace
+              />
+            </PermissionRoute>
           ),
         },
         {

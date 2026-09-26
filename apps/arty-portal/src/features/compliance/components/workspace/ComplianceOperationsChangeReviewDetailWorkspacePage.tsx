@@ -84,6 +84,9 @@ import {
 import ComplianceOperationsChangeReviewRemediationPicker
   from './ComplianceOperationsChangeReviewRemediationPicker'
 
+import ComplianceOperationsLinkedRemediationButton
+  from './ComplianceOperationsLinkedRemediationButton'
+
 import {
   isComplianceOperationsRemediationSelectionComplete,
   type ComplianceOperationsRemediationSelection,
@@ -1663,33 +1666,11 @@ export default function
                     </Button>
                   )}
 
-                  {overview.linkedWork
-                    ?.kind ===
-                    'Finding' && (
-                    <Button
-                      variant="outlined"
-                      onClick={() =>
-                        navigate(
-                          `/findings/${encodeURIComponent(
-                            overview
-                              .linkedWork!
-                              .id,
-                          )}`,
-                        )
+                  {overview.linkedWork && (
+                    <ComplianceOperationsLinkedRemediationButton
+                      linkedWork={
+                        overview.linkedWork
                       }
-                    >
-                      Open linked Finding
-                    </Button>
-                  )}
-
-                  {overview.linkedWork &&
-                    overview
-                      .linkedWork
-                      .kind !==
-                      'Finding' && (
-                    <Chip
-                      label={`Linked ${overview.linkedWork.kind} remediation`}
-                      variant="outlined"
                     />
                   )}
 
