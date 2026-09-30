@@ -33,7 +33,13 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins("http://localhost:5173")
             .AllowAnyHeader()
-            .AllowAnyMethod();
+            .AllowAnyMethod()
+            .WithExposedHeaders(
+                "X-Arty-Enrollment-Id",
+                "X-Arty-Enrollment-Expires-At",
+                "X-Arty-Package-Sha256",
+                "Content-Disposition"
+            );
     });
 });
 
@@ -822,31 +828,18 @@ builder.Services.AddScoped<
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
 
 
-builder.Services.AddScoped<
-    Arty.Api.Services.Integrations.SharePoint.ISharePointAccessTokenProvider,
-    Arty.Api.Services.Integrations.SharePoint.MsalSharePointAccessTokenProvider>();
 
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
 
 
-builder.Services
-    .AddHttpClient(
-        Arty.Api.Services.Integrations.SharePoint.SharePointGraphClient.HttpClientName)
-    .ConfigurePrimaryHttpMessageHandler(
-        () =>
-            new SocketsHttpHandler
-            {
-                AllowAutoRedirect = false,
-                AutomaticDecompression =
-                    System.Net.DecompressionMethods.GZip |
-                    System.Net.DecompressionMethods.Deflate,
-                ConnectTimeout =
-                    TimeSpan.FromSeconds(10),
-                PooledConnectionLifetime =
-                    TimeSpan.FromMinutes(10)
-            });
+
+builder.Services.AddScoped<
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
@@ -854,71 +847,34 @@ builder.Services.AddScoped<
 
 
 builder.Services.AddScoped<
-    Arty.Api.Services.Integrations.SharePoint.SharePointGraphClient>();
+    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
+    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
+
+
 
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
 
 
-builder.Services.AddScoped<
-    Arty.Api.Data.Tenant.Integrations.SharePoint.SharePointIntegrationTenantService>();
-builder.Services.AddScoped<
-    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
-    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
-
-
-builder.Services
-    .AddHttpClient(
-        Arty.Api.Services.Integrations.SharePoint.SharePointFileDownloadService.DownloadHttpClientName)
-    .ConfigurePrimaryHttpMessageHandler(
-        () =>
-            Arty.Api.Services.Integrations.SharePoint.SharePointDownloadNetworkPolicy.CreateHandler());
 
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
 
 
-builder.Services
-    .AddHttpClient(
-        Arty.Api.Services.Integrations.SharePoint.ArtifactObjectStorageTransferService.HttpClientName)
-    .ConfigurePrimaryHttpMessageHandler(
-        () =>
-            new SocketsHttpHandler
-            {
-                AllowAutoRedirect = false,
-                AutomaticDecompression =
-                    System.Net.DecompressionMethods.None,
-                ConnectTimeout =
-                    TimeSpan.FromSeconds(10),
-                PooledConnectionLifetime =
-                    TimeSpan.FromMinutes(10)
-            });
 
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
 
 
-builder.Services.AddScoped<
-    Arty.Api.Services.Integrations.SharePoint.SharePointFileDownloadService>();
 
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
 
 
-builder.Services.AddScoped<
-    Arty.Api.Services.Integrations.SharePoint.ArtifactObjectStorageTransferService>();
-
-builder.Services.AddScoped<
-    Arty.Application.Organizations.IOrganizationWorkspaceReadService,
-    Arty.Application.Organizations.OrganizationWorkspaceReadService>();
-
-
-builder.Services.AddScoped<
-    Arty.Api.Data.Tenant.Integrations.SharePoint.SharePointManagedDocumentImportTenantService>();
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
@@ -1112,6 +1068,64 @@ builder.Services.AddScoped<
     Arty.Api.Services.ComplianceOperations.Microsoft
         .ComplianceDefenderConnectionTenantService>();
 
+builder.Services.AddSingleton<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .IComplianceConnectionBootstrapInstanceIdentity,
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ConfigurationComplianceConnectionBootstrapInstanceIdentity>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .IComplianceDefenderConnectionEnrollmentSecurity,
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceDefenderConnectionEnrollmentSecurity>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .IComplianceIntuneConnectionEnrollmentSecurity,
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceIntuneConnectionEnrollmentSecurity>();
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .IComplianceAzureConnectionEnrollmentSecurity,
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceAzureConnectionEnrollmentSecurity>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceDefenderConnectionEnrollmentTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceIntuneConnectionEnrollmentTenantService>();
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceAzureConnectionEnrollmentTenantService>();
+
+
+
+builder.Services.AddSingleton<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceDefenderOnboardingPackageService>();
+
+builder.Services.AddSingleton<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceIntuneOnboardingPackageService>();
+builder.Services.AddSingleton<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceAzureOnboardingPackageService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceIntuneConnectionActivationTenantService>();
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceAzureConnectionActivationTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft
+        .ComplianceDefenderConnectionActivationTenantService>();
+
 builder.Services
     .AddHttpClient(
         Arty.Api.Services.ComplianceOperations.Microsoft
@@ -1212,62 +1226,13 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     Arty.Api.Services.ComplianceOperations.Microsoft
         .ComplianceAzureInventorySyncCoordinatorTenantService>();
-builder.Services.AddScoped<
-    Arty.Api.Services.ComplianceOperations.Microsoft
-        .IComplianceSharePointAccessTokenProvider,
-    Arty.Api.Services.ComplianceOperations.Microsoft
-        .MsalComplianceSharePointAccessTokenProvider>();
 
-builder.Services.AddScoped<
-    Arty.Api.Services.ComplianceOperations.Microsoft
-        .ComplianceSharePointConnectionTenantService>();
 
-builder.Services
-    .AddHttpClient(
-        Arty.Api.Services.ComplianceOperations.Microsoft
-            .ComplianceSharePointGraphClient
-            .HttpClientName,
-        client =>
-        {
-            client.Timeout =
-                TimeSpan.FromSeconds(
-                    60);
-        })
-    .ConfigurePrimaryHttpMessageHandler(
-        () =>
-            new SocketsHttpHandler
-            {
-                AllowAutoRedirect =
-                    false,
 
-                AutomaticDecompression =
-                    System.Net.DecompressionMethods.GZip |
-                    System.Net.DecompressionMethods.Deflate,
 
-                ConnectTimeout =
-                    TimeSpan.FromSeconds(
-                        10),
 
-                PooledConnectionLifetime =
-                    TimeSpan.FromMinutes(
-                        10)
-            });
 
-builder.Services.AddScoped<
-    Arty.Api.Services.ComplianceOperations.Microsoft
-        .ComplianceSharePointGraphClient>();
 
-builder.Services.AddScoped<
-    Arty.Api.Services.ComplianceOperations.Microsoft
-        .ComplianceSharePointInventoryOrchestratorTenantService>();
-
-builder.Services.AddScoped<
-    Arty.Api.Services.ComplianceOperations.Microsoft
-        .ComplianceSharePointAccessCollector>();
-
-builder.Services.AddScoped<
-    Arty.Api.Services.ComplianceOperations.Microsoft
-        .ComplianceSharePointInventorySyncCoordinatorTenantService>();
 builder.Services.AddScoped<
     Arty.Api.Services.ComplianceOperations
         .ComplianceOperationsSourceHealthTenantService>();
@@ -1635,7 +1600,7 @@ if (
     foreach (var state in states)
     {
         Console.WriteLine(
-            $"COMPLIANCE_INVENTORY_REMAINING_LIVE|organization={state.OrganizationId:D}|authorityResolved={state.AuthorityResolved}|postgres={state.PostgreSqlProvider}|migrationApplied={state.MigrationApplied}|groupMembership={state.GroupMembershipValidated}|groupOwner={state.GroupOwnerValidated}|privileged={state.PrivilegedAssignmentValidated}|unknownPrivilegeRetained={state.UnknownPrivilegeRetentionValidated}|serviceAccountCandidate={state.ServiceAccountLikelyValidated}|softwareProduct={state.SoftwareProductValidated}|softwareVersion={state.SoftwareVersionValidated}|softwareInstallation={state.SoftwareInstallationValidated}|sharePointAccess={state.SharePointAccessValidated}|relationshipDeletion={state.RelationshipDeletionValidated}|rollback={state.RollbackValidated}|cleanup={state.CleanupValidated}|syntheticPersistenceRetained={state.SyntheticPersistenceRetained}|passed={state.Passed}|failureCode={state.FailureCode}|failureMessage={state.FailureMessage}");
+            $"COMPLIANCE_INVENTORY_REMAINING_LIVE|organization={state.OrganizationId:D}|authorityResolved={state.AuthorityResolved}|postgres={state.PostgreSqlProvider}|migrationApplied={state.MigrationApplied}|groupMembership={state.GroupMembershipValidated}|groupOwner={state.GroupOwnerValidated}|privileged={state.PrivilegedAssignmentValidated}|unknownPrivilegeRetained={state.UnknownPrivilegeRetentionValidated}|serviceAccountCandidate={state.ServiceAccountLikelyValidated}|softwareProduct={state.SoftwareProductValidated}|softwareVersion={state.SoftwareVersionValidated}|softwareInstallation={state.SoftwareInstallationValidated}|relationshipDeletion={state.RelationshipDeletionValidated}|rollback={state.RollbackValidated}|cleanup={state.CleanupValidated}|syntheticPersistenceRetained={state.SyntheticPersistenceRetained}|passed={state.Passed}|failureCode={state.FailureCode}|failureMessage={state.FailureMessage}");
     }
 
     var passed =
@@ -2417,8 +2382,6 @@ Arty.Api.Endpoints.AssessmentAssuranceEndpoints
     .MapAssessmentAssuranceEndpoints(app);
 Arty.Api.Endpoints.Step180Endpoints
     .MapStep180Endpoints(app);
-Arty.Api.Endpoints.Step180SharePointEndpoints
-    .MapStep180SharePointEndpoints(app);
 app.MapStep181ProviderOperationsEndpoints();
 app.MapStep182DeploymentEndpoints();
 
@@ -2440,6 +2403,11 @@ Arty.Api.Endpoints.GovernedRichTextEditLeaseEndpoints
     .MapGovernedRichTextEditLeaseEndpoints(app);
 Arty.Api.Endpoints.ComplianceOperationsSettingsEndpoints.MapComplianceOperationsSettingsEndpoints(app);
 Arty.Api.Endpoints.ComplianceOperationsSourceEndpoints.MapComplianceOperationsSourceEndpoints(app);
+Arty.Api.Endpoints.ComplianceDefenderConnectionEnrollmentEndpoints.MapComplianceDefenderConnectionEnrollmentEndpoints(app);
+Arty.Api.Endpoints.ComplianceIntuneConnectionEnrollmentEndpoints
+    .MapComplianceIntuneConnectionEnrollmentEndpoints(app);
+Arty.Api.Endpoints.ComplianceAzureConnectionEnrollmentEndpoints
+    .MapComplianceAzureConnectionEnrollmentEndpoints(app);
 Arty.Api.Endpoints.ComplianceMicrosoftGraphChangeNotificationEndpoints.MapComplianceMicrosoftGraphChangeNotificationEndpoints(app);
 
 app.MapComplianceOperationsChangeReviewEndpoints();

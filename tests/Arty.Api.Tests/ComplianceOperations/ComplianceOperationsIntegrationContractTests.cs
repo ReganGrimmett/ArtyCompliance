@@ -6,9 +6,13 @@ namespace Arty.Api.Tests.ComplianceOperations;
 
 public sealed class ComplianceOperationsIntegrationContractTests
 {
-    private static string UpSql() => string.Join("\n",
-        new Step240B2ComplianceOperationsPermissions().UpOperations.OfType<SqlOperation>().Select(value => value.Sql));
-
+        private static string UpSql() =>
+            string.Join(
+                "\n",
+                new Step240B2ComplianceOperationsPermissions()
+                    .UpOperations
+                    .OfType<SqlOperation>()
+                    .Select(value => value.Sql));
     [Fact]
     public void Permission_migration_does_not_change_the_database_schema()
     {

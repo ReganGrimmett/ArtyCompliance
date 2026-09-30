@@ -49,6 +49,11 @@ import {
   type ComplianceSettingsSourceConnectionOption,
 } from '../../../../services/api/complianceOperationsSettingsEditor'
 
+import ComplianceDefenderConnectionOnboardingPanel from './ComplianceDefenderConnectionOnboardingPanel'
+import ComplianceAzureConnectionOnboardingPanel
+  from './ComplianceAzureConnectionOnboardingPanel'
+import ComplianceIntuneConnectionOnboardingPanel from './ComplianceIntuneConnectionOnboardingPanel'
+
 type JsonObject =
   Record<string, unknown>
 
@@ -3863,6 +3868,8 @@ function DataSourcesEditor(
     targetKind: string
     targetId: string
     sectionKey: string
+    disabled: boolean
+    onServerMutation: () => void
     configuration: JsonObject
     onChange: (
       value: JsonObject,
@@ -3990,7 +3997,59 @@ function DataSourcesEditor(
               }
             />
 
-            <SourceConnectionPicker
+            {text(source.sourceKey, '') === 'Azure' ? (
+              <ComplianceAzureConnectionOnboardingPanel
+                targetKind={props.targetKind}
+                targetId={props.targetId}
+                connectionId={
+                  text(
+                    source.connectionId,
+                  ) || null
+                }
+                connectionVersionId={
+                  text(
+                    source.connectionVersionId,
+                  ) || null
+                }
+                disabled={props.disabled}
+                onServerMutation={props.onServerMutation}
+              />
+            ) : text(source.sourceKey, '') === 'Intune' ? (
+              <ComplianceIntuneConnectionOnboardingPanel
+                targetKind={props.targetKind}
+                targetId={props.targetId}
+                connectionId={
+                  text(
+                    source.connectionId,
+                  ) || null
+                }
+                connectionVersionId={
+                  text(
+                    source.connectionVersionId,
+                  ) || null
+                }
+                disabled={props.disabled}
+                onServerMutation={props.onServerMutation}
+              />
+            ) : text(source.sourceKey, '') === 'Defender' ? (
+              <ComplianceDefenderConnectionOnboardingPanel
+                targetKind={props.targetKind}
+                targetId={props.targetId}
+                connectionId={
+                  text(
+                    source.connectionId,
+                  ) || null
+                }
+                connectionVersionId={
+                  text(
+                    source.connectionVersionId,
+                  ) || null
+                }
+                disabled={props.disabled}
+                onServerMutation={props.onServerMutation}
+              />
+            ) : (
+<SourceConnectionPicker
               targetKind={
                 props.targetKind
               }
@@ -4027,6 +4086,7 @@ function DataSourcesEditor(
                 )
               }
             />
+            )}
           </SectionCard>
         ),
       )}
@@ -4044,6 +4104,7 @@ function StructuredSection(
     disabled?: boolean
     sourceKeys: string[]
     templates: ReviewTemplateOption[]
+    onServerMutation: () => void
     onChange: (
       value: JsonObject,
     ) => void
@@ -4245,6 +4306,12 @@ function StructuredSection(
           }
           sectionKey={
             props.sectionKey
+          }
+          disabled={
+            props.disabled ?? true
+          }
+          onServerMutation={
+            props.onServerMutation
           }
           configuration={
             props.configuration
@@ -4807,6 +4874,9 @@ ComplianceOperationsSettingsStructuredEditor(
         templates={
           templates
         }
+        onServerMutation={() => {
+          void reload()
+        }}
         onChange={
           setConfiguration
         }

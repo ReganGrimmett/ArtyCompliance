@@ -136,6 +136,200 @@ public sealed class ComplianceIntuneCollectorsTests
     }
 
     [Fact]
+    public async Task Devices_collector_fetches_v1_detail_and_maps_comprehensive_Intune_inventory()
+    {
+        var managedDeviceId =
+            Guid.NewGuid();
+
+        var entraDeviceId =
+            Guid.NewGuid();
+
+        var collector =
+            DevicesCollector(
+                out var handler,
+                $$"""
+                {
+                  "value": [
+                    {
+                      "id": "{{managedDeviceId:D}}",
+                      "deviceName": "LAPTOP-FULL",
+                      "azureADDeviceId": "{{entraDeviceId:D}}",
+                      "serialNumber": "SERIAL-FULL"
+                    }
+                  ]
+                }
+                """,
+                $$"""
+                {
+                  "id": "{{managedDeviceId:D}}",
+                  "userId": "user-1",
+                  "deviceName": "LAPTOP-FULL",
+                  "managedDeviceName": "Managed Full Laptop",
+                  "managedDeviceOwnerType": "company",
+                  "enrolledDateTime": "2026-09-01T10:00:00Z",
+                  "lastSyncDateTime": "2026-09-26T20:00:00Z",
+                  "operatingSystem": "Windows",
+                  "osVersion": "11.0.26100",
+                  "manufacturer": "Contoso",
+                  "model": "SecureBook",
+                  "serialNumber": "SERIAL-FULL",
+                  "azureADDeviceId": "{{entraDeviceId:D}}",
+                  "isEncrypted": true,
+                  "complianceState": "compliant",
+                  "jailBroken": "False",
+                  "managementAgent": "mdm",
+                  "easActivated": false,
+                  "easDeviceId": "EAS-1",
+                  "easActivationDateTime": "2026-09-01T10:01:00Z",
+                  "azureADRegistered": true,
+                  "deviceEnrollmentType": "windowsAutoEnrollment",
+                  "emailAddress": "user@example.com",
+                  "deviceRegistrationState": "registered",
+                  "deviceCategoryDisplayName": "Corporate",
+                  "isSupervised": false,
+                  "exchangeLastSuccessfulSyncDateTime": "2026-09-25T18:00:00Z",
+                  "exchangeAccessState": "allowed",
+                  "exchangeAccessStateReason": "compliant",
+                  "userPrincipalName": "user@example.com",
+                  "imei": "111111111111111",
+                  "complianceGracePeriodExpirationDateTime": "2026-10-01T00:00:00Z",
+                  "phoneNumber": "+15555550100",
+                  "androidSecurityPatchLevel": "2026-09-01",
+                  "userDisplayName": "Example User",
+                  "wiFiMacAddress": "00-11-22-33-44-55",
+                  "subscriberCarrier": "Carrier",
+                  "meid": "A0000000000000",
+                  "totalStorageSpaceInBytes": 512000000000,
+                  "freeStorageSpaceInBytes": 256000000000,
+                  "partnerReportedThreatState": "secured",
+                  "requireUserEnrollmentApproval": false,
+                  "managementCertificateExpirationDate": "2027-09-01T00:00:00Z",
+                  "iccid": "8901000000000000000",
+                  "udid": "UDID-1",
+                  "ethernetMacAddress": "66-77-88-99-AA-BB",
+                  "physicalMemoryInBytes": 34359738368,
+                  "enrollmentProfileName": "Windows Corporate",
+                  "configurationManagerClientEnabledFeatures": {
+                    "inventory": true,
+                    "modernApps": true,
+                    "resourceAccess": true,
+                    "deviceConfiguration": true,
+                    "compliancePolicy": true,
+                    "windowsUpdateForBusiness": true
+                  },
+                  "deviceHealthAttestationState": {
+                    "lastUpdateDateTime": "2026-09-26T19:55:00Z",
+                    "deviceHealthAttestationStatus": "valid",
+                    "issuedDateTime": "2026-09-26T19:50:00Z",
+                    "resetCount": 1,
+                    "restartCount": 4,
+                    "bitLockerStatus": "secure",
+                    "secureBoot": "secure",
+                    "tpmVersion": "2.0",
+                    "virtualSecureMode": "secure"
+                  }
+                }
+                """);
+
+        var sink =
+            new CapturingSink();
+
+        _ =
+            await collector.CollectAsync(
+                Context(
+                    sink,
+                    ComplianceOperationsSyncModes.Full));
+
+        Assert.Equal(
+            2,
+            handler.Requests.Count);
+
+        var detailRequest =
+            handler.Requests[1];
+
+        Assert.Equal(
+            "/v1.0/deviceManagement/managedDevices/" +
+                managedDeviceId.ToString("D"),
+            detailRequest.AbsolutePath);
+
+        Assert.Contains(
+            "physicalMemoryInBytes",
+            detailRequest.Query,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "ethernetMacAddress",
+            detailRequest.Query,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "deviceHealthAttestationState",
+            detailRequest.Query,
+            StringComparison.Ordinal);
+
+        Assert.DoesNotContain(
+            "/beta/",
+            detailRequest.AbsoluteUri,
+            StringComparison.OrdinalIgnoreCase);
+
+        var payload =
+            Deserialize<ComplianceDeviceObservationPayload>(
+                Assert.Single(
+                    sink.Observations)
+                .NormalizedPayloadJson);
+
+        Assert.Null(
+            payload.HardwareUuid);
+
+        Assert.Null(
+            payload.FirmwareVersion);
+
+        Assert.NotNull(
+            payload.IntuneInventory);
+
+        Assert.Equal(
+            34359738368,
+            payload.IntuneInventory!
+                .PhysicalMemoryInBytes);
+
+        Assert.Equal(
+            512000000000,
+            payload.IntuneInventory
+                .TotalStorageSpaceInBytes);
+
+        Assert.Equal(
+            "66-77-88-99-AA-BB",
+            payload.IntuneInventory
+                .EthernetMacAddress);
+
+        Assert.Equal(
+            "00-11-22-33-44-55",
+            payload.IntuneInventory
+                .WiFiMacAddress);
+
+        Assert.Equal(
+            "2.0",
+            payload.IntuneInventory
+                .DeviceHealthAttestation?
+                .TpmVersion);
+
+        Assert.True(
+            payload.IntuneInventory
+                .ConfigurationManagerClientEnabledFeatures?
+                .Inventory ==
+            true);
+
+        Assert.Contains(
+            payload.Identifiers,
+            value =>
+                value.Kind ==
+                    ComplianceOperationsDeviceIdentifierKinds
+                        .EntraDeviceId &&
+                value.Value ==
+                    entraDeviceId.ToString("D"));
+    }
+
+    [Fact]
     public async Task Devices_collector_maps_last_sync_as_device_check_in()
     {
         var collector =
@@ -404,6 +598,63 @@ public sealed class ComplianceIntuneCollectorsTests
                 value.ObjectKind ==
                     ComplianceOperationsSourceObjectKinds
                         .SoftwareInstallation);
+    }
+
+    [Fact]
+    public async Task Software_collector_preserves_detected_app_platform_size_and_device_count()
+    {
+        var collector =
+            SoftwareCollector(
+                out _,
+                """
+                {
+                  "value": [
+                    {
+                      "id": "app-metadata",
+                      "displayName": "Inventory Agent",
+                      "publisher": "Contoso",
+                      "version": "9.4.1",
+                      "platform": "windows",
+                      "sizeInByte": 123456789,
+                      "deviceCount": 0
+                    }
+                  ]
+                }
+                """,
+                EmptyCollection());
+
+        var sink =
+            new CapturingSink();
+
+        _ =
+            await collector.CollectAsync(
+                Context(
+                    sink,
+                    ComplianceOperationsSyncModes.Full));
+
+        var productObservation =
+            Assert.Single(
+                sink.Observations,
+                value =>
+                    value.ObjectKind ==
+                        ComplianceOperationsSourceObjectKinds
+                            .SoftwareProduct);
+
+        var payload =
+            Deserialize<ComplianceSoftwareProductObservationPayload>(
+                productObservation.NormalizedPayloadJson);
+
+        Assert.Equal(
+            "windows",
+            payload.Platform);
+
+        Assert.Equal(
+            123456789,
+            payload.SizeInBytes);
+
+        Assert.Equal(
+            0,
+            payload.DeviceCount);
     }
 
     [Fact]
@@ -1201,6 +1452,25 @@ public sealed class ComplianceIntuneCollectorsTests
 
             if (_responses.Count == 0)
             {
+                // SYNTHETIC_INTUNE_DETAIL_FALLBACK
+                if (
+                    request.RequestUri is not null &&
+                    request.RequestUri.AbsolutePath.StartsWith(
+                        "/v1.0/deviceManagement/managedDevices/",
+                        StringComparison.Ordinal))
+                {
+                    return Task.FromResult(
+                        new HttpResponseMessage(
+                            HttpStatusCode.OK)
+                        {
+                            Content =
+                                new StringContent(
+                                    "{}",
+                                    System.Text.Encoding.UTF8,
+                                    "application/json")
+                        });
+                }
+
                 throw new InvalidOperationException(
                     "No synthetic Graph response remains.");
             }

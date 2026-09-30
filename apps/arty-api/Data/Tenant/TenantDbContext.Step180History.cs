@@ -7,7 +7,7 @@ public partial class TenantDbContext
 {
     private void EnforceStep180HistoryInvariants()
     {
-        EnforceStep180SharePointImportHistoryInvariants();
+        EnforceManagedDocumentExternalImportHistoryInvariants();
         var invalid =
             ChangeTracker
                 .Entries<TenantReportExport>()

@@ -21,7 +21,6 @@ public sealed record
         bool SoftwareProductValidated,
         bool SoftwareVersionValidated,
         bool SoftwareInstallationValidated,
-        bool SharePointAccessValidated,
         bool RelationshipDeletionValidated,
         bool RollbackValidated,
         bool CleanupValidated,
@@ -114,7 +113,6 @@ public sealed class
         var softwareProductValidated = false;
         var softwareVersionValidated = false;
         var softwareInstallationValidated = false;
-        var sharePointAccessValidated = false;
         var relationshipDeletionValidated = false;
         var rollbackValidated = false;
         var cleanupValidated = false;
@@ -804,78 +802,6 @@ public sealed class
                     "compliance.inventory.remaining_live.software_installation_invalid",
                     "Live Software Installation did not resolve exactly one canonical Device/Product/Version chain.");
 
-                var sharePointResult =
-                    await service.AcceptObservationAsync(
-                        new(
-                            targetOrganizationId,
-                            ComplianceOperationsSourceKeys.SharePoint,
-                            sourceAuthorityKey,
-                            ComplianceOperationsSourceObjectKinds.SharePointAccess,
-                            $"{fixture}-sharepoint",
-                            $"{fixture}-sharepoint-1",
-                            JsonSerializer.Serialize(
-                                new ComplianceSharePointAccessObservationPayload
-                                {
-                                    PrincipalKind =
-                                        ComplianceOperationsPrincipalKinds.User,
-
-                                    PrincipalSourceKey =
-                                        ComplianceOperationsSourceKeys.Entra,
-
-                                    PrincipalSourceObjectId =
-                                        $"{fixture}-user",
-
-                                    SourceRelationshipId =
-                                        $"{fixture}-sharepoint",
-
-                                    ResourceKind =
-                                        ComplianceOperationsSharePointResourceKinds.Site,
-
-                                    SourceResourceId =
-                                        $"{fixture}-site",
-
-                                    ResourceDisplayName =
-                                        "Step 240D F4 Compliance Site",
-
-                                    PermissionSummaryJson =
-                                        """{"roles":["Read"]}"""
-                                })),
-                        cancellationToken);
-
-                canonicalIds.SharePointAccessId =
-                    RequireCanonicalId(
-                        sharePointResult,
-                        "compliance.inventory.remaining_live.sharepoint_projection_invalid",
-                        "SharePoint Access projection did not produce a canonical relationship.");
-
-                var sharePoint =
-                    await db
-                        .Set<ComplianceSharePointAccessRelationship>()
-                        .AsNoTracking()
-                        .SingleAsync(
-                            value =>
-                                value.Id ==
-                                    canonicalIds.SharePointAccessId &&
-                                value.TargetOrganizationId ==
-                                    targetOrganizationId,
-                            cancellationToken);
-
-                sharePointAccessValidated =
-                    sharePoint.PrincipalKind ==
-                        ComplianceOperationsPrincipalKinds.User &&
-                    sharePoint.PrincipalCanonicalId ==
-                        canonicalIds.UserId &&
-                    sharePoint.ResourceKind ==
-                        ComplianceOperationsSharePointResourceKinds.Site &&
-                    sharePoint.SourceResourceId ==
-                        $"{fixture}-site" &&
-                    sharePoint.IsCurrent;
-
-                Require(
-                    sharePointAccessValidated,
-                    "compliance.inventory.remaining_live.sharepoint_invalid",
-                    "Live SharePoint Access projection did not preserve the canonical principal/resource relationship.");
-
                 var deletion =
                     await service.AcceptObservationAsync(
                         new(
@@ -1013,7 +939,6 @@ public sealed class
             softwareProductValidated &&
             softwareVersionValidated &&
             softwareInstallationValidated &&
-            sharePointAccessValidated &&
             relationshipDeletionValidated &&
             rollbackValidated &&
             cleanupValidated &&
@@ -1033,7 +958,6 @@ public sealed class
             softwareProductValidated,
             softwareVersionValidated,
             softwareInstallationValidated,
-            sharePointAccessValidated,
             relationshipDeletionValidated,
             rollbackValidated,
             cleanupValidated,
@@ -1266,20 +1190,6 @@ public sealed class
                         cancellationToken);
         }
 
-        if (ids.SharePointAccessId != Guid.Empty)
-        {
-            count +=
-                await db.Set<ComplianceSharePointAccessRelationship>()
-                    .AsNoTracking()
-                    .CountAsync(
-                        value =>
-                            value.TargetOrganizationId ==
-                                targetOrganizationId &&
-                            value.Id ==
-                                ids.SharePointAccessId,
-                        cancellationToken);
-        }
-
         return count;
     }
 
@@ -1309,7 +1219,6 @@ public sealed class
         public Guid SoftwareProductId { get; set; }
         public Guid SoftwareVersionId { get; set; }
         public Guid SoftwareInstallationId { get; set; }
-        public Guid SharePointAccessId { get; set; }
     }
 
     private sealed class

@@ -244,14 +244,6 @@ public sealed partial class
                     command,
                     projection),
 
-            ComplianceOperationsSourceObjectKinds
-                .SharePointAccess =>
-                DetectSharePointAccessChanges(
-                    command,
-                    observation,
-                    previousObservation,
-                    projection),
-
             _ =>
                 Array.Empty<string>()
         };
@@ -603,64 +595,6 @@ public sealed partial class
         return Array.Empty<string>();
     }
 
-    private static IReadOnlyList<string>
-        DetectSharePointAccessChanges(
-            AcceptComplianceSourceObservationCommand command,
-            ComplianceSourceObservation observation,
-            ComplianceSourceObservation? previousObservation,
-            ProjectionResult projection)
-    {
-        ComplianceSharePointAccessObservationPayload?
-            current =
-                null;
-
-        ComplianceSharePointAccessObservationPayload?
-            previous =
-                null;
-
-        if (!command.IsDeleted)
-        {
-            current =
-                DeserializePayload<
-                    ComplianceSharePointAccessObservationPayload>(
-                        observation
-                            .NormalizedPayloadJson);
-        }
-
-        if (
-            previousObservation is not null &&
-            !previousObservation.IsDeleted)
-        {
-            previous =
-                DeserializePayload<
-                    ComplianceSharePointAccessObservationPayload>(
-                        previousObservation
-                            .NormalizedPayloadJson);
-        }
-
-        var groupAffected =
-            IsGroupPrincipal(
-                current?.PrincipalKind) ||
-            IsGroupPrincipal(
-                previous?.PrincipalKind);
-
-        if (
-            groupAffected &&
-            (
-                projection.Created ||
-                projection.Changed ||
-                command.IsDeleted
-            ))
-        {
-            return
-            [
-                "groups.sharepoint-access-changed"
-            ];
-        }
-
-        return Array.Empty<string>();
-    }
-
     private static bool UserProfileChanged(
         ComplianceUserObservationPayload before,
         ComplianceUserObservationPayload after) =>
@@ -775,13 +709,6 @@ public sealed partial class
                 .GroupBased,
             StringComparison.OrdinalIgnoreCase);
 
-    private static bool IsGroupPrincipal(
-        string? value) =>
-        string.Equals(
-            NormalizeChangeText(
-                value),
-            ComplianceOperationsPrincipalKinds.Group,
-            StringComparison.OrdinalIgnoreCase);
 
     private static string NormalizeChangeText(
         string? value) =>

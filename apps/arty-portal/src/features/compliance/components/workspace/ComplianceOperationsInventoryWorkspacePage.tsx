@@ -71,6 +71,7 @@ import {
 import {
   buildComplianceInventoryDetailPath,
   complianceInventoryRecordId,
+  isComplianceInventoryDetailArea,
 } from '../../models/complianceOperationsInventoryDetailModel'
 
 import {
@@ -3225,10 +3226,14 @@ function ListSurface(
                   index,
                 ) => {
                   const recordId =
-                    complianceInventoryRecordId(
+                    isComplianceInventoryDetailArea(
                       props.area,
-                      row,
                     )
+                      ? complianceInventoryRecordId(
+                          props.area,
+                          row,
+                        )
+                      : null
 
                   const groupSpan =
                     groupSpans.get(
@@ -4306,10 +4311,14 @@ export default function
                   tab,
                 ) => {
                   const recordId =
-                    complianceInventoryRecordId(
+                    isComplianceInventoryDetailArea(
                       listArea,
-                      row,
                     )
+                      ? complianceInventoryRecordId(
+                          listArea,
+                          row,
+                        )
+                      : null
 
                   if (!recordId) {
                     return

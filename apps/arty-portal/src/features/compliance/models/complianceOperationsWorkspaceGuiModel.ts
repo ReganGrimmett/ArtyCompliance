@@ -90,7 +90,7 @@ export function complianceDateLabel(value: string | null | undefined): string {
 export function complianceSourceLabel(source: string): string {
   const labels: Readonly<Record<string, string>> = {
     Entra: 'Microsoft Entra', Intune: 'Microsoft Intune', Defender: 'Microsoft Defender',
-    Azure: 'Microsoft Azure', SharePoint: 'SharePoint',
+    Azure: 'Microsoft Azure',
   }
   return labels[source] ?? source
 }

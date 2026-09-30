@@ -92,11 +92,6 @@ const definitions:
           'devices',
         ),
         tab(
-          'sharepoint-access',
-          'SharePoint Access',
-          'sharePointAccess',
-        ),
-        tab(
           'sign-in-activity',
           'Sign-In Activity',
           'signInActivity',
@@ -237,11 +232,6 @@ const definitions:
           'privileged-assignments',
           'Privileged Assignments',
           'privilegedAssignments',
-        ),
-        tab(
-          'sharepoint-access',
-          'SharePoint Access',
-          'sharePointAccess',
         ),
         tab(
           'changes',

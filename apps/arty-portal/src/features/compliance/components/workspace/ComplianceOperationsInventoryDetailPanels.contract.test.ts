@@ -39,7 +39,6 @@ describe(
         for (
           const marker
           of [
-            'SharePoint Access',
             'Sign-In Activity',
             'Identity & Hardware',
             'Source Coverage',

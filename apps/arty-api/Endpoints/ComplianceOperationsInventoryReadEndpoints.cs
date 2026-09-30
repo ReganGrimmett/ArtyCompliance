@@ -90,6 +90,7 @@ public static class
                 GetSoftwareDetailAsync)
             .RequirePermission(
                 P.Workspace.View);
+
         return app;
     }
 

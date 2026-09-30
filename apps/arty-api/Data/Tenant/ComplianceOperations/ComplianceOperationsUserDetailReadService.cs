@@ -59,15 +59,6 @@ public sealed record ComplianceOperationsUserDevicesSection(
     string? UnavailableReason,
     IReadOnlyList<Guid> DeviceIds);
 
-public sealed record ComplianceOperationsUserSharePointAccessDetail(
-    Guid Id,
-    string ResourceKind,
-    string SourceResourceId,
-    string? ResourceDisplayName,
-    string PermissionSummaryJson,
-    DateTime FirstObservedAtUtc,
-    DateTime LastObservedAtUtc);
-
 public sealed record ComplianceOperationsUserSignInActivity(
     DateTime? LastSignInAtUtc,
     DateTime? LastNonInteractiveSignInAtUtc,
@@ -137,8 +128,6 @@ public sealed record ComplianceOperationsUserDetailResponse(
     IReadOnlyList<ComplianceOperationsUserPrivilegedAccessDetail>?
         PrivilegedAccess,
     ComplianceOperationsUserDevicesSection? Devices,
-    IReadOnlyList<ComplianceOperationsUserSharePointAccessDetail>?
-        SharePointAccess,
     ComplianceOperationsUserSignInActivity SignInActivity,
     IReadOnlyList<ComplianceOperationsUserChangeDetail>? Changes,
     IReadOnlyList<ComplianceOperationsUserScheduledReviewDetail>? Reviews,
@@ -234,6 +223,7 @@ public sealed class ComplianceOperationsUserDetailReadService
                 .IsGranted(
                     permissions,
                     P.Users.ViewSourceDetails);
+
 
         var canViewSourceHealth =
             ComplianceOperationsPermissionCatalog
@@ -448,56 +438,15 @@ public sealed class ComplianceOperationsUserDetailReadService
                     []);
         }
 
-        IReadOnlyList<
-            ComplianceOperationsUserSharePointAccessDetail>?
-            sharePointAccess =
-            null;
 
         IReadOnlyList<ComplianceOperationsUserSourceDetail>?
             sourceDetails =
             null;
 
+
+
         if (canViewSourceDetails)
         {
-            sharePointAccess =
-                (
-                    await db
-                        .Set<ComplianceSharePointAccessRelationship>()
-                        .AsNoTracking()
-                        .Where(
-                            value =>
-                                value.TargetOrganizationId ==
-                                    targetOrganizationId &&
-                                value.PrincipalKind ==
-                                    ComplianceOperationsPrincipalKinds.User &&
-                                value.PrincipalCanonicalId ==
-                                    userId &&
-                                value.IsCurrent)
-                        .OrderBy(
-                            value =>
-                                value.ResourceDisplayName)
-                        .ThenBy(
-                            value =>
-                                value.SourceResourceId)
-                        .ThenBy(
-                            value =>
-                                value.Id)
-                        .ToArrayAsync(
-                            cancellationToken)
-                )
-                .Select(
-                    value =>
-                        new
-                            ComplianceOperationsUserSharePointAccessDetail(
-                                value.Id,
-                                value.ResourceKind,
-                                value.SourceResourceId,
-                                value.ResourceDisplayName,
-                                value.PermissionSummaryJson,
-                                value.FirstObservedAtUtc,
-                                value.LastObservedAtUtc))
-                .ToArray();
-
             sourceDetails =
                 (
                     await db
@@ -817,7 +766,6 @@ public sealed class ComplianceOperationsUserDetailReadService
             groups,
             privilegedAccess,
             devices,
-            sharePointAccess,
             new(
                 user.LastSignInAtUtc,
                 user.LastNonInteractiveSignInAtUtc,

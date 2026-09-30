@@ -31,8 +31,6 @@ public sealed partial class
                 ComplianceOperationsSourceObjectKinds.SoftwareInstallation,
                 ComplianceOperationsSourceObjectKinds.AzureResource,
                 ComplianceOperationsSourceObjectKinds.AzureRoleAssignment,
-                ComplianceOperationsSourceObjectKinds.SharePointPermission,
-                ComplianceOperationsSourceObjectKinds.SharePointAccess
             },
             StringComparer.Ordinal);
 
@@ -242,6 +240,7 @@ public sealed partial class
                 command.TargetOrganizationId,
                 command.SyncRunId,
                 cancellationToken);
+
 
         if (
             run.Status ==
@@ -598,6 +597,7 @@ await ReevaluateServiceAccountsAfterReconciliationAsync(
                 command.TechnicalMetadataJson,
                 "compliance.inventory.technical_metadata_invalid");
 
+
         var fingerprint =
             ComputeSha256(
                 payloadJson +
@@ -625,6 +625,7 @@ await ReevaluateServiceAccountsAfterReconciliationAsync(
                     command.TargetOrganizationId,
                     command.SyncRunId.Value,
                     cancellationToken);
+
 
             if (
                 !string.Equals(
@@ -674,6 +675,7 @@ await ReevaluateServiceAccountsAfterReconciliationAsync(
 
         if (duplicate is not null)
         {
+
             if (run is not null)
             {
                 run.DuplicateObservations++;
@@ -692,6 +694,7 @@ await ReevaluateServiceAccountsAfterReconciliationAsync(
                             value.Id ==
                                 duplicate.SourceBindingId,
                         cancellationToken);
+
 
             /*
              * STEP240OBR33CR3GR2R3_LEGACY_PRIVILEGED_REPROJECTION
@@ -851,6 +854,7 @@ await ReevaluateServiceAccountAfterPersistenceAsync(
         var newBinding =
             binding is null;
 
+
         if (binding is null)
         {
             binding =
@@ -888,10 +892,9 @@ await ReevaluateServiceAccountAfterPersistenceAsync(
             binding.LatestSourceModifiedAtUtc;
 
         var outOfOrder =
-            sourceModifiedAtUtc.HasValue &&
-            latestSourceModifiedAtUtc.HasValue &&
-            sourceModifiedAtUtc.Value <
-                latestSourceModifiedAtUtc.Value;
+            (sourceModifiedAtUtc.HasValue &&
+             latestSourceModifiedAtUtc.HasValue &&
+             sourceModifiedAtUtc.Value < latestSourceModifiedAtUtc.Value);
 
         var observation =
             new ComplianceSourceObservation
@@ -1093,15 +1096,6 @@ await ReevaluateServiceAccountAfterPersistenceAsync(
                             observedAtUtc,
                             cancellationToken),
 
-                    ComplianceOperationsSourceObjectKinds.SharePointAccess =>
-                        await ProjectSharePointAccessAsync(
-                            command,
-                            binding,
-                            payloadJson,
-                            fingerprint,
-                            observedAtUtc,
-                            cancellationToken),
-
                     _ =>
                         new ProjectionResult(
                             binding.CanonicalObjectId,
@@ -1158,9 +1152,7 @@ await ReevaluateServiceAccountAfterPersistenceAsync(
             command.SourceKey ==
                 ComplianceOperationsSourceKeys.Defender ||
             command.SourceKey ==
-                ComplianceOperationsSourceKeys.Azure ||
-            command.SourceKey ==
-                ComplianceOperationsSourceKeys.SharePoint)
+                ComplianceOperationsSourceKeys.Azure)
         {
             var health =
                 await GetOrCreateHealthAsync(

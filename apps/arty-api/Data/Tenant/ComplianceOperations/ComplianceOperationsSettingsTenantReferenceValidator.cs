@@ -264,8 +264,14 @@ public static class
         ComplianceDataSourcesConfiguration value,
         CancellationToken cancellationToken)
     {
-        var resolver =
+        var microsoftResolver =
             new ComplianceMicrosoftConnectionTenantService();
+
+        var defenderResolver =
+            new ComplianceDefenderConnectionTenantService();
+
+        var azureResolver =
+            new ComplianceAzureConnectionTenantService();
 
         foreach (var source in value.Sources)
         {
@@ -278,13 +284,46 @@ public static class
 
             try
             {
-                _ =
-                    await resolver.ResolveAsync(
-                        db,
-                        targetOrganizationId,
-                        source.ConnectionId!.Value,
-                        source.ConnectionVersionId!.Value,
-                        cancellationToken);
+                if (
+                    string.Equals(
+                        source.SourceKey,
+                        ComplianceOperationsSourceKeys
+                            .Defender,
+                        StringComparison.Ordinal))
+                {
+                    _ =
+                        await defenderResolver.ResolveAsync(
+                            db,
+                            targetOrganizationId,
+                            source.ConnectionId!.Value,
+                            source.ConnectionVersionId!.Value,
+                            cancellationToken);
+                }
+                else if (
+                    string.Equals(
+                        source.SourceKey,
+                        ComplianceOperationsSourceKeys
+                            .Azure,
+                        StringComparison.Ordinal))
+                {
+                    _ =
+                        await azureResolver.ResolveAsync(
+                            db,
+                            targetOrganizationId,
+                            source.ConnectionId!.Value,
+                            source.ConnectionVersionId!.Value,
+                            cancellationToken);
+                }
+                else
+                {
+                    _ =
+                        await microsoftResolver.ResolveAsync(
+                            db,
+                            targetOrganizationId,
+                            source.ConnectionId!.Value,
+                            source.ConnectionVersionId!.Value,
+                            cancellationToken);
+                }
             }
             catch (ComplianceMicrosoftRuntimeException exception)
             {

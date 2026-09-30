@@ -230,11 +230,6 @@ public sealed class ComplianceOperationsSourceDetailPresentationTests
         "Group Owner",
         "Finance owner relationship",
         "Ownership")]
-    [InlineData(
-        ComplianceOperationsSourceObjectKinds.SharePointAccess,
-        "SharePoint Access",
-        "Finance SharePoint access",
-        "SharePoint Access")]
     public void Related_object_presentation_is_human_readable(
         string objectKind,
         string expectedType,

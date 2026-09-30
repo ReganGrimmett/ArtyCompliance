@@ -427,6 +427,142 @@ internal static class ComplianceIntuneCollectorSupport
         };
     }
 
+    public static JsonElement? OptionalObject(
+        JsonElement item,
+        string propertyName)
+    {
+        if (
+            !item.TryGetProperty(
+                propertyName,
+                out var value) ||
+            value.ValueKind ==
+                JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        if (value.ValueKind != JsonValueKind.Object)
+        {
+            throw Failure(
+                "compliance.intune.graph.property_type_invalid",
+                $"Microsoft Intune property '{propertyName}' was not an object.");
+        }
+
+        return value.Clone();
+    }
+
+    public static long? OptionalInt64(
+        JsonElement item,
+        string propertyName)
+    {
+        if (
+            !item.TryGetProperty(
+                propertyName,
+                out var value) ||
+            value.ValueKind ==
+                JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        if (
+            value.ValueKind ==
+                JsonValueKind.Number &&
+            value.TryGetInt64(
+                out var numeric))
+        {
+            return numeric;
+        }
+
+        if (
+            value.ValueKind ==
+                JsonValueKind.String &&
+            long.TryParse(
+                value.GetString(),
+                System.Globalization.NumberStyles.Integer,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out numeric))
+        {
+            return numeric;
+        }
+
+        throw Failure(
+            "compliance.intune.graph.numeric_property_invalid",
+            $"Microsoft Intune property '{propertyName}' had an invalid Int64 representation.");
+    }
+
+    public static int? OptionalInt32(
+        JsonElement item,
+        string propertyName)
+    {
+        var value =
+            OptionalInt64(
+                item,
+                propertyName);
+
+        if (!value.HasValue)
+        {
+            return null;
+        }
+
+        if (
+            value.Value <
+                int.MinValue ||
+            value.Value >
+                int.MaxValue)
+        {
+            throw Failure(
+                "compliance.intune.graph.numeric_property_invalid",
+                $"Microsoft Intune property '{propertyName}' exceeded the Int32 range.");
+        }
+
+        return (int)value.Value;
+    }
+
+    public static string? PreferString(
+        JsonElement primary,
+        JsonElement fallback,
+        string propertyName) =>
+        OptionalString(
+            primary,
+            propertyName) ??
+        OptionalString(
+            fallback,
+            propertyName);
+
+    public static bool? PreferBoolean(
+        JsonElement primary,
+        JsonElement fallback,
+        string propertyName) =>
+        OptionalBoolean(
+            primary,
+            propertyName) ??
+        OptionalBoolean(
+            fallback,
+            propertyName);
+
+    public static DateTime? PreferUtc(
+        JsonElement primary,
+        JsonElement fallback,
+        string propertyName) =>
+        OptionalUtc(
+            primary,
+            propertyName) ??
+        OptionalUtc(
+            fallback,
+            propertyName);
+
+    public static long? PreferInt64(
+        JsonElement primary,
+        JsonElement fallback,
+        string propertyName) =>
+        OptionalInt64(
+            primary,
+            propertyName) ??
+        OptionalInt64(
+            fallback,
+            propertyName);
+
     public static string? ETag(
         JsonElement item) =>
         OptionalString(
@@ -436,31 +572,50 @@ internal static class ComplianceIntuneCollectorSupport
     public static List<
         ComplianceDeviceIdentifierObservationPayload>
         DeviceIdentifiers(
-            JsonElement device)
+            JsonElement device,
+            JsonElement? fallback = null)
     {
+        var intuneManagedDeviceId =
+            OptionalString(
+                device,
+                "id") ??
+            (
+                fallback.HasValue
+                    ? OptionalString(
+                        fallback.Value,
+                        "id")
+                    : null
+            ) ??
+            throw Failure(
+                "compliance.intune.object.id_required",
+                "Microsoft Intune response omitted an object identifier.");
+
         var identifiers =
             new List<
-                ComplianceDeviceIdentifierObservationPayload>();
-
-        var intuneManagedDeviceId =
-            RequiredId(
-                device);
-
-        identifiers.Add(
-            new()
+                ComplianceDeviceIdentifierObservationPayload>
             {
-                Kind =
-                    ComplianceOperationsDeviceIdentifierKinds
-                        .IntuneManagedDeviceId,
+                new()
+                {
+                    Kind =
+                        ComplianceOperationsDeviceIdentifierKinds
+                            .IntuneManagedDeviceId,
 
-                Value =
-                    intuneManagedDeviceId
-            });
+                    Value =
+                        intuneManagedDeviceId
+                }
+            };
 
         var entraDeviceId =
             OptionalString(
                 device,
-                "azureADDeviceId");
+                "azureADDeviceId") ??
+            (
+                fallback.HasValue
+                    ? OptionalString(
+                        fallback.Value,
+                        "azureADDeviceId")
+                    : null
+            );
 
         if (
             entraDeviceId is not null &&
@@ -486,7 +641,14 @@ internal static class ComplianceIntuneCollectorSupport
         var serialNumber =
             OptionalString(
                 device,
-                "serialNumber");
+                "serialNumber") ??
+            (
+                fallback.HasValue
+                    ? OptionalString(
+                        fallback.Value,
+                        "serialNumber")
+                    : null
+            );
 
         if (IsMeaningfulSerialNumber(
                 serialNumber))
@@ -559,6 +721,9 @@ public sealed class ComplianceIntuneDevicesCollector
     private const string InitialUri =
         "/v1.0/deviceManagement/managedDevices?$select=id,deviceName,managedDeviceName,operatingSystem,osVersion,manufacturer,model,serialNumber,azureADDeviceId,isEncrypted,complianceState,lastSyncDateTime";
 
+    private const int MaximumManagedDevices =
+        100000;
+
     private static readonly IReadOnlyCollection<string>
         Permissions =
             Array.AsReadOnly(
@@ -574,6 +739,63 @@ public sealed class ComplianceIntuneDevicesCollector
                 {
                     ComplianceOperationsSourceObjectKinds
                         .Device
+                });
+
+    private static readonly IReadOnlyList<string>
+        DetailProperties =
+            Array.AsReadOnly(
+                new[]
+                {
+                    "id",
+                    "userId",
+                    "deviceName",
+                    "managedDeviceOwnerType",
+                    "enrolledDateTime",
+                    "lastSyncDateTime",
+                    "operatingSystem",
+                    "complianceState",
+                    "jailBroken",
+                    "managementAgent",
+                    "osVersion",
+                    "easActivated",
+                    "easDeviceId",
+                    "easActivationDateTime",
+                    "azureADRegistered",
+                    "deviceEnrollmentType",
+                    "emailAddress",
+                    "azureADDeviceId",
+                    "deviceRegistrationState",
+                    "deviceCategoryDisplayName",
+                    "isSupervised",
+                    "exchangeLastSuccessfulSyncDateTime",
+                    "exchangeAccessState",
+                    "exchangeAccessStateReason",
+                    "isEncrypted",
+                    "userPrincipalName",
+                    "model",
+                    "manufacturer",
+                    "imei",
+                    "complianceGracePeriodExpirationDateTime",
+                    "serialNumber",
+                    "phoneNumber",
+                    "androidSecurityPatchLevel",
+                    "userDisplayName",
+                    "configurationManagerClientEnabledFeatures",
+                    "wiFiMacAddress",
+                    "deviceHealthAttestationState",
+                    "subscriberCarrier",
+                    "meid",
+                    "totalStorageSpaceInBytes",
+                    "freeStorageSpaceInBytes",
+                    "managedDeviceName",
+                    "partnerReportedThreatState",
+                    "requireUserEnrollmentApproval",
+                    "managementCertificateExpirationDate",
+                    "iccid",
+                    "udid",
+                    "ethernetMacAddress",
+                    "physicalMemoryInBytes",
+                    "enrollmentProfileName"
                 });
 
     private readonly ComplianceMicrosoftGraphClient
@@ -622,6 +844,9 @@ public sealed class ComplianceIntuneDevicesCollector
             .RequireSnapshotMode(
                 context.Mode);
 
+        var managedDevices =
+            0;
+
         _ =
             await ComplianceIntuneCollectorSupport
                 .WalkCollectionAsync(
@@ -634,36 +859,58 @@ public sealed class ComplianceIntuneDevicesCollector
                             context.Connection,
                             InitialUri),
                     async (
-                        device,
+                        listDevice,
                         token) =>
                     {
+                        managedDevices++;
+
+                        if (
+                            managedDevices >
+                            MaximumManagedDevices)
+                        {
+                            throw ComplianceIntuneCollectorSupport
+                                .Failure(
+                                    "compliance.intune.devices.limit_exceeded",
+                                    "Intune managed-device inventory exceeded the permitted collection bound.");
+                        }
+
                         var id =
                             ComplianceIntuneCollectorSupport
                                 .RequiredId(
-                                    device);
+                                    listDevice);
+
+                        var detailDevice =
+                            await LoadDetailedDeviceAsync(
+                                context,
+                                id,
+                                token);
 
                         var deviceName =
                             ComplianceIntuneCollectorSupport
-                                .OptionalString(
-                                    device,
+                                .PreferString(
+                                    detailDevice,
+                                    listDevice,
                                     "deviceName");
 
                         var managedDeviceName =
                             ComplianceIntuneCollectorSupport
-                                .OptionalString(
-                                    device,
+                                .PreferString(
+                                    detailDevice,
+                                    listDevice,
                                     "managedDeviceName");
 
                         var encrypted =
                             ComplianceIntuneCollectorSupport
-                                .OptionalBoolean(
-                                    device,
+                                .PreferBoolean(
+                                    detailDevice,
+                                    listDevice,
                                     "isEncrypted");
 
                         var lastCheckInAtUtc =
                             ComplianceIntuneCollectorSupport
-                                .OptionalUtc(
-                                    device,
+                                .PreferUtc(
+                                    detailDevice,
+                                    listDevice,
                                     "lastSyncDateTime");
 
                         var payload =
@@ -679,34 +926,44 @@ public sealed class ComplianceIntuneDevicesCollector
 
                                 OperatingSystem =
                                     ComplianceIntuneCollectorSupport
-                                        .OptionalString(
-                                            device,
+                                        .PreferString(
+                                            detailDevice,
+                                            listDevice,
                                             "operatingSystem"),
 
                                 OperatingSystemVersion =
                                     ComplianceIntuneCollectorSupport
-                                        .OptionalString(
-                                            device,
+                                        .PreferString(
+                                            detailDevice,
+                                            listDevice,
                                             "osVersion"),
 
                                 Manufacturer =
                                     ComplianceIntuneCollectorSupport
-                                        .OptionalString(
-                                            device,
+                                        .PreferString(
+                                            detailDevice,
+                                            listDevice,
                                             "manufacturer"),
 
                                 Model =
                                     ComplianceIntuneCollectorSupport
-                                        .OptionalString(
-                                            device,
+                                        .PreferString(
+                                            detailDevice,
+                                            listDevice,
                                             "model"),
 
                                 SerialNumber =
                                     ComplianceIntuneCollectorSupport
-                                        .OptionalString(
-                                            device,
+                                        .PreferString(
+                                            detailDevice,
+                                            listDevice,
                                             "serialNumber"),
 
+                                /*
+                                 * Microsoft Graph v1.0 managedDevice does
+                                 * not expose truthful canonical hardware
+                                 * UUID or firmware-version equivalents.
+                                 */
                                 HardwareUuid =
                                     null,
 
@@ -715,8 +972,9 @@ public sealed class ComplianceIntuneDevicesCollector
 
                                 ComplianceState =
                                     ComplianceIntuneCollectorSupport
-                                        .OptionalString(
-                                            device,
+                                        .PreferString(
+                                            detailDevice,
+                                            listDevice,
                                             "complianceState"),
 
                                 EncryptionState =
@@ -729,12 +987,18 @@ public sealed class ComplianceIntuneDevicesCollector
                                 LastCheckInAtUtc =
                                     lastCheckInAtUtc,
 
+                                IntuneInventory =
+                                    BuildIntuneInventory(
+                                        id,
+                                        detailDevice,
+                                        listDevice),
+
                                 Identifiers =
                                     ComplianceIntuneCollectorSupport
                                         .DeviceIdentifiers(
-                                            device)
+                                            detailDevice,
+                                            listDevice)
                             };
-
 
                         await context.Sink.AcceptAsync(
                             ComplianceIntuneCollectorSupport
@@ -748,22 +1012,520 @@ public sealed class ComplianceIntuneDevicesCollector
                                     sourceVersion:
                                         ComplianceIntuneCollectorSupport
                                             .ETag(
-                                                device)),
+                                                detailDevice) ??
+                                        ComplianceIntuneCollectorSupport
+                                            .ETag(
+                                                listDevice)),
                             token);
                     },
                     cancellationToken);
 
         return new();
     }
-}
 
+    private async Task<JsonElement>
+        LoadDetailedDeviceAsync(
+            ComplianceMicrosoftCollectorContext context,
+            string managedDeviceId,
+            CancellationToken cancellationToken)
+    {
+        var relativeUri =
+            "/v1.0/deviceManagement/managedDevices/" +
+            Uri.EscapeDataString(
+                managedDeviceId) +
+            "?$select=" +
+            string.Join(
+                ",",
+                DetailProperties);
+
+        return await _graph.GetObjectAsync(
+            context.Connection,
+            RequiredPermissions,
+            context.Execution,
+            ComplianceIntuneCollectorSupport
+                .GraphUri(
+                    context.Connection,
+                    relativeUri),
+            cancellationToken);
+    }
+
+    private static ComplianceIntuneManagedDeviceObservationPayload
+        BuildIntuneInventory(
+            string managedDeviceId,
+            JsonElement detailDevice,
+            JsonElement listDevice)
+    {
+        return new()
+        {
+            ManagedDeviceId =
+                managedDeviceId,
+
+            UserId =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "userId"),
+
+            UserPrincipalName =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "userPrincipalName"),
+
+            UserDisplayName =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "userDisplayName"),
+
+            EmailAddress =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "emailAddress"),
+
+            ManagedDeviceOwnerType =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "managedDeviceOwnerType"),
+
+            EnrolledAtUtc =
+                ComplianceIntuneCollectorSupport.PreferUtc(
+                    detailDevice,
+                    listDevice,
+                    "enrolledDateTime"),
+
+            JailBroken =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "jailBroken"),
+
+            ManagementAgent =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "managementAgent"),
+
+            EasActivated =
+                ComplianceIntuneCollectorSupport.PreferBoolean(
+                    detailDevice,
+                    listDevice,
+                    "easActivated"),
+
+            EasDeviceId =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "easDeviceId"),
+
+            EasActivationAtUtc =
+                ComplianceIntuneCollectorSupport.PreferUtc(
+                    detailDevice,
+                    listDevice,
+                    "easActivationDateTime"),
+
+            AzureAdRegistered =
+                ComplianceIntuneCollectorSupport.PreferBoolean(
+                    detailDevice,
+                    listDevice,
+                    "azureADRegistered"),
+
+            DeviceEnrollmentType =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "deviceEnrollmentType"),
+
+            DeviceRegistrationState =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "deviceRegistrationState"),
+
+            DeviceCategoryDisplayName =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "deviceCategoryDisplayName"),
+
+            IsSupervised =
+                ComplianceIntuneCollectorSupport.PreferBoolean(
+                    detailDevice,
+                    listDevice,
+                    "isSupervised"),
+
+            ExchangeLastSuccessfulSyncAtUtc =
+                ComplianceIntuneCollectorSupport.PreferUtc(
+                    detailDevice,
+                    listDevice,
+                    "exchangeLastSuccessfulSyncDateTime"),
+
+            ExchangeAccessState =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "exchangeAccessState"),
+
+            ExchangeAccessStateReason =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "exchangeAccessStateReason"),
+
+            Imei =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "imei"),
+
+            ComplianceGracePeriodExpiresAtUtc =
+                ComplianceIntuneCollectorSupport.PreferUtc(
+                    detailDevice,
+                    listDevice,
+                    "complianceGracePeriodExpirationDateTime"),
+
+            PhoneNumber =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "phoneNumber"),
+
+            AndroidSecurityPatchLevel =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "androidSecurityPatchLevel"),
+
+            WiFiMacAddress =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "wiFiMacAddress"),
+
+            SubscriberCarrier =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "subscriberCarrier"),
+
+            Meid =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "meid"),
+
+            TotalStorageSpaceInBytes =
+                ComplianceIntuneCollectorSupport.PreferInt64(
+                    detailDevice,
+                    listDevice,
+                    "totalStorageSpaceInBytes"),
+
+            FreeStorageSpaceInBytes =
+                ComplianceIntuneCollectorSupport.PreferInt64(
+                    detailDevice,
+                    listDevice,
+                    "freeStorageSpaceInBytes"),
+
+            PartnerReportedThreatState =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "partnerReportedThreatState"),
+
+            RequireUserEnrollmentApproval =
+                ComplianceIntuneCollectorSupport.PreferBoolean(
+                    detailDevice,
+                    listDevice,
+                    "requireUserEnrollmentApproval"),
+
+            ManagementCertificateExpiresAtUtc =
+                ComplianceIntuneCollectorSupport.PreferUtc(
+                    detailDevice,
+                    listDevice,
+                    "managementCertificateExpirationDate"),
+
+            Iccid =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "iccid"),
+
+            Udid =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "udid"),
+
+            EthernetMacAddress =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "ethernetMacAddress"),
+
+            PhysicalMemoryInBytes =
+                ComplianceIntuneCollectorSupport.PreferInt64(
+                    detailDevice,
+                    listDevice,
+                    "physicalMemoryInBytes"),
+
+            EnrollmentProfileName =
+                ComplianceIntuneCollectorSupport.PreferString(
+                    detailDevice,
+                    listDevice,
+                    "enrollmentProfileName"),
+
+            ConfigurationManagerClientEnabledFeatures =
+                ConfigurationManagerFeatures(
+                    detailDevice),
+
+            DeviceHealthAttestation =
+                DeviceHealthAttestation(
+                    detailDevice)
+        };
+    }
+
+    private static
+        ComplianceIntuneConfigurationManagerFeaturesObservationPayload?
+        ConfigurationManagerFeatures(
+            JsonElement device)
+    {
+        var value =
+            ComplianceIntuneCollectorSupport
+                .OptionalObject(
+                    device,
+                    "configurationManagerClientEnabledFeatures");
+
+        if (!value.HasValue)
+        {
+            return null;
+        }
+
+        return new()
+        {
+            Inventory =
+                ComplianceIntuneCollectorSupport.OptionalBoolean(
+                    value.Value,
+                    "inventory"),
+
+            ModernApps =
+                ComplianceIntuneCollectorSupport.OptionalBoolean(
+                    value.Value,
+                    "modernApps"),
+
+            ResourceAccess =
+                ComplianceIntuneCollectorSupport.OptionalBoolean(
+                    value.Value,
+                    "resourceAccess"),
+
+            DeviceConfiguration =
+                ComplianceIntuneCollectorSupport.OptionalBoolean(
+                    value.Value,
+                    "deviceConfiguration"),
+
+            CompliancePolicy =
+                ComplianceIntuneCollectorSupport.OptionalBoolean(
+                    value.Value,
+                    "compliancePolicy"),
+
+            WindowsUpdateForBusiness =
+                ComplianceIntuneCollectorSupport.OptionalBoolean(
+                    value.Value,
+                    "windowsUpdateForBusiness")
+        };
+    }
+
+    private static
+        ComplianceIntuneDeviceHealthAttestationObservationPayload?
+        DeviceHealthAttestation(
+            JsonElement device)
+    {
+        var value =
+            ComplianceIntuneCollectorSupport
+                .OptionalObject(
+                    device,
+                    "deviceHealthAttestationState");
+
+        if (!value.HasValue)
+        {
+            return null;
+        }
+
+        var state =
+            value.Value;
+
+        return new()
+        {
+            LastUpdateDateTime =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "lastUpdateDateTime"),
+
+            ContentNamespaceUrl =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "contentNamespaceUrl"),
+
+            DeviceHealthAttestationStatus =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "deviceHealthAttestationStatus"),
+
+            ContentVersion =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "contentVersion"),
+
+            IssuedAtUtc =
+                ComplianceIntuneCollectorSupport.OptionalUtc(
+                    state,
+                    "issuedDateTime"),
+
+            AttestationIdentityKey =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "attestationIdentityKey"),
+
+            ResetCount =
+                ComplianceIntuneCollectorSupport.OptionalInt64(
+                    state,
+                    "resetCount"),
+
+            RestartCount =
+                ComplianceIntuneCollectorSupport.OptionalInt64(
+                    state,
+                    "restartCount"),
+
+            DataExecutionPolicy =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "dataExcutionPolicy"),
+
+            BitLockerStatus =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "bitLockerStatus"),
+
+            BootManagerVersion =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "bootManagerVersion"),
+
+            CodeIntegrityCheckVersion =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "codeIntegrityCheckVersion"),
+
+            SecureBoot =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "secureBoot"),
+
+            BootDebugging =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "bootDebugging"),
+
+            OperatingSystemKernelDebugging =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "operatingSystemKernelDebugging"),
+
+            CodeIntegrity =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "codeIntegrity"),
+
+            TestSigning =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "testSigning"),
+
+            SafeMode =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "safeMode"),
+
+            WindowsPE =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "windowsPE"),
+
+            EarlyLaunchAntiMalwareDriverProtection =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "earlyLaunchAntiMalwareDriverProtection"),
+
+            VirtualSecureMode =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "virtualSecureMode"),
+
+            PcrHashAlgorithm =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "pcrHashAlgorithm"),
+
+            BootAppSecurityVersion =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "bootAppSecurityVersion"),
+
+            BootManagerSecurityVersion =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "bootManagerSecurityVersion"),
+
+            TpmVersion =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "tpmVersion"),
+
+            Pcr0 =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "pcr0"),
+
+            SecureBootConfigurationPolicyFingerprint =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "secureBootConfigurationPolicyFingerPrint"),
+
+            CodeIntegrityPolicy =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "codeIntegrityPolicy"),
+
+            BootRevisionListInfo =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "bootRevisionListInfo"),
+
+            OperatingSystemRevisionListInfo =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "operatingSystemRevListInfo"),
+
+            HealthStatusMismatchInfo =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "healthStatusMismatchInfo"),
+
+            HealthAttestationSupportedStatus =
+                ComplianceIntuneCollectorSupport.OptionalString(
+                    state,
+                    "healthAttestationSupportedStatus")
+        };
+    }
+}
 
 public sealed class ComplianceIntuneSoftwareCollector
     : IComplianceMicrosoftInventoryCollector,
       IComplianceMicrosoftSnapshotReconciliationCollector
 {
     private const string InitialUri =
-        "/v1.0/deviceManagement/detectedApps?$select=id,displayName,version,publisher,platform,deviceCount";
+        "/v1.0/deviceManagement/detectedApps?$select=id,displayName,version,publisher,platform,sizeInByte,deviceCount";
 
     private static readonly IReadOnlyCollection<string>
         Permissions =
@@ -891,7 +1653,25 @@ public sealed class ComplianceIntuneSoftwareCollector
                                     displayName,
 
                                 Publisher =
-                                    publisher
+                                    publisher,
+
+                                Platform =
+                                    ComplianceIntuneCollectorSupport
+                                        .OptionalString(
+                                            app,
+                                            "platform"),
+
+                                SizeInBytes =
+                                    ComplianceIntuneCollectorSupport
+                                        .OptionalInt64(
+                                            app,
+                                            "sizeInByte"),
+
+                                DeviceCount =
+                                    ComplianceIntuneCollectorSupport
+                                        .OptionalInt32(
+                                            app,
+                                            "deviceCount")
                             };
 
                         await context.Sink.AcceptAsync(

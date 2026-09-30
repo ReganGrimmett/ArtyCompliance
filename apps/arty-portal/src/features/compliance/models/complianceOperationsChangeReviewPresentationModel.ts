@@ -61,8 +61,6 @@ const changeTypeLabels:
       'Group owner changed',
     'groups.privileged-assignment-changed':
       'Group privileged assignment changed',
-    'groups.sharepoint-access-changed':
-      'Group SharePoint access changed',
 
     'privileged.directory-role-changed':
       'Directory role assignment changed',
@@ -141,8 +139,6 @@ const sourceLabels:
       'Microsoft Defender for Endpoint',
     Azure:
       'Microsoft Azure',
-    SharePoint:
-      'Microsoft SharePoint',
     ComplianceOperationsGovernance:
       'Arty Governance',
     ComplianceOperationsAutomation:
@@ -389,8 +385,6 @@ export function
       return 'Connected Defender tenant'
     case 'Azure':
       return 'Connected Azure tenant'
-    case 'SharePoint':
-      return 'Connected SharePoint tenant'
     default:
       return 'Configured source authority'
   }

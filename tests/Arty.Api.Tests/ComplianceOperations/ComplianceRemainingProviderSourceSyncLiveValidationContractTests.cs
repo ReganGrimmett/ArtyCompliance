@@ -67,11 +67,6 @@ public sealed class
             StringComparison.Ordinal);
 
         Assert.Contains(
-            "ComplianceOperationsSourceKeys.SharePoint",
-            source,
-            StringComparison.Ordinal);
-
-        Assert.Contains(
             "compliance.providers.live.entra_not_permitted",
             source,
             StringComparison.Ordinal);

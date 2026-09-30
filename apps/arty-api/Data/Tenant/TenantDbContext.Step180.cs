@@ -26,8 +26,8 @@ public partial class TenantDbContext
         Set<TenantReportExport>();
 
     public DbSet<
-        Arty.Api.Data.Tenant.Integrations.SharePoint.ManagedDocumentExternalImport>
+        Arty.Api.Data.Tenant.Integrations.ManagedDocumentExternalImport>
         ManagedDocumentExternalImports =>
             Set<
-                Arty.Api.Data.Tenant.Integrations.SharePoint.ManagedDocumentExternalImport>();
+                Arty.Api.Data.Tenant.Integrations.ManagedDocumentExternalImport>();
 }

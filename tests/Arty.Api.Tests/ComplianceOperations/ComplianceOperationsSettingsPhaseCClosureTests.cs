@@ -76,7 +76,6 @@ public sealed class ComplianceOperationsSettingsPhaseCClosureTests
                 "Intune",
                 "Defender",
                 "Azure",
-                "SharePoint"
             },
             configuration.Sources
                 .Select(

@@ -1795,56 +1795,6 @@ function UserPanel(
       )
     }
 
-    case 'sharepoint-access':
-      return (
-        <StandardTable
-          title="SharePoint Access"
-          value={
-            data.sharePointAccess
-          }
-          columns={[
-            {
-              label:
-                'Resource',
-              key:
-                'resourceDisplayName',
-            },
-            {
-              label:
-                'Kind',
-              key:
-                'resourceKind',
-            },
-            {
-              label:
-                'Source Resource',
-              key:
-                'sourceResourceId',
-            },
-            {
-              label:
-                'First Observed',
-              key:
-                'firstObservedAtUtc',
-              kind:
-                'date',
-            },
-            {
-              label:
-                'Last Observed',
-              key:
-                'lastObservedAtUtc',
-              kind:
-                'date',
-            },
-          ]}
-          emptyMessage="No authorized SharePoint access relationships are available."
-          onOpen={
-            props.onOpenInventoryRecord
-          }
-        />
-      )
-
     case 'sign-in-activity':
       return (
         <SectionFrame
@@ -2723,16 +2673,6 @@ function GroupPanel(
         />
       )
 
-    case 'sharepoint-access':
-      return (
-        <Alert
-          severity="info"
-          variant="outlined"
-        >
-          Group SharePoint access is not present in the current authorized detail projection. Arty does not fabricate this relationship from source observations.
-        </Alert>
-      )
-
     case 'changes':
       return (
         <StandardTable
@@ -2771,7 +2711,7 @@ function GroupPanel(
       return (
         <SourceDetailsSurface
           title="Group Source Details"
-          caption="Group source records and related membership, ownership, and SharePoint relationships are presented using administrator-readable provenance."
+          caption="Group source records and related membership and ownership relationships are presented using administrator-readable provenance."
           value={
             data.sourceDetails
           }

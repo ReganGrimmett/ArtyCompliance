@@ -53,7 +53,6 @@ public sealed class
             ComplianceOperationsSourceKeys.Intune,
             ComplianceOperationsSourceKeys.Defender,
             ComplianceOperationsSourceKeys.Azure,
-            ComplianceOperationsSourceKeys.SharePoint
         ];
 
     private readonly ArtyDbContext
@@ -848,15 +847,6 @@ public sealed class
                 StringComparison.Ordinal))
         {
             return 2;
-        }
-
-        if (
-            string.Equals(
-                sourceKey,
-                ComplianceOperationsSourceKeys.SharePoint,
-                StringComparison.Ordinal))
-        {
-            return 1;
         }
 
         throw new InvalidOperationException(

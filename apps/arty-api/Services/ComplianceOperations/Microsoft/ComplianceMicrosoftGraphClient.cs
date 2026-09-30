@@ -128,6 +128,84 @@ public sealed class ComplianceMicrosoftGraphClient
         }
     }
 
+    public async Task<JsonElement>
+        GetObjectAsync(
+            ComplianceMicrosoftResolvedConnection connection,
+            IReadOnlyCollection<string> requiredPermissions,
+            ComplianceMicrosoftExecutionContext execution,
+            Uri uri,
+            CancellationToken cancellationToken = default)
+    {
+        ComplianceMicrosoftRuntimeRules
+            .ValidateGraphUri(
+                uri,
+                connection);
+
+        var token =
+            await _tokenProvider
+                .GetAccessTokenAsync(
+                    new ComplianceMicrosoftTokenRequest(
+                        connection,
+                        requiredPermissions,
+                        execution),
+                    cancellationToken);
+
+        using var response =
+            await SendAsync(
+                uri,
+                token,
+                cancellationToken);
+
+        var json =
+            await ReadBoundedStringAsync(
+                response.Content,
+                cancellationToken);
+
+        JsonDocument document;
+
+        try
+        {
+            document =
+                JsonDocument.Parse(
+                    json);
+        }
+        catch (JsonException)
+        {
+            throw InvalidResponse();
+        }
+
+        using (document)
+        {
+            var root =
+                document.RootElement;
+
+            if (
+                root.ValueKind !=
+                    JsonValueKind.Object)
+            {
+                throw InvalidResponse();
+            }
+
+            /*
+             * Normal Microsoft Graph entity GET responses are the root
+             * object. Some generated Intune response shapes/documentation
+             * expose an object under "value"; tolerate that object wrapper
+             * without relaxing the expected object contract.
+             */
+            if (
+                root.TryGetProperty(
+                    "value",
+                    out var wrapped) &&
+                wrapped.ValueKind ==
+                    JsonValueKind.Object)
+            {
+                return wrapped.Clone();
+            }
+
+            return root.Clone();
+        }
+    }
+
     private async Task<HttpResponseMessage>
         SendAsync(
             Uri uri,

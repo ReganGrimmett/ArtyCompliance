@@ -88,7 +88,7 @@ public sealed class
                     ],
                     [
                         ComplianceOperationsSourceKeys.Intune,
-                        ComplianceOperationsSourceKeys.SharePoint
+                        ComplianceOperationsSourceKeys.Azure
                     ]);
 
         Assert.False(
@@ -97,26 +97,26 @@ public sealed class
         Assert.Equal(
             new[]
             {
-                ComplianceOperationsSourceKeys.SharePoint
+                ComplianceOperationsSourceKeys.Azure
             },
             evaluation.NotExpectedObservedSourceKeys);
 
-        var sharePoint =
+        var azure =
             Assert.Single(
                 evaluation.SourceStates,
                 value =>
                     value.SourceKey ==
-                    ComplianceOperationsSourceKeys.SharePoint);
+                    ComplianceOperationsSourceKeys.Azure);
 
         Assert.False(
-            sharePoint.Expected);
+            azure.Expected);
 
         Assert.True(
-            sharePoint.Observed);
+            azure.Observed);
 
         Assert.Equal(
             ComplianceOperationsDeviceCoverageStatuses.NotExpected,
-            sharePoint.Status);
+            azure.Status);
     }
 
     [Fact]
@@ -164,7 +164,7 @@ public sealed class
                     ],
                     [
                         ComplianceOperationsSourceKeys.Intune,
-                        ComplianceOperationsSourceKeys.SharePoint
+                        ComplianceOperationsSourceKeys.Azure
                     ]);
 
         var second =
@@ -176,7 +176,7 @@ public sealed class
                         ComplianceOperationsSourceKeys.Intune
                     ],
                     [
-                        ComplianceOperationsSourceKeys.SharePoint,
+                        ComplianceOperationsSourceKeys.Azure,
                         ComplianceOperationsSourceKeys.Intune
                     ]);
 

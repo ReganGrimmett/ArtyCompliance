@@ -47,16 +47,6 @@ describe(
     it(
       'preserves the canonical domain-specific detail sections',
       () => {
-        expect(
-          complianceInventoryDetailDefinition(
-            'users',
-          ).tabs.map(
-            value =>
-              value.label,
-          ),
-        ).toContain(
-          'SharePoint Access',
-        )
 
         expect(
           complianceInventoryDetailDefinition(

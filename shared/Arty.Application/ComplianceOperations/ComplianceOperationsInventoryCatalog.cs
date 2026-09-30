@@ -6,7 +6,6 @@ public static class ComplianceOperationsSourceKeys
     public const string Intune = "Intune";
     public const string Defender = "Defender";
     public const string Azure = "Azure";
-    public const string SharePoint = "SharePoint";
 
     public static IReadOnlyList<string> All { get; } =
         Array.AsReadOnly(
@@ -15,8 +14,7 @@ public static class ComplianceOperationsSourceKeys
                 Entra,
                 Intune,
                 Defender,
-                Azure,
-                SharePoint
+                Azure
             });
 
     public static bool IsDefined(string? value) =>
@@ -24,12 +22,12 @@ public static class ComplianceOperationsSourceKeys
             Entra or
             Intune or
             Defender or
-            Azure or
-            SharePoint;
+            Azure;
 }
 
 public static class ComplianceOperationsSourceObjectKinds
 {
+
     public const string User = "User";
     public const string Device = "Device";
     public const string Group = "Group";
@@ -41,8 +39,6 @@ public static class ComplianceOperationsSourceObjectKinds
     public const string SoftwareInstallation = "SoftwareInstallation";
     public const string AzureResource = "AzureResource";
     public const string AzureRoleAssignment = "AzureRoleAssignment";
-    public const string SharePointPermission = "SharePointPermission";
-    public const string SharePointAccess = "SharePointAccess";
 }
 
 public static class ComplianceOperationsSyncScopes
@@ -53,7 +49,6 @@ public static class ComplianceOperationsSyncScopes
     public const string AzureResources = "AzureResources";
     public const string PrivilegedAccess = "PrivilegedAccess";
     public const string Software = "Software";
-    public const string SharePointAccess = "SharePointAccess";
 }
 
 public static class ComplianceOperationsSourceHealthStatuses
@@ -330,10 +325,4 @@ public static class ComplianceOperationsPrincipalKinds
 {
     public const string User = "User";
     public const string Group = "Group";
-}
-
-public static class ComplianceOperationsSharePointResourceKinds
-{
-    public const string Site = "Site";
-    public const string Library = "Library";
 }

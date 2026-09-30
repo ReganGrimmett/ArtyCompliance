@@ -328,39 +328,6 @@ internal static class ComplianceOperationsGroupReadLineage
                         value.Id));
         }
 
-        var sharePoint =
-            await db
-                .Set<ComplianceSharePointAccessRelationship>()
-                .AsNoTracking()
-                .Where(
-                    value =>
-                        value.TargetOrganizationId ==
-                            targetOrganizationId &&
-                        value.PrincipalKind ==
-                            ComplianceOperationsPrincipalKinds.Group &&
-                        ids.Contains(
-                            value.PrincipalCanonicalId))
-                .Select(
-                    value =>
-                        new
-                        {
-                            GroupId =
-                                value.PrincipalCanonicalId,
-                            value.Id
-                        })
-                .ToArrayAsync(
-                    cancellationToken);
-
-        foreach (var value in sharePoint)
-        {
-            result[value.GroupId]
-                .Add(
-                    new(
-                        ComplianceOperationsSourceObjectKinds
-                            .SharePointAccess,
-                        value.Id));
-        }
-
         return result;
     }
 
@@ -2141,23 +2108,6 @@ public sealed class ComplianceOperationsGroupDetailReadService
                 .ToArrayAsync(
                     cancellationToken);
 
-        var sharePointIds =
-            await db
-                .Set<ComplianceSharePointAccessRelationship>()
-                .AsNoTracking()
-                .Where(
-                    value =>
-                        value.TargetOrganizationId ==
-                            targetOrganizationId &&
-                        value.PrincipalKind ==
-                            ComplianceOperationsPrincipalKinds.Group &&
-                        value.PrincipalCanonicalId ==
-                            groupId)
-                .Select(
-                    value =>
-                        value.Id)
-                .ToArrayAsync(
-                    cancellationToken);
 
         var bindings =
             await db
@@ -2188,13 +2138,6 @@ public sealed class ComplianceOperationsGroupDetailReadService
                                     ComplianceOperationsSourceObjectKinds
                                         .GroupOwner &&
                                 ownerIds.Contains(
-                                    value.CanonicalObjectId.Value)
-                            ) ||
-                            (
-                                value.ObjectKind ==
-                                    ComplianceOperationsSourceObjectKinds
-                                        .SharePointAccess &&
-                                sharePointIds.Contains(
                                     value.CanonicalObjectId.Value)
                             )
                         ))

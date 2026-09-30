@@ -170,6 +170,18 @@ public partial class TenantDbContext : DbContext
         ComplianceOperationsSettingsModelConfiguration.Configure(
             modelBuilder);
 
+        ComplianceDefenderConnectionEnrollmentModelConfiguration
+            .Configure(
+                modelBuilder);
+
+        ComplianceIntuneConnectionEnrollmentModelConfiguration
+            .Configure(
+                modelBuilder);
+
+        ComplianceAzureConnectionEnrollmentModelConfiguration
+            .Configure(
+                modelBuilder);
+
         ComplianceOperationsInventoryModelConfiguration.Configure(
             modelBuilder);
 
@@ -232,7 +244,7 @@ AssessmentConfigurationModelConfiguration.Configure(
         modelBuilder.ConfigureArtimationEvidencePersistence();
         ArtifactApplicabilityModelConfiguration.Configure(modelBuilder);
         Step180ProductivityModelConfiguration.Configure(modelBuilder);
-        Arty.Api.Data.Tenant.Integrations.SharePoint.Step180SharePointImportModelConfiguration.Configure(modelBuilder);
+        Arty.Api.Data.Tenant.Integrations.ManagedDocumentExternalImportModelConfiguration.Configure(modelBuilder);
         ArtifactApplicabilityMaterializationModelConfiguration.Configure(
             modelBuilder);
 

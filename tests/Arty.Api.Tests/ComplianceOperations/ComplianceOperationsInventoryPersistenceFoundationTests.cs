@@ -19,7 +19,6 @@ public sealed class
                 "Intune",
                 "Defender",
                 "Azure",
-                "SharePoint"
             },
             ComplianceOperationsSourceKeys.All);
     }
@@ -393,28 +392,6 @@ public sealed class
     }
 
     [Fact]
-    public void SharePoint_access_relationship_has_source_identity_boundary()
-    {
-        using var db = CreateDb();
-
-        Assert.True(
-            HasUniqueIndex<ComplianceSharePointAccessRelationship>(
-                db,
-                nameof(
-                    ComplianceSharePointAccessRelationship
-                        .TargetOrganizationId),
-                nameof(
-                    ComplianceSharePointAccessRelationship
-                        .SourceKey),
-                nameof(
-                    ComplianceSharePointAccessRelationship
-                        .SourceAuthorityKey),
-                nameof(
-                    ComplianceSharePointAccessRelationship
-                        .SourceRelationshipId)));
-    }
-
-    [Fact]
     public void Governance_and_reconciliation_documents_use_jsonb()
     {
         using var db = CreateDb();
@@ -439,15 +416,6 @@ public sealed class
                             .CandidateSignalsJson))!
                 .FindAnnotation("Relational:ColumnType")!.Value as string);
 
-        Assert.Equal(
-            "jsonb",
-            Entity<ComplianceSharePointAccessRelationship>(
-                db)
-                .FindProperty(
-                    nameof(
-                        ComplianceSharePointAccessRelationship
-                            .PermissionSummaryJson))!
-                .FindAnnotation("Relational:ColumnType")!.Value as string);
     }
 
     [Fact]
@@ -620,7 +588,6 @@ public sealed class
             typeof(ComplianceSoftwareProduct),
             typeof(ComplianceSoftwareVersion),
             typeof(ComplianceSoftwareInstallation),
-            typeof(ComplianceSharePointAccessRelationship)
         ];
     }
 }

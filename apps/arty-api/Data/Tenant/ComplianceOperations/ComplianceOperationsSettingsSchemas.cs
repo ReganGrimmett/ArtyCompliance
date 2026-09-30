@@ -291,7 +291,6 @@ public static class ComplianceOperationsSettingsDefaults
                 "groups.member-removed",
                 "groups.owner-changed",
                 "groups.privileged-assignment-changed",
-                "groups.sharepoint-access-changed",
 
                 "privileged.directory-role-changed",
                 "privileged.azure-rbac-changed",

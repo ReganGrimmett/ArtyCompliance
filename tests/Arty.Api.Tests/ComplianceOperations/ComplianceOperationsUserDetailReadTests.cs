@@ -120,34 +120,6 @@ public sealed class ComplianceOperationsUserDetailReadTests
                     true
             });
 
-        db.Add(
-            new ComplianceSharePointAccessRelationship
-            {
-                TargetOrganizationId =
-                    target,
-                PrincipalKind =
-                    ComplianceOperationsPrincipalKinds.User,
-                PrincipalCanonicalId =
-                    user.Id,
-                SourceAuthorityKey =
-                    "tenant",
-                SourceRelationshipId =
-                    "sp-1",
-                ResourceKind =
-                    "Site",
-                SourceResourceId =
-                    "site-1",
-                ResourceDisplayName =
-                    "Compliance Site",
-                PermissionSummaryJson =
-                    """{"roles":["Read"]}""",
-                FirstObservedAtUtc =
-                    Now.AddDays(-30),
-                LastObservedAtUtc =
-                    Now,
-                IsCurrent =
-                    true
-            });
 
         db.Add(
             new ComplianceSourceBinding
@@ -339,11 +311,6 @@ public sealed class ComplianceOperationsUserDetailReadTests
         Assert.Empty(
             devices.DeviceIds);
 
-        Assert.Single(
-            Assert.IsAssignableFrom<
-                IReadOnlyList<
-                    ComplianceOperationsUserSharePointAccessDetail>>(
-                        result.SharePointAccess));
 
         Assert.Single(
             Assert.IsAssignableFrom<
@@ -422,8 +389,6 @@ public sealed class ComplianceOperationsUserDetailReadTests
         Assert.Null(
             result.Devices);
 
-        Assert.Null(
-            result.SharePointAccess);
 
         Assert.Null(
             result.Changes);

@@ -274,7 +274,8 @@ public sealed class
                 ComplianceOperationsSourceHealthResult>(
                     configuration.Sources.Count);
 
-        foreach (var rule in configuration.Sources)
+        foreach (var rule in configuration.Sources.Where(
+            value => ComplianceOperationsSourceKeys.IsDefined(value.SourceKey)))
         {
             var configured =
                 rule.ConnectionId.HasValue &&
@@ -618,16 +619,11 @@ public sealed class
         ComplianceAzureInventorySyncCoordinatorTenantService
         _azure;
 
-    private readonly
-        ComplianceSharePointInventorySyncCoordinatorTenantService
-        _sharePoint;
-
     public ComplianceOperationsSourceSyncDispatcherTenantService(
         ComplianceEntraInventorySyncCoordinatorTenantService entra,
         ComplianceIntuneInventorySyncCoordinatorTenantService intune,
         ComplianceDefenderInventorySyncCoordinatorTenantService defender,
-        ComplianceAzureInventorySyncCoordinatorTenantService azure,
-        ComplianceSharePointInventorySyncCoordinatorTenantService sharePoint)
+        ComplianceAzureInventorySyncCoordinatorTenantService azure)
     {
         _entra =
             entra ??
@@ -649,10 +645,6 @@ public sealed class
             throw new ArgumentNullException(
                 nameof(azure));
 
-        _sharePoint =
-            sharePoint ??
-            throw new ArgumentNullException(
-                nameof(sharePoint));
     }
 
     public async Task<
@@ -852,33 +844,6 @@ public sealed class
                         result.RoleAssignments.Mode,
                         result.RoleAssignments.Status,
                         result.RoleAssignments.WasReplay));
-
-                break;
-            }
-
-            case ComplianceOperationsSourceKeys.SharePoint:
-            {
-                var result =
-                    await _sharePoint.ExecuteAsync(
-                        db,
-                        new ComplianceSharePointInventorySyncCommand(
-                            command.TargetOrganizationId,
-                            command.Mode,
-                            key,
-                            command.RequestedByUserId,
-                            command.ActorOrganizationId,
-                            command.AccessPath,
-                            command.Designation,
-                            command.AccessGrantId),
-                        cancellationToken);
-
-                runs.Add(
-                    Run(
-                        result.Access.SyncRunId,
-                        result.Access.ScopeKey,
-                        result.Access.Mode,
-                        result.Access.Status,
-                        result.Access.WasReplay));
 
                 break;
             }

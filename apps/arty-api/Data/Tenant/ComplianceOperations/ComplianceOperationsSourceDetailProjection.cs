@@ -181,9 +181,6 @@ public static class ComplianceOperationsSourceDetailProjection
             ComplianceOperationsSourceObjectKinds.GroupOwner =>
                 $"{displayName} owner relationship",
 
-            ComplianceOperationsSourceObjectKinds.SharePointAccess =>
-                $"{displayName} SharePoint access",
-
             ComplianceOperationsSourceObjectKinds.PrivilegedAssignment =>
                 $"{displayName} assignment",
 
@@ -230,9 +227,6 @@ public static class ComplianceOperationsSourceDetailProjection
             ComplianceOperationsSourceObjectKinds.SoftwareInstallation =>
                 "Software Installation",
 
-            ComplianceOperationsSourceObjectKinds.SharePointAccess =>
-                "SharePoint Access",
-
             _ =>
                 string.IsNullOrWhiteSpace(
                     objectKind)
@@ -251,9 +245,6 @@ public static class ComplianceOperationsSourceDetailProjection
 
             ComplianceOperationsSourceObjectKinds.GroupOwner =>
                 "Ownership",
-
-            ComplianceOperationsSourceObjectKinds.SharePointAccess =>
-                "SharePoint Access",
 
             ComplianceOperationsSourceObjectKinds.PrivilegedAssignment =>
                 "Privileged Assignment",

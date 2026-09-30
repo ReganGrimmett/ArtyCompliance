@@ -302,7 +302,7 @@ describe(
           result.sections.find(
             value =>
               value.key ===
-              'sharepoint-access',
+              'owners',
           )?.availability,
         ).toBe(
           'unavailable',

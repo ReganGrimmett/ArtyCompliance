@@ -17,7 +17,6 @@ public static class ComplianceOperationsInventoryModelConfiguration
         ConfigureServiceAccountClassificationHistory(modelBuilder);
         ConfigureSoftware(modelBuilder);
         ConfigureSoftwareGovernanceHistory(modelBuilder);
-        ConfigureSharePoint(modelBuilder);
     }
 
     private static void ConfigureUsers(ModelBuilder modelBuilder)
@@ -1735,80 +1734,4 @@ public static class ComplianceOperationsInventoryModelConfiguration
             });
     }
 
-    private static void ConfigureSharePoint(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<ComplianceSharePointAccessRelationship>(
-            entity =>
-            {
-                entity.ToTable(
-                    "compliance_sharepoint_access_relationships",
-                    table =>
-                    {
-                        table.HasCheckConstraint(
-                            "CK_compliance_sharepoint_principal_kind",
-                            "\"PrincipalKind\" IN ('User','Group')");
-
-                        table.HasCheckConstraint(
-                            "CK_compliance_sharepoint_resource_kind",
-                            "\"ResourceKind\" IN ('Site','Library')");
-                    });
-
-                entity.HasKey(x => x.Id);
-
-                entity.Property(x => x.PrincipalKind)
-                    .HasMaxLength(30)
-                    .IsRequired();
-
-                entity.Property(x => x.SourceKey)
-                    .HasMaxLength(50)
-                    .IsRequired();
-
-                entity.Property(x => x.SourceAuthorityKey)
-                    .HasMaxLength(256)
-                    .IsRequired();
-
-                entity.Property(x => x.SourceRelationshipId)
-                    .HasMaxLength(1000)
-                    .IsRequired();
-
-                entity.Property(x => x.ResourceKind)
-                    .HasMaxLength(30)
-                    .IsRequired();
-
-                entity.Property(x => x.SourceResourceId)
-                    .HasMaxLength(1000)
-                    .IsRequired();
-
-                entity.Property(x => x.ResourceDisplayName)
-                    .HasMaxLength(500);
-
-                entity.Property(x => x.PermissionSummaryJson)
-                    .HasColumnType("jsonb")
-                    .HasDefaultValue("{}")
-                    .IsRequired();
-
-                entity.HasIndex(
-                        x =>
-                            new
-                            {
-                                x.TargetOrganizationId,
-                                x.SourceKey,
-                                x.SourceAuthorityKey,
-                                x.SourceRelationshipId
-                            })
-                    .IsUnique()
-                    .HasDatabaseName(
-                        "UX_compliance_sharepoint_access_source");
-
-                entity.HasIndex(
-                    x =>
-                        new
-                        {
-                            x.TargetOrganizationId,
-                            x.PrincipalKind,
-                            x.PrincipalCanonicalId,
-                            x.IsCurrent
-                        });
-            });
-    }
 }

@@ -1,11 +1,16 @@
 using System.Net;
 using Arty.Api.Endpoints;
+using Arty.Api.Services.Administration;
+using Arty.Application.Auditing;
 using Arty.Application.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 
 namespace Arty.Api.Tests;
 
@@ -34,7 +39,7 @@ public sealed class OrganizationInventoryEndpointContractTests
             string permission)
     {
         using var factory =
-            new WebApplicationFactory<Program>();
+            CreateIsolatedFactory();
 
         _ =
             factory.CreateClient();
@@ -90,7 +95,7 @@ public sealed class OrganizationInventoryEndpointContractTests
         _ = permission;
 
         using var factory =
-            new WebApplicationFactory<Program>();
+            CreateIsolatedFactory();
 
         using var client =
             factory.CreateClient(
@@ -259,6 +264,72 @@ public sealed class OrganizationInventoryEndpointContractTests
         }
     }
 
+    // STEP240SC4BR2DDR1_ENDPOINT_HOST_ISOLATION
+    //
+    // These endpoint contracts verify authorization metadata and anonymous
+    // rejection only. They must not start unrelated production background
+    // synchronization workers that query the application database.
+    private static WebApplicationFactory<Program>
+        CreateIsolatedFactory()
+    {
+        return new WebApplicationFactory<Program>()
+            .WithWebHostBuilder(
+                builder =>
+                {
+                    builder.ConfigureTestServices(
+                        services =>
+                        {
+                            var scheduledWorkers =
+                                services
+                                    .Where(
+                                        descriptor =>
+                                            descriptor.ServiceType ==
+                                                typeof(IHostedService) &&
+                                            descriptor.ImplementationType ==
+                                                typeof(
+                                                    ApplicationUserScheduledSynchronizationHostedService))
+                                    .ToArray();
+
+                            if (scheduledWorkers.Length != 1)
+                            {
+                                throw new InvalidOperationException(
+                                    $"Expected exactly one Application User scheduled synchronization hosted-service registration; found {scheduledWorkers.Length}.");
+                            }
+
+                            services.Remove(
+                                scheduledWorkers[0]);
+
+                            /*
+                             * STEP240SC4BR2DDR2_AUTHORIZATION_AUDIT_TEST_ISOLATION
+                             *
+                             * These endpoint contracts validate authorization
+                             * metadata and anonymous rejection. Preserve the
+                             * production denial-audit contract in its dedicated
+                             * tests, but do not require a live control-plane
+                             * database for this isolated HTTP contract host.
+                             */
+                            services.RemoveAll<
+                                ISecurityAuditWriter>();
+
+                            services.AddSingleton<
+                                ISecurityAuditWriter,
+                                EndpointContractAuditWriter>();
+                        });
+                });
+    }
+    private sealed class EndpointContractAuditWriter
+        : ISecurityAuditWriter
+    {
+        public Task WriteAsync(
+            SecurityAuditWriteRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(
+                request);
+
+            return Task.CompletedTask;
+        }
+    }
     private static void
         AssertTargetValidationPrecedesResolver(
             string handlerSource,

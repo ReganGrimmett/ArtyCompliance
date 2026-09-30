@@ -221,7 +221,7 @@ public sealed class ComplianceOperationsBatchDSourceMetadataTests
     }
 
     [Fact]
-    public void Defender_and_SharePoint_remain_bounded_snapshot_sources()
+    public void Defender_remains_a_bounded_snapshot_source()
     {
         var defender =
             ReadRepositoryFile(
@@ -252,29 +252,6 @@ public sealed class ComplianceOperationsBatchDSourceMetadataTests
             defender,
             StringComparison.Ordinal);
 
-        var sharePoint =
-            ReadRepositoryFile(
-                "apps",
-                "arty-api",
-                "Services",
-                "ComplianceOperations",
-                "Microsoft",
-                "ComplianceSharePointRuntimeContracts.cs");
-
-        Assert.Contains(
-            "Sites.Selected",
-            sharePoint,
-            StringComparison.Ordinal);
-
-        Assert.Contains(
-            "BuildSiteGrantPermissionsUri",
-            sharePoint,
-            StringComparison.Ordinal);
-
-        Assert.Contains(
-            "BuildLibraryPermissionsUri",
-            sharePoint,
-            StringComparison.Ordinal);
     }
 
     private static TenantDbContext CreateDb()

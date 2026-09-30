@@ -50,7 +50,6 @@ public sealed class
             "ComplianceOperationsSourceObjectKinds.SoftwareProduct",
             "ComplianceOperationsSourceObjectKinds.SoftwareVersion",
             "ComplianceOperationsSourceObjectKinds.SoftwareInstallation",
-            "ComplianceOperationsSourceObjectKinds.SharePointAccess"
         })
         {
             Assert.Contains(

@@ -265,6 +265,9 @@ public sealed class
                 permissions,
                 P.Sources.ViewHealth))
         {
+            var activeSourceKeys =
+                ComplianceOperationsSourceKeys.All.ToArray();
+
             var sourceRows =
                 await db
                     .Set<ComplianceSourceHealth>()
@@ -272,7 +275,8 @@ public sealed class
                     .Where(
                         value =>
                             value.TargetOrganizationId ==
-                                targetOrganizationId)
+                                targetOrganizationId &&
+                            activeSourceKeys.Contains(value.SourceKey))
                     .Select(
                         value =>
                             new

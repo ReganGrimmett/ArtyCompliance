@@ -89,6 +89,14 @@ public sealed class ComplianceSoftwareProductObservationPayload
         string.Empty;
 
     public string? Publisher { get; set; }
+
+    /*
+     * Source-specific discovered-application metadata.
+     * Canonical product identity remains normalized name + publisher.
+     */
+    public string? Platform { get; set; }
+    public long? SizeInBytes { get; set; }
+    public int? DeviceCount { get; set; }
 }
 
 public sealed class ComplianceSoftwareVersionObservationPayload
@@ -125,29 +133,4 @@ public sealed class ComplianceSoftwareInstallationObservationPayload
 
     public string? NormalizedVersion { get; set; }
     public string? DisplayVersion { get; set; }
-}
-
-public sealed class ComplianceSharePointAccessObservationPayload
-{
-    public string PrincipalKind { get; set; } =
-        ComplianceOperationsPrincipalKinds.User;
-
-    public string PrincipalSourceKey { get; set; } =
-        ComplianceOperationsSourceKeys.Entra;
-
-    public string PrincipalSourceObjectId { get; set; } =
-        string.Empty;
-
-    public string? SourceRelationshipId { get; set; }
-
-    public string ResourceKind { get; set; } =
-        ComplianceOperationsSharePointResourceKinds.Site;
-
-    public string SourceResourceId { get; set; } =
-        string.Empty;
-
-    public string? ResourceDisplayName { get; set; }
-
-    public string PermissionSummaryJson { get; set; } =
-        "{}";
 }

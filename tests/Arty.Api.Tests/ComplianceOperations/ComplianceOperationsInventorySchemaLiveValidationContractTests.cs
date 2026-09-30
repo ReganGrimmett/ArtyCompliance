@@ -73,7 +73,7 @@ public sealed class
     }
 
     [Fact]
-    public void Validator_ContainsExactPhysicalStep240DContract()
+    public void Validator_ContainsCurrentPhysicalInventoryContract()
     {
         var source =
             ReadRepoFile(
@@ -89,7 +89,7 @@ public sealed class
             StringComparison.Ordinal);
 
         Assert.Equal(
-            21,
+            20,
             CountOccurrences(
                 source,
                 "\"compliance_",

@@ -54,7 +54,6 @@ public sealed class
         "compliance_software_products",
         "compliance_software_versions",
         "compliance_software_installations",
-        "compliance_sharepoint_access_relationships"
     ];
 
     private static readonly string[] ExpectedUniqueIndexes =
@@ -74,7 +73,6 @@ public sealed class
         "UX_compliance_software_product_key",
         "UX_compliance_software_version_key",
         "UX_compliance_software_installation_source",
-        "UX_compliance_sharepoint_access_source"
     ];
 
     private static readonly string[] ExpectedCheckConstraints =
@@ -104,8 +102,6 @@ public sealed class
         "CK_compliance_software_product_status",
         "CK_compliance_software_version_version",
         "CK_compliance_software_version_status",
-        "CK_compliance_sharepoint_principal_kind",
-        "CK_compliance_sharepoint_resource_kind"
     ];
 
     private static readonly string[] ExpectedJsonbColumns =
@@ -115,7 +111,6 @@ public sealed class
         "compliance_device_reconciliation_items.EvidenceJson",
         "compliance_service_account_profiles.CandidateSignalsJson",
         "compliance_service_account_profiles.ExpectedSystemsJson",
-        "compliance_sharepoint_access_relationships.PermissionSummaryJson"
     ];
 
     private const string DeviceIdentifierLookupIndex =
