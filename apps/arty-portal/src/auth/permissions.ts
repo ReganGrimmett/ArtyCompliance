@@ -207,6 +207,80 @@ export const artyPermissions = {
 
   reportExport:
     'report.export',
+  artimationAutomationView:
+    'artimation.automation.view',
+
+  artimationAutomationEdit:
+    'artimation.automation.edit',
+
+  artimationAutomationPublish:
+    'artimation.automation.publish',
+
+  artimationAutomationActivate:
+    'artimation.automation.activate',
+
+  artimationAutomationDeactivate:
+    'artimation.automation.deactivate',
+
+  artimationScriptView:
+    'artimation.script.view',
+
+  artimationScriptEdit:
+    'artimation.script.edit',
+
+  artimationScriptExecute:
+    'artimation.script.execute',
+
+  artimationValidationManage:
+    'artimation.validation.manage',
+
+  artimationValidationTest:
+    'artimation.validation.test',
+
+  artimationScheduleManage:
+    'artimation.schedule.manage',
+
+  artimationSchedulePause:
+    'artimation.schedule.pause',
+
+  artimationScheduleResume:
+    'artimation.schedule.resume',
+
+  artimationCollect:
+    'artimation.collect',
+
+  artimationBulkCollect:
+    'artimation.collect.bulk',
+
+  artimationRunsView:
+    'artimation.runs.view',
+
+  artimationRunsDiagnosticsView:
+    'artimation.runs.diagnostics.view',
+
+  artimationRunsCancel:
+    'artimation.runs.cancel',
+
+  artimationRunsRetry:
+    'artimation.runs.retry',
+
+  artimationRunsRerun:
+    'artimation.runs.rerun',
+
+  artimationEvidenceView:
+    'artimation.evidence.view',
+
+  artimationEvidenceDownload:
+    'artimation.evidence.download',
+
+  artimationAuditView:
+    'artimation.audit.view',
+
+  artimationAuditExport:
+    'artimation.audit.export',
+
+  artimationRunnerAdmin:
+    'artimation.runner.admin',
 } as const
 
 export type ArtyPermission =

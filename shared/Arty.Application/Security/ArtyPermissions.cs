@@ -246,6 +246,12 @@ public static partial class ArtyPermissions
     }
     public static class Artimation
     {
+        /*
+         * Legacy Step 176 permissions remain defined during the
+         * granular authorization transition. New Step 241
+         * endpoints and capabilities must use the permission
+         * groups below.
+         */
         public const string View =
             "artimation.view";
 
@@ -257,6 +263,108 @@ public static partial class ArtyPermissions
 
         public const string Cancel =
             "artimation.cancel";
+
+        public static class Automation
+        {
+            public const string View =
+                "artimation.automation.view";
+
+            public const string Edit =
+                "artimation.automation.edit";
+
+            public const string Publish =
+                "artimation.automation.publish";
+
+            public const string Activate =
+                "artimation.automation.activate";
+
+            public const string Deactivate =
+                "artimation.automation.deactivate";
+        }
+
+        public static class Script
+        {
+            public const string View =
+                "artimation.script.view";
+
+            public const string Edit =
+                "artimation.script.edit";
+
+            public const string Execute =
+                "artimation.script.execute";
+        }
+
+        public static class Validation
+        {
+            public const string Manage =
+                "artimation.validation.manage";
+
+            public const string Test =
+                "artimation.validation.test";
+        }
+
+        public static class Schedule
+        {
+            public const string Manage =
+                "artimation.schedule.manage";
+
+            public const string Pause =
+                "artimation.schedule.pause";
+
+            public const string Resume =
+                "artimation.schedule.resume";
+        }
+
+        public static class Collection
+        {
+            public const string Collect =
+                "artimation.collect";
+
+            public const string BulkCollect =
+                "artimation.collect.bulk";
+        }
+
+        public static class Runs
+        {
+            public const string View =
+                "artimation.runs.view";
+
+            public const string ViewDiagnostics =
+                "artimation.runs.diagnostics.view";
+
+            public const string Cancel =
+                "artimation.runs.cancel";
+
+            public const string Retry =
+                "artimation.runs.retry";
+
+            public const string Rerun =
+                "artimation.runs.rerun";
+        }
+
+        public static class Evidence
+        {
+            public const string View =
+                "artimation.evidence.view";
+
+            public const string Download =
+                "artimation.evidence.download";
+        }
+
+        public static class Audit
+        {
+            public const string View =
+                "artimation.audit.view";
+
+            public const string Export =
+                "artimation.audit.export";
+        }
+
+        public static class Runner
+        {
+            public const string Admin =
+                "artimation.runner.admin";
+        }
     }
 
     public static class Readiness
@@ -383,6 +491,40 @@ public static IReadOnlyList<string> All { get; } =
             Artimation.Execute,
             Artimation.Manage,
             Artimation.Cancel,
+
+            Artimation.Automation.View,
+            Artimation.Automation.Edit,
+            Artimation.Automation.Publish,
+            Artimation.Automation.Activate,
+            Artimation.Automation.Deactivate,
+
+            Artimation.Script.View,
+            Artimation.Script.Edit,
+            Artimation.Script.Execute,
+
+            Artimation.Validation.Manage,
+            Artimation.Validation.Test,
+
+            Artimation.Schedule.Manage,
+            Artimation.Schedule.Pause,
+            Artimation.Schedule.Resume,
+
+            Artimation.Collection.Collect,
+            Artimation.Collection.BulkCollect,
+
+            Artimation.Runs.View,
+            Artimation.Runs.ViewDiagnostics,
+            Artimation.Runs.Cancel,
+            Artimation.Runs.Retry,
+            Artimation.Runs.Rerun,
+
+            Artimation.Evidence.View,
+            Artimation.Evidence.Download,
+
+            Artimation.Audit.View,
+            Artimation.Audit.Export,
+
+            Artimation.Runner.Admin,
 
             ComplianceOperations.Workspace.View,
             ComplianceOperations.Workspace.ViewPortfolio,

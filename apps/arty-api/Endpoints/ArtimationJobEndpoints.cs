@@ -1,6 +1,7 @@
 using Arty.Api.Authorization;
 using Arty.Api.Data.Tenant.Artimation;
 using Arty.Api.Services;
+using Arty.Api.Services.Artimation;
 using Arty.Application.Artimation;
 using Arty.Application.Auditing;
 using Arty.Application.Security;
@@ -22,9 +23,11 @@ public static class ArtimationJobEndpoints
     public static void MapArtimationJobEndpoints(
         this WebApplication app)
     {
+        // STEP241C1_CANONICAL_TARGET_BOUNDARY
         var group =
             app.MapGroup(
-                "/api/organizations/{organizationId:guid}/artimation/jobs");
+                "/api/organizations/{organizationId:guid}/artimation/jobs")
+            .EnforceTargetOrganizationBoundary();
 
         group.MapGet(
                 "",
@@ -58,7 +61,7 @@ public static class ArtimationJobEndpoints
                                     cancellationToken));
                         }))
             .RequirePermission(
-                ArtyPermissions.Artimation.View);
+                ArtyPermissions.Artimation.Runs.View);
 
         group.MapGet(
                 "/{jobId:guid}",
@@ -92,7 +95,7 @@ public static class ArtimationJobEndpoints
                                     cancellationToken));
                         }))
             .RequirePermission(
-                ArtyPermissions.Artimation.View);
+                ArtyPermissions.Artimation.Runs.View);
 
         group.MapPost(
                 "",
@@ -114,7 +117,7 @@ public static class ArtimationJobEndpoints
                                     cancellationToken);
 
                             var actor =
-                                ToActor(current);
+                                ArtimationRequestActorResolver.Require(current, organizationId);
 
                             await using var db =
                                 await resolver.CreateAsync(
@@ -159,7 +162,7 @@ public static class ArtimationJobEndpoints
                                         current.AccessGrantId,
                                     Permission:
                                         ArtyPermissions
-                                            .Artimation.Execute,
+                                            .Artimation.Collection.Collect,
                                     Reason:
                                         $"JobId={created.Id};ExecutionId={created.ExecutionId}"),
                                 cancellationToken);
@@ -167,7 +170,7 @@ public static class ArtimationJobEndpoints
                             return Results.Ok(created);
                         }))
             .RequirePermission(
-                ArtyPermissions.Artimation.Execute);
+                ArtyPermissions.Artimation.Collection.Collect);
 
         group.MapPost(
                 "/{jobId:guid}/cancel",
@@ -190,7 +193,7 @@ public static class ArtimationJobEndpoints
                                     cancellationToken);
 
                             var actor =
-                                ToActor(current);
+                                ArtimationRequestActorResolver.Require(current, organizationId);
 
                             await using var db =
                                 await resolver.CreateAsync(
@@ -232,8 +235,7 @@ public static class ArtimationJobEndpoints
                                     AccessGrantId:
                                         current.AccessGrantId,
                                     Permission:
-                                        ArtyPermissions
-                                            .Artimation.Cancel,
+                                        ArtyPermissions.Artimation.Runs.Cancel,
                                     Reason:
                                         $"JobId={result.Id};State={result.State}"),
                                 cancellationToken);
@@ -241,7 +243,7 @@ public static class ArtimationJobEndpoints
                             return Results.Ok(result);
                         }))
             .RequirePermission(
-                ArtyPermissions.Artimation.Cancel);
+                ArtyPermissions.Artimation.Runs.Cancel);
     }
 
     private static async Task<ArtimationActorContext>
@@ -256,7 +258,9 @@ public static class ArtimationJobEndpoints
                 organizationId,
                 cancellationToken);
 
-        return ToActor(current);
+        return ArtimationRequestActorResolver.Require(
+            current,
+            organizationId);
     }
 
     private static async Task<ActiveSecurityContext>
@@ -281,18 +285,6 @@ public static class ArtimationJobEndpoints
         return current;
     }
 
-    private static ArtimationActorContext ToActor(
-        ActiveSecurityContext current)
-    {
-        return new ArtimationActorContext(
-            current.UserId,
-            current.ActorOrganizationId ??
-                Guid.Empty,
-            current.TargetOrganizationId,
-            current.AccessPath.ToString(),
-            current.Designation?.ToString(),
-            current.AccessGrantId);
-    }
 
     private static async Task<IResult>
         ExecuteAsync(

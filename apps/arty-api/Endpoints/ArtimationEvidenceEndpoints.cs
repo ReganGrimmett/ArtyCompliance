@@ -12,15 +12,17 @@ public static class ArtimationEvidenceEndpoints
     public static void MapArtimationEvidenceEndpoints(
         this WebApplication app)
     {
+        // STEP241C1_CANONICAL_TARGET_BOUNDARY
         var group =
             app.MapGroup(
-                "/api/organizations/{organizationId:guid}/artimation/evidence");
+                "/api/organizations/{organizationId:guid}/artimation/evidence")
+            .EnforceTargetOrganizationBoundary();
 
         group.MapGet(
             "/jobs/{jobId:guid}",
             GetByJobAsync)
             .RequirePermission(
-                ArtyPermissions.Artimation.View);
+                ArtyPermissions.Artimation.Evidence.View);
     }
 
     private static async Task<IResult> GetByJobAsync(

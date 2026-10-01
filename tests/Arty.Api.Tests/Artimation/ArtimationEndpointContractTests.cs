@@ -10,48 +10,48 @@ namespace Arty.Api.Tests.Artimation;
 public sealed class ArtimationEndpointContractTests
 {
     [Fact]
-    public void List_jobs_requires_artimation_view()
+    public void List_jobs_requires_runs_view()
     {
         AssertProtected(
             "GET",
             "/api/organizations/{organizationId:guid}/artimation/jobs",
-            ArtyPermissions.Artimation.View);
+            ArtyPermissions.Artimation.Runs.View);
     }
 
     [Fact]
-    public void Get_job_requires_artimation_view()
+    public void Get_job_requires_runs_view()
     {
         AssertProtected(
             "GET",
             "/api/organizations/{organizationId:guid}/artimation/jobs/{jobId:guid}",
-            ArtyPermissions.Artimation.View);
+            ArtyPermissions.Artimation.Runs.View);
     }
 
     [Fact]
-    public void Create_job_requires_artimation_execute()
+    public void Create_job_requires_collection_collect()
     {
         AssertProtected(
             "POST",
             "/api/organizations/{organizationId:guid}/artimation/jobs",
-            ArtyPermissions.Artimation.Execute);
+            ArtyPermissions.Artimation.Collection.Collect);
     }
 
     [Fact]
-    public void Cancel_job_requires_artimation_cancel()
+    public void Cancel_job_requires_runs_cancel()
     {
         AssertProtected(
             "POST",
             "/api/organizations/{organizationId:guid}/artimation/jobs/{jobId:guid}/cancel",
-            ArtyPermissions.Artimation.Cancel);
+            ArtyPermissions.Artimation.Runs.Cancel);
     }
 
     [Fact]
-    public void Get_evidence_by_job_requires_artimation_view()
+    public void Get_evidence_by_job_requires_evidence_view()
     {
         AssertProtected(
             "GET",
             "/api/organizations/{organizationId:guid}/artimation/evidence/jobs/{jobId:guid}",
-            ArtyPermissions.Artimation.View);
+            ArtyPermissions.Artimation.Evidence.View);
     }
     private static void AssertProtected(
         string method,
