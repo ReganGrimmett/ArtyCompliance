@@ -6,6 +6,8 @@ import {
 
 import page from './ComplianceOperationsInventoryWorkspacePage.tsx?raw'
 
+import metricCard from './ComplianceOperationsInventoryMetricCard.tsx?raw'
+
 import api from '../../../../services/api/complianceOperationsInventory.ts?raw'
 
 describe(
@@ -111,13 +113,37 @@ describe(
         expect(
           page,
         ).toContain(
+          '<ComplianceOperationsInventoryMetricCard',
+        )
+
+        expect(
+          metricCard,
+        ).toContain(
           'component="button"',
         )
 
         expect(
           page,
         ).toContain(
-          'aria-label={`Open ${props.label} inventory`}',
+          'ariaLabel={',
+        )
+
+        expect(
+          page,
+        ).toContain(
+          'Open ${props.label} inventory',
+        )
+
+        expect(
+          metricCard,
+        ).toContain(
+          'aria-label={',
+        )
+
+        expect(
+          metricCard,
+        ).toContain(
+          'props.ariaLabel',
         )
 
         expect(

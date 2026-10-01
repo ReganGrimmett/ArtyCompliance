@@ -22,10 +22,12 @@ public sealed record ComplianceOperationsDevicesListQuery(
     int Page = 1,
     int PageSize = 25,
     string? Sort = null,
-    string? Direction = null);
+    string? Direction = null,
+    bool ManagedOnly = false);
 
 public sealed record ComplianceOperationsDevicesSummary(
     int TotalDevices,
+    int ManagedDevices,
     int CuiDevices,
     int MissingDefenderDevices,
     int MissingIntuneDevices,
@@ -521,6 +523,18 @@ public sealed class ComplianceOperationsDevicesReadService
         var total =
             devices.Count;
 
+        var managed =
+            devices.Count(
+                value =>
+                    coverage
+                        .ObservedByDevice
+                        .TryGetValue(
+                            value.Id,
+                            out var observed) &&
+                    observed.Contains(
+                        ComplianceOperationsSourceKeys
+                            .Intune));
+
         var cui =
             devices.Count(
                 value =>
@@ -591,6 +605,7 @@ public sealed class ComplianceOperationsDevicesReadService
 
         return new(
             total,
+            managed,
             cui,
             missingDefender,
             missingIntune,
@@ -713,6 +728,31 @@ public sealed class ComplianceOperationsDevicesReadService
                             value.Id));
         }
 
+        if (filter.ManagedOnly)
+        {
+            var managedDeviceIds =
+                allDevices
+                    .Where(
+                        device =>
+                            coverage
+                                .ObservedByDevice
+                                .TryGetValue(
+                                    device.Id,
+                                    out var observed) &&
+                            observed.Contains(
+                                ComplianceOperationsSourceKeys
+                                    .Intune))
+                    .Select(
+                        device =>
+                            device.Id)
+                    .ToArray();
+
+            query =
+                query.Where(
+                    value =>
+                        managedDeviceIds.Contains(
+                            value.Id));
+        }
         if (filter.MissingSourceKeys.Length > 0)
         {
             var matchingDeviceIds =
@@ -1052,7 +1092,8 @@ public sealed class ComplianceOperationsDevicesReadService
             query.Page,
             query.PageSize,
             sort,
-            direction);
+            direction,
+            query.ManagedOnly);
     }
 
     private static string[] NormalizeClassificationKeys(
@@ -1416,5 +1457,6 @@ public sealed class ComplianceOperationsDevicesReadService
         int Page,
         int PageSize,
         string Sort,
-        string Direction);
+        string Direction,
+        bool ManagedOnly);
 }

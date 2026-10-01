@@ -18,6 +18,8 @@ public sealed record ComplianceOperationsPrivilegedAccessListQuery(
 
 public sealed record ComplianceOperationsPrivilegedAccessSummary(
     int DistinctPrivilegedUsers,
+    int DirectPrivilegedUsers,
+    int GroupBasedPrivilegedUsers,
     int TotalAssignments,
     int ActiveAssignments,
     int EligibleAssignments,
@@ -637,6 +639,34 @@ public sealed class ComplianceOperationsPrivilegedAccessReadService
                 .CountAsync(
                     cancellationToken);
 
+        var directUsers =
+            await query
+                .Where(
+                    value =>
+                        value.AssignmentPath ==
+                            ComplianceOperationsPrivilegedAssignmentPaths
+                                .Direct)
+                .Select(
+                    value =>
+                        value.ComplianceUserId)
+                .Distinct()
+                .CountAsync(
+                    cancellationToken);
+
+        var groupBasedUsers =
+            await query
+                .Where(
+                    value =>
+                        value.AssignmentPath ==
+                            ComplianceOperationsPrivilegedAssignmentPaths
+                                .GroupBased)
+                .Select(
+                    value =>
+                        value.ComplianceUserId)
+                .Distinct()
+                .CountAsync(
+                    cancellationToken);
+
         var total =
             await query.CountAsync(
                 cancellationToken);
@@ -721,6 +751,8 @@ public sealed class ComplianceOperationsPrivilegedAccessReadService
 
         return new(
             distinctUsers,
+            directUsers,
+            groupBasedUsers,
             total,
             active,
             eligible,

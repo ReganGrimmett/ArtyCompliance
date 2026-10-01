@@ -5,13 +5,24 @@ import GroupsRoundedIcon from '@mui/icons-material/GroupsRounded'
 import KeyRoundedIcon from '@mui/icons-material/KeyRounded'
 import PeopleRoundedIcon from '@mui/icons-material/PeopleRounded'
 import { useComplianceWorkspace } from '../../context/ComplianceOperationsWorkspaceContext'
+import { complianceOperationsPermissions as P } from '../../security/complianceOperationsPermissions'
+import ComplianceOperationsUsersInventorySurface from './ComplianceOperationsUsersInventorySurface'
+import ComplianceOperationsDevicesInventorySurface from './ComplianceOperationsDevicesInventorySurface'
+
+import ComplianceOperationsGroupsInventorySurface from './ComplianceOperationsGroupsInventorySurface'
+import ComplianceOperationsPrivilegedAccessInventorySurface from './ComplianceOperationsPrivilegedAccessInventorySurface'
+import ComplianceOperationsServiceAccountsInventorySurface from './ComplianceOperationsServiceAccountsInventorySurface'
+import ComplianceOperationsSoftwareInventorySurface from './ComplianceOperationsSoftwareInventorySurface'
+import ComplianceOperationsInventoryMetricCard from './ComplianceOperationsInventoryMetricCard'
+import ComplianceOperationsInventoryAreaChrome from './ComplianceOperationsInventoryAreaChrome'
+import ComplianceOperationsInventoryFilterBar from './ComplianceOperationsInventoryFilterBar'
+import ComplianceOperationsRemainingInventorySurface from './ComplianceOperationsRemainingInventorySurface'
 import {
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
-  type FormEvent,
   type ReactNode,
 } from 'react'
 
@@ -21,10 +32,7 @@ import {
   Button,
   Card,
   CardContent,
-  Checkbox,
   Chip,
-  FormControlLabel,
-  MenuItem,
   Paper,
   Skeleton,
   Stack,
@@ -36,7 +44,6 @@ import {
   TablePagination,
   TableRow,
   TableSortLabel,
-  TextField,
   Typography,
 } from '@mui/material'
 
@@ -59,6 +66,9 @@ import {
 
 import {
   complianceInventoryAreaDefinition,
+  complianceInventoryAreaDescriptions,
+  complianceInventorySearchPlaceholders,
+  complianceInventorySourceLabels,
   complianceInventoryAreaDefinitions,
   complianceInventoryAreaVisible,
   defaultComplianceInventoryQueryState,
@@ -88,6 +98,29 @@ import {
 
 type JsonObject =
   Record<string, unknown>
+
+type RemainingInventoryArea =
+  Exclude<
+    ComplianceInventoryArea,
+    'overview' | 'users'
+  >
+
+function isComplianceRemainingInventoryArea(
+  value: ComplianceInventoryArea,
+): value is RemainingInventoryArea {
+  return (
+    value ===
+      'devices' ||
+    value ===
+      'groups' ||
+    value ===
+      'privileged-access' ||
+    value ===
+      'service-accounts' ||
+    value ===
+      'software'
+  )
+}
 
 type InventoryColumn = {
   label: string
@@ -1244,173 +1277,46 @@ function OverviewMetricCard(
   },
 ) {
   return (
-    <Card
-      component="button"
-      type="button"
-      aria-label={`Open ${props.label} inventory`}
+    <ComplianceOperationsInventoryMetricCard
+      ariaLabel={
+        `Open ${props.label} inventory`
+      }
+      label={
+        props.label
+      }
+      value={
+        props.value
+      }
+      detail={
+        props.detail ??
+        (
+          props.value ===
+            null
+            ? 'Additional details require inventory permission.'
+            : 'No additional inventory detail.'
+        )
+      }
+      indicator={
+        <TrendChip
+          trend={
+            props.trend
+          }
+        />
+      }
+      icon={
+        props.icon
+      }
+      accent={
+        props.accent
+      }
       onClick={() =>
         props.onOpenArea(
           props.area,
         )
       }
-      sx={{
-        appearance:
-          'none',
-        width:
-          '100%',
-        minWidth:
-          0,
-        height:
-          '100%',
-        p:
-          0,
-        textAlign:
-          'left',
-        font:
-          'inherit',
-        color:
-          'inherit',
-        bgcolor:
-          'background.paper',
-        border:
-          '1px solid',
-        borderColor:
-          'divider',
-        borderRadius:
-          2.5,
-        cursor:
-          'pointer',
-        transition:
-          'transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease',
-        '&:hover': {
-          transform:
-            'translateY(-2px)',
-          boxShadow:
-            4,
-          borderColor:
-            props.accent,
-        },
-        '&:focus-visible': {
-          outline:
-            '3px solid',
-          outlineColor:
-            'primary.main',
-          outlineOffset:
-            2,
-        },
-      }}
-    >
-      <CardContent
-        sx={{
-          p:
-            2,
-          '&:last-child': {
-            pb:
-              2,
-          },
-        }}
-      >
-        <Stack
-          spacing={1.5}
-        >
-          <Stack
-            direction="row"
-            spacing={1.25}
-            sx={{
-              alignItems:
-                'center',
-            }}
-          >
-            <Box
-              sx={{
-                width:
-                  38,
-                height:
-                  38,
-                borderRadius:
-                  2,
-                display:
-                  'grid',
-                placeItems:
-                  'center',
-                color:
-                  props.accent,
-                bgcolor:
-                  'action.hover',
-                flexShrink:
-                  0,
-                '& svg': {
-                  fontSize:
-                    22,
-                },
-              }}
-            >
-              {props.icon}
-            </Box>
-
-            <Typography
-              variant="subtitle2"
-              color="text.secondary"
-              sx={{
-                fontWeight:
-                  800,
-                letterSpacing:
-                  0.15,
-              }}
-            >
-              {props.label}
-            </Typography>
-          </Stack>
-
-          <Typography
-            variant="h4"
-            sx={{
-              fontWeight:
-                800,
-              lineHeight:
-                1,
-              fontVariantNumeric:
-                'tabular-nums',
-            }}
-          >
-            {
-              props.value ===
-                null
-                ? 'Restricted'
-                : props.value.toLocaleString()
-            }
-          </Typography>
-
-          <TrendChip
-            trend={
-              props.trend
-            }
-          />
-
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{
-              minHeight:
-                40,
-            }}
-          >
-            {
-              props.detail ??
-              (
-                props.value ===
-                  null
-                  ? 'Additional details require inventory permission.'
-                  : 'No additional inventory detail.'
-              )
-            }
-          </Typography>
-        </Stack>
-      </CardContent>
-    </Card>
+    />
   )
 }
-
 function distributionGradient(
   items:
     ComplianceOperationsInventoryOverviewResponse[
@@ -3471,6 +3377,73 @@ function ListSurface(
     </Paper>
   )
 }
+function latestInventoryObservation(
+  rows:
+    readonly JsonObject[],
+) {
+  // STEP240R9A_LATEST_OBSERVATION_HELPER
+
+  const candidateFields = [
+    'lastObservedAtUtc',
+    'updatedAtUtc',
+    'lastReviewedAtUtc',
+    'lastSignInAtUtc',
+    'intuneLastCheckInAtUtc',
+  ] as const
+
+  let latestValue:
+    string |
+    null =
+      null
+
+  let latestTime =
+    Number.NEGATIVE_INFINITY
+
+  for (
+    const row
+    of rows
+  ) {
+    for (
+      const field
+      of candidateFields
+    ) {
+      const value =
+        row[
+          field
+        ]
+
+      if (
+        typeof value !==
+        'string'
+      ) {
+        continue
+      }
+
+      const parsed =
+        Date.parse(
+          value,
+        )
+
+      if (
+        !Number.isFinite(
+          parsed,
+        ) ||
+        parsed <=
+          latestTime
+      ) {
+        continue
+      }
+
+      latestTime =
+        parsed
+
+      latestValue =
+        value
+    }
+  }
+
+  return latestValue
+}
 export default function
   ComplianceOperationsInventoryWorkspacePage() {
   const { refreshVersion: workspaceRefreshVersion } = useComplianceWorkspace()
@@ -3768,31 +3741,204 @@ export default function
       })
     }
 
-  const submitSearch =
+  const changeUsersMetricFilter =
     (
-      event:
-        FormEvent<HTMLFormElement>,
+      metric:
+        | 'total'
+        | 'active'
+        | 'guests'
+        | 'privileged'
+        | 'pending'
+        | 'inactive',
     ) => {
-      event.preventDefault()
+      const filters:
+        Record<string, string> = {
+          ...queryState.filters,
+        }
 
-      const form =
-        new FormData(
-          event.currentTarget,
-        )
+      delete filters.statuses
+      delete filters.userTypes
+      delete filters.privilegedOnly
 
-      patchState({
-        search:
-          String(
-            form.get(
-              'inventory-search',
-            ) ??
-            '',
-          ).trim(),
-        page:
-          1,
-      })
+      const patch:
+        Partial<
+          ComplianceInventoryQueryState
+        > = {
+          pendingReviewOnly:
+            false,
+          focusOnly:
+            false,
+          filters,
+          page:
+            1,
+        }
+
+      switch (metric) {
+        case 'active':
+          filters.statuses =
+            'enabled,active,true,1'
+          break
+
+        case 'guests':
+          filters.userTypes =
+            'guest'
+          break
+
+        case 'privileged':
+          filters.privilegedOnly =
+            'true'
+          break
+
+        case 'pending':
+          patch.pendingReviewOnly =
+            true
+          break
+
+        case 'inactive':
+          patch.focusOnly =
+            true
+          break
+
+        case 'total':
+          break
+      }
+
+      patchState(
+        patch,
+      )
     }
+  const changeDevicesMetricFilter =
+    (
+      metric:
+        | 'total'
+        | 'managed'
+        | 'cui'
+        | 'defender'
+        | 'intune'
+        | 'pending',
+    ) => {
+      const filters:
+        Record<string, string> = {
+          ...queryState.filters,
+        }
 
+      delete filters.managedOnly
+      delete filters.classificationKeys
+      delete filters.missingSourceKeys
+
+      const patch:
+        Partial<
+          ComplianceInventoryQueryState
+        > = {
+          pendingReviewOnly:
+            false,
+          focusOnly:
+            false,
+          filters,
+          page:
+            1,
+        }
+
+      switch (metric) {
+        case 'managed':
+          filters.managedOnly =
+            'true'
+          break
+
+        case 'cui':
+          filters.classificationKeys =
+            'CUI'
+          break
+
+        case 'defender':
+          filters.missingSourceKeys =
+            'Defender'
+          break
+
+        case 'intune':
+          filters.missingSourceKeys =
+            'Intune'
+          break
+
+        case 'pending':
+          patch.pendingReviewOnly =
+            true
+          break
+
+        case 'total':
+          break
+      }
+
+      patchState(
+        patch,
+      )
+    }
+  const changeGroupsMetricFilter =
+    (
+      metric:
+        | 'total'
+        | 'security'
+        | 'dynamic'
+        | 'role'
+        | 'privileged'
+        | 'pending',
+    ) => {
+      const filters:
+        Record<string, string> = {
+          ...queryState.filters,
+        }
+
+      delete filters.membershipTypes
+      delete filters.roleAssignableOnly
+      delete filters.securityEnabledOnly
+
+      const patch:
+        Partial<
+          ComplianceInventoryQueryState
+        > = {
+          pendingReviewOnly:
+            false,
+          focusOnly:
+            false,
+          filters,
+          page:
+            1,
+        }
+
+      switch (metric) {
+        case 'security':
+          filters.securityEnabledOnly =
+            'true'
+          break
+
+        case 'dynamic':
+          filters.membershipTypes =
+            'Dynamic'
+          break
+
+        case 'role':
+          filters.roleAssignableOnly =
+            'true'
+          break
+
+        case 'privileged':
+          patch.focusOnly =
+            true
+          break
+
+        case 'pending':
+          patch.pendingReviewOnly =
+            true
+          break
+
+        case 'total':
+          break
+      }
+
+      patchState(
+        patch,
+      )
+    }
   const changeSort =
     (
       field: string,
@@ -3832,6 +3978,145 @@ export default function
       ? result.data
       : null
 
+  const inventoryAreaDescription =
+    complianceInventoryAreaDescriptions[
+      queryState.area
+    ]
+
+  const inventorySearchPlaceholder =
+    complianceInventorySearchPlaceholders[
+      queryState.area
+    ]
+
+  const inventorySourceLabel =
+    complianceInventorySourceLabels[
+      queryState.area
+    ]
+
+  const inventoryTargetLabel =
+    context
+      ?.targetOrganizationName ??
+    'Active target'
+
+  const inventoryScopeLabel =
+    activeScope
+      ?.target
+      .kind ===
+      'ProviderSelf'
+      ? 'Provider self'
+      : (
+          context
+            ?.accessPath ===
+            'ProviderDelegated'
+            ? 'Provider delegated'
+            : 'Organization'
+        )
+
+  const inventoryLatestObservationUtc =
+    overviewResult
+      ?.currentAsOfUtc ??
+    latestInventoryObservation(
+      listResult
+        ?.items ??
+      [],
+    )
+
+  const inventoryLatestObservationLabel =
+    inventoryLatestObservationUtc
+      ? displayDate(
+          inventoryLatestObservationUtc,
+        )
+      : 'Not available'
+
+  // STEP240R9A_AREA_CHROME_STATE
+  const exportPermission =
+    listArea ===
+      'users'
+      ? P.usersExport
+      : listArea ===
+          'devices'
+        ? P.devicesExport
+        : listArea ===
+            'groups'
+          ? P.groupsExport
+          : listArea ===
+              'privileged-access'
+            ? P.privilegedAccessExport
+            : listArea ===
+                'service-accounts'
+              ? P.serviceAccountsExport
+              : listArea ===
+                  'software'
+                ? P.softwareExport
+                : null
+
+  const canExportCurrentArea =
+    Boolean(
+      exportPermission &&
+      activeScope
+        ?.permissions
+        .includes(
+          exportPermission,
+        ),
+    )
+
+  const openInventoryRecord =
+    (
+      row:
+        ComplianceOperationsInventoryListResponse['items'][number],
+      tab?: string,
+    ) => {
+      if (
+        !listArea
+      ) {
+        return
+      }
+
+      const recordId =
+        complianceInventoryRecordId(
+          listArea,
+          row,
+        )
+
+      if (
+        !recordId
+      ) {
+        return
+      }
+
+      const detailPath =
+        buildComplianceInventoryDetailPath(
+          listArea,
+          recordId,
+          serializeComplianceInventoryQueryState(
+            queryState,
+          ).toString(),
+        )
+
+      if (
+        tab
+      ) {
+        const separator =
+          detailPath.includes(
+            '?',
+          )
+            ? '&'
+            : '?'
+
+        navigate(
+          `${detailPath}${separator}tab=${encodeURIComponent(
+            tab,
+          )}`,
+        )
+
+        return
+      }
+
+      navigate(
+        detailPath,
+      )
+    }
+
   return (
     <Box
       sx={{
@@ -3862,146 +4147,38 @@ export default function
       <Stack
         spacing={2}
       >
-        <Stack
-          direction={{
-            xs:
-              'column',
-            md:
-              'row',
-          }}
-          spacing={1.5}
-          sx={{
-            alignItems: {
-              xs:
-                'flex-start',
-              md:
-                'center',
-            },
-            justifyContent:
-              'space-between',
-          }}
-        >
-          <Box>
-            <Typography
-              variant="h4"
-              component="h1"
-              sx={{
-                fontWeight:
-                  800,
-              }}
-            >
-              Asset Inventory
-            </Typography>
-
-            <Typography
-              variant="body1"
-              color="text.secondary"
-              sx={{
-                mt:
-                  0.5,
-              }}
-            >
-              Canonical users, devices, groups, privileged access, service accounts, and software for the active Compliance Operations target.
-            </Typography>
-          </Box>
-
-        </Stack>
-
-        {context
-          ?.targetOrganizationName && (
-          <Stack
-            direction="row"
-            spacing={1}
-            useFlexGap
-            sx={{
-              flexWrap:
-                'wrap',
-            }}
-          >
-            <Chip
-              label={
-                context
-                  .targetOrganizationName
-              }
-              variant="outlined"
-            />
-
-            {activeScope && (
-              <Chip
-                label={
-                  activeScope
-                    .target
-                    .kind ===
-                    'ProviderSelf'
-                    ? 'Provider self'
-                    : (
-                        context
-                          .accessPath ===
-                          'ProviderDelegated'
-                          ? 'Provider delegated'
-                          : 'Organization'
-                      )
-                }
-                color="primary"
-                variant="outlined"
-              />
-            )}
-          </Stack>
-        )}
-
-        <Paper
-          component="nav"
-          variant="outlined"
-          aria-label="Asset Inventory views"
-          sx={{
-
-            px:
-              1,
-            py:
-              1,
-            bgcolor:
-              'background.paper',
-            overflowX:
-              'auto',
-          }}
-        >
-          <Stack
-            direction="row"
-            spacing={0.5}
-            sx={{
-              minWidth:
-                'max-content',
-            }}
-          >
-            {visibleAreas.map(
-              area => (
-                <Button
-                  key={
-                    area.key
-                  }
-                  variant={
-                    queryState.area ===
-                      area.key
-                      ? 'contained'
-                      : 'text'
-                  }
-                  onClick={() =>
-                    changeArea(
-                      area.key,
-                    )
-                  }
-                  sx={{
-                    minHeight:
-                      40,
-                  }}
-                >
-                  {area.label}
-                </Button>
-              ),
-            )}
-          </Stack>
-        </Paper>
-
+        <ComplianceOperationsInventoryAreaChrome
+          areaKey={
+            queryState.area
+          }
+          areaLabel={
+            definition.label
+          }
+          areaDescription={
+            inventoryAreaDescription
+          }
+          targetLabel={
+            inventoryTargetLabel
+          }
+          scopeLabel={
+            inventoryScopeLabel
+          }
+          sourceLabel={
+            inventorySourceLabel
+          }
+          latestObservationLabel={
+            inventoryLatestObservationLabel
+          }
+          visibleAreaKeys={
+            visibleAreas.map(
+              area =>
+                area.key,
+            )
+          }
+          onAreaChange={
+            changeArea
+          }
+        />
         {!activeScopeKey && (
           <Alert
             severity="warning"
@@ -4030,222 +4207,36 @@ export default function
           </Alert>
         )}
 
-        {queryState.area !==
-          'overview' &&
+        {listArea &&
           areaAuthorized && (
-          <Paper
-            component="form"
-            variant="outlined"
-            onSubmit={
-              submitSearch
+          <ComplianceOperationsInventoryFilterBar
+            key={
+              `${listArea}:${queryState.search}`
             }
-            sx={{
-              p:
-                1.5,
-            }}
-          >
-            <Stack
-              direction={{
-                xs:
-                  'column',
-                md:
-                  'row',
-              }}
-              spacing={1.25}
-              sx={{
-                alignItems: {
-                  xs:
-                    'stretch',
-                  md:
-                    'center',
-                },
-              }}
-            >
-              <TextField
-                key={
-                  `${queryState.area}-${queryState.search}`
-                }
-                name="inventory-search"
-                label={`Search ${definition.label}`}
-                defaultValue={
-                  queryState.search
-                }
-                size="small"
-                slotProps={{
-                  htmlInput: {
-                    maxLength:
-                      200,
-                  },
-                }}
-                sx={{
-                  flex:
+            areaKey={
+              listArea
+            }
+            items={
+              listResult
+                ?.items ??
+              []
+            }
+            state={
+              queryState
+            }
+            placeholder={
+              inventorySearchPlaceholder
+            }
+            onPatch={
+              patch =>
+                patchState({
+                  ...patch,
+                  page:
                     1,
-                  minWidth: {
-                    md:
-                      280,
-                  },
-                }}
-              />
-
-              <Button
-                type="submit"
-                variant="outlined"
-              >
-                Search
-              </Button>
-
-              <TextField
-                select
-                size="small"
-                label="Group By"
-                value={
-                  queryState.groupBy ??
-                  ''
-                }
-                disabled={
-                  definition
-                    .groupFields
-                    .length ===
-                  0
-                }
-                onChange={
-                  event => {
-                    const groupBy =
-                      event
-                        .target
-                        .value
-
-                    const group =
-                      definition
-                        .groupFields
-                        .find(
-                          value =>
-                            value.key ===
-                            groupBy,
-                        )
-
-                    patchState({
-                      groupBy,
-                      page:
-                        1,
-                      ...(
-                        group
-                          ? {
-                              sort:
-                                group.sort,
-                              direction:
-                                'asc' as const,
-                            }
-                          : {}
-                      ),
-                    })
-                  }
-                }
-                sx={{
-                  minWidth:
-                    190,
-                }}
-              >
-                <MenuItem value="">
-                  No grouping
-                </MenuItem>
-
-                {definition
-                  .groupFields
-                  .map(
-                    group => (
-                      <MenuItem
-                        key={
-                          group.key
-                        }
-                        value={
-                          group.key
-                        }
-                      >
-                        {
-                          group.label
-                        }
-                      </MenuItem>
-                    ),
-                  )}
-              </TextField>
-
-              <Button
-                type="button"
-                variant="text"
-                onClick={() =>
-                  patchState({
-                    search:
-                      '',
-                    pendingReviewOnly:
-                      false,
-                    focusOnly:
-                      false,
-                    filters:
-                      {},
-                    groupBy:
-                      '',
-                    page:
-                      1,
-                  })
-                }
-              >
-                Clear filters
-              </Button>
-
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={
-                      queryState.pendingReviewOnly
-                    }
-                    onChange={
-                      event =>
-                        patchState({
-                          pendingReviewOnly:
-                            event
-                              .target
-                              .checked,
-                          page:
-                            1,
-                        })
-                    }
-                  />
-                }
-                label="Pending review only"
-              />
-
-              {definition.focusFilter && (
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={
-                        queryState.focusOnly
-                      }
-                      onChange={
-                        event =>
-                          patchState({
-                            focusOnly:
-                              event
-                                .target
-                                .checked,
-                            page:
-                              1,
-                          })
-                      }
-                    />
-                  }
-                  label={
-                    definition
-                      .focusFilter
-                      .label
-                  }
-                />
-              )}
-            </Stack>
-          </Paper>
+                })
+            }
+          />
         )}
-
         {loading && (
           <LoadingInventory />
         )}
@@ -4263,116 +4254,351 @@ export default function
 
         {listArea &&
           listResult && (
-          <Stack
-            spacing={1.5}
-          >
-            <ActiveInventoryViewState
-              state={
-                queryState
-              }
-              definition={
-                definition
-              }
-            />
-
-            <SummarySurface
-              area={
-                listArea
-              }
-              response={
-                listResult
-              }
-            />
-
-            <Typography
-              variant="body2"
-              color="text.secondary"
-            >
-              Showing {
-                listResult.items.length.toLocaleString()
-              } of {
-                listResult.totalCount.toLocaleString()
-              } matching records.
-            </Typography>
-
-            <ListSurface
-              area={
-                listArea
-              }
-              state={
-                queryState
-              }
-              response={
-                listResult
-              }
-              onOpenRecord={
-                (
-                  row,
-                  tab,
-                ) => {
-                  const recordId =
-                    isComplianceInventoryDetailArea(
-                      listArea,
-                    )
-                      ? complianceInventoryRecordId(
-                          listArea,
-                          row,
-                        )
-                      : null
-
-                  if (!recordId) {
-                    return
-                  }
-                  const detailPath =
-                    buildComplianceInventoryDetailPath(
-                      listArea,
-                      recordId,
-                      serializeComplianceInventoryQueryState(
-                        queryState,
-                      ).toString(),
-                    )
-
-                  if (tab) {
-                    const separator =
-                      detailPath.includes(
-                        '?',
-                      )
-                        ? '&'
-                        : '?'
-
-                    navigate(
-                      `${detailPath}${separator}tab=${encodeURIComponent(
-                        tab,
-                      )}`,
-                    )
-
-                    return
-                  }
-
-                  navigate(
-                    detailPath,
-                  )
+          listArea ===
+            'users'
+            ? (
+              <ComplianceOperationsUsersInventorySurface
+                response={
+                  listResult
                 }
-              }
-              onSort={
-                changeSort
-              }
-              onPage={
-                page =>
-                  patchState({
-                    page,
-                  })
-              }
-              onPageSize={
-                pageSize =>
-                  patchState({
-                    page:
-                      1,
-                    pageSize,
-                  })
-              }
-            />
-          </Stack>
+                state={
+                  queryState
+                }
+                canExport={
+                  canExportCurrentArea
+                }
+                onMetricFilter={
+                  changeUsersMetricFilter
+                }
+                onOpenRecord={
+                  openInventoryRecord
+                }
+                onSort={
+                  changeSort
+                }
+                onPage={
+                  page =>
+                    patchState({
+                      page,
+                    })
+                }
+                onPageSize={
+                  pageSize =>
+                    patchState({
+                      page:
+                        1,
+                      pageSize,
+                    })
+                }
+              />
+            )
+            : listArea ===
+                'devices'
+              ? (
+                <ComplianceOperationsDevicesInventorySurface
+                  response={
+                    listResult
+                  }
+                  state={
+                    queryState
+                  }
+                  canExport={
+                    canExportCurrentArea
+                  }
+                  onMetricFilter={
+                    changeDevicesMetricFilter
+                  }
+                  onOpenRecord={
+                    openInventoryRecord
+                  }
+                  onSort={
+                    changeSort
+                  }
+                  onPage={
+                    page =>
+                      patchState({
+                        page,
+                      })
+                  }
+                  onPageSize={
+                    pageSize =>
+                      patchState({
+                        page:
+                          1,
+                        pageSize,
+                      })
+                  }
+                />
+              )
+              : listArea ===
+                'groups'
+              ? (
+                <ComplianceOperationsGroupsInventorySurface
+                  response={
+                    listResult
+                  }
+                  state={
+                    queryState
+                  }
+                  canExport={
+                    canExportCurrentArea
+                  }
+                  onMetricFilter={
+                    changeGroupsMetricFilter
+                  }
+                  onOpenRecord={
+                    openInventoryRecord
+                  }
+                  onSort={
+                    changeSort
+                  }
+                  onPage={
+                    page =>
+                      patchState({
+                        page,
+                      })
+                  }
+                  onPageSize={
+                    pageSize =>
+                      patchState({
+                        page:
+                          1,
+                        pageSize,
+                      })
+                  }
+                />
+              )
+              : listArea ===
+                'privileged-access'
+              ? (
+                <ComplianceOperationsPrivilegedAccessInventorySurface
+                  response={
+                    listResult
+                  }
+                  state={
+                    queryState
+                  }
+                  canExport={
+                    canExportCurrentArea
+                  }
+                  onOpenRecord={
+                    openInventoryRecord
+                  }
+                  onFilter={
+                    patch =>
+                      patchState(
+                        patch,
+                      )
+                  }
+                  onSort={
+                    changeSort
+                  }
+                  onPage={
+                    page =>
+                      patchState({
+                        page,
+                      })
+                  }
+                  onPageSize={
+                    pageSize =>
+                      patchState({
+                        page:
+                          1,
+                        pageSize,
+                      })
+                  }
+                />
+              )
+              : listArea ===
+                'service-accounts'
+              ? (
+                <ComplianceOperationsServiceAccountsInventorySurface
+                  response={
+                    listResult
+                  }
+                  state={
+                    queryState
+                  }
+                  canExport={
+                    canExportCurrentArea
+                  }
+                  onOpenRecord={
+                    openInventoryRecord
+                  }
+                  onFilter={
+                    patch =>
+                      patchState(
+                        patch,
+                      )
+                  }
+                  onSort={
+                    changeSort
+                  }
+                  onPage={
+                    page =>
+                      patchState({
+                        page,
+                      })
+                  }
+                  onPageSize={
+                    pageSize =>
+                      patchState({
+                        page:
+                          1,
+                        pageSize,
+                      })
+                  }
+                />
+              )
+              : listArea ===
+                'software'
+              ? (
+                <ComplianceOperationsSoftwareInventorySurface
+                  response={
+                    listResult
+                  }
+                  state={
+                    queryState
+                  }
+                  canExport={
+                    canExportCurrentArea
+                  }
+                  onOpenRecord={
+                    openInventoryRecord
+                  }
+                  onFilter={
+                    patch =>
+                      patchState(
+                        patch,
+                      )
+                  }
+                  onSort={
+                    changeSort
+                  }
+                  onPage={
+                    page =>
+                      patchState({
+                        page,
+                      })
+                  }
+                  onPageSize={
+                    pageSize =>
+                      patchState({
+                        page:
+                          1,
+                        pageSize,
+                      })
+                  }
+                />
+              )
+              : isComplianceRemainingInventoryArea(
+                listArea,
+              )
+              ? (
+                <ComplianceOperationsRemainingInventorySurface
+                  key={
+                    listArea
+                  }
+                  area={
+                    listArea
+                  }
+                  response={
+                    listResult
+                  }
+                  state={
+                    queryState
+                  }
+                  canExport={
+                    canExportCurrentArea
+                  }
+                  onOpenRecord={
+                    openInventoryRecord
+                  }
+                  onSort={
+                    changeSort
+                  }
+                  onPage={
+                    page =>
+                      patchState({
+                        page,
+                      })
+                  }
+                  onPageSize={
+                    pageSize =>
+                      patchState({
+                        page:
+                          1,
+                        pageSize,
+                      })
+                  }
+                />
+              )
+              : (
+                <Stack
+                  spacing={1.5}
+                >
+                  <ActiveInventoryViewState
+                    state={
+                      queryState
+                    }
+                    definition={
+                      definition
+                    }
+                  />
+
+                  <SummarySurface
+                    area={
+                      listArea
+                    }
+                    response={
+                      listResult
+                    }
+                  />
+
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                  >
+                    Showing {
+                      listResult.items.length.toLocaleString()
+                    } of {
+                      listResult.totalCount.toLocaleString()
+                    } matching records.
+                  </Typography>
+
+                  <ListSurface
+                    area={
+                      listArea
+                    }
+                    state={
+                      queryState
+                    }
+                    response={
+                      listResult
+                    }
+                    onOpenRecord={
+                      openInventoryRecord
+                    }
+                    onSort={
+                      changeSort
+                    }
+                    onPage={
+                      page =>
+                        patchState({
+                          page,
+                        })
+                    }
+                    onPageSize={
+                      pageSize =>
+                        patchState({
+                          page:
+                            1,
+                          pageSize,
+                        })
+                    }
+                  />
+                </Stack>
+              )
         )}
       </Stack>
     </Box>

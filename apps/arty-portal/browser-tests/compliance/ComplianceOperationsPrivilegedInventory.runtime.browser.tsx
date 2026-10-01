@@ -473,8 +473,9 @@ describe(
         ).toBeVisible()
 
         await expect.element(
+          // STEP240R9E_PRIVILEGED_PRESENTATION_PARITY
           page.getByText(
-            'Group Based',
+            'Group',
             {
               exact:
                 true,
@@ -493,8 +494,9 @@ describe(
         ).toBeVisible()
 
         await expect.element(
+          // STEP240R9E_PRIVILEGED_SUMMARY_PRESENTATION_PARITY
           page.getByText(
-            'Showing 2 of 27 matching records.',
+            '27 assignments \u00B7 0 pending review',
             {
               exact:
                 true,

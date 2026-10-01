@@ -102,6 +102,7 @@ public static class
             string? detectionStatuses,
             string? subtypes,
             bool? includeInactive,
+            bool? inactiveOnly,
             bool? privilegedOnly,
             bool? pendingReviewOnly,
             int? page,
@@ -139,7 +140,9 @@ public static class
                         page ?? 1,
                         pageSize ?? 25,
                         sort,
-                        direction),
+                        direction,
+                        InactiveOnly:
+                            inactiveOnly ?? false),
                     cancellationToken));
         }
         catch (
@@ -859,6 +862,7 @@ public static class
             string? missingSourceKeys,
             bool? inactiveOnly,
             bool? pendingReviewOnly,
+            bool? managedOnly,
             int? page,
             int? pageSize,
             string? sort,
@@ -893,7 +897,8 @@ public static class
                         page ?? 1,
                         pageSize ?? 25,
                         sort,
-                        direction),
+                        direction,
+                        managedOnly ?? false),
                     cancellationToken));
         }
         catch (
@@ -1028,6 +1033,7 @@ public static class
             string? departments,
             bool? inactiveOnly,
             bool? pendingReviewOnly,
+            bool? privilegedOnly,
             int? page,
             int? pageSize,
             string? sort,
@@ -1063,7 +1069,8 @@ public static class
                         page ?? 1,
                         pageSize ?? 25,
                         sort,
-                        direction),
+                        direction,
+                        privilegedOnly ?? false),
                     cancellationToken));
         }
         catch (

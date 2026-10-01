@@ -6,6 +6,8 @@ import {
 
 import pageSource
   from './ComplianceOperationsInventoryWorkspacePage.tsx?raw'
+import filterBarSource
+  from './ComplianceOperationsInventoryFilterBar.tsx?raw'
 
 import {
   buildComplianceInventoryApiQuery,
@@ -209,21 +211,27 @@ describe(
       'renders one reusable Group By experience and visible active state',
       () => {
         expect(
-          pageSource,
+          filterBarSource,
         ).toContain(
-          'label="Group By"',
+          'Group by',
         )
 
         expect(
-          pageSource,
+          filterBarSource,
         ).toContain(
           'No grouping',
         )
 
         expect(
-          pageSource,
+          filterBarSource,
         ).toContain(
-          'Clear filters',
+          'Clear all',
+        )
+
+        expect(
+          filterBarSource,
+        ).toContain(
+          '.groupFields',
         )
 
         expect(

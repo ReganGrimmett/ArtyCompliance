@@ -133,6 +133,7 @@ export const complianceInventoryAreaDefinitions:
         'userTypes',
         'classificationKeys',
         'departments',
+        'privilegedOnly',
       ],
       focusFilter: {
         queryKey:
@@ -182,6 +183,7 @@ export const complianceInventoryAreaDefinitions:
         'classificationKeys',
         'operatingSystems',
         'missingSourceKeys',
+        'managedOnly',
       ],
       focusFilter: {
         queryKey:
@@ -341,6 +343,7 @@ export const complianceInventoryAreaDefinitions:
         'detectionStatuses',
         'subtypes',
         'privilegedOnly',
+        'inactiveOnly',
       ],
       focusFilter: {
         queryKey:
@@ -812,3 +815,73 @@ export function complianceInventoryAreaVisible(
     ).permission,
   )
 }
+export const complianceInventoryAreaDescriptions:
+  Readonly<
+    Record<
+      ComplianceInventoryArea,
+      string
+    >
+  > = {
+    overview:
+      'Review canonical users, devices, groups, privileged access, service accounts, software, inventory distribution, and recent change activity.',
+    users:
+      'Govern canonical user identities, account status, privileged access, group membership, and review posture for the active Compliance Operations target.',
+    devices:
+      'Review canonical devices, management coverage, classification, operating systems, and review posture for the active Compliance Operations target.',
+    groups:
+      'Govern canonical groups, membership models, security characteristics, privileged exposure, and review posture for the active Compliance Operations target.',
+    'privileged-access':
+      'Review privileged assignments, assignment paths, eligibility, PIM posture, scope, and authorized governance review for the active target.',
+    'service-accounts':
+      'Track governed service identities, detection status, subtype, privileged exposure, lifecycle state, and review posture for the active target.',
+    software:
+      'Review canonical software products, publishers, installation footprint, governance status, and review posture for the active target.',
+  }
+
+export const complianceInventorySearchPlaceholders:
+  Readonly<
+    Record<
+      ComplianceInventoryArea,
+      string
+    >
+  > = {
+    overview:
+      'Search Asset Inventory',
+    users:
+      'Search users by name, email, UPN, or role',
+    devices:
+      'Search devices by name, operating system, classification, or source',
+    groups:
+      'Search groups by name, type, membership, or source',
+    'privileged-access':
+      'Search privileged access by user, role, scope, or assignment path',
+    'service-accounts':
+      'Search service accounts by name, UPN, subtype, or detection status',
+    software:
+      'Search software by name, publisher, governance, or installation data',
+  }
+
+export const complianceInventorySourceLabels:
+  Readonly<
+    Record<
+      ComplianceInventoryArea,
+      string
+    >
+  > = {
+    overview:
+      'Canonical inventory sources',
+    users:
+      'Microsoft Entra ID',
+    devices:
+      'Canonical device sources',
+    groups:
+      'Microsoft Entra ID',
+    'privileged-access':
+      'Microsoft Entra ID',
+    'service-accounts':
+      'Canonical identity sources',
+    software:
+      'Canonical software sources',
+  }
+
+// STEP240R9A_INVENTORY_COPY_HELPERS

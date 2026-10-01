@@ -16,7 +16,8 @@ public sealed record ComplianceOperationsServiceAccountsListQuery(
     int Page = 1,
     int PageSize = 25,
     string? Sort = null,
-    string? Direction = null);
+    string? Direction = null,
+    bool InactiveOnly = false);
 
 public sealed record ComplianceOperationsServiceAccountsSummary(
     int TotalProfiles,
@@ -41,6 +42,7 @@ public sealed record ComplianceOperationsServiceAccountListItem(
     int CandidateSignalCount,
     bool? IsPrivileged,
     int? PrivilegedRoleCount,
+    int? PendingReviewCount,
     DateTime? LastReviewedAtUtc,
     DateTime? NextReviewAtUtc,
     DateTime UpdatedAtUtc);
@@ -388,7 +390,14 @@ public sealed class ComplianceOperationsServiceAccountsReadService
                         profile.UpdatedAtUtc
                 };
 
-        if (!normalized.IncludeInactive)
+        if (normalized.InactiveOnly)
+        {
+            baseQuery =
+                baseQuery.Where(
+                    value =>
+                        !value.IsActive);
+        }
+        else if (!normalized.IncludeInactive)
         {
             /*
              * Human NotServiceAccount decisions remain durable records
@@ -594,6 +603,43 @@ public sealed class ComplianceOperationsServiceAccountsReadService
                         value.Count());
         }
 
+        Dictionary<Guid, int>? pendingReviewCounts =
+            null;
+
+        if (canViewChanges)
+        {
+            pendingReviewCounts =
+                (
+                    await db
+                        .Set<ComplianceChangeReview>()
+                        .AsNoTracking()
+                        .Where(
+                            value =>
+                                value.TargetOrganizationId ==
+                                    targetOrganizationId &&
+                                value.CategoryKey ==
+                                    ComplianceOperationsChangeCategories
+                                        .ServiceAccounts &&
+                                value.Status ==
+                                    ComplianceOperationsChangeReviewStatuses
+                                        .Pending &&
+                                userIds.Contains(
+                                    value.SubjectObjectId))
+                        .Select(
+                            value =>
+                                value.SubjectObjectId)
+                        .ToArrayAsync(
+                            cancellationToken)
+                )
+                .GroupBy(
+                    value =>
+                        value)
+                .ToDictionary(
+                    value =>
+                        value.Key,
+                    value =>
+                        value.Count());
+        }
         var items =
             pageRows
                 .Select(
@@ -605,6 +651,14 @@ public sealed class ComplianceOperationsServiceAccountsReadService
                                 value.ComplianceUserId,
                                 out var roleCount)
                                 ? roleCount
+                                : 0;
+
+                        var pendingReviewCount =
+                            pendingReviewCounts is not null &&
+                            pendingReviewCounts.TryGetValue(
+                                value.ComplianceUserId,
+                                out var reviewCount)
+                                ? reviewCount
                                 : 0;
 
                         return new
@@ -629,6 +683,9 @@ public sealed class ComplianceOperationsServiceAccountsReadService
                                     : null,
                                 canViewPrivileged
                                     ? count
+                                    : null,
+                                canViewChanges
+                                    ? pendingReviewCount
                                     : null,
                                 value.LastReviewedAtUtc,
                                 value.NextReviewAtUtc,
@@ -1031,6 +1088,7 @@ public sealed class ComplianceOperationsServiceAccountsReadService
             query.IncludeInactive,
             query.PrivilegedOnly,
             query.PendingReviewOnly,
+            query.InactiveOnly,
             query.Page,
             query.PageSize,
             sort,
@@ -1277,6 +1335,7 @@ public sealed class ComplianceOperationsServiceAccountsReadService
         bool IncludeInactive,
         bool PrivilegedOnly,
         bool PendingReviewOnly,
+        bool InactiveOnly,
         int Page,
         int PageSize,
         string Sort,

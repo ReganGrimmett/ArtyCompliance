@@ -16,12 +16,14 @@ public sealed record ComplianceOperationsUsersListQuery(
     int Page = 1,
     int PageSize = 25,
     string? Sort = null,
-    string? Direction = null);
+    string? Direction = null,
+    bool PrivilegedOnly = false);
 
 public sealed record ComplianceOperationsUsersSummary(
     int TotalUsers,
     int ActiveUsers,
     int GuestUsers,
+    int? PrivilegedUsers,
     int? InactiveUsers,
     int DisabledUsers,
     int? PendingReviewUsers);
@@ -183,6 +185,15 @@ public sealed class ComplianceOperationsUsersReadService
                 "Filtering Users by pending Change Review requires authorized User Change Review visibility.");
         }
 
+        if (
+            normalized.PrivilegedOnly &&
+            !canViewPrivilegedAccess)
+        {
+            throw Forbidden(
+                "compliance.users.privileged_filter_denied",
+                "Filtering Users by privileged access requires authorized Privileged Access visibility.");
+        }
+
         var inactivity =
             await LoadInactivityConfigurationAsync(
                 db,
@@ -221,6 +232,7 @@ public sealed class ComplianceOperationsUsersReadService
                 targetOrganizationId,
                 inactivityCutoffUtc,
                 canViewChangeReviews,
+                canViewPrivilegedAccess,
                 cancellationToken);
 
         var filtered =
@@ -559,6 +571,7 @@ public sealed class ComplianceOperationsUsersReadService
             Guid targetOrganizationId,
             DateTime? inactivityCutoffUtc,
             bool canViewChangeReviews,
+            bool canViewPrivilegedAccess,
             CancellationToken cancellationToken)
     {
         var total =
@@ -579,6 +592,34 @@ public sealed class ComplianceOperationsUsersReadService
                         "guest",
                 cancellationToken);
 
+        int? privilegedUsers =
+            null;
+
+        if (canViewPrivilegedAccess)
+        {
+            var visibleUserIds =
+                query.Select(
+                    value =>
+                        value.Id);
+
+            privilegedUsers =
+                await db
+                    .Set<CompliancePrivilegedAssignment>()
+                    .AsNoTracking()
+                    .Where(
+                        value =>
+                            value.TargetOrganizationId ==
+                                targetOrganizationId &&
+                            value.IsCurrent &&
+                            visibleUserIds.Contains(
+                                value.ComplianceUserId))
+                    .Select(
+                        value =>
+                            value.ComplianceUserId)
+                    .Distinct()
+                    .CountAsync(
+                        cancellationToken);
+        }
         var disabled =
             await query.CountAsync(
                 value =>
@@ -645,6 +686,7 @@ public sealed class ComplianceOperationsUsersReadService
             total,
             active,
             guests,
+            privilegedUsers,
             inactive,
             disabled,
             pendingReviewUsers);
@@ -776,6 +818,28 @@ public sealed class ComplianceOperationsUsersReadService
                 query.Where(
                     value =>
                         pendingUserIds.Contains(
+                            value.Id));
+        }
+
+        if (filter.PrivilegedOnly)
+        {
+            var privilegedUserIds =
+                db
+                    .Set<CompliancePrivilegedAssignment>()
+                    .AsNoTracking()
+                    .Where(
+                        value =>
+                            value.TargetOrganizationId ==
+                                targetOrganizationId &&
+                            value.IsCurrent)
+                    .Select(
+                        value =>
+                            value.ComplianceUserId);
+
+            query =
+                query.Where(
+                    value =>
+                        privilegedUserIds.Contains(
                             value.Id));
         }
 
@@ -1050,7 +1114,8 @@ public sealed class ComplianceOperationsUsersReadService
             query.Page,
             query.PageSize,
             sort,
-            direction);
+            direction,
+            query.PrivilegedOnly);
     }
 
     private static string[] NormalizeCsv(
@@ -1287,5 +1352,6 @@ public sealed class ComplianceOperationsUsersReadService
         int Page,
         int PageSize,
         string Sort,
-        string Direction);
+        string Direction,
+        bool PrivilegedOnly);
 }

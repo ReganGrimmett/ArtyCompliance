@@ -25,6 +25,7 @@ public sealed record ComplianceOperationsSoftwareSummary(
     int ExceptionProducts,
     int TotalVersions,
     int TotalInstallations,
+    int PublisherCount,
     int? PendingReviewProducts);
 
 public sealed record ComplianceOperationsSoftwareListItem(
@@ -807,6 +808,22 @@ public sealed class ComplianceOperationsSoftwareReadService
                         value.IsCurrent,
                     cancellationToken);
 
+        var publisherCount =
+            await products
+                .Where(
+                    value =>
+                        value.Publisher != null &&
+                        value.Publisher.Trim() !=
+                            string.Empty)
+                .Select(
+                    value =>
+                        value.Publisher!
+                            .Trim()
+                            .ToLower())
+                .Distinct()
+                .CountAsync(
+                    cancellationToken);
+
         int? pending =
             null;
 
@@ -834,6 +851,7 @@ public sealed class ComplianceOperationsSoftwareReadService
             exception,
             versions,
             installations,
+            publisherCount,
             pending);
     }
 
