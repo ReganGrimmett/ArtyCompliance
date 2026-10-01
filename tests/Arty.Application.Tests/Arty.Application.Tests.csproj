@@ -29,5 +29,6 @@
 
   <ItemGroup>
     <Compile Include="Evidence\**\*.cs" />
+    <Compile Include="Artimation\**\*.cs" />
   </ItemGroup>
 </Project>
