@@ -67,29 +67,34 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 3 October 2026
 
-Step 241E test-run lease authority — COMPLETE as a logical batch.
+Step 241E output-manifest retention — COMPLETE as a logical batch.
 Step 241E and Step 241 overall remain IN PROGRESS.
 
-Implementation commit: 9eaf62f91a9463a6faa5bdacbf5b34934e84a051.
+Implementation commit: c64aed6efa68077aa8aadecf937130f8d0a9a7ed.
 Branch: feature/tenant-foundation; implementation push verified against origin.
 
-- Reject test completion after lease expiry, timeout, lost capacity, or changed/ineligible runner authority.
-- Cap test heartbeat renewal at the execution deadline.
-- Add 29 negative/replay/recovery cases, including explicit cross-target requests.
-- Install permanent AGENTS.md live progress rules; .arty-work/agent-progress.md is ignored operational state.
-- Reconcile remaining E requirements in STEP_241E_RECONCILIATION.md.
+- Reject undeclared/duplicate manifest fields before immutable test-snapshot persistence.
+- Validate file name and content type against the runtime contract for every output kind.
+- Keep rejection messages free of untrusted property names and values.
+- Add 12 negative cases; valid JSON/metadata manifests remain accepted.
 
-Validation: API 3,817/3,817; Application 231/231; targeted script orchestration
-35/35; zero failures or skips. Solution build passed with 0 errors and 61
-existing warnings. TenantDbContext and ArtyDbContext report no migration drift.
-No model change, new migration, or database update. Frontend/browser validation
-is not claimed for this backend-only batch. git diff --check passed.
+Validation: affected script/PowerShell tests 102/102; complete Artimation
+regression API 407/407 and Application 225/225; zero failures or skips.
+Solution build passed. Both EF contexts report no migration drift; no model
+change, migration, or database update. git diff --check passed.
+No frontend/browser changes or validation are claimed for this batch.
+
+Previous complete backend regression: API 3,817/3,817 and Application 231/231
+at lease-authority implementation 9eaf62f91a9463a6faa5bdacbf5b34934e84a051.
+That batch also installed permanent AGENTS.md live progress reporting.
+The full API suite was not rerun for this narrow manifest batch.
 
 Working-tree state after implementation push: no uncommitted agent implementation;
 ten user-confirmed historical inspection-file deletions remain unstaged and are
-preserved outside this batch. Protected safety tags were not modified.
+preserved outside agent commits. Safety tags remain untouched.
+Local operational progress is maintained in ignored .arty-work/agent-progress.md.
 
-Exact next objective: harden Step 241E output-manifest retention against
-undeclared/ambiguous metadata, then exercise the Entra Users CSV integration
-path using the existing lifecycle, runner and evidence services. Runner transport
+Exact next objective: exercise the Entra Users CSV integration path through the
+existing sealed-draft lifecycle, runner, publication and evidence services, and
+reconcile remaining safe diagnostic retention. Runner-authenticated transport
 and live deployment acceptance remain explicit later-phase dependencies.
