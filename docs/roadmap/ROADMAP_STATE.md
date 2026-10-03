@@ -24,7 +24,7 @@ Step 241C — canonical Artimation authority/permission/API cutover — COMPLETE
 
 Step 241D — execution graph, compiler, and durable workflow runtime — COMPLETE
 
-Step 241E — Governed Script Collection — IN PROGRESS
+Step 241E — Governed Script Collection — backend implementation COMPLETE; production release acceptance remains tracked in G/H/K/M
 
 Validated Step 241E work includes the governed script lifecycle, PowerShell sandbox/isolation, canonical runtime binding, and durable governed script test orchestration through Step 241E.B3D.
 
@@ -67,45 +67,46 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 3 October 2026
 
-Step 241E safe diagnostic retention — COMPLETE as a logical batch.
-Step 241E and Step 241 overall remain IN PROGRESS.
+Step 241E governed PowerShell workflow publication integration — COMPLETE.
+Step 241 overall remains IN PROGRESS.
 
-Implementation commit: 0a4fbe636dfbf70eb5cb1323e672930c60f82e16.
+Implementation commit: 9cdc05d41bd0e14332d5aaabf07b3b447549437c.
 Branch: feature/tenant-foundation; implementation push verified against origin.
 
-- Persist only recognized governed PowerShell failure codes or a fixed generic
-  code in both durable script-test completion and immutable test snapshots.
-- Preserve server cancellation and known failure classification without retaining
-  arbitrary runner text, script fragments or credential-like diagnostics.
-- Add fifteen cases across both persistence boundaries.
+- Enable the pinned script.powershell descriptor with typed authoring inputs and
+  verified metadata outputs. Only parameter values may use workflow references.
+- Validate the exact published Script, owner tenant, source authority, hashes and
+  parameter contract before draft save and publication. Recheck retirement.
+- Preserve runtime target and Connection admission before secret resolution.
+- Add thirty behavior cases and remove one obsolete disabled-action assertion.
 
-Validation: full backend regression API 3,900/3,900 and Application 231/231;
-targeted script lifecycle/diagnostic tests 79/79; zero failures or skips.
-Solution build passed. Both EF contexts report no model drift; no schema change,
-migration or database update. git diff --check passed.
-Saved TRX results were reconciled after interruption; green work was not repeated.
+Validation: Artimation API 498/498 and Application 234/234; no failures or skips.
+Saved TRX results survived the crash and were reconciled rather than repeated.
+The interrupted solution build was rerun successfully with zero warnings/errors.
+Both EF contexts report no model drift. No model change, migration or database
+update. git diff --check passed. Working tree clean after implementation push.
 
-Prior Step 241E batches validated lease authority, strict output manifests,
-real sealed-draft Windows execution, cancellation cleanup, publication and the
-published CSV-to-quarantine/Assessment integration. See STEP_241E_RECONCILIATION.md.
-The CSV acceptance uses synthetic rows, test-only isolation, seeded admitted jobs
-and byte-verifying test storage. Live Graph, authenticated transport and automatic
-production delivery remain explicit G/H/M integration and release gates.
+The last full backend regression remains API 3,900/3,900 and Application 231/231
+at 0a4fbe636dfbf70eb5cb1323e672930c60f82e16. This batch validated the affected
+Artimation subsystem; no new full API regression count is claimed.
 
-Historical cleanup was committed separately after the functional batch:
-- a56d31ebbd03807c970f37cb8fdbff66aa35a6c3 removes the nine authorized Step 235 files.
-- eb21dafdaa9c4a91ed7d35468e02573c6f59c443 removes Step237K_CreatePayloadInspection.txt
-  as explicitly authorized by the latest recovery request.
-Both are pushed. Recovery confirmed local HEAD matched origin and the working
-tree was clean before this checkpoint update. Protected safety tags and the
-intentional project-local .codex/config.toml were preserved.
+Step 241E backend capability is reconciled in STEP_241E_RECONCILIATION.md.
+The synthetic Entra CSV acceptance covers real governed processes, immutable
+publication and quarantine/Assessment association through test adapters.
+Authenticated worker transport, automatic production delivery, Script Library
+GUI, live Graph and deployed isolation remain explicit G/H/K/M acceptance gates.
+Step 241 cannot be marked COMPLETE until those release gates pass.
 
-Validation outputs use ignored .arty-work/step241-powershell-evidence/artifacts
-because a running local API holds default Debug DLLs; the API was not stopped.
+Crash recovery confirmed HEAD matched origin at 019019d before this batch;
+the partial implementation and green test results were preserved. All five
+protected safety tags and intentional .codex/config.toml remain unchanged.
+Authorized historical cleanup commits a56d31e and eb21daf remain pushed.
+
+Validation outputs remain in ignored .arty-work/step241-powershell-evidence.
 Permanent live progress reporting remains active in .arty-work/agent-progress.md.
 
-Exact next objective: complete the missing governed PowerShell workflow
-publication path. The catalog still disables script.powershell and lacks typed
-authoring inputs. Validate pinned Script Version references, scheduler inputs
-and runtime admission before enabling that action; retain fail-closed execution.
-Then reconcile E acceptance and continue to Step 241F. Do not begin Step 242.
+Exact next objective: Step 241F — extend the existing hardened Playwright Web
+Runner and typed action contracts for bounded interaction/waits, governed
+downloads and table extraction; then reference-image and recorder contracts.
+Preserve target isolation, destination policy, SSRF/DNS defenses and capability
+admission. Continue sequentially through M; do not begin Step 242.
