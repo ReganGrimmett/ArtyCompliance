@@ -15,7 +15,7 @@ all five safety tags were present. No completed architecture discovery was repea
 | Governed Windows execution | SafeWindowsRunner, GovernedPowerShellSandbox, WindowsWorkflowActionAdapter; execution, sandbox and adapter tests | Production worker transport is explicitly deferred to Step 241G by the script-test service. |
 | Isolated workspace | WindowsProcessJob, sandbox, production identity/firewall/destination guards; sandbox/isolation tests | Deployed production isolation acceptance remains a Step 241M gate. Test-only permissive guards are not production isolation evidence. |
 | Cancellation and timeout | Durable test-run queue/cancel/recovery and runner process cancellation | Reconciliation found missing completion lease/deadline checks and unbounded heartbeat renewal; repaired in the lease-authority batch. |
-| Output manifest | Sandbox output capture and hash; typed test-manifest validation | Review retained metadata for unexpected fields and add full CSV byte-integrity acceptance. |
+| Output manifest | Sandbox output capture and hash; typed test-manifest validation | Unexpected/duplicate fields and mismatched typed metadata now reject before persistence; full CSV byte-integrity acceptance remains. |
 | Safe logging | Sandbox stream redaction and bounded diagnostics; secret resolver/runtime binder tests | Validate that untrusted runner metadata cannot persist script content or secret material. |
 | Entra Users CSV end-to-end | Existing isolated tests use Entra_Users.csv, synthetic manifests, and separate binder/runner/materialization fixtures | NOT COMPLETE: no single test yet demonstrates the entire collection-to-evidence chain, and no live authorized Entra collection is claimed. |
 
@@ -41,7 +41,22 @@ No model change or migration is required for this batch.
 
 ## Next unfinished objective
 
-Close output-manifest retention and CSV integration gaps, then reconcile E
+Close CSV integration and remaining safe diagnostic retention gaps, then reconcile E
 acceptance again. Runner-authenticated transport/worker deployment remains owned
 by Step 241G; production isolation and live deployment acceptance remain release
 gates. Step 241E and Step 241 overall remain IN PROGRESS.
+
+## Output-manifest retention batch
+
+The Script test snapshot boundary now rejects undeclared and duplicate JSON
+properties at both manifest and output levels. File names and content types for
+JSON/metadata outputs must match the existing Windows runtime contract, as file
+outputs already did. Rejection messages do not echo untrusted names or values.
+
+Twelve new cases reproduced acceptance of sensitive/ambiguous metadata before the
+repair. After repair: targeted script/PowerShell tests 102/102, API Artimation
+regression 407/407, Application Artimation regression 225/225; no failures or skips.
+The solution build passed and both EF contexts report no model drift.
+No schema change or migration. Full API regression remains last verified at the
+previous lease-authority commit (3,817/3,817); this batch uses the affected subsystem
+regression and does not claim a newly executed full API count.

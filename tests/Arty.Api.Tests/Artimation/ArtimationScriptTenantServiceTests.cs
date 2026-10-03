@@ -204,9 +204,82 @@ public sealed class ArtimationScriptTenantServiceTests
                         command));
     }
 
+    [Theory]
+    [InlineData("root", true)]
+    [InlineData("root", false)]
+    [InlineData("output", true)]
+    [InlineData("output", false)]
+    [InlineData("duplicate-root", true)]
+    [InlineData("duplicate-root", false)]
+    [InlineData("duplicate-output", true)]
+    [InlineData("duplicate-output", false)]
+    public async Task Test_manifest_rejects_undeclared_or_ambiguous_fields_before_persistence(
+        string shape, bool succeeded)
+    {
+        await using var db = CreateDb();
+        var setup = await CreateSavedAsync(db);
+        var validation = await setup.Service.ValidateDraftAsync(
+            new(setup.State.Id, setup.State.ConcurrencyToken, setup.Actor));
+        const string sensitive = "sensitive-content-must-not-be-retained";
+        var manifest = Manifest();
+        var malformed = shape switch
+        {
+            "root" => manifest.Insert(manifest.IndexOf('{') + 1,
+                "\"scriptContent\":\"" + sensitive + "\","),
+            "output" => manifest.Replace("\"key\":", "\"credential\":\"" + sensitive + "\",\"key\":"),
+            "duplicate-root" => manifest.Insert(manifest.IndexOf('{') + 1,
+                "\"outputs\":[{\"credential\":\"" + sensitive + "\"}],"),
+            "duplicate-output" => manifest.Replace("\"sha256\":",
+                "\"sha256\":\"" + sensitive + "\",\"sha256\":"),
+            _ => throw new InvalidOperationException(shape)
+        };
+        var exception = await Assert.ThrowsAsync<ArtimationPolicyException>(
+            () => setup.Service.RecordTestSnapshotAsync(
+                TestCommand(setup, validation.Id) with
+                {
+                    OutputManifestJson = malformed,
+                    Succeeded = succeeded,
+                    FailureCode = succeeded ? null : "artimation.script.test.runner_failed"
+                }));
+        Assert.Equal("artimation.script.test.manifest_fields_invalid", exception.Code);
+        Assert.DoesNotContain(sensitive, exception.Message);
+        Assert.Empty(await db.ArtimationScriptTestSnapshots.ToArrayAsync());
+    }
+
+    [Theory]
+    [InlineData(ArtimationScriptOutputKinds.Json, false)]
+    [InlineData(ArtimationScriptOutputKinds.Json, true)]
+    [InlineData(ArtimationScriptOutputKinds.Metadata, false)]
+    [InlineData(ArtimationScriptOutputKinds.Metadata, true)]
+    public async Task Typed_manifest_metadata_must_match_the_runtime_output_contract(
+        string kind, bool tamperContentType)
+    {
+        await using var db = CreateDb();
+        var setup = await CreateSavedAsync(db, kind);
+        var validation = await setup.Service.ValidateDraftAsync(
+            new(setup.State.Id, setup.State.ConcurrencyToken, setup.Actor));
+        var fileName = kind == ArtimationScriptOutputKinds.Json ? "users.json" : "users.metadata.json";
+        var manifest = Manifest().Replace("\"file\"", "\"" + kind + "\"")
+            .Replace("Entra_Users.csv", fileName).Replace("text/csv", "application/json");
+        var unsafeManifest = tamperContentType
+            ? manifest.Replace("application/json", "sensitive-content-must-not-be-retained")
+            : manifest.Replace(fileName, "sensitive-content-must-not-be-retained");
+        var exception = await Assert.ThrowsAsync<ArtimationPolicyException>(
+            () => setup.Service.RecordTestSnapshotAsync(
+                TestCommand(setup, validation.Id) with { OutputManifestJson = unsafeManifest }));
+        Assert.Equal("artimation.script.test.manifest_contract_mismatch", exception.Code);
+        Assert.Empty(await db.ArtimationScriptTestSnapshots.ToArrayAsync());
+
+        var snapshot = await setup.Service.RecordTestSnapshotAsync(
+            TestCommand(setup, validation.Id) with { OutputManifestJson = manifest });
+        Assert.True(snapshot.Succeeded);
+        Assert.Contains(fileName, snapshot.OutputManifestJson);
+    }
+
     private static async Task<SavedSetup>
         CreateSavedAsync(
-            TenantDbContext db)
+            TenantDbContext db,
+            string outputKind = ArtimationScriptOutputKinds.File)
     {
         var owner = Guid.NewGuid();
         var actor = Actor(owner);
@@ -229,7 +302,7 @@ public sealed class ArtimationScriptTenantServiceTests
                 new(
                     created.Id,
                     created.ConcurrencyToken,
-                    Draft(),
+                    Draft(outputKind),
                     actor));
 
         var draft =
@@ -288,7 +361,7 @@ public sealed class ArtimationScriptTenantServiceTests
             """;
     }
 
-    private static ArtimationScriptDraft Draft()
+    private static ArtimationScriptDraft Draft(string outputKind = ArtimationScriptOutputKinds.File)
     {
         return new(
             "Entra Users Export",
@@ -306,10 +379,10 @@ public sealed class ArtimationScriptTenantServiceTests
             {
                 new ArtimationScriptOutputDefinition(
                     "users",
-                    ArtimationScriptOutputKinds.File,
+                    outputKind,
                     true,
-                    "Entra_Users.csv",
-                    "text/csv")
+                    outputKind == ArtimationScriptOutputKinds.File ? "Entra_Users.csv" : null,
+                    outputKind == ArtimationScriptOutputKinds.File ? "text/csv" : null)
             },
             Array.Empty<
                 ArtimationScriptModuleRequirement>(),

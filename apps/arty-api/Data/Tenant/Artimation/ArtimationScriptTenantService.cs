@@ -5,6 +5,7 @@ using Arty.Api.Data.Tenant.Entities;
 using Arty.Api.Services.Artimation;
 using Arty.Application.Artimation;
 using Arty.Application.Artimation.Scripts;
+using Arty.Application.Artimation.Windows;
 using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data.Tenant.Artimation;
@@ -1316,6 +1317,8 @@ public sealed partial class ArtimationScriptTenantService
                 "Governed Script test output manifest must contain an outputs array.");
         }
 
+        EnsureManifestFields(root, "outputs");
+
         var declared =
             declaredOutputs.ToDictionary(
                 value => value.Key,
@@ -1359,6 +1362,9 @@ public sealed partial class ArtimationScriptTenantService
                     "Governed Script test output manifest contains an invalid output record.");
             }
 
+            EnsureManifestFields(
+                output, "key", "kind", "fileName", "contentType", "bytes", "sha256");
+
             if (
                 !declared.TryGetValue(
                     key,
@@ -1374,34 +1380,19 @@ public sealed partial class ArtimationScriptTenantService
                     "Governed Script test outputs do not match the declared Script output contract.");
             }
 
-            if (
-                string.Equals(
-                    expected.Kind,
-                    ArtimationScriptOutputKinds.File,
-                    StringComparison.Ordinal))
+            var expectedFileName =
+                WindowsPowerShellRunnerRules.OutputFileName(expected);
+            var expectedContentType =
+                expected.ContentType ?? "application/json";
+
+            if (!TryText(output, "fileName", out var fileName) ||
+                !TryText(output, "contentType", out var contentType) ||
+                !string.Equals(expectedFileName, fileName, StringComparison.Ordinal) ||
+                !string.Equals(expectedContentType, contentType, StringComparison.OrdinalIgnoreCase))
             {
-                if (
-                    !TryText(
-                        output,
-                        "fileName",
-                        out var fileName) ||
-                    !TryText(
-                        output,
-                        "contentType",
-                        out var contentType) ||
-                    !string.Equals(
-                        expected.FileName,
-                        fileName,
-                        StringComparison.Ordinal) ||
-                    !string.Equals(
-                        expected.ContentType,
-                        contentType,
-                        StringComparison.OrdinalIgnoreCase))
-                {
-                    throw Policy(
-                        "artimation.script.test.manifest_contract_mismatch",
-                        "Governed Script test file output metadata does not match the declared Script contract.");
-                }
+                throw Policy(
+                    "artimation.script.test.manifest_contract_mismatch",
+                    "Governed Script test output metadata does not match the declared Script contract.");
             }
         }
 
@@ -1420,6 +1411,25 @@ public sealed partial class ArtimationScriptTenantService
         }
 
         return canonical;
+    }
+
+    private static void EnsureManifestFields(
+        JsonElement value,
+        params string[] allowedFields)
+    {
+        var observed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var property in value.EnumerateObject())
+        {
+            if (!allowedFields.Contains(property.Name, StringComparer.Ordinal) ||
+                !observed.Add(property.Name))
+            {
+                // Do not echo unknown property names or values: they can contain
+                // script source, credentials, output bytes or diagnostics.
+                throw Policy(
+                    "artimation.script.test.manifest_fields_invalid",
+                    "Governed Script test output manifest contains unexpected or duplicate fields.");
+            }
+        }
     }
 
     private static bool TryText(
