@@ -422,6 +422,8 @@ internal static class ArtimationModelConfiguration
 
                 entity.HasIndex(x => x.OccurredAtUtc);
                 entity.HasIndex(x => x.ArtimationDefinitionId);
+                entity.HasIndex(x => x.ArtimationScriptDefinitionId);
+                entity.HasIndex(x => x.ArtimationScriptVersionId);
                 entity.HasIndex(x => x.ConnectionId);
                 entity.HasIndex(x => x.ExecutionBindingId);
                 entity.HasIndex(x => x.AssessmentId);

@@ -287,8 +287,23 @@ public static partial class ArtyPermissions
             public const string View =
                 "artimation.script.view";
 
+            public const string Create =
+                "artimation.script.create";
+
             public const string Edit =
                 "artimation.script.edit";
+
+            public const string Validate =
+                "artimation.script.validate";
+
+            public const string Test =
+                "artimation.script.test";
+
+            public const string Publish =
+                "artimation.script.publish";
+
+            public const string Retire =
+                "artimation.script.retire";
 
             public const string Execute =
                 "artimation.script.execute";
@@ -507,7 +522,12 @@ public static IReadOnlyList<string> All { get; } =
             Artimation.Automation.Deactivate,
 
             Artimation.Script.View,
+            Artimation.Script.Create,
             Artimation.Script.Edit,
+            Artimation.Script.Validate,
+            Artimation.Script.Test,
+            Artimation.Script.Publish,
+            Artimation.Script.Retire,
             Artimation.Script.Execute,
 
             Artimation.Validation.Manage,

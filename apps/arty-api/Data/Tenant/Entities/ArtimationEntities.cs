@@ -386,6 +386,10 @@ public sealed class ArtimationAuditEvent
 
     public Guid? ArtimationVersionId { get; set; }
 
+    public Guid? ArtimationScriptDefinitionId { get; set; }
+
+    public Guid? ArtimationScriptVersionId { get; set; }
+
     public Guid? ConnectionId { get; set; }
 
     public Guid? ConnectionVersionId { get; set; }

@@ -77,12 +77,52 @@ public static class ArtimationPermissionCatalog
                     P.Script.View),
 
                 Define(
+                    P.Script.Create,
+                    "Scripts",
+                    "Create governed scripts",
+                    P.Script.Create,
+                    P.Script.View,
+                    P.Automation.Edit),
+
+                Define(
                     P.Script.Edit,
                     "Scripts",
                     "Edit governed scripts",
                     P.Script.Edit,
                     P.Script.View,
                     P.Automation.Edit),
+
+                Define(
+                    P.Script.Validate,
+                    "Scripts",
+                    "Validate governed script drafts",
+                    P.Script.Validate,
+                    P.Script.View),
+
+                Define(
+                    P.Script.Test,
+                    "Scripts",
+                    "Run governed script test executions",
+                    P.Script.Test,
+                    P.Script.View,
+                    P.Script.Validate,
+                    P.Validation.Test),
+
+                Define(
+                    P.Script.Publish,
+                    "Scripts",
+                    "Publish immutable governed script versions",
+                    P.Script.Publish,
+                    P.Script.View,
+                    P.Automation.Publish),
+
+                Define(
+                    P.Script.Retire,
+                    "Scripts",
+                    "Retire governed scripts",
+                    P.Script.Retire,
+                    P.Script.View,
+                    P.Automation.Deactivate),
 
                 Define(
                     P.Script.Execute,
@@ -253,7 +293,10 @@ public static class ArtimationPermissionCatalog
                     P.Automation.View,
                     P.Automation.Edit,
                     P.Script.View,
+                    P.Script.Create,
                     P.Script.Edit,
+                    P.Script.Validate,
+                    P.Script.Test,
                     P.Validation.Manage,
                     P.Validation.Test),
 
@@ -265,6 +308,10 @@ public static class ArtimationPermissionCatalog
                     P.Automation.Edit,
                     P.Script.View,
                     P.Script.Edit,
+                    P.Script.Validate,
+                    P.Script.Test,
+                    P.Script.Publish,
+                    P.Script.Retire,
                     P.Validation.Manage,
                     P.Validation.Test,
                     P.Automation.Publish,

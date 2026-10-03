@@ -840,6 +840,9 @@ builder.Services.AddSingleton<
     Arty.Api.Services.Secrets.EnvironmentSecretReferenceResolver>();
 
 builder.Services.AddScoped<
+    Arty.Api.Services.Artimation.IArtimationScriptContentProtector,
+    Arty.Api.Services.Artimation.ArtimationScriptContentProtector>();
+builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
 
@@ -2394,7 +2397,8 @@ Arty.Api.Endpoints.ArtimationJobEndpoints
 
 Arty.Api.Endpoints.ArtimationHumanReviewEndpoints
     .MapArtimationHumanReviewEndpoints(app);
-
+Arty.Api.Endpoints.ArtimationScriptEndpoints
+    .MapArtimationScriptEndpoints(app);
 app.MapArtimationEvidenceEndpoints();
 
 Arty.Api.Endpoints.AssessmentAssuranceEndpoints
