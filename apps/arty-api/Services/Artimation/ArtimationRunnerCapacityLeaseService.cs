@@ -283,6 +283,31 @@ public sealed class
         }
     }
 
+    public async Task<bool> HasActiveLeaseAsync(
+        Guid runnerInstanceId,
+        Guid targetOrganizationId,
+        Guid jobId,
+        Guid attemptId,
+        Guid leaseToken,
+        CancellationToken cancellationToken = default)
+    {
+        ValidateIdentity(
+            runnerInstanceId, targetOrganizationId, jobId, attemptId, leaseToken);
+
+        var now = DateTime.UtcNow;
+        return await _db.ArtimationRunnerCapacityLeases
+            .AsNoTracking()
+            .AnyAsync(
+                value => value.RunnerInstanceId == runnerInstanceId &&
+                    value.TargetOrganizationId == targetOrganizationId &&
+                    value.JobId == jobId &&
+                    value.AttemptId == attemptId &&
+                    value.LeaseToken == leaseToken &&
+                    value.ReleasedAtUtc == null &&
+                    value.ExpiresAtUtc > now,
+                cancellationToken);
+    }
+
     public async Task<bool> RenewAsync(
         Guid runnerInstanceId,
         Guid targetOrganizationId,

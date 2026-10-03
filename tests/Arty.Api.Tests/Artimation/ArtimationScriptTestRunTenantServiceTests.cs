@@ -338,6 +338,137 @@ public sealed class
             exception.Code);
     }
 
+    [Theory]
+    [InlineData("expired", false, "artimation.script.test_run.lease_expired")]
+    [InlineData("expired", true, "artimation.script.test_run.lease_expired")]
+    [InlineData("missing-lease", false, "artimation.script.test_run.lease_expired")]
+    [InlineData("missing-lease", true, "artimation.script.test_run.lease_expired")]
+    [InlineData("timeout", false, "artimation.script.test_run.timeout")]
+    [InlineData("timeout", true, "artimation.script.test_run.timeout")]
+    [InlineData("missing-start", false, "artimation.script.test_run.timeout")]
+    [InlineData("missing-start", true, "artimation.script.test_run.timeout")]
+    [InlineData("capacity-released", false, "artimation.script.test_run.capacity_lost")]
+    [InlineData("capacity-released", true, "artimation.script.test_run.capacity_lost")]
+    [InlineData("capacity-expired", false, "artimation.script.test_run.capacity_lost")]
+    [InlineData("capacity-expired", true, "artimation.script.test_run.capacity_lost")]
+    [InlineData("disabled", false, "artimation.script.test_run.runner_ineligible")]
+    [InlineData("disabled", true, "artimation.script.test_run.runner_ineligible")]
+    [InlineData("protocol", false, "artimation.script.test_run.runner_ineligible")]
+    [InlineData("protocol", true, "artimation.script.test_run.runner_ineligible")]
+    [InlineData("cloud", false, "artimation.script.test_run.runner_ineligible")]
+    [InlineData("cloud", true, "artimation.script.test_run.runner_ineligible")]
+    [InlineData("stale-runner", false, "artimation.script.test_run.runner_ineligible")]
+    [InlineData("stale-runner", true, "artimation.script.test_run.runner_ineligible")]
+    [InlineData("build", false, "artimation.script.test_run.runner_identity_changed")]
+    [InlineData("build", true, "artimation.script.test_run.runner_identity_changed")]
+    [InlineData("capacity-other-target", false, "artimation.script.test_run.capacity_lost")]
+    [InlineData("capacity-other-target", true, "artimation.script.test_run.capacity_lost")]
+    public async Task Lost_authority_cannot_renew_or_create_publishable_snapshot(
+        string loss, bool heartbeat, string expectedCode)
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var lease = await fixture.ClaimAsync();
+        var run = await fixture.TenantDb.Set<ArtimationScriptTestRun>().SingleAsync();
+        var runner = await fixture.ControlDb.ArtimationRunnerRegistrations.SingleAsync();
+        var capacity = await fixture.ControlDb.ArtimationRunnerCapacityLeases.SingleAsync();
+        switch (loss)
+        {
+            case "expired": run.LeaseExpiresAtUtc = DateTime.UtcNow.AddSeconds(-1); break;
+            case "missing-lease": run.LeaseExpiresAtUtc = null; break;
+            case "timeout": run.StartedAtUtc = DateTime.UtcNow.AddSeconds(-run.TimeoutSeconds - 1); break;
+            case "missing-start": run.StartedAtUtc = null; break;
+            case "capacity-released": capacity.ReleasedAtUtc = DateTime.UtcNow; break;
+            case "capacity-expired": capacity.ExpiresAtUtc = DateTime.UtcNow.AddSeconds(-1); break;
+            case "capacity-other-target": capacity.TargetOrganizationId = Guid.NewGuid(); break;
+            case "disabled": runner.IsEnabled = false; break;
+            case "protocol": runner.ProtocolVersion++; break;
+            case "cloud": runner.AllowedCloudEnvironmentsJson = "[\"GCCHigh\"]"; break;
+            case "stale-runner": runner.LastHeartbeatAtUtc = DateTime.UtcNow.AddMinutes(-3); break;
+            case "build": runner.BuildSha256 = Hash('b'); break;
+            default: throw new InvalidOperationException(loss);
+        }
+        await fixture.TenantDb.SaveChangesAsync();
+        await fixture.ControlDb.SaveChangesAsync();
+        var previousExpiry = run.LeaseExpiresAtUtc;
+        var previousToken = run.ConcurrencyToken;
+
+        var exception = await Assert.ThrowsAsync<ArtimationScriptTestRunException>(
+            () => heartbeat
+                ? fixture.HeartbeatAsync(lease)
+                : fixture.CompleteAsync(lease));
+
+        Assert.Equal(expectedCode, exception.Code);
+        Assert.Equal(previousExpiry, run.LeaseExpiresAtUtc);
+        Assert.Equal(previousToken, run.ConcurrencyToken);
+        Assert.Equal(ArtimationScriptTestRunStates.Running, run.State);
+        Assert.Empty(await fixture.TenantDb.ArtimationScriptTestSnapshots.ToArrayAsync());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Another_target_cannot_renew_or_complete_owned_lease(bool heartbeat)
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        await using var otherTarget = await Fixture.CreateAsync();
+        var lease = await fixture.ClaimAsync();
+        var exception = await Assert.ThrowsAsync<ArtimationScriptTestRunException>(
+            () => heartbeat
+                ? fixture.HeartbeatAsync(lease, otherTarget.Owner)
+                : fixture.CompleteAsync(lease, otherTarget.Owner));
+        Assert.Equal("artimation.script.test_run.not_found", exception.Code);
+        Assert.Empty(await fixture.TenantDb.ArtimationScriptTestSnapshots.ToArrayAsync());
+        Assert.Empty(await otherTarget.TenantDb.ArtimationScriptTestSnapshots.ToArrayAsync());
+    }
+
+    [Fact]
+    public async Task Heartbeat_is_capped_by_timeout_and_old_token_cannot_complete()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var lease = await fixture.ClaimAsync();
+        var run = await fixture.TenantDb.Set<ArtimationScriptTestRun>().SingleAsync();
+        run.StartedAtUtc = DateTime.UtcNow.AddSeconds(-run.TimeoutSeconds + 30);
+        await fixture.TenantDb.SaveChangesAsync();
+        var renewed = await fixture.HeartbeatAsync(lease);
+        var deadline = run.StartedAtUtc.Value.AddSeconds(run.TimeoutSeconds);
+        Assert.Equal(deadline, run.LeaseExpiresAtUtc);
+        var capacity = await fixture.ControlDb.ArtimationRunnerCapacityLeases.SingleAsync();
+        Assert.Equal(deadline, capacity.ExpiresAtUtc);
+        Assert.NotEqual(lease.Run.ConcurrencyToken, renewed.ConcurrencyToken);
+
+        var replay = await Assert.ThrowsAsync<ArtimationScriptTestRunException>(
+            () => fixture.CompleteAsync(lease));
+        Assert.Equal("artimation.script.test_run.concurrency", replay.Code);
+        var completed = await fixture.CompleteAsync(lease with { Run = renewed });
+        Assert.Equal(ArtimationScriptTestRunStates.Succeeded, completed.State);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Recovery_makes_late_completion_terminal_without_success_snapshot(bool timedOut)
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var lease = await fixture.ClaimAsync();
+        var run = await fixture.TenantDb.Set<ArtimationScriptTestRun>().SingleAsync();
+        if (timedOut)
+            run.StartedAtUtc = DateTime.UtcNow.AddSeconds(-run.TimeoutSeconds - 1);
+        else
+            run.LeaseExpiresAtUtc = DateTime.UtcNow.AddSeconds(-1);
+        await fixture.TenantDb.SaveChangesAsync();
+
+        Assert.Equal(1, await fixture.Service.RecoverExpiredAsync(fixture.TenantDb, fixture.Owner));
+        Assert.Equal(timedOut ? ArtimationScriptTestRunStates.TimedOut : ArtimationScriptTestRunStates.Failed, run.State);
+        Assert.NotNull((await fixture.ControlDb.ArtimationRunnerCapacityLeases.SingleAsync()).ReleasedAtUtc);
+        var replay = await Assert.ThrowsAsync<ArtimationScriptTestRunException>(
+            () => fixture.CompleteAsync(lease with
+            {
+                Run = lease.Run with { ConcurrencyToken = run.ConcurrencyToken }
+            }));
+        Assert.Equal("artimation.script.test_run.state_invalid", replay.Code);
+        Assert.Empty(await fixture.TenantDb.ArtimationScriptTestSnapshots.ToArrayAsync());
+    }
+
     private sealed class Fixture
         : IAsyncDisposable
     {
@@ -663,6 +794,35 @@ public sealed class
                     120,
                     Actor));
         }
+
+        public async Task<ArtimationScriptTestRunLease> ClaimAsync()
+        {
+            await QueueAsync();
+            return Assert.IsType<ArtimationScriptTestRunLease>(
+                await Service.ClaimNextAsync(TenantDb,
+                    new(Owner, Runner.RunnerInstanceId, Guid.NewGuid())));
+        }
+
+        public Task<ArtimationScriptTestRunState> HeartbeatAsync(
+            ArtimationScriptTestRunLease lease, Guid? target = null) =>
+            Service.HeartbeatAsync(TenantDb,
+                new(target ?? Owner, lease.Run.Id, Runner.RunnerInstanceId,
+                    lease.Run.AttemptId!.Value, lease.LeaseToken, lease.Run.ConcurrencyToken));
+
+        public Task<ArtimationScriptTestRunState> CompleteAsync(
+            ArtimationScriptTestRunLease lease, Guid? target = null) =>
+            Service.CompleteAsync(TenantDb,
+                new(target ?? Owner, lease.Run.Id, Runner.RunnerInstanceId,
+                    lease.Run.AttemptId!.Value, lease.LeaseToken, lease.Run.ConcurrencyToken,
+                    true, JsonSerializer.Serialize(new
+                    {
+                        outputs = new[] { new
+                        {
+                            key = "users", kind = ArtimationScriptOutputKinds.File,
+                            fileName = "Entra_Users.csv", contentType = "text/csv",
+                            bytes = 42, sha256 = Hash('d')
+                        }}
+                    }), null));
 
         public async ValueTask DisposeAsync()
         {

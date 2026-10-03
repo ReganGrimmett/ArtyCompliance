@@ -630,19 +630,15 @@ public sealed class ArtimationScriptTestRunTenantService
         var now =
             DateTime.UtcNow;
 
-        if (
-            !run.LeaseExpiresAtUtc.HasValue ||
-            run.LeaseExpiresAtUtc.Value <=
-                now)
-        {
-            throw Conflict(
-                "artimation.script.test_run.lease_expired",
-                "The governed Script test runner lease has expired.");
-        }
+        EnsureLeaseAlive(run, now);
+        await EnsureRunnerAuthorityAsync(run, cancellationToken);
 
-        var renewedUntil =
-            now.Add(
-                LeaseDuration);
+        var deadline = run.StartedAtUtc!.Value.AddSeconds(run.TimeoutSeconds);
+        var renewedUntil = now.Add(LeaseDuration);
+        if (renewedUntil > deadline)
+        {
+            renewedUntil = deadline;
+        }
 
         var renewed =
             await _capacityLeases
@@ -708,6 +704,8 @@ public sealed class ArtimationScriptTestRunTenantService
                 "artimation.script.test_run.state_invalid",
                 "Only a running Script test may complete.");
         }
+
+        EnsureLeaseAlive(run, DateTime.UtcNow);
 
         var actor =
             Actor(run);
@@ -782,26 +780,24 @@ public sealed class ArtimationScriptTestRunTenantService
             return State(run);
         }
 
-        var runner =
-            await _runnerRegistry.GetAsync(
-                command.RunnerInstanceId,
-                cancellationToken);
+        await EnsureRunnerAuthorityAsync(run, cancellationToken);
 
-        if (
-            runner is null ||
-            !string.Equals(
-                runner.ApplicationVersion,
-                run.RunnerApplicationVersion,
-                StringComparison.Ordinal) ||
-            !string.Equals(
-                runner.BuildSha256,
-                run.RunnerBuildSha256,
-                StringComparison.Ordinal))
+        if (!await _capacityLeases.HasActiveLeaseAsync(
+                command.RunnerInstanceId,
+                run.TargetOrganizationId,
+                run.Id,
+                command.AttemptId,
+                command.LeaseToken,
+                cancellationToken))
         {
             throw Conflict(
-                "artimation.script.test_run.runner_identity_changed",
-                "The completing runner no longer matches the runner build that claimed this Script test.");
+                "artimation.script.test_run.capacity_lost",
+                "The governed Script test no longer owns runner capacity.");
         }
+
+        // Recheck after authority I/O; a deadline crossed during preflight
+        // must never produce a publishable test snapshot.
+        EnsureLeaseAlive(run, DateTime.UtcNow);
 
         var cancelled =
             run.CancellationRequestedAtUtc
@@ -1416,6 +1412,56 @@ public sealed class ArtimationScriptTestRunTenantService
              * Terminal tenant state is authoritative.
              * Central capacity expiry reclaims an orphaned lease.
              */
+        }
+    }
+
+    private static void EnsureLeaseAlive(
+        ArtimationScriptTestRun run,
+        DateTime now)
+    {
+        if (!run.LeaseExpiresAtUtc.HasValue || run.LeaseExpiresAtUtc.Value <= now)
+        {
+            throw Conflict(
+                "artimation.script.test_run.lease_expired",
+                "The governed Script test runner lease has expired.");
+        }
+
+        if (!run.StartedAtUtc.HasValue ||
+            run.StartedAtUtc.Value.AddSeconds(run.TimeoutSeconds) <= now)
+        {
+            throw Conflict(
+                "artimation.script.test_run.timeout",
+                "The governed Script test execution deadline has elapsed.");
+        }
+    }
+
+    private async Task EnsureRunnerAuthorityAsync(
+        ArtimationScriptTestRun run,
+        CancellationToken cancellationToken)
+    {
+        var runner = await _runnerRegistry.GetEligibleAsync(
+            run.RunnerInstanceId!.Value,
+            run.RequestedActorOrganizationId,
+            run.TargetOrganizationId,
+            run.RequestedAccessPath,
+            ArtimationRunnerTypes.Windows,
+            run.CloudEnvironment,
+            DateTime.UtcNow,
+            cancellationToken);
+
+        if (runner is null)
+        {
+            throw Conflict(
+                "artimation.script.test_run.runner_ineligible",
+                "The runner is no longer eligible for this target Script test.");
+        }
+
+        if (!string.Equals(runner.ApplicationVersion, run.RunnerApplicationVersion, StringComparison.Ordinal) ||
+            !string.Equals(runner.BuildSha256, run.RunnerBuildSha256, StringComparison.Ordinal))
+        {
+            throw Conflict(
+                "artimation.script.test_run.runner_identity_changed",
+                "The runner no longer matches the build that claimed this Script test.");
         }
     }
 

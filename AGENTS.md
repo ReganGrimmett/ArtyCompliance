@@ -282,3 +282,57 @@ When Step 241 is complete:
 12. Stop and provide the user with a concise completion report.
 
 Do not begin Step 242 automatically.
+
+## Persistent live progress reporting
+
+For every autonomous ARTY roadmap mission, create and continuously maintain
+C:\Projects\ArtyCompliance\.arty-work\agent-progress.md.
+
+This is local operational state, not a log or roadmap checkpoint. Keep it concise,
+UTF-8 without BOM, and ignored by Git through the existing /.arty-work/ rule.
+Never commit it. Never include secrets, tokens, credentials, connection strings,
+tenant data, or sensitive command output.
+
+The file must always contain:
+
+~~~text
+# ARTY Agent Progress
+
+Updated:
+Current major step:
+Current roadmap objective:
+Current phase:
+Current action:
+Last completed batch:
+Last validated commit:
+Latest validation result:
+Current blocker:
+Next action:
+~~~
+
+Use a timestamp with a timezone offset for Updated. Use these phase values where
+applicable: RECONCILING, INSPECTING, IMPLEMENTING, BUILDING, TESTING, REPAIRING,
+VALIDATING, REVIEWING, COMMITTING, PUSHING, BLOCKED, COMPLETE.
+
+Update the file when:
+
+1. Beginning a roadmap step or substep.
+2. Moving from inspection to implementation.
+3. Starting a significant build, test, browser test, migration validation, or full regression suite.
+4. Beginning a repair loop after validation fails.
+5. Resuming validation after a repair.
+6. Beginning review of a completed batch.
+7. Beginning a commit.
+8. Beginning a push.
+9. Successfully pushing a validated batch.
+10. Encountering a human-decision blocker.
+11. Completing Step 241.
+
+Before any long-running command, record the exact high-level operation in Current
+action so the dashboard identifies what is running or being waited on. Preserve
+the latest verified results and identify pending validation honestly. Use None
+for Current blocker when there is no blocker.
+
+The durable docs/roadmap/ROADMAP_STATE.md requirements remain unchanged: update
+and commit that document after validated logical batches. Maintain live progress
+while continuing the mission; progress reporting is not a reason to stop work.
