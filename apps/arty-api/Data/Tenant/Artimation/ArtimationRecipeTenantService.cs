@@ -1,3 +1,4 @@
+using Arty.Api.Services.Artimation;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Arty.Api.Data.Tenant.Entities;
@@ -7,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data.Tenant.Artimation;
 
-public sealed class ArtimationRecipeTenantService
+public sealed partial class ArtimationRecipeTenantService
 {
     private static readonly Regex StableKeyPattern =
         new(
@@ -20,14 +21,16 @@ public sealed class ArtimationRecipeTenantService
             new(JsonSerializerDefaults.Web);
 
     private readonly TenantDbContext _db;
+    private readonly IArtimationScriptContentProtector? _scriptProtector;
 
     public ArtimationRecipeTenantService(
-        TenantDbContext db)
+        TenantDbContext db, IArtimationScriptContentProtector? scriptProtector = null)
     {
         _db =
             db ??
             throw new ArgumentNullException(
                 nameof(db));
+        _scriptProtector = scriptProtector;
     }
 
     public async Task<ArtimationDefinitionState>
@@ -158,13 +161,16 @@ public sealed class ArtimationRecipeTenantService
                 .NormalizeRecipeDraft(
                     command.Draft);
 
-                _ =
+        var compiledRecipe =
             ArtimationWorkflowCompiler.CompileForPublication(
                 normalized.SchemaVersion,
                 normalized.RecipeJson,
                 normalized.RunnerType,
                 normalized.ServiceType);
-definition.DraftRecipeJson =
+
+        await ValidateScriptReferencesAsync(definition, compiledRecipe, cancellationToken);
+
+        definition.DraftRecipeJson =
             JsonSerializer.Serialize(
                 normalized,
                 JsonOptions);
@@ -259,6 +265,8 @@ definition.DraftRecipeJson =
                 normalized.RecipeJson,
                 normalized.RunnerType,
                 normalized.ServiceType);
+
+        await ValidateScriptReferencesAsync(definition, compiledRecipe, cancellationToken);
 
         var executablePlanJson =
             ArtimationFingerprint.CanonicalizeJson(

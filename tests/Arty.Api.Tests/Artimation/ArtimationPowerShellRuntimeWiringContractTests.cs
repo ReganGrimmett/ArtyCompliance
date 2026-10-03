@@ -80,23 +80,6 @@ public sealed class ArtimationPowerShellRuntimeWiringContractTests
             StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void Powershell_action_remains_publication_disabled()
-    {
-        var source =
-            ReadRepoFile(
-                "shared",
-                "Arty.Application",
-                "Artimation",
-                "Workflow",
-                "ArtimationWorkflowActionCatalog.cs");
-
-        Assert.Contains(
-            "Step 241E governed PowerShell sandbox is not yet validated.",
-            source,
-            StringComparison.Ordinal);
-    }
-
     private static string ReadRepoFile(
         params string[] segments)
     {

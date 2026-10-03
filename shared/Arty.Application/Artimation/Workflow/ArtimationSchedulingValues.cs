@@ -142,7 +142,12 @@ internal sealed class ArtimationSchedulingValues
                     throw ArtimationSchedulingErrors.Invalid("input.required", "A required action input is missing.");
                 continue;
             }
-            var value = values.Bind(source);
+            var value = descriptor.ActionType == "script.powershell" && input.Name == "parameters"
+                ? JsonSerializer.SerializeToElement(source.EnumerateObject().ToDictionary(
+                    parameter => parameter.Name,
+                    parameter => values.Bind(parameter.Value),
+                    StringComparer.Ordinal))
+                : values.Bind(source);
             if (value.ValueKind == JsonValueKind.Null)
             {
                 if (input.Required)

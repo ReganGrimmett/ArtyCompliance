@@ -32,7 +32,7 @@ public sealed class ArtimationSchedulingModelTests
     {
         Assert.Throws<ArtimationValidationException>(() => Model(new[]
         {
-            """{"id":"root","type":"action","actionType":"script.powershell","actionVersion":1}"""
+            """{"id":"root","type":"action","actionType":"api.request","actionVersion":1}"""
         }));
     }
 

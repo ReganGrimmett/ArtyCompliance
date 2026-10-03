@@ -244,6 +244,57 @@ public sealed class ArtimationPowerShellRuntimeBinderTests
             StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(ArtimationRecipeSourceTypes.Provider, false)]
+    [InlineData(ArtimationRecipeSourceTypes.Organization, false)]
+    [InlineData(ArtimationRecipeSourceTypes.Provider, true)]
+    [InlineData(ArtimationRecipeSourceTypes.Organization, true)]
+    public async Task Scheduled_script_inputs_preserve_runtime_target_authority(string sourceType, bool wrongTarget)
+    {
+        await using var fixture = await Fixture.CreateAsync(sourceType);
+        var recipe = JsonSerializer.Serialize(new
+        {
+            graphVersion = ArtimationWorkflowSchemaVersions.Graph,
+            entryNodeId = "collect",
+            variables = new[] { new { name = "tenant", type = "string", required = true } },
+            outputs = Array.Empty<object>(),
+            nodes = new[]
+            {
+                new
+                {
+                    id = "collect", type = "action", actionType = "script.powershell", actionVersion = 1,
+                    scriptOwnerOrganizationId = fixture.ScriptOwner,
+                    scriptDefinitionId = fixture.ScriptDefinitionId,
+                    scriptVersionId = fixture.ScriptVersionId,
+                    parameters = new { TenantId = "{{variables.tenant}}" }
+                }
+            }
+        });
+        var compiled = ArtimationWorkflowCompiler.CompileForPublication(
+            ArtimationWorkflowSchemaVersions.Graph, recipe, ArtimationRunnerTypes.Windows, "entra");
+        var now = DateTime.UtcNow;
+        var invocation = Assert.Single(ArtimationWorkflowScheduler.PlanNext(
+            ArtimationSchedulingModel.Create(compiled.Plan),
+            JsonSerializer.Serialize(new { tenant = fixture.Target }), [], now, now).Actions);
+        var request = fixture.Request() with
+        {
+            InputsJson = invocation.InputsJson,
+            TargetOrganizationId = wrongTarget ? Guid.NewGuid() : fixture.Target
+        };
+        if (wrongTarget)
+        {
+            await Assert.ThrowsAsync<ArtimationJobTenantException>(
+                () => fixture.Binder.BindAsync(fixture.Db, request));
+            Assert.Null(fixture.SecretResolver.LastReference);
+            return;
+        }
+        var admitted = await fixture.Binder.BindAsync(fixture.Db, request);
+        Assert.Equal(fixture.Target, admitted.TargetOrganizationId);
+        Assert.Equal(fixture.ScriptOwner, admitted.PowerShell!.ScriptOwnerOrganizationId);
+        Assert.Equal(fixture.ScriptVersionId, admitted.PowerShell.ScriptVersionId);
+        Assert.Equal(fixture.ConnectionVersion.Id, admitted.PowerShell.ConnectionVersionId);
+        Assert.Equal(JsonSerializer.Serialize(fixture.Target), Assert.Single(admitted.PowerShell.Parameters).ValueJson);
+    }
     private sealed class Fixture
         : IAsyncDisposable
     {

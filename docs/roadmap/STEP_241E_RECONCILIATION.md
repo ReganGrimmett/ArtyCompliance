@@ -148,3 +148,33 @@ typed authoring inputs. Keep this gate until the complete publication, pinned
 Script Version validation, scheduler input binding and runtime admission path
 is implemented and tested. E remains IN PROGRESS; this is the next coherent
 batch before F, not a reason to bypass the publication guard.
+
+## Governed workflow publication integration batch
+
+The canonical script.powershell version 1 descriptor now has literal immutable
+owner/definition/version inputs, individually bound parameter values, and
+verified JSON metadata outputs. Recipe draft save and publication read the exact
+published Script in the Recipe owner's tenant, verify source and contract hashes,
+match Provider/Organization source authority, and validate its parameter contract.
+Missing integrity protection fails closed. Publication rechecks retirement.
+
+The scheduler resolves only whole parameter references. Script identity cannot
+be supplied by a variable or output. Runtime binding rechecks concrete parameter
+types and the original target/Connection authority before resolving credentials.
+The metadata descriptor grants no binary upload or materialization authority.
+
+Thirty added behavior cases replace one obsolete publication-disabled assertion:
+API Artimation regression 498/498 and Application Artimation regression 234/234
+passed without failures or skips. Tests include both source authorities, literal
+and reference parameters, wrong owner/version/source, changed source hash,
+retirement, undeclared/missing/invalid parameters, mutable identity and changed
+runtime target. The post-crash solution build passed; both EF contexts have no
+model drift. No schema change, migration or database update.
+
+Step 241E backend implementation is reconciled. The Script Library GUI is owned
+by K; authenticated worker orchestration and automatic output delivery are owned
+by G/H; live Graph and deployed isolation remain M release acceptance gates.
+The earlier CSV scenario proves synthetic real-process execution, immutable
+publication and quarantine/Assessment association through test adapters. It does
+not establish those remaining production release gates. Continue with F while
+preserving those explicit dependencies for final Step 241 acceptance.

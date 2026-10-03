@@ -1,3 +1,4 @@
+using Arty.Application.Artimation.Scripts;
 using System.Text.Json;
 
 namespace Arty.Application.Artimation.Workflow;
@@ -101,6 +102,8 @@ public sealed class ArtimationSchedulingModel
                         "manifest.required",
                         "Binary outputs require the canonical evidence manifest adapter.");
                 }
+                if (descriptor.ActionType == "script.powershell")
+                    _ = ArtimationPowerShellActionBindingRules.ParseWorkflowNode(c);
                 // Copy catalog collections to avoid caller mutation through IReadOnlyList.
                 actions[node.Id] = descriptor with
                 {
@@ -244,21 +247,27 @@ public sealed class ArtimationSchedulingModel
                     if (input.Required) throw Error("input.required", "A required action input is missing.");
                     continue;
                 }
-                if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty("$ref", out var typedReference))
+                var values = action.ActionType == "script.powershell" && input.Name == "parameters"
+                    ? value.EnumerateObject().Select(parameter => parameter.Value)
+                    : new[] { value };
+                foreach (var boundValue in values)
                 {
-                    if (value.EnumerateObject().Count() != 1 || typedReference.ValueKind != JsonValueKind.String)
-                        throw Error("reference.invalid", "A reference object must contain only $ref.");
-                    Reference(typedReference.GetString()!);
+                    if (boundValue.ValueKind == JsonValueKind.Object && boundValue.TryGetProperty("$ref", out var typedReference))
+                    {
+                        if (boundValue.EnumerateObject().Count() != 1 || typedReference.ValueKind != JsonValueKind.String)
+                            throw Error("reference.invalid", "A reference object must contain only $ref.");
+                        Reference(typedReference.GetString()!);
+                    }
+                    else if (boundValue.ValueKind == JsonValueKind.String && boundValue.GetString()!.Contains("{{", StringComparison.Ordinal))
+                    {
+                        var text = boundValue.GetString()!;
+                        if (!text.StartsWith("{{", StringComparison.Ordinal) || !text.EndsWith("}}", StringComparison.Ordinal))
+                            throw Error("reference.interpolation", "Input references must occupy the entire value.");
+                        Reference(text[2..^2].Trim());
+                    }
+                    else if (boundValue.ValueKind != JsonValueKind.Null && !ArtimationSchedulingValues.MatchesType(boundValue, input.ValueType))
+                        throw Error("input.type", "Literal input has the wrong declared type.");
                 }
-                else if (value.ValueKind == JsonValueKind.String && value.GetString()!.Contains("{{", StringComparison.Ordinal))
-                {
-                    var text = value.GetString()!;
-                    if (!text.StartsWith("{{", StringComparison.Ordinal) || !text.EndsWith("}}", StringComparison.Ordinal))
-                        throw Error("reference.interpolation", "Input references must occupy the entire value.");
-                    Reference(text[2..^2].Trim());
-                }
-                else if (value.ValueKind != JsonValueKind.Null && !ArtimationSchedulingValues.MatchesType(value, input.ValueType))
-                    throw Error("input.type", "Literal input has the wrong declared type.");
             }
         }
         foreach (var output in plan.Outputs)

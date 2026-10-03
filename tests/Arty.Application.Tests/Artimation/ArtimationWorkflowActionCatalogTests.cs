@@ -126,6 +126,7 @@ public sealed class ArtimationWorkflowActionCatalogTests
         Assert.Equal(
             new[]
             {
+                "script.powershell",
                 "windows.directory-listing",
                 "windows.file-metadata",
                 "windows.file-sha256",
@@ -147,7 +148,6 @@ public sealed class ArtimationWorkflowActionCatalogTests
                 "browser.scroll",
                 "browser.download",
                 "browser.upload",
-                "script.powershell",
                 "graph.query",
                 "data.transform",
                 "validation.output"

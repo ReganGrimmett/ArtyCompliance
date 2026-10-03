@@ -200,7 +200,13 @@ public static partial class ArtimationPowerShellActionBindingRules
         BindParameters(
             ArtimationPowerShellActionInputs inputs,
             IReadOnlyList<ArtimationScriptParameterDefinition>
-                definitions)
+                definitions) =>
+        BindParametersCore(inputs, definitions, allowWorkflowReferences: false);
+
+    private static WindowsPowerShellParameterBinding[] BindParametersCore(
+        ArtimationPowerShellActionInputs inputs,
+        IReadOnlyList<ArtimationScriptParameterDefinition> definitions,
+        bool allowWorkflowReferences)
     {
         ArgumentNullException.ThrowIfNull(
             inputs);
@@ -270,9 +276,9 @@ public static partial class ArtimationPowerShellActionBindingRules
                 continue;
             }
 
-            ValidateValue(
-                definition,
-                valueJson);
+            using var valueDocument = ParseJson(valueJson);
+            if (!allowWorkflowReferences || !IsWorkflowReference(valueDocument.RootElement))
+                ValidateValue(definition, valueJson);
 
             result.Add(
                 new(

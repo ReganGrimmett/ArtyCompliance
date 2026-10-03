@@ -270,7 +270,7 @@ public sealed class ArtimationWorkflowSemanticCompilerTests
                                     {
                                       "id": "root",
                                       "type": "action",
-                                      "actionType": "script.powershell",
+                                      "actionType": "api.request",
                                       "actionVersion": 1
                                     }
                                     """),

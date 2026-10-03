@@ -552,17 +552,31 @@ public static class ArtimationWorkflowActionCatalog
         // --------------------------------------------------------
 
         actions.Add(
-            Planned(
-                "script.powershell",
-                "Run PowerShell",
+            new ArtimationWorkflowActionDescriptor(
+                "script.powershell", 1, "Run PowerShell",
                 ArtimationWorkflowActionCategories.Script,
                 ArtyPermissions.Artimation.Script.Execute,
-                new[]
-                {
-                    ArtimationRunnerTypes.Windows
-                },
+                [ArtimationRunnerTypes.Windows], [],
                 ArtimationWorkflowActionRiskClassifications.GovernedExecution,
-                "Step 241E governed PowerShell sandbox is not yet validated."));
+                IsAuthorable: true, EnabledForPublication: true, AvailabilityReason: null,
+                MaximumTimeoutSeconds: 600,
+                Inputs:
+                [
+                    Text("scriptOwnerOrganizationId", true, 36),
+                    Text("scriptDefinitionId", true, 36),
+                    Text("scriptVersionId", true, 36),
+                    new("parameters", ArtimationWorkflowActionValueTypes.Json, true)
+                ],
+                // These are verified metadata, not binary evidence or upload authority.
+                // The governed evidence pipeline owns captured bytes and storage.
+                Outputs:
+                [
+                    Output("manifest", ArtimationWorkflowActionValueTypes.Json, true),
+                    Output("script", ArtimationWorkflowActionValueTypes.Json, true),
+                    Output("connection", ArtimationWorkflowActionValueTypes.Json, true),
+                    Output("runner", ArtimationWorkflowActionValueTypes.Json, true),
+                    Output("outputs", ArtimationWorkflowActionValueTypes.Json, true)
+                ]));
 
         // --------------------------------------------------------
         // Graph/API.

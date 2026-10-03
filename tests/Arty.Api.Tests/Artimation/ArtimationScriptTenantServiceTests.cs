@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Tests.Artimation;
 
-public sealed class ArtimationScriptTenantServiceTests
+public sealed partial class ArtimationScriptTenantServiceTests
 {
     [Fact]
     public async Task Draft_round_trip_uses_ciphertext_storage()
@@ -306,7 +306,8 @@ public sealed class ArtimationScriptTenantServiceTests
     private static async Task<SavedSetup>
         CreateSavedAsync(
             TenantDbContext db,
-            string outputKind = ArtimationScriptOutputKinds.File)
+            string outputKind = ArtimationScriptOutputKinds.File,
+            string sourceType = ArtimationRecipeSourceTypes.Provider)
     {
         var owner = Guid.NewGuid();
         var actor = Actor(owner);
@@ -320,7 +321,7 @@ public sealed class ArtimationScriptTenantServiceTests
             await service.CreateAsync(
                 new(
                     "entra-users-export",
-                    ArtimationRecipeSourceTypes.Provider,
+                    sourceType,
                     owner,
                     actor));
 
