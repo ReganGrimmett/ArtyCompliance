@@ -9185,6 +9185,162 @@ namespace Arty.Api.Data.Tenant.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationScriptTestRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AttemptId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CancellationRequestedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CloudEnvironment")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ConnectionFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("ConnectionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConnectionVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContentSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("ContractFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DraftFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("ExecutionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FailureCode")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime?>("LeaseExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("LeaseToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ParametersJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid?>("RequestedAccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RequestedAccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("RequestedActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RequestedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RequestedDesignation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("RunnerApplicationVersion")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("RunnerBuildSha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid?>("RunnerInstanceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RuntimeEngine")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("ScriptConcurrencyTokenAtQueue")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ScriptDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid?>("TargetMachineId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TestSnapshotId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TimeoutSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ValidationSnapshotId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExecutionId")
+                        .IsUnique();
+
+                    b.HasIndex("TestSnapshotId");
+
+                    b.HasIndex("ValidationSnapshotId");
+
+                    b.HasIndex("RunnerInstanceId", "State");
+
+                    b.HasIndex("ScriptDefinitionId", "CreatedAtUtc");
+
+                    b.HasIndex("TargetOrganizationId", "State", "CreatedAtUtc");
+
+                    b.ToTable("artimation_script_test_runs", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationScriptTestSnapshot", b =>
                 {
                     b.Property<Guid>("Id")
@@ -17752,6 +17908,26 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired();
 
                     b.Navigation("Job");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationScriptTestRun", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationScriptDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("ScriptDefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationScriptTestSnapshot", null)
+                        .WithMany()
+                        .HasForeignKey("TestSnapshotId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationScriptValidationSnapshot", null)
+                        .WithMany()
+                        .HasForeignKey("ValidationSnapshotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationScriptTestSnapshot", b =>

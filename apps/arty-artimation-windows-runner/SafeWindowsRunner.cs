@@ -26,9 +26,13 @@ public sealed class SafeWindowsRunner
     private readonly WindowsRunnerRegistryPolicy
         _registryPolicy;
 
+    private readonly GovernedPowerShellSandbox
+        _powerShellSandbox;
+
     public SafeWindowsRunner(
         WindowsRunnerPathPolicy? pathPolicy = null,
-        WindowsRunnerRegistryPolicy? registryPolicy = null)
+        WindowsRunnerRegistryPolicy? registryPolicy = null,
+        GovernedPowerShellSandbox? powerShellSandbox = null)
     {
         _pathPolicy =
             pathPolicy ??
@@ -37,7 +41,19 @@ public sealed class SafeWindowsRunner
         _registryPolicy =
             registryPolicy ??
             new WindowsRunnerRegistryPolicy();
+
+        _powerShellSandbox =
+            powerShellSandbox ??
+            new GovernedPowerShellSandbox();
     }
+
+    public Task<WindowsPowerShellExecutionResult>
+        ExecutePowerShellAsync(
+            WindowsPowerShellExecutionRequest request,
+            CancellationToken cancellationToken = default) =>
+        _powerShellSandbox.ExecuteAsync(
+            request,
+            cancellationToken);
 
     public async Task<WindowsRunnerExecutionResult>
         ExecuteAsync(

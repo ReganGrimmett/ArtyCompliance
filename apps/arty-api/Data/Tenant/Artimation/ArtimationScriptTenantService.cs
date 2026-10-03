@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data.Tenant.Artimation;
 
-public sealed class ArtimationScriptTenantService
+public sealed partial class ArtimationScriptTenantService
 {
     private const int MaximumManifestBytes = 262_144;
 
@@ -811,6 +811,123 @@ public sealed class ArtimationScriptTenantService
             content);
     }
 
+    /*
+     * Server/runtime-only exact published source resolution.
+     *
+     * This method is intentionally not mapped to an HTTP endpoint.
+     * Human source browsing remains governed by direct-owner authority.
+     * Runtime callers must already possess a pinned target execution
+     * binding and must select the exact owner/definition/version.
+     */
+    public async Task<ArtimationScriptPublishedSourceState>
+        GetPublishedExecutionSourceAsync(
+            Guid ownerOrganizationId,
+            Guid scriptDefinitionId,
+            Guid scriptVersionId,
+            CancellationToken cancellationToken = default)
+    {
+        if (
+            ownerOrganizationId == Guid.Empty ||
+            scriptDefinitionId == Guid.Empty ||
+            scriptVersionId == Guid.Empty)
+        {
+            throw new ArtimationNotFoundException(
+                "Published governed Script execution identity is invalid.");
+        }
+
+        var definition =
+            await _db.ArtimationScriptDefinitions
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    value =>
+                        value.Id ==
+                            scriptDefinitionId &&
+                        value.OwnerOrganizationId ==
+                            ownerOrganizationId,
+                    cancellationToken) ??
+            throw new ArtimationNotFoundException(
+                "Published governed Script was not found in the selected owning Organization.");
+
+        if (
+            string.Equals(
+                definition.Status,
+                ArtimationLifecycleStatuses.Retired,
+                StringComparison.Ordinal))
+        {
+            throw Policy(
+                "artimation.script.runtime.retired",
+                "Retired governed Scripts cannot authorize new runtime execution.");
+        }
+
+        var version =
+            await _db.ArtimationScriptVersions
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    value =>
+                        value.Id ==
+                            scriptVersionId &&
+                        value.ScriptDefinitionId ==
+                            definition.Id,
+                    cancellationToken) ??
+            throw new ArtimationNotFoundException(
+                "The exact published governed Script Version was not found.");
+
+        ValidatePublishedVersion(
+            version);
+
+        var content =
+            await _protector.UnprotectAsync(
+                definition.OwnerOrganizationId,
+                definition.Id,
+                "version:" +
+                    version.VersionNumber.ToString(
+                        System.Globalization.CultureInfo
+                            .InvariantCulture),
+                version.ContentCiphertext,
+                version.ContentProtectionKeyId,
+                version.ContentProtectionAlgorithm,
+                cancellationToken);
+
+        var seal =
+            ArtimationScriptRules.Seal(
+                new ArtimationScriptDraft(
+                    version.Name,
+                    version.Description,
+                    version.RuntimeEngine,
+                    content,
+                    Deserialize<
+                        ArtimationScriptParameterDefinition>(
+                            version.ParametersJson),
+                    Deserialize<
+                        ArtimationScriptOutputDefinition>(
+                            version.OutputsJson),
+                    Deserialize<
+                        ArtimationScriptModuleRequirement>(
+                            version.RequiredModulesJson),
+                    Deserialize<string>(
+                        version.RequiredRunnerCapabilitiesJson)));
+
+        if (
+            !string.Equals(
+                seal.ContentSha256,
+                version.ContentSha256,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                seal.ContractFingerprint,
+                version.ContractFingerprint,
+                StringComparison.Ordinal))
+        {
+            throw Policy(
+                "artimation.script.version.integrity_failed",
+                "Published governed Script source no longer matches its immutable hashes.");
+        }
+
+        return new(
+            VersionState(
+                definition,
+                version),
+            content);
+    }
     public async Task<ArtimationScriptDefinitionState>
         RetireAsync(
             RetireArtimationScriptCommand command,

@@ -23,10 +23,17 @@ public sealed class ArtimationWorkflowExecutionTenantService
     private readonly ArtimationHumanReviewRuntimeTenantService?
         _humanReview;
 
+    private readonly ArtimationPowerShellRuntimeBinder?
+        _powerShellRuntimeBinder;
+
     public ArtimationWorkflowExecutionTenantService(
         ArtimationInvocationJournalTenantService journal,
         TimeProvider clock)
-        : this(journal, clock, humanReview: null)
+        : this(
+            journal,
+            clock,
+            humanReview: null,
+            powerShellRuntimeBinder: null)
     {
     }
 
@@ -34,6 +41,20 @@ public sealed class ArtimationWorkflowExecutionTenantService
         ArtimationInvocationJournalTenantService journal,
         TimeProvider clock,
         ArtimationHumanReviewRuntimeTenantService? humanReview)
+        : this(
+            journal,
+            clock,
+            humanReview,
+            powerShellRuntimeBinder: null)
+    {
+    }
+
+    public ArtimationWorkflowExecutionTenantService(
+        ArtimationInvocationJournalTenantService journal,
+        TimeProvider clock,
+        ArtimationHumanReviewRuntimeTenantService? humanReview,
+        ArtimationPowerShellRuntimeBinder?
+            powerShellRuntimeBinder)
     {
         _journal =
             journal ??
@@ -47,6 +68,9 @@ public sealed class ArtimationWorkflowExecutionTenantService
 
         _humanReview =
             humanReview;
+
+        _powerShellRuntimeBinder =
+            powerShellRuntimeBinder;
     }
 
     public async Task<ArtimationScheduleDecision>
@@ -202,13 +226,37 @@ public sealed class ArtimationWorkflowExecutionTenantService
                 break;
             }
 
+            var nativeRequest =
+                CreateNativeRequest(
+                    runtime,
+                    scheduled,
+                    receipt);
+
+            if (
+                string.Equals(
+                    scheduled.ActionType,
+                    "script.powershell",
+                    StringComparison.Ordinal))
+            {
+                if (_powerShellRuntimeBinder is null)
+                {
+                    throw Conflict(
+                        "artimation.workflow.execution.powershell_binder_unavailable",
+                        "Governed PowerShell runtime binding is unavailable.");
+                }
+
+                nativeRequest =
+                    await _powerShellRuntimeBinder
+                        .BindAsync(
+                            db,
+                            nativeRequest,
+                            cancellationToken);
+            }
+
             admitted.Add(
                 new ArtimationAdmittedAction(
                     receipt,
-                    CreateNativeRequest(
-                        runtime,
-                        scheduled,
-                        receipt)));
+                    nativeRequest));
 
             decision =
                 await PlanAsync(

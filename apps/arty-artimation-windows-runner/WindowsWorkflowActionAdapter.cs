@@ -68,6 +68,18 @@ public sealed class WindowsWorkflowActionAdapter
                 "Windows action deadline has elapsed.");
         }
 
+        if (
+            string.Equals(
+                request.ActionType,
+                "script.powershell",
+                StringComparison.Ordinal))
+        {
+            return await ExecutePowerShellAsync(
+                request,
+                targetMachineId,
+                cancellationToken);
+        }
+
         WindowsRunnerStep step;
 
         try
@@ -170,6 +182,218 @@ public sealed class WindowsWorkflowActionAdapter
         }
     }
 
+    private async Task<ArtimationNativeActionResult>
+        ExecutePowerShellAsync(
+            ArtimationNativeActionRequest request,
+            Guid targetMachineId,
+            CancellationToken cancellationToken)
+    {
+        var binding =
+            request.PowerShell;
+
+        if (binding is null)
+        {
+            return Failure(
+                request,
+                ArtimationNativeActionFailureCodes
+                    .ExecutionFailed,
+                "Governed PowerShell action is missing its server-owned runtime binding.");
+        }
+
+        var remaining =
+            request.NotAfterUtc -
+            DateTime.UtcNow;
+
+        var timeout =
+            Math.Max(
+                1,
+                Math.Min(
+                    request.TimeoutSeconds,
+                    (int)Math.Ceiling(
+                        remaining.TotalSeconds)));
+
+        var result =
+            await _runner.ExecutePowerShellAsync(
+                new WindowsPowerShellExecutionRequest(
+                    request.ExecutionId,
+                    request.ActorOrganizationId,
+                    request.TargetOrganizationId,
+                    request.AssessmentId,
+                    request.ArtimationDefinitionId,
+                    request.ArtimationVersionId,
+                    request.RunnerInstanceId,
+                    targetMachineId,
+                    binding.ConnectionId,
+                    binding.ConnectionVersionId,
+                    binding.ConnectionFingerprint,
+                    binding.ScriptDefinitionId,
+                    binding.ScriptVersionId,
+                    binding.ScriptPublicationFingerprint,
+                    binding.ScriptContentBase64,
+                    binding.ScriptContentSha256,
+                    binding.RuntimeEngine,
+                    binding.Parameters,
+                    binding.Outputs,
+                    binding.RequiredModules,
+                    binding.RequiredRunnerCapabilities,
+                    binding.EnvironmentVariables,
+                    request.AllowedHosts,
+                    timeout),
+                cancellationToken);
+
+        if (!result.Succeeded)
+        {
+            return Failure(
+                request,
+                result.ErrorCode ??
+                    ArtimationNativeActionFailureCodes
+                        .ExecutionFailed,
+                result.ErrorMessage ??
+                    "Governed PowerShell execution failed.");
+        }
+
+        if (
+            result.ExecutionId !=
+                request.ExecutionId ||
+            result.ActorOrganizationId !=
+                request.ActorOrganizationId ||
+            result.TargetOrganizationId !=
+                request.TargetOrganizationId ||
+            result.ArtimationDefinitionId !=
+                request.ArtimationDefinitionId ||
+            result.ArtimationVersionId !=
+                request.ArtimationVersionId ||
+            result.RunnerInstanceId !=
+                request.RunnerInstanceId ||
+            result.TargetMachineId !=
+                targetMachineId ||
+            result.ConnectionId !=
+                binding.ConnectionId ||
+            result.ConnectionVersionId !=
+                binding.ConnectionVersionId ||
+            !string.Equals(
+                result.ConnectionFingerprint,
+                binding.ConnectionFingerprint,
+                StringComparison.Ordinal) ||
+            result.ScriptDefinitionId !=
+                binding.ScriptDefinitionId ||
+            result.ScriptVersionId !=
+                binding.ScriptVersionId ||
+            !string.Equals(
+                result.ScriptPublicationFingerprint,
+                binding.ScriptPublicationFingerprint,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                result.ScriptContentSha256,
+                binding.ScriptContentSha256,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                result.RuntimeEngine,
+                binding.RuntimeEngine,
+                StringComparison.Ordinal))
+        {
+            return Failure(
+                request,
+                ArtimationNativeActionFailureCodes
+                    .SessionMismatch,
+                "Governed PowerShell runner result identity does not match the admitted action.");
+        }
+
+        try
+        {
+            using var manifest =
+                JsonDocument.Parse(
+                    result.OutputManifestJson);
+
+            var outputs =
+                result.Outputs
+                    .OrderBy(
+                        value =>
+                            value.Key,
+                        StringComparer.Ordinal)
+                    .Select(
+                        value =>
+                            new
+                            {
+                                key =
+                                    value.Key,
+                                kind =
+                                    value.Kind,
+                                fileName =
+                                    value.FileName,
+                                contentType =
+                                    value.ContentType,
+                                bytes =
+                                    value.Content.LongLength,
+                                sha256 =
+                                    value.Sha256Hex
+                            })
+                    .ToArray();
+
+            return Success(
+                request,
+                Canonical(
+                    new
+                    {
+                        manifest =
+                            manifest.RootElement
+                                .Clone(),
+                        script =
+                            new
+                            {
+                                ownerOrganizationId =
+                                    binding
+                                        .ScriptOwnerOrganizationId,
+                                definitionId =
+                                    binding
+                                        .ScriptDefinitionId,
+                                versionId =
+                                    binding
+                                        .ScriptVersionId,
+                                publicationFingerprint =
+                                    binding
+                                        .ScriptPublicationFingerprint,
+                                contentSha256 =
+                                    binding
+                                        .ScriptContentSha256
+                            },
+                        connection =
+                            new
+                            {
+                                id =
+                                    binding.ConnectionId,
+                                versionId =
+                                    binding
+                                        .ConnectionVersionId,
+                                fingerprint =
+                                    binding
+                                        .ConnectionFingerprint
+                            },
+                        runner =
+                            new
+                            {
+                                instanceId =
+                                    result.RunnerInstanceId,
+                                identitySid =
+                                    result.RunnerIdentitySid,
+                                identityName =
+                                    result.RunnerIdentityName,
+                                resolvedDestinations =
+                                    result.ResolvedDestinations ??
+                                    Array.Empty<string>()
+                            },
+                        outputs
+                    }));
+        }
+        catch (JsonException)
+        {
+            return Failure(
+                request,
+                ArtimationNativeActionFailureCodes
+                    .ExecutionFailed,
+                "Governed PowerShell runner output manifest is invalid.");
+        }
+    }
     internal static WindowsRunnerStep Map(
         ArtimationNativeActionRequest request,
         JsonElement inputs)

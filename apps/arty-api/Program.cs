@@ -842,6 +842,15 @@ builder.Services.AddSingleton<
 builder.Services.AddScoped<
     Arty.Api.Services.Artimation.IArtimationScriptContentProtector,
     Arty.Api.Services.Artimation.ArtimationScriptContentProtector>();
+
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Artimation.IArtimationPublishedScriptRuntimeSourceResolver,
+    Arty.Api.Data.Tenant.Artimation.ArtimationPublishedScriptRuntimeSourceResolver>();
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Artimation.ArtimationPowerShellRuntimeBinder>();
+
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Artimation.ArtimationScriptTestRunTenantService>();
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
@@ -2399,7 +2408,8 @@ Arty.Api.Endpoints.ArtimationHumanReviewEndpoints
     .MapArtimationHumanReviewEndpoints(app);
 Arty.Api.Endpoints.ArtimationScriptEndpoints
     .MapArtimationScriptEndpoints(app);
-app.MapArtimationEvidenceEndpoints();
+Arty.Api.Endpoints.ArtimationScriptTestRunEndpoints
+    .MapArtimationScriptTestRunEndpoints(app);app.MapArtimationEvidenceEndpoints();
 
 Arty.Api.Endpoints.AssessmentAssuranceEndpoints
     .MapAssessmentAssuranceEndpoints(app);

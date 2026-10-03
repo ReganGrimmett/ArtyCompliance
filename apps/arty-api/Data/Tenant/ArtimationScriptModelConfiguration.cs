@@ -351,6 +351,119 @@ internal static class
                     .OnDelete(
                         DeleteBehavior.Restrict);
             });
+
+        modelBuilder.Entity<
+            ArtimationScriptTestRun>(
+            entity =>
+            {
+                entity.ToTable(
+                    "artimation_script_test_runs");
+
+                entity.HasKey(x => x.Id);
+
+                ConfigureHash(
+                    entity.Property(
+                        x => x.ConnectionFingerprint));
+
+                ConfigureHash(
+                    entity.Property(
+                        x => x.DraftFingerprint));
+
+                ConfigureHash(
+                    entity.Property(
+                        x => x.ContentSha256));
+
+                ConfigureHash(
+                    entity.Property(
+                        x => x.ContractFingerprint));
+
+                entity.Property(x => x.CloudEnvironment)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(x => x.RuntimeEngine)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(x => x.ParametersJson)
+                    .HasColumnType("jsonb")
+                    .IsRequired();
+
+                entity.Property(x => x.State)
+                    .HasMaxLength(30)
+                    .IsRequired();
+
+                entity.Property(x => x.RequestedAccessPath)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(x => x.RequestedDesignation)
+                    .HasMaxLength(50);
+
+                entity.Property(
+                        x => x.RunnerApplicationVersion)
+                    .HasMaxLength(100);
+
+                entity.Property(x => x.RunnerBuildSha256)
+                    .HasMaxLength(64)
+                    .IsFixedLength();
+
+                entity.Property(x => x.FailureCode)
+                    .HasMaxLength(128);
+
+                entity.Property(x => x.ConcurrencyToken)
+                    .IsConcurrencyToken()
+                    .IsRequired();
+
+                entity.HasIndex(x => x.ExecutionId)
+                    .IsUnique();
+
+                entity.HasIndex(
+                    x => new
+                    {
+                        x.TargetOrganizationId,
+                        x.State,
+                        x.CreatedAtUtc
+                    });
+
+                entity.HasIndex(
+                    x => new
+                    {
+                        x.ScriptDefinitionId,
+                        x.CreatedAtUtc
+                    });
+
+                entity.HasIndex(
+                    x => new
+                    {
+                        x.RunnerInstanceId,
+                        x.State
+                    });
+
+                entity.HasOne<
+                        ArtimationScriptDefinition>()
+                    .WithMany()
+                    .HasForeignKey(
+                        x => x.ScriptDefinitionId)
+                    .OnDelete(
+                        DeleteBehavior.Restrict);
+
+                entity.HasOne<
+                        ArtimationScriptValidationSnapshot>()
+                    .WithMany()
+                    .HasForeignKey(
+                        x => x.ValidationSnapshotId)
+                    .OnDelete(
+                        DeleteBehavior.Restrict);
+
+                entity.HasOne<
+                        ArtimationScriptTestSnapshot>()
+                    .WithMany()
+                    .HasForeignKey(
+                        x => x.TestSnapshotId)
+                    .OnDelete(
+                        DeleteBehavior.Restrict);
+            });
     }
 
     private static void ConfigureHash(

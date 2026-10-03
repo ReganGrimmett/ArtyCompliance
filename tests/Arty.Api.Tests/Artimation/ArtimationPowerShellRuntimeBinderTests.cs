@@ -1,0 +1,671 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Arty.Api.Data.Tenant;
+using Arty.Api.Data.Tenant.Artimation;
+using Arty.Api.Data.Tenant.Entities;
+using Arty.Api.Services.Secrets;
+using Arty.Application.Artimation;
+using Arty.Application.Artimation.Scripts;
+using Arty.Application.Artimation.Windows;
+using Arty.Application.Artimation.Workflow;
+using Microsoft.EntityFrameworkCore;
+
+namespace Arty.Api.Tests.Artimation;
+
+public sealed class ArtimationPowerShellRuntimeBinderTests
+{
+    [Fact]
+    public async Task Provider_script_is_bound_to_exact_pinned_owner_and_connection()
+    {
+        await using var fixture =
+            await Fixture.CreateAsync(
+                ArtimationRecipeSourceTypes.Provider);
+
+        var result =
+            await fixture.Binder.BindAsync(
+                fixture.Db,
+                fixture.Request());
+
+        Assert.NotNull(
+            result.PowerShell);
+
+        Assert.Equal(
+            fixture.Connection.Id,
+            result.PowerShell!.ConnectionId);
+
+        Assert.Equal(
+            fixture.ConnectionVersion.Id,
+            result.PowerShell.ConnectionVersionId);
+
+        Assert.Equal(
+            fixture.ScriptOwner,
+            result.PowerShell
+                .ScriptOwnerOrganizationId);
+
+        Assert.Equal(
+            fixture.ScriptVersionId,
+            result.PowerShell.ScriptVersionId);
+    }
+
+    [Fact]
+    public async Task Credential_is_resolved_only_from_pinned_connection_reference()
+    {
+        await using var fixture =
+            await Fixture.CreateAsync(
+                ArtimationRecipeSourceTypes.Provider);
+
+        var result =
+            await fixture.Binder.BindAsync(
+                fixture.Db,
+                fixture.Request());
+
+        Assert.Equal(
+            fixture.ConnectionVersion
+                .CredentialReference,
+            fixture.SecretResolver.LastReference);
+
+        var environment =
+            Assert.Single(
+                result.PowerShell!
+                    .EnvironmentVariables);
+
+        Assert.Equal(
+            "ARTY_SECRET_CREDENTIAL",
+            environment.Name);
+
+        Assert.Equal(
+            "resolved-target-secret",
+            environment.Value);
+
+        Assert.True(
+            environment.Sensitive);
+    }
+
+    [Fact]
+    public async Task Different_provider_script_owner_is_denied()
+    {
+        await using var fixture =
+            await Fixture.CreateAsync(
+                ArtimationRecipeSourceTypes.Provider);
+
+        var request =
+            fixture.Request(
+                scriptOwnerOrganizationId:
+                    Guid.NewGuid());
+
+        await Assert.ThrowsAsync<
+            ArtimationJobTenantException>(
+                () =>
+                    fixture.Binder.BindAsync(
+                        fixture.Db,
+                        request));
+    }
+
+    [Fact]
+    public async Task Organization_script_must_belong_to_target()
+    {
+        await using var fixture =
+            await Fixture.CreateAsync(
+                ArtimationRecipeSourceTypes.Organization);
+
+        var accepted =
+            await fixture.Binder.BindAsync(
+                fixture.Db,
+                fixture.Request(
+                    scriptOwnerOrganizationId:
+                        fixture.Target));
+
+        Assert.Equal(
+            fixture.Target,
+            accepted.PowerShell!
+                .ScriptOwnerOrganizationId);
+
+        var denied =
+            fixture.Request(
+                scriptOwnerOrganizationId:
+                    Guid.NewGuid());
+
+        await Assert.ThrowsAsync<
+            ArtimationJobTenantException>(
+                () =>
+                    fixture.Binder.BindAsync(
+                        fixture.Db,
+                        denied));
+    }
+
+    [Fact]
+    public async Task Stale_connection_fingerprint_is_denied()
+    {
+        await using var fixture =
+            await Fixture.CreateAsync(
+                ArtimationRecipeSourceTypes.Provider,
+                bindingConnectionFingerprint:
+                    new string('b', 64));
+
+        await Assert.ThrowsAsync<
+            ArtimationJobTenantException>(
+                () =>
+                    fixture.Binder.BindAsync(
+                        fixture.Db,
+                        fixture.Request()));
+    }
+
+    [Fact]
+    public async Task Unknown_script_parameter_is_denied()
+    {
+        await using var fixture =
+            await Fixture.CreateAsync(
+                ArtimationRecipeSourceTypes.Provider);
+
+        var request =
+            fixture.Request(
+                parameters:
+                    new
+                    {
+                        TenantId =
+                            Guid.NewGuid(),
+                        Unexpected =
+                            "value"
+                    });
+
+        await Assert.ThrowsAsync<
+            ArtimationJobTenantException>(
+                () =>
+                    fixture.Binder.BindAsync(
+                        fixture.Db,
+                        request));
+    }
+
+    [Fact]
+    public async Task Local_resource_connection_is_denied()
+    {
+        await using var fixture =
+            await Fixture.CreateAsync(
+                ArtimationRecipeSourceTypes.Provider,
+                approvedFileRoots:
+                    new[]
+                    {
+                        @"C:\Sensitive"
+                    });
+
+        var request =
+            fixture.Request() with
+            {
+                AllowedFileRoots =
+                    new[]
+                    {
+                        @"C:\Sensitive"
+                    }
+            };
+
+        var exception =
+            await Assert.ThrowsAsync<
+                ArtimationJobTenantException>(
+                    () =>
+                        fixture.Binder.BindAsync(
+                            fixture.Db,
+                            request));
+
+        Assert.Equal(
+            "artimation.script.runtime.local_resource_isolation_unavailable",
+            exception.Code);
+    }
+
+    [Fact]
+    public async Task Secret_resolution_failure_is_generic_and_fail_closed()
+    {
+        await using var fixture =
+            await Fixture.CreateAsync(
+                ArtimationRecipeSourceTypes.Provider,
+                failSecret:
+                    true);
+
+        var exception =
+            await Assert.ThrowsAsync<
+                ArtimationJobTenantException>(
+                    () =>
+                        fixture.Binder.BindAsync(
+                            fixture.Db,
+                            fixture.Request()));
+
+        Assert.Equal(
+            503,
+            exception.StatusCode);
+
+        Assert.Equal(
+            "artimation.script.runtime.credential_unavailable",
+            exception.Code);
+
+        Assert.DoesNotContain(
+            fixture.ConnectionVersion
+                .CredentialReference!,
+            exception.Message,
+            StringComparison.Ordinal);
+    }
+
+    private sealed class Fixture
+        : IAsyncDisposable
+    {
+        private Fixture()
+        {
+        }
+
+        public required TenantDbContext Db { get; init; }
+
+        public required Guid Target { get; init; }
+
+        public required Guid Actor { get; init; }
+
+        public required Guid ScriptOwner { get; init; }
+
+        public required Guid ScriptDefinitionId { get; init; }
+
+        public required Guid ScriptVersionId { get; init; }
+
+        public required ArtimationConnection Connection { get; init; }
+
+        public required ArtimationConnectionVersion
+            ConnectionVersion { get; init; }
+
+        public required ArtimationExecutionBinding
+            ExecutionBinding { get; init; }
+
+        public required FakeSecretResolver
+            SecretResolver { get; init; }
+
+        public required ArtimationPowerShellRuntimeBinder
+            Binder { get; init; }
+
+        public static async Task<Fixture>
+            CreateAsync(
+                string sourceType,
+                bool failSecret = false,
+                string? bindingConnectionFingerprint = null,
+                IReadOnlyList<string>? approvedFileRoots = null,
+                IReadOnlyList<string>? approvedRegistryRoots = null)
+        {
+            var options =
+                new DbContextOptionsBuilder<
+                        TenantDbContext>()
+                    .UseInMemoryDatabase(
+                        Guid.NewGuid()
+                            .ToString("N"))
+                    .Options;
+
+            var db =
+                new TenantDbContext(
+                    options);
+
+            var target =
+                Guid.NewGuid();
+
+            var actor =
+                sourceType ==
+                    ArtimationRecipeSourceTypes.Provider
+                    ? Guid.NewGuid()
+                    : target;
+
+            var owner =
+                sourceType ==
+                    ArtimationRecipeSourceTypes.Provider
+                    ? actor
+                    : target;
+
+            var connection =
+                new ArtimationConnection
+                {
+                    TargetOrganizationId =
+                        target,
+                    Key =
+                        "entra-runtime",
+                    ServiceType =
+                        "entra",
+                    Status =
+                        ArtimationConnectionStatuses.Active,
+                    CurrentPublishedVersionNumber =
+                        1,
+                    ConcurrencyToken =
+                        Guid.NewGuid()
+                };
+
+            var connectionVersion =
+                new ArtimationConnectionVersion
+                {
+                    ArtimationConnectionId =
+                        connection.Id,
+                    Connection =
+                        connection,
+                    VersionNumber =
+                        1,
+                    CloudEnvironment =
+                        "Commercial",
+                    AuthenticationMode =
+                        ArtimationAuthenticationModes
+                            .ApplicationOAuth,
+                    CredentialReference =
+                        "secretref:test:target",
+                    ApprovedHostsJson =
+                        JsonSerializer.Serialize(
+                            new[]
+                            {
+                                "graph.microsoft.com",
+                                "login.microsoftonline.com"
+                            }),
+                    ApprovedScopesJson =
+                        "[]",
+                    ApprovedFileRootsJson =
+                        JsonSerializer.Serialize(
+                            approvedFileRoots ??
+                            Array.Empty<string>()),
+                    ApprovedRegistryRootsJson =
+                        JsonSerializer.Serialize(
+                            approvedRegistryRoots ??
+                            Array.Empty<string>()),
+                    MetadataJson =
+                        "{}",
+                    Fingerprint =
+                        Hash('c'),
+                    PublishedAtUtc =
+                        DateTime.UtcNow
+                };
+
+            var execution =
+                Guid.NewGuid();
+
+            var recipeDefinition =
+                Guid.NewGuid();
+
+            var recipeVersion =
+                Guid.NewGuid();
+
+            var binding =
+                new ArtimationExecutionBinding
+                {
+                    ExecutionId =
+                        execution,
+                    CorrelationId =
+                        Guid.NewGuid(),
+                    ActorOrganizationId =
+                        actor,
+                    TargetOrganizationId =
+                        target,
+                    AccessPath =
+                        sourceType ==
+                            ArtimationRecipeSourceTypes.Provider
+                            ? "ProviderDelegated"
+                            : "DirectMember",
+                    ArtimationDefinitionId =
+                        recipeDefinition,
+                    ArtimationVersionId =
+                        recipeVersion,
+                    RecipeSourceType =
+                        sourceType,
+                    RecipeOwnerOrganizationId =
+                        owner,
+                    RecipeFingerprint =
+                        Hash('d'),
+                    RunnerType =
+                        ArtimationRunnerTypes.Windows,
+                    ServiceType =
+                        "entra",
+                    ConnectionId =
+                        connection.Id,
+                    ConnectionVersionId =
+                        connectionVersion.Id,
+                    ConnectionFingerprint =
+                        bindingConnectionFingerprint ??
+                        connectionVersion.Fingerprint,
+                    CloudEnvironment =
+                        connectionVersion.CloudEnvironment,
+                    DestinationProfileFingerprint =
+                        Hash('e'),
+                    BindingFingerprint =
+                        Hash('f'),
+                    ArtifactDefinitionId =
+                        Guid.NewGuid(),
+                    ArtifactDefinitionVersionId =
+                        Guid.NewGuid()
+                };
+
+            db.AddRange(
+                connection,
+                connectionVersion,
+                binding);
+
+            await db.SaveChangesAsync();
+
+            var scriptDefinition =
+                Guid.NewGuid();
+
+            var scriptVersion =
+                Guid.NewGuid();
+
+            var source =
+                ScriptSource(
+                    owner,
+                    sourceType,
+                    scriptDefinition,
+                    scriptVersion);
+
+            var sourceResolver =
+                new FakeScriptSourceResolver(
+                    source);
+
+            var secretResolver =
+                new FakeSecretResolver(
+                    failSecret);
+
+            return new Fixture
+            {
+                Db =
+                    db,
+                Target =
+                    target,
+                Actor =
+                    actor,
+                ScriptOwner =
+                    owner,
+                ScriptDefinitionId =
+                    scriptDefinition,
+                ScriptVersionId =
+                    scriptVersion,
+                Connection =
+                    connection,
+                ConnectionVersion =
+                    connectionVersion,
+                ExecutionBinding =
+                    binding,
+                SecretResolver =
+                    secretResolver,
+                Binder =
+                    new ArtimationPowerShellRuntimeBinder(
+                        sourceResolver,
+                        secretResolver)
+            };
+        }
+
+        public ArtimationNativeActionRequest
+            Request(
+                Guid? scriptOwnerOrganizationId = null,
+                object? parameters = null)
+        {
+            var input =
+                JsonSerializer.Serialize(
+                    new
+                    {
+                        scriptOwnerOrganizationId =
+                            scriptOwnerOrganizationId ??
+                            ScriptOwner,
+                        scriptDefinitionId =
+                            ScriptDefinitionId,
+                        scriptVersionId =
+                            ScriptVersionId,
+                        parameters =
+                            parameters ??
+                            new
+                            {
+                                TenantId =
+                                    Guid.NewGuid()
+                            }
+                    });
+
+            return new(
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                ExecutionBinding.ExecutionId,
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                ExecutionBinding.ActorOrganizationId,
+                Target,
+                null,
+                ExecutionBinding.ArtimationDefinitionId,
+                ExecutionBinding.ArtimationVersionId,
+                "script.powershell",
+                1,
+                input,
+                120,
+                DateTime.UtcNow.AddMinutes(2),
+                new[]
+                {
+                    "graph.microsoft.com",
+                    "login.microsoftonline.com"
+                },
+                Array.Empty<string>(),
+                Array.Empty<string>());
+        }
+
+        public ValueTask DisposeAsync() =>
+            Db.DisposeAsync();
+
+        private static ArtimationScriptPublishedSourceState
+            ScriptSource(
+                Guid owner,
+                string sourceType,
+                Guid definition,
+                Guid version)
+        {
+            const string content =
+                "param([guid]$TenantId)`n";
+
+            var contentHash =
+                Convert.ToHexString(
+                        SHA256.HashData(
+                            Encoding.UTF8.GetBytes(
+                                content)))
+                    .ToLowerInvariant();
+
+            return new(
+                new ArtimationScriptPublishedVersionState(
+                    definition,
+                    version,
+                    1,
+                    "entra-users-export",
+                    sourceType,
+                    owner,
+                    "Entra Users Export",
+                    null,
+                    ArtimationScriptRuntimeEngines
+                        .WindowsPowerShell51,
+                    contentHash,
+                    Hash('b'),
+                    Hash('a'),
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    DateTime.UtcNow,
+                    new[]
+                    {
+                        new ArtimationScriptParameterDefinition(
+                            "TenantId",
+                            ArtimationScriptParameterValueTypes.Guid,
+                            true)
+                    },
+                    new[]
+                    {
+                        new ArtimationScriptOutputDefinition(
+                            "users",
+                            ArtimationScriptOutputKinds.File,
+                            true,
+                            "Entra_Users.csv",
+                            "text/csv")
+                    },
+                    Array.Empty<
+                        ArtimationScriptModuleRequirement>(),
+                    new[]
+                    {
+                        "powershell.core"
+                    }),
+                content);
+        }
+
+        private static string Hash(
+            char value) =>
+            new(value, 64);
+    }
+
+    private sealed class FakeScriptSourceResolver
+        : IArtimationPublishedScriptRuntimeSourceResolver
+    {
+        private readonly ArtimationScriptPublishedSourceState
+            _source;
+
+        public FakeScriptSourceResolver(
+            ArtimationScriptPublishedSourceState source)
+        {
+            _source =
+                source;
+        }
+
+        public Task<ArtimationScriptPublishedSourceState>
+            ResolveAsync(
+                Guid ownerOrganizationId,
+                Guid scriptDefinitionId,
+                Guid scriptVersionId,
+                CancellationToken cancellationToken = default)
+        {
+            cancellationToken
+                .ThrowIfCancellationRequested();
+
+            return Task.FromResult(
+                _source);
+        }
+    }
+
+    private sealed class FakeSecretResolver
+        : ISecretReferenceResolver
+    {
+        private readonly bool _fail;
+
+        public FakeSecretResolver(
+            bool fail)
+        {
+            _fail =
+                fail;
+        }
+
+        public string? LastReference
+        {
+            get;
+            private set;
+        }
+
+        public Task<string> ResolveAsync(
+            string secretReference,
+            CancellationToken cancellationToken = default)
+        {
+            LastReference =
+                secretReference;
+
+            if (_fail)
+            {
+                throw new SecretReferenceResolutionException(
+                    "secret.test.unavailable",
+                    "test secret unavailable");
+            }
+
+            return Task.FromResult(
+                "resolved-target-secret");
+        }
+    }
+}

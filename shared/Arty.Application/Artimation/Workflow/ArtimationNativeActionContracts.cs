@@ -1,3 +1,5 @@
+using Arty.Application.Artimation.Windows;
+
 namespace Arty.Application.Artimation.Workflow;
 
 /// <summary>
@@ -23,7 +25,8 @@ public sealed record ArtimationNativeActionRequest(
     DateTime NotAfterUtc,
     IReadOnlyList<string> AllowedHosts,
     IReadOnlyList<string> AllowedFileRoots,
-    IReadOnlyList<string> AllowedRegistryRoots);
+    IReadOnlyList<string> AllowedRegistryRoots,
+    WindowsPowerShellExecutionBinding? PowerShell = null);
 
 public sealed record ArtimationNativeActionResult(
     Guid InvocationId,

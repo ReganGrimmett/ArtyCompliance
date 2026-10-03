@@ -64,6 +64,13 @@ public interface IWindowsRunner
     Task<WindowsRunnerExecutionResult> ExecuteAsync(
         WindowsRunnerExecutionRequest request,
         CancellationToken cancellationToken = default);
+
+    Task<WindowsPowerShellExecutionResult>
+        ExecutePowerShellAsync(
+            WindowsPowerShellExecutionRequest request,
+            CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException(
+            "This Windows Runner implementation does not support governed PowerShell execution.");
 }
 
 public static class WindowsRunnerFailureCodes
