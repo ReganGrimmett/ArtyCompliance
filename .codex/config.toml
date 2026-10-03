@@ -1,0 +1,11 @@
+# ARTY local Codex policy.
+#
+# Keep the agent bounded to the repository while allowing
+# routine engineering work to proceed autonomously.
+
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+approvals_reviewer = "auto_review"
+
+[sandbox_workspace_write]
+network_access = true
