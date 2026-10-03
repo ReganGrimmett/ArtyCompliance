@@ -1,3 +1,4 @@
+using Arty.Application.Artimation.Web;
 using Arty.Application.Artimation.Windows;
 
 namespace Arty.Application.Artimation.Workflow;
@@ -26,7 +27,8 @@ public sealed record ArtimationNativeActionRequest(
     IReadOnlyList<string> AllowedHosts,
     IReadOnlyList<string> AllowedFileRoots,
     IReadOnlyList<string> AllowedRegistryRoots,
-    WindowsPowerShellExecutionBinding? PowerShell = null);
+    WindowsPowerShellExecutionBinding? PowerShell = null,
+    WebRunnerDownloadExecutionBinding? WebDownload = null);
 
 public sealed record ArtimationNativeActionResult(
     Guid InvocationId,

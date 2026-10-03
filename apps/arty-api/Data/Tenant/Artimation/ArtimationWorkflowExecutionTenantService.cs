@@ -253,6 +253,9 @@ public sealed class ArtimationWorkflowExecutionTenantService
                             cancellationToken);
             }
 
+            if (scheduled.ActionType == "browser.download")
+                nativeRequest = await new ArtimationWebDownloadRuntimeBinder()
+                    .BindAsync(db, nativeRequest, cancellationToken);
             admitted.Add(
                 new ArtimationAdmittedAction(
                     receipt,

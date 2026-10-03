@@ -71,3 +71,32 @@ or migration. git diff --check passed.
 
 Next unfinished F batch: governed download admission and isolated bounded file
 capture. Reference images and Visual Recorder contracts remain after that.
+
+## Governed download admission batch
+
+Server admission now derives web.download capability only from the exact pinned,
+active target Connection Version. The version fingerprint is recomputed from
+all normalized version fields before its explicit webDownloads policy is used.
+Policies declare enabled status, maximum file bytes and exact MIME/extension
+pairs. Missing, disabled, duplicate or malformed policy fails closed.
+
+Authored input contains only selector, declared filename, MIME and maximum bytes.
+It cannot select Target Organization, Connection, evidence destination or runner
+authority. Admission creates an integrity-checked envelope binding the immutable
+Actor/Target, Assessment, Recipe, Artifact and Connection versions, invocation
+concurrency token, execution/attempt/runner, host policy and bounded deadline.
+Fingerprints provide integrity, not authentication; G/M must authenticate runner
+transport and enforce durable receipt/lease replay fences.
+
+Seventy-four new cases cover direct and Provider Actor/Target separation,
+cross-target and changed-version failures, metadata tampering, disabled policy,
+expanded host/file contracts, replayed identities and altered bound fields.
+Validation: API Artimation 627/627 and Application Artimation 283/283 passed;
+zero failures/skips. Solution build passed. No model/schema change or migration.
+git diff --check passed.
+
+The browser.download catalog remains unavailable for publication until bounded
+isolated runtime capture and cleanup are validated. This batch grants no upload
+authority and does not claim production download/evidence delivery acceptance.
+Next: implement governed capture and binary manifest integration, then reference
+images and Visual Recorder contracts.
