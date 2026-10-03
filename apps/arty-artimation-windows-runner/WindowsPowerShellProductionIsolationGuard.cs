@@ -51,7 +51,7 @@ public sealed class WindowsPowerShellProductionIsolationGuard
 
     public async Task<IWindowsPowerShellIsolationLease>
         AcquireAsync(
-            WindowsPowerShellExecutionRequest request,
+            IWindowsPowerShellRuntimeRequest request,
             string executablePath,
             string workspacePath,
             CancellationToken cancellationToken = default)

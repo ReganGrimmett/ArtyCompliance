@@ -61,6 +61,12 @@ public sealed record WindowsRunnerExecutionResult(
 
 public interface IWindowsRunner
 {
+    Task<WindowsPowerShellTestExecutionResult> ExecutePowerShellTestAsync(
+        WindowsPowerShellTestExecutionRequest request,
+        CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException(
+            "This Windows Runner implementation does not support governed PowerShell draft testing.");
+
     Task<WindowsRunnerExecutionResult> ExecuteAsync(
         WindowsRunnerExecutionRequest request,
         CancellationToken cancellationToken = default);

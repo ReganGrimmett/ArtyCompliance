@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Tests.Artimation;
 
-public sealed class
+public sealed partial class
     ArtimationScriptTestRunTenantServiceTests
 {
     [Fact]
@@ -547,7 +547,8 @@ public sealed class
         }
 
         public static async Task<Fixture> CreateAsync(
-            IReadOnlyList<string>? approvedFileRoots = null)
+            IReadOnlyList<string>? approvedFileRoots = null,
+            string? scriptContent = null)
         {
             var tenantOptions =
                 new DbContextOptionsBuilder<
@@ -611,7 +612,7 @@ public sealed class
                     null,
                     ArtimationScriptRuntimeEngines
                         .WindowsPowerShell51,
-                    "param([guid]$TenantId)`n",
+                    scriptContent ?? "param([guid]$TenantId)`n",
                     new[]
                     {
                         new ArtimationScriptParameterDefinition(

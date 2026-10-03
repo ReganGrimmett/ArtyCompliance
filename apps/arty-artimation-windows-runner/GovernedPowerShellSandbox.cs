@@ -33,15 +33,57 @@ public sealed class GovernedPowerShellSandbox
                 .CreateDefault();
     }
 
-    public async Task<WindowsPowerShellExecutionResult>
-        ExecuteAsync(
-            WindowsPowerShellExecutionRequest request,
-            CancellationToken cancellationToken = default)
+    public async Task<WindowsPowerShellExecutionResult> ExecuteAsync(
+        WindowsPowerShellExecutionRequest request,
+        CancellationToken cancellationToken = default)
     {
-        var scriptBytes =
-            WindowsPowerShellRunnerRules.Validate(
-                request);
+        var bytes = WindowsPowerShellRunnerRules.Validate(request);
+        var result = await ExecuteCoreAsync(
+            request, bytes, WorkspacePath(request, request.ScriptVersionId.ToString("N")),
+            cancellationToken);
+        return new(
+            request.ExecutionId, request.ActorOrganizationId, request.TargetOrganizationId,
+            request.AssessmentId, request.ArtimationDefinitionId, request.ArtimationVersionId,
+            request.RunnerInstanceId, request.TargetMachineId, request.ConnectionId,
+            request.ConnectionVersionId, request.ConnectionFingerprint, request.ScriptDefinitionId,
+            request.ScriptVersionId, request.ScriptPublicationFingerprint,
+            request.ScriptContentSha256, request.RuntimeEngine,
+            result.Succeeded, result.StartedAtUtc, result.CompletedAtUtc,
+            result.OutputManifestJson, result.Outputs, result.StandardOutput, result.StandardError,
+            result.StandardOutputTruncated, result.StandardErrorTruncated,
+            result.ErrorCode, result.ErrorMessage, result.RunnerIdentitySid,
+            result.RunnerIdentityName, result.ResolvedDestinations);
+    }
 
+    public async Task<WindowsPowerShellTestExecutionResult> ExecuteTestAsync(
+        WindowsPowerShellTestExecutionRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var bytes = WindowsPowerShellRunnerRules.Validate(request);
+        var result = await ExecuteCoreAsync(
+            request, bytes,
+            WorkspacePath(request, Path.Combine(
+                "tests", request.TestRunId.ToString("N"), request.ValidationSnapshotId.ToString("N"))),
+            cancellationToken);
+        return new(
+            request.TestRunId, request.ExecutionId, request.ActorOrganizationId, request.TargetOrganizationId,
+            request.RunnerInstanceId, request.TargetMachineId, request.ConnectionId,
+            request.ConnectionVersionId, request.ConnectionFingerprint, request.ScriptDefinitionId,
+            request.ValidationSnapshotId, request.DraftFingerprint,
+            request.ScriptContentSha256, request.ContractFingerprint, request.RuntimeEngine,
+            result.Succeeded, result.StartedAtUtc, result.CompletedAtUtc,
+            result.OutputManifestJson, result.Outputs, result.StandardOutput, result.StandardError,
+            result.StandardOutputTruncated, result.StandardErrorTruncated,
+            result.ErrorCode, result.ErrorMessage, result.RunnerIdentitySid,
+            result.RunnerIdentityName, result.ResolvedDestinations);
+    }
+
+    private async Task<SandboxResult> ExecuteCoreAsync(
+        IWindowsPowerShellRuntimeRequest request,
+        byte[] scriptBytes,
+        string workspace,
+        CancellationToken cancellationToken)
+    {
         var startedAtUtc =
             DateTime.UtcNow;
 
@@ -72,10 +114,6 @@ public sealed class GovernedPowerShellSandbox
                     .RuntimeUnavailable,
                 "The exact governed PowerShell runtime is not available.");
         }
-
-        var workspace =
-            WorkspacePath(
-                request);
 
         try
         {
@@ -397,6 +435,19 @@ public sealed class GovernedPowerShellSandbox
                 isolation.RunnerIdentityName,
                 isolation.ResolvedDestinations);
         }
+        catch (OperationCanceledException)
+        {
+            // The process/job and isolation lease have unwound before this
+            // handler. Cancellation must remove source, parameters and outputs
+            // just as a successful or timed-out attempt does.
+            if (!TryDeleteWorkspace(workspace))
+            {
+                throw new WindowsPowerShellIsolationException(
+                    "Cancelled governed PowerShell workspace cleanup failed.");
+            }
+
+            throw;
+        }
         catch (WindowsPowerShellIsolationException exception)
         {
             TryDeleteWorkspace(
@@ -434,7 +485,7 @@ public sealed class GovernedPowerShellSandbox
     }
 
     private ProcessStartInfo BuildStartInfo(
-        WindowsPowerShellExecutionRequest request,
+        IWindowsPowerShellRuntimeRequest request,
         string executable,
         string workspace,
         string tempRoot,
@@ -601,7 +652,8 @@ public sealed class GovernedPowerShellSandbox
     }
 
     private string WorkspacePath(
-        WindowsPowerShellExecutionRequest request)
+        IWindowsPowerShellRuntimeRequest request,
+        string snapshotScope)
     {
         return Path.Combine(
             Path.GetFullPath(
@@ -610,8 +662,7 @@ public sealed class GovernedPowerShellSandbox
                 .ToString("N"),
             request.ExecutionId
                 .ToString("N"),
-            request.ScriptVersionId
-                .ToString("N"));
+            snapshotScope);
     }
 
     private string? ResolveExecutable(
@@ -678,7 +729,7 @@ public sealed class GovernedPowerShellSandbox
     private async Task<
         IReadOnlyList<WindowsPowerShellCapturedOutput>>
         CaptureOutputsAsync(
-            WindowsPowerShellExecutionRequest request,
+            IWindowsPowerShellRuntimeRequest request,
             string outputRoot,
             CancellationToken cancellationToken)
     {
@@ -876,7 +927,7 @@ public sealed class GovernedPowerShellSandbox
     }
 
     private static string ParameterPayload(
-        WindowsPowerShellExecutionRequest request)
+        IWindowsPowerShellRuntimeRequest request)
     {
         return JsonSerializer.Serialize(
             new
@@ -911,7 +962,7 @@ public sealed class GovernedPowerShellSandbox
     }
 
     private static string OutputContract(
-        WindowsPowerShellExecutionRequest request,
+        IWindowsPowerShellRuntimeRequest request,
         string outputRoot)
     {
         return JsonSerializer.Serialize(
@@ -1026,7 +1077,7 @@ public sealed class GovernedPowerShellSandbox
 
     private static string Redact(
         string value,
-        WindowsPowerShellExecutionRequest request)
+        IWindowsPowerShellRuntimeRequest request)
     {
         var result =
             value;
@@ -1173,9 +1224,9 @@ public sealed class GovernedPowerShellSandbox
         return false;
     }
 
-    private static WindowsPowerShellExecutionResult
+    private static SandboxResult
         Success(
-            WindowsPowerShellExecutionRequest request,
+            IWindowsPowerShellRuntimeRequest request,
             DateTime startedAtUtc,
             DateTime completedAtUtc,
             string manifest,
@@ -1190,22 +1241,6 @@ public sealed class GovernedPowerShellSandbox
             IReadOnlyList<string> resolvedDestinations)
     {
         return new(
-            request.ExecutionId,
-            request.ActorOrganizationId,
-            request.TargetOrganizationId,
-            request.AssessmentId,
-            request.ArtimationDefinitionId,
-            request.ArtimationVersionId,
-            request.RunnerInstanceId,
-            request.TargetMachineId,
-            request.ConnectionId,
-            request.ConnectionVersionId,
-            request.ConnectionFingerprint,
-            request.ScriptDefinitionId,
-            request.ScriptVersionId,
-            request.ScriptPublicationFingerprint,
-            request.ScriptContentSha256,
-            request.RuntimeEngine,
             true,
             startedAtUtc,
             completedAtUtc,
@@ -1222,9 +1257,9 @@ public sealed class GovernedPowerShellSandbox
             resolvedDestinations);
     }
 
-    private static WindowsPowerShellExecutionResult
+    private static SandboxResult
         Failure(
-            WindowsPowerShellExecutionRequest request,
+            IWindowsPowerShellRuntimeRequest request,
             DateTime startedAtUtc,
             DateTime completedAtUtc,
             string errorCode,
@@ -1235,22 +1270,6 @@ public sealed class GovernedPowerShellSandbox
             bool standardErrorTruncated = false)
     {
         return new(
-            request.ExecutionId,
-            request.ActorOrganizationId,
-            request.TargetOrganizationId,
-            request.AssessmentId,
-            request.ArtimationDefinitionId,
-            request.ArtimationVersionId,
-            request.RunnerInstanceId,
-            request.TargetMachineId,
-            request.ConnectionId,
-            request.ConnectionVersionId,
-            request.ConnectionFingerprint,
-            request.ScriptDefinitionId,
-            request.ScriptVersionId,
-            request.ScriptPublicationFingerprint,
-            request.ScriptContentSha256,
-            request.RuntimeEngine,
             false,
             startedAtUtc,
             completedAtUtc,
@@ -1266,6 +1285,22 @@ public sealed class GovernedPowerShellSandbox
                 ? errorMessage
                 : errorMessage[..2000]);
     }
+
+    private sealed record SandboxResult(
+        bool Succeeded,
+        DateTime StartedAtUtc,
+        DateTime CompletedAtUtc,
+        string OutputManifestJson,
+        IReadOnlyList<WindowsPowerShellCapturedOutput> Outputs,
+        string StandardOutput,
+        string StandardError,
+        bool StandardOutputTruncated,
+        bool StandardErrorTruncated,
+        string? ErrorCode,
+        string? ErrorMessage,
+        string? RunnerIdentitySid = null,
+        string? RunnerIdentityName = null,
+        IReadOnlyList<string>? ResolvedDestinations = null);
 
     private sealed record BoundedText(
         string Content,

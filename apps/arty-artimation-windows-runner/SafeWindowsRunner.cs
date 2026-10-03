@@ -55,6 +55,11 @@ public sealed class SafeWindowsRunner
             request,
             cancellationToken);
 
+    public Task<WindowsPowerShellTestExecutionResult> ExecutePowerShellTestAsync(
+        WindowsPowerShellTestExecutionRequest request,
+        CancellationToken cancellationToken = default) =>
+        _powerShellSandbox.ExecuteTestAsync(request, cancellationToken);
+
     public async Task<WindowsRunnerExecutionResult>
         ExecuteAsync(
             WindowsRunnerExecutionRequest request,

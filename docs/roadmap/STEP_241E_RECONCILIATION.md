@@ -60,3 +60,39 @@ The solution build passed and both EF contexts report no model drift.
 No schema change or migration. Full API regression remains last verified at the
 previous lease-authority commit (3,817/3,817); this batch uses the affected subsystem
 regression and does not claim a newly executed full API count.
+
+## Sealed-draft runner integration batch
+
+Reconciliation found that durable orchestration produced a
+WindowsPowerShellTestExecutionRequest, but no Windows Runner method consumed it.
+The new draft-test entry point reuses the existing sandbox, process-job control,
+egress/isolation guard, quotas, output capture and redaction. Published requests
+retain their published-version identity; tests retain TestRunId and validation,
+draft and contract fingerprints. No published version is fabricated for a draft.
+
+A shared process-input interface contains no published or draft version identity.
+Each typed entry point validates its own identity before entering the common
+sandbox. Draft workspaces add a tests/TestRunId/ValidationSnapshotId namespace
+inside the existing immutable target/execution directories.
+
+Eleven added cases cover a real Windows PowerShell process exporting synthetic
+Entra-shaped rows (Unicode and CSV quoting), exact byte/hash retention, durable
+completion and publication of the same source, malformed test identity and hash,
+wrong target, fail-closed isolation, parallel targets with colliding execution
+identifiers, timeout, and cancellation. These are in-process integration tests
+with synthetic source data and test-only isolation; no live Graph access,
+production OS isolation or deployment is claimed.
+
+The cancellation acceptance uncovered an existing shared sandbox cleanup gap:
+the process was killed but cancellation bypassed workspace cleanup. Cancellation
+now cleans the workspace after process/job and isolation disposal and fails
+closed if cleanup cannot finish.
+
+Targeted validation: 113/113 script and PowerShell tests passed. The full backend
+regression result and committed checkpoint are recorded in ROADMAP_STATE.md.
+
+Remaining CSV acceptance: the evidence conversion layer supports Web and legacy
+Windows results but has no PowerShell-result conversion. Bridge published
+PowerShell output bytes into the existing evidence materialization contract and
+validate Assessment association; keep draft previews ineligible for evidence.
+Authenticated runner transport remains a Step 241G dependency.

@@ -40,6 +40,33 @@ public sealed record WindowsPowerShellExecutionBinding(
     IReadOnlyList<WindowsPowerShellEnvironmentVariable>
         EnvironmentVariables);
 
+/// <summary>
+/// Common process-isolation inputs. Published and sealed-draft identities remain
+/// on their separate request contracts and are validated before sandbox entry.
+/// </summary>
+public interface IWindowsPowerShellRuntimeRequest
+{
+    Guid ExecutionId { get; }
+    Guid ActorOrganizationId { get; }
+    Guid TargetOrganizationId { get; }
+    Guid RunnerInstanceId { get; }
+    Guid TargetMachineId { get; }
+    Guid ConnectionId { get; }
+    Guid ConnectionVersionId { get; }
+    string ConnectionFingerprint { get; }
+    Guid ScriptDefinitionId { get; }
+    string ScriptContentBase64 { get; }
+    string ScriptContentSha256 { get; }
+    string RuntimeEngine { get; }
+    IReadOnlyList<WindowsPowerShellParameterBinding> Parameters { get; }
+    IReadOnlyList<ArtimationScriptOutputDefinition> Outputs { get; }
+    IReadOnlyList<ArtimationScriptModuleRequirement> RequiredModules { get; }
+    IReadOnlyList<string> RequiredRunnerCapabilities { get; }
+    IReadOnlyList<WindowsPowerShellEnvironmentVariable> EnvironmentVariables { get; }
+    IReadOnlyList<string> AllowedHosts { get; }
+    int TimeoutSeconds { get; }
+}
+
 public sealed record WindowsPowerShellTestExecutionRequest(
     Guid TestRunId,
     Guid ExecutionId,
@@ -69,7 +96,7 @@ public sealed record WindowsPowerShellTestExecutionRequest(
         EnvironmentVariables,
     IReadOnlyList<string>
         AllowedHosts,
-    int TimeoutSeconds = 120);
+    int TimeoutSeconds = 120) : IWindowsPowerShellRuntimeRequest;
 
 public sealed record WindowsPowerShellTestExecutionResult(
     Guid TestRunId,
@@ -132,7 +159,7 @@ public sealed record WindowsPowerShellExecutionRequest(
         EnvironmentVariables,
     IReadOnlyList<string>
         AllowedHosts,
-    int TimeoutSeconds = 120);
+    int TimeoutSeconds = 120) : IWindowsPowerShellRuntimeRequest;
 
 public sealed record WindowsPowerShellCapturedOutput(
     string Key,
@@ -232,54 +259,43 @@ public static class WindowsPowerShellRunnerRules
             RegexOptions.Compiled |
             RegexOptions.CultureInvariant);
 
-    public static byte[] Validate(
-        WindowsPowerShellExecutionRequest request)
+    public static byte[] Validate(WindowsPowerShellExecutionRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
+        RequireGuid(request.ArtimationDefinitionId, nameof(request.ArtimationDefinitionId));
+        RequireGuid(request.ArtimationVersionId, nameof(request.ArtimationVersionId));
+        RequireGuid(request.ScriptVersionId, nameof(request.ScriptVersionId));
+        RequireHash(request.ScriptPublicationFingerprint, nameof(request.ScriptPublicationFingerprint));
+        return ValidateRuntime(request);
+    }
 
+    public static byte[] Validate(WindowsPowerShellTestExecutionRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        RequireGuid(request.TestRunId, nameof(request.TestRunId));
+        RequireGuid(request.ValidationSnapshotId, nameof(request.ValidationSnapshotId));
+        RequireHash(request.DraftFingerprint, nameof(request.DraftFingerprint));
+        RequireHash(request.ContractFingerprint, nameof(request.ContractFingerprint));
+        if (request.ActorOrganizationId != request.TargetOrganizationId)
+        {
+            throw new WindowsRunnerValidationException(
+                "Governed draft testing requires the direct owner target.");
+        }
+        return ValidateRuntime(request);
+    }
+
+    private static byte[] ValidateRuntime(IWindowsPowerShellRuntimeRequest request)
+    {
         RequireGuid(request.ExecutionId, nameof(request.ExecutionId));
-        RequireGuid(
-            request.ActorOrganizationId,
-            nameof(request.ActorOrganizationId));
-        RequireGuid(
-            request.TargetOrganizationId,
-            nameof(request.TargetOrganizationId));
-        RequireGuid(
-            request.ArtimationDefinitionId,
-            nameof(request.ArtimationDefinitionId));
-        RequireGuid(
-            request.ArtimationVersionId,
-            nameof(request.ArtimationVersionId));
-        RequireGuid(
-            request.RunnerInstanceId,
-            nameof(request.RunnerInstanceId));
-        RequireGuid(
-            request.TargetMachineId,
-            nameof(request.TargetMachineId));
-        RequireGuid(
-            request.ConnectionId,
-            nameof(request.ConnectionId));
-        RequireGuid(
-            request.ConnectionVersionId,
-            nameof(request.ConnectionVersionId));
-        RequireGuid(
-            request.ScriptDefinitionId,
-            nameof(request.ScriptDefinitionId));
-        RequireGuid(
-            request.ScriptVersionId,
-            nameof(request.ScriptVersionId));
-
-        RequireHash(
-            request.ConnectionFingerprint,
-            nameof(request.ConnectionFingerprint));
-
-        RequireHash(
-            request.ScriptPublicationFingerprint,
-            nameof(request.ScriptPublicationFingerprint));
-
-        RequireHash(
-            request.ScriptContentSha256,
-            nameof(request.ScriptContentSha256));
+        RequireGuid(request.ActorOrganizationId, nameof(request.ActorOrganizationId));
+        RequireGuid(request.TargetOrganizationId, nameof(request.TargetOrganizationId));
+        RequireGuid(request.RunnerInstanceId, nameof(request.RunnerInstanceId));
+        RequireGuid(request.TargetMachineId, nameof(request.TargetMachineId));
+        RequireGuid(request.ConnectionId, nameof(request.ConnectionId));
+        RequireGuid(request.ConnectionVersionId, nameof(request.ConnectionVersionId));
+        RequireGuid(request.ScriptDefinitionId, nameof(request.ScriptDefinitionId));
+        RequireHash(request.ConnectionFingerprint, nameof(request.ConnectionFingerprint));
+        RequireHash(request.ScriptContentSha256, nameof(request.ScriptContentSha256));
 
         if (
             request.TimeoutSeconds <

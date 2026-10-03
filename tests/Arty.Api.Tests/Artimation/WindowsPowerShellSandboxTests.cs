@@ -503,7 +503,7 @@ public sealed class WindowsPowerShellSandboxTests
     {
         public Task<IWindowsPowerShellIsolationLease>
             AcquireAsync(
-                WindowsPowerShellExecutionRequest request,
+                IWindowsPowerShellRuntimeRequest request,
                 string executablePath,
                 string workspacePath,
                 CancellationToken cancellationToken = default)
@@ -531,12 +531,12 @@ public sealed class WindowsPowerShellSandboxTests
     private sealed class CapturingIsolationGuard
         : IWindowsPowerShellIsolationGuard
     {
-        public WindowsPowerShellExecutionRequest?
+        public IWindowsPowerShellRuntimeRequest?
             LastRequest { get; private set; }
 
         public Task<IWindowsPowerShellIsolationLease>
             AcquireAsync(
-                WindowsPowerShellExecutionRequest request,
+                IWindowsPowerShellRuntimeRequest request,
                 string executablePath,
                 string workspacePath,
                 CancellationToken cancellationToken = default)

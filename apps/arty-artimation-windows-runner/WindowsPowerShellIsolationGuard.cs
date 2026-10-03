@@ -33,7 +33,7 @@ public interface IWindowsPowerShellIsolationGuard
 {
     Task<IWindowsPowerShellIsolationLease>
         AcquireAsync(
-            WindowsPowerShellExecutionRequest request,
+            IWindowsPowerShellRuntimeRequest request,
             string executablePath,
             string workspacePath,
             CancellationToken cancellationToken = default);
@@ -51,7 +51,7 @@ public sealed class DenyAllWindowsPowerShellIsolationGuard
 {
     public Task<IWindowsPowerShellIsolationLease>
         AcquireAsync(
-            WindowsPowerShellExecutionRequest request,
+            IWindowsPowerShellRuntimeRequest request,
             string executablePath,
             string workspacePath,
             CancellationToken cancellationToken = default)
