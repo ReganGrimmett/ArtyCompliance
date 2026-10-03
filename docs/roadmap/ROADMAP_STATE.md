@@ -67,29 +67,28 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 3 October 2026
 
-Step 241F bounded HTML table collection — COMPLETE as a logical batch.
+Step 241F governed download admission — COMPLETE as a logical batch.
 Step 241F and Step 241 overall remain IN PROGRESS.
 
-Implementation commit: a12c9aa04375e697cd08fcdedb3cf9242be75e93.
+Implementation commit: b456394a3666dc443f152615f17c0f108d706861.
 Branch: feature/tenant-foundation; push verified against origin.
 
-- Enable structured table JSON in both existing Playwright runner paths.
-- Bound rows, columns, cells and canonical output bytes; authored limits may be
-  smaller. Omitted/null optional limits retain bounded defaults.
-- Reject ragged/merged/oversized tables and malformed captured shapes without
-  partial output or cell contents in diagnostics.
-- Add forty-five behavior cases, including actual Chromium Unicode, quoted,
-  multiline and headerless table collection in both paths.
+- Derive web.download capability from the pinned active target Connection
+  Version's explicit bounded MIME/extension policy after recomputing its hash.
+- Bind immutable Actor/Target, Assessment, Recipe, Artifact, Connection,
+  invocation/attempt/runner, host policy, inputs and deadline into the envelope.
+- Reject authority-bearing author inputs, stale versions, metadata tampering,
+  expanded file/host contracts and replayed invocation identity.
+- Keep browser.download publication disabled until runtime capture validation.
 
-Validation: API Artimation 573/573 and Application Artimation 263/263; zero
+Validation: API Artimation 627/627 and Application Artimation 283/283; zero
 failures or skips. Solution build passed with zero warnings/errors. No model or
 schema change/migration. Latest tenant and central EF drift checks remain green.
 git diff --check passed. Working tree clean after implementation push.
 See STEP_241F_RECONCILIATION.md for detailed capability and acceptance scope.
 
-Prior F interaction commit bdcb652ce90594fdb774b477d67fd9f21d7df56f passed
-API Artimation 541/541 and Application 250/250. It added bounded interactions,
-wait states, immutable session authority and automatic cancellation cleanup.
+Prior F table commit a12c9aa passed API Artimation 573/573 and Application
+263/263. Interaction commit bdcb652 passed 541/541 and 250/250 respectively.
 E publication integration is validated at 9cdc05d41bd0e14332d5aaabf07b3b447549437c;
 remaining production transport/delivery/GUI/deployed acceptance stays in G/H/K/M.
 
@@ -97,13 +96,14 @@ The last full backend regression remains API 3,900/3,900 and Application 231/231
 at 0a4fbe636dfbf70eb5cb1323e672930c60f82e16. Current batches validate the affected
 Artimation subsystem; no new full API regression count is claimed.
 
-Crash recovery preserved partial work and saved green test results. Protected
-safety tags and intentional .codex/config.toml remain unchanged. Authorized
-historical cleanup commits a56d31e and eb21daf remain pushed.
-Validation outputs and the live progress dashboard remain ignored in .arty-work.
+Crash recovery verified HEAD against freshly fetched origin, preserved the
+partial download implementation and completed its validation. Protected safety
+tags and intentional .codex/config.toml remain unchanged. Authorized historical
+cleanup commits a56d31e and eb21daf remain pushed.
+Validation outputs and live progress remain ignored in .arty-work.
 
-Exact next objective: continue Step 241F with capability-controlled download
-admission and isolated bounded file capture through existing runner/evidence
-contracts, then reference-image infrastructure and Visual Recorder contracts.
-Preserve host/DNS/SSRF policy, immutable target/session authority, declared file
-bounds/hash integrity and isolated cleanup. Continue through M; do not begin 242.
+Exact next objective: continue Step 241F with isolated bounded download capture
+and binary manifest integration, then reference-image infrastructure and Visual
+Recorder contracts. Preserve host/DNS/SSRF policy, immutable target/session
+authority, declared file bounds/hash integrity and isolated cleanup.
+Continue through M; do not begin Step 242.
