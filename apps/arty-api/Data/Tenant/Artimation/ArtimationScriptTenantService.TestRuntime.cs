@@ -72,7 +72,7 @@ public sealed partial class ArtimationScriptTenantService
 
         AddAudit(
             definition,
-            
+
                 null,
             actor,
             eventType,

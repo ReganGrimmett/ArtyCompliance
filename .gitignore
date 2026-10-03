@@ -439,3 +439,8 @@ FodyWeavers.xsd
 # Production Arty portal Assessments feature source is application code.
 !apps/arty-portal/src/features/assessments/
 !apps/arty-portal/src/features/assessments/**
+
+# Arty local automation and browser-test scratch output
+/.arty-work/
+/apps/arty-portal/.vitest-attachments/
+/apps/arty-portal/browser-tests/compliance/__screenshots__/
