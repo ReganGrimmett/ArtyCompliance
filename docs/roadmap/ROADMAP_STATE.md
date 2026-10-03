@@ -67,44 +67,43 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 3 October 2026
 
-Step 241F bounded Web Runner interactions and browser session isolation — COMPLETE
-as a logical batch. Step 241F and Step 241 overall remain IN PROGRESS.
+Step 241F bounded HTML table collection — COMPLETE as a logical batch.
+Step 241F and Step 241 overall remain IN PROGRESS.
 
-Implementation commit: bdcb652ce90594fdb774b477d67fd9f21d7df56f.
+Implementation commit: a12c9aa04375e697cd08fcdedb3cf9242be75e93.
 Branch: feature/tenant-foundation; push verified against origin.
 
-- Enable Scroll Into View, Clear, bounded Keyboard, Hover and Double Click in
-  the typed catalog and both existing Playwright execution paths.
-- Add selector-state and page-load waits while retaining the original wait v1.
-- Bind actor, Recipe version and Assessment to the existing immutable browser
-  session authority. Reject changed authority before page mutation.
-- Close browser contexts on cancellation/deadline expiry to prevent late commands.
-- Add fifty-nine behavior cases, including actual isolated Chromium acceptance.
+- Enable structured table JSON in both existing Playwright runner paths.
+- Bound rows, columns, cells and canonical output bytes; authored limits may be
+  smaller. Omitted/null optional limits retain bounded defaults.
+- Reject ragged/merged/oversized tables and malformed captured shapes without
+  partial output or cell contents in diagnostics.
+- Add forty-five behavior cases, including actual Chromium Unicode, quoted,
+  multiline and headerless table collection in both paths.
 
-Validation: API Artimation 541/541 and Application Artimation 250/250; zero
+Validation: API Artimation 573/573 and Application Artimation 263/263; zero
 failures or skips. Solution build passed with zero warnings/errors. No model or
-schema changes. Latest tenant and central EF drift checks remain green.
+schema change/migration. Latest tenant and central EF drift checks remain green.
 git diff --check passed. Working tree clean after implementation push.
-See STEP_241F_RECONCILIATION.md for scope and exact remaining capabilities.
+See STEP_241F_RECONCILIATION.md for detailed capability and acceptance scope.
 
-Prior validated functional commit 9cdc05d41bd0e14332d5aaabf07b3b447549437c completed
-governed PowerShell workflow publication integration. Its recovered regression
-passed API Artimation 498/498 and Application 234/234; solution build and both
-EF drift checks passed. Step 241E dependencies remain tracked in G/H/K/M.
+Prior F interaction commit bdcb652ce90594fdb774b477d67fd9f21d7df56f passed
+API Artimation 541/541 and Application 250/250. It added bounded interactions,
+wait states, immutable session authority and automatic cancellation cleanup.
+E publication integration is validated at 9cdc05d41bd0e14332d5aaabf07b3b447549437c;
+remaining production transport/delivery/GUI/deployed acceptance stays in G/H/K/M.
 
 The last full backend regression remains API 3,900/3,900 and Application 231/231
-at 0a4fbe636dfbf70eb5cb1323e672930c60f82e16. Current batches validated the affected
+at 0a4fbe636dfbf70eb5cb1323e672930c60f82e16. Current batches validate the affected
 Artimation subsystem; no new full API regression count is claimed.
 
 Crash recovery preserved partial work and saved green test results. Protected
 safety tags and intentional .codex/config.toml remain unchanged. Authorized
 historical cleanup commits a56d31e and eb21daf remain pushed.
+Validation outputs and the live progress dashboard remain ignored in .arty-work.
 
-Validation outputs remain in ignored .arty-work. The live progress dashboard is
-maintained at .arty-work/agent-progress.md and remains ignored by Git.
-
-Exact next objective: continue Step 241F with bounded table extraction and
-capability-controlled downloads through existing runner/evidence contracts,
-then reference-image infrastructure and Visual Recorder backend/runtime contracts.
-Retain host/DNS/SSRF policy, immutable target authority, file bounds/hash integrity
-and isolated cleanup. Continue sequentially through M; do not begin Step 242.
+Exact next objective: continue Step 241F with capability-controlled download
+admission and isolated bounded file capture through existing runner/evidence
+contracts, then reference-image infrastructure and Visual Recorder contracts.
+Preserve host/DNS/SSRF policy, immutable target/session authority, declared file
+bounds/hash integrity and isolated cleanup. Continue through M; do not begin 242.
