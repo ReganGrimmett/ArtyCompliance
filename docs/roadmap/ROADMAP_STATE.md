@@ -67,46 +67,44 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 3 October 2026
 
-Step 241E governed PowerShell workflow publication integration — COMPLETE.
-Step 241 overall remains IN PROGRESS.
+Step 241F bounded Web Runner interactions and browser session isolation — COMPLETE
+as a logical batch. Step 241F and Step 241 overall remain IN PROGRESS.
 
-Implementation commit: 9cdc05d41bd0e14332d5aaabf07b3b447549437c.
-Branch: feature/tenant-foundation; implementation push verified against origin.
+Implementation commit: bdcb652ce90594fdb774b477d67fd9f21d7df56f.
+Branch: feature/tenant-foundation; push verified against origin.
 
-- Enable the pinned script.powershell descriptor with typed authoring inputs and
-  verified metadata outputs. Only parameter values may use workflow references.
-- Validate the exact published Script, owner tenant, source authority, hashes and
-  parameter contract before draft save and publication. Recheck retirement.
-- Preserve runtime target and Connection admission before secret resolution.
-- Add thirty behavior cases and remove one obsolete disabled-action assertion.
+- Enable Scroll Into View, Clear, bounded Keyboard, Hover and Double Click in
+  the typed catalog and both existing Playwright execution paths.
+- Add selector-state and page-load waits while retaining the original wait v1.
+- Bind actor, Recipe version and Assessment to the existing immutable browser
+  session authority. Reject changed authority before page mutation.
+- Close browser contexts on cancellation/deadline expiry to prevent late commands.
+- Add fifty-nine behavior cases, including actual isolated Chromium acceptance.
 
-Validation: Artimation API 498/498 and Application 234/234; no failures or skips.
-Saved TRX results survived the crash and were reconciled rather than repeated.
-The interrupted solution build was rerun successfully with zero warnings/errors.
-Both EF contexts report no model drift. No model change, migration or database
-update. git diff --check passed. Working tree clean after implementation push.
+Validation: API Artimation 541/541 and Application Artimation 250/250; zero
+failures or skips. Solution build passed with zero warnings/errors. No model or
+schema changes. Latest tenant and central EF drift checks remain green.
+git diff --check passed. Working tree clean after implementation push.
+See STEP_241F_RECONCILIATION.md for scope and exact remaining capabilities.
+
+Prior validated functional commit 9cdc05d41bd0e14332d5aaabf07b3b447549437c completed
+governed PowerShell workflow publication integration. Its recovered regression
+passed API Artimation 498/498 and Application 234/234; solution build and both
+EF drift checks passed. Step 241E dependencies remain tracked in G/H/K/M.
 
 The last full backend regression remains API 3,900/3,900 and Application 231/231
-at 0a4fbe636dfbf70eb5cb1323e672930c60f82e16. This batch validated the affected
+at 0a4fbe636dfbf70eb5cb1323e672930c60f82e16. Current batches validated the affected
 Artimation subsystem; no new full API regression count is claimed.
 
-Step 241E backend capability is reconciled in STEP_241E_RECONCILIATION.md.
-The synthetic Entra CSV acceptance covers real governed processes, immutable
-publication and quarantine/Assessment association through test adapters.
-Authenticated worker transport, automatic production delivery, Script Library
-GUI, live Graph and deployed isolation remain explicit G/H/K/M acceptance gates.
-Step 241 cannot be marked COMPLETE until those release gates pass.
+Crash recovery preserved partial work and saved green test results. Protected
+safety tags and intentional .codex/config.toml remain unchanged. Authorized
+historical cleanup commits a56d31e and eb21daf remain pushed.
 
-Crash recovery confirmed HEAD matched origin at 019019d before this batch;
-the partial implementation and green test results were preserved. All five
-protected safety tags and intentional .codex/config.toml remain unchanged.
-Authorized historical cleanup commits a56d31e and eb21daf remain pushed.
+Validation outputs remain in ignored .arty-work. The live progress dashboard is
+maintained at .arty-work/agent-progress.md and remains ignored by Git.
 
-Validation outputs remain in ignored .arty-work/step241-powershell-evidence.
-Permanent live progress reporting remains active in .arty-work/agent-progress.md.
-
-Exact next objective: Step 241F — extend the existing hardened Playwright Web
-Runner and typed action contracts for bounded interaction/waits, governed
-downloads and table extraction; then reference-image and recorder contracts.
-Preserve target isolation, destination policy, SSRF/DNS defenses and capability
-admission. Continue sequentially through M; do not begin Step 242.
+Exact next objective: continue Step 241F with bounded table extraction and
+capability-controlled downloads through existing runner/evidence contracts,
+then reference-image infrastructure and Visual Recorder backend/runtime contracts.
+Retain host/DNS/SSRF policy, immutable target authority, file bounds/hash integrity
+and isolated cleanup. Continue sequentially through M; do not begin Step 242.
