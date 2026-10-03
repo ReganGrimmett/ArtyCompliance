@@ -67,39 +67,45 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 3 October 2026
 
-Step 241E published PowerShell evidence bridge — COMPLETE as a logical batch.
+Step 241E safe diagnostic retention — COMPLETE as a logical batch.
 Step 241E and Step 241 overall remain IN PROGRESS.
 
-Implementation commit: de792c1891ed072e8fc8faf2633d7cb6d4d31ce9.
+Implementation commit: 0a4fbe636dfbf70eb5cb1323e672930c60f82e16.
 Branch: feature/tenant-foundation; implementation push verified against origin.
 
-- Verify published execution identities, output contracts, copied bytes/hashes,
-  typed content and strict manifests before evidence conversion.
-- Enforce that validation in Windows workflow completion; include Assessment identity.
-- Extend the real CSV process lifecycle through publication, published execution,
-  byte-verifying test storage, quarantine and Assessment requirement/control mapping.
-- Add 45 result/provenance/manifest/native-action cases, including cross-target rejection.
+- Persist only recognized governed PowerShell failure codes or a fixed generic
+  code in both durable script-test completion and immutable test snapshots.
+- Preserve server cancellation and known failure classification without retaining
+  arbitrary runner text, script fragments or credential-like diagnostics.
+- Add fifteen cases across both persistence boundaries.
 
-Validation: targeted 102/102; complete Artimation API regression 463/463 and
-Application regression 225/225; zero failures or skips. Full solution build passed.
-Both EF contexts report no model drift; no schema change, migration or database
-update. git diff --check passed. No frontend/browser validation is claimed.
+Validation: full backend regression API 3,900/3,900 and Application 231/231;
+targeted script lifecycle/diagnostic tests 79/79; zero failures or skips.
+Solution build passed. Both EF contexts report no model drift; no schema change,
+migration or database update. git diff --check passed.
+Saved TRX results were reconciled after interruption; green work was not repeated.
 
-Validation used isolated .arty-work/step241-powershell-evidence/artifacts outputs
-because a running local API held the default Debug DLLs. The API was not stopped.
-The CSV acceptance uses synthetic rows, a test-only isolation guard, seeded job
-admission and byte-verifying test storage. Live Graph, authenticated transport and
-automatic production delivery remain G/H/M acceptance work.
+Prior Step 241E batches validated lease authority, strict output manifests,
+real sealed-draft Windows execution, cancellation cleanup, publication and the
+published CSV-to-quarantine/Assessment integration. See STEP_241E_RECONCILIATION.md.
+The CSV acceptance uses synthetic rows, test-only isolation, seeded admitted jobs
+and byte-verifying test storage. Live Graph, authenticated transport and automatic
+production delivery remain explicit G/H/M integration and release gates.
 
-Previous full backend regression: API 3,840/3,840 and Application 231/231 at
-6a4a80c83b8be6f5ada416c5f10d9f28d5735c4c. This evidence batch used the affected
-Artimation subsystem regression. Permanent AGENTS.md live progress reporting
-remains active in ignored .arty-work/agent-progress.md.
+Historical cleanup was committed separately after the functional batch:
+- a56d31ebbd03807c970f37cb8fdbff66aa35a6c3 removes the nine authorized Step 235 files.
+- eb21dafdaa9c4a91ed7d35468e02573c6f59c443 removes Step237K_CreatePayloadInspection.txt
+  as explicitly authorized by the latest recovery request.
+Both are pushed. Recovery confirmed local HEAD matched origin and the working
+tree was clean before this checkpoint update. Protected safety tags and the
+intentional project-local .codex/config.toml were preserved.
 
-Working-tree state after implementation push: no uncommitted agent implementation;
-ten user-confirmed historical inspection-file deletions remain unstaged and are
-preserved outside agent commits. Safety tags remain untouched.
+Validation outputs use ignored .arty-work/step241-powershell-evidence/artifacts
+because a running local API holds default Debug DLLs; the API was not stopped.
+Permanent live progress reporting remains active in .arty-work/agent-progress.md.
 
-Exact next objective: close the remaining safe diagnostic retention boundary
-for governed script tests, reconcile E capability acceptance, then proceed to
-Step 241F Web Runner expansion while retaining explicit G/H/M integration gates.
+Exact next objective: complete the missing governed PowerShell workflow
+publication path. The catalog still disables script.powershell and lacks typed
+authoring inputs. Validate pinned Script Version references, scheduler inputs
+and runtime admission before enabling that action; retain fail-closed execution.
+Then reconcile E acceptance and continue to Step 241F. Do not begin Step 242.
