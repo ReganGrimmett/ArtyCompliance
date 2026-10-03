@@ -1,3 +1,4 @@
+using Arty.Application.Artimation.Evidence;
 using System.Text.Json;
 using Arty.Application.Artimation.Windows;
 using Arty.Application.Artimation.Workflow;
@@ -212,8 +213,7 @@ public sealed class WindowsWorkflowActionAdapter
                     (int)Math.Ceiling(
                         remaining.TotalSeconds)));
 
-        var result =
-            await _runner.ExecutePowerShellAsync(
+        var powerShellRequest =
                 new WindowsPowerShellExecutionRequest(
                     request.ExecutionId,
                     request.ActorOrganizationId,
@@ -238,8 +238,8 @@ public sealed class WindowsWorkflowActionAdapter
                     binding.RequiredRunnerCapabilities,
                     binding.EnvironmentVariables,
                     request.AllowedHosts,
-                    timeout),
-                cancellationToken);
+                    timeout);
+        var result = await _runner.ExecutePowerShellAsync(powerShellRequest, cancellationToken);
 
         if (!result.Succeeded)
         {
@@ -259,6 +259,8 @@ public sealed class WindowsWorkflowActionAdapter
                 request.ActorOrganizationId ||
             result.TargetOrganizationId !=
                 request.TargetOrganizationId ||
+            result.AssessmentId !=
+                request.AssessmentId ||
             result.ArtimationDefinitionId !=
                 request.ArtimationDefinitionId ||
             result.ArtimationVersionId !=
@@ -301,6 +303,7 @@ public sealed class WindowsWorkflowActionAdapter
 
         try
         {
+            _ = ArtimationEvidenceRules.FromPowerShellRunner(result, powerShellRequest);
             using var manifest =
                 JsonDocument.Parse(
                     result.OutputManifestJson);
@@ -385,7 +388,7 @@ public sealed class WindowsWorkflowActionAdapter
                         outputs
                     }));
         }
-        catch (JsonException)
+        catch (Exception exception) when (exception is JsonException or ArtimationEvidenceValidationException)
         {
             return Failure(
                 request,

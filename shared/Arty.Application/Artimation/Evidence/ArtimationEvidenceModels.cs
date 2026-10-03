@@ -77,7 +77,7 @@ public sealed class ArtimationEvidenceValidationException
     public string Code { get; }
 }
 
-public static class ArtimationEvidenceRules
+public static partial class ArtimationEvidenceRules
 {
     public const int MaximumOutputs = 50;
 

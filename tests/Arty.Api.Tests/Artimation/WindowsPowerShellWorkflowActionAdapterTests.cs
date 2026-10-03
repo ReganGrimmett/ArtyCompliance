@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Arty.Application.Artimation.Scripts;
@@ -119,6 +120,29 @@ public sealed class WindowsPowerShellWorkflowActionAdapterTests
             result.FailureCode);
     }
 
+    [Theory]
+    [InlineData("assessment")]
+    [InlineData("content")]
+    [InlineData("file")]
+    [InlineData("manifest")]
+    public async Task Untrusted_published_result_cannot_complete_native_action(string corruption)
+    {
+        var native = Request();
+        var valid = SuccessResult(native);
+        var bad = corruption switch
+        {
+            "assessment" => valid with { AssessmentId = Guid.NewGuid() },
+            "content" => valid with { Outputs = [valid.Outputs[0] with { Content = [1, 2, 3] }] },
+            "file" => valid with { Outputs = [valid.Outputs[0] with { FileName = "different.csv" }] },
+            "manifest" => valid with { OutputManifestJson = """{"outputs":[],"unexpected":"untrusted-marker"}""" },
+            _ => throw new InvalidOperationException()
+        };
+        var result = await new WindowsWorkflowActionAdapter(new FakeRunner(bad))
+            .ExecuteAsync(native, Guid.NewGuid());
+        Assert.False(result.Succeeded);
+        Assert.DoesNotContain("untrusted-marker", result.FailureMessage);
+        Assert.Equal("{}", result.OutputsJson);
+    }
     private static ArtimationNativeActionRequest
         Request()
     {
@@ -146,7 +170,7 @@ public sealed class WindowsPowerShellWorkflowActionAdapterTests
                 Convert.ToBase64String(
                     Encoding.UTF8.GetBytes(
                         "param([string]$Name)`n")),
-                Hash('b'),
+                Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("param([string]$Name)`n"))).ToLowerInvariant(),
                 ArtimationScriptRuntimeEngines
                     .WindowsPowerShell51,
                 new[]
@@ -216,7 +240,7 @@ public sealed class WindowsPowerShellWorkflowActionAdapterTests
                 "Entra_Users.csv",
                 "text/csv",
                 bytes,
-                Hash('d'));
+                Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant());
 
         var manifest =
             JsonSerializer.Serialize(

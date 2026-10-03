@@ -1,3 +1,4 @@
+using Arty.Application.Artimation.Windows;
 using System.Security.Cryptography;
 using System.Text;
 using Arty.Api.Data.Tenant;
@@ -13,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Tests.Artimation;
 
-public sealed class
+public sealed partial class
     ArtimationEvidenceMaterializationTenantServiceTests
 {
     private static readonly byte[] EvidenceBytes =
@@ -536,16 +537,19 @@ public sealed class
             string jobState =
                 ArtimationJobStates.Succeeded,
             bool includeResolvedMapping =
-                true)
+                true,
+            TenantDbContext? existingDb = null,
+            DefinitionActorContext? existingActor = null,
+            WindowsPowerShellTestExecutionRequest? scriptRequest = null)
     {
         var db =
-            CreateDb();
+            existingDb ?? CreateDb();
 
         var targetOrganizationId =
-            Guid.NewGuid();
+            scriptRequest?.TargetOrganizationId ?? Guid.NewGuid();
 
         var userId =
-            Guid.NewGuid();
+            existingActor?.UserId ?? Guid.NewGuid();
 
         var actor =
             new DefinitionActorContext(
@@ -780,10 +784,20 @@ public sealed class
                 artimationVersionId,
                 mappingFingerprint);
 
+        if (scriptRequest is not null)
+        {
+            binding.RunnerType = ArtimationRunnerTypes.Windows;
+            binding.ConnectionId = scriptRequest.ConnectionId;
+            binding.ConnectionVersionId = scriptRequest.ConnectionVersionId;
+            binding.ConnectionFingerprint = scriptRequest.ConnectionFingerprint;
+        }
+
         var execution =
             NewExecution(
                 binding,
                 jobState);
+        if (scriptRequest is not null)
+            execution.Attempt.RunnerInstanceId = scriptRequest.RunnerInstanceId;
 
         db.Assessments.Add(
             assessment);
@@ -1258,6 +1272,16 @@ public sealed class
             _sessions =
                 new();
 
+        private readonly Dictionary<Guid, byte[]> _uploadedBytes = new();
+
+        public void UploadBytes(Guid uploadSessionId, Guid targetOrganizationId, byte[] bytes)
+        {
+            var session = _sessions[uploadSessionId];
+            Assert.Equal(session.OrganizationId, targetOrganizationId);
+            Assert.Equal(session.ExpectedBytes, bytes.LongLength);
+            Assert.Equal(session.ExpectedSha256, Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant());
+            _uploadedBytes.Add(uploadSessionId, bytes.ToArray());
+        }
         public Task<ArtifactObjectStorageSession>
             BeginAsync(
                 ArtifactObjectStorageSessionRequest request,
@@ -1298,6 +1322,16 @@ public sealed class
             {
                 throw new InvalidOperationException(
                     "Storage session was not initialized.");
+            }
+
+            Assert.Equal(session.OrganizationId, request.OrganizationId);
+            Assert.Equal(session.StorageObjectKey, request.StorageObjectKey);
+            if (_uploadedBytes.TryGetValue(request.UploadSessionId, out var bytes))
+            {
+                Assert.Equal(bytes.LongLength, request.Parts.Sum(x => x.Bytes));
+                return Task.FromResult(new ArtifactStoredObjectInfo(
+                    request.StorageObjectKey, bytes.LongLength,
+                    Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant()));
             }
 
             return Task.FromResult(

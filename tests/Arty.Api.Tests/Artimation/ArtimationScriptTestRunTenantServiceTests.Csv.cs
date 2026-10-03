@@ -71,6 +71,8 @@ public sealed partial class ArtimationScriptTestRunTenantServiceTests
                 published.ScriptDefinitionId, published.ScriptVersionId, fixture.Actor);
             Assert.Equal(CsvScript, source.Content);
             Assert.Equal(lease.Request.ScriptContentSha256, published.ContentSha256);
+            await ArtimationEvidenceMaterializationTenantServiceTests.AssertPublishedCsvMaterializationAsync(
+                fixture.TenantDb, fixture.Actor, lease.Request, source, runner, output.Content);
         }
         finally
         {

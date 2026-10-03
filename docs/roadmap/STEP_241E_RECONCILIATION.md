@@ -9,15 +9,15 @@ all five safety tags were present. No completed architecture discovery was repea
 | Requirement | Authoritative implementation / tests | Remaining acceptance |
 | --- | --- | --- |
 | Script Library and draft/version lifecycle | ArtimationScriptEndpoints, ArtimationScriptTenantService; ScriptTenantServiceTests and ScriptEndpointContractTests | Library GUI belongs to Step 241K. |
-| Validation and publication | ArtimationScriptRules; validation/test snapshots and PublishAsync; ScriptRulesTests and ScriptTenantServiceTests | Exercise the real runner result through publication in the CSV integration scenario. |
-| Immutable versions and content hash | ArtimationScriptContentProtector, TenantDbContext.ArtimationScriptHistory, published source resolver; persistence/content/runtime-source tests | Preserve exact version references through end-to-end evidence acceptance. |
-| Parameters and output definitions | ArtimationScriptContracts, ArtimationPowerShellActionBindingRules; binding and rules tests | Entra CSV scenario across the complete runtime path. |
+| Validation and publication | ArtimationScriptRules; validation/test snapshots and PublishAsync; ScriptRulesTests and ScriptTenantServiceTests | Real draft execution and exact-source publication validated by the CSV integration scenario. |
+| Immutable versions and content hash | ArtimationScriptContentProtector, TenantDbContext.ArtimationScriptHistory, published source resolver; persistence/content/runtime-source tests | Published execution version/hash provenance retained through the CSV evidence acceptance. |
+| Parameters and output definitions | ArtimationScriptContracts, ArtimationPowerShellActionBindingRules; binding and rules tests | Synthetic Entra CSV crosses the real process, publication and tenant materialization services. |
 | Governed Windows execution | SafeWindowsRunner, GovernedPowerShellSandbox, WindowsWorkflowActionAdapter; execution, sandbox and adapter tests | Production worker transport is explicitly deferred to Step 241G by the script-test service. |
 | Isolated workspace | WindowsProcessJob, sandbox, production identity/firewall/destination guards; sandbox/isolation tests | Deployed production isolation acceptance remains a Step 241M gate. Test-only permissive guards are not production isolation evidence. |
 | Cancellation and timeout | Durable test-run queue/cancel/recovery and runner process cancellation | Reconciliation found missing completion lease/deadline checks and unbounded heartbeat renewal; repaired in the lease-authority batch. |
-| Output manifest | Sandbox output capture and hash; typed test-manifest validation | Unexpected/duplicate fields and mismatched typed metadata now reject before persistence; full CSV byte-integrity acceptance remains. |
+| Output manifest | Sandbox output capture and hash; typed test-manifest validation | Unexpected/duplicate fields and mismatched typed metadata reject; CSV byte/hash integrity validated through quarantine. |
 | Safe logging | Sandbox stream redaction and bounded diagnostics; secret resolver/runtime binder tests | Validate that untrusted runner metadata cannot persist script content or secret material. |
-| Entra Users CSV end-to-end | Existing isolated tests use Entra_Users.csv, synthetic manifests, and separate binder/runner/materialization fixtures | NOT COMPLETE: no single test yet demonstrates the entire collection-to-evidence chain, and no live authorized Entra collection is claimed. |
+| Entra Users CSV end-to-end | Existing isolated tests use Entra_Users.csv, synthetic manifests, and separate binder/runner/materialization fixtures | Synthetic lifecycle-to-quarantine/Assessment chain validated; admission is seeded, storage is a byte-verifying test adapter, isolation is test-only. Live Graph, authenticated transport and deployed acceptance remain G/H/M gates. |
 
 The remaining work is not a replacement subsystem. Reuse the existing script
 lifecycle, runner, tenant dispatcher, evidence materialization and authority rules.
@@ -96,3 +96,34 @@ Windows results but has no PowerShell-result conversion. Bridge published
 PowerShell output bytes into the existing evidence materialization contract and
 validate Assessment association; keep draft previews ineligible for evidence.
 Authenticated runner transport remains a Step 241G dependency.
+
+## Published PowerShell evidence bridge batch
+
+The existing evidence conversion layer now accepts published PowerShell results
+against an exact server-admitted request. It verifies execution, actor/target,
+Assessment, Recipe, runner/machine, Connection and immutable Script identities,
+timestamps, declared output cardinality/type/name, byte limits, hashes, typed
+JSON, and strict manifest equivalence. Payloads own copied verified bytes and
+contain fixed provenance; console output and arbitrary runner metadata are not
+copied into evidence metadata. Draft result types have no evidence entry point.
+
+Windows workflow completion invokes the same validation before accepting output
+metadata. Assessment identity is now included in its session mismatch check.
+
+The CSV integration continues after publication into a second, published
+PowerShell process, then existing target-owned materialization, byte-verifying
+test storage, quarantine, pending malware scan and Assessment requirement/control
+association. A wrong-target job lookup fails without extra materialization.
+This is an in-process acceptance with seeded admitted job state; it does not
+claim live Graph, production isolation, authenticated transport or automatic
+production upload delivery. Those remain explicit G/H/M acceptance work.
+
+Validation: 45 added cases cover evidence provenance/integrity and native action
+tampering; the existing CSV acceptance was extended. Targeted tests 102/102,
+all Artimation API tests 463/463 and Application tests 225/225 passed.
+The full solution build passed; both EF contexts report no model drift.
+No schema change, migration or database update.
+
+A local API process locked the normal Debug outputs. Validation used the
+isolated .arty-work/step241-powershell-evidence/artifacts directory so that API
+was not stopped or restarted. Exact diagnostics and results remain local.
