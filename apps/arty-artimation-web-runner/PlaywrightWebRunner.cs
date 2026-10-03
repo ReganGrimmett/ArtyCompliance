@@ -239,6 +239,11 @@ public sealed class PlaywrightWebRunner
                 outputs,
                 capturedFiles);
         }
+        catch (WebRunnerOutputValidationException)
+        {
+            return Failure(request, startedAtUtc, DateTime.UtcNow, WebRunnerFailureCodes.OutputValidationFailed,
+                "Captured browser output violates its governed shape or size contract.", outputs, capturedFiles);
+        }
         catch (PlaywrightException exception)
         {
             return Failure(
@@ -369,6 +374,10 @@ public sealed class PlaywrightWebRunner
 
                 break;
             }
+
+            case WebRunnerStepKind.ExtractTable:
+                outputs.Add(step.OutputKey!, await PlaywrightTableCapture.CaptureAsync(page, step, cancellationToken));
+                break;
 
             case WebRunnerStepKind.ExtractText:
             {

@@ -15,7 +15,8 @@ public enum WebRunnerStepKind
     Keyboard = 11,
     Hover = 12,
     DoubleClick = 13,
-    WaitForLoadState = 14
+    WaitForLoadState = 14,
+    ExtractTable = 15
 }
 
 public sealed record WebRunnerStep(
@@ -29,7 +30,10 @@ public sealed record WebRunnerStep(
     string? FileName = null,
     bool FullPage = true,
     int? TimeoutMilliseconds = null,
-    string? WaitState = null);
+    string? WaitState = null,
+    int? MaximumRows = null,
+    int? MaximumColumns = null,
+    int? MaximumOutputBytes = null);
 
 public sealed record WebRunnerExecutionRequest(
     Guid ExecutionId,
@@ -77,6 +81,8 @@ public interface IWebRunner
 
 public static class WebRunnerFailureCodes
 {
+    public const string OutputValidationFailed = "artimation.web_runner.output_validation_failed";
+
     public const string Timeout =
         "artimation.web_runner.timeout";
 

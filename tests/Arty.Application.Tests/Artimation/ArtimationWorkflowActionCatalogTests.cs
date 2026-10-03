@@ -95,6 +95,7 @@ public sealed class ArtimationWorkflowActionCatalogTests
                 "browser.click",
                 "browser.double-click",
                 "browser.extract-attribute",
+                "browser.extract-table",
                 "browser.extract-text",
                 "browser.fill",
                 "browser.hover",

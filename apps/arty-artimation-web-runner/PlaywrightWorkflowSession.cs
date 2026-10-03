@@ -221,6 +221,11 @@ public sealed class PlaywrightWorkflowSession
                     .DeadlineExceeded,
                 "Browser action exceeded its bounded execution deadline.");
         }
+        catch (WebRunnerOutputValidationException)
+        {
+            return Failure(request, WebRunnerFailureCodes.OutputValidationFailed,
+                "Captured browser output violates its governed shape or size contract.");
+        }
         catch (WebRunnerValidationException)
         {
             return Failure(request, ArtimationNativeActionFailureCodes.ExecutionFailed,
@@ -496,6 +501,14 @@ public sealed class PlaywrightWorkflowSession
                     .WaitAsync(
                         cancellationToken);
                 return "{}";
+
+            case "browser.extract-table":
+            {
+                var json = await PlaywrightTableCapture.CaptureAsync(page,
+                    WebRunnerTableRules.FromWorkflowInputs(inputs), cancellationToken);
+                using var table = JsonDocument.Parse(json);
+                return Canonical(new { table = table.RootElement.Clone() });
+            }
 
             case "browser.extract-text":
             {

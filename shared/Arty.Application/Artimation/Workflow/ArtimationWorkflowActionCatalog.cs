@@ -527,6 +527,12 @@ public static class ArtimationWorkflowActionCatalog
         actions.Add(ReadyBrowser("browser.wait-state", "Wait for Selector State",
             ArtimationWorkflowActionRiskClassifications.ReadOnly,
             Inputs(Text("selector", true, 2000), Text("state", true, 32)), NoOutputs()));
+        actions.Add(ReadyBrowser("browser.extract-table", "Extract HTML Table",
+            ArtimationWorkflowActionRiskClassifications.ReadOnly,
+            Inputs(Text("selector", true, 2000), Text("outputKey", true, 128),
+                Integer("maxRows", false, 1, 1000), Integer("maxColumns", false, 1, 50),
+                Integer("maxBytes", false, 256, 60000)),
+            Outputs(Output("table", ArtimationWorkflowActionValueTypes.Json, true))));
         actions.Add(ReadyBrowser("browser.wait-load", "Wait for Page Load",
             ArtimationWorkflowActionRiskClassifications.ReadOnly,
             Inputs(Text("state", false, 32)), NoOutputs()));
@@ -545,7 +551,6 @@ public static class ArtimationWorkflowActionCatalog
             {
                 ("browser.download", "Download"),
                 ("browser.upload", "Approved Upload"),
-                ("browser.extract-table", "Extract Table"),
                 ("browser.paginate", "Pagination")
             })
         {

@@ -324,6 +324,11 @@ public static class WebRunnerRules
                     fileNames);
                 break;
 
+            case WebRunnerStepKind.ExtractTable:
+                WebRunnerTableRules.ValidateDefinition(step);
+                ValidateOutputKey(step.OutputKey, index, outputKeys);
+                break;
+
             case WebRunnerStepKind.ExtractText:
                 RequireSelector(
                     step.Selector,

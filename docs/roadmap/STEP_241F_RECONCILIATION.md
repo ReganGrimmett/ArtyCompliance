@@ -44,3 +44,30 @@ downloads or treat browser metadata as upload authority.
 Reference-image infrastructure and Visual Recorder backend/runtime contracts
 remain unfinished F work. Production orchestration and automatic evidence
 delivery remain G/H integration work. Continue F before moving to G.
+
+## Bounded HTML table extraction batch
+
+browser.extract-table now publishes a structured JSON table contract. Both
+existing runners use one fixed DOM reader with limits of 1,000 rows, 50 columns,
+8,192 characters per cell and 60,000 output bytes; authored limits may be smaller.
+Explicit null or omitted optional limits preserve those bounded defaults.
+The engine accepts rectangular HTML tables with one optional header row,
+retains data when an empty thead exists, and generates column labels when needed.
+Merged cells, ragged rows, non-table targets and all overflow reject the capture
+without partial output or untrusted cell content in diagnostics.
+
+The browser response is independently checked for exact columns/rows shape,
+string cells, declared cardinality, cell size and canonical UTF-8 byte size.
+The native result uses the existing governed JSON output contract; it grants no
+binary upload or evidence-storage authority. Legacy collection retains the exact
+canonical table JSON as a structured output for its existing evidence adapter.
+
+Forty-five added behavior cases cover publication bounds, scoped bound references,
+null/default compatibility, independent untrusted-shape rejection, both actual
+Chromium paths, Unicode/quotes/multiline cells, headerless tables and overflow.
+Validation: Artimation API 573/573 and Application 263/263 passed; no failures
+or skips. Solution build passed with zero warnings/errors. No model/schema change
+or migration. git diff --check passed.
+
+Next unfinished F batch: governed download admission and isolated bounded file
+capture. Reference images and Visual Recorder contracts remain after that.
