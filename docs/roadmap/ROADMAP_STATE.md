@@ -67,34 +67,34 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 3 October 2026
 
-Step 241E output-manifest retention — COMPLETE as a logical batch.
+Step 241E sealed-draft runner integration and CSV lifecycle — COMPLETE as a logical batch.
 Step 241E and Step 241 overall remain IN PROGRESS.
 
-Implementation commit: c64aed6efa68077aa8aadecf937130f8d0a9a7ed.
+Implementation commit: 6a4a80c83b8be6f5ada416c5f10d9f28d5735c4c.
 Branch: feature/tenant-foundation; implementation push verified against origin.
 
-- Reject undeclared/duplicate manifest fields before immutable test-snapshot persistence.
-- Validate file name and content type against the runtime contract for every output kind.
-- Keep rejection messages free of untrusted property names and values.
-- Add 12 negative cases; valid JSON/metadata manifests remain accepted.
+- Execute sealed draft tests through the same governed process and isolation engine as published scripts, preserving distinct test identities.
+- Run a real Windows PowerShell CSV process using synthetic Entra-shaped rows, then complete the durable test and publish the exact source.
+- Verify Unicode/CSV bytes and hashes, fail-closed isolation, invalid bindings, concurrent target separation, timeout and cancellation.
+- Repair cancellation workspace cleanup after process and isolation disposal.
 
-Validation: affected script/PowerShell tests 102/102; complete Artimation
-regression API 407/407 and Application 225/225; zero failures or skips.
+Validation: full backend regression API 3,840/3,840 and Application 231/231;
+targeted script/PowerShell tests 113/113; zero failures or skips.
 Solution build passed. Both EF contexts report no migration drift; no model
 change, migration, or database update. git diff --check passed.
-No frontend/browser changes or validation are claimed for this batch.
+No frontend/browser changes, live Graph access or production isolation acceptance
+are claimed for this batch; the integration uses a test-only isolation guard.
 
-Previous complete backend regression: API 3,817/3,817 and Application 231/231
-at lease-authority implementation 9eaf62f91a9463a6faa5bdacbf5b34934e84a051.
-That batch also installed permanent AGENTS.md live progress reporting.
-The full API suite was not rerun for this narrow manifest batch.
+Previous batches installed permanent AGENTS.md live progress reporting,
+lease-authority checks and strict manifest retention. Local operational status
+is maintained in ignored .arty-work/agent-progress.md.
 
 Working-tree state after implementation push: no uncommitted agent implementation;
 ten user-confirmed historical inspection-file deletions remain unstaged and are
 preserved outside agent commits. Safety tags remain untouched.
-Local operational progress is maintained in ignored .arty-work/agent-progress.md.
 
-Exact next objective: exercise the Entra Users CSV integration path through the
-existing sealed-draft lifecycle, runner, publication and evidence services, and
-reconcile remaining safe diagnostic retention. Runner-authenticated transport
-and live deployment acceptance remain explicit later-phase dependencies.
+Exact next objective: bridge published PowerShell output bytes into the existing
+evidence materialization contract and validate Assessment association. Draft
+preview results must remain ineligible for evidence. Reconcile remaining safe
+diagnostic retention; authenticated runner transport and live deployment
+acceptance remain explicit later-phase dependencies.
