@@ -67,34 +67,39 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 3 October 2026
 
-Step 241E sealed-draft runner integration and CSV lifecycle — COMPLETE as a logical batch.
+Step 241E published PowerShell evidence bridge — COMPLETE as a logical batch.
 Step 241E and Step 241 overall remain IN PROGRESS.
 
-Implementation commit: 6a4a80c83b8be6f5ada416c5f10d9f28d5735c4c.
+Implementation commit: de792c1891ed072e8fc8faf2633d7cb6d4d31ce9.
 Branch: feature/tenant-foundation; implementation push verified against origin.
 
-- Execute sealed draft tests through the same governed process and isolation engine as published scripts, preserving distinct test identities.
-- Run a real Windows PowerShell CSV process using synthetic Entra-shaped rows, then complete the durable test and publish the exact source.
-- Verify Unicode/CSV bytes and hashes, fail-closed isolation, invalid bindings, concurrent target separation, timeout and cancellation.
-- Repair cancellation workspace cleanup after process and isolation disposal.
+- Verify published execution identities, output contracts, copied bytes/hashes,
+  typed content and strict manifests before evidence conversion.
+- Enforce that validation in Windows workflow completion; include Assessment identity.
+- Extend the real CSV process lifecycle through publication, published execution,
+  byte-verifying test storage, quarantine and Assessment requirement/control mapping.
+- Add 45 result/provenance/manifest/native-action cases, including cross-target rejection.
 
-Validation: full backend regression API 3,840/3,840 and Application 231/231;
-targeted script/PowerShell tests 113/113; zero failures or skips.
-Solution build passed. Both EF contexts report no migration drift; no model
-change, migration, or database update. git diff --check passed.
-No frontend/browser changes, live Graph access or production isolation acceptance
-are claimed for this batch; the integration uses a test-only isolation guard.
+Validation: targeted 102/102; complete Artimation API regression 463/463 and
+Application regression 225/225; zero failures or skips. Full solution build passed.
+Both EF contexts report no model drift; no schema change, migration or database
+update. git diff --check passed. No frontend/browser validation is claimed.
 
-Previous batches installed permanent AGENTS.md live progress reporting,
-lease-authority checks and strict manifest retention. Local operational status
-is maintained in ignored .arty-work/agent-progress.md.
+Validation used isolated .arty-work/step241-powershell-evidence/artifacts outputs
+because a running local API held the default Debug DLLs. The API was not stopped.
+The CSV acceptance uses synthetic rows, a test-only isolation guard, seeded job
+admission and byte-verifying test storage. Live Graph, authenticated transport and
+automatic production delivery remain G/H/M acceptance work.
+
+Previous full backend regression: API 3,840/3,840 and Application 231/231 at
+6a4a80c83b8be6f5ada416c5f10d9f28d5735c4c. This evidence batch used the affected
+Artimation subsystem regression. Permanent AGENTS.md live progress reporting
+remains active in ignored .arty-work/agent-progress.md.
 
 Working-tree state after implementation push: no uncommitted agent implementation;
 ten user-confirmed historical inspection-file deletions remain unstaged and are
 preserved outside agent commits. Safety tags remain untouched.
 
-Exact next objective: bridge published PowerShell output bytes into the existing
-evidence materialization contract and validate Assessment association. Draft
-preview results must remain ineligible for evidence. Reconcile remaining safe
-diagnostic retention; authenticated runner transport and live deployment
-acceptance remain explicit later-phase dependencies.
+Exact next objective: close the remaining safe diagnostic retention boundary
+for governed script tests, reconcile E capability acceptance, then proceed to
+Step 241F Web Runner expansion while retaining explicit G/H/M integration gates.
