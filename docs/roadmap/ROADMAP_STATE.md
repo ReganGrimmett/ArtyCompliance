@@ -64,3 +64,32 @@ Working-tree state
 Exact next unfinished roadmap objective
 
 Keep updates concise and factual.
+
+## Latest Validated Batch — 3 October 2026
+
+Step 241E test-run lease authority — COMPLETE as a logical batch.
+Step 241E and Step 241 overall remain IN PROGRESS.
+
+Implementation commit: 9eaf62f91a9463a6faa5bdacbf5b34934e84a051.
+Branch: feature/tenant-foundation; implementation push verified against origin.
+
+- Reject test completion after lease expiry, timeout, lost capacity, or changed/ineligible runner authority.
+- Cap test heartbeat renewal at the execution deadline.
+- Add 29 negative/replay/recovery cases, including explicit cross-target requests.
+- Install permanent AGENTS.md live progress rules; .arty-work/agent-progress.md is ignored operational state.
+- Reconcile remaining E requirements in STEP_241E_RECONCILIATION.md.
+
+Validation: API 3,817/3,817; Application 231/231; targeted script orchestration
+35/35; zero failures or skips. Solution build passed with 0 errors and 61
+existing warnings. TenantDbContext and ArtyDbContext report no migration drift.
+No model change, new migration, or database update. Frontend/browser validation
+is not claimed for this backend-only batch. git diff --check passed.
+
+Working-tree state after implementation push: no uncommitted agent implementation;
+ten user-confirmed historical inspection-file deletions remain unstaged and are
+preserved outside this batch. Protected safety tags were not modified.
+
+Exact next objective: harden Step 241E output-manifest retention against
+undeclared/ambiguous metadata, then exercise the Entra Users CSV integration
+path using the existing lifecycle, runner and evidence services. Runner transport
+and live deployment acceptance remain explicit later-phase dependencies.
