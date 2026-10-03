@@ -791,6 +791,22 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Artimation.ArtimationDispatcherTenantService>();
 
+builder.Services.AddSingleton<TimeProvider>(
+    TimeProvider.System);
+
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Artimation.ArtimationInvocationJournalTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Artimation.IArtimationReviewCapacityLeaseReleaser,
+    Arty.Api.Services.Artimation.ArtimationReviewCapacityLeaseReleaser>();
+
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Artimation.ArtimationHumanReviewRuntimeTenantService>();
+
+builder.Services.AddScoped<
+    Arty.Api.Data.Tenant.Artimation.ArtimationWorkflowExecutionTenantService>();
+
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
@@ -2375,6 +2391,9 @@ Arty.Api.Endpoints.AssessmentExecutionEndpoints
 app.MapDashboardEndpoints();
 Arty.Api.Endpoints.ArtimationJobEndpoints
     .MapArtimationJobEndpoints(app);
+
+Arty.Api.Endpoints.ArtimationHumanReviewEndpoints
+    .MapArtimationHumanReviewEndpoints(app);
 
 app.MapArtimationEvidenceEndpoints();
 

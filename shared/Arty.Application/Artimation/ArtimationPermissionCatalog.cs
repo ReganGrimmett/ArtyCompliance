@@ -173,6 +173,31 @@ public static class ArtimationPermissionCatalog
                     P.Runs.Rerun,
                     P.Runs.View),
 
+                // STEP241D5EC_REVIEW_PERMISSION_CATALOG
+                Define(
+                    P.HumanReview.View,
+                    "Human Review",
+                    "View human-review requests and decisions",
+                    P.HumanReview.View,
+                    P.Runs.View),
+
+                Define(
+                    P.HumanReview.Continue,
+                    "Human Review",
+                    "Continue eligible workflows after human review",
+                    P.HumanReview.Continue,
+                    P.HumanReview.View,
+                    P.Runs.View,
+                    P.Collection.Collect),
+
+                Define(
+                    P.HumanReview.Reject,
+                    "Human Review",
+                    "Reject pending human reviews",
+                    P.HumanReview.Reject,
+                    P.HumanReview.View,
+                    P.Runs.View),
+
                 Define(
                     P.Evidence.View,
                     "Evidence",
@@ -273,6 +298,17 @@ public static class ArtimationPermissionCatalog
                     P.Schedule.Manage,
                     P.Schedule.Pause,
                     P.Schedule.Resume),
+
+                // Metadata only; no role assignment or legacy backfill.
+                Bundle(
+                    "human-reviewer",
+                    "Artimation Human Reviewer",
+                    "Review and decide eligible suspended workflows without approving evidence or administering runners.",
+                    P.Runs.View,
+                    P.HumanReview.View,
+                    P.HumanReview.Continue,
+                    P.HumanReview.Reject,
+                    P.Collection.Collect),
 
                 Bundle(
                     "runner-admin",

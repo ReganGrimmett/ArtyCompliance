@@ -1,6 +1,7 @@
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Application.Artimation;
 using Arty.Application.Artimation.Orchestration;
+using Arty.Application.Artimation.Workflow;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 
@@ -108,6 +109,15 @@ public sealed class ArtimationJobTenantService
                 exception.Message);
         }
 
+        var executablePlan =
+            RequireExecutablePlan(
+                binding);
+
+        var runtimeContext =
+            ResolveRuntimeContext(
+                executablePlan,
+                command);
+
         var existingByKey =
             await db.ArtimationJobs
                 .AsNoTracking()
@@ -129,7 +139,12 @@ public sealed class ArtimationJobTenantService
                 existingByKey.RetryBaseDelaySeconds ==
                     policy.RetryBaseDelaySeconds &&
                 existingByKey.TimeoutSeconds ==
-                    policy.TimeoutSeconds)
+                    policy.TimeoutSeconds &&
+                string.Equals(
+                    existingByKey.RuntimeContextFingerprint,
+                    runtimeContext
+                        ?.RuntimeContextFingerprint,
+                    StringComparison.Ordinal))
             {
                 return State(existingByKey);
             }
@@ -177,6 +192,29 @@ public sealed class ArtimationJobTenantService
                     idempotencyKey,
                 BindingFingerprint =
                     binding.BindingFingerprint,
+                                ExecutablePlanSchemaVersion =
+                    executablePlan.PlanSchemaVersion,
+                ExecutablePlanJson =
+                    binding.ExecutablePlanJson,
+                ExecutablePlanFingerprint =
+                    executablePlan.Fingerprint,
+                WorkflowCompatibilityMode =
+                    executablePlan.CompatibilityMode,
+                SchedulingContractVersion =
+                    runtimeContext
+                        ?.SchedulingContractVersion,
+                SchedulingLimitsJson =
+                    runtimeContext
+                        ?.SchedulingLimitsJson,
+                InitialVariablesJson =
+                    runtimeContext
+                        ?.InitialVariablesJson,
+                ExecutionContractFingerprint =
+                    runtimeContext
+                        ?.ExecutionContractFingerprint,
+                RuntimeContextFingerprint =
+                    runtimeContext
+                        ?.RuntimeContextFingerprint,
                 RunnerType =
                     binding.RunnerType,
                 CloudEnvironment =
@@ -202,6 +240,40 @@ public sealed class ArtimationJobTenantService
             };
 
         db.ArtimationJobs.Add(job);
+        foreach (var node in executablePlan.Nodes)
+        {
+            db.ArtimationJobNodeStates.Add(
+                new ArtimationJobNodeState
+                {
+                    JobId =
+                        job.Id,
+                    NodeId =
+                        node.Id,
+                    NodeType =
+                        node.Type,
+                    State =
+                        string.Equals(
+                            node.Id,
+                            executablePlan.EntryNodeId,
+                            StringComparison.Ordinal)
+                            ? ArtimationWorkflowNodeStates.Ready
+                            : ArtimationWorkflowNodeStates.Pending,
+                    ExecutionCount =
+                        0,
+                    RetryCount =
+                        0,
+                    IterationCount =
+                        0,
+                    CheckpointJson =
+                        "{}",
+                    CreatedAtUtc =
+                        now,
+                    UpdatedAtUtc =
+                        now,
+                    ConcurrencyToken =
+                        Guid.NewGuid()
+                });
+        }
 
         db.ArtimationJobTransitions.Add(
             new ArtimationJobTransition
@@ -356,6 +428,18 @@ public sealed class ArtimationJobTenantService
                 StatusCodes.Status404NotFound,
                 "artimation.job.not_found",
                 "Artimation job was not found.");
+        }
+
+        if (
+            string.Equals(
+                job.State,
+                ArtimationJobStates.ReviewPending,
+                StringComparison.Ordinal))
+        {
+            throw new ArtimationJobTenantException(
+                StatusCodes.Status409Conflict,
+                "artimation.job.review_pending_requires_review_cancel",
+                "A ReviewPending Artimation job must be cancelled through its governed human-review disposition.");
         }
 
         if (
@@ -517,6 +601,136 @@ public sealed class ArtimationJobTenantService
                 OccurredAtUtc =
                     nowUtc
             });
+    }
+
+    private static ArtimationExecutablePlan
+        RequireExecutablePlan(
+            ArtimationExecutionBinding binding)
+    {
+        if (
+            !binding.ExecutablePlanSchemaVersion.HasValue ||
+            string.IsNullOrWhiteSpace(
+                binding.ExecutablePlanJson) ||
+            string.IsNullOrWhiteSpace(
+                binding.ExecutablePlanFingerprint) ||
+            string.IsNullOrWhiteSpace(
+                binding.WorkflowCompatibilityMode))
+        {
+            throw new ArtimationJobTenantException(
+                StatusCodes.Status409Conflict,
+                "artimation.job.plan.required",
+                "Execution binding does not contain a validated executable plan.");
+        }
+
+        ArtimationExecutablePlan executablePlan;
+
+        try
+        {
+            executablePlan =
+                ArtimationWorkflowCompiler
+                    .ValidateCompiledPlan(
+                        binding.ExecutablePlanJson,
+                        binding.ExecutablePlanFingerprint,
+                        binding.RunnerType,
+                        binding.ServiceType);
+        }
+        catch (
+            ArtimationValidationException exception)
+        {
+            throw new ArtimationJobTenantException(
+                StatusCodes.Status409Conflict,
+                "artimation.job.plan.invalid",
+                exception.Message);
+        }
+
+        if (
+            binding.ExecutablePlanSchemaVersion !=
+                executablePlan.PlanSchemaVersion ||
+            !string.Equals(
+                binding.WorkflowCompatibilityMode,
+                executablePlan.CompatibilityMode,
+                StringComparison.Ordinal))
+        {
+            throw new ArtimationJobTenantException(
+                StatusCodes.Status409Conflict,
+                "artimation.job.plan.metadata_mismatch",
+                "Execution binding executable-plan metadata does not match the verified plan.");
+        }
+
+        return executablePlan;
+    }
+
+    private static ArtimationPinnedRuntimeContext?
+        ResolveRuntimeContext(
+            ArtimationExecutablePlan executablePlan,
+            CreateArtimationJobCommand command)
+    {
+        if (
+            !string.Equals(
+                executablePlan.CompatibilityMode,
+                ArtimationWorkflowCompatibilityModes.TypedGraph,
+                StringComparison.Ordinal))
+        {
+            string variablesJson;
+
+            try
+            {
+                variablesJson =
+                    string.IsNullOrWhiteSpace(
+                        command.InitialVariablesJson)
+                        ? "{}"
+                        : ArtimationFingerprint.CanonicalizeJson(
+                            command.InitialVariablesJson);
+            }
+            catch (Exception exception)
+                when (
+                    exception is
+                        System.Text.Json.JsonException or
+                        ArgumentException)
+            {
+                throw new ArtimationJobTenantException(
+                    StatusCodes.Status400BadRequest,
+                    "artimation.job.runtime_context.invalid",
+                    "Initial scheduling variables must contain valid JSON.");
+            }
+
+            if (
+                command.SchedulingLimits is not null ||
+                !string.Equals(
+                    variablesJson,
+                    "{}",
+                    StringComparison.Ordinal))
+            {
+                throw new ArtimationJobTenantException(
+                    StatusCodes.Status400BadRequest,
+                    "artimation.job.runtime_context.legacy",
+                    "Legacy Artimation jobs do not accept typed scheduling variables or limits.");
+            }
+
+            return null;
+        }
+
+        try
+        {
+            return ArtimationRuntimeContextRules
+                .Pin(
+                    executablePlan,
+                    command.InitialVariablesJson,
+                    command.SchedulingLimits);
+        }
+        catch (
+            Exception exception)
+            when (
+                exception is
+                    ArtimationValidationException or
+                    ArgumentException or
+                    InvalidOperationException)
+        {
+            throw new ArtimationJobTenantException(
+                StatusCodes.Status400BadRequest,
+                "artimation.job.runtime_context.invalid",
+                exception.Message);
+        }
     }
 
     private static void ValidateBindingActor(

@@ -80,6 +80,18 @@ internal static class ArtimationModelConfiguration
                 entity.Property(x => x.RecipeJson)
                     .HasColumnType("jsonb")
                     .IsRequired();
+                entity.Property(
+                        x => x.ExecutablePlanJson)
+                    .HasColumnType("jsonb");
+
+                entity.Property(
+                        x => x.ExecutablePlanFingerprint)
+                    .HasMaxLength(64)
+                    .IsFixedLength();
+
+                entity.Property(
+                        x => x.WorkflowCompatibilityMode)
+                    .HasMaxLength(50);
 
                 entity.Property(
                         x =>
@@ -277,6 +289,18 @@ internal static class ArtimationModelConfiguration
                     .HasMaxLength(64)
                     .IsFixedLength()
                     .IsRequired();
+                entity.Property(
+                        x => x.ExecutablePlanJson)
+                    .HasColumnType("jsonb");
+
+                entity.Property(
+                        x => x.ExecutablePlanFingerprint)
+                    .HasMaxLength(64)
+                    .IsFixedLength();
+
+                entity.Property(
+                        x => x.WorkflowCompatibilityMode)
+                    .HasMaxLength(50);
 
                 entity.Property(x => x.RunnerType)
                     .HasMaxLength(30)

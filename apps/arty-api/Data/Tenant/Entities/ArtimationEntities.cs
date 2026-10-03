@@ -83,6 +83,29 @@ public sealed class ArtimationVersion
 
     public string RecipeJson { get; set; } =
         "{}";
+    public int? ExecutablePlanSchemaVersion
+    {
+        get;
+        set;
+    }
+
+    public string? ExecutablePlanJson
+    {
+        get;
+        set;
+    }
+
+    public string? ExecutablePlanFingerprint
+    {
+        get;
+        set;
+    }
+
+    public string? WorkflowCompatibilityMode
+    {
+        get;
+        set;
+    }
 
     public string SupportedCloudEnvironmentsJson
     {
@@ -295,6 +318,29 @@ public sealed class ArtimationExecutionBinding
 
     public string RecipeFingerprint { get; set; } =
         string.Empty;
+    public int? ExecutablePlanSchemaVersion
+    {
+        get;
+        set;
+    }
+
+    public string? ExecutablePlanJson
+    {
+        get;
+        set;
+    }
+
+    public string? ExecutablePlanFingerprint
+    {
+        get;
+        set;
+    }
+
+    public string? WorkflowCompatibilityMode
+    {
+        get;
+        set;
+    }
 
     public string RunnerType { get; set; } =
         string.Empty;

@@ -1,4 +1,5 @@
 using Arty.Application.Artimation;
+using Arty.Application.Artimation.Workflow;
 
 namespace Arty.Api.Data.Tenant.Artimation;
 
@@ -8,7 +9,17 @@ public sealed record CreateArtimationJobCommand(
     int? MaxAttempts,
     int? RetryBaseDelaySeconds,
     int? TimeoutSeconds,
-    ArtimationActorContext Actor);
+    ArtimationActorContext Actor)
+{
+    public string InitialVariablesJson { get; init; } =
+        "{}";
+
+    public ArtimationSchedulingLimits? SchedulingLimits
+    {
+        get;
+        init;
+    }
+}
 
 public sealed record CancelArtimationJobCommand(
     Guid JobId,

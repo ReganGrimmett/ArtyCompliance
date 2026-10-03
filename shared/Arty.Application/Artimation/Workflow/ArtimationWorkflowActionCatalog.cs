@@ -1,0 +1,900 @@
+using Arty.Application.Security;
+
+namespace Arty.Application.Artimation.Workflow;
+
+public static class ArtimationWorkflowActionCategories
+{
+    public const string Browser = "Browser";
+    public const string Script = "Script";
+    public const string GraphApi = "Microsoft Graph/API";
+    public const string Data = "Data";
+    public const string Validation = "Validation";
+    public const string Logic = "Logic";
+    public const string Evidence = "Evidence";
+
+    public static IReadOnlySet<string> All { get; } =
+        new HashSet<string>(
+            new[]
+            {
+                Browser,
+                Script,
+                GraphApi,
+                Data,
+                Validation,
+                Logic,
+                Evidence
+            },
+            StringComparer.Ordinal);
+}
+
+public static class ArtimationWorkflowActionRiskClassifications
+{
+    public const string ReadOnly = "ReadOnly";
+    public const string Interactive = "Interactive";
+    public const string GovernedExecution = "GovernedExecution";
+    public const string SystemManaged = "SystemManaged";
+
+    public static IReadOnlySet<string> All { get; } =
+        new HashSet<string>(
+            new[]
+            {
+                ReadOnly,
+                Interactive,
+                GovernedExecution,
+                SystemManaged
+            },
+            StringComparer.Ordinal);
+}
+
+public static class ArtimationWorkflowActionValueTypes
+{
+    public const string String = "string";
+    public const string Integer = "integer";
+    public const string Boolean = "boolean";
+    public const string Json = "json";
+    public const string File = "file";
+    public const string Screenshot = "screenshot";
+    public const string Table = "table";
+}
+
+public sealed record ArtimationWorkflowActionInputDescriptor(
+    string Name,
+    string ValueType,
+    bool Required,
+    int? MaximumLength = null,
+    int? MinimumInteger = null,
+    int? MaximumInteger = null);
+
+public sealed record ArtimationWorkflowActionOutputDescriptor(
+    string Name,
+    string ValueType,
+    bool Required);
+
+public sealed record ArtimationWorkflowActionDescriptor(
+    string ActionType,
+    int Version,
+    string Label,
+    string Category,
+    string? RequiredPermission,
+    IReadOnlyList<string> SupportedRunnerTypes,
+    IReadOnlyList<string> ServiceTypePrefixes,
+    string RiskClassification,
+    bool IsAuthorable,
+    bool EnabledForPublication,
+    string? AvailabilityReason,
+    int MaximumTimeoutSeconds,
+    IReadOnlyList<ArtimationWorkflowActionInputDescriptor> Inputs,
+    IReadOnlyList<ArtimationWorkflowActionOutputDescriptor> Outputs);
+
+public static class ArtimationWorkflowActionCatalog
+{
+    public const int CatalogContractVersion = 1;
+
+    private static readonly IReadOnlyList<
+        ArtimationWorkflowActionDescriptor>
+        Catalog =
+            BuildCatalog();
+
+    private static readonly IReadOnlyDictionary<
+        string,
+        ArtimationWorkflowActionDescriptor>
+        ByIdentity =
+            Catalog.ToDictionary(
+                value =>
+                    Identity(
+                        value.ActionType,
+                        value.Version),
+                StringComparer.Ordinal);
+
+    static ArtimationWorkflowActionCatalog()
+    {
+        if (
+            Catalog.Count !=
+            ByIdentity.Count)
+        {
+            throw new InvalidOperationException(
+                "Artimation action catalog contains duplicate action/version identities.");
+        }
+
+        foreach (var action in Catalog)
+        {
+            if (
+                string.IsNullOrWhiteSpace(
+                    action.ActionType) ||
+                action.Version < 1 ||
+                string.IsNullOrWhiteSpace(
+                    action.Label))
+            {
+                throw new InvalidOperationException(
+                    "Artimation action catalog contains an invalid identity.");
+            }
+
+            if (
+                !ArtimationWorkflowActionCategories.All.Contains(
+                    action.Category))
+            {
+                throw new InvalidOperationException(
+                    $"Artimation action '{action.ActionType}' contains an invalid category.");
+            }
+
+            if (
+                !ArtimationWorkflowActionRiskClassifications.All.Contains(
+                    action.RiskClassification))
+            {
+                throw new InvalidOperationException(
+                    $"Artimation action '{action.ActionType}' contains an invalid risk classification.");
+            }
+
+            if (
+                action.MaximumTimeoutSeconds < 1 ||
+                action.MaximumTimeoutSeconds > 600)
+            {
+                throw new InvalidOperationException(
+                    $"Artimation action '{action.ActionType}' contains an invalid timeout limit.");
+            }
+
+            if (
+                action.SupportedRunnerTypes.Count == 0 ||
+                action.SupportedRunnerTypes.Any(
+                    value =>
+                        !ArtimationRunnerTypes.All.Contains(
+                            value)))
+            {
+                throw new InvalidOperationException(
+                    $"Artimation action '{action.ActionType}' contains an invalid runner contract.");
+            }
+
+            if (
+                action.RequiredPermission is not null &&
+                !ArtyPermissions.IsDefined(
+                    action.RequiredPermission))
+            {
+                throw new InvalidOperationException(
+                    $"Artimation action '{action.ActionType}' references an undefined permission.");
+            }
+
+            if (
+                action.EnabledForPublication &&
+                !action.IsAuthorable)
+            {
+                throw new InvalidOperationException(
+                    $"System-managed Artimation action '{action.ActionType}' cannot be publication-enabled.");
+            }
+        }
+    }
+
+    public static IReadOnlyList<
+        ArtimationWorkflowActionDescriptor>
+        All =>
+            Catalog;
+
+    public static bool TryGet(
+        string? actionType,
+        int version,
+        out ArtimationWorkflowActionDescriptor? descriptor)
+    {
+        descriptor =
+            null;
+
+        if (
+            string.IsNullOrWhiteSpace(
+                actionType) ||
+            version < 1)
+        {
+            return false;
+        }
+
+        return ByIdentity.TryGetValue(
+            Identity(
+                actionType.Trim(),
+                version),
+            out descriptor);
+    }
+
+    public static bool IsServiceSupported(
+        ArtimationWorkflowActionDescriptor descriptor,
+        string serviceType)
+    {
+        ArgumentNullException.ThrowIfNull(
+            descriptor);
+
+        if (
+            descriptor.ServiceTypePrefixes.Count ==
+            0)
+        {
+            return true;
+        }
+
+        if (
+            string.IsNullOrWhiteSpace(
+                serviceType))
+        {
+            return false;
+        }
+
+        return descriptor.ServiceTypePrefixes.Any(
+            prefix =>
+                string.Equals(
+                    serviceType,
+                    prefix,
+                    StringComparison.OrdinalIgnoreCase) ||
+                serviceType.StartsWith(
+                    prefix + ".",
+                    StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static IReadOnlyList<
+        ArtimationWorkflowActionDescriptor>
+        BuildCatalog()
+    {
+        var actions =
+            new List<
+                ArtimationWorkflowActionDescriptor>();
+
+        // --------------------------------------------------------
+        // Current Web Runner primitives.
+        // --------------------------------------------------------
+
+        actions.Add(
+            ReadyBrowser(
+                "browser.navigate",
+                "Navigate",
+                ArtimationWorkflowActionRiskClassifications.ReadOnly,
+                Inputs(
+                    Text(
+                        "url",
+                        required: true,
+                        maximumLength: 4096)),
+                NoOutputs()));
+
+        actions.Add(
+            ReadyBrowser(
+                "browser.click",
+                "Click",
+                ArtimationWorkflowActionRiskClassifications.Interactive,
+                Inputs(
+                    Text(
+                        "selector",
+                        required: true,
+                        maximumLength: 2000)),
+                NoOutputs()));
+
+        actions.Add(
+            ReadyBrowser(
+                "browser.fill",
+                "Fill",
+                ArtimationWorkflowActionRiskClassifications.Interactive,
+                Inputs(
+                    Text(
+                        "selector",
+                        required: true,
+                        maximumLength: 2000),
+                    Text(
+                        "value",
+                        required: true,
+                        maximumLength: 16000)),
+                NoOutputs()));
+
+        actions.Add(
+            ReadyBrowser(
+                "browser.wait",
+                "Wait",
+                ArtimationWorkflowActionRiskClassifications.ReadOnly,
+                Inputs(
+                    Text(
+                        "selector",
+                        required: true,
+                        maximumLength: 2000)),
+                NoOutputs()));
+
+        actions.Add(
+            ReadyBrowser(
+                "browser.screenshot",
+                "Screenshot",
+                ArtimationWorkflowActionRiskClassifications.ReadOnly,
+                Inputs(
+                    Text(
+                        "fileName",
+                        required: false,
+                        maximumLength: 260),
+                    Flag(
+                        "fullPage",
+                        required: false)),
+                Outputs(
+                    Output(
+                        "file",
+                        ArtimationWorkflowActionValueTypes.Screenshot,
+                        required: true))));
+
+        actions.Add(
+            ReadyBrowser(
+                "browser.extract-text",
+                "Extract Text",
+                ArtimationWorkflowActionRiskClassifications.ReadOnly,
+                Inputs(
+                    Text(
+                        "selector",
+                        required: true,
+                        maximumLength: 2000),
+                    Text(
+                        "outputKey",
+                        required: true,
+                        maximumLength: 128)),
+                Outputs(
+                    Output(
+                        "value",
+                        ArtimationWorkflowActionValueTypes.String,
+                        required: true))));
+
+        actions.Add(
+            ReadyBrowser(
+                "browser.extract-attribute",
+                "Extract Attribute",
+                ArtimationWorkflowActionRiskClassifications.ReadOnly,
+                Inputs(
+                    Text(
+                        "selector",
+                        required: true,
+                        maximumLength: 2000),
+                    Text(
+                        "attributeName",
+                        required: true,
+                        maximumLength: 256),
+                    Text(
+                        "outputKey",
+                        required: true,
+                        maximumLength: 128)),
+                Outputs(
+                    Output(
+                        "value",
+                        ArtimationWorkflowActionValueTypes.String,
+                        required: true))));
+
+        actions.Add(
+            ReadyBrowser(
+                "browser.select-option",
+                "Select",
+                ArtimationWorkflowActionRiskClassifications.Interactive,
+                Inputs(
+                    Text(
+                        "selector",
+                        required: true,
+                        maximumLength: 2000),
+                    Text(
+                        "value",
+                        required: true,
+                        maximumLength: 4000)),
+                NoOutputs()));
+
+        // --------------------------------------------------------
+        // Current Windows Runner primitives.
+        // --------------------------------------------------------
+
+        actions.Add(
+            ReadyWindows(
+                "windows.system-info",
+                "System Information",
+                Inputs(),
+                Outputs(
+                    Output(
+                        "result",
+                        ArtimationWorkflowActionValueTypes.Json,
+                        required: true))));
+
+        actions.Add(
+            ReadyWindows(
+                "windows.file-metadata",
+                "File Metadata",
+                Inputs(
+                    Text(
+                        "path",
+                        required: true,
+                        maximumLength: 4096)),
+                Outputs(
+                    Output(
+                        "result",
+                        ArtimationWorkflowActionValueTypes.Json,
+                        required: true))));
+
+        actions.Add(
+            ReadyWindows(
+                "windows.file-sha256",
+                "File SHA-256",
+                Inputs(
+                    Text(
+                        "path",
+                        required: true,
+                        maximumLength: 4096)),
+                Outputs(
+                    Output(
+                        "value",
+                        ArtimationWorkflowActionValueTypes.String,
+                        required: true))));
+
+        actions.Add(
+            ReadyWindows(
+                "windows.read-text-file",
+                "Read Text File",
+                Inputs(
+                    Text(
+                        "path",
+                        required: true,
+                        maximumLength: 4096),
+                    Integer(
+                        "maxBytes",
+                        required: false,
+                        minimum: 1,
+                        maximum: 16777216)),
+                Outputs(
+                    Output(
+                        "value",
+                        ArtimationWorkflowActionValueTypes.String,
+                        required: true))));
+
+        actions.Add(
+            ReadyWindows(
+                "windows.directory-listing",
+                "Directory Listing",
+                Inputs(
+                    Text(
+                        "path",
+                        required: true,
+                        maximumLength: 4096),
+                    Text(
+                        "searchPattern",
+                        required: false,
+                        maximumLength: 512),
+                    Integer(
+                        "maxItems",
+                        required: false,
+                        minimum: 1,
+                        maximum: 10000)),
+                Outputs(
+                    Output(
+                        "result",
+                        ArtimationWorkflowActionValueTypes.Json,
+                        required: true))));
+
+        actions.Add(
+            ReadyWindows(
+                "windows.registry-value",
+                "Registry Value",
+                Inputs(
+                    Text(
+                        "registryPath",
+                        required: true,
+                        maximumLength: 4096),
+                    Text(
+                        "registryValueName",
+                        required: true,
+                        maximumLength: 512)),
+                Outputs(
+                    Output(
+                        "result",
+                        ArtimationWorkflowActionValueTypes.Json,
+                        required: true))));
+
+        actions.Add(
+            ReadyWindows(
+                "windows.process-snapshot",
+                "Process Snapshot",
+                Inputs(
+                    Text(
+                        "processName",
+                        required: false,
+                        maximumLength: 512)),
+                Outputs(
+                    Output(
+                        "result",
+                        ArtimationWorkflowActionValueTypes.Json,
+                        required: true))));
+
+        // --------------------------------------------------------
+        // Required future Browser actions.
+        //
+        // Present in the canonical server catalog now so the GUI
+        // can truthfully show capability status later. Publication
+        // remains blocked until Step 241F implements and validates
+        // the runner behavior.
+        // --------------------------------------------------------
+
+        foreach (
+            var browserAction in
+            new[]
+            {
+                ("browser.scroll", "Scroll"),
+                ("browser.clear", "Clear"),
+                ("browser.keyboard", "Keyboard"),
+                ("browser.hover", "Hover"),
+                ("browser.double-click", "Double Click"),
+                ("browser.download", "Download"),
+                ("browser.upload", "Approved Upload"),
+                ("browser.extract-table", "Extract Table"),
+                ("browser.paginate", "Pagination")
+            })
+        {
+            actions.Add(
+                Planned(
+                    browserAction.Item1,
+                    browserAction.Item2,
+                    ArtimationWorkflowActionCategories.Browser,
+                    ArtyPermissions.Artimation.Collection.Collect,
+                    new[]
+                    {
+                        ArtimationRunnerTypes.Web
+                    },
+                    ArtimationWorkflowActionRiskClassifications.Interactive,
+                    "Step 241F runner capability is not yet validated."));
+        }
+
+        // --------------------------------------------------------
+        // Governed PowerShell.
+        // --------------------------------------------------------
+
+        actions.Add(
+            Planned(
+                "script.powershell",
+                "Run PowerShell",
+                ArtimationWorkflowActionCategories.Script,
+                ArtyPermissions.Artimation.Script.Execute,
+                new[]
+                {
+                    ArtimationRunnerTypes.Windows
+                },
+                ArtimationWorkflowActionRiskClassifications.GovernedExecution,
+                "Step 241E governed PowerShell sandbox is not yet validated."));
+
+        // --------------------------------------------------------
+        // Graph/API.
+        // --------------------------------------------------------
+
+        actions.Add(
+            Planned(
+                "graph.query",
+                "Microsoft Graph Query",
+                ArtimationWorkflowActionCategories.GraphApi,
+                ArtyPermissions.Artimation.Collection.Collect,
+                new[]
+                {
+                    ArtimationRunnerTypes.Web,
+                    ArtimationRunnerTypes.Windows
+                },
+                ArtimationWorkflowActionRiskClassifications.ReadOnly,
+                "Graph/API workflow execution is not yet enabled.",
+                new[]
+                {
+                    "microsoft.graph"
+                }));
+
+        actions.Add(
+            Planned(
+                "api.request",
+                "API Request",
+                ArtimationWorkflowActionCategories.GraphApi,
+                ArtyPermissions.Artimation.Collection.Collect,
+                new[]
+                {
+                    ArtimationRunnerTypes.Web,
+                    ArtimationRunnerTypes.Windows
+                },
+                ArtimationWorkflowActionRiskClassifications.ReadOnly,
+                "Generic API workflow execution is not yet enabled."));
+
+        // --------------------------------------------------------
+        // Data.
+        // --------------------------------------------------------
+
+        foreach (
+            var dataAction in
+            new[]
+            {
+                ("data.transform", "Transform Data"),
+                ("data.normalize", "Normalize Data"),
+                ("data.csv", "Create CSV"),
+                ("data.json", "Create JSON")
+            })
+        {
+            actions.Add(
+                Planned(
+                    dataAction.Item1,
+                    dataAction.Item2,
+                    ArtimationWorkflowActionCategories.Data,
+                    ArtyPermissions.Artimation.Collection.Collect,
+                    new[]
+                    {
+                        ArtimationRunnerTypes.Web,
+                        ArtimationRunnerTypes.Windows
+                    },
+                    ArtimationWorkflowActionRiskClassifications.ReadOnly,
+                    "Step 241D.5 workflow execution support is not yet enabled."));
+        }
+
+        // --------------------------------------------------------
+        // Validation.
+        // --------------------------------------------------------
+
+        actions.Add(
+            Planned(
+                "validation.output",
+                "Validate Output",
+                ArtimationWorkflowActionCategories.Validation,
+                ArtyPermissions.Artimation.Validation.Test,
+                new[]
+                {
+                    ArtimationRunnerTypes.Web,
+                    ArtimationRunnerTypes.Windows
+                },
+                ArtimationWorkflowActionRiskClassifications.ReadOnly,
+                "Step 241D.5 validation execution is not yet enabled."));
+
+        // --------------------------------------------------------
+        // Logic.
+        // --------------------------------------------------------
+
+        actions.Add(
+            Planned(
+                "logic.set-variable",
+                "Set Variable",
+                ArtimationWorkflowActionCategories.Logic,
+                ArtyPermissions.Artimation.Automation.Edit,
+                new[]
+                {
+                    ArtimationRunnerTypes.Web,
+                    ArtimationRunnerTypes.Windows
+                },
+                ArtimationWorkflowActionRiskClassifications.ReadOnly,
+                "Step 241D.5 workflow execution support is not yet enabled."));
+
+        // --------------------------------------------------------
+        // Evidence registration is intentionally system-managed.
+        // It is not an editable user workflow action.
+        // --------------------------------------------------------
+
+        actions.Add(
+            new ArtimationWorkflowActionDescriptor(
+                "evidence.register-output",
+                1,
+                "Register Evidence Output",
+                ArtimationWorkflowActionCategories.Evidence,
+                null,
+                new[]
+                {
+                    ArtimationRunnerTypes.Web,
+                    ArtimationRunnerTypes.Windows
+                },
+                Array.Empty<string>(),
+                ArtimationWorkflowActionRiskClassifications.SystemManaged,
+                IsAuthorable:
+                    false,
+                EnabledForPublication:
+                    false,
+                AvailabilityReason:
+                    "Evidence registration is a locked orchestrator boundary.",
+                MaximumTimeoutSeconds:
+                    600,
+                Inputs:
+                    Inputs(),
+                Outputs:
+                    Outputs(
+                        Output(
+                            "evidence",
+                            ArtimationWorkflowActionValueTypes.File,
+                            required: true))));
+
+        return actions;
+    }
+
+    private static ArtimationWorkflowActionDescriptor
+        ReadyBrowser(
+            string actionType,
+            string label,
+            string risk,
+            IReadOnlyList<
+                ArtimationWorkflowActionInputDescriptor> inputs,
+            IReadOnlyList<
+                ArtimationWorkflowActionOutputDescriptor> outputs)
+    {
+        return new ArtimationWorkflowActionDescriptor(
+            actionType,
+            1,
+            label,
+            ArtimationWorkflowActionCategories.Browser,
+            ArtyPermissions.Artimation.Collection.Collect,
+            new[]
+            {
+                ArtimationRunnerTypes.Web
+            },
+            Array.Empty<string>(),
+            risk,
+            IsAuthorable:
+                true,
+            EnabledForPublication:
+                true,
+            AvailabilityReason:
+                null,
+            MaximumTimeoutSeconds:
+                600,
+            Inputs:
+                inputs,
+            Outputs:
+                outputs);
+    }
+
+    private static ArtimationWorkflowActionDescriptor
+        ReadyWindows(
+            string actionType,
+            string label,
+            IReadOnlyList<
+                ArtimationWorkflowActionInputDescriptor> inputs,
+            IReadOnlyList<
+                ArtimationWorkflowActionOutputDescriptor> outputs)
+    {
+        return new ArtimationWorkflowActionDescriptor(
+            actionType,
+            1,
+            label,
+            ArtimationWorkflowActionCategories.Data,
+            ArtyPermissions.Artimation.Collection.Collect,
+            new[]
+            {
+                ArtimationRunnerTypes.Windows
+            },
+            Array.Empty<string>(),
+            ArtimationWorkflowActionRiskClassifications.ReadOnly,
+            IsAuthorable:
+                true,
+            EnabledForPublication:
+                true,
+            AvailabilityReason:
+                null,
+            MaximumTimeoutSeconds:
+                600,
+            Inputs:
+                inputs,
+            Outputs:
+                outputs);
+    }
+
+    private static ArtimationWorkflowActionDescriptor
+        Planned(
+            string actionType,
+            string label,
+            string category,
+            string requiredPermission,
+            IReadOnlyList<string> runners,
+            string risk,
+            string availabilityReason,
+            IReadOnlyList<string>? serviceTypePrefixes = null)
+    {
+        return new ArtimationWorkflowActionDescriptor(
+            actionType,
+            1,
+            label,
+            category,
+            requiredPermission,
+            runners,
+            serviceTypePrefixes ??
+                Array.Empty<string>(),
+            risk,
+            IsAuthorable:
+                true,
+            EnabledForPublication:
+                false,
+            AvailabilityReason:
+                availabilityReason,
+            MaximumTimeoutSeconds:
+                600,
+            Inputs:
+                Inputs(),
+            Outputs:
+                NoOutputs());
+    }
+
+    private static ArtimationWorkflowActionInputDescriptor
+        Text(
+            string name,
+            bool required,
+            int maximumLength)
+    {
+        return new ArtimationWorkflowActionInputDescriptor(
+            name,
+            ArtimationWorkflowActionValueTypes.String,
+            required,
+            MaximumLength:
+                maximumLength);
+    }
+
+    private static ArtimationWorkflowActionInputDescriptor
+        Integer(
+            string name,
+            bool required,
+            int minimum,
+            int maximum)
+    {
+        return new ArtimationWorkflowActionInputDescriptor(
+            name,
+            ArtimationWorkflowActionValueTypes.Integer,
+            required,
+            MinimumInteger:
+                minimum,
+            MaximumInteger:
+                maximum);
+    }
+
+    private static ArtimationWorkflowActionInputDescriptor
+        Flag(
+            string name,
+            bool required)
+    {
+        return new ArtimationWorkflowActionInputDescriptor(
+            name,
+            ArtimationWorkflowActionValueTypes.Boolean,
+            required);
+    }
+
+    private static ArtimationWorkflowActionOutputDescriptor
+        Output(
+            string name,
+            string valueType,
+            bool required)
+    {
+        return new ArtimationWorkflowActionOutputDescriptor(
+            name,
+            valueType,
+            required);
+    }
+
+    private static IReadOnlyList<
+        ArtimationWorkflowActionInputDescriptor>
+        Inputs(
+            params ArtimationWorkflowActionInputDescriptor[] values)
+    {
+        return values;
+    }
+
+    private static IReadOnlyList<
+        ArtimationWorkflowActionOutputDescriptor>
+        Outputs(
+            params ArtimationWorkflowActionOutputDescriptor[] values)
+    {
+        return values;
+    }
+
+    private static IReadOnlyList<
+        ArtimationWorkflowActionOutputDescriptor>
+        NoOutputs()
+    {
+        return Array.Empty<
+            ArtimationWorkflowActionOutputDescriptor>();
+    }
+
+    private static string Identity(
+        string actionType,
+        int version)
+    {
+        return actionType +
+            ":" +
+            version.ToString(
+                System.Globalization.CultureInfo.InvariantCulture);
+    }
+}

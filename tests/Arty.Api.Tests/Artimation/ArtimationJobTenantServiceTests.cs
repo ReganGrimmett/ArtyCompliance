@@ -1,7 +1,9 @@
+using System.Text.Json;
 using Arty.Api.Data.Tenant;
 using Arty.Api.Data.Tenant.Artimation;
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Application.Artimation;
+using Arty.Application.Artimation.Workflow;
 using Arty.Application.Artimation.Orchestration;
 using Microsoft.EntityFrameworkCore;
 
@@ -335,6 +337,28 @@ public sealed class ArtimationJobTenantServiceTests
         db.ArtimationConnectionVersions.Add(
             connectionVersion);
 
+        var compiledPlan =
+            ArtimationWorkflowCompiler.Compile(
+                ArtimationWorkflowSchemaVersions.LegacySequential,
+                """
+                {
+                  "steps": [
+                    {
+                      "kind": "Screenshot",
+                      "selector": "#evidence"
+                    }
+                  ]
+                }
+                """,
+                ArtimationRunnerTypes.Web,
+                "microsoft.graph");
+
+        var compiledPlanJson =
+            ArtimationFingerprint.CanonicalizeJson(
+                JsonSerializer.Serialize(
+                    compiledPlan.Plan,
+                    new JsonSerializerOptions(
+                        JsonSerializerDefaults.Web)));
         var binding =
             new ArtimationExecutionBinding
             {
@@ -368,7 +392,14 @@ public sealed class ArtimationJobTenantServiceTests
                     target,
                 RecipeFingerprint =
                     new string('d', 64),
-                RunnerType =
+                                ExecutablePlanSchemaVersion =
+                    compiledPlan.Plan.PlanSchemaVersion,
+                ExecutablePlanJson =
+                    compiledPlanJson,
+                ExecutablePlanFingerprint =
+                    compiledPlan.Plan.Fingerprint,
+                WorkflowCompatibilityMode =
+                    compiledPlan.Plan.CompatibilityMode,RunnerType =
                     ArtimationRunnerTypes.Web,
                 ServiceType =
                     "microsoft.graph",

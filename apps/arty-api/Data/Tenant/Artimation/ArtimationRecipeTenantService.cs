@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Application.Artimation;
+using Arty.Application.Artimation.Workflow;
 using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data.Tenant.Artimation;
@@ -157,7 +158,13 @@ public sealed class ArtimationRecipeTenantService
                 .NormalizeRecipeDraft(
                     command.Draft);
 
-        definition.DraftRecipeJson =
+                _ =
+            ArtimationWorkflowCompiler.CompileForPublication(
+                normalized.SchemaVersion,
+                normalized.RecipeJson,
+                normalized.RunnerType,
+                normalized.ServiceType);
+definition.DraftRecipeJson =
             JsonSerializer.Serialize(
                 normalized,
                 JsonOptions);
@@ -246,7 +253,19 @@ public sealed class ArtimationRecipeTenantService
             ArtimationGovernanceRules
                 .NormalizeRecipeDraft(draft);
 
-        var versionNumber =
+                var compiledRecipe =
+            ArtimationWorkflowCompiler.CompileForPublication(
+                normalized.SchemaVersion,
+                normalized.RecipeJson,
+                normalized.RunnerType,
+                normalized.ServiceType);
+
+        var executablePlanJson =
+            ArtimationFingerprint.CanonicalizeJson(
+                JsonSerializer.Serialize(
+                    compiledRecipe.Plan,
+                    JsonOptions));
+var versionNumber =
             checked(
                 (
                     definition
@@ -282,7 +301,20 @@ public sealed class ArtimationRecipeTenantService
                     normalized.ServiceType,
                 RecipeJson =
                     normalized.RecipeJson,
-                SupportedCloudEnvironmentsJson =
+                                ExecutablePlanSchemaVersion =
+                    compiledRecipe
+                        .Plan
+                        .PlanSchemaVersion,
+                ExecutablePlanJson =
+                    executablePlanJson,
+                ExecutablePlanFingerprint =
+                    compiledRecipe
+                        .Plan
+                        .Fingerprint,
+                WorkflowCompatibilityMode =
+                    compiledRecipe
+                        .Plan
+                        .CompatibilityMode,SupportedCloudEnvironmentsJson =
                     JsonSerializer.Serialize(
                         normalized
                             .SupportedCloudEnvironments,
@@ -341,7 +373,10 @@ public sealed class ArtimationRecipeTenantService
                 version.Fingerprint,
                 version.RunnerType,
                 version.ServiceType,
-                version.SchemaVersion
+                version.SchemaVersion,
+                version.ExecutablePlanSchemaVersion,
+                version.ExecutablePlanFingerprint,
+                version.WorkflowCompatibilityMode
             });
 
         await SaveAsync(
@@ -629,11 +664,111 @@ public sealed class ArtimationRecipeTenantService
             definition.ConcurrencyToken);
     }
 
+    private static (
+        ArtimationExecutablePlan Plan,
+        string Json)
+        ResolveExecutablePlan(
+            ArtimationVersion version)
+    {
+        var hasAnyPersistedPlan =
+            version.ExecutablePlanSchemaVersion.HasValue ||
+            !string.IsNullOrWhiteSpace(
+                version.ExecutablePlanJson) ||
+            !string.IsNullOrWhiteSpace(
+                version.ExecutablePlanFingerprint) ||
+            !string.IsNullOrWhiteSpace(
+                version.WorkflowCompatibilityMode);
+
+        var hasCompletePersistedPlan =
+            version.ExecutablePlanSchemaVersion.HasValue &&
+            !string.IsNullOrWhiteSpace(
+                version.ExecutablePlanJson) &&
+            !string.IsNullOrWhiteSpace(
+                version.ExecutablePlanFingerprint) &&
+            !string.IsNullOrWhiteSpace(
+                version.WorkflowCompatibilityMode);
+
+        if (!hasAnyPersistedPlan)
+        {
+            if (version.SchemaVersion != ArtimationWorkflowSchemaVersions.LegacySequential)
+            {
+                throw new ArtimationPolicyException(
+                    "artimation.recipe.plan.required",
+                    "A graph publication requires its persisted immutable executable plan.");
+            }
+            var compiled =
+                ArtimationWorkflowCompiler.Compile(
+                    version.SchemaVersion,
+                    version.RecipeJson,
+                    version.RunnerType,
+                    version.ServiceType);
+
+            var json =
+                ArtimationFingerprint.CanonicalizeJson(
+                    JsonSerializer.Serialize(
+                        compiled.Plan,
+                        JsonOptions));
+
+            return (
+                compiled.Plan,
+                json);
+        }
+
+        if (!hasCompletePersistedPlan)
+        {
+            throw new ArtimationPolicyException(
+                "artimation.recipe.plan.incomplete",
+                "Published Artimation recipe contains incomplete executable plan metadata.");
+        }
+
+        ArtimationExecutablePlan plan;
+
+        try
+        {
+            plan =
+                ArtimationWorkflowCompiler
+                    .ValidateCompiledPlan(
+                        version.ExecutablePlanJson!,
+                        version.ExecutablePlanFingerprint!,
+                        version.RunnerType,
+                        version.ServiceType);
+        }
+        catch (
+            ArtimationValidationException exception)
+        {
+            throw new ArtimationPolicyException(
+                "artimation.recipe.plan.invalid",
+                exception.Message);
+        }
+
+        if (
+            version.ExecutablePlanSchemaVersion !=
+                plan.PlanSchemaVersion ||
+            !string.Equals(
+                version.WorkflowCompatibilityMode,
+                plan.CompatibilityMode,
+                StringComparison.Ordinal))
+        {
+            throw new ArtimationPolicyException(
+                "artimation.recipe.plan.metadata_mismatch",
+                "Published Artimation recipe executable plan metadata does not match the verified plan.");
+        }
+
+        return (
+            plan,
+            ArtimationFingerprint.CanonicalizeJson(
+                version.ExecutablePlanJson!));
+    }
+
     private static PublishedArtimationRecipeDescriptor
         Descriptor(
             ArtimationDefinition definition,
             ArtimationVersion version)
     {
+        var executablePlan =
+            ResolveExecutablePlan(
+                version);
+
         return new PublishedArtimationRecipeDescriptor(
             definition.Id,
             version.Id,
@@ -651,6 +786,22 @@ public sealed class ArtimationRecipeTenantService
             ArtimationGovernanceRules
                 .DeserializeStringArray(
                     version
-                        .DestinationHostsJson));
+                        .DestinationHostsJson))
+        {
+            ExecutablePlanSchemaVersion =
+                executablePlan
+                    .Plan
+                    .PlanSchemaVersion,
+            ExecutablePlanJson =
+                executablePlan.Json,
+            ExecutablePlanFingerprint =
+                executablePlan
+                    .Plan
+                    .Fingerprint,
+            WorkflowCompatibilityMode =
+                executablePlan
+                    .Plan
+                    .CompatibilityMode
+        };
     }
 }

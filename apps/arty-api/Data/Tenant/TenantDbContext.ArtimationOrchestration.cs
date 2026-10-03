@@ -9,6 +9,10 @@ public partial class TenantDbContext
         ArtimationJobs =>
             Set<ArtimationJob>();
 
+    public DbSet<ArtimationJobNodeState>
+        ArtimationJobNodeStates =>
+            Set<ArtimationJobNodeState>();
+
     public DbSet<ArtimationJobAttempt>
         ArtimationJobAttempts =>
             Set<ArtimationJobAttempt>();

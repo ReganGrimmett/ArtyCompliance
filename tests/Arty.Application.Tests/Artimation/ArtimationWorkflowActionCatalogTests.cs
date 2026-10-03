@@ -1,0 +1,196 @@
+using Arty.Application.Artimation;
+using Arty.Application.Artimation.Workflow;
+using Arty.Application.Security;
+using Xunit;
+
+namespace Arty.Application.Tests.Artimation;
+
+public sealed class ArtimationWorkflowActionCatalogTests
+{
+    [Fact]
+    public void Catalog_contains_all_required_categories()
+    {
+        var categories =
+            ArtimationWorkflowActionCatalog.All
+                .Select(
+                    value =>
+                        value.Category)
+                .ToHashSet(
+                    StringComparer.Ordinal);
+
+        Assert.Equal(
+            ArtimationWorkflowActionCategories.All,
+            categories);
+    }
+
+    [Fact]
+    public void Action_version_identities_are_unique()
+    {
+        var identities =
+            ArtimationWorkflowActionCatalog.All
+                .Select(
+                    value =>
+                        $"{value.ActionType}:{value.Version}")
+                .ToArray();
+
+        Assert.Equal(
+            identities.Length,
+            identities
+                .Distinct(
+                    StringComparer.Ordinal)
+                .Count());
+    }
+
+    [Fact]
+    public void Catalog_has_expected_canonical_cardinality()
+    {
+        Assert.Equal(
+            34,
+            ArtimationWorkflowActionCatalog.All.Count);
+    }
+
+    [Fact]
+    public void Enabled_actions_reference_canonical_permissions()
+    {
+        foreach (
+            var action in
+            ArtimationWorkflowActionCatalog.All
+                .Where(
+                    value =>
+                        value.EnabledForPublication))
+        {
+            Assert.NotNull(
+                action.RequiredPermission);
+
+            Assert.True(
+                ArtyPermissions.IsDefined(
+                    action.RequiredPermission));
+        }
+    }
+
+    [Fact]
+    public void Current_web_runner_primitives_are_publication_enabled()
+    {
+        var enabled =
+            ArtimationWorkflowActionCatalog.All
+                .Where(
+                    value =>
+                        value.EnabledForPublication &&
+                        value.SupportedRunnerTypes.Contains(
+                            ArtimationRunnerTypes.Web,
+                            StringComparer.Ordinal))
+                .Select(
+                    value =>
+                        value.ActionType)
+                .OrderBy(
+                    value =>
+                        value,
+                    StringComparer.Ordinal)
+                .ToArray();
+
+        Assert.Equal(
+            new[]
+            {
+                "browser.click",
+                "browser.extract-attribute",
+                "browser.extract-text",
+                "browser.fill",
+                "browser.navigate",
+                "browser.screenshot",
+                "browser.select-option",
+                "browser.wait"
+            },
+            enabled);
+    }
+
+    [Fact]
+    public void Current_windows_runner_primitives_are_publication_enabled()
+    {
+        var enabled =
+            ArtimationWorkflowActionCatalog.All
+                .Where(
+                    value =>
+                        value.EnabledForPublication &&
+                        value.SupportedRunnerTypes.Contains(
+                            ArtimationRunnerTypes.Windows,
+                            StringComparer.Ordinal))
+                .Select(
+                    value =>
+                        value.ActionType)
+                .OrderBy(
+                    value =>
+                        value,
+                    StringComparer.Ordinal)
+                .ToArray();
+
+        Assert.Equal(
+            new[]
+            {
+                "windows.directory-listing",
+                "windows.file-metadata",
+                "windows.file-sha256",
+                "windows.process-snapshot",
+                "windows.read-text-file",
+                "windows.registry-value",
+                "windows.system-info"
+            },
+            enabled);
+    }
+
+    [Fact]
+    public void Future_runner_capabilities_are_catalogued_but_disabled()
+    {
+        foreach (
+            var actionType in
+            new[]
+            {
+                "browser.scroll",
+                "browser.download",
+                "browser.upload",
+                "script.powershell",
+                "graph.query",
+                "data.transform",
+                "validation.output"
+            })
+        {
+            Assert.True(
+                ArtimationWorkflowActionCatalog.TryGet(
+                    actionType,
+                    1,
+                    out var descriptor));
+
+            Assert.NotNull(
+                descriptor);
+
+            Assert.False(
+                descriptor!.EnabledForPublication);
+
+            Assert.False(
+                string.IsNullOrWhiteSpace(
+                    descriptor.AvailabilityReason));
+        }
+    }
+
+    [Fact]
+    public void Evidence_registration_is_locked_system_managed_boundary()
+    {
+        Assert.True(
+            ArtimationWorkflowActionCatalog.TryGet(
+                "evidence.register-output",
+                1,
+                out var descriptor));
+
+        Assert.NotNull(
+            descriptor);
+
+        Assert.False(
+            descriptor!.IsAuthorable);
+
+        Assert.False(
+            descriptor.EnabledForPublication);
+
+        Assert.Equal(
+            ArtimationWorkflowActionRiskClassifications.SystemManaged,
+            descriptor.RiskClassification);
+    }
+}

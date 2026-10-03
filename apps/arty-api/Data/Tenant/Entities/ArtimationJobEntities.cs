@@ -20,6 +20,59 @@ public sealed class ArtimationJob
 
     public string BindingFingerprint { get; set; } =
         string.Empty;
+    public int? ExecutablePlanSchemaVersion
+    {
+        get;
+        set;
+    }
+
+    public string? ExecutablePlanJson
+    {
+        get;
+        set;
+    }
+
+    public string? ExecutablePlanFingerprint
+    {
+        get;
+        set;
+    }
+
+    public string? WorkflowCompatibilityMode
+    {
+        get;
+        set;
+    }
+
+    public int? SchedulingContractVersion
+    {
+        get;
+        set;
+    }
+
+    public string? SchedulingLimitsJson
+    {
+        get;
+        set;
+    }
+
+    public string? InitialVariablesJson
+    {
+        get;
+        set;
+    }
+
+    public string? ExecutionContractFingerprint
+    {
+        get;
+        set;
+    }
+
+    public string? RuntimeContextFingerprint
+    {
+        get;
+        set;
+    }
 
     public string RunnerType { get; set; } =
         string.Empty;
@@ -85,8 +138,60 @@ public sealed class ArtimationJob
     public ICollection<ArtimationJobTransition>
         Transitions { get; set; } =
             new List<ArtimationJobTransition>();
+    public ICollection<ArtimationJobNodeState>
+        NodeStates { get; set; } =
+            new List<ArtimationJobNodeState>();
 }
 
+public sealed class ArtimationJobNodeState
+{
+    public Guid Id { get; set; } =
+        Guid.NewGuid();
+
+    public Guid JobId { get; set; }
+
+    public string NodeId { get; set; } =
+        string.Empty;
+
+    public string NodeType { get; set; } =
+        string.Empty;
+
+    public string State { get; set; } =
+        "Pending";
+
+    public int ExecutionCount { get; set; }
+
+    public int RetryCount { get; set; }
+
+    public int IterationCount { get; set; }
+
+    public Guid? LastAttemptId { get; set; }
+
+    public string? SelectedSuccessorId
+    {
+        get;
+        set;
+    }
+
+    public string CheckpointJson { get; set; } =
+        "{}";
+
+    public string? FailureCode { get; set; }
+
+    public string? FailureMessage { get; set; }
+
+    public DateTime CreatedAtUtc { get; set; } =
+        DateTime.UtcNow;
+
+    public DateTime UpdatedAtUtc { get; set; } =
+        DateTime.UtcNow;
+
+    public Guid ConcurrencyToken { get; set; } =
+        Guid.NewGuid();
+
+    public ArtimationJob Job { get; set; } =
+        null!;
+}
 public sealed class ArtimationJobAttempt
 {
     public Guid Id { get; set; } =

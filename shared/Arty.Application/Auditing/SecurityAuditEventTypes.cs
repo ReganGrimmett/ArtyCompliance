@@ -19,6 +19,16 @@ public static class SecurityAuditEventTypes
 
     public const string ArtimationJobCancellationRequested =
         "artimation.job.cancellation.requested";
+
+    // STEP241D5EF_REVIEW_AUDIT_EVENTS
+    public const string ArtimationHumanReviewContinued =
+        "artimation.human-review.continued";
+
+    public const string ArtimationHumanReviewRejected =
+        "artimation.human-review.rejected";
+
+    public const string ArtimationHumanReviewCancelled =
+        "artimation.human-review.cancelled";
 }
 
 public static class SecurityAuditOutcomes

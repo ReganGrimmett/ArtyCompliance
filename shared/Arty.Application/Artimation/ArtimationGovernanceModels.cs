@@ -103,7 +103,32 @@ public sealed record PublishedArtimationRecipeDescriptor(
     int SchemaVersion,
     string Fingerprint,
     IReadOnlyList<string> SupportedCloudEnvironments,
-    IReadOnlyList<string> DestinationHosts);
+    IReadOnlyList<string> DestinationHosts)
+{
+    public int? ExecutablePlanSchemaVersion
+    {
+        get;
+        init;
+    }
+
+    public string? ExecutablePlanJson
+    {
+        get;
+        init;
+    }
+
+    public string? ExecutablePlanFingerprint
+    {
+        get;
+        init;
+    }
+
+    public string? WorkflowCompatibilityMode
+    {
+        get;
+        init;
+    }
+}
 
 public sealed record ArtimationConnectionVersionDraft(
     string CloudEnvironment,

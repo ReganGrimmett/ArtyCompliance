@@ -9,6 +9,7 @@ public static class ArtimationJobStates
     public const string Queued = "Queued";
     public const string Dispatching = "Dispatching";
     public const string Running = "Running";
+    public const string ReviewPending = "ReviewPending";
     public const string Succeeded = "Succeeded";
     public const string Failed = "Failed";
     public const string Cancelled = "Cancelled";
@@ -35,6 +36,7 @@ public static class ArtimationAttemptStates
 {
     public const string Dispatching = "Dispatching";
     public const string Running = "Running";
+    public const string ReviewPending = "ReviewPending";
     public const string Succeeded = "Succeeded";
     public const string Failed = "Failed";
     public const string Cancelled = "Cancelled";
@@ -49,7 +51,8 @@ public static class ArtimationAttemptStates
                 Failed,
                 Cancelled,
                 TimedOut,
-                LeaseLost
+                LeaseLost,
+                ReviewPending
             },
             StringComparer.Ordinal);
 }
@@ -141,7 +144,32 @@ public sealed record ArtimationDispatchLease(
     string RunnerBuildSha256,
     Guid LeaseToken,
     DateTime LeaseExpiresAtUtc,
-    int TimeoutSeconds);
+    int TimeoutSeconds)
+{
+    public int? ExecutablePlanSchemaVersion
+    {
+        get;
+        init;
+    }
+
+    public string? ExecutablePlanJson
+    {
+        get;
+        init;
+    }
+
+    public string? ExecutablePlanFingerprint
+    {
+        get;
+        init;
+    }
+
+    public string? WorkflowCompatibilityMode
+    {
+        get;
+        init;
+    }
+}
 
 public sealed record ArtimationDispatchControl(
     Guid JobId,

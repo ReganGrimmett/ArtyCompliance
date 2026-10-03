@@ -9,6 +9,8 @@ internal static class ArtimationOrchestrationModelConfiguration
         ConfigureArtimationOrchestrationPersistence(
             this ModelBuilder modelBuilder)
     {
+        modelBuilder.ConfigureArtimationHumanReviewPersistence();
+        modelBuilder.ConfigureArtimationInvocationPersistence();
         modelBuilder.Entity<ArtimationJob>(
             entity =>
             {
@@ -25,6 +27,36 @@ internal static class ArtimationOrchestrationModelConfiguration
                     .HasMaxLength(64)
                     .IsFixedLength()
                     .IsRequired();
+                entity.Property(
+                        x => x.ExecutablePlanJson)
+                    .HasColumnType("jsonb");
+
+                entity.Property(
+                        x => x.ExecutablePlanFingerprint)
+                    .HasMaxLength(64)
+                    .IsFixedLength();
+
+                entity.Property(
+                        x => x.WorkflowCompatibilityMode)
+                    .HasMaxLength(50);
+
+                entity.Property(
+                        x => x.SchedulingLimitsJson)
+                    .HasColumnType("jsonb");
+
+                entity.Property(
+                        x => x.InitialVariablesJson)
+                    .HasColumnType("jsonb");
+
+                entity.Property(
+                        x => x.ExecutionContractFingerprint)
+                    .HasMaxLength(64)
+                    .IsFixedLength();
+
+                entity.Property(
+                        x => x.RuntimeContextFingerprint)
+                    .HasMaxLength(64)
+                    .IsFixedLength();
 
                 entity.Property(x => x.RunnerType)
                     .HasMaxLength(30)
@@ -84,8 +116,61 @@ internal static class ArtimationOrchestrationModelConfiguration
                     .WithOne(x => x.Job)
                     .HasForeignKey(x => x.JobId)
                     .OnDelete(DeleteBehavior.Restrict);
+                entity.HasMany(x => x.NodeStates)
+                    .WithOne(x => x.Job)
+                    .HasForeignKey(x => x.JobId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
+        modelBuilder.Entity<ArtimationJobNodeState>(
+            entity =>
+            {
+                entity.ToTable(
+                    "artimation_job_node_states");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.NodeId)
+                    .HasMaxLength(128)
+                    .IsRequired();
+
+                entity.Property(x => x.NodeType)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(x => x.State)
+                    .HasMaxLength(30)
+                    .IsRequired();
+
+                entity.Property(x => x.SelectedSuccessorId)
+                    .HasMaxLength(128);
+
+                entity.Property(x => x.CheckpointJson)
+                    .HasColumnType("jsonb")
+                    .IsRequired();
+
+                entity.Property(x => x.FailureCode)
+                    .HasMaxLength(128);
+
+                entity.Property(x => x.FailureMessage)
+                    .HasMaxLength(2000);
+
+                entity.Property(x => x.ConcurrencyToken)
+                    .IsConcurrencyToken()
+                    .IsRequired();
+
+                entity.HasIndex(
+                        x => new
+                        {
+                            x.JobId,
+                            x.NodeId
+                        })
+                    .IsUnique();
+
+                entity.HasIndex(x => x.State);
+
+                entity.HasIndex(x => x.LastAttemptId);
+            });
         modelBuilder.Entity<ArtimationJobAttempt>(
             entity =>
             {

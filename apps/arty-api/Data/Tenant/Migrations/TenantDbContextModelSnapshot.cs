@@ -3227,8 +3227,6 @@ namespace Arty.Api.Data.Tenant.Migrations
                         });
                 });
 
-
-
             modelBuilder.Entity("Arty.Api.Data.Tenant.ComplianceOperations.ComplianceSoftwareGovernanceHistory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -7662,6 +7660,107 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("artifact_versions", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationActionInvocation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ActionType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<int>("ActionVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("AttemptId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FailureCode")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("FailureMessage")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("FramePath")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("InputFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("InputsJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("InvocationKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("NodeId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("OutcomeFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("OutputsJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PlanFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AttemptId");
+
+                    b.HasIndex("JobId", "InvocationKey")
+                        .IsUnique();
+
+                    b.HasIndex("JobId", "State");
+
+                    b.ToTable("artimation_action_invocations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_artimation_invocation_outcome", "(\"State\" = 'Running' AND \"CompletedAtUtc\" IS NULL AND \"OutputsJson\" IS NULL AND \"OutcomeFingerprint\" IS NULL) OR (\"State\" IN ('Succeeded','Failed') AND \"CompletedAtUtc\" IS NOT NULL AND \"CompletedAtUtc\" >= \"StartedAtUtc\" AND \"OutputsJson\" IS NOT NULL AND \"OutcomeFingerprint\" IS NOT NULL) OR (\"State\" = 'InDoubt' AND \"CompletedAtUtc\" IS NOT NULL AND \"CompletedAtUtc\" >= \"StartedAtUtc\" AND \"OutputsJson\" IS NULL AND \"OutcomeFingerprint\" IS NULL)");
+
+                            t.HasCheckConstraint("ck_artimation_invocation_state", "\"State\" IN ('Running','Succeeded','Failed','InDoubt')");
+
+                            t.HasCheckConstraint("ck_artimation_invocation_version", "\"ActionVersion\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationAuditEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -8351,6 +8450,17 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasColumnType("character(64)")
                         .IsFixedLength();
 
+                    b.Property<string>("ExecutablePlanFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("ExecutablePlanJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int?>("ExecutablePlanSchemaVersion")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("ExecutionId")
                         .HasColumnType("uuid");
 
@@ -8390,6 +8500,10 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<Guid>("TargetOrganizationId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("WorkflowCompatibilityMode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ActorOrganizationId");
@@ -8414,6 +8528,216 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasIndex("ConnectionVersionId", "ConnectionId");
 
                     b.ToTable("artimation_execution_bindings", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationHumanReviewDecision", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("DecidedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Decision")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("DecisionFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("ExpectedJobConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ExpectedReviewConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "DecidedAtUtc");
+
+                    b.HasIndex("TargetOrganizationId", "IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "JobId", "RequestId", "RequestFingerprint");
+
+                    b.ToTable("artimation_human_review_decisions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_artimation_human_review_decision_kind", "\"Decision\" IN ('Continue', 'Reject', 'Cancel')");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationHumanReviewRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AttemptId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CauseFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ExecutablePlanFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("ExecutionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FrameFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("FramePath")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("NodeId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("RequestedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RuntimeContextFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobId", "AttemptId");
+
+                    b.HasIndex("JobId", "FrameFingerprint")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "RequestedAtUtc");
+
+                    b.HasIndex("TargetOrganizationId", "JobId", "ExecutionId");
+
+                    b.ToTable("artimation_human_review_requests", (string)null);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationInvocationEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AttemptId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("InvocationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("OutcomeFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<int>("SequenceNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AttemptId");
+
+                    b.HasIndex("InvocationId", "SequenceNumber")
+                        .IsUnique();
+
+                    b.ToTable("artimation_invocation_events", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_artimation_invocation_event_sequence", "(\"SequenceNumber\" = 1 AND \"State\" = 'Running') OR (\"SequenceNumber\" = 2 AND \"State\" IN ('Succeeded','Failed','InDoubt'))");
+                        });
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationJob", b =>
@@ -8458,8 +8782,24 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("ExecutablePlanFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("ExecutablePlanJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int?>("ExecutablePlanSchemaVersion")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("ExecutionBindingId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("ExecutionContractFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
 
                     b.Property<Guid>("ExecutionId")
                         .HasColumnType("uuid");
@@ -8468,6 +8808,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
+
+                    b.Property<string>("InitialVariablesJson")
+                        .HasColumnType("jsonb");
 
                     b.Property<int>("MaxAttempts")
                         .HasColumnType("integer");
@@ -8486,6 +8829,17 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
 
+                    b.Property<string>("RuntimeContextFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<int?>("SchedulingContractVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SchedulingLimitsJson")
+                        .HasColumnType("jsonb");
+
                     b.Property<DateTime?>("StartedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -8499,6 +8853,10 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.Property<int>("TimeoutSeconds")
                         .HasColumnType("integer");
+
+                    b.Property<string>("WorkflowCompatibilityMode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.HasKey("Id");
 
@@ -8601,6 +8959,80 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("artimation_job_attempts", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationJobNodeState", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CheckpointJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ExecutionCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("FailureCode")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("FailureMessage")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int>("IterationCount")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("LastAttemptId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("NodeId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("NodeType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SelectedSuccessorId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LastAttemptId");
+
+                    b.HasIndex("State");
+
+                    b.HasIndex("JobId", "NodeId")
+                        .IsUnique();
+
+                    b.ToTable("artimation_job_node_states", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationJobTransition", b =>
                 {
                     b.Property<Guid>("Id")
@@ -8668,6 +9100,17 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb");
 
+                    b.Property<string>("ExecutablePlanFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("ExecutablePlanJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int?>("ExecutablePlanSchemaVersion")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Fingerprint")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -8708,6 +9151,10 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.Property<int>("VersionNumber")
                         .HasColumnType("integer");
+
+                    b.Property<string>("WorkflowCompatibilityMode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.HasKey("Id");
 
@@ -16699,6 +17146,25 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Navigation("Artifact");
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationActionInvocation", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationJobAttempt", "Attempt")
+                        .WithMany()
+                        .HasForeignKey("AttemptId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationJob", "Job")
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Attempt");
+
+                    b.Navigation("Job");
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationConnectionVersion", b =>
                 {
                     b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationConnection", "Connection")
@@ -16817,6 +17283,52 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationHumanReviewDecision", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationHumanReviewRequest", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "JobId", "RequestId", "RequestFingerprint")
+                        .HasPrincipalKey("TargetOrganizationId", "JobId", "Id", "RequestFingerprint")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationHumanReviewRequest", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationJobAttempt", null)
+                        .WithMany()
+                        .HasForeignKey("JobId", "AttemptId")
+                        .HasPrincipalKey("JobId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationJob", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "JobId", "ExecutionId")
+                        .HasPrincipalKey("TargetOrganizationId", "Id", "ExecutionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationInvocationEvent", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationJobAttempt", "Attempt")
+                        .WithMany()
+                        .HasForeignKey("AttemptId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationActionInvocation", "Invocation")
+                        .WithMany()
+                        .HasForeignKey("InvocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Attempt");
+
+                    b.Navigation("Invocation");
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationJob", b =>
                 {
                     b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationExecutionBinding", "ExecutionBinding")
@@ -16832,6 +17344,17 @@ namespace Arty.Api.Data.Tenant.Migrations
                 {
                     b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationJob", "Job")
                         .WithMany("Attempts")
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Job");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationJobNodeState", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationJob", "Job")
+                        .WithMany("NodeStates")
                         .HasForeignKey("JobId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -17976,6 +18499,8 @@ namespace Arty.Api.Data.Tenant.Migrations
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationJob", b =>
                 {
                     b.Navigation("Attempts");
+
+                    b.Navigation("NodeStates");
 
                     b.Navigation("Transitions");
                 });

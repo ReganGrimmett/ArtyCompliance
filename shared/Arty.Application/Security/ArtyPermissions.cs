@@ -342,6 +342,14 @@ public static partial class ArtyPermissions
                 "artimation.runs.rerun";
         }
 
+        // STEP241D5EC_REVIEW_PERMISSION_SYMBOLS
+        public static class HumanReview
+        {
+            public const string View = "artimation.human-review.view";
+            public const string Continue = "artimation.human-review.continue";
+            public const string Reject = "artimation.human-review.reject";
+        }
+
         public static class Evidence
         {
             public const string View =
@@ -517,6 +525,10 @@ public static IReadOnlyList<string> All { get; } =
             Artimation.Runs.Cancel,
             Artimation.Runs.Retry,
             Artimation.Runs.Rerun,
+
+            Artimation.HumanReview.View,
+            Artimation.HumanReview.Continue,
+            Artimation.HumanReview.Reject,
 
             Artimation.Evidence.View,
             Artimation.Evidence.Download,

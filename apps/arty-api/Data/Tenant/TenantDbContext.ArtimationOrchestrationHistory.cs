@@ -9,8 +9,13 @@ public partial class TenantDbContext
     private void
         EnforceArtimationOrchestrationHistoryInvariants()
     {
+        EnforceArtimationHumanReviewHistoryInvariants();
+        EnforceArtimationInvocationHistoryInvariants();
         RejectArtimationJobDeletion();
         RejectArtimationJobIdentityMutation();
+        RejectArtimationJobPlanMutation();
+        RejectArtimationNodeStateDeletion();
+        RejectArtimationNodeStateIdentityMutation();
         RejectTerminalArtimationJobReactivation();
         RejectArtimationAttemptDeletion();
         RejectArtimationAttemptIdentityMutation();
@@ -206,4 +211,108 @@ public partial class TenantDbContext
                 "Artimation job transition history is append only.");
         }
     }
-}
+
+    private void RejectArtimationJobPlanMutation()
+    {
+        foreach (
+            var entry in
+            ChangeTracker
+                .Entries<ArtimationJob>()
+                .Where(
+                    value =>
+                        value.State ==
+                            EntityState.Modified))
+        {
+            if (
+                entry.Property(
+                        value =>
+                            value.ExecutablePlanSchemaVersion)
+                    .IsModified ||
+                entry.Property(
+                        value =>
+                            value.ExecutablePlanJson)
+                    .IsModified ||
+                entry.Property(
+                        value =>
+                            value.ExecutablePlanFingerprint)
+                    .IsModified ||
+                entry.Property(
+                        value =>
+                            value.WorkflowCompatibilityMode)
+                    .IsModified ||
+                entry.Property(
+                        value =>
+                            value.SchedulingContractVersion)
+                    .IsModified ||
+                entry.Property(
+                        value =>
+                            value.SchedulingLimitsJson)
+                    .IsModified ||
+                entry.Property(
+                        value =>
+                            value.InitialVariablesJson)
+                    .IsModified ||
+                entry.Property(
+                        value =>
+                            value.ExecutionContractFingerprint)
+                    .IsModified ||
+                entry.Property(
+                        value =>
+                            value.RuntimeContextFingerprint)
+                    .IsModified)
+            {
+                throw new InvalidOperationException(
+                    "Artimation job executable plan and scheduling runtime context are immutable.");
+            }
+        }
+    }
+
+    private void RejectArtimationNodeStateDeletion()
+    {
+        if (
+            ChangeTracker
+                .Entries<ArtimationJobNodeState>()
+                .Any(
+                    value =>
+                        value.State ==
+                            EntityState.Deleted))
+        {
+            throw new InvalidOperationException(
+                "Artimation workflow node state cannot be deleted.");
+        }
+    }
+
+    private void RejectArtimationNodeStateIdentityMutation()
+    {
+        foreach (
+            var entry in
+            ChangeTracker
+                .Entries<ArtimationJobNodeState>()
+                .Where(
+                    value =>
+                        value.State ==
+                            EntityState.Modified))
+        {
+            if (
+                entry.Property(
+                        value =>
+                            value.JobId)
+                    .IsModified ||
+                entry.Property(
+                        value =>
+                            value.NodeId)
+                    .IsModified ||
+                entry.Property(
+                        value =>
+                            value.NodeType)
+                    .IsModified ||
+                entry.Property(
+                        value =>
+                            value.CreatedAtUtc)
+                    .IsModified)
+            {
+                throw new InvalidOperationException(
+                    "Artimation workflow node identity is immutable.");
+            }
+        }
+    }}

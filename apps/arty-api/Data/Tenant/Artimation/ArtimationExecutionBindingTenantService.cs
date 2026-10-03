@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Application.Artimation;
+using Arty.Application.Artimation.Workflow;
 using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data.Tenant.Artimation;
@@ -39,6 +40,9 @@ public sealed class ArtimationExecutionBindingTenantService
 
         ValidateRecipeDescriptor(
             command.Recipe);
+        var executablePlan =
+            RequireExecutablePlan(
+                command.Recipe);
 
         var artifactVersion =
             await _db.Set<ArtifactDefinitionVersion>()
@@ -320,7 +324,12 @@ public sealed class ArtimationExecutionBindingTenantService
                         command.Recipe
                             .OwnerOrganizationId,
                         command.Recipe.Fingerprint,
-                        command.Recipe.RunnerType,
+                                                ExecutablePlanSchemaVersion =
+                            executablePlan.PlanSchemaVersion,
+                        ExecutablePlanFingerprint =
+                            executablePlan.Fingerprint,
+                        WorkflowCompatibilityMode =
+                            executablePlan.CompatibilityMode,command.Recipe.RunnerType,
                         command.Recipe.ServiceType,
                         command.ConnectionId,
                         command.ConnectionVersionId,
@@ -403,7 +412,14 @@ public sealed class ArtimationExecutionBindingTenantService
                         .OwnerOrganizationId,
                 RecipeFingerprint =
                     command.Recipe.Fingerprint,
-                RunnerType =
+                                ExecutablePlanSchemaVersion =
+                    executablePlan.PlanSchemaVersion,
+                ExecutablePlanJson =
+                    command.Recipe.ExecutablePlanJson!,
+                ExecutablePlanFingerprint =
+                    executablePlan.Fingerprint,
+                WorkflowCompatibilityMode =
+                    executablePlan.CompatibilityMode,RunnerType =
                     command.Recipe.RunnerType,
                 ServiceType =
                     command.Recipe.ServiceType,
@@ -467,7 +483,9 @@ public sealed class ArtimationExecutionBindingTenantService
                             binding.ArtifactDefinitionFingerprint,
                             binding.ArtifactMappingFingerprint,
                             binding.RecipeFingerprint,
-                            binding.ConnectionFingerprint,
+                                                        binding.ExecutablePlanSchemaVersion,
+                            binding.ExecutablePlanFingerprint,
+                            binding.WorkflowCompatibilityMode,binding.ConnectionFingerprint,
                             binding.DestinationProfileFingerprint,
                             binding.BindingFingerprint,
                             binding.RunnerType,
@@ -530,6 +548,58 @@ public sealed class ArtimationExecutionBindingTenantService
                     recipe.ServiceType);
     }
 
+    private static ArtimationExecutablePlan RequireExecutablePlan(
+        PublishedArtimationRecipeDescriptor recipe)
+    {
+        if (
+            !recipe.ExecutablePlanSchemaVersion.HasValue ||
+            string.IsNullOrWhiteSpace(
+                recipe.ExecutablePlanJson) ||
+            string.IsNullOrWhiteSpace(
+                recipe.ExecutablePlanFingerprint) ||
+            string.IsNullOrWhiteSpace(
+                recipe.WorkflowCompatibilityMode))
+        {
+            throw new ArtimationPolicyException(
+                "artimation.binding.plan.required",
+                "Published Artimation recipe does not contain a validated executable plan.");
+        }
+
+        ArtimationExecutablePlan plan;
+
+        try
+        {
+            plan =
+                ArtimationWorkflowCompiler
+                    .ValidateCompiledPlan(
+                        recipe.ExecutablePlanJson,
+                        recipe.ExecutablePlanFingerprint,
+                        recipe.RunnerType,
+                        recipe.ServiceType);
+        }
+        catch (
+            ArtimationValidationException exception)
+        {
+            throw new ArtimationPolicyException(
+                "artimation.binding.plan.invalid",
+                exception.Message);
+        }
+
+        if (
+            recipe.ExecutablePlanSchemaVersion !=
+                plan.PlanSchemaVersion ||
+            !string.Equals(
+                recipe.WorkflowCompatibilityMode,
+                plan.CompatibilityMode,
+                StringComparison.Ordinal))
+        {
+            throw new ArtimationPolicyException(
+                "artimation.binding.plan.metadata_mismatch",
+                "Published Artimation recipe executable-plan metadata does not match the verified plan.");
+        }
+
+        return plan;
+    }
     private static void
         ValidateArtifactRecipeOwnership(
             ArtifactDefinitionVersion artifactVersion,

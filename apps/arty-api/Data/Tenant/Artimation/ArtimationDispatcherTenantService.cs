@@ -150,7 +150,13 @@ public sealed class ArtimationDispatcherTenantService
                 return null;
             }
 
-            if (job.AttemptCount >= job.MaxAttempts)
+            var chargedAttempts =
+                await RetryChargedAttemptCountAsync(
+                    db,
+                    job.Id,
+                    cancellationToken);
+
+            if (chargedAttempts >= job.MaxAttempts)
             {
                 await FailPolicyPreflightAsync(
                     db,
@@ -317,6 +323,21 @@ public sealed class ArtimationDispatcherTenantService
             attempt,
             now);
 
+        if (
+            !string.Equals(
+                job.State,
+                ArtimationJobStates.Dispatching,
+                StringComparison.Ordinal) ||
+            !string.Equals(
+                attempt.State,
+                ArtimationAttemptStates.Dispatching,
+                StringComparison.Ordinal))
+        {
+            throw new ArtimationDispatchException(
+                "artimation.dispatch.state.invalid",
+                "Only a dispatching Artimation lease may transition to Running.");
+        }
+
 
         var capacityRenewed =
             await _capacityLeases.RenewAsync(
@@ -359,21 +380,6 @@ public sealed class ArtimationDispatcherTenantService
             return Control(
                 job,
                 attempt);
-        }
-
-        if (
-            !string.Equals(
-                job.State,
-                ArtimationJobStates.Dispatching,
-                StringComparison.Ordinal) ||
-            !string.Equals(
-                attempt.State,
-                ArtimationAttemptStates.Dispatching,
-                StringComparison.Ordinal))
-        {
-            throw new ArtimationDispatchException(
-                "artimation.dispatch.state.invalid",
-                "Only a dispatching Artimation lease may transition to Running.");
         }
 
         var previous =
@@ -457,6 +463,18 @@ public sealed class ArtimationDispatcherTenantService
             attempt,
             now);
 
+        if (
+            ArtimationJobStates.IsTerminal(
+                job.State) ||
+            ArtimationAttemptStates.Terminal
+                .Contains(
+                    attempt.State))
+        {
+            throw new ArtimationDispatchException(
+                "artimation.dispatch.terminal",
+                "Terminal Artimation attempts cannot renew a lease.");
+        }
+
 
         var capacityRenewed =
             await _capacityLeases.RenewAsync(
@@ -474,18 +492,6 @@ public sealed class ArtimationDispatcherTenantService
             throw new ArtimationDispatchException(
                 "artimation.dispatch.capacity_lease_lost",
                 "The runner no longer owns a valid global capacity reservation.");
-        }
-
-        if (
-            ArtimationJobStates.IsTerminal(
-                job.State) ||
-            ArtimationAttemptStates.Terminal
-                .Contains(
-                    attempt.State))
-        {
-            throw new ArtimationDispatchException(
-                "artimation.dispatch.terminal",
-                "Terminal Artimation attempts cannot renew a lease.");
         }
 
         attempt.LastHeartbeatAtUtc =
@@ -575,8 +581,30 @@ public sealed class ArtimationDispatcherTenantService
                 .State(job);
         }
 
+        if (completion.Succeeded &&
+            await ArtimationInvocationRecovery.HasUnsettledAsync(
+                db, job.Id, cancellationToken))
+        {
+            throw new ArtimationDispatchException(
+                "artimation.dispatch.invocation_unsettled",
+                "A job cannot succeed while an invocation is running or its outcome is unknown.");
+        }
+
         var previous =
             job.State;
+
+        var committedBrowserSessionState =
+            !completion.Succeeded &&
+            string.Equals(
+                job.RunnerType,
+                ArtimationRunnerTypes.Web,
+                StringComparison.Ordinal) &&
+            await ArtimationInvocationRecovery
+                .HasCommittedSessionStateAsync(
+                    db,
+                    job.Id,
+                    attempt.Id,
+                    cancellationToken);
 
         attempt.CompletedAtUtc =
             now;
@@ -597,9 +625,17 @@ public sealed class ArtimationDispatcherTenantService
                 .SanitizeFailureMessage(
                     completion.FailureMessage);
 
+        var chargedAttempts =
+            await RetryChargedAttemptCountAsync(
+                db,
+                job.Id,
+                cancellationToken);
+
         attempt.Retryable =
             !completion.Succeeded &&
-            completion.Retryable;
+            completion.Retryable &&
+            !committedBrowserSessionState &&
+            chargedAttempts < job.MaxAttempts;
 
         attempt.ConcurrencyToken =
             Guid.NewGuid();
@@ -619,9 +655,7 @@ public sealed class ArtimationDispatcherTenantService
                 null;
         }
         else if (
-            completion.Retryable &&
-            job.AttemptCount <
-                job.MaxAttempts)
+            attempt.Retryable)
         {
             attempt.State =
                 ArtimationAttemptStates.Failed;
@@ -653,6 +687,12 @@ public sealed class ArtimationDispatcherTenantService
 
         job.ConcurrencyToken =
             Guid.NewGuid();
+
+        if (!completion.Succeeded)
+        {
+            await ArtimationInvocationRecovery.StageInDoubtAsync(
+                db, job, attempt, cancellationToken);
+        }
 
         await ArtimationJobTenantService
             .AddTransitionAsync(
@@ -756,6 +796,18 @@ public sealed class ArtimationDispatcherTenantService
             var previous =
                 job.State;
 
+            var committedBrowserSessionState =
+                string.Equals(
+                    job.RunnerType,
+                    ArtimationRunnerTypes.Web,
+                    StringComparison.Ordinal) &&
+                await ArtimationInvocationRecovery
+                    .HasCommittedSessionStateAsync(
+                        db,
+                        job.Id,
+                        attempt.Id,
+                        cancellationToken);
+
             if (
                 job.CancellationRequestedAtUtc
                     .HasValue)
@@ -792,17 +844,26 @@ public sealed class ArtimationDispatcherTenantService
                     now;
 
                 attempt.FailureCode =
-                    timedOut
-                        ? "execution.timeout"
-                        : "runner.lease_lost";
+                    committedBrowserSessionState
+                        ? "runner.session_lost"
+                        : (
+                            timedOut
+                                ? "execution.timeout"
+                                : "runner.lease_lost"
+                        );
+
+                var chargedAttempts =
+                    await RetryChargedAttemptCountAsync(
+                        db,
+                        job.Id,
+                        cancellationToken);
 
                 attempt.Retryable =
-                    job.AttemptCount <
-                        job.MaxAttempts;
+                    !committedBrowserSessionState &&
+                    chargedAttempts < job.MaxAttempts;
 
                 if (
-                    job.AttemptCount <
-                        job.MaxAttempts)
+                    attempt.Retryable)
                 {
                     job.State =
                         ArtimationJobStates.Queued;
@@ -817,7 +878,8 @@ public sealed class ArtimationDispatcherTenantService
                 else
                 {
                     job.State =
-                        timedOut
+                        timedOut &&
+                        !committedBrowserSessionState
                             ? ArtimationJobStates
                                 .TimedOut
                             : ArtimationJobStates
@@ -836,6 +898,9 @@ public sealed class ArtimationDispatcherTenantService
 
             job.ConcurrencyToken =
                 Guid.NewGuid();
+
+            await ArtimationInvocationRecovery.StageInDoubtAsync(
+                db, job, attempt, cancellationToken);
 
             await ArtimationJobTenantService
                 .AddTransitionAsync(
@@ -896,6 +961,20 @@ public sealed class ArtimationDispatcherTenantService
 
         return recovered;
     }
+
+    private static Task<int>
+        RetryChargedAttemptCountAsync(
+            TenantDbContext db,
+            Guid jobId,
+            CancellationToken cancellationToken) =>
+        db.ArtimationJobAttempts
+            .AsNoTracking()
+            .CountAsync(
+                value =>
+                    value.JobId == jobId &&
+                    value.State !=
+                        ArtimationAttemptStates.ReviewPending,
+                cancellationToken);
 
     private static async Task<bool>
         ConnectionStillExecutableAsync(
@@ -1009,6 +1088,9 @@ public sealed class ArtimationDispatcherTenantService
 
         job.ConcurrencyToken =
             Guid.NewGuid();
+
+        await ArtimationInvocationRecovery.StageInDoubtAsync(
+            db, job, attempt, cancellationToken);
 
         await ArtimationJobTenantService
             .AddTransitionAsync(
@@ -1189,7 +1271,17 @@ public sealed class ArtimationDispatcherTenantService
             runner.BuildSha256,
             attempt.LeaseToken,
             attempt.LeaseExpiresAtUtc,
-            job.TimeoutSeconds);
+            job.TimeoutSeconds)
+            {
+                ExecutablePlanSchemaVersion =
+                    job.ExecutablePlanSchemaVersion,
+                ExecutablePlanJson =
+                    job.ExecutablePlanJson,
+                ExecutablePlanFingerprint =
+                    job.ExecutablePlanFingerprint,
+                WorkflowCompatibilityMode =
+                    job.WorkflowCompatibilityMode
+            };
     }
 
     private sealed record LeaseContext(
