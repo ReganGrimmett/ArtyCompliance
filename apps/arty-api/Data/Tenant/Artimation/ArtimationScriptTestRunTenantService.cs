@@ -813,9 +813,8 @@ public sealed class ArtimationScriptTestRunTenantService
                 : (
                     cancelled
                         ? "artimation.script.test.cancelled"
-                        : NormalizeFailureCode(
-                            command.FailureCode) ??
-                          "artimation.script.test.runner_failed"
+                        : ArtimationScriptDiagnosticRules.NormalizeFailureCode(
+                            command.FailureCode)
                 );
 
         var manifest =
@@ -1521,23 +1520,6 @@ public sealed class ArtimationScriptTestRunTenantService
         }
 
         return actor.UserId.Value;
-    }
-
-    private static string? NormalizeFailureCode(
-        string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return null;
-        }
-
-        var normalized =
-            value.Trim();
-
-        return normalized[
-            ..Math.Min(
-                normalized.Length,
-                128)];
     }
 
     private static async Task SaveAsync(

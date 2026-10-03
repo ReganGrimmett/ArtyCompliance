@@ -1,3 +1,4 @@
+using Arty.Application.Artimation.Windows;
 using Arty.Api.Data.Tenant;
 using Arty.Api.Data.Tenant.Artimation;
 using Arty.Api.Services.Artimation;
@@ -276,6 +277,32 @@ public sealed class ArtimationScriptTenantServiceTests
         Assert.Contains(fileName, snapshot.OutputManifestJson);
     }
 
+    [Theory]
+    [InlineData("Bearer synthetic-diagnostic-marker", ArtimationScriptDiagnosticRules.RunnerFailed)]
+    [InlineData("password=synthetic-diagnostic-marker", ArtimationScriptDiagnosticRules.RunnerFailed)]
+    [InlineData("unknown.runtime.code", ArtimationScriptDiagnosticRules.RunnerFailed)]
+    [InlineData("script line\nsynthetic-diagnostic-marker", ArtimationScriptDiagnosticRules.RunnerFailed)]
+    [InlineData(WindowsPowerShellFailureCodes.Timeout, WindowsPowerShellFailureCodes.Timeout)]
+    [InlineData(WindowsPowerShellFailureCodes.ProcessFailed, WindowsPowerShellFailureCodes.ProcessFailed)]
+    [InlineData(ArtimationScriptDiagnosticRules.Cancelled, ArtimationScriptDiagnosticRules.Cancelled)]
+    [InlineData(ArtimationScriptDiagnosticRules.RunnerFailed, ArtimationScriptDiagnosticRules.RunnerFailed)]
+    public async Task Failed_snapshot_retains_only_fixed_diagnostic_codes(string supplied, string expected)
+    {
+        await using var db = CreateDb();
+        var setup = await CreateSavedAsync(db);
+        var validation = await setup.Service.ValidateDraftAsync(
+            new(setup.State.Id, setup.State.ConcurrencyToken, setup.Actor));
+        var state = await setup.Service.RecordTestSnapshotAsync(
+            TestCommand(setup, validation.Id) with
+            {
+                Succeeded = false, OutputManifestJson = """{"outputs":[]}""", FailureCode = supplied
+            });
+        Assert.False(state.Succeeded);
+        Assert.Equal(expected, state.FailureCode);
+        var persisted = await db.ArtimationScriptTestSnapshots.SingleAsync();
+        Assert.Equal(expected, persisted.FailureCode);
+        Assert.DoesNotContain("synthetic-diagnostic-marker", System.Text.Json.JsonSerializer.Serialize(state));
+    }
     private static async Task<SavedSetup>
         CreateSavedAsync(
             TenantDbContext db,

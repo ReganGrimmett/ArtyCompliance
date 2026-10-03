@@ -469,6 +469,30 @@ public sealed partial class
         Assert.Empty(await fixture.TenantDb.ArtimationScriptTestSnapshots.ToArrayAsync());
     }
 
+    [Theory]
+    [InlineData(null, ArtimationScriptDiagnosticRules.RunnerFailed)]
+    [InlineData("Bearer synthetic-diagnostic-marker", ArtimationScriptDiagnosticRules.RunnerFailed)]
+    [InlineData("script line\nsynthetic-diagnostic-marker", ArtimationScriptDiagnosticRules.RunnerFailed)]
+    [InlineData("unknown.runtime.code", ArtimationScriptDiagnosticRules.RunnerFailed)]
+    [InlineData(WindowsPowerShellFailureCodes.Timeout, WindowsPowerShellFailureCodes.Timeout)]
+    [InlineData(WindowsPowerShellFailureCodes.OutputInvalid, WindowsPowerShellFailureCodes.OutputInvalid)]
+    [InlineData(WindowsPowerShellFailureCodes.ProcessFailed, WindowsPowerShellFailureCodes.ProcessFailed)]
+    public async Task Failed_completion_sanitizes_run_and_snapshot_diagnostics(string? supplied, string expected)
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var lease = await fixture.ClaimAsync();
+        var completed = await fixture.Service.CompleteAsync(fixture.TenantDb, new(
+            fixture.Owner, lease.Run.Id, fixture.Runner.RunnerInstanceId,
+            lease.Run.AttemptId!.Value, lease.LeaseToken, lease.Run.ConcurrencyToken,
+            false, """{"arbitrary":"synthetic-diagnostic-marker"}""", supplied));
+        Assert.Equal(ArtimationScriptTestRunStates.Failed, completed.State);
+        Assert.Equal(expected, completed.FailureCode);
+        var persisted = await fixture.TenantDb.ArtimationScriptTestSnapshots.SingleAsync();
+        Assert.False(persisted.Succeeded);
+        Assert.Equal(expected, persisted.FailureCode);
+        Assert.DoesNotContain("synthetic-diagnostic-marker", persisted.OutputManifestJson);
+        Assert.DoesNotContain("synthetic-diagnostic-marker", JsonSerializer.Serialize(completed));
+    }
     private sealed class Fixture
         : IAsyncDisposable
     {

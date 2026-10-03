@@ -127,3 +127,24 @@ No schema change, migration or database update.
 A local API process locked the normal Debug outputs. Validation used the
 isolated .arty-work/step241-powershell-evidence/artifacts directory so that API
 was not stopped or restarted. Exact diagnostics and results remain local.
+
+## Safe diagnostic retention batch
+
+Failed durable test completion and direct immutable test-snapshot creation now
+retain only recognized PowerShell failure codes or the fixed generic runner
+failure code. Unknown codes, console text and credential-like strings cannot
+be stored through FailureCode. The server-owned cancellation outcome remains
+distinct. Failed completion discards the supplied output manifest as before.
+
+Fifteen added cases cover both persistence boundaries, safe known-code retention,
+unknown and multiline diagnostics, and empty failure input at durable completion.
+Targeted lifecycle/diagnostic tests passed 79/79. Full backend regression passed
+API 3,900/3,900 and Application 231/231 with no failures or skips. The solution
+build passed and both EF contexts have no model drift. No migration is required.
+
+Reconciliation found one further E integration gap: the canonical workflow
+action catalog still marks script.powershell as publication-disabled and has no
+typed authoring inputs. Keep this gate until the complete publication, pinned
+Script Version validation, scheduler input binding and runtime admission path
+is implemented and tested. E remains IN PROGRESS; this is the next coherent
+batch before F, not a reason to bypass the publication guard.

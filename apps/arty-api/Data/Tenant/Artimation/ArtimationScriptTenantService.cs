@@ -1473,10 +1473,14 @@ public sealed partial class ArtimationScriptTenantService
             return null;
         }
 
-        return RequireText(
-            failureCode,
-            128,
-            "artimation.script.test.failure_code_required");
+        if (string.IsNullOrWhiteSpace(failureCode))
+        {
+            throw Policy(
+                "artimation.script.test.failure_code_required",
+                "A failed governed Script test requires a failure code.");
+        }
+
+        return ArtimationScriptDiagnosticRules.NormalizeFailureCode(failureCode);
     }
 
     private static string CanonicalMetadataJson(
