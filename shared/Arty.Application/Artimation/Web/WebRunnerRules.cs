@@ -263,6 +263,12 @@ public static class WebRunnerRules
                 "between 100 and 120000.");
         }
 
+        if (WebRunnerInteractionRules.IsSupported(step.Kind))
+        {
+            WebRunnerInteractionRules.Validate(step);
+            return;
+        }
+
         switch (step.Kind)
         {
             case WebRunnerStepKind.Navigate:

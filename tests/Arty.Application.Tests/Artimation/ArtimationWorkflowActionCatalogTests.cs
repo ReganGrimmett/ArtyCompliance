@@ -45,7 +45,7 @@ public sealed class ArtimationWorkflowActionCatalogTests
     public void Catalog_has_expected_canonical_cardinality()
     {
         Assert.Equal(
-            34,
+            36,
             ArtimationWorkflowActionCatalog.All.Count);
     }
 
@@ -91,14 +91,21 @@ public sealed class ArtimationWorkflowActionCatalogTests
         Assert.Equal(
             new[]
             {
+                "browser.clear",
                 "browser.click",
+                "browser.double-click",
                 "browser.extract-attribute",
                 "browser.extract-text",
                 "browser.fill",
+                "browser.hover",
+                "browser.keyboard",
                 "browser.navigate",
                 "browser.screenshot",
+                "browser.scroll",
                 "browser.select-option",
-                "browser.wait"
+                "browser.wait",
+                "browser.wait-load",
+                "browser.wait-state"
             },
             enabled);
     }
@@ -145,7 +152,6 @@ public sealed class ArtimationWorkflowActionCatalogTests
             var actionType in
             new[]
             {
-                "browser.scroll",
                 "browser.download",
                 "browser.upload",
                 "graph.query",

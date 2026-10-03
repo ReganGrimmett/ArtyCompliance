@@ -9,7 +9,13 @@ public enum WebRunnerStepKind
     Screenshot = 5,
     ExtractText = 6,
     ExtractAttribute = 7,
-    SelectOption = 8
+    SelectOption = 8,
+    ScrollIntoView = 9,
+    Clear = 10,
+    Keyboard = 11,
+    Hover = 12,
+    DoubleClick = 13,
+    WaitForLoadState = 14
 }
 
 public sealed record WebRunnerStep(
@@ -22,7 +28,8 @@ public sealed record WebRunnerStep(
     string? AttributeName = null,
     string? FileName = null,
     bool FullPage = true,
-    int? TimeoutMilliseconds = null);
+    int? TimeoutMilliseconds = null,
+    string? WaitState = null);
 
 public sealed record WebRunnerExecutionRequest(
     Guid ExecutionId,

@@ -280,7 +280,7 @@ public sealed class PlaywrightWebRunner
         }
     }
 
-    private static async Task ExecuteStepAsync(
+    internal static async Task ExecuteStepAsync(
         IPage page,
         WebRunnerStep step,
         IDictionary<string, string> outputs,
@@ -288,6 +288,8 @@ public sealed class PlaywrightWebRunner
             capturedFiles,
         CancellationToken cancellationToken)
     {
+        if (await PlaywrightWebInteractions.TryExecuteAsync(page, step, cancellationToken)) return;
+
         var timeout =
             step.TimeoutMilliseconds ??
             30000;
@@ -330,22 +332,6 @@ public sealed class PlaywrightWebRunner
                         step.Value!,
                         new LocatorFillOptions
                         {
-                            Timeout = timeout
-                        })
-                    .WaitAsync(
-                        cancellationToken);
-
-                break;
-
-            case WebRunnerStepKind.WaitForSelector:
-                await page
-                    .WaitForSelectorAsync(
-                        step.Selector!,
-                        new PageWaitForSelectorOptions
-                        {
-                            State =
-                                WaitForSelectorState
-                                    .Visible,
                             Timeout = timeout
                         })
                     .WaitAsync(

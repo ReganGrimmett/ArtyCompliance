@@ -1,3 +1,4 @@
+using Arty.Application.Artimation.Web;
 using Arty.Application.Artimation.Scripts;
 using System.Text.Json;
 
@@ -197,6 +198,7 @@ public static class ArtimationWorkflowSemanticValidator
                     $"Action '{actionType}' is not available for publication.");
         }
 
+        WebRunnerInteractionRules.ValidatePublicationChoices(actionType, node);
         if (actionType == "script.powershell")
             _ = ArtimationPowerShellActionBindingRules.ParseWorkflowNode(node);
         foreach (var input in descriptor.Inputs)

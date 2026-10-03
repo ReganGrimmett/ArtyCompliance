@@ -509,6 +509,27 @@ public static class ArtimationWorkflowActionCatalog
                         ArtimationWorkflowActionValueTypes.Json,
                         required: true))));
 
+        foreach (var interaction in new[]
+        {
+            ("browser.scroll", "Scroll Into View"),
+            ("browser.clear", "Clear"),
+            ("browser.hover", "Hover"),
+            ("browser.double-click", "Double Click")
+        })
+        {
+            actions.Add(ReadyBrowser(interaction.Item1, interaction.Item2,
+                ArtimationWorkflowActionRiskClassifications.Interactive,
+                Inputs(Text("selector", true, 2000)), NoOutputs()));
+        }
+        actions.Add(ReadyBrowser("browser.keyboard", "Press Key",
+            ArtimationWorkflowActionRiskClassifications.Interactive,
+            Inputs(Text("selector", true, 2000), Text("key", true, 32)), NoOutputs()));
+        actions.Add(ReadyBrowser("browser.wait-state", "Wait for Selector State",
+            ArtimationWorkflowActionRiskClassifications.ReadOnly,
+            Inputs(Text("selector", true, 2000), Text("state", true, 32)), NoOutputs()));
+        actions.Add(ReadyBrowser("browser.wait-load", "Wait for Page Load",
+            ArtimationWorkflowActionRiskClassifications.ReadOnly,
+            Inputs(Text("state", false, 32)), NoOutputs()));
         // --------------------------------------------------------
         // Required future Browser actions.
         //
@@ -522,11 +543,6 @@ public static class ArtimationWorkflowActionCatalog
             var browserAction in
             new[]
             {
-                ("browser.scroll", "Scroll"),
-                ("browser.clear", "Clear"),
-                ("browser.keyboard", "Keyboard"),
-                ("browser.hover", "Hover"),
-                ("browser.double-click", "Double Click"),
                 ("browser.download", "Download"),
                 ("browser.upload", "Approved Upload"),
                 ("browser.extract-table", "Extract Table"),

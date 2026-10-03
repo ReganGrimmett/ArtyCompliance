@@ -32,6 +32,11 @@ public sealed class PlaywrightWorkflowSession
 
     private Guid? _targetOrganizationId;
 
+    private Guid? _actorOrganizationId;
+    private Guid? _assessmentId;
+    private Guid? _recipeDefinitionId;
+    private Guid? _recipeVersionId;
+
     private IReadOnlySet<string>? _allowedHosts;
 
     private bool _disposed;
@@ -42,6 +47,14 @@ public sealed class PlaywrightWorkflowSession
         _networkPolicy =
             networkPolicy ??
             new WebRunnerNetworkPolicy();
+    }
+
+    // Test fixtures supply an actual isolated Chromium page without external navigation.
+    internal PlaywrightWorkflowSession(IPage page)
+    {
+        _page = page ?? throw new ArgumentNullException(nameof(page));
+        _context = page.Context;
+        _networkPolicy = new WebRunnerNetworkPolicy();
     }
 
     public async Task<ArtimationNativeActionResult>
@@ -70,6 +83,9 @@ public sealed class PlaywrightWorkflowSession
                 Guid.Empty ||
             request.TargetOrganizationId ==
                 Guid.Empty ||
+            request.ActorOrganizationId == Guid.Empty ||
+            request.ArtimationDefinitionId == Guid.Empty ||
+            request.ArtimationVersionId == Guid.Empty ||
             request.ActionVersion !=
                 1 ||
             request.NotAfterUtc.Kind !=
@@ -104,6 +120,7 @@ public sealed class PlaywrightWorkflowSession
         }
         catch (Exception exception)
             when (
+                exception is WebRunnerValidationException ||
                 exception is ArgumentException ||
                 exception is InvalidOperationException)
         {
@@ -121,7 +138,7 @@ public sealed class PlaywrightWorkflowSession
                 request,
                 ArtimationNativeActionFailureCodes
                     .SessionMismatch,
-                "Browser session cannot be reused across execution, attempt, runner, target, or host-policy boundaries.");
+                "Browser session cannot be reused across execution, attempt, runner, actor/target, recipe, Assessment, or host-policy boundaries.");
         }
 
         try
@@ -193,15 +210,21 @@ public sealed class PlaywrightWorkflowSession
                 outputs);
         }
         catch (OperationCanceledException)
-            when (
-                !cancellationToken
-                    .IsCancellationRequested)
         {
+            // Waiting cancellation does not cancel Playwright's underlying command.
+            // Closing the context prevents that command from changing a later invocation.
+            await DisposeAsync();
+            if (cancellationToken.IsCancellationRequested) throw;
             return Failure(
                 request,
                 ArtimationNativeActionFailureCodes
                     .DeadlineExceeded,
                 "Browser action exceeded its bounded execution deadline.");
+        }
+        catch (WebRunnerValidationException)
+        {
+            return Failure(request, ArtimationNativeActionFailureCodes.ExecutionFailed,
+                "Browser interaction inputs are outside the governed action contract.");
         }
         catch (PlaywrightException exception)
         {
@@ -270,6 +293,11 @@ public sealed class PlaywrightWorkflowSession
             _targetOrganizationId =
                 request.TargetOrganizationId;
 
+            _actorOrganizationId = request.ActorOrganizationId;
+            _assessmentId = request.AssessmentId;
+            _recipeDefinitionId = request.ArtimationDefinitionId;
+            _recipeVersionId = request.ArtimationVersionId;
+
             _allowedHosts =
                 new HashSet<string>(
                     allowedHosts,
@@ -287,6 +315,10 @@ public sealed class PlaywrightWorkflowSession
                 request.RunnerInstanceId &&
             _targetOrganizationId ==
                 request.TargetOrganizationId &&
+            _actorOrganizationId == request.ActorOrganizationId &&
+            _assessmentId == request.AssessmentId &&
+            _recipeDefinitionId == request.ArtimationDefinitionId &&
+            _recipeVersionId == request.ArtimationVersionId &&
             _allowedHosts is not null &&
             _allowedHosts.SetEquals(
                 allowedHosts);
@@ -420,6 +452,13 @@ public sealed class PlaywrightWorkflowSession
             throw new InvalidOperationException(
                 "Browser workflow session is not initialized.");
 
+        var interaction = WebRunnerInteractionRules.FromWorkflowInputs(actionType, inputs);
+        if (interaction is not null)
+        {
+            await PlaywrightWebInteractions.TryExecuteAsync(page, interaction, cancellationToken);
+            return "{}";
+        }
+
         switch (actionType)
         {
             case "browser.navigate":
@@ -454,21 +493,6 @@ public sealed class PlaywrightWorkflowSession
                         Text(
                             inputs,
                             "value"))
-                    .WaitAsync(
-                        cancellationToken);
-                return "{}";
-
-            case "browser.wait":
-                await page.WaitForSelectorAsync(
-                        Text(
-                            inputs,
-                            "selector"),
-                        new PageWaitForSelectorOptions
-                        {
-                            State =
-                                WaitForSelectorState
-                                    .Visible
-                        })
                     .WaitAsync(
                         cancellationToken);
                 return "{}";

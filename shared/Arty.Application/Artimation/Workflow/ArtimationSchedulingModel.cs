@@ -1,3 +1,4 @@
+using Arty.Application.Artimation.Web;
 using Arty.Application.Artimation.Scripts;
 using System.Text.Json;
 
@@ -102,6 +103,7 @@ public sealed class ArtimationSchedulingModel
                         "manifest.required",
                         "Binary outputs require the canonical evidence manifest adapter.");
                 }
+                WebRunnerInteractionRules.ValidatePublicationChoices(descriptor.ActionType, c);
                 if (descriptor.ActionType == "script.powershell")
                     _ = ArtimationPowerShellActionBindingRules.ParseWorkflowNode(c);
                 // Copy catalog collections to avoid caller mutation through IReadOnlyList.
