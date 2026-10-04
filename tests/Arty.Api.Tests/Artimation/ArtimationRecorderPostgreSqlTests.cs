@@ -121,8 +121,9 @@ public sealed class ArtimationRecorderPostgreSqlTests
         Assert.Equal(PostgresErrorCodes.UniqueViolation, duplicate.SqlState);
         Assert.Equal("Recording", (await fixture.Service.GetAsync(original.SessionId, fixture.Actor)).State);
         var migrations = fixture.Db.Database.GetMigrations().ToArray();
-        Assert.EndsWith("_Step241FDurableRecorder", migrations[^1]);
-        await fixture.Db.GetService<IMigrator>().MigrateAsync(migrations[^2]);
+        var recorderIndex = Array.FindIndex(migrations, value => value.EndsWith("_Step241FDurableRecorder", StringComparison.Ordinal));
+        Assert.True(recorderIndex > 0);
+        await fixture.Db.GetService<IMigrator>().MigrateAsync(migrations[recorderIndex - 1]);
         await fixture.Db.GetService<IMigrator>().MigrateAsync(migrations[^1]);
         fixture.Db.ChangeTracker.Clear();
         Assert.Empty(await fixture.Db.ArtimationRecordingSessions.ToArrayAsync());
@@ -131,7 +132,7 @@ public sealed class ArtimationRecorderPostgreSqlTests
         Assert.False(fixture.Db.Database.HasPendingModelChanges());
     }
 
-    private sealed class Database : IAsyncDisposable
+    internal sealed class Database : IAsyncDisposable
     {
         private readonly string _admin;
         private readonly string _name;
@@ -158,6 +159,8 @@ public sealed class ArtimationRecorderPostgreSqlTests
             }
             catch { await database.DisposeAsync(); throw; }
         }
+        public DbContextOptions<TenantDbContext> Options =>
+            new DbContextOptionsBuilder<TenantDbContext>().UseNpgsql(_tenant).Options;
         public Task<ArtimationRecorderTenantServiceTests.Fixture> FixtureAsync() =>
             ArtimationRecorderTenantServiceTests.Fixture.CreateAsync(options:
                 new DbContextOptionsBuilder<TenantDbContext>().UseNpgsql(_tenant).Options);

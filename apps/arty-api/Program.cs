@@ -532,6 +532,8 @@ builder.Services.AddScoped<
 
 builder.Services.AddScoped<
     Arty.Api.Services.Storage.OrganizationStorageBindingResolver>();
+builder.Services.AddScoped<Arty.Api.Services.Storage.IArtifactObjectStorageBindingSessionFactory,
+    Arty.Api.Services.Storage.ArtifactObjectStorageBindingSessionFactory>();
 
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
@@ -2409,6 +2411,7 @@ Arty.Api.Endpoints.ArtimationHumanReviewEndpoints
 Arty.Api.Endpoints.ArtimationScriptEndpoints
     .MapArtimationScriptEndpoints(app);
 app.MapArtimationRecorderEndpoints();
+app.MapArtimationReferenceImageEndpoints();
 Arty.Api.Endpoints.ArtimationScriptTestRunEndpoints
     .MapArtimationScriptTestRunEndpoints(app);app.MapArtimationEvidenceEndpoints();
 

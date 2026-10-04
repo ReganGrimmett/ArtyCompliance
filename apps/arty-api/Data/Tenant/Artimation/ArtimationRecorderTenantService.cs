@@ -129,9 +129,33 @@ public sealed class ArtimationRecorderTenantService
         var (row, definition, version) = await RequireMutableAsync(sessionId, actor, cancellationToken);
         var snapshot = ReadSnapshot(row);
         var recording = ArtimationVisualRecordingSession.Restore(snapshot, _clock);
-        row.CompiledRecipeJson = recording.StopAndCompile(snapshot.Context, expectedToken);
+        var images = await _db.ArtimationReferenceImages.AsNoTracking().Where(value =>
+            value.RecordingSessionId == row.Id && value.RecipeDefinitionId == row.RecipeDefinitionId &&
+            value.OwnerOrganizationId == row.OwnerOrganizationId).ToArrayAsync(cancellationToken);
+        if (images.Any(value => value.State is "Created" or "Uploading" or "Completing"))
+            throw new ArtimationPolicyException("artimation.recording.reference_images.pending",
+                "Complete or abort pending reference image uploads before completing this recording.");
+        var graph = recording.StopAndCompile(snapshot.Context, expectedToken);
+        var references = images.Where(value => value.State == "Ready")
+            .GroupBy(value => value.NodeId, StringComparer.Ordinal)
+            .Select(group => group.OrderByDescending(value => value.CaptureOrdinal).First())
+            .Select(ArtimationReferenceImageTenantService.Version).OrderBy(value => value.NodeId, StringComparer.Ordinal).ToArray();
+        if (references.Length > 0)
+        {
+            var root = System.Text.Json.Nodes.JsonNode.Parse(graph)!.AsObject();
+            root["referenceImages"] = JsonSerializer.SerializeToNode(references.Select(value => new
+            {
+                nodeId = value.NodeId, imageVersionId = value.ImageVersionId,
+                sha256 = value.Sha256Hex, fingerprint = value.Fingerprint
+            }));
+            graph = ArtimationFingerprint.CanonicalizeJson(root.ToJsonString());
+            var compiled = ArtimationWorkflowCompiler.CompileForPublication(
+                ArtimationWorkflowSchemaVersions.Graph, graph, ArtimationRunnerTypes.Web, snapshot.Context.ServiceType);
+            _ = ArtimationRecipeReferenceImageRules.Parse(graph, compiled.Plan);
+        }
+        row.CompiledRecipeJson = graph;
         row.State = "Completed";
-        StoreSnapshot(row, recording.Snapshot());
+        StoreSnapshot(row, recording.Snapshot() with { CompiledRecipeFingerprint = GraphFingerprint(graph) });
         Fence(definition, version.Connection);
         Audit(row, actor, "artimation.recording.completed");
         await SaveAsync(cancellationToken);
@@ -153,6 +177,18 @@ public sealed class ArtimationRecorderTenantService
         Audit(row, actor, "artimation.recording.cancelled");
         await SaveAsync(cancellationToken);
         return State(row);
+    }
+
+    internal async Task<(ArtimationRecordingContext Context, ArtimationDefinition Definition, ArtimationConnection Connection)>
+        ValidateReferenceCaptureAsync(Guid sessionId, Guid expectedToken, string nodeId,
+            ArtimationActorContext actor, CancellationToken cancellationToken)
+    {
+        var (row, definition, version) = await RequireMutableAsync(sessionId, actor, cancellationToken);
+        var snapshot = ReadSnapshot(row);
+        if (expectedToken == Guid.Empty || row.ConcurrencyToken != expectedToken ||
+            !snapshot.Entries.Any(value => value.Receipt.NodeId == nodeId))
+            throw Invalid();
+        return (snapshot.Context, definition, version.Connection);
     }
 
     private async Task<(ArtimationRecordingSession, ArtimationDefinition, ArtimationConnectionVersion)> RequireMutableAsync(

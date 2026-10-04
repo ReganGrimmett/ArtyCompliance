@@ -60,6 +60,8 @@ Required operations:
 - `POST v1/downloads/authorize`
 - `POST v1/objects/delete`
 
+Session begin must be idempotent for an exact organization, upload ID, object key, byte count and hash. An aborted session must never be reopened by a repeated begin. Abort must be idempotent, including sessions with no uploaded parts, and atomically fence in-flight completion from committing new bytes. Begin must reject changes to the exact request and retain aborted identity across retries. An aborted reference-image admission also invokes exact-object deletion to clean up any object completed before its local receipt was saved. These guarantees allow durable admission to recover lost responses and clean up an upload that was aborted while begin was in flight.
+
 The adapter endpoint itself must be explicitly allowed by deployment configuration using:
 
 `Arty:Deployment:AllowedStorageAdapterHosts`

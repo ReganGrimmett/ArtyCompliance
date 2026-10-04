@@ -169,6 +169,7 @@ public sealed partial class ArtimationRecipeTenantService
                 normalized.ServiceType);
 
         await ValidateScriptReferencesAsync(definition, compiledRecipe, cancellationToken);
+        _ = await ValidateReferenceImagesAsync(definition, compiledRecipe, cancellationToken);
 
         definition.DraftRecipeJson =
             JsonSerializer.Serialize(
@@ -267,6 +268,7 @@ public sealed partial class ArtimationRecipeTenantService
                 normalized.ServiceType);
 
         await ValidateScriptReferencesAsync(definition, compiledRecipe, cancellationToken);
+        var referenceImages = await ValidateReferenceImagesAsync(definition, compiledRecipe, cancellationToken);
 
         var executablePlanJson =
             ArtimationFingerprint.CanonicalizeJson(
@@ -348,6 +350,7 @@ var versionNumber =
          */
         _db.ArtimationVersions.Add(
             version);
+        AddReferenceImageBindings(version, referenceImages);
 
         definition.CurrentPublishedVersionNumber =
             versionNumber;

@@ -470,6 +470,10 @@ public sealed record ArtifactObjectStorageDeleteResult(
     bool WasDeleted);
 public interface IArtifactObjectStorage
 {
+    // Begin must return the same session for an identical owner/upload/key/content
+    // admission. Repeating Begin after Abort must never reopen that session.
+    // Abort must be idempotent, including a session with no uploaded parts,
+    // and atomically fence any in-flight completion from committing new bytes.
     Task<ArtifactObjectStorageSession>
         BeginAsync(
             ArtifactObjectStorageSessionRequest request,

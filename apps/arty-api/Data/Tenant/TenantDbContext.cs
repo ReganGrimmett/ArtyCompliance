@@ -241,6 +241,7 @@ AssessmentConfigurationModelConfiguration.Configure(
         modelBuilder.ConfigureTechnologyRegistryPersistence();
         modelBuilder.ConfigureArtimationPersistence();
         modelBuilder.ConfigureArtimationRecordingPersistence();
+        modelBuilder.ConfigureArtimationReferenceImages();
         modelBuilder.ConfigureArtimationScriptPersistence();        modelBuilder.ConfigureArtimationOrchestrationPersistence();
         modelBuilder.ConfigureArtimationEvidencePersistence();
         ArtifactApplicabilityModelConfiguration.Configure(modelBuilder);

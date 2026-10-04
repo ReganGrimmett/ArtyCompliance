@@ -80,6 +80,19 @@ public sealed class OrganizationStorageBindingResolver
             binding);
     }
 
+    public async Task<ResolvedOrganizationStorageBinding> ResolveRegisteredAsync(
+        Guid organizationId, Guid bindingId, CancellationToken cancellationToken = default)
+    {
+        // Confirm the Organization authority before reading an exact historical
+        // registration. Current storage changes never silently redirect old objects.
+        _ = await _authorityResolver.ResolveAsync(organizationId, cancellationToken);
+        var binding = await _db.OrganizationStorageBindings.AsNoTracking().SingleOrDefaultAsync(
+            value => value.Id == bindingId && value.OrganizationId == organizationId, cancellationToken);
+        if (binding is null || binding.State != OrganizationStorageBindingStates.Validated)
+            throw new ArtifactObjectStorageUnavailableException("The exact Organization storage registration is unavailable.");
+        return Map(binding);
+    }
+
     private async Task<OrganizationStorageBinding>
         BootstrapHostedDefaultAsync(
             Guid organizationId,
