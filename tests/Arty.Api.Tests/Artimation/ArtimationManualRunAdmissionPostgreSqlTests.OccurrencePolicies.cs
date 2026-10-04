@@ -135,10 +135,20 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
             CancellationToken cancellationToken = default)
         { _entered.TrySetResult(true); await _release.Task.WaitAsync(cancellationToken); }
     }
-    private static async Task<string> OccurrenceDurableHistoryAsync(Fixture f, CancellationToken ct, bool excludeNewSchema = false)
+    private static async Task<string> OccurrenceDurableHistoryAsync(Fixture f, CancellationToken ct, bool excludeNewSchema = false, bool excludeBatchSchema = false)
     {
         await using var sql = await f.OpenConnectionAsync(true, ct); await using var command = sql.CreateCommand();
         var receipt = excludeNewSchema ? "to_jsonb(r) - ARRAY['ScheduleId','ScheduleVersionId','ScheduleFingerprint','ScheduledForUtc']::text[]" : "to_jsonb(r)";
+        if (excludeNewSchema || excludeBatchSchema)
+        {
+            // Later additive Bulk pins are absent during this older migration rollback.
+            // Omit their shape only after proving that no actual Bulk provenance is hidden.
+            command.CommandText = "SELECT EXISTS(SELECT 1 FROM artimation_run_admissions r WHERE " +
+                "r.\"OperationKind\"='Bulk' OR (to_jsonb(r)->>'BatchId') IS NOT NULL OR (to_jsonb(r)->>'BatchItemId') IS NOT NULL OR " +
+                "(to_jsonb(r)->>'BatchFingerprint') IS NOT NULL OR (to_jsonb(r)->>'BatchItemFingerprint') IS NOT NULL)";
+            Assert.False((bool)(await command.ExecuteScalarAsync(ct))!);
+            receipt += " - ARRAY['BatchId','BatchItemId','BatchFingerprint','BatchItemFingerprint']::text[]";
+        }
         var root = excludeNewSchema ? "to_jsonb(s) - ARRAY['CursorVersionNumber','CursorInitialized','NextOccurrenceUtc','NextEvaluationAtUtc']::text[]" : "to_jsonb(s)";
         var occurrences = excludeNewSchema ? "'[]'::jsonb" : "COALESCE((SELECT jsonb_agg(to_jsonb(o) ORDER BY o.\"Id\") FROM artimation_run_schedule_occurrences o),'[]'::jsonb)";
         // Only fixed known SQL expressions are composed. Both baselines/comparisons are fresh PostgreSQL JSONB reads;

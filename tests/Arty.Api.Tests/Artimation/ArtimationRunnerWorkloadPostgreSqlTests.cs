@@ -170,7 +170,7 @@ public sealed partial class ArtimationRunnerWorkloadPostgreSqlTests
         async Task ApplyAsync(IReadOnlyList<MigrationOperation> operations)
         {
             foreach (var command in sql.Generate(operations, db.Model))
-                await db.Database.ExecuteSqlRawAsync(command.CommandText, ct);
+                await db.Database.ExecuteSqlRawAsync(command.CommandText.Replace("{", "{{", StringComparison.Ordinal).Replace("}", "}}", StringComparison.Ordinal), ct);
             db.ChangeTracker.Clear();
         }
         // Current-model schema is a faithful synthetic consumption fixture, not a full central migration-chain claim.
@@ -290,7 +290,10 @@ public sealed partial class ArtimationRunnerWorkloadPostgreSqlTests
                 await using var db = fixture.Open();
                 // All current central mapped tables are created without migration data/backfill.
                 // The migration test separately exercises the actual workload migration's Up/Down operations.
-                await db.Database.ExecuteSqlRawAsync(db.Database.GenerateCreateScript(), ct);
+                // EF RawSql formats braces even when no parameters are supplied; generated
+                // check-constraint regexes must remain literal PostgreSQL SQL.
+                await db.Database.ExecuteSqlRawAsync(db.Database.GenerateCreateScript()
+                    .Replace("{", "{{", StringComparison.Ordinal).Replace("}", "}}", StringComparison.Ordinal), ct);
                 var organization = new Organization { Id = fixture.Target, Name = "Synthetic PostgreSQL Runner Organization", Slug = "synthetic-runner" };
                 db.AddRange(organization, new OrganizationIdentityProvider
                 {

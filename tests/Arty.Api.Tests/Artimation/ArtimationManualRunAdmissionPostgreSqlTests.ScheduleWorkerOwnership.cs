@@ -101,9 +101,9 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
     public Task PostgreSql_schedule_worker_down_up_with_empty_bookkeeping_preserves_released_occurrence_and_run_history()=>RunOccurrenceAsync(async(f,subject,clock,ct)=>
     {
         var schedule=await CreateOccurrenceScheduleAsync(f,subject,clock,ct);await using var db=f.OpenTenant();await OccurrenceService(f,clock).AdmitScheduledAsync(db,f.Target,OccurrenceCommand(schedule),ct);
-        var migration=await WorkerMigrationAsync(db,ct);var baseline=await OccurrenceDurableHistoryAsync(f,ct);db.ChangeTracker.Clear();
-        await db.GetService<IMigrator>().MigrateAsync(migration.Previous,ct);Assert.Equal(baseline,await OccurrenceDurableHistoryAsync(f,ct));
-        await db.GetService<IMigrator>().MigrateAsync(migration.Latest,ct);Assert.Equal(baseline,await OccurrenceDurableHistoryAsync(f,ct));Assert.False(db.Database.HasPendingModelChanges());
+        var migration=await WorkerMigrationAsync(db,ct);var baseline=await OccurrenceDurableHistoryAsync(f,ct,excludeBatchSchema:true);db.ChangeTracker.Clear();
+        await db.GetService<IMigrator>().MigrateAsync(migration.Previous,ct);Assert.Equal(baseline,await OccurrenceDurableHistoryAsync(f,ct,excludeBatchSchema:true));
+        await db.GetService<IMigrator>().MigrateAsync(migration.Latest,ct);Assert.Equal(baseline,await OccurrenceDurableHistoryAsync(f,ct,excludeBatchSchema:true));Assert.False(db.Database.HasPendingModelChanges());
         Assert.Empty(await db.Set<ArtimationRunScheduleDispatchState>().ToArrayAsync(ct));Assert.Empty(await db.Set<ArtimationRunScheduleEvaluationEvent>().ToArrayAsync(ct));await AssertOccurrenceRowsAsync(db,1,1,ct);
     });
     [Fact]

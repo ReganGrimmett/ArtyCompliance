@@ -731,6 +731,17 @@ public sealed class ArtimationHumanReviewPostgreSqlTests
                             clock.Now.UtcDateTime
                     };
 
+                // A production runtime verifies the exact immutable Connection configuration.
+                // Preserve review/rollback assertions rather than bypassing source integrity.
+                version.Fingerprint = ArtimationFingerprint.ComputeConnection(connection.ServiceType,
+                    ArtimationGovernanceRules.NormalizeConnectionDraft(connection.ServiceType, new(
+                        version.CloudEnvironment, version.AuthenticationMode, version.CredentialReference,
+                        JsonSerializer.Deserialize<string[]>(version.ApprovedHostsJson)!,
+                        JsonSerializer.Deserialize<string[]>(version.ApprovedScopesJson)!,
+                        JsonSerializer.Deserialize<string[]>(version.ApprovedFileRootsJson)!,
+                        JsonSerializer.Deserialize<string[]>(version.ApprovedRegistryRootsJson)!,
+                        version.MetadataJson)));
+
                 var binding =
                     new ArtimationExecutionBinding
                     {

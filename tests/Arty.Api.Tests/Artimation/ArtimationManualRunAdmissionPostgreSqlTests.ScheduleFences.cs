@@ -199,7 +199,14 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
             await using var connection = await f.OpenConnectionAsync(true, ct);
             await using var sql = connection.CreateCommand();
             sql.CommandText = """
-                SELECT COALESCE(jsonb_agg(to_jsonb(r) - ARRAY['ScheduleId','ScheduleVersionId','ScheduleFingerprint','ScheduledForUtc']::text[] ORDER BY r."Id"),'[]'::jsonb)::text
+                SELECT EXISTS(SELECT 1 FROM artimation_run_admissions r WHERE
+                    r."OperationKind"='Bulk' OR (to_jsonb(r)->>'BatchId') IS NOT NULL OR
+                    (to_jsonb(r)->>'BatchItemId') IS NOT NULL OR (to_jsonb(r)->>'BatchFingerprint') IS NOT NULL OR
+                    (to_jsonb(r)->>'BatchItemFingerprint') IS NOT NULL)
+                """;
+            Assert.False((bool)(await sql.ExecuteScalarAsync(ct))!);
+            sql.CommandText = """
+                SELECT COALESCE(jsonb_agg(to_jsonb(r) - ARRAY['ScheduleId','ScheduleVersionId','ScheduleFingerprint','ScheduledForUtc','BatchId','BatchItemId','BatchFingerprint','BatchItemFingerprint']::text[] ORDER BY r."Id"),'[]'::jsonb)::text
                 FROM artimation_run_admissions r
                 """;
             return ArtimationFingerprint.CanonicalizeJson((string)(await sql.ExecuteScalarAsync(ct))!);

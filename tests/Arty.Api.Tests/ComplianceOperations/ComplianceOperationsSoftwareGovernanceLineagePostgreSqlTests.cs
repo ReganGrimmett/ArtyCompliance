@@ -53,12 +53,18 @@ public sealed class
                 .CreateAsync(
                     baseConnection);
 
-        await using var db =
+        await using var migrationDb =
             CreateTenantDb(
-                database.ConnectionString);
+                database.ConnectionString, historicalLineage: false);
+
+        await using var db = CreateTenantDb(database.ConnectionString);
+        foreach (var entity in new[] { typeof(ComplianceNormalizedChange), typeof(ComplianceChangeReview) })
+            Assert.DoesNotContain(db.Model.FindEntityType(entity)!.GetProperties(), property =>
+                property.Name is nameof(ComplianceNormalizedChange.ServiceAccountGovernanceHistoryId) or
+                    nameof(ComplianceNormalizedChange.UserClassificationHistoryId) or nameof(ComplianceNormalizedChange.DeviceClassificationHistoryId));
 
         var migrator =
-            db.Database
+            migrationDb.Database
                 .GetService<IMigrator>();
 
         // --------------------------------------------------------
@@ -1172,7 +1178,7 @@ public sealed class
     }
 
     private static TenantDbContext CreateTenantDb(
-        string connectionString)
+        string connectionString, bool historicalLineage = true)
     {
         var options =
             new DbContextOptionsBuilder<
@@ -1181,8 +1187,33 @@ public sealed class
                     connectionString)
                 .Options;
 
-        return new TenantDbContext(
-            options);
+        return historicalLineage ? new LineageSchemaDbContext(options) : new TenantDbContext(options);
+    }
+
+    // Data acceptance intentionally runs at the 240GG schema. Migration commands use
+    // the separate unmodified current context; never migrate this compatibility model.
+    private sealed class LineageSchemaDbContext(DbContextOptions<TenantDbContext> options) : TenantDbContext(options)
+    {
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            // These nullable lineage modes were introduced after the tested migration.
+            foreach (var entity in new[] { typeof(ComplianceNormalizedChange), typeof(ComplianceChangeReview) })
+            {
+                var builder = modelBuilder.Entity(entity);
+                var later = new[] { nameof(ComplianceNormalizedChange.ServiceAccountGovernanceHistoryId),
+                    nameof(ComplianceNormalizedChange.UserClassificationHistoryId), nameof(ComplianceNormalizedChange.DeviceClassificationHistoryId) };
+                // Remove explicit relationship/index bindings before ignoring their columns;
+                // otherwise model finalization can preserve a shadow foreign-key property.
+                foreach (var foreignKey in builder.Metadata.GetForeignKeys()
+                    .Where(value => value.Properties.Any(property => later.Contains(property.Name))).ToArray())
+                    builder.Metadata.RemoveForeignKey(foreignKey);
+                foreach (var index in builder.Metadata.GetIndexes()
+                    .Where(value => value.Properties.Any(property => later.Contains(property.Name))).ToArray())
+                    builder.Metadata.RemoveIndex(index);
+                foreach (var property in later) builder.Ignore(property);
+            }
+        }
     }
 
     private static bool PostgreSqlRegressionIsRequired()
