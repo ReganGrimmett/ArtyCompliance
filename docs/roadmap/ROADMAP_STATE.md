@@ -57,6 +57,49 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G persisted Operating Calendar integration — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit: ac0108a459dc3a5f14f63f860328fdc3a8025305.
+Branch: feature/tenant-foundation; push verified against origin.
+
+- Add bounded, no-store, current-Target Calendar workspace and Artimation reads.
+  Filter Assessment scope/permission before pages or actual totals. Separate
+  planned recurrence, immutable queued/skipped ranges and sealed system
+  observations. Run details and diagnostic codes require their own permissions.
+- Bind opaque continuation positions to User, Target, assessment, kind and UTC
+  range. Verify historical occurrence/run seals through a metadata-only overload
+  of the existing acknowledgment reader. Paused/retired history and original
+  creator revocation do not revive execution authority or erase authorized reads.
+- Replace the routed Calendar stub and enterprise preview workspace with actual
+  persisted reads, bounded pages and loading/error/empty states. Abort old requests
+  and hide prior context synchronously on Target/grant/permission/query changes;
+  late responses cannot reveal another Target. No mock counts or added navigation.
+
+Validation:33 new API cases covered across retained/fresh runs. Initial unit26/28
+passed; the two pause fixtures now assert the exact additional Paused audit and
+fresh2/2 passed. Related Calendar/worker/security acceptance130/130 passed, including
+both new HTTP permission contracts. Initial actual PostgreSQL2/3 passed; the third
+fixture now uses an independent read context after its own admission, and fresh1/1
+passed. All three database behaviors prove real scoped paging, UTC/JSONB history,
+read-only state, diagnostic gating and no blind mutation. Cleanup reached zero.
+Frontend lint, targeted transport3/3, production build and targeted Chromium6/6
+passed. Two MUI layout props were repaired before the successful build. Browser
+acceptance covers stale Target response, permission loss, paging, preview labels,
+retry and containment. Exact17-path UTF-8/whitespace review passed. No schema or
+migration change; prior worker model checks remain applicable. Full API/Application/
+frontend/browser completion gates remain at G/M; no full5860 API result is claimed.
+
+Working tree clean after functional push; only this checkpoint follows. Live
+state/preparation stay ignored. Protected tags and historical cleanup intact.
+
+Exact next objective: Step 241G immutable independent multi-Organization batch
+fan-out with fresh per-Target original Actor/source/publication authority, durable
+intent/outcome lineage and restart-safe idempotency. Then finish operational
+acceptance and G's required gate before H/I/J/K/L/M. Do not begin Step 242.
+
+## Prior Validated Batch — 4 October 2026
+
 Step 241G bounded durable fair scheduling worker — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
