@@ -57,6 +57,56 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G immutable original workload attempt provenance — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit: a28b0626bf4fe233e917fdbc04a0b5916d7b49fe.
+Branch: feature/tenant-foundation; push verified against origin.
+
+- Authenticated internal claim pins derive only from the private validated workload
+  request and fresh central enrollment. The original attempt atomically retains
+  its exact workload binding and schema-1 identity fingerprint with its existing
+  runner/build, execution, capacity and transition pins. Historical trusted
+  attempts retain null provenance; enrollment is never inferred or backfilled.
+- Preserve immutable workload provenance in EF and a paired-pin SQL constraint.
+  Re-enrollment cannot inherit old attempt authority. Hold the original binding
+  fence through owned admission/commit without introducing registration locks
+  that would conflict with central capacity reservation.
+- Recheck current workload, registration policy and approved build after all
+  capacity/transition awaits immediately before tenant save. Late denial rolls
+  back owned tenant work and releases provisional capacity; caller transactions
+  and dirty contexts remain untouched. Registration policy checking is a fresh
+  point-in-time check, not an atomic multi-database policy transaction.
+
+Validation: 24/24 new tests, including five actual PostgreSQL cases, passed after
+fresh API/test compilation; full API 4,936/4,936 including 1,505 Artimation filter
+cases passed with zero failures or skips. Tenant and central EF model-drift checks,
+UTF-8/whitespace review and staged-path review passed. Synthetic fixture databases
+remaining: 0. The PG tests establish genuine admission, workload claim, capacity,
+restart, binding-disable and late registration-policy races, rollback and migration
+Up/Down/Up. Tenant databases use the full migration chain; central consumption
+uses the established mapped minimal source/registry/workload/capacity tables,
+not the entire central migration chain.
+
+Tenant migration 20261004071736_Step241GRunnerAttemptWorkloadProvenance adds exactly
+two nullable attempt columns and one paired-pin check; no table, index, central
+foreign key, default, permission grant or historical backfill. Down removes only
+those columns/check, preserving prior execution history but losing the new pins.
+Re-upgrade leaves historical null pins denied by future workload lease transport.
+No claim HTTP route, runner host, recovery worker, credential or production
+identity/infrastructure change is claimed in this prerequisite.
+
+Working tree was clean after the functional push; only this checkpoint follows.
+Live progress and synthetic logs/preparation remain ignored. Safety tags,
+intentional repository cleanup and .codex/config.toml remain unchanged.
+
+Exact next objective: Step 241G authenticated fenced lease operations with
+server-derived plan completion, then safe claim handoff, bounded recovery and
+executable native hosts. Continue schedules/recurrence/calendar and independent
+Organization fan-out, then H/I/J/K/L/M. Do not begin Step 242.
+
+## Prior Validated Batch — Runner Workload Enrollment and Authentication — 4 October 2026
+
 Step 241G runner workload enrollment and authentication — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
