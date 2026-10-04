@@ -42,22 +42,28 @@ public sealed class ArtimationRunnerLeaseOperationAuthority(
         catch { if (tenant is not null) await tenant.DisposeAsync(); await fence.DisposeAsync(); throw; }
     }
 
-    private async Task RequireTargetScopeAsync(ArtimationRunnerDescriptor runner, Guid target, CancellationToken cancellationToken)
+    internal async Task RequireTargetScopeAsync(ArtimationRunnerDescriptor runner, Guid target, CancellationToken cancellationToken)
     {
         await using var central = await controlPlanes.OpenAsync(cancellationToken);
         var now = DateTime.UtcNow;
-        if (!await central.Db.Organizations.AsNoTracking().AnyAsync(value => value.Id == target && value.IsActive, cancellationToken))
-            throw Denied();
-        if (runner.ScopeType == ArtimationRunnerScopes.Hosted && runner.ScopeOrganizationId is null) return;
-        if (runner.ScopeType == ArtimationRunnerScopes.Organization && runner.ScopeOrganizationId == target) return;
-        if (runner.ScopeType == ArtimationRunnerScopes.Provider && runner.ScopeOrganizationId is Guid actor && actor != target &&
-            await central.Db.OrganizationRelationships.AsNoTracking().AnyAsync(value => value.SourceOrganizationId == actor &&
-                value.TargetOrganizationId == target && value.RelationshipType == OrganizationRelationshipType.ProviderClient &&
-                value.IsActive && value.RevokedAtUtc == null && value.EffectiveFromUtc <= now &&
-                (value.ExpiresAtUtc == null || value.ExpiresAtUtc > now), cancellationToken)) return;
-        throw Denied();
+        var relationships = central.Db.OrganizationRelationships.AsNoTracking().Where(value =>
+            value.SourceOrganizationId == runner.ScopeOrganizationId && value.TargetOrganizationId == target &&
+            value.RelationshipType == OrganizationRelationshipType.ProviderClient && value.IsActive &&
+            value.RevokedAtUtc == null && value.EffectiveFromUtc <= now && (value.ExpiresAtUtc == null || value.ExpiresAtUtc > now));
+        // One final statement selects active Target and exact current scope relationship together.
+        // A Provider relationship await must never outlive an earlier separate Target-active observation.
+        var selected = await central.Db.Organizations.AsNoTracking().Where(value => value.Id == target && value.IsActive &&
+            (runner.ScopeType == ArtimationRunnerScopes.Hosted && runner.ScopeOrganizationId == null ||
+                runner.ScopeType == ArtimationRunnerScopes.Organization && runner.ScopeOrganizationId == target ||
+                runner.ScopeType == ArtimationRunnerScopes.Provider && runner.ScopeOrganizationId != null && runner.ScopeOrganizationId != target &&
+                    central.Db.Organizations.Any(owner => owner.Id == runner.ScopeOrganizationId && owner.IsActive) && relationships.Any()))
+            .Select(value => new { value.Id, RelationshipExpiresAtUtc = runner.ScopeType == ArtimationRunnerScopes.Provider
+                ? relationships.Select(relationship => relationship.ExpiresAtUtc).Min() : null })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (selected is null || selected.RelationshipExpiresAtUtc is DateTime expiry &&
+            (expiry.Kind != DateTimeKind.Utc || expiry <= DateTime.UtcNow)) throw Denied();
+        cancellationToken.ThrowIfCancellationRequested();
     }
-
     internal async Task<(ArtimationJob Job, ArtimationJobAttempt Attempt)> ReadAsync(
         ArtimationRunnerWorkloadClaimPin pin, ArtimationRunnerWorkloadPrincipal principal, TenantDbContext db, Guid target, Guid jobId, Guid attemptId,
         ArtimationRunnerLeaseRequest envelope, bool requireCapacity, bool requireRunning, Guid? privateSourceOwner, CancellationToken cancellationToken)
@@ -85,6 +91,22 @@ public sealed class ArtimationRunnerLeaseOperationAuthority(
             job.CancellationRequestedAtUtc.HasValue || !attempt.StartedAtUtc.HasValue ||
             attempt.StartedAtUtc.Value.AddSeconds(job.TimeoutSeconds) <= now)) throw Denied();
 
+        await RequireCentralAuthorityAsync(pin, principal, binding, jobId, attemptId, envelope,
+            requireCapacity, privateSourceOwner, cancellationToken);
+        // Pure checks only after the joined central statement. No saved permission set or before-await descriptor authorizes return.
+        now = DateTime.UtcNow;
+        if (attempt.LeaseExpiresAtUtc <= now || requireRunning && attempt.StartedAtUtc!.Value.AddSeconds(job.TimeoutSeconds) <= now) throw Denied();
+        cancellationToken.ThrowIfCancellationRequested();
+        return (job, attempt);
+    }
+
+    // Shared by persisted lease operations and the unsaved server-owned claim candidate.
+    // The caller verifies the immutable Target/Binding/Attempt pins before this one final central statement.
+    private async Task RequireCentralAuthorityAsync(ArtimationRunnerWorkloadClaimPin pin,
+        ArtimationRunnerWorkloadPrincipal principal, ArtimationExecutionBinding binding, Guid jobId, Guid attemptId,
+        ArtimationRunnerLeaseRequest envelope, bool requireCapacity, Guid? privateSourceOwner, CancellationToken cancellationToken)
+    {
+        var runner = pin.Registration; var target = binding.TargetOrganizationId; var now = DateTime.UtcNow;
         // This preliminary policy reload may await. The final statement below rereads Actor, role, Target,
         // workload registration/IdP and capacity together, so revocation during these awaits cannot survive it.
         try { await pin.RequireCurrentAsync(runner, cancellationToken); }
@@ -132,13 +154,36 @@ public sealed class ArtimationRunnerLeaseOperationAuthority(
             capacity.LeaseToken == envelope.LeaseToken && capacity.ReleasedAtUtc == null && capacity.ExpiresAtUtc > now)
             .Select(capacity => capacity.ExpiresAtUtc));
         await RequireActorAsync(central.Db, binding, runner, now, authorityIds, deadlines, cancellationToken);
-        // Pure checks only after the joined central statement. No saved permission set or before-await descriptor authorizes return.
-        now = DateTime.UtcNow;
-        if (attempt.LeaseExpiresAtUtc <= now || requireRunning && attempt.StartedAtUtc!.Value.AddSeconds(job.TimeoutSeconds) <= now) throw Denied();
-        cancellationToken.ThrowIfCancellationRequested();
-        return (job, attempt);
     }
 
+    internal async Task RequireClaimAdmissionAsync(ArtimationRunnerWorkloadClaimPin pin,
+        ArtimationRunnerWorkloadPrincipal principal, ArtimationJob job, ArtimationJobAttempt attempt,
+        ArtimationRunnerDescriptor eligibleRunner, ArtimationRunnerClaimRequestEnvelope request,
+        bool requireCapacity, CancellationToken cancellationToken)
+    {
+        var binding = job.ExecutionBinding; var runner = pin.Registration; var now = DateTime.UtcNow;
+        if (binding is null || binding.TargetOrganizationId != job.TargetOrganizationId || binding.Id != job.ExecutionBindingId ||
+            binding.ExecutionId != job.ExecutionId || binding.CorrelationId != job.CorrelationId || binding.AssessmentId != job.AssessmentId ||
+            binding.BindingFingerprint != job.BindingFingerprint || ArtimationExecutionBindingFingerprint.Compute(binding) != binding.BindingFingerprint ||
+            binding.RunnerType != job.RunnerType || binding.CloudEnvironment != job.CloudEnvironment ||
+            binding.ExecutablePlanFingerprint != job.ExecutablePlanFingerprint || binding.ExecutablePlanSchemaVersion != job.ExecutablePlanSchemaVersion ||
+            binding.WorkflowCompatibilityMode != job.WorkflowCompatibilityMode || attempt.JobId != job.Id ||
+            attempt.WorkloadBindingId != pin.BindingId || attempt.WorkloadIdentityFingerprint != pin.IdentityFingerprint ||
+            attempt.RunnerInstanceId != runner.RunnerInstanceId || attempt.RunnerInstanceId != eligibleRunner.RunnerInstanceId ||
+            attempt.LeaseToken == Guid.Empty || attempt.LeaseExpiresAtUtc <= now ||
+            request.ProtocolVersion != runner.ProtocolVersion || request.ApplicationVersion != attempt.RunnerApplicationVersion ||
+            request.BuildSha256 != attempt.RunnerBuildSha256 || runner.ApplicationVersion != attempt.RunnerApplicationVersion ||
+            runner.BuildSha256 != attempt.RunnerBuildSha256 || job.CancellationRequestedAtUtc.HasValue ||
+            !ArtimationOrchestrationRules.IsRunnerEligible(runner, binding.ActorOrganizationId, job.TargetOrganizationId,
+                binding.AccessPath, binding.RunnerType, binding.CloudEnvironment, now)) throw Denied();
+        ArtimationRunnerClaimRequestFingerprint.RequireReceipt(attempt, job.TargetOrganizationId, pin.BindingId, pin.IdentityFingerprint, request);
+        var envelope = new ArtimationRunnerLeaseRequest(attempt.LeaseToken, request.ProtocolVersion, request.ApplicationVersion, request.BuildSha256);
+        await RequireCentralAuthorityAsync(pin, principal, binding, job.Id, attempt.Id, envelope, requireCapacity, null, cancellationToken);
+        // No asynchronous work or expensive plan validation follows the final joined query/deadline checks.
+        now = DateTime.UtcNow;
+        if (attempt.LeaseExpiresAtUtc <= now || attempt.StartedAtUtc is DateTime started && started.AddSeconds(job.TimeoutSeconds) <= now) throw Denied();
+        cancellationToken.ThrowIfCancellationRequested();
+    }
     private static async Task RequireActorAsync(ArtyDbContext db, ArtimationExecutionBinding binding,
         ArtimationRunnerDescriptor runner, DateTime now, IQueryable<Guid> authorityIds, IQueryable<DateTime> authorityDeadlines, CancellationToken cancellationToken)
     {

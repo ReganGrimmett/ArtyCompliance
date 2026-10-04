@@ -208,6 +208,11 @@ public sealed class ArtimationJobAttempt
 
     public string? WorkloadIdentityFingerprint { get; set; }
 
+    // Null for every earlier/trusted claim. A transport request is never inferred or backfilled.
+    public Guid? WorkloadClaimRequestId { get; set; }
+
+    public string? WorkloadClaimRequestFingerprint { get; set; }
+
     public string RunnerApplicationVersion
     {
         get;

@@ -63,7 +63,7 @@ public sealed partial class ArtimationDispatcherTenantService
 
     public Task<ArtimationDispatchLease?> ClaimNextAsync(
         TenantDbContext db, Guid targetOrganizationId, Guid runnerInstanceId, CancellationToken cancellationToken = default) =>
-        ClaimNextCoreAsync(db, targetOrganizationId, runnerInstanceId, null, cancellationToken);
+        ClaimNextCoreAsync(db, targetOrganizationId, runnerInstanceId, null, null, null, cancellationToken);
 
     // Only the validated workload request marker and live identity resolver can construct this internal pin.
     internal async Task<ArtimationDispatchLease?> ClaimNextForWorkloadAsync(
@@ -76,11 +76,13 @@ public sealed partial class ArtimationDispatcherTenantService
             throw new ArtimationDispatchException("artimation.dispatch.unit_of_work.invalid", "A clean owned claim scope is required.");
         await using var fence = await workload.AcquireAsync(cancellationToken);
         await workload.RequireCurrentAsync(workload.Registration, cancellationToken);
-        return await ClaimNextCoreAsync(db, targetOrganizationId, workload.Registration.RunnerInstanceId, workload, cancellationToken);
+        return await ClaimNextCoreAsync(db, targetOrganizationId, workload.Registration.RunnerInstanceId, workload, null, null, cancellationToken);
     }
 
     private async Task<ArtimationDispatchLease?> ClaimNextCoreAsync(
         TenantDbContext db, Guid targetOrganizationId, Guid runnerInstanceId, ArtimationRunnerWorkloadClaimPin? workload,
+        ArtimationRunnerWorkloadClaimRequestPin? claimRequest,
+        Func<ArtimationJob, ArtimationJobAttempt, ArtimationRunnerDescriptor, bool, CancellationToken, Task>? requireAdmission,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(db);
@@ -111,39 +113,34 @@ public sealed partial class ArtimationDispatcherTenantService
             return null;
         }
 
-        var candidates =
-            await db.ArtimationJobs
-                .Include(
-                    value =>
-                        value.ExecutionBinding)
-                .Where(
-                    value =>
-                        value.TargetOrganizationId ==
-                            targetOrganizationId &&
-                        value.State ==
-                            ArtimationJobStates.Queued &&
-                        value.RunnerType ==
-                            runner.RunnerType &&
-                        !value.CancellationRequestedAtUtc
-                            .HasValue &&
-                        (
-                            !value.NextAttemptAtUtc
-                                .HasValue ||
-                            value.NextAttemptAtUtc <=
-                                now
-                        ))
-                .OrderBy(
-                    value =>
-                        value.NextAttemptAtUtc)
-                .ThenBy(
-                    value =>
-                        value.CreatedAtUtc)
-                .Take(20)
-                .ToArrayAsync(
-                    cancellationToken);
-
-        foreach (var job in candidates)
+        var candidates = db.ArtimationJobs.AsNoTracking()
+            .Where(value => value.TargetOrganizationId == targetOrganizationId && value.State == ArtimationJobStates.Queued &&
+                value.RunnerType == runner.RunnerType && !value.CancellationRequestedAtUtc.HasValue &&
+                (!value.NextAttemptAtUtc.HasValue || value.NextAttemptAtUtc <= now));
+        if (claimRequest is not null)
         {
+            // Immutable eligibility narrows the authenticated queue before the bound.
+            // Final live registry/Actor/source checks still authorize each selected job.
+            var allowedClouds = runner.AllowedCloudEnvironments.ToArray();
+            candidates = candidates.Where(value => value.ExecutionBinding.RunnerType == runner.RunnerType &&
+                allowedClouds.Contains(value.ExecutionBinding.CloudEnvironment) &&
+                (runner.ScopeType == ArtimationRunnerScopes.Hosted && runner.ScopeOrganizationId == null ||
+                 runner.ScopeType == ArtimationRunnerScopes.Organization && runner.ScopeOrganizationId == targetOrganizationId ||
+                 runner.ScopeType == ArtimationRunnerScopes.Provider &&
+                    value.ExecutionBinding.AccessPath == "ProviderDelegated" &&
+                    value.ExecutionBinding.ActorOrganizationId == runner.ScopeOrganizationId));
+        }
+        var candidateIds = await candidates
+            .OrderBy(value => value.NextAttemptAtUtc).ThenBy(value => value.CreatedAtUtc).ThenBy(value => value.Id)
+            .Select(value => value.Id).Take(20).ToArrayAsync(cancellationToken);
+
+        foreach (var candidateId in candidateIds)
+        {
+            var job = await db.ArtimationJobs.Include(value => value.ExecutionBinding)
+                .SingleOrDefaultAsync(value => value.Id == candidateId && value.TargetOrganizationId == targetOrganizationId,
+                    cancellationToken);
+            if (job is null || job.State != ArtimationJobStates.Queued || job.CancellationRequestedAtUtc.HasValue ||
+                job.NextAttemptAtUtc is DateTime due && due > DateTime.UtcNow) continue;
             var binding =
                 job.ExecutionBinding;
 
@@ -170,6 +167,9 @@ public sealed partial class ArtimationDispatcherTenantService
                     binding,
                     cancellationToken))
             {
+                if (claimRequest is not null)
+                    throw new ArtimationDispatchException(409, "artimation.dispatch.connection.source_denied",
+                        "Approved Connection authority is required for a new claim.");
                 await FailPolicyPreflightAsync(
                     db,
                     job,
@@ -188,6 +188,7 @@ public sealed partial class ArtimationDispatcherTenantService
 
             if (chargedAttempts >= job.MaxAttempts)
             {
+                if (claimRequest is not null) continue;
                 await FailPolicyPreflightAsync(
                     db,
                     job,
@@ -206,6 +207,24 @@ public sealed partial class ArtimationDispatcherTenantService
                     binding.ConnectionVersionId,
                     binding.ConnectionFingerprint,
                     cancellationToken);
+
+            await using var requestFence = claimRequest is null ? null :
+                await AcquireClaimRequestJobFenceAsync(db, job.Id, targetOrganizationId, binding,
+                    connectionAuthority.OwnsTenantTransaction, cancellationToken);
+            if (claimRequest is not null)
+            {
+                if (requestFence is null) continue;
+                // The source/job fence may have waited. Never retain a before-await tracked candidate.
+                db.Entry(job).State = EntityState.Detached;
+                job = await db.ArtimationJobs.Include(value => value.ExecutionBinding)
+                    .SingleAsync(value => value.Id == candidateId && value.TargetOrganizationId == targetOrganizationId,
+                        cancellationToken);
+                binding = job.ExecutionBinding;
+                now = DateTime.UtcNow;
+                if (job.State != ArtimationJobStates.Queued || job.CancellationRequestedAtUtc.HasValue ||
+                    job.NextAttemptAtUtc is DateTime freshDue && freshDue > now ||
+                    await RetryChargedAttemptCountAsync(db, job.Id, cancellationToken) >= job.MaxAttempts) continue;
+            }
 
             var previousState =
                 job.State;
@@ -230,6 +249,8 @@ public sealed partial class ArtimationDispatcherTenantService
                         eligibleRunner.BuildSha256,
                     WorkloadBindingId = workload?.BindingId,
                     WorkloadIdentityFingerprint = workload?.IdentityFingerprint,
+                    WorkloadClaimRequestId = claimRequest?.Request.RequestId,
+                    WorkloadClaimRequestFingerprint = claimRequest?.Fingerprint,
                     State =
                         ArtimationAttemptStates
                             .Dispatching,
@@ -246,6 +267,7 @@ public sealed partial class ArtimationDispatcherTenantService
                         Guid.NewGuid()
                 };
             if (workload is not null) await workload.RequireCurrentAsync(eligibleRunner, cancellationToken);
+            if (requireAdmission is not null) await requireAdmission(job, attempt, eligibleRunner, false, cancellationToken);
             var capacityLease =
                 await _capacityLeases
                     .TryAcquireAsync(
@@ -263,45 +285,56 @@ public sealed partial class ArtimationDispatcherTenantService
                 return null;
             }
 
-            db.ArtimationJobAttempts.Add(
-                attempt);
-
-            job.State =
-                ArtimationJobStates.Dispatching;
-
-            job.AttemptCount =
-                attemptNumber;
-
-            job.NextAttemptAtUtc =
-                null;
-
-            job.ConcurrencyToken =
-                Guid.NewGuid();
-
-            await ArtimationJobTenantService
-                .AddTransitionAsync(
-                    db,
-                    job,
-                    attempt.Id,
-                    previousState,
-                    job.State,
-                    "dispatch.lease.acquired",
-                    userId: null,
-                    runnerInstanceId:
-                        eligibleRunner.RunnerInstanceId,
-                    now,
-                    cancellationToken);
-
+            var requestCommitInitiated = false;
             try
             {
+                db.ArtimationJobAttempts.Add(
+                    attempt);
+
+                job.State =
+                    ArtimationJobStates.Dispatching;
+
+                job.AttemptCount =
+                    attemptNumber;
+
+                job.NextAttemptAtUtc =
+                    null;
+
+                job.ConcurrencyToken =
+                    Guid.NewGuid();
+
+                await ArtimationJobTenantService
+                    .AddTransitionAsync(
+                        db,
+                        job,
+                        attempt.Id,
+                        previousState,
+                        job.State,
+                        "dispatch.lease.acquired",
+                        userId: null,
+                        runnerInstanceId:
+                            eligibleRunner.RunnerInstanceId,
+                        now,
+                        cancellationToken);
+
                 // Capacity and transition allocation await after preflight; this is the final workload authority check.
                 if (workload is not null) await workload.RequireCurrentAsync(eligibleRunner, cancellationToken);
+                if (requireAdmission is not null) await requireAdmission(job, attempt, eligibleRunner, true, cancellationToken);
                 await db.SaveChangesAsync(
                     cancellationToken);
+                if (claimRequest is not null)
+                {
+                    // Save awaits under an owned transaction; current roles/grants and policy must still hold before commit.
+                    await workload!.RequireCurrentAsync(eligibleRunner, cancellationToken);
+                    await requireAdmission!(job, attempt, eligibleRunner, true, cancellationToken);
+                }
+                if (claimRequest is not null) requestCommitInitiated = true;
+                if (requestFence is not null) await requestFence.CommitAsync(cancellationToken);
                 await CommitConnectionAuthorityAsync(connectionAuthority, cancellationToken);
             }
             catch (DbUpdateConcurrencyException)
             {
+                if (claimRequest is not null && requestCommitInitiated) { db.ChangeTracker.Clear(); throw; }
                 await ReleaseCapacityBestEffortAsync(
                     attempt,
                     targetOrganizationId,
@@ -313,8 +346,9 @@ public sealed partial class ArtimationDispatcherTenantService
 
                 return null;
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException exception)
             {
+                if (claimRequest is not null && requestCommitInitiated) { db.ChangeTracker.Clear(); throw; }
                 await ReleaseCapacityBestEffortAsync(
                     attempt,
                     targetOrganizationId,
@@ -323,12 +357,20 @@ public sealed partial class ArtimationDispatcherTenantService
                     cancellationToken);
 
                 db.ChangeTracker.Clear();
+                if (claimRequest is not null && !(exception.InnerException is Npgsql.PostgresException postgres &&
+                    postgres.SqlState == Npgsql.PostgresErrorCodes.UniqueViolation &&
+                    postgres.ConstraintName == "UX_artimation_attempt_workload_claim_request"))
+                    throw new ArtimationDispatchException(503, "artimation.dispatch.claim_request.persistence_unavailable",
+                        "The claim request could not be durably admitted.");
 
                 return null;
             }
 
             catch
             {
+                // Once commit begins, a lost/late callback may follow a durable PostgreSQL commit.
+                // Preserve the exact bounded reservation; only durable same-request replay settles that uncertainty.
+                if (claimRequest is not null && requestCommitInitiated) { db.ChangeTracker.Clear(); throw; }
                 try
                 {
                     await ReleaseCapacityBestEffortAsync(

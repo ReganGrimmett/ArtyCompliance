@@ -20,6 +20,7 @@ public partial class TenantDbContext
         RejectArtimationAttemptDeletion();
         RejectArtimationAttemptIdentityMutation();
         RejectInvalidArtimationAttemptWorkloadPin();
+        RejectInvalidArtimationAttemptClaimRequestPin();
         RejectArtimationTransitionMutation();
     }
 
@@ -165,6 +166,8 @@ public partial class TenantDbContext
             if (
                 entry.Property(value => value.WorkloadBindingId).IsModified ||
                 entry.Property(value => value.WorkloadIdentityFingerprint).IsModified ||
+                entry.Property(value => value.WorkloadClaimRequestId).IsModified ||
+                entry.Property(value => value.WorkloadClaimRequestFingerprint).IsModified ||
                 entry.Property(value => value.JobId)
                     .IsModified ||
                 entry.Property(

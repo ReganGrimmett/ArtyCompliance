@@ -186,6 +186,17 @@ internal static class ArtimationOrchestrationModelConfiguration
 
                 entity.Property(x => x.WorkloadIdentityFingerprint).HasMaxLength(64).IsFixedLength();
 
+                entity.Property(x => x.WorkloadClaimRequestFingerprint).HasMaxLength(64).IsFixedLength();
+                entity.ToTable("artimation_job_attempts", table => table.HasCheckConstraint(
+                    "CK_artimation_attempt_claim_request_pin",
+                    "(\"WorkloadClaimRequestId\" IS NULL AND \"WorkloadClaimRequestFingerprint\" IS NULL) OR " +
+                    "(\"WorkloadClaimRequestId\" IS NOT NULL AND \"WorkloadClaimRequestId\" <> '00000000-0000-0000-0000-000000000000'::uuid " +
+                    "AND \"WorkloadClaimRequestFingerprint\" IS NOT NULL AND \"WorkloadClaimRequestFingerprint\" ~ '^[0-9a-f]{64}$' " +
+                    "AND \"WorkloadBindingId\" IS NOT NULL AND \"WorkloadIdentityFingerprint\" IS NOT NULL)"));
+                entity.HasIndex(x => new { x.WorkloadBindingId, x.WorkloadClaimRequestId })
+                    .HasDatabaseName("UX_artimation_attempt_workload_claim_request")
+                    .IsUnique().HasFilter("\"WorkloadClaimRequestId\" IS NOT NULL");
+
                 entity.Property(
                         x =>
                             x.RunnerApplicationVersion)

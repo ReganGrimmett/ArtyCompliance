@@ -836,6 +836,7 @@ builder.Services.AddScoped<
 
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunnerLeaseOperationAuthority>();
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunnerLeaseOperationService>();
+builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunnerClaimOperationService>();
 
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
@@ -2446,6 +2447,7 @@ app.MapArtimationRunScheduleEndpoints();
 app.MapArtimationRunnerEnrollmentEndpoints();
 app.MapArtimationRunnerOperationEndpoints();
 app.MapArtimationRunnerLeaseOperationEndpoints();
+app.MapArtimationRunnerClaimOperationEndpoints();
 Arty.Api.Endpoints.ArtimationScriptTestRunEndpoints
     .MapArtimationScriptTestRunEndpoints(app);app.MapArtimationEvidenceEndpoints();
 

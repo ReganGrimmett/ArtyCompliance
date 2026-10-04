@@ -8961,6 +8961,14 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<Guid?>("WorkloadBindingId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("WorkloadClaimRequestFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid?>("WorkloadClaimRequestId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("WorkloadIdentityFingerprint")
                         .HasMaxLength(64)
                         .HasColumnType("character(64)")
@@ -8980,8 +8988,15 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasIndex("JobId", "AttemptNumber")
                         .IsUnique();
 
+                    b.HasIndex("WorkloadBindingId", "WorkloadClaimRequestId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_artimation_attempt_workload_claim_request")
+                        .HasFilter("\"WorkloadClaimRequestId\" IS NOT NULL");
+
                     b.ToTable("artimation_job_attempts", null, t =>
                         {
+                            t.HasCheckConstraint("CK_artimation_attempt_claim_request_pin", "(\"WorkloadClaimRequestId\" IS NULL AND \"WorkloadClaimRequestFingerprint\" IS NULL) OR (\"WorkloadClaimRequestId\" IS NOT NULL AND \"WorkloadClaimRequestId\" <> '00000000-0000-0000-0000-000000000000'::uuid AND \"WorkloadClaimRequestFingerprint\" IS NOT NULL AND \"WorkloadClaimRequestFingerprint\" ~ '^[0-9a-f]{64}$' AND \"WorkloadBindingId\" IS NOT NULL AND \"WorkloadIdentityFingerprint\" IS NOT NULL)");
+
                             t.HasCheckConstraint("CK_artimation_attempt_workload_pin", "(\"WorkloadBindingId\" IS NULL AND \"WorkloadIdentityFingerprint\" IS NULL) OR (\"WorkloadBindingId\" IS NOT NULL AND \"WorkloadBindingId\" <> '00000000-0000-0000-0000-000000000000'::uuid AND \"WorkloadIdentityFingerprint\" IS NOT NULL AND \"WorkloadIdentityFingerprint\" ~ '^[0-9a-f]{64}$')");
                         });
                 });

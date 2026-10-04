@@ -81,10 +81,10 @@ internal sealed class ArtimationRunnerLeaseOperationSignedFixture : IAsyncDispos
         }));
         Client = App.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
     }
-    internal static async Task<ArtimationRunnerLeaseOperationSignedFixture> CreateAsync(bool legacy = false, bool legacyClaim = false, bool provider = false, bool review = false, bool script = false)
+    internal static async Task<ArtimationRunnerLeaseOperationSignedFixture> CreateAsync(bool legacy = false, bool legacyClaim = false, bool provider = false, bool review = false, bool script = false, bool unclaimed = false)
     {
         var f = new ArtimationRunnerLeaseOperationSignedFixture();
-        try { await f.SeedAsync(legacy, legacyClaim, provider, review, script); return f; }
+        try { await f.SeedAsync(legacy, legacyClaim, provider, review, script, unclaimed); return f; }
         catch { await f.DisposeAsync(); throw; }
     }
     internal TenantDbContext OpenTenant() => new(_tenantOptions);
@@ -110,7 +110,7 @@ internal sealed class ArtimationRunnerLeaseOperationSignedFixture : IAsyncDispos
             succeeded, outputs ?? (succeeded ? "{\"result\":{\"os\":\"synthetic\"}}" : "{}"),
             succeeded ? null : "collection.failed", succeeded ? null : "Synthetic observed failure.");
 
-    private async Task SeedAsync(bool legacy, bool legacyClaim, bool provider, bool review, bool script)
+    private async Task SeedAsync(bool legacy, bool legacyClaim, bool provider, bool review, bool script, bool unclaimed)
     {
         await Authentication.SeedAsync(); HumanToken = await Authentication.HumanTokenAsync();
         await using var scope = App.Services.CreateAsyncScope(); var services = scope.ServiceProvider;
@@ -254,6 +254,12 @@ internal sealed class ArtimationRunnerLeaseOperationSignedFixture : IAsyncDispos
             services.GetRequiredService<ArtimationRunnerWorkloadIdentityResolver>(),
             services.GetRequiredService<IArtimationConnectionControlPlaneScopeFactory>());
         WorkloadFingerprint = pin.IdentityFingerprint;
+        if (unclaimed)
+        {
+            Body = new(Guid.Empty, ArtimationProtocol.CurrentVersion, runner!.ApplicationVersion, runner.BuildSha256);
+            Tenants.RequestedTargets.Clear();
+            return;
+        }
         var dispatcher = services.GetRequiredService<ArtimationDispatcherTenantService>();
         var lease = legacyClaim ? await dispatcher.ClaimNextAsync(tenant, Target, Authentication.RunnerId)
             : await dispatcher.ClaimNextForWorkloadAsync(tenant, Target, pin);
