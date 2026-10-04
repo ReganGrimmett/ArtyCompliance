@@ -57,6 +57,32 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G signed durable native restart operational acceptance — COMPLETE.
+Step 241G remains IN PROGRESS pending its full completion validation gate.
+
+Implementation commit: 61591ab5cb5f54313ef96dbc20de52af76bfdc16.
+Branch: feature/tenant-foundation; push verified against origin; tree clean.
+
+- Real signed Program transport and a reopened private selector prove original
+  request settlement after successful/failed native execution, including source
+  retirement. Active attempts and disabled workloads preserve the original disk
+  selector without replaying work or acquiring fresh authority. Legacy and
+  versioned sources are covered; native OS execution alone is synthetic.
+- Eight new cases pass. Related native lifecycle, HTTP transport, selectors,
+  certificate flow, Connection and Microsoft cloud acceptance: 283 passed,
+  zero failed/skipped. No schema changes; no broad regression claim for this batch.
+- Document Commercial/GCC public authority/Graph and GCC High government
+  authority/Graph routing. Configuration validation explicitly reports
+  ConnectivityNotTested. Intercepted MSAL tests do not establish deployed identity,
+  service provisioning or production evidence IO; those remain H/M boundaries.
+
+Exact next objective: Step 241G full completion validation gate: API and Application
+regressions, relevant migration/model checks, frontend production validation and
+Calendar browser acceptance, with required security/cross-tenant coverage.
+Run heavy workloads sequentially. Then continue Step 241H; do not begin Step 242.
+
+## Prior Validated Batch — 4 October 2026
+
 Step 241G immutable independent multi-Organization fan-out — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
