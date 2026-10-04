@@ -14,6 +14,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Arty.Api.Tests.Artimation;
 
+[Collection(ArtimationRunnerSignedProgramCollection.Name)]
 public sealed class ArtimationRunnerWorkloadAuthenticationTests
 {
     [Theory]

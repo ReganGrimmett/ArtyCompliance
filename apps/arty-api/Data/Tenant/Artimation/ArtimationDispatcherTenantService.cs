@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data.Tenant.Artimation;
 
-public sealed class ArtimationDispatcherTenantService
+public sealed partial class ArtimationDispatcherTenantService
 {
     private static readonly TimeSpan
         LeaseDuration =
@@ -357,14 +357,14 @@ public sealed class ArtimationDispatcherTenantService
         return null;
     }
 
-    public async Task<ArtimationDispatchControl>
-        StartAsync(
-            TenantDbContext db,
-            Guid jobId,
-            Guid attemptId,
-            Guid runnerInstanceId,
-            Guid leaseToken,
-            CancellationToken cancellationToken = default)
+    public Task<ArtimationDispatchControl> StartAsync(
+        TenantDbContext db, Guid jobId, Guid attemptId, Guid runnerInstanceId, Guid leaseToken,
+        CancellationToken cancellationToken = default) =>
+        StartCoreAsync(db, jobId, attemptId, runnerInstanceId, leaseToken, null, cancellationToken);
+
+    private async Task<ArtimationDispatchControl> StartCoreAsync(
+        TenantDbContext db, Guid jobId, Guid attemptId, Guid runnerInstanceId, Guid leaseToken,
+        Func<CancellationToken, Task>? requireWorkload, CancellationToken cancellationToken)
     {
         var context =
             await LoadLeaseAsync(
@@ -432,7 +432,7 @@ public sealed class ArtimationDispatcherTenantService
                 attempt,
                 now,
                 "dispatch.cancelled.before_start",
-                cancellationToken);
+                cancellationToken, requireWorkload);
 
 
             await ReleaseCapacityBestEffortAsync(
@@ -449,6 +449,8 @@ public sealed class ArtimationDispatcherTenantService
 
         await using var connectionAuthority =
             await AcquireJobConnectionAsync(db, job, cancellationToken);
+        await using var mutation = await ArtimationWorkloadMutationFence.AcquireAsync(db, job.TargetOrganizationId,
+            requireWorkload, connectionAuthority, cancellationToken);
 
         var previous =
             job.State;
@@ -491,24 +493,25 @@ public sealed class ArtimationDispatcherTenantService
                 now,
                 cancellationToken);
 
+        if (requireWorkload is not null) await requireWorkload(cancellationToken);
         await SaveDispatchAsync(
             db,
             cancellationToken);
-        await CommitConnectionAuthorityAsync(connectionAuthority, cancellationToken);
+        await mutation.CommitAsync(token => CommitConnectionAuthorityAsync(connectionAuthority, token), cancellationToken);
 
         return Control(
             job,
             attempt);
     }
 
-    public async Task<ArtimationDispatchControl>
-        HeartbeatAsync(
-            TenantDbContext db,
-            Guid jobId,
-            Guid attemptId,
-            Guid runnerInstanceId,
-            Guid leaseToken,
-            CancellationToken cancellationToken = default)
+    public Task<ArtimationDispatchControl> HeartbeatAsync(
+        TenantDbContext db, Guid jobId, Guid attemptId, Guid runnerInstanceId, Guid leaseToken,
+        CancellationToken cancellationToken = default) =>
+        HeartbeatCoreAsync(db, jobId, attemptId, runnerInstanceId, leaseToken, null, cancellationToken);
+
+    private async Task<ArtimationDispatchControl> HeartbeatCoreAsync(
+        TenantDbContext db, Guid jobId, Guid attemptId, Guid runnerInstanceId, Guid leaseToken,
+        Func<CancellationToken, Task>? requireWorkload, CancellationToken cancellationToken)
     {
         var context =
             await LoadLeaseAsync(
@@ -563,6 +566,8 @@ public sealed class ArtimationDispatcherTenantService
                 "The runner no longer owns a valid global capacity reservation.");
         }
 
+        await using var mutation = await ArtimationWorkloadMutationFence.AcquireAsync(db, job.TargetOrganizationId,
+            requireWorkload, source: null, cancellationToken);
         attempt.LastHeartbeatAtUtc =
             now;
 
@@ -573,24 +578,24 @@ public sealed class ArtimationDispatcherTenantService
         attempt.ConcurrencyToken =
             Guid.NewGuid();
 
+        if (requireWorkload is not null) await requireWorkload(cancellationToken);
         await SaveDispatchAsync(
             db,
             cancellationToken);
+        await mutation.CommitAsync(static _ => Task.CompletedTask, cancellationToken);
 
         return Control(
             job,
             attempt);
     }
 
-    public async Task<ArtimationJobState>
-        CompleteAsync(
-            TenantDbContext db,
-            Guid jobId,
-            Guid attemptId,
-            Guid runnerInstanceId,
-            Guid leaseToken,
-            ArtimationAttemptCompletion completion,
-            CancellationToken cancellationToken = default)
+    public Task<ArtimationJobState> CompleteAsync(TenantDbContext db, Guid jobId, Guid attemptId,
+        Guid runnerInstanceId, Guid leaseToken, ArtimationAttemptCompletion completion, CancellationToken cancellationToken = default) =>
+        CompleteCoreAsync(db, jobId, attemptId, runnerInstanceId, leaseToken, completion, null, cancellationToken);
+
+    private async Task<ArtimationJobState> CompleteCoreAsync(TenantDbContext db, Guid jobId, Guid attemptId,
+        Guid runnerInstanceId, Guid leaseToken, ArtimationAttemptCompletion completion,
+        Func<CancellationToken, Task>? requireWorkload, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(completion);
 
@@ -636,7 +641,7 @@ public sealed class ArtimationDispatcherTenantService
                 attempt,
                 now,
                 "dispatch.cancelled",
-                cancellationToken);
+                cancellationToken, requireWorkload);
 
 
             await ReleaseCapacityBestEffortAsync(
@@ -662,14 +667,14 @@ public sealed class ArtimationDispatcherTenantService
         if (!completion.Succeeded)
             return await CompleteOutcomeAsync(
                 db, job, attempt, runnerInstanceId, completion, now,
-                static _ => Task.CompletedTask, cancellationToken);
+                static _ => Task.CompletedTask, cancellationToken, beforeSaveAuthority: requireWorkload);
 
         await using var connectionAuthority =
             await AcquireJobConnectionAsync(db, job, cancellationToken);
         return await CompleteOutcomeAsync(
             db, job, attempt, runnerInstanceId, completion, now,
             async token => await CommitConnectionAuthorityAsync(connectionAuthority, token),
-            cancellationToken);
+            cancellationToken, beforeSaveAuthority: requireWorkload);
     }
 
     private async Task<ArtimationJobState> CompleteOutcomeAsync(
@@ -680,7 +685,9 @@ public sealed class ArtimationDispatcherTenantService
         ArtimationAttemptCompletion completion,
         DateTime now,
         Func<CancellationToken, Task> commitAuthority,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string successfulReason = "dispatch.succeeded",
+        Func<CancellationToken, Task>? beforeSaveAuthority = null)
     {
         var previous =
             job.State;
@@ -794,7 +801,7 @@ public sealed class ArtimationDispatcherTenantService
                 previous,
                 job.State,
                 completion.Succeeded
-                    ? "dispatch.succeeded"
+                    ? successfulReason
                     : (
                         job.State ==
                             ArtimationJobStates.Queued
@@ -806,6 +813,7 @@ public sealed class ArtimationDispatcherTenantService
                 now,
                 cancellationToken);
 
+        if (beforeSaveAuthority is not null) await beforeSaveAuthority(cancellationToken);
         await SaveDispatchAsync(
             db,
             cancellationToken);
@@ -1208,8 +1216,11 @@ public sealed class ArtimationDispatcherTenantService
             ArtimationJobAttempt attempt,
             DateTime now,
             string reasonCode,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            Func<CancellationToken, Task>? requireWorkload = null)
     {
+        await using var mutation = await ArtimationWorkloadMutationFence.AcquireAsync(db, job.TargetOrganizationId,
+            requireWorkload, source: null, cancellationToken);
         var previous =
             job.State;
 
@@ -1253,9 +1264,11 @@ public sealed class ArtimationDispatcherTenantService
                 now,
                 cancellationToken);
 
+        if (requireWorkload is not null) await requireWorkload(cancellationToken);
         await SaveDispatchAsync(
             db,
             cancellationToken);
+        await mutation.CommitAsync(static _ => Task.CompletedTask, cancellationToken);
     }
 
     private static async Task<LeaseContext>

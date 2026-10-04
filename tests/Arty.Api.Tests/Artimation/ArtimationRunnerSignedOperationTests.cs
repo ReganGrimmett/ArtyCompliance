@@ -13,6 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Arty.Api.Tests.Artimation;
 
+[Collection(ArtimationRunnerSignedProgramCollection.Name)]
 public sealed class ArtimationRunnerSignedOperationTests
 {
     [Fact]

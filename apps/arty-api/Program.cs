@@ -834,6 +834,9 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Artimation.ArtimationWorkflowExecutionTenantService>();
 
+builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunnerLeaseOperationAuthority>();
+builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunnerLeaseOperationService>();
+
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
@@ -2279,6 +2282,7 @@ app.UseCors("ArtyPortalDevelopment");
 app.UseAuthentication();
 
 app.UseAuthorization();
+app.UseMiddleware<Arty.Api.Services.Artimation.ArtimationRunnerLeaseBodyLimitMiddleware>();
 
 
 
@@ -2441,6 +2445,7 @@ app.MapArtimationConnectionEndpoints();
 app.MapArtimationRunScheduleEndpoints();
 app.MapArtimationRunnerEnrollmentEndpoints();
 app.MapArtimationRunnerOperationEndpoints();
+app.MapArtimationRunnerLeaseOperationEndpoints();
 Arty.Api.Endpoints.ArtimationScriptTestRunEndpoints
     .MapArtimationScriptTestRunEndpoints(app);app.MapArtimationEvidenceEndpoints();
 

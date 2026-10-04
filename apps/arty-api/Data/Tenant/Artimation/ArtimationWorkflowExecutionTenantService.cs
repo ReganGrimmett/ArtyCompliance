@@ -12,7 +12,7 @@ namespace Arty.Api.Data.Tenant.Artimation;
 /// journal. Planning proposals are recomputed from target-owned history before
 /// each admission; no runner-supplied node/frame can authorize work.
 /// </summary>
-public sealed class ArtimationWorkflowExecutionTenantService
+public sealed partial class ArtimationWorkflowExecutionTenantService
 {
     private readonly
         ArtimationInvocationJournalTenantService
@@ -156,12 +156,13 @@ public sealed class ArtimationWorkflowExecutionTenantService
                 UtcNow);
     }
 
-    public async Task<ArtimationWorkflowAdmissionResult>
-        AdmitNextAsync(
-            TenantDbContext db,
-            Guid targetOrganizationId,
-            ArtimationInvocationLease lease,
-            CancellationToken cancellationToken = default)
+    public Task<ArtimationWorkflowAdmissionResult> AdmitNextAsync(TenantDbContext db, Guid targetOrganizationId,
+        ArtimationInvocationLease lease, CancellationToken cancellationToken = default) =>
+        AdmitNextCoreAsync(db, targetOrganizationId, lease, null, null, cancellationToken);
+
+    private async Task<ArtimationWorkflowAdmissionResult> AdmitNextCoreAsync(TenantDbContext db, Guid targetOrganizationId,
+        ArtimationInvocationLease lease, Func<CancellationToken, Task>? requireWorkload,
+        Func<CancellationToken, Task>? requireCommit, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(db);
 
@@ -216,17 +217,11 @@ public sealed class ArtimationWorkflowExecutionTenantService
             var scheduled =
                 current.Actions[0];
 
-            var receipt =
-                await _journal
-                    .StartScheduledAsync(
-                        db,
-                        targetOrganizationId,
-                        lease,
-                        scheduled,
-                        current
-                            .ExecutionContractFingerprint,
-                        cancellationToken);
-
+            var receipt = requireWorkload is null
+                ? await _journal.StartScheduledAsync(db, targetOrganizationId, lease, scheduled,
+                    current.ExecutionContractFingerprint, cancellationToken)
+                : await _journal.StartScheduledForWorkloadAsync(db, targetOrganizationId, lease, scheduled,
+                    current.ExecutionContractFingerprint, requireWorkload, cancellationToken);
             if (
                 !string.Equals(
                     receipt.Disposition,
@@ -294,7 +289,7 @@ public sealed class ArtimationWorkflowExecutionTenantService
                 targetOrganizationId,
                 lease,
                 decision,
-                cancellationToken);
+                cancellationToken, requireWorkload, requireCommit);
 
         // Planning/review may await after private bytes are prepared. Check the complete pending Script batch without more private dependency calls.
         var scripts = admitted.Where(value => value.Request.ActionType == "script.powershell").Select(value => value.Request).ToArray();
@@ -310,30 +305,22 @@ public sealed class ArtimationWorkflowExecutionTenantService
             admitted);
     }
 
-    public async Task<ArtimationWorkflowCompletionResult>
-        CompleteAsync(
-            TenantDbContext db,
-            Guid targetOrganizationId,
-            ArtimationInvocationLease lease,
-            ArtimationNativeActionResult result,
-            CancellationToken cancellationToken = default)
+    public Task<ArtimationWorkflowCompletionResult> CompleteAsync(TenantDbContext db, Guid targetOrganizationId,
+        ArtimationInvocationLease lease, ArtimationNativeActionResult result, CancellationToken cancellationToken = default) =>
+        CompleteCoreAsync(db, targetOrganizationId, lease, result, null, null, cancellationToken);
+
+    private async Task<ArtimationWorkflowCompletionResult> CompleteCoreAsync(TenantDbContext db, Guid targetOrganizationId,
+        ArtimationInvocationLease lease, ArtimationNativeActionResult result,
+        Func<CancellationToken, Task>? requireWorkload, Func<CancellationToken, Task>? requireCommit,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(result);
 
-        var receipt =
-            await _journal.CompleteAsync(
-                db,
-                targetOrganizationId,
-                lease,
-                new CompleteArtimationInvocation(
-                    result.InvocationId,
-                    result.ExpectedConcurrencyToken,
-                    result.Succeeded,
-                    result.OutputsJson,
-                    result.FailureCode,
-                    result.FailureMessage),
-                cancellationToken);
-
+        var command = new CompleteArtimationInvocation(result.InvocationId, result.ExpectedConcurrencyToken,
+            result.Succeeded, result.OutputsJson, result.FailureCode, result.FailureMessage);
+        var receipt = requireWorkload is null
+            ? await _journal.CompleteAsync(db, targetOrganizationId, lease, command, cancellationToken)
+            : await _journal.CompleteForWorkloadAsync(db, targetOrganizationId, lease, command, requireWorkload, cancellationToken);
         ArtimationScheduleDecision decision;
         try
         {
@@ -370,7 +357,7 @@ public sealed class ArtimationWorkflowExecutionTenantService
                 targetOrganizationId,
                 lease,
                 decision,
-                cancellationToken);
+                cancellationToken, requireWorkload, requireCommit);
 
         return new ArtimationWorkflowCompletionResult(
             receipt,
@@ -383,7 +370,8 @@ public sealed class ArtimationWorkflowExecutionTenantService
             Guid targetOrganizationId,
             ArtimationInvocationLease lease,
             ArtimationScheduleDecision decision,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken, Func<CancellationToken, Task>? requireWorkload = null,
+            Func<CancellationToken, Task>? requireCommit = null)
     {
         if (
             !string.Equals(
@@ -401,12 +389,10 @@ public sealed class ArtimationWorkflowExecutionTenantService
                 "Durable human-review suspension is not configured for this execution host.");
         }
 
-        await _humanReview.SuspendIfRequiredAsync(
-            db,
-            targetOrganizationId,
-            lease,
-            decision,
-            cancellationToken);
+        if (requireWorkload is null)
+            await _humanReview.SuspendIfRequiredAsync(db, targetOrganizationId, lease, decision, cancellationToken);
+        else
+            await _humanReview.SuspendForWorkloadAsync(db, targetOrganizationId, lease, decision, requireWorkload, requireCommit ?? throw new InvalidOperationException("Workload review commit authority is required."), cancellationToken);
 
         return decision;
     }

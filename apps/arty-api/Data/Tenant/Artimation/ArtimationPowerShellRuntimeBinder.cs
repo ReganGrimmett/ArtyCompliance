@@ -17,7 +17,7 @@ namespace Arty.Api.Data.Tenant.Artimation;
 /// The workflow input cannot select a Connection, secret reference,
 /// egress destination, output path, or target Organization.
 /// </summary>
-public sealed class ArtimationPowerShellRuntimeBinder
+public sealed partial class ArtimationPowerShellRuntimeBinder
 {
     private readonly
         IArtimationPublishedScriptRuntimeSourceResolver

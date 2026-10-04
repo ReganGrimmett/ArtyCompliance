@@ -25,13 +25,16 @@ public interface IArtimationPublishedScriptRuntimeSourceResolver
     }
 }
 
-public sealed class ArtimationPublishedScriptRuntimeSourceResolver(
+public sealed partial class ArtimationPublishedScriptRuntimeSourceResolver(
     IArtimationConnectionControlPlaneScopeFactory controlPlanes,
     IArtimationConnectionRuntimeTenantScopeFactory runtimeTenants,
     IArtimationScriptContentProtector protector,
     IArtimationConnectionExecutionAuthority connections,
     TimeProvider clock) : IArtimationPublishedScriptRuntimeSourceResolver
 {
+    private Task<ArtimationConnectionRuntimeTenantScope> OpenPreparedDeliveryOwnerAsync(Guid owner,
+        CancellationToken cancellationToken) => runtimeTenants.OpenAsync(owner, cancellationToken);
+
     public async Task<ArtimationScriptPublishedSourceState> ResolveAsync(TenantDbContext targetDb, Guid targetOrganizationId,
         ArtimationInvocationLease lease, ArtimationNativeActionRequest request, CancellationToken cancellationToken = default)
     {

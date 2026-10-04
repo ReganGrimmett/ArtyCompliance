@@ -16,7 +16,7 @@ namespace Arty.Api.Data.Tenant.Artimation;
 /// tenant commit. A Continue decision queues a fresh attempt; it never revives
 /// the suspended runner lease and never approves evidence.
 /// </summary>
-public sealed class ArtimationHumanReviewRuntimeTenantService
+public sealed partial class ArtimationHumanReviewRuntimeTenantService
 {
     private readonly ICurrentSecurityContext _securityContext;
     private readonly IArtimationReviewCapacityLeaseReleaser _capacity;
@@ -32,17 +32,23 @@ public sealed class ArtimationHumanReviewRuntimeTenantService
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
     }
 
-    public async Task<ArtimationHumanReviewSuspensionResult> SuspendIfRequiredAsync(
-        TenantDbContext db,
-        Guid targetOrganizationId,
-        ArtimationInvocationLease lease,
-        ArtimationScheduleDecision serverDecision,
-        CancellationToken cancellationToken = default)
+    public Task<ArtimationHumanReviewSuspensionResult> SuspendIfRequiredAsync(TenantDbContext db,
+        Guid targetOrganizationId, ArtimationInvocationLease lease, ArtimationScheduleDecision serverDecision,
+        CancellationToken cancellationToken = default) =>
+        SuspendCoreAsync(db, targetOrganizationId, lease, serverDecision, null, null, cancellationToken);
+
+    private async Task<ArtimationHumanReviewSuspensionResult> SuspendCoreAsync(TenantDbContext db,
+        Guid targetOrganizationId, ArtimationInvocationLease lease, ArtimationScheduleDecision serverDecision,
+        Func<CancellationToken, Task>? requireWorkload, Func<CancellationToken, Task>? requireCommit,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(lease);
         ArgumentNullException.ThrowIfNull(serverDecision);
         RequireCleanUnitOfWork(db);
+        if (requireWorkload is not null && requireCommit is null) throw new InvalidOperationException("Workload review commit authority is required.");
+        await using var mutation = await ArtimationWorkloadMutationFence.AcquireAsync(db, targetOrganizationId,
+            requireCommit, source: null, cancellationToken);
 
         if (targetOrganizationId == Guid.Empty || lease.JobId == Guid.Empty ||
             lease.AttemptId == Guid.Empty || lease.RunnerInstanceId == Guid.Empty ||
@@ -197,7 +203,9 @@ public sealed class ArtimationHumanReviewRuntimeTenantService
             "review.requested", userId: null, attempt.RunnerInstanceId,
             now, cancellationToken);
 
+        if (requireWorkload is not null) await requireWorkload(cancellationToken);
         await SaveMutationAsync(db, "review.suspend", cancellationToken);
+        await mutation.CommitAsync(static _ => Task.CompletedTask, cancellationToken);
 
         var released = false;
         try

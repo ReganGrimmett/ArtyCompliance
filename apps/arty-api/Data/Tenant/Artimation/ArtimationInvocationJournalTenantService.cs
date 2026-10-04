@@ -13,7 +13,7 @@ namespace Arty.Api.Data.Tenant.Artimation;
 /// Use a dedicated unit of work; never share a DbContext between parallel branches.
 /// All external work must occur AFTER StartAsync has committed an Execute receipt.
 /// </summary>
-public sealed class ArtimationInvocationJournalTenantService
+public sealed partial class ArtimationInvocationJournalTenantService
 {
     private readonly TimeProvider _clock;
     private readonly ArtimationInvocationJournalLimits _limits;
@@ -85,14 +85,14 @@ public sealed class ArtimationInvocationJournalTenantService
             cancellationToken);
     }
 
-    public async Task<ArtimationInvocationReceipt>
-        StartScheduledAsync(
-            TenantDbContext db,
-            Guid targetOrganizationId,
-            ArtimationInvocationLease lease,
-            ArtimationScheduledAction scheduledAction,
-            string executionContractFingerprint,
-            CancellationToken cancellationToken = default)
+    public Task<ArtimationInvocationReceipt> StartScheduledAsync(TenantDbContext db, Guid targetOrganizationId,
+        ArtimationInvocationLease lease, ArtimationScheduledAction scheduledAction, string executionContractFingerprint,
+        CancellationToken cancellationToken = default) => StartScheduledCoreAsync(db, targetOrganizationId, lease,
+            scheduledAction, executionContractFingerprint, null, cancellationToken);
+
+    private async Task<ArtimationInvocationReceipt> StartScheduledCoreAsync(TenantDbContext db, Guid targetOrganizationId,
+        ArtimationInvocationLease lease, ArtimationScheduledAction scheduledAction, string executionContractFingerprint,
+        Func<CancellationToken, Task>? requireWorkload, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(
             scheduledAction);
@@ -189,7 +189,7 @@ public sealed class ArtimationInvocationJournalTenantService
             action,
             frame,
             inputs,
-            cancellationToken);
+            cancellationToken, requireWorkload);
     }
 
     private async Task<ArtimationInvocationReceipt>
@@ -199,7 +199,8 @@ public sealed class ArtimationInvocationJournalTenantService
             ActionContext action,
             string frame,
             string inputs,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            Func<CancellationToken, Task>? requireWorkload = null)
     {
         await using var connectionAuthority =
             await AcquireConnectionAuthorityAsync(
@@ -209,6 +210,8 @@ public sealed class ArtimationInvocationJournalTenantService
                 authority.Binding.ConnectionVersionId,
                 authority.Binding.ConnectionFingerprint,
                 cancellationToken);
+        await using var mutation = await ArtimationWorkloadMutationFence.AcquireAsync(db, authority.Binding.TargetOrganizationId,
+            requireWorkload, connectionAuthority, cancellationToken);
 
         var inputHash =
             ArtimationInvocationRules.Hash(
@@ -271,6 +274,8 @@ public sealed class ArtimationInvocationJournalTenantService
                     "The scheduler frame already contains different immutable inputs.");
             }
 
+            if (requireWorkload is not null) await requireWorkload(cancellationToken);
+
             if (
                 existing.State ==
                     ArtimationInvocationStates.Running &&
@@ -301,7 +306,7 @@ public sealed class ArtimationInvocationJournalTenantService
                 await CommitAsync(
                     db,
                     authority,
-                    async token => await CommitConnectionAuthorityAsync(connectionAuthority, token),
+                    token => mutation.CommitAsync(inner => CommitConnectionAuthorityAsync(connectionAuthority, inner), token),
                     cancellationToken);
             }
 
@@ -325,7 +330,7 @@ public sealed class ArtimationInvocationJournalTenantService
                 };
 
             if (!connectionAuthority.IsCommitted)
-                await CommitConnectionAuthorityAsync(connectionAuthority, cancellationToken);
+                await mutation.CommitAsync(token => CommitConnectionAuthorityAsync(connectionAuthority, token), cancellationToken);
 
             return Receipt(
                 existing,
@@ -350,6 +355,8 @@ public sealed class ArtimationInvocationJournalTenantService
                 "budget.exhausted",
                 "The operational invocation ceiling has been reached.");
         }
+
+        if (requireWorkload is not null) await requireWorkload(cancellationToken);
 
         var invocation =
             new ArtimationActionInvocation
@@ -406,7 +413,7 @@ public sealed class ArtimationInvocationJournalTenantService
         await CommitAsync(
             db,
             authority,
-            async token => await CommitConnectionAuthorityAsync(connectionAuthority, token),
+            token => mutation.CommitAsync(inner => CommitConnectionAuthorityAsync(connectionAuthority, inner), token),
             cancellationToken);
 
         return Receipt(
@@ -415,12 +422,13 @@ public sealed class ArtimationInvocationJournalTenantService
             ArtimationInvocationDispositions.Execute);
     }
 
-    public async Task<ArtimationInvocationReceipt> CompleteAsync(
-        TenantDbContext db,
-        Guid targetOrganizationId,
-        ArtimationInvocationLease lease,
-        CompleteArtimationInvocation command,
-        CancellationToken cancellationToken = default)
+    public Task<ArtimationInvocationReceipt> CompleteAsync(TenantDbContext db, Guid targetOrganizationId,
+        ArtimationInvocationLease lease, CompleteArtimationInvocation command, CancellationToken cancellationToken = default) =>
+        CompleteCoreAsync(db, targetOrganizationId, lease, command, null, cancellationToken);
+
+    private async Task<ArtimationInvocationReceipt> CompleteCoreAsync(TenantDbContext db, Guid targetOrganizationId,
+        ArtimationInvocationLease lease, CompleteArtimationInvocation command,
+        Func<CancellationToken, Task>? requireWorkload, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
         RequireCleanUnitOfWork(db);
@@ -494,6 +502,7 @@ public sealed class ArtimationInvocationJournalTenantService
                 invocation.OutcomeFingerprint != outcomeHash)
                 throw Conflict("outcome.conflict", "An immutable invocation outcome already exists.");
 
+            if (requireWorkload is not null) await requireWorkload(cancellationToken);
             return Receipt(invocation, inputs, ArtimationInvocationDispositions.Replay);
         }
 
@@ -502,8 +511,12 @@ public sealed class ArtimationInvocationJournalTenantService
             throw Conflict("concurrency", "The invocation changed before completion.");
 
         async Task<ArtimationInvocationReceipt> PersistOutcomeAsync(
-            Func<CancellationToken, Task> commitAuthority)
+            Func<CancellationToken, Task> commitAuthority, ArtimationConnectionAuthorityLease? source = null)
         {
+            await using var mutation = await ArtimationWorkloadMutationFence.AcquireAsync(db, targetOrganizationId,
+                requireWorkload, source, cancellationToken);
+            // Late workload policy check is inside source fencing and precedes every outcome/history mutation.
+            if (requireWorkload is not null) await requireWorkload(cancellationToken);
             invocation.State = command.Succeeded
                 ? ArtimationInvocationStates.Succeeded : ArtimationInvocationStates.Failed;
             invocation.OutputsJson = outputs;
@@ -513,7 +526,7 @@ public sealed class ArtimationInvocationJournalTenantService
             invocation.CompletedAtUtc = UtcNow;
             invocation.ConcurrencyToken = Guid.NewGuid();
             AppendEvent(db, invocation, lease.AttemptId, 2);
-            await CommitAsync(db, authority, commitAuthority, cancellationToken);
+            await CommitAsync(db, authority, token => mutation.CommitAsync(commitAuthority, token), cancellationToken);
             return Receipt(invocation, inputs, ArtimationInvocationDispositions.Replay);
         }
 
@@ -531,7 +544,7 @@ public sealed class ArtimationInvocationJournalTenantService
                 authority.Binding.ConnectionFingerprint,
                 cancellationToken);
         return await PersistOutcomeAsync(
-            async token => await CommitConnectionAuthorityAsync(connectionAuthority, token));
+            async token => await CommitConnectionAuthorityAsync(connectionAuthority, token), connectionAuthority);
     }
 
     private Task<ArtimationConnectionAuthorityLease> AcquireConnectionAuthorityAsync(

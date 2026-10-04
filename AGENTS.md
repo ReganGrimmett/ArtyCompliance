@@ -336,3 +336,270 @@ for Current blocker when there is no blocker.
 The durable docs/roadmap/ROADMAP_STATE.md requirements remain unchanged: update
 and commit that document after validated logical batches. Maintain live progress
 while continuing the mission; progress reporting is not a reason to stop work.
+
+## Evidence-based weighted roadmap progress
+
+Every live autonomous major-step update must include a percentage dashboard near
+its top: overall major-step percentage and every lettered section's percentage
+and status (COMPLETE, IN PROGRESS, NOT STARTED or BLOCKED). Preserve the existing
+operational fields and all live-update triggers above.
+
+Percentages must reflect actual implementation, tests, validated commits and the
+authoritative roadmap/state. Use 0 for no meaningful implementation, 25 for partial
+foundation/contracts/scaffolding, 50 for substantial implementation with major
+remaining work, 75 for most capability with meaningful integration/validation or
+functionality remaining, and 100 only for all required scope implemented and
+appropriately validated. These are milestone anchors; intermediate percentages
+require an explicit evidence-based capability calculation. Completed validated
+sections remain at 100. Never increase
+percentages merely because time has passed or to communicate momentum. Ignored
+preparation and pending validation do not earn completion credit. Backend-only
+completed batches must not hide outstanding whole-section acceptance gates.
+
+Establish a fixed documented scope weighting model before calculating overall
+progress. Store it in .arty-work/step<major-step>-weights.md; every lettered section
+has a fixed weight and the weights total exactly 100%. Calculate overall as
+sum(section percentage * section weight / 100), retaining honest decimal precision.
+Do not alter weights to make progress rise faster. A material user-approved scope
+change requires an explicit documented model revision. Keep weighting models and
+live dashboards local, UTF-8 without BOM and uncommitted under /.arty-work/.
+
+For Step 241, preserve .arty-work/step241-weights.md and show all 241A through 241M
+in the dashboard. Evidence rationale belongs in the model or roadmap checkpoint;
+the dashboard remains concise. Reassess section percentages when a validated
+logical batch changes completion evidence, then retain/recalculate them on every
+operational status update. Step 241 is complete only after the existing completion
+and production acceptance rules pass; do not begin Step 242 automatically.
+
+The canonical repository dashboard remains
+C:\Projects\ArtyCompliance\.arty-work\agent-progress.md. For this mission also
+maintain the user's explicitly requested local mirrors at
+C:\Projects\ArtyCompliance.arty-work\agent-progress.md and
+C:\Projects\ArtyCompliance.arty-work\step241-weights.md. They contain identical
+operational state/model, stay outside Git, and must never contain sensitive data.
+Commit this governance enhancement with the next appropriate validated batch.
+
+## Efficient Engineering Execution Policy
+
+### 1. Inspect once per coherent batch
+
+At the beginning of a batch, perform one focused inspection sufficient to understand:
+
+- authoritative implementation
+- architectural boundaries
+- affected contracts
+- relevant tests
+- security implications
+- migration implications
+- frontend/API dependencies
+
+After those facts are established, retain and use them.
+
+Do not repeatedly re-search or reread the same files during the same batch unless:
+
+- the implementation changes the relevant assumption
+- a failure contradicts the earlier finding
+- additional context is genuinely required
+
+Do not repeat completed architecture discovery from prior roadmap steps.
+
+### 2. Prefer coherent implementation batches
+
+Do not use tiny edit/test/edit/test cycles unless debugging requires them.
+
+Implement the complete coherent capability before broad validation.
+
+For a logical batch:
+
+INSPECTION
+→ IMPLEMENTATION
+→ VALIDATION
+→ conditional REPAIR
+→ REVIEW
+→ COMMIT
+→ PUSH
+→ NEXT BATCH
+
+Do not artificially divide one capability into unnecessary microsteps.
+
+### 3. Separate implementation from formal validation
+
+During IMPLEMENTATION:
+
+- write the complete production implementation
+- create/update tests
+- use compilation or very targeted tests only when they materially help development
+- do not repeatedly run broad regression suites
+
+Only enter formal VALIDATION after the coherent implementation batch is substantially complete.
+
+### 4. Progressive validation
+
+Validate from cheapest/narrowest to most expensive/broadest.
+
+Preferred order:
+
+1. affected project compilation
+2. newly added tests
+3. directly related targeted tests
+4. relevant integration/security tests
+5. migration/model validation when applicable
+6. frontend lint/component tests when applicable
+7. Playwright/browser acceptance when applicable
+8. broader regression only when justified
+
+Do not run expensive checks whose result cannot reasonably be affected by the current batch.
+
+### 5. Full regression is a gate, not a development loop
+
+Do not routinely run the complete Application or API regression suites during implementation.
+
+Do not run them after every repair.
+
+Normally run full backend regressions when:
+
+- completing a lettered Step 241 section
+- implementing broad shared infrastructure
+- performing a significant migration
+- modifying a cross-cutting security/runtime authority
+- targeted validation cannot establish adequate confidence
+- performing Step 241M final validation
+
+A full regression that has already passed for the same unchanged code does not need to be repeated.
+
+Document why a repeated full regression is necessary if one is run again within the same batch.
+
+### 6. Efficient repair loop
+
+When validation fails:
+
+FAILURE
+→ diagnose exact cause
+→ repair
+→ rerun failing test
+→ rerun closely related suite
+→ if green, resume remaining validation
+
+Do not restart the entire validation pipeline after every repair.
+
+Only rerun previously passed broad validation if the repair could reasonably invalidate it.
+
+### 7. Avoid redundant builds
+
+Do not rebuild unchanged projects merely because another test or inspection completed.
+
+Reuse already compiled output where safe and appropriate.
+
+When newly created tests or changed production code require compilation, compile them normally.
+
+Do not sacrifice correctness merely to avoid compilation.
+
+### 8. Resource-efficient local execution
+
+The development computer has experienced crashes from sustained .NET CPU saturation.
+
+Run heavy workloads sequentially.
+
+Never run simultaneously unless specifically justified:
+
+- full API regression
+- full Application regression
+- large frontend test suites
+- large Playwright suites
+- multiple production builds
+
+Prefer conservative MSBuild/.NET parallelism for expensive validation.
+
+Resource throttling must affect development execution only, never production ARTY behavior.
+
+### 9. Minimize unnecessary model/repository usage
+
+Avoid:
+
+- repeatedly explaining established architecture to yourself
+- repeatedly generating plans after implementation has already begun
+- repeatedly enumerating unchanged files
+- repeatedly reading large files when a targeted range/search is sufficient
+- producing large diagnostic artifacts unless they are actually needed
+- creating temporary scripts when direct deterministic PowerShell is sufficient
+- rerunning successful checks without a technical reason
+- asking the user questions answerable from repository evidence
+
+Spend reasoning and execution effort on implementation, debugging, validation, and security rather than redundant discovery.
+
+### 10. Commit at meaningful checkpoints
+
+Do not commit every small repair.
+
+Complete and validate a coherent feature/security batch, then commit and push it.
+
+A lettered roadmap section may contain several meaningful commits where justified, but avoid commit fragmentation.
+
+### 11. GUI efficiency
+
+For frontend work:
+
+- implement the coherent UI batch first
+- run targeted component tests
+- run targeted Playwright acceptance
+- inspect browser console/network behavior
+- repair failures narrowly
+
+Do not run the entire browser suite after every CSS/component adjustment.
+
+Before completing the lettered GUI roadmap section, run its required broader browser acceptance gate.
+
+### 12. Security remains mandatory
+
+Efficiency must never reduce:
+
+- tenant isolation
+- authorization testing
+- Actor/Target enforcement
+- secret protection
+- runner isolation
+- evidence integrity
+- migration safety
+- negative-path security coverage
+
+Use targeted security tests during development and comprehensive security gates at the appropriate roadmap boundaries.
+
+### 13. Progress reporting
+
+Continue maintaining:
+
+.arty-work\agent-progress.md
+
+Show:
+
+- overall Step 241 percentage
+- each 241A–241M percentage
+- current objective
+- current phase
+- current action
+- latest validation
+- latest commit
+- blocker
+- next action
+
+Do not perform additional inspection or validation solely for the purpose of calculating progress percentages.
+
+Progress reporting must use evidence already available from the development workflow.
+
+### 14. Continue autonomously
+
+After applying this policy, immediately continue the existing Step 241 mission.
+
+Do not wait for user confirmation between:
+
+inspection
+implementation
+validation
+repairs
+commits
+pushes
+roadmap batches
+
+Continue through Step 241M.
+
+Do not begin Step 242.
