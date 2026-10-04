@@ -60,12 +60,25 @@ content, private results or evidence bytes. Restart never executes that attempt
 again. Loss of an observation acknowledgment during a live process resends the
 same completed result; it does not repeat native execution.
 
-Only an exact acknowledged Succeeded, Failed or Cancelled lifecycle receipt
-clears an executed selector. A genuine claim 204 clears only its pending selector.
-HTTP errors, lease expiry, registration changes, recovery counts and the
-absence of a current job are not settlement acknowledgments. Keep unresolved
-state intact. Authenticated expiry recovery can settle server history, but
-crash-restart selector acknowledgment remains a separate integration gate.
+An exact acknowledged Succeeded, Failed or Cancelled lifecycle receipt clears
+its executed selector. After restart, the host authenticates its current approved
+workload, requests server expiry recovery, then reads a separate settlement proof
+for the original request. Only an exact match of Target, request, job, attempt,
+execution, runner and frozen lease fingerprint permits an atomic local acknowledgment.
+The server verifies immutable execution metadata and a private committed settlement
+marker; no action, output, source secret or lease token is delivered by this read.
+
+The original attempt may be Succeeded, Failed, Cancelled, TimedOut, LeaseLost or
+ReviewPending. ReviewPending acknowledges only the ended native handoff, never a
+human decision or continuation. A later attempt does not erase the original expired
+attempt proof. Original Actor or source revocation does not prevent read-only cleanup;
+current workload, registry, identity-provider, Target and relationship authority still
+apply. Reenrollment and changed builds cannot inherit an old selector.
+
+A genuine claim 204 clears only its pending selector. HTTP errors, lease expiry,
+registration changes, recovery counts and an absent or active request never clear
+NativeMayHaveBegun. The acknowledgment cycle never replays old native work or
+requests a new claim for that Target. A failed durable write stops the host.
 
 Polling has bounded cycles, delay and exact claim retries. It returns a fixed
 safe reason code when unresolved work remains. A service supervisor may restart

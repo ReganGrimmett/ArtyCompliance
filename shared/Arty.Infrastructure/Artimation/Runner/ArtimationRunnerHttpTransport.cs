@@ -10,7 +10,7 @@ using Arty.Application.Artimation.Workflow;
 namespace Arty.Infrastructure.Artimation.Runner;
 
 /// <summary>No automatic operation retries. The lifecycle chooses which exact operations may safely repeat.</summary>
-public sealed class ArtimationRunnerHttpTransport : IArtimationRunnerTransport, IDisposable
+public sealed class ArtimationRunnerHttpTransport : IArtimationRunnerTransport, IArtimationRunnerRecoveryTransport, IDisposable
 {
     private const int MaximumRequestBytes = 131072;
     private const int MaximumObservationBytes = 65536;
@@ -62,6 +62,25 @@ public sealed class ArtimationRunnerHttpTransport : IArtimationRunnerTransport, 
         return result;
     }
 
+    public Task<ArtimationRunnerExpiryRecovery> RecoverAsync(Guid target, CancellationToken ct = default)
+    {
+        RequireRecoveryTarget(target);
+        return SendRequiredAsync<ArtimationRunnerExpiryRecovery>(HttpMethod.Post,
+            $"api/artimation/runner/targets/{target:D}/recover", RecoveryEnvelope(), ct);
+    }
+    public async Task<ArtimationRunnerRequestSettlement?> ReadSettlementAsync(Guid target, Guid requestId, CancellationToken ct = default)
+    {
+        RequireRecoveryTarget(target);
+        if (requestId == Guid.Empty) throw new ArtimationRunnerHostException("artimation.runner.host.settlement_mismatch");
+        return await SendAsync<ArtimationRunnerRequestSettlement>(HttpMethod.Post,
+            $"api/artimation/runner/targets/{target:D}/requests/{requestId:D}/settlement", RecoveryEnvelope(), true, ct);
+    }
+    private object RecoveryEnvelope() => new { ProtocolVersion = ArtimationProtocol.CurrentVersion,
+        _options.ApplicationVersion, _options.BuildSha256 };
+    private void RequireRecoveryTarget(Guid target)
+    {
+        if (!_options.TargetOrganizationIds.Contains(target)) throw new ArtimationRunnerHostException("artimation.runner.host.target_denied");
+    }
     public Task<ArtimationDispatchControl> StartAsync(ArtimationRunnerClaimControl lease, CancellationToken ct = default) =>
         SendRequiredAsync<ArtimationDispatchControl>(HttpMethod.Post, Path(lease, "start"), Envelope(lease), ct);
     public Task<ArtimationDispatchControl> HeartbeatAsync(ArtimationRunnerClaimControl lease, CancellationToken ct = default) =>

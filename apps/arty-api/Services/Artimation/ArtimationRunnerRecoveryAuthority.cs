@@ -10,7 +10,7 @@ namespace Arty.Api.Services.Artimation;
 internal sealed class ArtimationRunnerRecoveryAuthority(IArtimationConnectionControlPlaneScopeFactory controlPlanes)
 {
     internal async Task RequireCurrentAsync(ArtimationRunnerWorkloadClaimPin pin, ArtimationRunnerWorkloadPrincipal principal,
-        ArtimationJob job, ArtimationJobAttempt attempt, ArtimationRunnerRecoveryRequest envelope, CancellationToken ct)
+        ArtimationJob job, ArtimationJobAttempt attempt, ArtimationRunnerRecoveryRequest envelope, CancellationToken ct, bool requireLatestAttempt = true)
     {
         var binding = job.ExecutionBinding; var runner = pin.Registration;
         if (binding is null || binding.TargetOrganizationId != job.TargetOrganizationId || binding.Id != job.ExecutionBindingId ||
@@ -19,7 +19,7 @@ internal sealed class ArtimationRunnerRecoveryAuthority(IArtimationConnectionCon
             binding.RunnerType != job.RunnerType || binding.CloudEnvironment != job.CloudEnvironment ||
             binding.ExecutablePlanFingerprint != job.ExecutablePlanFingerprint || binding.ExecutablePlanSchemaVersion != job.ExecutablePlanSchemaVersion ||
             binding.WorkflowCompatibilityMode != job.WorkflowCompatibilityMode || attempt.JobId != job.Id ||
-            attempt.AttemptNumber != job.AttemptCount || attempt.WorkloadBindingId != pin.BindingId ||
+            (requireLatestAttempt ? attempt.AttemptNumber != job.AttemptCount : attempt.AttemptNumber < 1 || attempt.AttemptNumber > job.AttemptCount) || attempt.WorkloadBindingId != pin.BindingId ||
             attempt.WorkloadIdentityFingerprint != pin.IdentityFingerprint || attempt.RunnerInstanceId != runner.RunnerInstanceId ||
             attempt.LeaseToken == Guid.Empty || attempt.RunnerApplicationVersion != envelope.ApplicationVersion ||
             attempt.RunnerBuildSha256 != envelope.BuildSha256 || envelope.ProtocolVersion != runner.ProtocolVersion ||

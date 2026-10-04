@@ -81,10 +81,10 @@ internal sealed class ArtimationRunnerLeaseOperationSignedFixture : IAsyncDispos
         }));
         Client = App.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
     }
-    internal static async Task<ArtimationRunnerLeaseOperationSignedFixture> CreateAsync(bool legacy = false, bool legacyClaim = false, bool provider = false, bool review = false, bool script = false, bool unclaimed = false)
+    internal static async Task<ArtimationRunnerLeaseOperationSignedFixture> CreateAsync(bool legacy = false, bool legacyClaim = false, bool provider = false, bool review = false, bool script = false, bool unclaimed = false, int timeoutSeconds = 600)
     {
         var f = new ArtimationRunnerLeaseOperationSignedFixture();
-        try { await f.SeedAsync(legacy, legacyClaim, provider, review, script, unclaimed); return f; }
+        try { await f.SeedAsync(legacy, legacyClaim, provider, review, script, unclaimed, timeoutSeconds); return f; }
         catch { await f.DisposeAsync(); throw; }
     }
     internal TenantDbContext OpenTenant() => new(_tenantOptions);
@@ -110,7 +110,7 @@ internal sealed class ArtimationRunnerLeaseOperationSignedFixture : IAsyncDispos
             succeeded, outputs ?? (succeeded ? "{\"result\":{\"os\":\"synthetic\"}}" : "{}"),
             succeeded ? null : "collection.failed", succeeded ? null : "Synthetic observed failure.");
 
-    private async Task SeedAsync(bool legacy, bool legacyClaim, bool provider, bool review, bool script, bool unclaimed)
+    private async Task SeedAsync(bool legacy, bool legacyClaim, bool provider, bool review, bool script, bool unclaimed, int timeoutSeconds)
     {
         await Authentication.SeedAsync(); HumanToken = await Authentication.HumanTokenAsync();
         await using var scope = App.Services.CreateAsyncScope(); var services = scope.ServiceProvider;
@@ -245,7 +245,7 @@ internal sealed class ArtimationRunnerLeaseOperationSignedFixture : IAsyncDispos
         binding.BindingFingerprint = ArtimationExecutionBindingFingerprint.Compute(binding);
         tenant.ArtimationExecutionBindings.Add(binding); await tenant.SaveChangesAsync(); tenant.ChangeTracker.Clear();
         var job = await services.GetRequiredService<ArtimationJobTenantService>().CreateAsync(tenant, Target,
-            new(binding.Id, "signed-runner-operation", 2, 5, 600, Actor));
+            new(binding.Id, "signed-runner-operation", 2, 5, timeoutSeconds, Actor));
         JobId = job.Id; tenant.ChangeTracker.Clear(); central.ChangeTracker.Clear();
         var request = new DefaultHttpContext(); ArtimationRunnerPrincipalValidator.BindRequest(request,
             new(ArtimationRunnerSignedAuthenticationFactory.Profile, Authentication.Issuer, Authentication.Tenant,

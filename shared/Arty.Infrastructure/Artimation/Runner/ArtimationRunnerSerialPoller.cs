@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace Arty.Infrastructure.Artimation.Runner;
 
-/// <summary>Independent per-Target selectors, sequential attempts, bounded cycles. No recovery or failed-plan contract is invented.</summary>
+/// <summary>Independent per-Target selectors, sequential attempts, bounded cycles. Recovery acknowledges only separately proven original request settlement.</summary>
 public sealed class ArtimationRunnerSerialPoller
 {
     private readonly ArtimationRunnerHostOptions _host;
@@ -34,7 +34,26 @@ public sealed class ArtimationRunnerSerialPoller
                 ct.ThrowIfCancellationRequested();
                 var selector = _store.Snapshot.Targets.Single(value => value.TargetOrganizationId == target);
                 // Irreversible on restart and in this process. Do not retrieve a new lease, next action or result.
-                if (selector.Phase == ArtimationRunnerSelectorRules.NativeMayHaveBegun) continue;
+                if (selector.Phase == ArtimationRunnerSelectorRules.NativeMayHaveBegun)
+                {
+                    ArtimationRunnerRequestSettlement? settled = null;
+                    if (_transport is IArtimationRunnerRecoveryTransport recovery)
+                    {
+                        try
+                        {
+                            var current = await _transport.SelfAsync(ct); _host.RequireRegistration(current);
+                            _host.RequireRegistration(await _transport.RegistryHeartbeatAsync(current, ct));
+                            // Counts never clear local state. Only a separately proven original request receipt can do so.
+                            _ = await recovery.RecoverAsync(target, ct);
+                            settled = await recovery.ReadSettlementAsync(target, selector.RequestId!.Value, ct);
+                            if (settled is not null) ArtimationRunnerRequestSettlementRules.Require(selector, settled,
+                                _host.RunnerInstanceId, _clock.GetUtcNow().UtcDateTime);
+                        }
+                        catch (ArtimationRunnerHostException) { continue; }
+                    }
+                    if (settled is not null) await _store.AcknowledgeSettlementAsync(selector, settled, _host.RunnerInstanceId, ct);
+                    continue; // No old native work or new claim in the acknowledgment cycle.
+                }
                 if (selector.Phase == ArtimationRunnerSelectorRules.Idle)
                 {
                     // Disk acknowledgment precedes the very first claim request.

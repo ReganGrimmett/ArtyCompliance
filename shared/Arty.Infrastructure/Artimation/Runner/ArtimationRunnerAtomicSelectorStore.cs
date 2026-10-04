@@ -39,12 +39,10 @@ public static class ArtimationRunnerSelectorRules
         // Whole explicit local authority/build binding. Changes cannot clear or migrate unresolved work.
         return Hash(JsonSerializer.Serialize(new { host, certificate }));
     }
-    public static string LeaseFingerprint(ArtimationRunnerClaimControl lease) => Hash(JsonSerializer.Serialize(new
-    {
-        lease.RequestId, lease.TargetOrganizationId, lease.JobId, lease.AttemptId, lease.ExecutionId,
-        lease.RunnerInstanceId, lease.AttemptNumber, lease.LeaseToken, lease.ProtocolVersion,
-        lease.ApplicationVersion, lease.BuildSha256, lease.TimeoutSeconds
-    }));
+    public static string LeaseFingerprint(ArtimationRunnerClaimControl lease) =>
+        Arty.Application.Artimation.Orchestration.ArtimationRunnerClaimLeaseFingerprint.Compute(lease.RequestId,
+            lease.TargetOrganizationId, lease.JobId, lease.AttemptId, lease.ExecutionId, lease.RunnerInstanceId,
+            lease.AttemptNumber, lease.LeaseToken, lease.ProtocolVersion, lease.ApplicationVersion, lease.BuildSha256, lease.TimeoutSeconds);
     public static void Require(ArtimationRunnerSelectorSnapshot state, string configuration, Guid[] targets)
     {
         if (state is null || state.SchemaVersion != 1 || state.Revision < 0 || state.Revision == long.MaxValue ||
@@ -203,6 +201,13 @@ public sealed class ArtimationRunnerAtomicSelectorStore : IAsyncDisposable
             current.JobId != lease.JobId || current.AttemptId != lease.AttemptId || current.ExecutionId != lease.ExecutionId ||
             current.LeaseFingerprint != ArtimationRunnerSelectorRules.LeaseFingerprint(lease)) throw ArtimationRunnerPollingOptions.Error("state_transition_invalid");
         return new(lease.TargetOrganizationId, ArtimationRunnerSelectorRules.Idle);
+    }, ct);
+    internal Task AcknowledgeSettlementAsync(ArtimationRunnerTargetSelector original,
+        ArtimationRunnerRequestSettlement receipt, Guid runner, CancellationToken ct) => ChangeAsync(original.TargetOrganizationId, current =>
+    {
+        ArtimationRunnerRequestSettlementRules.Require(original, receipt, runner, DateTime.UtcNow);
+        if (current != original) throw ArtimationRunnerPollingOptions.Error("state_transition_invalid");
+        return new(current.TargetOrganizationId, ArtimationRunnerSelectorRules.Idle);
     }, ct);
     private async Task ChangeAsync(Guid targetId, Func<ArtimationRunnerTargetSelector, ArtimationRunnerTargetSelector> update, CancellationToken ct)
     {
