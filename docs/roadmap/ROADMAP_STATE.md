@@ -55,7 +55,67 @@ Exact next unfinished roadmap objective
 
 Keep updates concise and factual.
 
-## Latest Validated Batch — 3 October 2026
+## Latest Validated Batch — 4 October 2026
+
+Step 241G governed Connection source admission and runtime revocation — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit: e6a09d4be98e25b545c0873babd5b1ab84261cdb.
+Branch: feature/tenant-foundation; push verified against origin.
+
+- Consume current approved Step 240 Microsoft sources. Public source selection,
+  validation and publication accept identifiers only; derive credential reference,
+  identity, cloud and the entire approved policy on the server. Reject ambiguous
+  metadata, source chains, self-reference, stale approvals and wrong Targets.
+- Preserve immutable source provenance inside the existing Connection policy hash.
+  Historical reads remain available independently of current execution approval.
+  Fence Organization, source, IdP, anchor and destination authority through owned
+  tenant commits. Preserve caller transactions and roll back losing writes/audits.
+- Apply live authority to bindings, queue/claim/start, invocation success and
+  workflow success, Microsoft tokens and governed Script delivery. Recheck after
+  credential/token/audit awaits. Revocation denies handoff, late tokens and cache
+  population. Unavailable authority produces sanitized retryable failures.
+- Retain failure/cancellation cleanup after revocation. Workflow failures settle
+  durably with truthful blocked/waiting plans. An unhanded Script claim can requeue
+  only its exact unchanged attempt; release capacity first, preserve attempt audit,
+  reject old leases and retain concurrent cancellation/settlement.
+- Normalize new Script validation/test seal timestamps to PostgreSQL microsecond
+  precision before hashing. Do not change hash algorithms, repair historical seals
+  or weaken immutable history. Fresh publication and timestamp corruption were
+  tested against real PostgreSQL.
+
+Validation: full API 4,393/4,393 (Artimation 962), targeted Artimation/Microsoft
+971/971 and Application 391/391; zero failures/skips. The 88 new API cases cover
+source admission, runtime revocation, authority wiring, token/cache/audit races,
+workflow settlement and PostgreSQL acceptance. Explicit local PostgreSQL 17/17
+passed: source/IdP/Organization/anchor locks, rollback/commit failure, caller
+transactions, serialized settlement, credential-await revocation, pre/post-commit
+outages, exact requeue/replay/cancellation and immutable Script seals. Tenant
+schemas use the full migration chain; central source authority uses a faithful
+minimal six-table schema, not acceptance of the entire central migration chain.
+Temporary synthetic databases were removed. Old placeholder Connection hashes in
+six fixture files now hash actual policy; existing assertions remain intact.
+
+Final solution and API builds passed with existing warnings. Tenant and central
+EF model-drift checks and git diff --check passed. No migration, production data,
+credential or identity-provider change was required. Synthetic authority/Graph
+acceptance does not claim deployed Entra or sovereign-cloud connectivity acceptance.
+
+Working tree was clean after the functional push; only this checkpoint follows.
+Logs, live progress and next-batch preparation remain ignored in .arty-work.
+Protected safety tags, intentional .codex/config.toml and approved cleanup remain
+unchanged.
+
+Exact next objective: Step 241G atomic manual run admission. Resolve the selected
+published Artifact/Recipe and exact Target Connection on the server, verify full
+persisted hashes including applicability, enforce granular Actor/Target/Assessment
+and Script permissions, and commit one immutable admission receipt with a fresh
+binding, execution and job. Then add immutable user retry/re-run lineage; complete
+bounded Provider Script source delivery, authenticated runner operation/recovery,
+recurrence and multi-Organization fan-out; proceed through H/I/J/K/L/M.
+Do not begin Step 242.
+
+## Prior Validated Step 241G Connection Management Batch — 3 October 2026
 
 Step 241G target-scoped Connection management and configuration validation — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
