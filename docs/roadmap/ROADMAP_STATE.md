@@ -57,6 +57,63 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G atomic manual run admission — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit: 5aa24227c0fad935f9a59df9d4e79444146c8557.
+Branch: feature/tenant-foundation; push verified against origin.
+
+- Add the strict identifier-only manual run endpoint. Derive exact published
+  Artifact/Recipe, immutable plan, Target Connection, policy and runtime pins on
+  the server. Reconstruct complete Artifact applicability and Recipe hashes;
+  reject retired, corrupt, missing or mismatched authority before admission.
+- Enforce current granular collection, workspace, Artifact, Assessment and Script
+  execution permissions with explicit Actor/Target/grant provenance. Resolve a
+  Provider Recipe only from its canonical active owner; keep Target storage,
+  Connection and execution authority unchanged.
+- Commit one immutable receipt with a fresh binding, execution, job and tenant
+  audits in one owned transaction. Fence live source/IdP/Organization/anchor,
+  destination, publication and Assessment authority through commit. Reject dirty
+  units of work and caller transactions without losing or committing caller work.
+- Verify replay against the entire sealed request and persisted binding/job pins.
+  Permit only the bounded target-key race retry; rollback leaves no orphan rows.
+  Reject released authority leases and reuse the exact held Organization proof
+  to avoid a duplicate SHARE-lock deadlock behind a queued revocation writer.
+
+Validation: full API 4,533/4,533 (Artimation 1,102), targeted Artimation/Microsoft
+1,111/1,111 and Application 391/391; zero failures/skips. The 140 new API cases
+cover strict requests, granular and cross-target authority, publication corruption,
+Script permission admission, released leases, replay and atomic persistence.
+Explicit local PostgreSQL 12/12 passed: fresh-context atomic admission/replay,
+source and legacy key races, live revocation fences, commit-failure rollback and
+same-context reuse, preserved caller transactions, scoped restrictive foreign
+keys, immutable receipts, migration down/up and the queued Organization writer.
+Tenant schemas use the full migration chain; central consumption uses a faithful
+minimal four-table schema, not acceptance of the entire central migration chain.
+All temporary synthetic acceptance databases were removed.
+
+Solution and API builds, both EF model-drift checks and git diff --check passed.
+Tenant migration 20261004043855_Step241GManualRunAdmission adds only the receipt
+and four scoped alternate keys; no historical backfill, job reset or central model
+change. Reviewed Down/Up preserves existing job/binding/publication/audit history.
+No production data, credential or identity-provider mutation was required.
+Synthetic source acceptance does not claim deployed runner, Entra or cloud tests.
+
+Working tree was clean after the functional push; only this checkpoint follows.
+Logs, live progress and next-batch preparation remain ignored in .arty-work.
+Protected safety tags, intentional .codex/config.toml and approved cleanup remain
+unchanged.
+
+Exact next objective: Step 241G immutable user retry/re-run admission. Derive exact
+pins from a settled, sealed target-scoped parent, require fresh current permissions
+and live source authority, then atomically create a fresh child execution with an
+immutable parent receipt and preserve all parent history. Follow with bounded
+Provider Script source delivery, authenticated runner operation/recovery,
+recurrence and multi-Organization fan-out; proceed through H/I/J/K/L/M.
+Do not begin Step 242.
+
+## Prior Validated Step 241G Source Admission Batch — 4 October 2026
+
 Step 241G governed Connection source admission and runtime revocation — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
