@@ -131,6 +131,13 @@ public static class ArtimationPermissionCatalog
                     P.Script.Execute,
                     P.Script.View),
 
+                Define(P.Connection.View, "Connections", "View target Connections", P.Connection.View),
+                Define(P.Connection.Create, "Connections", "Create target Connections", P.Connection.Create, P.Connection.View),
+                Define(P.Connection.Validate, "Connections", "Validate Connection configuration", P.Connection.Validate, P.Connection.View),
+                Define(P.Connection.Publish, "Connections", "Publish immutable Connection versions", P.Connection.Publish, P.Connection.View),
+                Define(P.Connection.Activate, "Connections", "Activate target Connections", P.Connection.Activate, P.Connection.View),
+                Define(P.Connection.Disable, "Connections", "Disable target Connections", P.Connection.Disable, P.Connection.View),
+                Define(P.Connection.Retire, "Connections", "Retire target Connections", P.Connection.Retire, P.Connection.View),
                 Define(
                     P.Validation.Manage,
                     "Validation",
@@ -346,6 +353,12 @@ public static class ArtimationPermissionCatalog
                     P.Schedule.Pause,
                     P.Schedule.Resume),
 
+                Bundle(
+                    "connection-admin",
+                    "Artimation Connection Administrator",
+                    "Manage target Connection configuration and lifecycle through explicit capabilities.",
+                    P.Connection.View, P.Connection.Create, P.Connection.Validate,
+                    P.Connection.Publish, P.Connection.Activate, P.Connection.Disable, P.Connection.Retire),
                 // Metadata only; no role assignment or legacy backfill.
                 Bundle(
                     "human-reviewer",

@@ -10,6 +10,7 @@ using Arty.Api.Data.Tenant.ComplianceOperations;
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Api.Services.ComplianceOperations.Microsoft;
 using Arty.Application.ComplianceOperations;
+using Arty.Application.Artimation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -1069,11 +1070,6 @@ public sealed class
                                 clientId
                             }),
 
-                    Fingerprint =
-                        new string(
-                            'd',
-                            64),
-
                     PublishedByUserId =
                         actorUserId,
 
@@ -1083,6 +1079,17 @@ public sealed class
                     Connection =
                         sourceConnection
                 };
+
+            sourceConnectionVersion.Fingerprint = ArtimationFingerprint.ComputeConnection(
+                sourceConnection.ServiceType,
+                ArtimationGovernanceRules.NormalizeConnectionDraft(sourceConnection.ServiceType,
+                    new ArtimationConnectionVersionDraft(sourceConnectionVersion.CloudEnvironment,
+                        sourceConnectionVersion.AuthenticationMode, sourceConnectionVersion.CredentialReference,
+                        ArtimationGovernanceRules.DeserializeStringArray(sourceConnectionVersion.ApprovedHostsJson),
+                        ArtimationGovernanceRules.DeserializeStringArray(sourceConnectionVersion.ApprovedScopesJson),
+                        ArtimationGovernanceRules.DeserializeStringArray(sourceConnectionVersion.ApprovedFileRootsJson),
+                        ArtimationGovernanceRules.DeserializeStringArray(sourceConnectionVersion.ApprovedRegistryRootsJson),
+                        sourceConnectionVersion.MetadataJson)));
 
             sourceConnection.Versions.Add(
                 sourceConnectionVersion);

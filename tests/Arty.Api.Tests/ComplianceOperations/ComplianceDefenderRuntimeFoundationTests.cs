@@ -4,6 +4,7 @@ using System.Text.Json;
 using Arty.Api.Data.Tenant;
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Api.Services.ComplianceOperations.Microsoft;
+using Arty.Application.Artimation;
 using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Tests.ComplianceOperations;
@@ -467,17 +468,31 @@ public sealed class ComplianceDefenderRuntimeFoundationTests
                             clientId
                         }),
 
-                Fingerprint =
-                    new string(
-                        'a',
-                        64),
-
                 PublishedByUserId =
                     userId,
 
                 PublishedAtUtc =
                     DateTime.UtcNow
             };
+
+        version.Fingerprint =
+            ArtimationFingerprint.ComputeConnection(
+                connection.ServiceType,
+                ArtimationGovernanceRules.NormalizeConnectionDraft(
+                    connection.ServiceType,
+                    new ArtimationConnectionVersionDraft(
+                        version.CloudEnvironment,
+                        version.AuthenticationMode,
+                        version.CredentialReference,
+                        JsonSerializer.Deserialize<string[]>(
+                            version.ApprovedHostsJson)!,
+                        JsonSerializer.Deserialize<string[]>(
+                            version.ApprovedScopesJson)!,
+                        JsonSerializer.Deserialize<string[]>(
+                            version.ApprovedFileRootsJson)!,
+                        JsonSerializer.Deserialize<string[]>(
+                            version.ApprovedRegistryRootsJson)!,
+                        version.MetadataJson)));
 
         db.ArtimationConnections.Add(
             connection);

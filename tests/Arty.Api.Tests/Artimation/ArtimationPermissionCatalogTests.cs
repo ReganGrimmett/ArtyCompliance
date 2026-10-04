@@ -8,17 +8,17 @@ namespace Arty.Api.Tests.Artimation;
 public sealed class ArtimationPermissionCatalogTests
 {
     [Fact]
-    public void Granular_permission_catalog_has_exact_33_keys()
+    public void Granular_permission_catalog_has_exact_40_keys()
     {
         var expected =
             ExpectedGranular();
 
         Assert.Equal(
-            33,
+            40,
             expected.Length);
 
         Assert.Equal(
-            33,
+            40,
             expected
                 .Distinct(
                     StringComparer.Ordinal)
@@ -193,12 +193,12 @@ public sealed class ArtimationPermissionCatalogTests
     public void Bundles_only_contain_granular_permissions()
     {
         Assert.Equal(
-            7,
+            8,
             ArtimationPermissionCatalog
                 .Bundles.Count);
 
         Assert.Equal(
-            7,
+            8,
             ArtimationPermissionCatalog
                 .Bundles
                 .Select(
@@ -274,6 +274,13 @@ public sealed class ArtimationPermissionCatalogTests
             P.Script.Publish,
             P.Script.Retire,
             P.Script.Execute,
+            P.Connection.View,
+            P.Connection.Create,
+            P.Connection.Validate,
+            P.Connection.Publish,
+            P.Connection.Activate,
+            P.Connection.Disable,
+            P.Connection.Retire,
             P.Validation.Manage,
             P.Validation.Test,
             P.Schedule.Manage,

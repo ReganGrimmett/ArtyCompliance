@@ -309,6 +309,16 @@ public static partial class ArtyPermissions
                 "artimation.script.execute";
         }
 
+        public static class Connection
+        {
+            public const string View = "artimation.connection.view";
+            public const string Create = "artimation.connection.create";
+            public const string Validate = "artimation.connection.validate";
+            public const string Publish = "artimation.connection.publish";
+            public const string Activate = "artimation.connection.activate";
+            public const string Disable = "artimation.connection.disable";
+            public const string Retire = "artimation.connection.retire";
+        }
         public static class Validation
         {
             public const string Manage =
@@ -530,6 +540,13 @@ public static IReadOnlyList<string> All { get; } =
             Artimation.Script.Retire,
             Artimation.Script.Execute,
 
+            Artimation.Connection.View,
+            Artimation.Connection.Create,
+            Artimation.Connection.Validate,
+            Artimation.Connection.Publish,
+            Artimation.Connection.Activate,
+            Artimation.Connection.Disable,
+            Artimation.Connection.Retire,
             Artimation.Validation.Manage,
             Artimation.Validation.Test,
 

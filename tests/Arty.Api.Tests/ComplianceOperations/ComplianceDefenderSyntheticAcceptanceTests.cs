@@ -8,6 +8,7 @@ using Arty.Api.Data.Tenant;
 using Arty.Api.Data.Tenant.ComplianceOperations;
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Api.Services.ComplianceOperations.Microsoft;
+using Arty.Application.Artimation;
 using Arty.Application.ComplianceOperations;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
@@ -824,11 +825,6 @@ public sealed class
                                 clientId
                             }),
 
-                    Fingerprint =
-                        new string(
-                            'd',
-                            64),
-
                     PublishedByUserId =
                         actorUserId,
 
@@ -838,6 +834,25 @@ public sealed class
                     Connection =
                         sourceConnection
                 };
+
+            sourceConnectionVersion.Fingerprint =
+                ArtimationFingerprint.ComputeConnection(
+                    sourceConnection.ServiceType,
+                    ArtimationGovernanceRules.NormalizeConnectionDraft(
+                        sourceConnection.ServiceType,
+                        new ArtimationConnectionVersionDraft(
+                            sourceConnectionVersion.CloudEnvironment,
+                            sourceConnectionVersion.AuthenticationMode,
+                            sourceConnectionVersion.CredentialReference,
+                            JsonSerializer.Deserialize<string[]>(
+                                sourceConnectionVersion.ApprovedHostsJson)!,
+                            JsonSerializer.Deserialize<string[]>(
+                                sourceConnectionVersion.ApprovedScopesJson)!,
+                            JsonSerializer.Deserialize<string[]>(
+                                sourceConnectionVersion.ApprovedFileRootsJson)!,
+                            JsonSerializer.Deserialize<string[]>(
+                                sourceConnectionVersion.ApprovedRegistryRootsJson)!,
+                            sourceConnectionVersion.MetadataJson)));
 
             sourceConnection.Versions.Add(
                 sourceConnectionVersion);

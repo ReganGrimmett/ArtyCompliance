@@ -2412,6 +2412,7 @@ Arty.Api.Endpoints.ArtimationScriptEndpoints
     .MapArtimationScriptEndpoints(app);
 app.MapArtimationRecorderEndpoints();
 app.MapArtimationReferenceImageEndpoints();
+app.MapArtimationConnectionEndpoints();
 Arty.Api.Endpoints.ArtimationScriptTestRunEndpoints
     .MapArtimationScriptTestRunEndpoints(app);app.MapArtimationEvidenceEndpoints();
 

@@ -3,10 +3,11 @@ using System.Text.RegularExpressions;
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Application.Artimation;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Arty.Api.Data.Tenant.Artimation;
 
-public sealed class ArtimationConnectionTenantService
+public sealed partial class ArtimationConnectionTenantService
 {
     private static readonly Regex StableKeyPattern =
         new(
@@ -305,14 +306,6 @@ public sealed class ArtimationConnectionTenantService
                 "Only the current active Artimation Connection version can authorize a new execution.");
         }
 
-        if (
-            !ArtimationGovernanceRules
-                .IsSha256(version.Fingerprint))
-        {
-            throw new ArtimationPolicyException(
-                "artimation.connection.fingerprint.invalid",
-                "Artimation Connection version fingerprint is invalid.");
-        }
 
         return Descriptor(
             connection,
@@ -486,8 +479,19 @@ public sealed class ArtimationConnectionTenantService
         }
         catch (DbUpdateConcurrencyException)
         {
+            _db.ChangeTracker.Clear();
             throw new ArtimationConcurrencyException(
                 "Artimation Connection data changed during the operation.");
+        }
+        catch (DbUpdateException exception) when (
+            exception.InnerException is PostgresException
+            {
+                SqlState: PostgresErrorCodes.UniqueViolation
+            })
+        {
+            _db.ChangeTracker.Clear();
+            throw new ArtimationConcurrencyException(
+                "Another operation already created this Artimation Connection or immutable version.");
         }
     }
 
@@ -520,7 +524,7 @@ public sealed class ArtimationConnectionTenantService
         }
     }
 
-    private static void EnsureToken(
+    private void EnsureToken(
         Guid current,
         Guid expected)
     {
@@ -528,6 +532,7 @@ public sealed class ArtimationConnectionTenantService
             expected == Guid.Empty ||
             current != expected)
         {
+            _db.ChangeTracker.Clear();
             throw new ArtimationConcurrencyException(
                 "Artimation Connection concurrency token does not match.");
         }
@@ -551,27 +556,20 @@ public sealed class ArtimationConnectionTenantService
             ArtimationConnection connection,
             ArtimationConnectionVersion version)
     {
+        var draft = ReadVerifiedDraft(connection, version);
+
         return new ArtimationConnectionVersionDescriptor(
             connection.Id,
             version.Id,
             connection.TargetOrganizationId,
             version.VersionNumber,
             connection.ServiceType,
-            version.CloudEnvironment,
-            version.AuthenticationMode,
+            draft.CloudEnvironment,
+            draft.AuthenticationMode,
             version.Fingerprint,
-            ArtimationGovernanceRules
-                .DeserializeStringArray(
-                    version.ApprovedHostsJson),
-            ArtimationGovernanceRules
-                .DeserializeStringArray(
-                    version.ApprovedScopesJson),
-            ArtimationGovernanceRules
-                .DeserializeStringArray(
-                    version.ApprovedFileRootsJson),
-            ArtimationGovernanceRules
-                .DeserializeStringArray(
-                    version
-                        .ApprovedRegistryRootsJson));
+            draft.ApprovedHosts,
+            draft.ApprovedScopes,
+            draft.ApprovedFileRoots,
+            draft.ApprovedRegistryRoots);
     }
 }

@@ -1,6 +1,7 @@
 using Arty.Api.Data.Tenant;
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Api.Services.ComplianceOperations.Microsoft;
+using Arty.Application.Artimation;
 using Microsoft.EntityFrameworkCore;
 using System.Net;
 using System.Text;
@@ -514,17 +515,26 @@ public sealed class ComplianceAzureRuntimeFoundationTests
                     JsonSerializer.Serialize(
                         metadata),
 
-                Fingerprint =
-                    new string(
-                        'a',
-                        64),
-
                 PublishedByUserId =
                     userId,
 
                 PublishedAtUtc =
                     DateTime.UtcNow
             };
+
+        var draft =
+            ArtimationGovernanceRules.NormalizeConnectionDraft(
+                connection.ServiceType,
+                new ArtimationConnectionVersionDraft(
+                    version.CloudEnvironment,
+                    version.AuthenticationMode,
+                    version.CredentialReference,
+                    ArtimationGovernanceRules.DeserializeStringArray(version.ApprovedHostsJson),
+                    ArtimationGovernanceRules.DeserializeStringArray(version.ApprovedScopesJson),
+                    ArtimationGovernanceRules.DeserializeStringArray(version.ApprovedFileRootsJson),
+                    ArtimationGovernanceRules.DeserializeStringArray(version.ApprovedRegistryRootsJson),
+                    version.MetadataJson));
+        version.Fingerprint = ArtimationFingerprint.ComputeConnection(connection.ServiceType, draft);
 
         db.ArtimationConnections.Add(
             connection);
