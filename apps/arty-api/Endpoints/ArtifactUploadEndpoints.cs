@@ -61,7 +61,7 @@ public static class ArtifactUploadEndpoints
             StartArtifactUploadRequest request,
             TenantDbContextResolver resolver,
             ICurrentSecurityContext securityContext,
-            IArtifactObjectStorage storage,
+            IArtifactUploadTenantServiceFactory uploads,
             CancellationToken cancellationToken)
     {
         var actor =
@@ -81,9 +81,7 @@ public static class ArtifactUploadEndpoints
                 cancellationToken);
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage);
+            uploads.Create(db);
 
         return await ExecuteAsync(
             () =>
@@ -109,7 +107,7 @@ public static class ArtifactUploadEndpoints
             Guid artifactId,
             Guid uploadSessionId,
             TenantDbContextResolver resolver,
-            CancellationToken cancellationToken)
+            IArtifactUploadTenantServiceFactory uploads, CancellationToken cancellationToken)
     {
         await using var db =
             await resolver.CreateAsync(
@@ -117,9 +115,7 @@ public static class ArtifactUploadEndpoints
                 cancellationToken);
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                new DisabledArtifactObjectStorage());
+            uploads.Create(db);
 
         return await ExecuteAsync(
             () =>
@@ -140,7 +136,7 @@ public static class ArtifactUploadEndpoints
             int partNumber,
             TenantDbContextResolver resolver,
             ICurrentSecurityContext securityContext,
-            IArtifactObjectStorage storage,
+            IArtifactUploadTenantServiceFactory uploads,
             CancellationToken cancellationToken)
     {
         var actor =
@@ -160,9 +156,7 @@ public static class ArtifactUploadEndpoints
                 cancellationToken);
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage);
+            uploads.Create(db);
 
         return await ExecuteAsync(
             () =>
@@ -187,7 +181,7 @@ public static class ArtifactUploadEndpoints
             CompleteArtifactUploadPartRequest request,
             TenantDbContextResolver resolver,
             ICurrentSecurityContext securityContext,
-            IArtifactObjectStorage storage,
+            IArtifactUploadTenantServiceFactory uploads,
             CancellationToken cancellationToken)
     {
         var actor =
@@ -207,9 +201,7 @@ public static class ArtifactUploadEndpoints
                 cancellationToken);
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage);
+            uploads.Create(db);
 
         return await ExecuteAsync(
             () =>
@@ -236,7 +228,7 @@ public static class ArtifactUploadEndpoints
             ArtifactUploadConcurrencyRequest request,
             TenantDbContextResolver resolver,
             ICurrentSecurityContext securityContext,
-            IArtifactObjectStorage storage,
+            IArtifactUploadTenantServiceFactory uploads,
             CancellationToken cancellationToken)
     {
         var actor =
@@ -256,9 +248,7 @@ public static class ArtifactUploadEndpoints
                 cancellationToken);
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage);
+            uploads.Create(db);
 
         return await ExecuteAsync(
             () =>
@@ -282,7 +272,7 @@ public static class ArtifactUploadEndpoints
             ArtifactUploadConcurrencyRequest request,
             TenantDbContextResolver resolver,
             ICurrentSecurityContext securityContext,
-            IArtifactObjectStorage storage,
+            IArtifactUploadTenantServiceFactory uploads,
             CancellationToken cancellationToken)
     {
         var actor =
@@ -302,9 +292,7 @@ public static class ArtifactUploadEndpoints
                 cancellationToken);
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage);
+            uploads.Create(db);
 
         return await ExecuteAsync(
             () =>

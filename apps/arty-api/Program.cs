@@ -536,6 +536,18 @@ builder.Services.AddScoped<
     Arty.Api.Services.Storage.OrganizationStorageBindingResolver>();
 builder.Services.AddScoped<Arty.Api.Services.Storage.IArtifactObjectStorageBindingSessionFactory,
     Arty.Api.Services.Storage.ArtifactObjectStorageBindingSessionFactory>();
+builder.Services.AddSingleton(Arty.Application.Artifacts.ArtifactUploadLimits.Default);
+builder.Services.AddScoped<Arty.Api.Data.Tenant.Artifacts.IArtifactStorageAdmissionScopeFactory>(sp =>
+    new Arty.Api.Data.Tenant.Artifacts.ArtifactStorageAdmissionScopeFactory(sp.GetRequiredService<Arty.Api.Data.Tenant.Artimation.IArtimationConnectionExecutionAuthority>()));
+builder.Services.AddScoped<Arty.Api.Data.Tenant.Artifacts.IArtifactStorageAdmissionBudgetFenceProvider>(_ =>
+    new Arty.Api.Data.Tenant.Artifacts.PostgresArtifactStorageAdmissionBudgetFenceProvider());
+builder.Services.AddScoped<Arty.Api.Data.Tenant.Artifacts.ArtifactStorageQuotaTenantService>(sp =>
+    new Arty.Api.Data.Tenant.Artifacts.ArtifactStorageQuotaTenantService(sp.GetRequiredService<Arty.Application.Artifacts.ArtifactUploadLimits>(),
+        sp.GetRequiredService<Arty.Api.Data.Tenant.Artifacts.IArtifactStorageAdmissionBudgetFenceProvider>()));
+builder.Services.AddScoped<Arty.Api.Data.Tenant.Artifacts.IArtifactUploadTenantServiceFactory>(sp =>
+    new Arty.Api.Data.Tenant.Artifacts.ArtifactUploadTenantServiceFactory(sp.GetRequiredService<Arty.Api.Services.Storage.IArtifactObjectStorageBindingSessionFactory>(),
+        sp.GetRequiredService<Arty.Api.Data.Tenant.Artifacts.IArtifactStorageAdmissionScopeFactory>(),
+        sp.GetRequiredService<Arty.Api.Data.Tenant.Artifacts.ArtifactStorageQuotaTenantService>(), sp.GetRequiredService<Arty.Application.Artifacts.ArtifactUploadLimits>()));
 
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,

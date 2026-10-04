@@ -227,6 +227,7 @@ AssessmentConfigurationModelConfiguration.Configure(
         modelBuilder.ConfigureArtifactLifecyclePersistence();
         modelBuilder.ConfigureArtifactWorkspacePersistence();
         modelBuilder.ConfigureArtifactUploadPersistence();
+        modelBuilder.ConfigureArtifactStorageAdmissionPersistence();
 
         OrganizationArtifactRichTextAssetModelConfiguration
             .Configure(modelBuilder);

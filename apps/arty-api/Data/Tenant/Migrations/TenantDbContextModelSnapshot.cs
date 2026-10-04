@@ -7191,6 +7191,203 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("artifact_relationship_replacements", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactStorageAdmissionBudget", b =>
+                {
+                    b.Property<Guid>("TargetOrganizationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("TargetOrganizationId");
+
+                    b.ToTable("artifact_storage_admission_budgets", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_artifact_storage_budget_target", "\"TargetOrganizationId\" <> '00000000-0000-0000-0000-000000000000'::uuid");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactStorageAdmissionReservation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AdmissionFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("AdmittedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ArtifactUploadSessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ArtifactVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("BatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("ExpectedBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ExpectedSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid?>("InvocationOutputStageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("OwnerFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("OwnerKind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("OwnerResourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SchemaVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("SettledAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("StorageBindingFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("StorageBindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArtifactVersionId");
+
+                    b.HasIndex("ArtifactUploadSessionId", "TargetOrganizationId");
+
+                    b.HasIndex("InvocationOutputStageId", "TargetOrganizationId");
+
+                    b.HasIndex("TargetOrganizationId", "State");
+
+                    b.HasIndex("TargetOrganizationId", "BatchId", "State")
+                        .HasDatabaseName("IX_artifact_storage_admission_reservations_TargetOrganization~1");
+
+                    b.HasIndex("TargetOrganizationId", "OwnerKind", "OwnerId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_artifact_storage_admission_reservations_TargetOrganization~2");
+
+                    b.HasIndex("TargetOrganizationId", "OwnerKind", "OwnerResourceId", "OperationId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_artifact_storage_admission_reservations_TargetOrganization~3");
+
+                    b.ToTable("artifact_storage_admission_reservations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_artifact_storage_reservation_identity", "\"SchemaVersion\" = 1 AND \"ExpectedBytes\" > 0 AND \"OwnerResourceId\" <> '00000000-0000-0000-0000-000000000000'::uuid AND \"OwnerId\" <> '00000000-0000-0000-0000-000000000000'::uuid AND \"OperationId\" <> '00000000-0000-0000-0000-000000000000'::uuid AND \"StorageBindingId\" <> '00000000-0000-0000-0000-000000000000'::uuid AND \"ExpectedSha256\" ~ '^[0-9a-f]{64}$' AND \"StorageBindingFingerprint\" ~ '^[0-9a-f]{64}$' AND \"OwnerFingerprint\" ~ '^[0-9a-f]{64}$' AND \"AdmissionFingerprint\" ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("ck_artifact_storage_reservation_owner", "(\"OwnerKind\" = 'OrdinaryUpload' AND \"ArtifactUploadSessionId\" IS NOT NULL AND \"ArtifactUploadSessionId\" = \"OwnerId\" AND \"InvocationOutputStageId\" IS NULL) OR (\"OwnerKind\" = 'InvocationStage' AND \"InvocationOutputStageId\" IS NOT NULL AND \"InvocationOutputStageId\" = \"OwnerId\" AND \"ArtifactUploadSessionId\" IS NULL AND \"BatchId\" IS NULL)");
+
+                            t.HasCheckConstraint("ck_artifact_storage_reservation_state", "(\"State\" IN ('Reserved','CleanupPending') AND \"SettledAtUtc\" IS NULL AND \"ArtifactVersionId\" IS NULL) OR (\"State\" = 'Materialized' AND \"SettledAtUtc\" IS NOT NULL AND \"ArtifactVersionId\" IS NOT NULL) OR (\"State\" = 'Released' AND \"SettledAtUtc\" IS NOT NULL AND \"ArtifactVersionId\" IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactStorageAdmissionSettlement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AdmissionFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid?>("ArtifactVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FromState")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("ObservationFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ReservationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ResultingConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SequenceNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SettlementFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ToState")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArtifactVersionId");
+
+                    b.HasIndex("ReservationId", "SequenceNumber")
+                        .IsUnique();
+
+                    b.HasIndex("ReservationId", "TargetOrganizationId");
+
+                    b.ToTable("artifact_storage_admission_settlements", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_artifact_storage_settlement_integrity", "\"AdmissionFingerprint\" ~ '^[0-9a-f]{64}$' AND \"ObservationFingerprint\" ~ '^[0-9a-f]{64}$' AND \"SettlementFingerprint\" ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("ck_artifact_storage_settlement_transition", "\"SequenceNumber\" BETWEEN 1 AND 2 AND ((\"FromState\" = 'Reserved' AND \"ToState\" IN ('CleanupPending','Materialized')) OR (\"FromState\" = 'CleanupPending' AND \"ToState\" = 'Released'))");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactStorageStateTransition", b =>
                 {
                     b.Property<Guid>("Id")
@@ -7511,6 +7708,14 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
 
+                    b.Property<string>("StorageBindingFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid?>("StorageBindingId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("StorageObjectKey")
                         .IsRequired()
                         .HasMaxLength(900)
@@ -7534,7 +7739,10 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.HasIndex("OrganizationId", "Status", "ExpiresAtUtc");
 
-                    b.ToTable("artifact_upload_sessions", (string)null);
+                    b.ToTable("artifact_upload_sessions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_artifact_upload_storage_pin", "(\"StorageBindingId\" IS NULL AND \"StorageBindingFingerprint\" IS NULL) OR (\"StorageBindingId\" IS NOT NULL AND \"StorageBindingId\" <> '00000000-0000-0000-0000-000000000000'::uuid AND \"StorageBindingFingerprint\" IS NOT NULL AND \"StorageBindingFingerprint\" ~ '^[0-9a-f]{64}$')");
+                        });
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactVersion", b =>
@@ -18995,6 +19203,47 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .WithMany()
                         .HasForeignKey("AssessmentId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactStorageAdmissionReservation", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ArtifactVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactStorageAdmissionBudget", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactUploadSession", null)
+                        .WithMany()
+                        .HasForeignKey("ArtifactUploadSessionId", "TargetOrganizationId")
+                        .HasPrincipalKey("Id", "OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationInvocationOutputStage", null)
+                        .WithMany()
+                        .HasForeignKey("InvocationOutputStageId", "TargetOrganizationId")
+                        .HasPrincipalKey("Id", "TargetOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactStorageAdmissionSettlement", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ArtifactVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactStorageAdmissionReservation", null)
+                        .WithMany()
+                        .HasForeignKey("ReservationId", "TargetOrganizationId")
+                        .HasPrincipalKey("Id", "TargetOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactStorageStateTransition", b =>

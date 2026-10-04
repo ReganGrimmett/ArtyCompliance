@@ -1,4 +1,5 @@
 using Arty.Api.Data.Tenant;
+using Arty.Api.Tests.Artifacts;
 using Arty.Api.Data.Tenant.Artifacts;
 using Arty.Api.Data.Tenant.Definitions;
 using Arty.Api.Data.Tenant.Entities;
@@ -17,9 +18,7 @@ public sealed class ArtifactUploadTenantServiceTests
         var storage = new FakeStorage();
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage);
+            ArtifactUploadTestAdmission.CreateService(db, setup.OrganizationId, storage);
 
         var result =
             await service.StartAsync(
@@ -57,9 +56,7 @@ public sealed class ArtifactUploadTenantServiceTests
             new FakeStorage();
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage,
+            ArtifactUploadTestAdmission.CreateService(db, setup.OrganizationId, storage,
                 Limits());
 
         var operationId =
@@ -114,9 +111,7 @@ public sealed class ArtifactUploadTenantServiceTests
             new FakeStorage();
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage,
+            ArtifactUploadTestAdmission.CreateService(db, setup.OrganizationId, storage,
                 Limits());
 
         var operationId =
@@ -164,9 +159,7 @@ public sealed class ArtifactUploadTenantServiceTests
             await SetupAsync(db);
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                new FakeStorage(),
+            ArtifactUploadTestAdmission.CreateService(db, setup.OrganizationId, new FakeStorage(),
                 Limits());
 
         var exception =
@@ -199,9 +192,7 @@ public sealed class ArtifactUploadTenantServiceTests
             };
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage,
+            ArtifactUploadTestAdmission.CreateService(db, setup.OrganizationId, storage,
                 limits);
 
         await service.StartAsync(
@@ -233,9 +224,7 @@ public sealed class ArtifactUploadTenantServiceTests
         var storage = new FakeStorage();
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage);
+            ArtifactUploadTestAdmission.CreateService(db, setup.OrganizationId, storage);
 
         var started =
             await service.StartAsync(
@@ -264,9 +253,7 @@ public sealed class ArtifactUploadTenantServiceTests
         var storage = new FakeStorage();
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage,
+            ArtifactUploadTestAdmission.CreateService(db, setup.OrganizationId, storage,
                 Limits());
 
         var started =
@@ -303,9 +290,7 @@ public sealed class ArtifactUploadTenantServiceTests
         var storage = new FakeStorage();
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage,
+            ArtifactUploadTestAdmission.CreateService(db, setup.OrganizationId, storage,
                 Limits());
 
         var started =
@@ -347,9 +332,7 @@ public sealed class ArtifactUploadTenantServiceTests
             };
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage,
+            ArtifactUploadTestAdmission.CreateService(db, setup.OrganizationId, storage,
                 Limits());
 
         var started =
@@ -371,8 +354,16 @@ public sealed class ArtifactUploadTenantServiceTests
                                 Actor())));
 
         Assert.Equal(
-            "artifact.upload.provider_sha256_mismatch",
+            "artifact.storage_quota.provenance.invalid",
             exception.Code);
+
+        Assert.Equal(ArtifactUploadSessionStates.Completing,
+            (await db.ArtifactUploadSessions.AsNoTracking().SingleAsync()).Status);
+        Assert.Equal("Reserved",
+            (await db.ArtifactStorageAdmissionReservations.AsNoTracking().SingleAsync()).State);
+        Assert.Empty(db.ArtifactVersions);
+        Assert.Empty(db.ArtifactFiles);
+        Assert.Empty(db.ArtifactStorageAdmissionSettlements);
     }
 
     [Fact]
@@ -385,9 +376,7 @@ public sealed class ArtifactUploadTenantServiceTests
             new FakeStorage();
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage,
+            ArtifactUploadTestAdmission.CreateService(db, setup.OrganizationId, storage,
                 Limits());
 
         var started =
@@ -426,9 +415,7 @@ public sealed class ArtifactUploadTenantServiceTests
         var storage = new FakeStorage();
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage,
+            ArtifactUploadTestAdmission.CreateService(db, setup.OrganizationId, storage,
                 Limits());
 
         var started =
@@ -454,6 +441,11 @@ public sealed class ArtifactUploadTenantServiceTests
 
         Assert.Empty(
             db.ArtifactVersions);
+
+        Assert.Equal(1, storage.AbortCount);
+        Assert.Equal(1, storage.DeleteCount);
+        Assert.Equal("Released",
+            (await db.ArtifactStorageAdmissionReservations.AsNoTracking().SingleAsync()).State);
     }
 
     [Fact]
@@ -464,9 +456,7 @@ public sealed class ArtifactUploadTenantServiceTests
         var storage = new FakeStorage();
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage,
+            ArtifactUploadTestAdmission.CreateService(db, setup.OrganizationId, storage,
                 Limits());
 
         var started =
@@ -515,9 +505,7 @@ public sealed class ArtifactUploadTenantServiceTests
         var storage = new FakeStorage();
 
         var uploads =
-            new ArtifactUploadTenantService(
-                db,
-                storage,
+            ArtifactUploadTestAdmission.CreateService(db, setup.OrganizationId, storage,
                 Limits());
 
         var started =
@@ -706,6 +694,8 @@ public sealed class ArtifactUploadTenantServiceTests
         : IArtifactObjectStorage
     {
         public int BeginCount { get; private set; }
+        public int AbortCount { get; private set; }
+        public int DeleteCount { get; private set; }
 
         public string CompletionSha256 { get; set; } =
             new string('a', 64);
@@ -753,7 +743,18 @@ public sealed class ArtifactUploadTenantServiceTests
             string storageObjectKey,
             CancellationToken cancellationToken = default)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            AbortCount++;
             return Task.CompletedTask;
+        }
+
+        public Task<ArtifactObjectStorageDeleteResult> DeleteAsync(
+            ArtifactObjectStorageDeleteRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            DeleteCount++;
+            return Task.FromResult(new ArtifactObjectStorageDeleteResult(request.StorageObjectKey, true));
         }
     }
 }

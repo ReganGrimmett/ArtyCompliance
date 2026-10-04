@@ -1,4 +1,5 @@
 using Arty.Api.Data.Tenant;
+using Arty.Api.Tests.Artifacts;
 using Arty.Api.Data.Tenant.Artifacts;
 using Arty.Api.Data.Tenant.Definitions;
 using Arty.Api.Data.Tenant.Entities;
@@ -362,15 +363,9 @@ public sealed class ArtifactQuarantineTenantServiceTests
             new UploadStorage();
 
         var upload =
-            new ArtifactUploadTenantService(
-                db,
-                storage,
+            ArtifactUploadTestAdmission.CreateService(db, organizationId, storage,
                 ArtifactUploadLimits.Default with
-                {
-                    PartSizeBytes = 10,
-                    TenantQuotaBytes = 1000,
-                    MaxBatchBytes = 1000
-                });
+                { PartSizeBytes = 10, TenantQuotaBytes = 1000, MaxBatchBytes = 1000 });
 
         var started =
             await upload.StartAsync(

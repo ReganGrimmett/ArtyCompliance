@@ -418,7 +418,12 @@ public sealed record ArtifactObjectStoragePartRequest(
     string ProviderSessionId,
     string StorageObjectKey,
     int PartNumber,
-    long ExpectedBytes);
+    long ExpectedBytes)
+{
+    // Providers must mint a capability with actual expiry no later than this UTC deadline.
+    // Returned expiry is validated, never relabeled or clipped.
+    public DateTime? MaximumExpiresAtUtc { get; init; }
+}
 
 public sealed record ArtifactObjectStoragePartDestination(
     string UploadUri,

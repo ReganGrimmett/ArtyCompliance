@@ -51,6 +51,9 @@ public class ArtifactUploadSession
     public string StorageObjectKey { get; set; } =
         string.Empty;
 
+    public Guid? StorageBindingId { get; set; }
+    public string? StorageBindingFingerprint { get; set; }
+
     public string? ProviderSessionId { get; set; }
 
     public Guid? ArtifactVersionId { get; set; }

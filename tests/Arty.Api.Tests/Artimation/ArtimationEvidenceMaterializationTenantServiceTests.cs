@@ -2,6 +2,8 @@ using Arty.Application.Artimation.Windows;
 using System.Security.Cryptography;
 using System.Text;
 using Arty.Api.Data.Tenant;
+using Arty.Api.Data.Tenant.Artifacts;
+using Arty.Api.Tests.Artifacts;
 using Arty.Api.Data.Tenant.Artimation;
 using Arty.Api.Data.Tenant.Definitions;
 using Arty.Api.Data.Tenant.Entities;
@@ -1192,6 +1194,7 @@ public sealed partial class
         {
             Db = db;
             Storage = storage;
+            Uploads = new ArtifactUploadTestAdmission(targetOrganizationId, storage);
             TargetOrganizationId =
                 targetOrganizationId;
             Actor = actor;
@@ -1208,6 +1211,8 @@ public sealed partial class
         public TenantDbContext Db { get; }
 
         public FakeStorage Storage { get; }
+
+        public ArtifactUploadTestAdmission Uploads { get; }
 
         public Guid TargetOrganizationId { get; }
 
@@ -1238,7 +1243,8 @@ public sealed partial class
             return new
                 ArtimationEvidenceMaterializationTenantService(
                     Db,
-                    Storage);
+                    Storage,
+                    uploads: Uploads);
         }
 
         public PrepareArtimationEvidenceCommand
@@ -1273,6 +1279,10 @@ public sealed partial class
                 new();
 
         private readonly Dictionary<Guid, byte[]> _uploadedBytes = new();
+        public bool FailComplete { get; set; }
+        public int? FailOnBeginCall { get; set; }
+        public int BeginCount { get; private set; }
+        public int CompleteCount { get; private set; }
 
         public void UploadBytes(Guid uploadSessionId, Guid targetOrganizationId, byte[] bytes)
         {
@@ -1287,8 +1297,12 @@ public sealed partial class
                 ArtifactObjectStorageSessionRequest request,
                 CancellationToken cancellationToken = default)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            BeginCount++;
+            if (_sessions.TryGetValue(request.UploadSessionId, out var prior)) Assert.Equal(prior, request);
             _sessions[request.UploadSessionId] =
                 request;
+            if (FailOnBeginCall == BeginCount) throw new ArtifactObjectStorageUnavailableException("Synthetic Begin response lost after remote session creation.");
 
             return Task.FromResult(
                 new ArtifactObjectStorageSession(
@@ -1315,6 +1329,10 @@ public sealed partial class
                 ArtifactObjectStorageCompletionRequest request,
                 CancellationToken cancellationToken = default)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            CompleteCount++;
+            if (FailComplete) throw new ArtifactObjectStorageUnavailableException("Synthetic completion response is unavailable.");
+
             if (
                 !_sessions.TryGetValue(
                     request.UploadSessionId,
@@ -1350,6 +1368,19 @@ public sealed partial class
             CancellationToken cancellationToken = default)
         {
             return Task.CompletedTask;
+        }
+
+        public Task<ArtifactObjectStorageDeleteResult> DeleteAsync(
+            ArtifactObjectStorageDeleteRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var session = Assert.Single(_sessions.Values.Where(value => value.OrganizationId == request.OrganizationId &&
+                value.StorageObjectKey == request.StorageObjectKey));
+            Assert.Equal(session.ExpectedBytes, request.ExpectedBytes);
+            Assert.Equal(session.ExpectedSha256, request.ExpectedSha256);
+            var deleted = _uploadedBytes.Remove(session.UploadSessionId);
+            return Task.FromResult(new ArtifactObjectStorageDeleteResult(request.StorageObjectKey, deleted));
         }
     }
 }

@@ -68,8 +68,9 @@ public sealed partial class ArtimationEvidenceMaterializationTenantServiceTests
         Assert.Equal(payload.Descriptor.ObservedAtUtc, version.EvidenceObservedAtUtc);
         var scan = await db.ArtifactMalwareScans.SingleAsync(x => x.ArtifactVersionId == version.Id);
         Assert.Equal(ArtifactMalwareScanStates.Pending, scan.Status);
-        Assert.Equal(completedOutput.ArtifactId, fixture.Requirement.ArtifactId);
-        Assert.Equal(AssessmentArtifactRequirementStatuses.Pending, fixture.Requirement.Status);
+        var requirement = await db.AssessmentArtifactRequirements.AsNoTracking().SingleAsync(value => value.Id == fixture.Requirement.Id);
+        Assert.Equal(completedOutput.ArtifactId, requirement.ArtifactId);
+        Assert.Equal(AssessmentArtifactRequirementStatuses.Pending, requirement.Status);
 
         // Another target must never select this job, even with its IDs and manifest.
         await Assert.ThrowsAsync<ArtimationEvidenceTenantException>(() => service.PrepareAsync(

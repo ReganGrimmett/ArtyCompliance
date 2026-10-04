@@ -86,7 +86,7 @@ public static class OrganizationArtifactIngestionEndpoints
             StartArtifactUploadRequest request,
             TenantDbContextResolver resolver,
             ICurrentSecurityContext securityContext,
-            IArtifactObjectStorage storage,
+            IArtifactUploadTenantServiceFactory uploads,
             CancellationToken cancellationToken)
     {
         var actor =
@@ -106,9 +106,7 @@ public static class OrganizationArtifactIngestionEndpoints
                 cancellationToken);
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage);
+            uploads.Create(db);
 
         return await ExecuteUploadAsync(
             () =>
@@ -134,7 +132,7 @@ public static class OrganizationArtifactIngestionEndpoints
             Guid uploadSessionId,
             TenantDbContextResolver resolver,
             ICurrentSecurityContext securityContext,
-            CancellationToken cancellationToken)
+            IArtifactUploadTenantServiceFactory uploads, CancellationToken cancellationToken)
     {
         var actor =
             await ResolveActorAsync(
@@ -153,9 +151,7 @@ public static class OrganizationArtifactIngestionEndpoints
                 cancellationToken);
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                new DisabledArtifactObjectStorage());
+            uploads.Create(db);
 
         return await ExecuteUploadAsync(
             () =>
@@ -175,7 +171,7 @@ public static class OrganizationArtifactIngestionEndpoints
             int partNumber,
             TenantDbContextResolver resolver,
             ICurrentSecurityContext securityContext,
-            IArtifactObjectStorage storage,
+            IArtifactUploadTenantServiceFactory uploads,
             CancellationToken cancellationToken)
     {
         var actor =
@@ -195,9 +191,7 @@ public static class OrganizationArtifactIngestionEndpoints
                 cancellationToken);
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage);
+            uploads.Create(db);
 
         return await ExecuteUploadAsync(
             () =>
@@ -221,7 +215,7 @@ public static class OrganizationArtifactIngestionEndpoints
             CompleteArtifactUploadPartRequest request,
             TenantDbContextResolver resolver,
             ICurrentSecurityContext securityContext,
-            IArtifactObjectStorage storage,
+            IArtifactUploadTenantServiceFactory uploads,
             CancellationToken cancellationToken)
     {
         var actor =
@@ -241,9 +235,7 @@ public static class OrganizationArtifactIngestionEndpoints
                 cancellationToken);
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage);
+            uploads.Create(db);
 
         return await ExecuteUploadAsync(
             () =>
@@ -269,7 +261,7 @@ public static class OrganizationArtifactIngestionEndpoints
             ArtifactUploadConcurrencyRequest request,
             TenantDbContextResolver resolver,
             ICurrentSecurityContext securityContext,
-            IArtifactObjectStorage storage,
+            IArtifactUploadTenantServiceFactory uploads,
             CancellationToken cancellationToken)
     {
         var actor =
@@ -289,9 +281,7 @@ public static class OrganizationArtifactIngestionEndpoints
                 cancellationToken);
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage);
+            uploads.Create(db);
 
         return await ExecuteUploadAsync(
             () =>
@@ -314,7 +304,7 @@ public static class OrganizationArtifactIngestionEndpoints
             ArtifactUploadConcurrencyRequest request,
             TenantDbContextResolver resolver,
             ICurrentSecurityContext securityContext,
-            IArtifactObjectStorage storage,
+            IArtifactUploadTenantServiceFactory uploads,
             CancellationToken cancellationToken)
     {
         var actor =
@@ -334,9 +324,7 @@ public static class OrganizationArtifactIngestionEndpoints
                 cancellationToken);
 
         var service =
-            new ArtifactUploadTenantService(
-                db,
-                storage);
+            uploads.Create(db);
 
         return await ExecuteUploadAsync(
             () =>

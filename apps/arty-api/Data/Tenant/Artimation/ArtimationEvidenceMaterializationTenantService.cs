@@ -15,11 +15,13 @@ public sealed class
 {
     private readonly TenantDbContext _db;
     private readonly IArtifactObjectStorage _storage;
+    private readonly IArtifactUploadTenantServiceFactory? _uploads;
 
     public ArtimationEvidenceMaterializationTenantService(
         TenantDbContext db,
-        IArtifactObjectStorage storage)
+        IArtifactObjectStorage storage, IArtifactUploadTenantServiceFactory? uploads = null)
     {
+        _uploads = uploads;
         _db =
             db ??
             throw new ArgumentNullException(
@@ -31,6 +33,8 @@ public sealed class
                 nameof(storage));
     }
 
+    private ArtifactUploadTenantService CreateUploader() =>
+        _uploads?.Create(_db) ?? throw new ArtifactObjectStorageUnavailableException("Atomic pinned Artifact upload admission is unavailable.");
     public async Task<
         ArtimationEvidenceMaterializationState>
         PrepareAsync(
@@ -590,9 +594,7 @@ public sealed class
         }
 
         var uploader =
-            new ArtifactUploadTenantService(
-                _db,
-                _storage);
+            CreateUploader();
 
         return await uploader.AuthorizePartAsync(
             new AuthorizeArtifactUploadPartCommand(
@@ -633,9 +635,7 @@ public sealed class
         }
 
         var uploader =
-            new ArtifactUploadTenantService(
-                _db,
-                _storage);
+            CreateUploader();
 
         await uploader.RecordPartAsync(
             new RecordArtifactUploadPartCommand(
@@ -690,9 +690,7 @@ public sealed class
         }
 
         var uploader =
-            new ArtifactUploadTenantService(
-                _db,
-                _storage);
+            CreateUploader();
 
         var completion =
             await uploader.CompleteAsync(
@@ -704,6 +702,19 @@ public sealed class
                     command.ExpectedUploadConcurrencyToken,
                     command.Actor),
                 cancellationToken);
+
+        // Admission owns its unit of work. An uncertain or denied attempt may detach
+        // prior reads, so reacquire authorized persisted associations after completion.
+        resolved = await ResolveOutputAsync(command.TargetOrganizationId, command.MaterializationId,
+            command.OutputId, command.Actor, cancellationToken);
+        materialization = resolved.Materialization;
+        output = resolved.Output;
+        if (output.ArtifactVersionId.HasValue)
+        {
+            if (output.ArtifactVersionId != completion.ArtifactVersionId)
+                throw Conflict("artimation.evidence.completed_version_invalid", "Evidence output was associated with a different version.");
+            return await StateAsync(materialization.Id, cancellationToken);
+        }
 
         var version =
             await _db.ArtifactVersions
@@ -902,9 +913,7 @@ public sealed class
                     cancellationToken);
 
         var uploader =
-            new ArtifactUploadTenantService(
-                _db,
-                _storage);
+            CreateUploader();
 
         foreach (var output in outputs)
         {
@@ -966,6 +975,7 @@ public sealed class
                 output.ConcurrencyToken =
                     Guid.NewGuid();
 
+                await SaveAsync(cancellationToken);
                 continue;
             }
 

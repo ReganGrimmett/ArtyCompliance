@@ -134,6 +134,10 @@ public sealed class RemoteArtifactObjectStorageBackend
             response.ExpiresAtUtc,
             response.RequiredHeaders);
 
+        if (request.MaximumExpiresAtUtc is DateTime maximum &&
+            (maximum.Kind != DateTimeKind.Utc || maximum <= DateTime.UtcNow || response.ExpiresAtUtc > maximum))
+            throw Unavailable("Storage adapter returned a part capability outside its requested deadline.");
+
         return response;
     }
 

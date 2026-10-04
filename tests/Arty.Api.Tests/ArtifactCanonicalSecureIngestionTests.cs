@@ -388,7 +388,9 @@ public sealed class
                     "Data",
                     "Tenant",
                     "Artifacts",
-                    "ArtifactUploadTenantService.cs"));
+                    "ArtifactUploadTenantService.cs")) +
+            File.ReadAllText(Path.Combine(root, "apps", "arty-api", "Data", "Tenant",
+                "Artifacts", "ArtifactUploadTenantService.StorageAdmission.cs"));
 
         var quarantine =
             File.ReadAllText(
@@ -406,7 +408,7 @@ public sealed class
             upload);
 
         Assert.Contains(
-            "storedObject.ObjectVersion",
+            "ObjectVersion = proof.ObjectVersion",
             upload);
 
         Assert.Contains(
