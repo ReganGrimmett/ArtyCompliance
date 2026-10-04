@@ -16,7 +16,7 @@ using Npgsql;
 namespace Arty.Api.Services.Artimation;
 
 /// <summary>One server-resolved immutable request, owned authority fence, target transaction and durable receipt.</summary>
-public sealed class ArtimationRunAdmissionService(
+public sealed partial class ArtimationRunAdmissionService(
     IArtimationConnectionExecutionAuthority connectionAuthority,
     IArtimationPublishedRecipeAdmissionResolver recipes,
     ArtimationJobTenantService jobs)
@@ -40,11 +40,18 @@ public sealed class ArtimationRunAdmissionService(
         if (db.Database.IsRelational() && db.Database.CurrentTransaction is not null)
             throw new ArtimationRunAdmissionException(409, "artimation.run.transaction_conflict", "Manual admission requires an independently owned tenant transaction.");
 
+        return await AdmitPreparedAsync(db, targetOrganizationId, command, current, actor, key, null, cancellationToken);
+    }
+
+    private async Task<ArtimationRunAdmissionResult> AdmitPreparedAsync(TenantDbContext db, Guid targetOrganizationId,
+        AdmitManualArtimationRunCommand command, ActiveSecurityContext current, ArtimationActorContext actor,
+        string key, ArtimationParentAdmission? parent, CancellationToken cancellationToken)
+    {
         for (var attempt = 0; attempt < 2; attempt++)
         {
             try
             {
-                return await AdmitOwnedAsync(db, targetOrganizationId, command, current, actor, key, cancellationToken);
+                return await AdmitOwnedAsync(db, targetOrganizationId, command, current, actor, key, parent, cancellationToken);
             }
             catch (DbUpdateException exception) when (attempt == 0 && IsAdmissionKeyRace(db, exception))
             {
@@ -54,12 +61,12 @@ public sealed class ArtimationRunAdmissionService(
             catch (DbUpdateConcurrencyException)
             {
                 db.ChangeTracker.Clear();
-                throw new ArtimationRunAdmissionException(409, "artimation.run.persistence_conflict", "Manual admission changed concurrently.");
+                throw new ArtimationRunAdmissionException(409, "artimation.run.persistence_conflict", "Artimation admission changed concurrently.");
             }
             catch (DbUpdateException)
             {
                 db.ChangeTracker.Clear();
-                throw new ArtimationRunAdmissionException(409, "artimation.run.persistence_conflict", "Manual admission conflicts with existing immutable target records.");
+                throw new ArtimationRunAdmissionException(409, "artimation.run.persistence_conflict", "Artimation admission conflicts with existing immutable target records.");
             }
             catch (DbException)
             {
@@ -73,15 +80,15 @@ public sealed class ArtimationRunAdmissionService(
                 throw;
             }
         }
-        throw new ArtimationRunAdmissionException(409, "artimation.run.persistence_conflict", "Manual admission changed concurrently.");
+        throw new ArtimationRunAdmissionException(409, "artimation.run.persistence_conflict", "Artimation admission changed concurrently.");
     }
 
     private async Task<ArtimationRunAdmissionResult> AdmitOwnedAsync(TenantDbContext db, Guid target,
         AdmitManualArtimationRunCommand command, ActiveSecurityContext current, ArtimationActorContext actor,
-        string key, CancellationToken cancellationToken)
+        string key, ArtimationParentAdmission? parent, CancellationToken cancellationToken)
     {
         await using var connection = await connectionAuthority.AcquireAsync(db, target,
-            command.ConnectionId, command.ConnectionVersionId, cancellationToken: cancellationToken);
+            command.ConnectionId, command.ConnectionVersionId, parent?.Binding.ConnectionFingerprint, cancellationToken);
         await using var localTransaction = !connection.OwnsTenantTransaction && db.Database.IsRelational()
             ? await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken) : null;
         if (!connection.OwnsTenantTransaction)
@@ -91,13 +98,31 @@ public sealed class ArtimationRunAdmissionService(
             await connectionAuthority.RequireAsync(db, target, command.ConnectionId, command.ConnectionVersionId,
                 connection.State.Descriptor.Fingerprint, cancellationToken);
         }
+        if (parent is not null)
+        {
+            await ArtimationRunAdmissionFences.LockAsync<ArtimationJob>(db, parent.Job.Id, cancellationToken);
+            parent = await ReadParentAsync(db, target, parent.Job.Id, parent.ExpectedConcurrencyToken,
+                parent.OperationKind, current, cancellationToken);
+            if (parent.Binding.ConnectionId != connection.State.Descriptor.ConnectionId ||
+                parent.Binding.ConnectionVersionId != connection.State.Descriptor.ConnectionVersionId ||
+                parent.Binding.ConnectionFingerprint != connection.State.Descriptor.Fingerprint)
+                throw InvalidParent();
+            command = CommandFromParent(parent, key);
+            actor = ArtimationRunAdmissionAuthority.RequireContinuation(current, target,
+                command.AssessmentId, parent.OperationKind);
+            await RequireSettledParentAsync(db, parent, cancellationToken);
+        }
         await using var publication = await recipes.AcquireAsync(db, target,
             command.ArtifactDefinitionId, command.ArtifactDefinitionVersionId, connection, cancellationToken);
         var artifact = publication.State.Artifact;
         var recipe = publication.State.Recipe;
         var plan = ArtimationWorkflowCompiler.ValidateCompiledPlan(recipe.ExecutablePlanJson!,
             recipe.ExecutablePlanFingerprint!, recipe.RunnerType, recipe.ServiceType);
-        ArtimationRunAdmissionAuthority.Require(current, target, command.AssessmentId, RequiresScript(plan));
+        if (parent is null)
+            ArtimationRunAdmissionAuthority.Require(current, target, command.AssessmentId, RequiresScript(plan));
+        else
+            ArtimationRunAdmissionAuthority.RequireContinuation(current, target, command.AssessmentId,
+                parent.OperationKind, RequiresScript(plan));
         await RequireAssessmentAsync(db, command.AssessmentId, artifact, recipe, cancellationToken);
         ArtimationJobPolicy policy;
         try { policy = ArtimationOrchestrationRules.NormalizePolicy(recipe.RunnerType,
@@ -120,12 +145,25 @@ public sealed class ArtimationRunAdmissionService(
             policy.MaxAttempts, policy.RetryBaseDelaySeconds, policy.TimeoutSeconds,
             RuntimeContextFingerprint = runtime?.RuntimeContextFingerprint
         });
+        if (parent is not null)
+        {
+            await VerifyParentPinsAsync(db, parent, command, artifact, recipe, connection.State.Descriptor,
+                connection, policy, runtime, cancellationToken);
+            fingerprint = ArtimationFingerprint.ComputeObject(new
+            {
+                SchemaVersion = 1, parent.OperationKind, ParentJobId = parent.Job.Id,
+                ExpectedParentConcurrencyToken = parent.ExpectedConcurrencyToken,
+                ParentBindingFingerprint = parent.Binding.BindingFingerprint,
+                ParentRuntimeContextFingerprint = parent.Job.RuntimeContextFingerprint,
+                RequestFingerprint = fingerprint
+            });
+        }
         var existing = await db.ArtimationRunAdmissions.AsNoTracking().SingleOrDefaultAsync(value =>
             value.TargetOrganizationId == target && value.IdempotencyKey == key, cancellationToken);
         if (existing is not null)
         {
             var state = await VerifyReplayAsync(db, existing, command, actor, fingerprint, artifact, recipe,
-                connection.State.Descriptor, connection, policy, runtime, cancellationToken);
+                connection.State.Descriptor, connection, policy, runtime, parent, cancellationToken);
             await CommitAsync(connection, localTransaction, cancellationToken);
             return new(existing.Id, state, true);
         }
@@ -142,6 +180,7 @@ public sealed class ArtimationRunAdmissionService(
         var receipt = new ArtimationRunAdmission
         {
             TargetOrganizationId = target, IdempotencyKey = key, RequestFingerprint = fingerprint,
+            OperationKind = parent?.OperationKind ?? "Manual", ParentJobId = parent?.Job.Id,
             RequestedByUserId = actor.UserId!.Value, ActorOrganizationId = actor.ActorOrganizationId,
             AccessPath = actor.AccessPath, Designation = actor.Designation, AccessGrantId = actor.AccessGrantId,
             ArtifactDefinitionId = artifact.ArtifactDefinitionId, ArtifactDefinitionVersionId = artifact.Id,
@@ -160,7 +199,8 @@ public sealed class ArtimationRunAdmissionService(
             TargetOrganizationId = target, AccessPath = actor.AccessPath, Designation = actor.Designation,
             AccessGrantId = actor.AccessGrantId, OccurredAtUtc = receipt.CreatedAtUtc,
             MetadataJson = JsonSerializer.Serialize(new { AdmissionId = receipt.Id, JobId = job.Id,
-                receipt.RequestSchemaVersion, receipt.RequestFingerprint, receipt.OperationKind,
+                receipt.RequestSchemaVersion, receipt.RequestFingerprint, receipt.OperationKind, receipt.ParentJobId,
+                ExpectedParentConcurrencyToken = parent?.ExpectedConcurrencyToken,
                 recipe.Fingerprint, recipe.ExecutablePlanFingerprint }, new JsonSerializerOptions(JsonSerializerDefaults.Web))
         });
         await db.SaveChangesAsync(cancellationToken);
@@ -226,9 +266,10 @@ public sealed class ArtimationRunAdmissionService(
         AdmitManualArtimationRunCommand command, ArtimationActorContext actor, string fingerprint,
         ArtifactDefinitionVersion artifact, PublishedArtimationRecipeDescriptor recipe,
         ArtimationConnectionVersionDescriptor connection, ArtimationConnectionAuthorityLease lease, ArtimationJobPolicy policy,
-        ArtimationPinnedRuntimeContext? runtime, CancellationToken cancellationToken)
+        ArtimationPinnedRuntimeContext? runtime, ArtimationParentAdmission? parent, CancellationToken cancellationToken)
     {
-        if (receipt.RequestSchemaVersion != 1 || receipt.OperationKind != "Manual" || receipt.ParentJobId.HasValue ||
+        if (receipt.RequestSchemaVersion != 1 || receipt.OperationKind != (parent?.OperationKind ?? "Manual") ||
+            receipt.ParentJobId != parent?.Job.Id ||
             receipt.RequestFingerprint != fingerprint || receipt.RequestedByUserId != actor.UserId ||
             receipt.ActorOrganizationId != actor.ActorOrganizationId || receipt.TargetOrganizationId != actor.TargetOrganizationId ||
             receipt.AccessPath != actor.AccessPath || receipt.Designation != actor.Designation || receipt.AccessGrantId != actor.AccessGrantId ||
@@ -241,10 +282,23 @@ public sealed class ArtimationRunAdmissionService(
             value.Id == receipt.ExecutionBindingId && value.TargetOrganizationId == receipt.TargetOrganizationId, cancellationToken);
         var job = await db.ArtimationJobs.AsNoTracking().SingleOrDefaultAsync(value =>
             value.Id == receipt.JobId && value.TargetOrganizationId == receipt.TargetOrganizationId, cancellationToken);
-        if (binding is null || job is null || job.ExecutionBindingId != binding.Id || job.IdempotencyKey != receipt.IdempotencyKey ||
+        if (binding is null || job is null) throw IdempotencyConflict();
+        return await VerifyPinnedJobAsync(db, job, binding, command, actor, receipt.IdempotencyKey,
+            artifact, recipe, connection, lease, policy, runtime, cancellationToken);
+    }
+
+    private async Task<ArtimationJobState> VerifyPinnedJobAsync(TenantDbContext db, ArtimationJob job,
+        ArtimationExecutionBinding binding, AdmitManualArtimationRunCommand command, ArtimationActorContext actor,
+        string idempotencyKey, ArtifactDefinitionVersion artifact, PublishedArtimationRecipeDescriptor recipe,
+        ArtimationConnectionVersionDescriptor connection, ArtimationConnectionAuthorityLease lease,
+        ArtimationJobPolicy policy, ArtimationPinnedRuntimeContext? runtime, CancellationToken cancellationToken)
+    {
+        if (job.TargetOrganizationId != actor.TargetOrganizationId || binding.TargetOrganizationId != actor.TargetOrganizationId ||
+            job.ExecutionBindingId != binding.Id || job.IdempotencyKey != idempotencyKey ||
+            ArtimationExecutionBindingFingerprint.Compute(binding) != binding.BindingFingerprint ||
             binding.RequestedByUserId != actor.UserId || binding.ActorOrganizationId != actor.ActorOrganizationId ||
             binding.AccessPath != actor.AccessPath || binding.Designation != actor.Designation || binding.AccessGrantId != actor.AccessGrantId ||
-            binding.AssessmentId != receipt.AssessmentId || job.AssessmentId != receipt.AssessmentId ||
+            binding.AssessmentId != command.AssessmentId || job.AssessmentId != command.AssessmentId ||
             binding.ArtifactDefinitionId != artifact.ArtifactDefinitionId || binding.ArtifactDefinitionVersionId != artifact.Id ||
             binding.ArtifactDefinitionFingerprint != artifact.Fingerprint || binding.ArtimationDefinitionId != recipe.ArtimationDefinitionId ||
             binding.ArtimationVersionId != recipe.ArtimationVersionId || binding.RecipeSourceType != recipe.SourceType ||
@@ -269,7 +323,7 @@ public sealed class ArtimationRunAdmissionService(
         // The lease is owned by AdmitOwnedAsync and never reacquired here.
         var verifiedBinding = await new ArtimationExecutionBindingTenantService(db, connectionAuthority).StageCreateAsync(
             new CreateArtimationExecutionBindingCommand(binding.ExecutionId, binding.CorrelationId,
-                receipt.TargetOrganizationId, command.AssessmentId, artifact.ArtifactDefinitionId, artifact.Id,
+                actor.TargetOrganizationId, command.AssessmentId, artifact.ArtifactDefinitionId, artifact.Id,
                 connection.ConnectionId, connection.ConnectionVersionId, recipe, actor), lease, cancellationToken);
         if (verifiedBinding.Id != binding.Id || db.ChangeTracker.HasChanges()) throw IdempotencyConflict();
         return ArtimationJobTenantService.State(job);

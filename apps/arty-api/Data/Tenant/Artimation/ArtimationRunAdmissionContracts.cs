@@ -11,6 +11,9 @@ public sealed record AdmitManualArtimationRunCommand(
     int? TimeoutSeconds = null, string InitialVariablesJson = "{}",
     ArtimationSchedulingLimits? SchedulingLimits = null);
 
+public sealed record RetryArtimationRunCommand(Guid ParentJobId, Guid ExpectedConcurrencyToken, string IdempotencyKey);
+public sealed record RerunArtimationRunCommand(Guid ParentJobId, Guid ExpectedConcurrencyToken, string IdempotencyKey);
+
 public sealed record ArtimationRunAdmissionResult(Guid AdmissionId, ArtimationJobState Job, bool WasReplay);
 
 public sealed class ArtimationRunAdmissionException(int statusCode, string code, string message) : Exception(message)

@@ -29,6 +29,9 @@ public static class ArtimationJobEndpoints
             MaximumInvocations, MaximumNodeVisits, MaximumConcurrency,
             MaximumExecutionSeconds, MaximumPayloadBytes);
     }
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    public sealed record RunContinuationRequest(Guid ExpectedConcurrencyToken, string IdempotencyKey);
+
     public sealed record CreateJobRequest(
         Guid ExecutionBindingId,
         string IdempotencyKey,
@@ -47,6 +50,34 @@ public static class ArtimationJobEndpoints
             app.MapGroup(
                 "/api/organizations/{organizationId:guid}/artimation/jobs")
             .EnforceTargetOrganizationBoundary();
+
+        group.MapPost("/{jobId:guid}/retry", async (Guid organizationId, Guid jobId, RunContinuationRequest request,
+            TenantDbContextResolver resolver, ICurrentSecurityContext securityContext, ISecurityAuditWriter auditWriter,
+            ArtimationRunAdmissionService service, CancellationToken cancellationToken) =>
+            await ExecuteAsync(async () =>
+            {
+                var current = await RequireCurrentAsync(securityContext, organizationId, cancellationToken);
+                ArtimationRunAdmissionAuthority.RequireContinuation(current, organizationId, current.AssessmentId, "Retry");
+                await using var db = await resolver.CreateAsync(organizationId, cancellationToken);
+                var result = await service.AdmitRetryAsync(db, organizationId,
+                    new RetryArtimationRunCommand(jobId, request.ExpectedConcurrencyToken, request.IdempotencyKey), current, cancellationToken);
+                await WriteContinuationAuditAsync(auditWriter, current, jobId, "Retry", result, cancellationToken);
+                return Results.Ok(result);
+            })).RequirePermission(ArtyPermissions.Artimation.Runs.Retry);
+
+        group.MapPost("/{jobId:guid}/rerun", async (Guid organizationId, Guid jobId, RunContinuationRequest request,
+            TenantDbContextResolver resolver, ICurrentSecurityContext securityContext, ISecurityAuditWriter auditWriter,
+            ArtimationRunAdmissionService service, CancellationToken cancellationToken) =>
+            await ExecuteAsync(async () =>
+            {
+                var current = await RequireCurrentAsync(securityContext, organizationId, cancellationToken);
+                ArtimationRunAdmissionAuthority.RequireContinuation(current, organizationId, current.AssessmentId, "Rerun");
+                await using var db = await resolver.CreateAsync(organizationId, cancellationToken);
+                var result = await service.AdmitRerunAsync(db, organizationId,
+                    new RerunArtimationRunCommand(jobId, request.ExpectedConcurrencyToken, request.IdempotencyKey), current, cancellationToken);
+                await WriteContinuationAuditAsync(auditWriter, current, jobId, "Rerun", result, cancellationToken);
+                return Results.Ok(result);
+            })).RequirePermission(ArtyPermissions.Artimation.Runs.Rerun);
 
         group.MapPost("/manual", async (Guid organizationId, ManualRunRequest request,
             TenantDbContextResolver resolver, ICurrentSecurityContext securityContext,
@@ -292,6 +323,20 @@ public static class ArtimationJobEndpoints
                         }))
             .RequirePermission(
                 ArtyPermissions.Artimation.Runs.Cancel);
+    }
+
+    private static async Task WriteContinuationAuditAsync(ISecurityAuditWriter auditWriter, ActiveSecurityContext current,
+        Guid parentJobId, string operationKind, ArtimationRunAdmissionResult result, CancellationToken cancellationToken)
+    {
+        if (result.WasReplay) return;
+        await auditWriter.WriteAsync(new SecurityAuditWriteRequest(
+            SecurityAuditEventTypes.ArtimationJobQueued, SecurityAuditOutcomes.Succeeded,
+            UserId: current.UserId.ToString(), TargetOrganizationId: current.TargetOrganizationId,
+            ActorOrganizationId: current.ActorOrganizationId, AccessPath: current.AccessPath.ToString(),
+            Designation: current.Designation?.ToString(), AccessGrantId: current.AccessGrantId,
+            Permission: operationKind == "Retry" ? ArtyPermissions.Artimation.Runs.Retry : ArtyPermissions.Artimation.Runs.Rerun,
+            Reason: $"Operation={operationKind};ParentJobId={parentJobId};AdmissionId={result.AdmissionId};JobId={result.Job.Id};ExecutionId={result.Job.ExecutionId}"),
+            cancellationToken);
     }
 
     private static async Task<ArtimationActorContext>

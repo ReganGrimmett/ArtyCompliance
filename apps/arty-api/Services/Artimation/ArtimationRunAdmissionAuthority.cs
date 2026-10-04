@@ -6,6 +6,22 @@ namespace Arty.Api.Services.Artimation;
 
 public static class ArtimationRunAdmissionAuthority
 {
+    public static ArtimationActorContext RequireContinuation(ActiveSecurityContext? current,
+        Guid targetOrganizationId, Guid? assessmentId, string operationKind, bool requiresScript = false)
+    {
+        var permission = operationKind switch
+        {
+            "Retry" => ArtyPermissions.Artimation.Runs.Retry,
+            "Rerun" => ArtyPermissions.Artimation.Runs.Rerun,
+            _ => throw new UnauthorizedAccessException("The Artimation continuation operation is invalid.")
+        };
+        if (current is null ||
+            !ArtimationPermissionCatalog.IsGranted(current.Permissions, ArtyPermissions.Artimation.Runs.View) ||
+            !ArtimationPermissionCatalog.IsGranted(current.Permissions, permission))
+            throw new UnauthorizedAccessException("Artimation continuation requires run visibility and the operation permission.");
+        return Require(current, targetOrganizationId, assessmentId, requiresScript);
+    }
+
     public static ArtimationActorContext Require(ActiveSecurityContext? current,
         Guid targetOrganizationId, Guid? assessmentId, bool requiresScript = false)
     {

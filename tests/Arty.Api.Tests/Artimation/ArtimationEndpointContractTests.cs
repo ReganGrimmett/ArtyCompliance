@@ -48,6 +48,14 @@ public sealed class ArtimationEndpointContractTests
         Assert.IsType<Arty.Api.Services.Artimation.ArtimationPublishedRecipeAdmissionResolver>(
             scope.ServiceProvider.GetRequiredService<Arty.Api.Data.Tenant.Artimation.IArtimationPublishedRecipeAdmissionResolver>());
     }
+    [Theory]
+    [InlineData("retry", ArtyPermissions.Artimation.Runs.Retry)]
+    [InlineData("rerun", ArtyPermissions.Artimation.Runs.Rerun)]
+    public void Continuation_routes_require_the_exact_operation_permission(string operation, string permission)
+    {
+        AssertProtected("POST", "/api/organizations/{organizationId:guid}/artimation/jobs/{jobId:guid}/" + operation,
+            permission);
+    }
     [Fact]
     public void Cancel_job_requires_runs_cancel()
     {
