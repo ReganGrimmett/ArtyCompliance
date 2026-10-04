@@ -113,7 +113,7 @@ public sealed partial class ArtimationInvocationOutputService
             reference = new(stage.Id, receipt.ReceiptFingerprint);
             _ = await ArtimationInvocationOutputStageReader.RequireHistoricalReceiptAsync(db, stage.TargetOrganizationId, reference, ct);
         }
-        return new(stage.Id, stage.State, stage.OutputKey, stage.PartSizeBytes, stage.PartCount, stage.ExpiresAtUtc, stage.ConcurrencyToken, reference, parts);
+        return new(stage.Id, stage.State, stage.OutputKey, stage.PartSizeBytes, stage.PartCount, stage.ExpiresAtUtc, stage.ConcurrencyToken, reference, parts, ArtimationInvocationOutputStageReader.ReadStage(stage).Output);
     }
     private sealed record LiveOutputContext(ArtimationRunnerLeaseOperationScope Operation, ArtifactStorageAdmissionScope Scope,
         ArtimationInvocationOutputPolicy Policy)

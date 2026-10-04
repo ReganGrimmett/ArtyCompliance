@@ -102,7 +102,12 @@ public sealed class WebRunnerTableRuntimeTests
         var result = await session.ExecuteAsync(Request(step));
         Assert.True(result.Succeeded, result.FailureMessage);
         using var output = JsonDocument.Parse(result.OutputsJson);
-        return output.RootElement.GetProperty("table").GetRawText();
+        var json = output.RootElement.GetProperty("table").GetRawText();
+        var capture = Assert.Single(result.CapturedOutputs!);
+        Assert.Equal("table", capture.OutputKey);
+        Assert.Equal(System.Text.Encoding.UTF8.GetBytes(json), capture.Content);
+        Assert.Equal(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(capture.Content)).ToLowerInvariant(), capture.Sha256Hex);
+        return json;
     }
     private static ArtimationNativeActionRequest Request(WebRunnerStep step) => new(
         Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(),

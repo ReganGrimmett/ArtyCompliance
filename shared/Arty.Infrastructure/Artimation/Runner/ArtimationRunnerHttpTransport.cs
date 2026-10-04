@@ -10,7 +10,7 @@ using Arty.Application.Artimation.Workflow;
 namespace Arty.Infrastructure.Artimation.Runner;
 
 /// <summary>No automatic operation retries. The lifecycle chooses which exact operations may safely repeat.</summary>
-public sealed class ArtimationRunnerHttpTransport : IArtimationRunnerTransport, IArtimationRunnerRecoveryTransport, IDisposable
+public sealed partial class ArtimationRunnerHttpTransport : IArtimationRunnerTransport, IArtimationRunnerRecoveryTransport, IDisposable
 {
     private const int MaximumRequestBytes = 131072;
     private const int MaximumObservationBytes = 65536;
@@ -20,6 +20,7 @@ public sealed class ArtimationRunnerHttpTransport : IArtimationRunnerTransport, 
     private readonly ArtimationRunnerHostOptions _options;
     private readonly IArtimationRunnerAccessTokenProvider _tokens;
     private readonly HttpClient _http;
+    private readonly HttpClient _outputHttp;
     private readonly TimeProvider _clock;
     private readonly Uri _base;
 
@@ -31,10 +32,12 @@ public sealed class ArtimationRunnerHttpTransport : IArtimationRunnerTransport, 
 
     // Deliberate test seam. Production entrypoints use only the constructor above.
     internal ArtimationRunnerHttpTransport(ArtimationRunnerHostOptions options,
-        IArtimationRunnerAccessTokenProvider tokens, HttpClient http, TimeProvider clock)
+        IArtimationRunnerAccessTokenProvider tokens, HttpClient http, TimeProvider clock, HttpClient? outputHttp = null)
     {
         _options = options.Validate(); _tokens = tokens ?? throw new ArgumentNullException(nameof(tokens));
         _http = http ?? throw new ArgumentNullException(nameof(http)); _clock = clock;
+        _outputHttp = outputHttp ?? new HttpClient(new SocketsHttpHandler { AllowAutoRedirect=false, UseCookies=false, ConnectTimeout=TimeSpan.FromSeconds(10) });
+        _outputHttp.Timeout = Timeout.InfiniteTimeSpan;
         _base = new Uri(_options.ApiBaseUri);
         _http.Timeout = Timeout.InfiniteTimeSpan;
     }
@@ -93,7 +96,7 @@ public sealed class ArtimationRunnerHttpTransport : IArtimationRunnerTransport, 
     public Task<ArtimationRunnerObservationReceipt> ObserveAsync(ArtimationRunnerClaimControl lease,
         ArtimationNativeActionResult result, CancellationToken ct = default)
     {
-        if (result.InvocationId == Guid.Empty || result.ExpectedConcurrencyToken == Guid.Empty || result.DownloadCapture is not null)
+        if (result.InvocationId == Guid.Empty || result.ExpectedConcurrencyToken == Guid.Empty || result.DownloadCapture is not null || result.CapturedOutputs is { Count: > 0 })
             throw new ArtimationRunnerHostException("artimation.runner.host.observation_invalid");
         var output = ArtimationInvocationRules.CanonicalObject(result.OutputsJson, MaximumObservationBytes);
         if (result.Succeeded && (result.FailureCode is not null || result.FailureMessage is not null))
@@ -193,5 +196,5 @@ public sealed class ArtimationRunnerHttpTransport : IArtimationRunnerTransport, 
         }
         finally { ArrayPool<byte>.Shared.Return(buffer, clearArray: true); }
     }
-    public void Dispose() => _http.Dispose();
+    public void Dispose() { _http.Dispose(); _outputHttp.Dispose(); }
 }

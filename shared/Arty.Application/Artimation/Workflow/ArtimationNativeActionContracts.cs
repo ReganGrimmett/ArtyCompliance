@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Arty.Application.Artimation.Web;
 using Arty.Application.Artimation.Windows;
 
@@ -37,7 +38,8 @@ public sealed record ArtimationNativeActionResult(
     string OutputsJson,
     string? FailureCode,
     string? FailureMessage,
-    WebRunnerDownloadCapture? DownloadCapture = null);
+    [property: JsonIgnore] WebRunnerDownloadCapture? DownloadCapture = null,
+    [property: JsonIgnore] IReadOnlyList<ArtimationNativeOutputCapture>? CapturedOutputs = null);
 
 public static class ArtimationNativeActionFailureCodes
 {
@@ -56,3 +58,6 @@ public static class ArtimationNativeActionFailureCodes
     public const string ExecutionFailed =
         "artimation.native_action.execution_failed";
 }
+
+public sealed record ArtimationNativeOutputCapture(string OutputKey, [property: JsonIgnore] byte[] Content,
+    string Sha256Hex, DateTime ObservedAtUtc);

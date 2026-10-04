@@ -57,7 +57,7 @@ public sealed class ArtimationNativeRunnerLeaseLifecycleTests
     [InlineData("Web", "browser.screenshot")]
     [InlineData("Web", "browser.download")]
     [InlineData("Web", "browser.extract-table")]
-    public async Task Binary_descriptors_remain_H_gated_before_any_native_effect(string runnerType, string actionType)
+    public async Task Output_actions_require_a_staging_transport_before_any_native_effect(string runnerType, string actionType)
     {
         await using var f = new Fixture(runnerType);
         f.Admissions.Enqueue(new(f.Decision(ArtimationScheduleStates.Waiting), [f.WithType(actionType)]));
@@ -326,6 +326,28 @@ public sealed class ArtimationNativeRunnerLeaseLifecycleTests
         Assert.Equal("artimation.runner.host.cancelled", result.ReasonCode); Assert.Equal(1, f.Transport.CompleteCalls);
     }
 
+    [Fact]
+    public async Task Output_staging_preserves_lease_heartbeats_and_observes_only_the_staged_result()
+    {
+        await using var f = new Fixture("Web", outputTransport: true);
+        f.Action = f.WithType("browser.screenshot"); f.QueueActionAndSuccess();
+        var bytes = new byte[] { 1, 2, 3 };
+        f.Executor.CapturedOutputs = [new("file", bytes, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant(), DateTime.UtcNow)];
+        var staging = Assert.IsType<StagingTransport>(f.Transport);
+        var running = f.RunAsync();
+        await staging.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(0, f.Transport.ObserveCalls);
+        f.HeartbeatTicks.Release();
+        await staging.HeartbeatDuringStage.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.False(running.IsCompleted); Assert.Equal(1, f.Executor.Calls);
+        staging.Release.TrySetResult();
+        var result = await running.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.True(result.TerminalAcknowledged);
+        Assert.Equal(1, staging.StageCalls); Assert.Equal(1, f.Transport.ObserveCalls); Assert.Equal(1, f.Transport.CompleteCalls);
+        var observed = Assert.Single(f.Transport.Results);
+        Assert.Null(observed.CapturedOutputs); Assert.Null(observed.DownloadCapture);
+        Assert.Contains("stageId", observed.OutputsJson);
+    }
     private sealed class Fixture : IAsyncDisposable, IArtimationNativeAttemptExecutorFactory
     {
         public ArtimationRunnerHostOptions Options;
@@ -336,7 +358,7 @@ public sealed class ArtimationNativeRunnerLeaseLifecycleTests
         public FakeTransport Transport;
         public FakeExecutor Executor = new();
         public ClockProvider Clock = new();
-        public Fixture(string runnerType = "Windows")
+        public Fixture(string runnerType = "Windows", bool outputTransport = false)
         {
             Options = ArtimationNativeRunnerTransportTests.Options() with { RunnerType = runnerType,
                 TargetMachineId = runnerType == "Windows" ? Guid.NewGuid() : null };
@@ -347,7 +369,7 @@ public sealed class ArtimationNativeRunnerLeaseLifecycleTests
                 DateTime.UtcNow.AddSeconds(30), [], [], []);
             Action = new(new(request.InvocationId, "Execute", "Running", "step", "root/step", request.ActionType, 1,
                 "{}", ArtimationInvocationRules.Hash("{}"), null, null, null, null, request.InvocationConcurrencyToken), request);
-            Transport = new(this);
+            Transport = outputTransport ? new StagingTransport(this) : new FakeTransport(this);
         }
         public ArtimationRunnerAdmittedAction NewAction()
         {
@@ -380,6 +402,7 @@ public sealed class ArtimationNativeRunnerLeaseLifecycleTests
         public int Calls, Disposals, Cancellations;
         public bool BlockUntilCancellation, FailResult;
         public string? AlterResult;
+        public IReadOnlyList<ArtimationNativeOutputCapture>? CapturedOutputs;
         public Action? AfterFirst;
         public TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public async Task<ArtimationNativeActionResult> ExecuteAsync(ArtimationNativeActionRequest request, CancellationToken cancellationToken = default)
@@ -392,11 +415,32 @@ public sealed class ArtimationNativeRunnerLeaseLifecycleTests
             }
             if (Calls == 1) AfterFirst?.Invoke();
             return new(AlterResult == "invocation" ? Guid.NewGuid() : request.InvocationId,
-                AlterResult == "token" ? Guid.NewGuid() : request.InvocationConcurrencyToken, !FailResult, "{\"result\":{}}", FailResult ? "collection.failed" : null, FailResult ? "Native action did not succeed." : null);
+                AlterResult == "token" ? Guid.NewGuid() : request.InvocationConcurrencyToken, !FailResult, "{\"result\":{}}", FailResult ? "collection.failed" : null, FailResult ? "Native action did not succeed." : null, CapturedOutputs: CapturedOutputs);
         }
         public ValueTask DisposeAsync() { Disposals++; return ValueTask.CompletedTask; }
     }
-    private sealed class FakeTransport(Fixture f) : IArtimationRunnerTransport
+    private sealed class StagingTransport(Fixture f) : FakeTransport(f), IArtimationRunnerOutputTransport
+    {
+        public int StageCalls;
+        public TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource HeartbeatDuringStage = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public async Task<ArtimationNativeActionResult> StageOutputsAsync(ArtimationRunnerClaimControl lease,
+            ArtimationNativeActionRequest request, ArtimationNativeActionResult result, CancellationToken cancellationToken = default)
+        {
+            StageCalls++; Assert.Same(f.Lease, lease); Assert.NotEmpty(result.CapturedOutputs!);
+            Entered.TrySetResult(); await Release.Task.WaitAsync(cancellationToken);
+            return result with { CapturedOutputs = null, DownloadCapture = null,
+                OutputsJson = "{\"file\":{\"stageId\":\"" + Guid.NewGuid() + "\",\"receiptFingerprint\":\"" + new string('a', 64) + "\"}}" };
+        }
+        public override Task<ArtimationDispatchControl> HeartbeatAsync(ArtimationRunnerClaimControl lease, CancellationToken cancellationToken = default)
+        {
+            var control = base.HeartbeatAsync(lease, cancellationToken);
+            if (Entered.Task.IsCompleted && !Release.Task.IsCompleted) HeartbeatDuringStage.TrySetResult();
+            return control;
+        }
+    }
+    private class FakeTransport(Fixture f) : IArtimationRunnerTransport
     {
         public int StartCalls, AdmissionCalls, ObserveCalls, CompleteCalls;
         public bool LoseAdmission, LoseFirstOutcome, LoseFirstStart, LoseFirstFinish, AlterAcknowledgment, CancelOnHeartbeat, DenyHeartbeat, CancelAtStart;
@@ -415,7 +459,7 @@ public sealed class ArtimationNativeRunnerLeaseLifecycleTests
             if (LoseFirstStart && StartCalls == 1) throw new ArtimationRunnerHostException("artimation.runner.host.transport_unavailable");
             return Task.FromResult(CancelAtStart ? Control() with { JobState = "Cancelled", AttemptState = "Cancelled", CancellationRequested = true } : Control());
         }
-        public Task<ArtimationDispatchControl> HeartbeatAsync(ArtimationRunnerClaimControl lease, CancellationToken cancellationToken = default)
+        public virtual Task<ArtimationDispatchControl> HeartbeatAsync(ArtimationRunnerClaimControl lease, CancellationToken cancellationToken = default)
         {
             if (DenyHeartbeat) throw new ArtimationRunnerHostException("artimation.runner.operation.denied", 403);
             return Task.FromResult(Control() with { CancellationRequested = CancelOnHeartbeat });

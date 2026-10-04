@@ -303,7 +303,7 @@ public sealed class WindowsWorkflowActionAdapter
 
         try
         {
-            _ = ArtimationEvidenceRules.FromPowerShellRunner(result, powerShellRequest);
+            var captured = ArtimationEvidenceRules.FromPowerShellRunner(result, powerShellRequest);
             using var manifest =
                 JsonDocument.Parse(
                     result.OutputManifestJson);
@@ -386,7 +386,8 @@ public sealed class WindowsWorkflowActionAdapter
                                     Array.Empty<string>()
                             },
                         outputs
-                    }));
+                    })) with { CapturedOutputs = captured.Select(value => new ArtimationNativeOutputCapture(
+                        value.Descriptor.OutputKey, value.Content, value.Descriptor.Sha256Hex, value.Descriptor.ObservedAtUtc)).ToArray() };
         }
         catch (Exception exception) when (exception is JsonException or ArtimationEvidenceValidationException)
         {

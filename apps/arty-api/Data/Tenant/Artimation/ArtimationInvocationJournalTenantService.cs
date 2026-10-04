@@ -516,6 +516,7 @@ public sealed partial class ArtimationInvocationJournalTenantService
             await using var mutation = await ArtimationWorkloadMutationFence.AcquireAsync(db, targetOrganizationId,
                 requireWorkload, source, cancellationToken);
             // Late workload policy check is inside source fencing and precedes every outcome/history mutation.
+            if (command.Succeeded) await RequireStagedOutputsAsync(db, authority, invocation, outputs, cancellationToken);
             if (requireWorkload is not null) await requireWorkload(cancellationToken);
             invocation.State = command.Succeeded
                 ? ArtimationInvocationStates.Succeeded : ArtimationInvocationStates.Failed;
@@ -716,13 +717,10 @@ public sealed partial class ArtimationInvocationJournalTenantService
                 descriptor is null)
                 throw BadRequest("action.invalid", "The pinned action version is unavailable.");
 
-            if (descriptor.Outputs.Any(output =>
-                output.ValueType is ArtimationWorkflowActionValueTypes.File or
-                    ArtimationWorkflowActionValueTypes.Screenshot or
-                    ArtimationWorkflowActionValueTypes.Table))
-                throw Conflict("output_staging.required",
-                    "This action requires the target-storage output-manifest integration before execution.");
-
+            if (descriptor.Outputs.Any(output => output.ValueType is ArtimationWorkflowActionValueTypes.File or
+                    ArtimationWorkflowActionValueTypes.Screenshot or ArtimationWorkflowActionValueTypes.Table) &&
+                actionType is not ("browser.screenshot" or "browser.download" or "browser.extract-table"))
+                throw Conflict("output_staging.required", "This action requires a supported target-storage output-manifest integration.");
             return new ActionContext(node, descriptor);
         }
         catch (ArtimationValidationException exception)
@@ -790,8 +788,10 @@ public sealed partial class ArtimationInvocationJournalTenantService
                 ArtimationWorkflowActionValueTypes.Integer =>
                     value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out _),
                 ArtimationWorkflowActionValueTypes.Json => true,
-                // Binary outputs require the canonical target-storage manifest
-                // validator from the evidence integration batch. Fail closed here.
+                // Shape alone grants no evidence authority. The owned success commit
+                // requires exact original private-coordinator quarantine receipts.
+                ArtimationWorkflowActionValueTypes.File or ArtimationWorkflowActionValueTypes.Screenshot or
+                    ArtimationWorkflowActionValueTypes.Table => value.ValueKind == JsonValueKind.Object,
                 _ => false
             };
 

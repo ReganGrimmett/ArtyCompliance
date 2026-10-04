@@ -99,6 +99,12 @@ public sealed class ArtimationRunnerLeaseLifecycle
                     executed.Add(action.Request.InvocationId);
                     var result = await executor.ExecuteAsync(action.Request, actionDeadline.Token);
                     RequireResult(result, action.Request);
+                    if (result.Succeeded && result.CapturedOutputs is { Count: > 0 })
+                    {
+                        if (_transport is not IArtimationRunnerOutputTransport outputs) throw Error("output_staging_required");
+                        // Keep the heartbeat supervisor running during bounded storage I/O.
+                        result = await outputs.StageOutputsAsync(lease, action.Request, result, actionDeadline.Token);
+                    }
                     var observed = await ControlledAsync(token => RetryExactAsync(
                         retry => _transport.ObserveAsync(lease, result, retry), token));
                     RequireReceipt(observed.Receipt, action.Receipt, result);
@@ -266,10 +272,12 @@ public sealed class ArtimationRunnerLeaseLifecycle
         var canonical = ArtimationInvocationRules.CanonicalObject(request.InputsJson, 65536);
         if (canonical != request.InputsJson || receipt.InputFingerprint != ArtimationInvocationRules.Hash(canonical) ||
             request.TimeoutSeconds > descriptor.MaximumTimeoutSeconds) throw Error("action_invalid");
+        var stagedAction = request.ActionType is "script.powershell" or "browser.screenshot" or "browser.download" or "browser.extract-table";
         if (descriptor.Outputs.Any(value => value.ValueType is ArtimationWorkflowActionValueTypes.File or
-            ArtimationWorkflowActionValueTypes.Screenshot or ArtimationWorkflowActionValueTypes.Table) ||
-            request.PowerShell is not null || request.WebDownload is not null ||
-            request.ActionType is "script.powershell" or "browser.extract-table") throw Error("output_staging_required");
+            ArtimationWorkflowActionValueTypes.Screenshot or ArtimationWorkflowActionValueTypes.Table) && !stagedAction ||
+            stagedAction && _transport is not IArtimationRunnerOutputTransport) throw Error("output_staging_required");
+        if (request.ActionType == "script.powershell" && request.PowerShell is null || request.PowerShell is not null && request.ActionType != "script.powershell" ||
+            request.ActionType == "browser.download" && request.WebDownload is null || request.WebDownload is not null && request.ActionType != "browser.download") throw Error("action_invalid");
         return new(request.ActorOrganizationId, request.AssessmentId, request.ArtimationDefinitionId, request.ArtimationVersionId,
             System.Text.Json.JsonSerializer.Serialize(request.AllowedHosts.Order(StringComparer.Ordinal)),
             System.Text.Json.JsonSerializer.Serialize(request.AllowedFileRoots.Order(StringComparer.Ordinal)),
@@ -292,9 +300,12 @@ public sealed class ArtimationRunnerLeaseLifecycle
     private static void RequireResult(ArtimationNativeActionResult result, ArtimationNativeActionRequest request)
     {
         if (result is null || result.InvocationId != request.InvocationId || result.ExpectedConcurrencyToken != request.InvocationConcurrencyToken ||
-            result.DownloadCapture is not null || result.Succeeded && (result.FailureCode is not null || result.FailureMessage is not null))
+            result.DownloadCapture is not null && result.CapturedOutputs is not { Count: > 0 } || result.Succeeded && (result.FailureCode is not null || result.FailureMessage is not null))
             throw Error("observation_invalid");
         _ = ArtimationInvocationRules.CanonicalObject(result.OutputsJson, 65536);
+        if (result.Succeeded && request.ActionType is ("script.powershell" or "browser.screenshot" or "browser.download" or "browser.extract-table") &&
+            result.CapturedOutputs is not { Count: > 0 }) throw Error("output_staging_required");
+        if (!result.Succeeded && result.CapturedOutputs is { Count: > 0 }) throw Error("observation_invalid");
         if (!result.Succeeded) _ = ArtimationInvocationRules.NormalizeFailureCode(result.FailureCode);
     }
     private static void RequireReceipt(ArtimationInvocationReceipt receipt, ArtimationInvocationReceipt original, ArtimationNativeActionResult result)

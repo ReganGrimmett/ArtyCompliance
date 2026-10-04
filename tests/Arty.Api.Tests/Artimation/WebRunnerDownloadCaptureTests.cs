@@ -33,6 +33,10 @@ public sealed class WebRunnerDownloadCaptureTests
         Assert.Equal("name,value\nZoë,1\n", Encoding.UTF8.GetString(capture.File.Content));
         var payload = ArtimationEvidenceRules.FromWebRunnerDownload(capture, fixture.Request);
         Assert.Equal(capture.File.Sha256Hex, payload.Descriptor.Sha256Hex);
+        var stagedCapture = Assert.Single(result.CapturedOutputs!);
+        Assert.Equal("file", stagedCapture.OutputKey);
+        Assert.Equal(capture.File.Content, stagedCapture.Content);
+        Assert.Equal(capture.File.Sha256Hex, stagedCapture.Sha256Hex);
         Assert.Contains(fixture.Request.TargetOrganizationId.ToString(), payload.Descriptor.SourceMetadataJson);
         Assert.Equal("session=test-only-cookie", Assert.Single(fixture.Transport.Cookies));
         Assert.DoesNotContain("test-only-cookie", result.OutputsJson);

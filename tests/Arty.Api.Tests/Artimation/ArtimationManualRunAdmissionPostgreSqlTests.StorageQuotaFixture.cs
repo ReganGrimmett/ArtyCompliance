@@ -171,6 +171,8 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         internal System.Collections.Concurrent.ConcurrentDictionary<Guid,bool> Aborted { get; }=new();
         internal int BeginCalls,CompleteCalls,AbortCalls,DeleteCalls;
         internal bool FailBegin,FailComplete,FailDelete;
+        internal bool VerifyStoredBytes;
+        internal System.Collections.Concurrent.ConcurrentDictionary<(Guid Owner,int Part),byte[]> StoredParts { get; }=new();
         internal Func<Task>? BeforeBegin,BeforeComplete,BeforeDelete;
     }
     private sealed class StorageQuotaBackend(StorageQuotaSetup setup,TenantDbContext tenant) : IArtifactObjectStorageBackend
@@ -193,7 +195,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         public Task<ArtifactObjectStoragePartDestination> AuthorizePartAsync(ResolvedOrganizationStorageBinding binding,ArtifactObjectStoragePartRequest request,CancellationToken ct=default)
         {
             RequireIo(binding,request.OrganizationId); ct.ThrowIfCancellationRequested();
-            return Task.FromResult(new ArtifactObjectStoragePartDestination("https://objects.synthetic.invalid/part",request.MaximumExpiresAtUtc is { } deadline ? new[] { deadline, DateTime.UtcNow.AddMinutes(1) }.Min() : DateTime.UtcNow.AddMinutes(1),new Dictionary<string,string>()));
+            return Task.FromResult(new ArtifactObjectStoragePartDestination("https://objects.synthetic.invalid/part?owner="+request.UploadSessionId.ToString("D")+"&part="+request.PartNumber,request.MaximumExpiresAtUtc is { } deadline ? new[] { deadline, DateTime.UtcNow.AddMinutes(1) }.Min() : DateTime.UtcNow.AddMinutes(1),new Dictionary<string,string>()));
         }
         public async Task<ArtifactStoredObjectInfo> CompleteAsync(ResolvedOrganizationStorageBinding binding,ArtifactObjectStorageCompletionRequest request,CancellationToken ct=default)
         {
@@ -205,6 +207,17 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
             Assert.Equal(original.ExpectedBytes,request.Parts.Sum(part=>part.Bytes));
             if(setup.Provider.BeforeComplete is not null) await setup.Provider.BeforeComplete();
             ct.ThrowIfCancellationRequested(); if(setup.Provider.FailComplete||setup.Provider.Aborted.ContainsKey(request.UploadSessionId)) throw Unavailable();
+            if(setup.Provider.VerifyStoredBytes)
+            {
+                var bytes=request.Parts.OrderBy(value=>value.PartNumber).SelectMany(value=>setup.Provider.StoredParts[(request.UploadSessionId,value.PartNumber)]).ToArray();
+                Assert.Equal(original.ExpectedBytes,bytes.LongLength);
+                Assert.Equal(original.ExpectedSha256,Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant());
+                foreach(var part in request.Parts)
+                {
+                    var data=setup.Provider.StoredParts[(request.UploadSessionId,part.PartNumber)];
+                    Assert.Equal(part.Bytes,data.LongLength); Assert.Equal(part.Sha256,Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(data)).ToLowerInvariant());
+                }
+            }
             return new(request.StorageObjectKey,original.ExpectedBytes,original.ExpectedSha256){ObjectVersion="synthetic-object-version"};
         }
         public Task AbortAsync(ResolvedOrganizationStorageBinding binding,Guid target,Guid owner,string provider,string key,CancellationToken ct=default)

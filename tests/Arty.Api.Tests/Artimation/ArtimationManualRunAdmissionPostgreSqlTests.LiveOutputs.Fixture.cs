@@ -15,18 +15,19 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         internal ArtimationScriptPublishedVersionState? LiveScript { get; private set; }
         internal ArtimationProviderScriptRuntimeFixture.ContentProtector OutputProtector { get; } = new();
         internal ArtimationPublishedScriptRuntimeSourceResolver OutputPolicies() => new(ControlPlanes, RuntimeTenants, OutputProtector, Authority, TimeProvider.System);
-        internal async Task PublishLiveOutputRecipeAsync(CancellationToken ct)
+        internal async Task PublishLiveOutputRecipeAsync(CancellationToken ct, bool multiple=false)
         {
             await using var db = OpenTenant();
             var actor = new ArtimationActorContext(UserId, Target, Target, "DirectMember", null, null);
             var scripts = new ArtimationScriptTenantService(db, OutputProtector);
             var definition = await scripts.CreateAsync(new("live-output-script", ArtimationRecipeSourceTypes.Organization, Target, actor), ct);
+            ArtimationScriptOutputDefinition[] declarations=multiple ? [new("users",ArtimationScriptOutputKinds.File,true,"Users.csv","text/csv"),new("roles",ArtimationScriptOutputKinds.File,false,"Roles.csv","text/csv")] : [new("users",ArtimationScriptOutputKinds.File,true,"Users.csv","text/csv")];
             var draft = new ArtimationScriptDraft("Live governed output", null, ArtimationScriptRuntimeEngines.PowerShell7,
-                "'Synthetic approved output'", [], [new("users", ArtimationScriptOutputKinds.File, true, "Users.csv", "text/csv")], [], ["powershell.core"]);
+                "'Synthetic approved output'", [], declarations, [], ["powershell.core"]);
             var saved = await scripts.SaveDraftAsync(new(definition.Id, definition.ConcurrencyToken, draft, actor), ct);
             var validation = await scripts.ValidateDraftAsync(new(saved.Id, saved.ConcurrencyToken, actor), ct);
             Assert.True(validation.Succeeded);
-            var manifest = JsonSerializer.Serialize(new { outputs = new[] { new { key="users", kind="file", fileName="Users.csv", contentType="text/csv", bytes=10, sha256=new string('a',64) } } });
+            var manifest = JsonSerializer.Serialize(new { outputs = declarations.Select(value=>new { key=value.Key, kind=value.Kind, fileName=value.FileName, contentType=value.ContentType, bytes=10, sha256=new string('a',64) }).ToArray() });
             var test = await scripts.RecordTestSnapshotAsync(new(saved.Id, saved.ConcurrencyToken, validation.Id, Guid.NewGuid(), Target,
                 RuntimeId, RuntimeVersionId, RuntimeFingerprint, Guid.NewGuid(), ArtimationRunnerTypes.Windows,
                 "1.0.0", new string('a',64), ArtimationScriptRuntimeEngines.PowerShell7, true, manifest, null, actor), ct);
@@ -42,12 +43,12 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         public Task<string> ResolveAsync(string reference, CancellationToken ct=default)
         { Assert.Equal("secretref:keyvault:synthetic-approval",reference); ct.ThrowIfCancellationRequested(); return Task.FromResult("synthetic-live-output-credential"); }
     }
-    private static async Task RunLiveOutputAsync(Func<StorageQuotaSetup, ArtimationAdmittedAction, ArtimationInvocationOutputService, CancellationToken, Task> test, Microsoft.EntityFrameworkCore.Diagnostics.IInterceptor? gate=null)
+    private static async Task RunLiveOutputAsync(Func<StorageQuotaSetup, ArtimationAdmittedAction, ArtimationInvocationOutputService, CancellationToken, Task> test, Microsoft.EntityFrameworkCore.Diagnostics.IInterceptor? gate=null, bool multiple=false)
     {
         if (!Required) return;
         using var setupDeadline = new CancellationTokenSource(TimeSpan.FromMinutes(4));
         await using var source = await Fixture.CreateAsync(setupDeadline.Token);
-        await source.PublishLiveOutputRecipeAsync(setupDeadline.Token);
+        await source.PublishLiveOutputRecipeAsync(setupDeadline.Token,multiple);
         await using var setup = await StorageQuotaSetup.CreateAsync(source, setupDeadline.Token);
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(90));
         var ct = deadline.Token;

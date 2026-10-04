@@ -121,7 +121,9 @@ internal sealed class ArtimationInvocationOutputPolicy : IAsyncDisposable
             value.ObservedAtUtc < Invocation.StartedAtUtc || value.ObservedAtUtc > DateTime.UtcNow) throw Denied();
         var descriptor = new ArtimationEvidenceOutputDescriptor(slot.Key, slot.Kind, slot.FileName, slot.ContentType, value.FileSizeBytes, value.Sha256Hex,
             slot.IsPrimary, ArtimationInvocationOutputRules.Microseconds(value.ObservedAtUtc),
-            JsonSerializer.Serialize(new { PolicyFingerprint = Fingerprint, Invocation.ActionType, Invocation.NodeId }));
+            JsonSerializer.Serialize(new { PolicyVersion = 1, PolicyFingerprint = Fingerprint, Invocation.ActionType, Invocation.NodeId, DeclaredSlots = Slots,
+                Script = _script is null ? null : new { _script.Policy.OwnerOrganizationId, _script.Policy.ScriptDefinitionId,
+                    _script.Policy.ScriptVersionId, _script.Policy.PublicationFingerprint, _script.Policy.ContentSha256, _script.Policy.Outputs } }));
         return ArtimationEvidenceRules.NormalizeOutputs([descriptor with { IsPrimary = true }])[0] with { IsPrimary = slot.IsPrimary };
     }
     public ValueTask DisposeAsync() => _script?.DisposeAsync() ?? ValueTask.CompletedTask;

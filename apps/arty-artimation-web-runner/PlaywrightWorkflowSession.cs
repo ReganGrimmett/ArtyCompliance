@@ -243,8 +243,20 @@ public sealed class PlaywrightWorkflowSession
                 });
                 return Success(request, downloadOutputs) with
                 {
-                    DownloadCapture = capture with { File = capture.File with { Content = payload.Content } }
+                    DownloadCapture = capture with { File = capture.File with { Content = payload.Content } },
+                    CapturedOutputs = [new("file", payload.Content, payload.Descriptor.Sha256Hex, payload.Descriptor.ObservedAtUtc)]
                 };
+            }
+            if (request.ActionType == "browser.screenshot")
+            {
+                using var screenshotInputs = JsonDocument.Parse(request.InputsJson);
+                var fullPage = screenshotInputs.RootElement.TryGetProperty("fullPage", out var full) && full.GetBoolean();
+                var bytes = await _page!.ScreenshotAsync(new PageScreenshotOptions { Type = ScreenshotType.Png, FullPage = fullPage }).WaitAsync(timeout.Token);
+                if (bytes.Length == 0 || bytes.LongLength > WebRunnerDownloadRules.MaximumFileBytes)
+                    return Failure(request, ArtimationNativeActionFailureCodes.ExecutionFailed, "Governed screenshot exceeded the capture limit.");
+                var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
+                return Success(request, Canonical(new { file = new { bytes = bytes.LongLength, sha256 = hash } })) with
+                { CapturedOutputs = [new("file", bytes, hash, DateTime.UtcNow)] };
             }
             using var document =
                 JsonDocument.Parse(
@@ -259,9 +271,15 @@ public sealed class PlaywrightWorkflowSession
                     inputs,
                     timeout.Token);
 
-            return Success(
-                request,
-                outputs);
+            if (request.ActionType == "browser.extract-table")
+            {
+                using var tableOutputs = JsonDocument.Parse(outputs);
+                var table = ArtimationInvocationRules.CanonicalObject(tableOutputs.RootElement.GetProperty("table").GetRawText(), 60000);
+                var bytes = System.Text.Encoding.UTF8.GetBytes(table);
+                var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
+                return Success(request, outputs) with { CapturedOutputs = [new("table", bytes, hash, DateTime.UtcNow)] };
+            }
+            return Success(request, outputs);
         }
         catch (OperationCanceledException)
         {
