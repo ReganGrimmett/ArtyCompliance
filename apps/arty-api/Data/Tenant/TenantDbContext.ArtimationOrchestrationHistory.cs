@@ -19,6 +19,7 @@ public partial class TenantDbContext
         RejectTerminalArtimationJobReactivation();
         RejectArtimationAttemptDeletion();
         RejectArtimationAttemptIdentityMutation();
+        RejectInvalidArtimationAttemptWorkloadPin();
         RejectArtimationTransitionMutation();
     }
 
@@ -162,6 +163,8 @@ public partial class TenantDbContext
                             EntityState.Modified))
         {
             if (
+                entry.Property(value => value.WorkloadBindingId).IsModified ||
+                entry.Property(value => value.WorkloadIdentityFingerprint).IsModified ||
                 entry.Property(value => value.JobId)
                     .IsModified ||
                 entry.Property(
@@ -195,6 +198,19 @@ public partial class TenantDbContext
         }
     }
 
+    private void RejectInvalidArtimationAttemptWorkloadPin()
+    {
+        foreach (var entry in ChangeTracker.Entries<ArtimationJobAttempt>()
+            .Where(value => value.State is EntityState.Added or EntityState.Modified))
+        {
+            var attempt = entry.Entity;
+            if (attempt.WorkloadBindingId is null && attempt.WorkloadIdentityFingerprint is null) continue;
+            if (attempt.WorkloadBindingId is null || attempt.WorkloadBindingId == Guid.Empty ||
+                attempt.WorkloadIdentityFingerprint is not { Length: 64 } fingerprint ||
+                fingerprint.Any(value => value is not (>= '0' and <= '9') and not (>= 'a' and <= 'f')))
+                throw new InvalidOperationException("Artimation attempt workload provenance must be a complete immutable pin.");
+        }
+    }
     private void RejectArtimationTransitionMutation()
     {
         if (

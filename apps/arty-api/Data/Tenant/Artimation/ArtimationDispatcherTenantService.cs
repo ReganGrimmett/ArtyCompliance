@@ -61,12 +61,27 @@ public sealed class ArtimationDispatcherTenantService
                 nameof(capacityLeases));
     }
 
-    public async Task<ArtimationDispatchLease?>
-        ClaimNextAsync(
-            TenantDbContext db,
-            Guid targetOrganizationId,
-            Guid runnerInstanceId,
-            CancellationToken cancellationToken = default)
+    public Task<ArtimationDispatchLease?> ClaimNextAsync(
+        TenantDbContext db, Guid targetOrganizationId, Guid runnerInstanceId, CancellationToken cancellationToken = default) =>
+        ClaimNextCoreAsync(db, targetOrganizationId, runnerInstanceId, null, cancellationToken);
+
+    // Only the validated workload request marker and live identity resolver can construct this internal pin.
+    internal async Task<ArtimationDispatchLease?> ClaimNextForWorkloadAsync(
+        TenantDbContext db, Guid targetOrganizationId, ArtimationRunnerWorkloadClaimPin workload,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(workload);
+        if (db.ChangeTracker.HasChanges() || db.Database.CurrentTransaction is not null ||
+            System.Transactions.Transaction.Current is not null)
+            throw new ArtimationDispatchException("artimation.dispatch.unit_of_work.invalid", "A clean owned claim scope is required.");
+        await using var fence = await workload.AcquireAsync(cancellationToken);
+        await workload.RequireCurrentAsync(workload.Registration, cancellationToken);
+        return await ClaimNextCoreAsync(db, targetOrganizationId, workload.Registration.RunnerInstanceId, workload, cancellationToken);
+    }
+
+    private async Task<ArtimationDispatchLease?> ClaimNextCoreAsync(
+        TenantDbContext db, Guid targetOrganizationId, Guid runnerInstanceId, ArtimationRunnerWorkloadClaimPin? workload,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(db);
 
@@ -213,6 +228,8 @@ public sealed class ArtimationDispatcherTenantService
                         eligibleRunner.ApplicationVersion,
                     RunnerBuildSha256 =
                         eligibleRunner.BuildSha256,
+                    WorkloadBindingId = workload?.BindingId,
+                    WorkloadIdentityFingerprint = workload?.IdentityFingerprint,
                     State =
                         ArtimationAttemptStates
                             .Dispatching,
@@ -228,6 +245,7 @@ public sealed class ArtimationDispatcherTenantService
                     ConcurrencyToken =
                         Guid.NewGuid()
                 };
+            if (workload is not null) await workload.RequireCurrentAsync(eligibleRunner, cancellationToken);
             var capacityLease =
                 await _capacityLeases
                     .TryAcquireAsync(
@@ -276,6 +294,8 @@ public sealed class ArtimationDispatcherTenantService
 
             try
             {
+                // Capacity and transition allocation await after preflight; this is the final workload authority check.
+                if (workload is not null) await workload.RequireCurrentAsync(eligibleRunner, cancellationToken);
                 await db.SaveChangesAsync(
                     cancellationToken);
                 await CommitConnectionAuthorityAsync(connectionAuthority, cancellationToken);

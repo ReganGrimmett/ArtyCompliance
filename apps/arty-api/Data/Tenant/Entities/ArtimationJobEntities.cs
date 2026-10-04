@@ -203,6 +203,11 @@ public sealed class ArtimationJobAttempt
 
     public Guid RunnerInstanceId { get; set; }
 
+    // Null for historical or trusted legacy attempts without authenticated workload transport.
+    public Guid? WorkloadBindingId { get; set; }
+
+    public string? WorkloadIdentityFingerprint { get; set; }
+
     public string RunnerApplicationVersion
     {
         get;

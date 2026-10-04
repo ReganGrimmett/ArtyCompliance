@@ -8958,6 +8958,14 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
 
+                    b.Property<Guid?>("WorkloadBindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("WorkloadIdentityFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
                     b.HasKey("Id");
 
                     b.HasIndex("LeaseExpiresAtUtc");
@@ -8972,7 +8980,10 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasIndex("JobId", "AttemptNumber")
                         .IsUnique();
 
-                    b.ToTable("artimation_job_attempts", (string)null);
+                    b.ToTable("artimation_job_attempts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_artimation_attempt_workload_pin", "(\"WorkloadBindingId\" IS NULL AND \"WorkloadIdentityFingerprint\" IS NULL) OR (\"WorkloadBindingId\" IS NOT NULL AND \"WorkloadBindingId\" <> '00000000-0000-0000-0000-000000000000'::uuid AND \"WorkloadIdentityFingerprint\" IS NOT NULL AND \"WorkloadIdentityFingerprint\" ~ '^[0-9a-f]{64}$')");
+                        });
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationJobNodeState", b =>

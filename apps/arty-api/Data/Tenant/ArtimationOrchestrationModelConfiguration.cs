@@ -175,10 +175,15 @@ internal static class ArtimationOrchestrationModelConfiguration
         modelBuilder.Entity<ArtimationJobAttempt>(
             entity =>
             {
-                entity.ToTable(
-                    "artimation_job_attempts");
+                entity.ToTable("artimation_job_attempts", table => table.HasCheckConstraint(
+                    "CK_artimation_attempt_workload_pin",
+                    "(\"WorkloadBindingId\" IS NULL AND \"WorkloadIdentityFingerprint\" IS NULL) OR " +
+                    "(\"WorkloadBindingId\" IS NOT NULL AND \"WorkloadBindingId\" <> '00000000-0000-0000-0000-000000000000'::uuid " +
+                    "AND \"WorkloadIdentityFingerprint\" IS NOT NULL AND \"WorkloadIdentityFingerprint\" ~ '^[0-9a-f]{64}$')"));
 
                 entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.WorkloadIdentityFingerprint).HasMaxLength(64).IsFixedLength();
 
                 entity.Property(
                         x =>
