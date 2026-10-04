@@ -57,6 +57,55 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G bounded authenticated expiry recovery and server-derived failed-plan settlement — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit: bfb49e597294caf2cd649d1f72b587bd3b5d368f.
+Branch: feature/tenant-foundation; push verified against origin.
+
+- Recover only the current original workload's due, latest attempts, selecting
+  immutable eligibility before the fixed20 bound. Use owned target Job/Attempt
+  locks, fresh original workload/build/Target authority before and after Save,
+  and the existing expiry/cancellation/browser InDoubt/retry policy unchanged.
+  Revoked original Actor/source can be cleaned up without granting new work.
+  Release only the exact original capacity tuple after a known tenant commit.
+- Settle a drained Failed workflow from server-observed sealed plan/runtime and
+  admission history, without preparing native actions or reading credentials.
+  Require current original Actor/workload, exact Job/Attempt locks and the private
+  workflow-failure transition. No caller success/retry assertion or implicit
+  whole-job retry. Terminal replay re-proves history before capacity-free cleanup;
+  cancellation retains precedence and source retirement cannot authorize success.
+- Extract shared workload predicates and historical receipt/hash readers without
+  changing existing hash labels/order, tenant schema, migration or permissions.
+
+Validation:78 new cases (43 recovery,35 failure settlement, including27 actual PG)
+were compiled with10 existing Dispatcher cases. Initial88-case gate passed78;
+fixture-only repairs passed10/11, then the corrected independent request-scope
+PostgreSQL settlement race passed1/1 after fresh compilation. All original
+failures now pass; a fresh all88 run is not claimed. Fresh resumed affected
+acceptance passed421/421 including36 actual PostgreSQL, zero failures/skips.
+The expected420 estimate was reconciled against exact prior result sets:
+391 full-baseline matches plus137 affected matches minus107 overlaps equals421.
+Crash-interrupted results were not used. Two inactive test-owned fixture databases
+left by the crash were removed; fixture cleanup now reports zero remaining.
+Existing models are unchanged; preceding validated model-drift checks apply.
+No Application/frontend changes; prior Application391/391 remains applicable.
+No full5387 API run is claimed. PG uses full synthetic tenant migrations and
+mapped central authority tables, not deployed Entra/native/storage acceptance.
+Exact23-path staged, whitespace and UTF-8 review passed.
+
+Working tree was clean after the functional push; only this checkpoint follows.
+Committed governance, protected safety tags and approved historical cleanup remain
+intact. Live progress and next-batch preparation remain local and ignored.
+
+Exact next objective: Step 241G executable native hosts with certificate-backed
+transport, durable per-Target claim selectors and real signed API integration;
+then authenticated crash-restart settlement acknowledgment, durable scheduled
+occurrences/worker, Calendar and Organization fan-out. Continue H/I/J/K/L/M;
+do not begin Step 242.
+
+## Prior Validated Batch — Authenticated Claim Provenance — 4 October 2026
+
 Step 241G immutable authenticated claim provenance and idempotent handoff — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
