@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Arty.Application.Artimation;
+using Arty.Application.Artimation.Evidence;
 using Arty.Application.Artimation.Workflow;
 using Arty.Application.Artimation.Web;
 using Microsoft.Playwright;
@@ -40,6 +42,9 @@ public sealed class PlaywrightWorkflowSession
     private IReadOnlySet<string>? _allowedHosts;
 
     private bool _disposed;
+    private PlaywrightDownloadCapture? _downloadCapture;
+    private readonly HashSet<Guid> _downloadInvocations = new();
+    private readonly SemaphoreSlim _actionGate = new(1, 1);
 
     public PlaywrightWorkflowSession(
         WebRunnerNetworkPolicy? networkPolicy = null)
@@ -50,15 +55,24 @@ public sealed class PlaywrightWorkflowSession
     }
 
     // Test fixtures supply an actual isolated Chromium page without external navigation.
-    internal PlaywrightWorkflowSession(IPage page)
+    internal PlaywrightWorkflowSession(IPage page, WebRunnerNetworkPolicy? policy = null,
+        Func<HttpMessageHandler>? downloadTransport = null)
     {
         _page = page ?? throw new ArgumentNullException(nameof(page));
         _context = page.Context;
-        _networkPolicy = new WebRunnerNetworkPolicy();
+        _networkPolicy = policy ?? new WebRunnerNetworkPolicy();
+        _downloadCapture = new PlaywrightDownloadCapture(_networkPolicy, downloadTransport);
     }
 
-    public async Task<ArtimationNativeActionResult>
-        ExecuteAsync(
+    public async Task<ArtimationNativeActionResult> ExecuteAsync(
+        ArtimationNativeActionRequest request, CancellationToken cancellationToken = default)
+    {
+        await _actionGate.WaitAsync(cancellationToken);
+        try { return await ExecuteCoreAsync(request, cancellationToken); }
+        finally { _actionGate.Release(); }
+    }
+    private async Task<ArtimationNativeActionResult>
+        ExecuteCoreAsync(
             ArtimationNativeActionRequest request,
             CancellationToken cancellationToken = default)
     {
@@ -132,6 +146,21 @@ public sealed class PlaywrightWorkflowSession
                     exception.Message));
         }
 
+        if (request.ActionType == "browser.download")
+        {
+            try
+            {
+                if (request.WebDownload is null) throw new ArtimationValidationException("binding", "Missing binding.");
+                WebRunnerDownloadRules.ValidateBinding(request.WebDownload, request);
+                if (!_downloadInvocations.Add(request.InvocationId))
+                    throw new ArtimationValidationException("replay", "Already consumed invocation.");
+            }
+            catch (ArtimationValidationException)
+            {
+                return Failure(request, ArtimationNativeActionFailureCodes.SessionMismatch,
+                    "Governed download admission is invalid or has already been consumed.");
+            }
+        }
         if (!BindSession(request, allowedHosts))
         {
             return Failure(
@@ -192,6 +221,31 @@ public sealed class PlaywrightWorkflowSession
 
         try
         {
+            if (request.ActionType == "browser.download")
+            {
+                _downloadCapture ??= new PlaywrightDownloadCapture(_networkPolicy);
+                var capture = await _downloadCapture.CaptureAsync(_page!, request, timeout.Token);
+                timeout.Token.ThrowIfCancellationRequested();
+                var payload = ArtimationEvidenceRules.FromWebRunnerDownload(capture, request);
+                // Metadata may enter the durable invocation; verified bytes remain separate
+                // until the authenticated worker/evidence pipeline materializes quarantine.
+                var descriptor = payload.Descriptor;
+                var downloadOutputs = Canonical(new
+                {
+                    file = new
+                    {
+                        bindingFingerprint = capture.Binding.BindingFingerprint,
+                        invocationId = request.InvocationId,
+                        key = descriptor.OutputKey, kind = descriptor.Kind,
+                        fileName = descriptor.FileName, contentType = descriptor.ContentType,
+                        bytes = descriptor.FileSizeBytes, sha256 = descriptor.Sha256Hex
+                    }
+                });
+                return Success(request, downloadOutputs) with
+                {
+                    DownloadCapture = capture with { File = capture.File with { Content = payload.Content } }
+                };
+            }
             using var document =
                 JsonDocument.Parse(
                     request.InputsJson);
@@ -221,6 +275,13 @@ public sealed class PlaywrightWorkflowSession
                     .DeadlineExceeded,
                 "Browser action exceeded its bounded execution deadline.");
         }
+        catch (Exception exception) when (exception is ArtimationValidationException or
+            ArtimationEvidenceValidationException or HttpRequestException or IOException or
+            WebRunnerNetworkPolicyException)
+        {
+            return Failure(request, WebRunnerFailureCodes.OutputValidationFailed,
+                "Governed download capture failed its admitted file, network or evidence contract.");
+        }
         catch (WebRunnerOutputValidationException)
         {
             return Failure(request, WebRunnerFailureCodes.OutputValidationFailed,
@@ -233,12 +294,10 @@ public sealed class PlaywrightWorkflowSession
         }
         catch (PlaywrightException exception)
         {
-            return Failure(
-                request,
-                WebRunnerFailureCodes
-                    .BrowserExecutionFailed,
-                LimitErrorMessage(
-                    exception.Message));
+            return Failure(request, WebRunnerFailureCodes.BrowserExecutionFailed,
+                request.ActionType == "browser.download"
+                    ? "Governed download browser capture failed."
+                    : LimitErrorMessage(exception.Message));
         }
         catch (InvalidOperationException exception)
             when (

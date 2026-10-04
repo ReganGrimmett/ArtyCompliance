@@ -94,6 +94,7 @@ public sealed class ArtimationWorkflowActionCatalogTests
                 "browser.clear",
                 "browser.click",
                 "browser.double-click",
+                "browser.download",
                 "browser.extract-attribute",
                 "browser.extract-table",
                 "browser.extract-text",
@@ -153,7 +154,6 @@ public sealed class ArtimationWorkflowActionCatalogTests
             var actionType in
             new[]
             {
-                "browser.download",
                 "browser.upload",
                 "graph.query",
                 "data.transform",

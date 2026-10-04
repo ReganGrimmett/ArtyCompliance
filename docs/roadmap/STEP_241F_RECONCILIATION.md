@@ -95,8 +95,52 @@ Validation: API Artimation 627/627 and Application Artimation 283/283 passed;
 zero failures/skips. Solution build passed. No model/schema change or migration.
 git diff --check passed.
 
-The browser.download catalog remains unavailable for publication until bounded
+At the admission checkpoint, browser.download remained unavailable until bounded
 isolated runtime capture and cleanup are validated. This batch grants no upload
 authority and does not claim production download/evidence delivery acceptance.
 Next: implement governed capture and binary manifest integration, then reference
 images and Visual Recorder contracts.
+
+## Bounded governed download capture batch
+
+Download HTTPS Link File is now an authorable, typed file action with explicit
+selector, filename, MIME and maximum-byte inputs. Literal and resolved inputs
+reject invalid file contracts; author-controlled target/Connection/header/method/
+body/path authority is unavailable. Normal scheduling still fails closed at the
+existing binary evidence manifest gate until H integrates that adapter.
+
+The runtime resolves an anchor in the admitted Playwright page and performs a
+bounded HTTPS GET. It uses only the applicable cookies from that isolated page
+context; no credentials or arbitrary headers are authored or included in results.
+Every redirect rechecks HTTPS/default port, host approval, public DNS and cookie
+scope. The actual socket connects only to validated public IPs, retaining TLS
+hostname/certificate validation. Ambient proxies, automatic redirects, automatic
+decompression and client cookie jars are disabled.
+
+Responses must have the admitted MIME and fit the declared byte allowance.
+Content-Length and chunked/unknown-length bodies are independently bounded;
+the reader consumes at most allowance plus one overflow sentinel. Encoding,
+empty bodies, unsafe redirects and partial/oversized captures fail without output.
+Browser disk downloads remain disabled. Browser suggested filenames never select
+an output path/name. Blob/data/file links and scripted POST exports are unsupported
+by this first governed action; it supports approved HTTPS anchor file exports.
+
+Session actions are serialized. A download invocation is consumed once; changed
+execution/attempt/target or replay cannot reuse its browser or file. Timeout and
+cancellation dispose the context. Native results keep verified capture bytes
+separate from durable JSON. The evidence adapter copies and hashes those bytes,
+checks admitted identity/name/MIME/size/time, and supplies existing quarantine
+payloads without granting storage authority.
+
+Thirty-six new API cases and eighteen publication cases cover actual Chromium
+anchor/cookie inspection, controlled HTTP responses, byte/type/encoding/status
+failures, redirect scope, DNS rebinding/unavailability, cancellation/deadline,
+cross-target session/file reuse, replay and changed hashes/content/time.
+API Artimation 663/663 and Application 301/301 passed; no failures or skips.
+Solution build passed with 59 existing xUnit analyzer warnings and zero errors.
+No model/schema change or migration. git diff --check passed.
+
+The HTTP transport fixture does not claim live external TLS/Entra acceptance.
+G/H/M retain authenticated delivery, durable binary materialization and deployed
+network/credential acceptance. Next F work: reference-image infrastructure and
+Visual Recorder backend/runtime contracts.

@@ -98,6 +98,23 @@ public sealed class WebRunnerNetworkPolicy
         }
     }
 
+    // The download transport uses only these validated addresses when opening its socket.
+    // Re-resolution by HttpClient or an ambient proxy would reopen a DNS rebinding boundary.
+    internal async Task<IPAddress[]> ResolveDownloadAddressesAsync(
+        string host, IReadOnlySet<string> allowedHosts, CancellationToken cancellationToken)
+    {
+        if (!WebRunnerRules.HostIsAllowed(host, allowedHosts))
+            throw new WebRunnerNetworkPolicyException("Download host policy denied.");
+        IPAddress[] addresses;
+        try { addresses = await _dnsResolver.ResolveAsync(host, cancellationToken); }
+        catch (Exception exception) when (exception is SocketException or ArgumentException)
+        {
+            throw new WebRunnerNetworkPolicyException("Download DNS policy denied.", exception);
+        }
+        if (addresses.Length == 0 || addresses.Any(address => !IsPublicAddress(address)))
+            throw new WebRunnerNetworkPolicyException("Download DNS policy denied.");
+        return addresses;
+    }
     public bool IsHttpRequestAllowed(
         string value,
         IReadOnlySet<string> allowedHosts)

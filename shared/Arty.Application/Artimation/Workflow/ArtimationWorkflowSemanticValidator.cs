@@ -199,6 +199,7 @@ public static class ArtimationWorkflowSemanticValidator
         }
 
         WebRunnerInteractionRules.ValidatePublicationChoices(actionType, node);
+        WebRunnerDownloadRules.ValidatePublicationChoices(actionType, node);
         if (actionType == "script.powershell")
             _ = ArtimationPowerShellActionBindingRules.ParseWorkflowNode(node);
         foreach (var input in descriptor.Inputs)

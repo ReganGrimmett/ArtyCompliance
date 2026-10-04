@@ -14,7 +14,7 @@ public sealed record WebRunnerDownloadPolicy(
 /// </summary>
 public sealed record WebRunnerDownloadExecutionBinding(
     string Capability,
-    DateTime NotAfterUtc, int TimeoutSeconds,
+    DateTime AdmittedAtUtc, DateTime NotAfterUtc, int TimeoutSeconds,
     Guid InvocationId, Guid InvocationConcurrencyToken,
     Guid ExecutionId, Guid AttemptId, Guid RunnerInstanceId,
     Guid ActorOrganizationId, Guid TargetOrganizationId, Guid? AssessmentId,
@@ -25,3 +25,7 @@ public sealed record WebRunnerDownloadExecutionBinding(
     WebRunnerDownloadDeclaration Declaration,
     IReadOnlyList<string> AllowedHosts,
     string BindingFingerprint);
+
+/// <summary>Verified bytes remain separate from durable workflow JSON and confer no storage authority.</summary>
+public sealed record WebRunnerDownloadCapture(
+    WebRunnerDownloadExecutionBinding Binding, DateTime ObservedAtUtc, WebRunnerCapturedFile File);

@@ -536,6 +536,11 @@ public static class ArtimationWorkflowActionCatalog
         actions.Add(ReadyBrowser("browser.wait-load", "Wait for Page Load",
             ArtimationWorkflowActionRiskClassifications.ReadOnly,
             Inputs(Text("state", false, 32)), NoOutputs()));
+        actions.Add(ReadyBrowser("browser.download", "Download HTTPS Link File",
+            ArtimationWorkflowActionRiskClassifications.GovernedExecution,
+            Inputs(Text("selector", true, 2000), Text("fileName", true, 200),
+                Text("contentType", true, 161), Integer("maxBytes", true, 1, 33554432)),
+            Outputs(Output("file", ArtimationWorkflowActionValueTypes.File, true))));
         // --------------------------------------------------------
         // Required future Browser actions.
         //
@@ -549,7 +554,6 @@ public static class ArtimationWorkflowActionCatalog
             var browserAction in
             new[]
             {
-                ("browser.download", "Download"),
                 ("browser.upload", "Approved Upload"),
                 ("browser.paginate", "Pagination")
             })

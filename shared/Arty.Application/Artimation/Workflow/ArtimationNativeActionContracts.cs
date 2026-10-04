@@ -36,7 +36,8 @@ public sealed record ArtimationNativeActionResult(
     bool Succeeded,
     string OutputsJson,
     string? FailureCode,
-    string? FailureMessage);
+    string? FailureMessage,
+    WebRunnerDownloadCapture? DownloadCapture = null);
 
 public static class ArtimationNativeActionFailureCodes
 {

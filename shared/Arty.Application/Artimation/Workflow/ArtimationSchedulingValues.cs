@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Arty.Application.Artimation.Web;
 
 namespace Arty.Application.Artimation.Workflow;
 
@@ -169,6 +170,8 @@ internal sealed class ArtimationSchedulingValues
             }
             inputs.Add(input.Name, value);
         }
-        return ArtimationInvocationRules.CanonicalObject(JsonSerializer.Serialize(inputs), maximumBytes);
+        var json = ArtimationInvocationRules.CanonicalObject(JsonSerializer.Serialize(inputs), maximumBytes);
+        if (descriptor.ActionType == "browser.download") _ = WebRunnerDownloadRules.ParseInputs(json);
+        return json;
     }
 }

@@ -48,7 +48,7 @@ public sealed class ArtimationWebDownloadRuntimeBinder
         var policy = WebRunnerDownloadRules.ParsePolicy(draft.MetadataJson);
         WebRunnerDownloadRules.ValidateDeclaration(policy, declaration);
         var binding = new WebRunnerDownloadExecutionBinding(WebRunnerDownloadRules.Capability,
-            request.NotAfterUtc, request.TimeoutSeconds,
+            DateTime.UtcNow, request.NotAfterUtc, request.TimeoutSeconds,
             request.InvocationId, request.InvocationConcurrencyToken, request.ExecutionId, request.AttemptId,
             request.RunnerInstanceId, request.ActorOrganizationId, request.TargetOrganizationId, request.AssessmentId,
             request.ArtimationDefinitionId, request.ArtimationVersionId,

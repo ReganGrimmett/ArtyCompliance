@@ -104,6 +104,7 @@ public sealed class ArtimationSchedulingModel
                         "Binary outputs require the canonical evidence manifest adapter.");
                 }
                 WebRunnerInteractionRules.ValidatePublicationChoices(descriptor.ActionType, c);
+                WebRunnerDownloadRules.ValidatePublicationChoices(descriptor.ActionType, c);
                 if (descriptor.ActionType == "script.powershell")
                     _ = ArtimationPowerShellActionBindingRules.ParseWorkflowNode(c);
                 // Copy catalog collections to avoid caller mutation through IReadOnlyList.

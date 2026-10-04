@@ -27,6 +27,28 @@ public static class WebRunnerDownloadRules
         return new(selector, fileName, contentType, bytes);
     }
 
+    public static void ValidatePublicationChoices(string actionType, JsonElement node)
+    {
+        if (actionType != "browser.download") return;
+        var authorityFields = new[] { "targetOrganizationId", "connectionId", "connectionVersionId",
+            "allowedHosts", "credentialReference", "headers", "url", "method", "body", "outputPath" };
+        if (node.EnumerateObject().Any(property => authorityFields.Contains(property.Name, StringComparer.Ordinal)))
+            throw Invalid("declaration_invalid");
+        foreach (var name in new[] { "selector", "fileName", "contentType", "maxBytes" })
+        {
+            if (!node.TryGetProperty(name, out var value)) continue; // descriptor checks required values
+            if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty("$ref", out _)) continue;
+            if (value.ValueKind == JsonValueKind.String && value.GetString()!.StartsWith("{{", StringComparison.Ordinal)) continue;
+            if (name == "fileName")
+            {
+                if (value.ValueKind != JsonValueKind.String) throw Invalid("declaration_invalid");
+                ValidateFileName(value.GetString()!);
+            }
+            if (name == "contentType" &&
+                (value.ValueKind != JsonValueKind.String || !MimePattern.IsMatch(value.GetString()!)))
+                throw Invalid("declaration_invalid");
+        }
+    }
     public static WebRunnerDownloadPolicy ParsePolicy(string metadataJson)
     {
         using var document = Document(metadataJson, 65536);
@@ -79,7 +101,9 @@ public static class WebRunnerDownloadRules
     public static void ValidateBinding(WebRunnerDownloadExecutionBinding binding, ArtimationNativeActionRequest request)
     {
         var declaration = ParseInputs(request.InputsJson);
-        if (binding.NotAfterUtc != request.NotAfterUtc || binding.TimeoutSeconds != request.TimeoutSeconds ||
+        if (binding.AdmittedAtUtc.Kind != DateTimeKind.Utc || binding.AdmittedAtUtc > binding.NotAfterUtc ||
+            binding.AdmittedAtUtc > DateTime.UtcNow.AddSeconds(5) ||
+            binding.NotAfterUtc != request.NotAfterUtc || binding.TimeoutSeconds != request.TimeoutSeconds ||
             request.NotAfterUtc.Kind != DateTimeKind.Utc || request.TimeoutSeconds is < 1 or > 600 ||
             request.AssessmentId == Guid.Empty || request.AllowedFileRoots.Count != 0 || request.AllowedRegistryRoots.Count != 0 ||
             request.PowerShell is not null ||
