@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Arty.Api.Data.Tenant.Artimation;
 using Arty.Api.Services.ComplianceOperations.Microsoft;
 using Arty.Application.ComplianceOperations;
 using Microsoft.EntityFrameworkCore;
@@ -29,7 +30,7 @@ public static class
         Guid targetOrganizationId,
         string sectionKey,
         string normalizedConfigurationJson,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, IArtimationConnectionExecutionAuthority? connectionAuthority = null)
     {
         ArgumentNullException.ThrowIfNull(
             db);
@@ -107,7 +108,7 @@ public static class
                 Deserialize<
                     ComplianceDataSourcesConfiguration>(
                         normalizedConfigurationJson),
-                cancellationToken);
+                cancellationToken, connectionAuthority);
         }
     }
 
@@ -262,10 +263,10 @@ public static class
         TenantDbContext db,
         Guid targetOrganizationId,
         ComplianceDataSourcesConfiguration value,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, IArtimationConnectionExecutionAuthority? connectionAuthority)
     {
         var microsoftResolver =
-            new ComplianceMicrosoftConnectionTenantService();
+            new ComplianceMicrosoftConnectionTenantService(connectionAuthority);
 
         var defenderResolver =
             new ComplianceDefenderConnectionTenantService();
@@ -325,7 +326,7 @@ public static class
                             cancellationToken);
                 }
             }
-            catch (ComplianceMicrosoftRuntimeException exception)
+            catch (ComplianceMicrosoftRuntimeException exception) when (exception.StatusCode != 503)
             {
                 throw new
                     ComplianceOperationsSettingsTenantReferenceException(

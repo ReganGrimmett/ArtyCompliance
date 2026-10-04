@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Arty.Api.Data.Tenant.Entities;
@@ -30,11 +31,14 @@ public sealed class ArtimationScriptTestRunTenantService
     private readonly IArtimationScriptContentProtector
         _protector;
 
+    private readonly IArtimationConnectionExecutionAuthority _connectionAuthority;
+
     public ArtimationScriptTestRunTenantService(
         ArtimationRunnerRegistryService runnerRegistry,
         ArtimationRunnerCapacityLeaseService capacityLeases,
         ISecretReferenceResolver secretResolver,
-        IArtimationScriptContentProtector protector)
+        IArtimationScriptContentProtector protector,
+        IArtimationConnectionExecutionAuthority? connectionAuthority = null)
     {
         _runnerRegistry =
             runnerRegistry ??
@@ -55,6 +59,8 @@ public sealed class ArtimationScriptTestRunTenantService
             protector ??
             throw new ArgumentNullException(
                 nameof(protector));
+
+        _connectionAuthority = connectionAuthority ?? ArtimationConnectionExecutionAuthorityUnavailable.Instance;
     }
 
     public async Task<ArtimationScriptTestRunState>
@@ -160,9 +166,9 @@ public sealed class ArtimationScriptTestRunTenantService
                 ConnectionVersionId =
                     command.ConnectionVersionId,
                 ConnectionFingerprint =
-                    connectionVersion.Fingerprint,
+                    connectionVersion.Descriptor.Fingerprint,
                 CloudEnvironment =
-                    connectionVersion.CloudEnvironment,
+                    connectionVersion.Draft.CloudEnvironment,
                 DraftFingerprint =
                     draft.DraftFingerprint,
                 ContentSha256 =
@@ -332,7 +338,7 @@ public sealed class ArtimationScriptTestRunTenantService
             DateTime.UtcNow;
 
         var candidates =
-            await db.Set<ArtimationScriptTestRun>()
+            await db.Set<ArtimationScriptTestRun>().AsNoTracking()
                 .Where(
                     value =>
                         value.TargetOrganizationId ==
@@ -344,11 +350,16 @@ public sealed class ArtimationScriptTestRunTenantService
                     value =>
                         value.CreatedAtUtc)
                 .Take(20)
+                .Select(value => value.Id)
                 .ToArrayAsync(
                     cancellationToken);
 
-        foreach (var run in candidates)
+        foreach (var candidateId in candidates)
         {
+            var run = await db.Set<ArtimationScriptTestRun>().SingleOrDefaultAsync(value =>
+                value.Id == candidateId && value.TargetOrganizationId == command.TargetOrganizationId &&
+                value.State == ArtimationScriptTestRunStates.Queued, cancellationToken);
+            if (run is null) continue;
             var actor =
                 Actor(run);
 
@@ -388,7 +399,7 @@ public sealed class ArtimationScriptTestRunTenantService
                 continue;
             }
 
-            ArtimationConnectionVersion
+            ArtimationConnectionRuntimeState
                 connectionVersion;
 
             try
@@ -403,7 +414,7 @@ public sealed class ArtimationScriptTestRunTenantService
 
                 if (
                     !string.Equals(
-                        connectionVersion.Fingerprint,
+                        connectionVersion.Descriptor.Fingerprint,
                         run.ConnectionFingerprint,
                         StringComparison.Ordinal))
                 {
@@ -415,7 +426,7 @@ public sealed class ArtimationScriptTestRunTenantService
                 EnsureNetworkOnly(
                     connectionVersion);
             }
-            catch (ArtimationScriptTestRunException)
+            catch (ArtimationScriptTestRunException exception) when (exception.StatusCode != 503)
             {
                 await FailWithoutSnapshotAsync(
                     db,
@@ -450,10 +461,18 @@ public sealed class ArtimationScriptTestRunTenantService
                         run.ParametersJson,
                         draft.Draft.Parameters);
 
-            var environment =
-                await ResolveCredentialAsync(
-                    connectionVersion,
-                    cancellationToken);
+            try
+            {
+                connectionVersion = await LoadExecutableConnectionAsync(db, run.TargetOrganizationId,
+                    run.ConnectionId, run.ConnectionVersionId, cancellationToken, run.ConnectionFingerprint);
+            }
+            catch (ArtimationScriptTestRunException exception) when (exception.StatusCode != 503)
+            {
+                await FailWithoutSnapshotAsync(db, run, actor,
+                    "artimation.script.test.connection_stale", cancellationToken);
+                continue;
+            }
+            var environment = await ResolveCredentialAsync(connectionVersion, cancellationToken);
 
             var attemptId =
                 Guid.NewGuid();
@@ -465,90 +484,151 @@ public sealed class ArtimationScriptTestRunTenantService
                 now.Add(
                     LeaseDuration);
 
-            var capacity =
-                await _capacityLeases
-                    .TryAcquireAsync(
-                        runner.RunnerInstanceId,
-                        runner.ConcurrencyToken,
-                        run.TargetOrganizationId,
-                        run.Id,
-                        attemptId,
-                        leaseToken,
-                        leaseExpiresAtUtc,
+            ArtimationConnectionAuthorityLease connectionLease;
+            try
+            {
+                // Credential I/O happens before this fence. Revocation during that await must
+                // prevent claim mutation, and the source fences stay held through tenant commit.
+                connectionLease = await AcquireExecutableConnectionAsync(db, run.TargetOrganizationId,
+                    run.ConnectionId, run.ConnectionVersionId, run.ConnectionFingerprint, cancellationToken);
+            }
+            catch (ArtimationScriptTestRunException exception) when (exception.StatusCode != 503)
+            {
+                run = await db.Set<ArtimationScriptTestRun>().SingleOrDefaultAsync(value =>
+                    value.Id == candidateId && value.TargetOrganizationId == command.TargetOrganizationId &&
+                    value.State == ArtimationScriptTestRunStates.Queued, cancellationToken);
+                if (run is not null)
+                    await FailWithoutSnapshotAsync(db, run, actor, "artimation.script.test.connection_stale", cancellationToken);
+                continue;
+            }
+            await using (connectionLease)
+            {
+                connectionVersion = connectionLease.State;
+                EnsureNetworkOnly(connectionVersion);
+                var capacity =
+                    await _capacityLeases
+                        .TryAcquireAsync(
+                            runner.RunnerInstanceId,
+                            runner.ConcurrencyToken,
+                            run.TargetOrganizationId,
+                            run.Id,
+                            attemptId,
+                            leaseToken,
+                            leaseExpiresAtUtc,
+                            cancellationToken);
+
+                if (capacity is null)
+                {
+                    continue;
+                }
+
+                run.RunnerInstanceId =
+                    runner.RunnerInstanceId;
+
+                run.TargetMachineId =
+                    command.TargetMachineId;
+
+                run.AttemptId =
+                    attemptId;
+
+                run.RunnerApplicationVersion =
+                    runner.ApplicationVersion;
+
+                run.RunnerBuildSha256 =
+                    runner.BuildSha256;
+
+                run.LeaseToken =
+                    leaseToken;
+
+                run.LeaseExpiresAtUtc =
+                    leaseExpiresAtUtc;
+
+                run.StartedAtUtc =
+                    now;
+
+                run.State =
+                    ArtimationScriptTestRunStates.Running;
+
+                run.ConcurrencyToken =
+                    Guid.NewGuid();
+
+                try
+                {
+                    await new ArtimationScriptTenantService(
+                            db,
+                            _protector)
+                        .AddTestRunAuditAsync(
+                            run.ScriptDefinitionId,
+                            actor,
+                            "artimation.script.test_run_claimed",
+                            new
+                            {
+                                TestRunId =
+                                    run.Id,
+                                run.ExecutionId,
+                                run.RunnerInstanceId,
+                                run.TargetMachineId,
+                                run.AttemptId,
+                                run.RunnerApplicationVersion,
+                                run.RunnerBuildSha256,
+                                run.LeaseExpiresAtUtc
+                            },
+                            cancellationToken);
+
+                    await SaveAsync(db, cancellationToken);
+                    await connectionLease.CommitAsync(cancellationToken);
+                }
+                catch (ArtimationConnectionAuthorityUnavailableException)
+                {
+                    await ReleaseCapacityBestEffortAsync(run, "script_test.claim.authority_commit_unavailable", cancellationToken);
+                    throw ServiceUnavailable("artimation.script.test_run.connection_authority_unavailable",
+                        "Approved target Connection source authority is unavailable for governed Script testing.");
+                }
+                catch
+                {
+                    await ReleaseCapacityBestEffortAsync(
+                        run,
+                        "script_test.claim.persistence_failed",
                         cancellationToken);
 
-            if (capacity is null)
+                    throw;
+                }
+
+            }
+            var committedClaim = new UnhandedClaimIdentity(
+                run.Id, run.ExecutionId, run.TargetOrganizationId, runner.RunnerInstanceId,
+                attemptId, leaseToken, run.ConcurrencyToken);
+            try
             {
+                connectionVersion = await LoadExecutableConnectionAsync(db, run.TargetOrganizationId,
+                    run.ConnectionId, run.ConnectionVersionId, cancellationToken, run.ConnectionFingerprint);
+            }
+            catch (ArtimationScriptTestRunException exception) when (exception.StatusCode != 503)
+            {
+                try
+                {
+                    await FailWithoutSnapshotAsync(db, run, actor,
+                        "artimation.script.test.connection_stale", cancellationToken);
+                }
+                finally
+                {
+                    await ReleaseCapacityBestEffortAsync(run,
+                        "script_test.connection_stale_before_handoff", cancellationToken);
+                }
                 continue;
             }
 
-            run.RunnerInstanceId =
-                runner.RunnerInstanceId;
-
-            run.TargetMachineId =
-                command.TargetMachineId;
-
-            run.AttemptId =
-                attemptId;
-
-            run.RunnerApplicationVersion =
-                runner.ApplicationVersion;
-
-            run.RunnerBuildSha256 =
-                runner.BuildSha256;
-
-            run.LeaseToken =
-                leaseToken;
-
-            run.LeaseExpiresAtUtc =
-                leaseExpiresAtUtc;
-
-            run.StartedAtUtc =
-                now;
-
-            run.State =
-                ArtimationScriptTestRunStates.Running;
-
-            run.ConcurrencyToken =
-                Guid.NewGuid();
-
-            try
+            catch (ArtimationScriptTestRunException exception) when (exception.StatusCode == 503)
             {
-                await new ArtimationScriptTenantService(
-                        db,
-                        _protector)
-                    .AddTestRunAuditAsync(
-                        run.ScriptDefinitionId,
-                        actor,
-                        "artimation.script.test_run_claimed",
-                        new
-                        {
-                            TestRunId =
-                                run.Id,
-                            run.ExecutionId,
-                            run.RunnerInstanceId,
-                            run.TargetMachineId,
-                            run.AttemptId,
-                            run.RunnerApplicationVersion,
-                            run.RunnerBuildSha256,
-                            run.LeaseExpiresAtUtc
-                        },
-                        cancellationToken);
-
-                await SaveAsync(
-                    db,
-                    cancellationToken);
-            }
-            catch
-            {
-                await ReleaseCapacityBestEffortAsync(
-                    run,
-                    "script_test.claim.persistence_failed",
-                    cancellationToken);
-
+                // No request has left this service. Release the exact old reservation before
+                // making this run claimable again; never clear a concurrent cancellation or settlement.
+                await ReleaseCapacityBestEffortAsync(committedClaim.RunnerInstanceId,
+                    committedClaim.TargetOrganizationId, committedClaim.TestRunId,
+                    committedClaim.AttemptId, committedClaim.LeaseToken,
+                    "script_test.authority_unavailable_before_handoff", cancellationToken);
+                await RequeueUnhandedClaimAsync(db, run, committedClaim, actor, cancellationToken);
                 throw;
             }
-
             var bytes =
                 Encoding.UTF8.GetBytes(
                     draft.Draft.Content);
@@ -577,10 +657,7 @@ public sealed class ArtimationScriptTestRunTenantService
                     draft.Draft.RequiredModules,
                     draft.Draft.RequiredRunnerCapabilities,
                     environment,
-                    ArtimationGovernanceRules
-                        .DeserializeStringArray(
-                            connectionVersion
-                                .ApprovedHostsJson),
+                    connectionVersion.Draft.ApprovedHosts,
                     run.TimeoutSeconds);
 
             return new(
@@ -761,7 +838,7 @@ public sealed class ArtimationScriptTestRunTenantService
 
         if (
             !string.Equals(
-                connectionVersion.Fingerprint,
+                connectionVersion.Descriptor.Fingerprint,
                 run.ConnectionFingerprint,
                 StringComparison.Ordinal))
         {
@@ -1171,6 +1248,83 @@ public sealed class ArtimationScriptTestRunTenantService
         return recovered;
     }
 
+    private sealed record UnhandedClaimIdentity(
+        Guid TestRunId,
+        Guid ExecutionId,
+        Guid TargetOrganizationId,
+        Guid RunnerInstanceId,
+        Guid AttemptId,
+        Guid LeaseToken,
+        Guid ConcurrencyToken);
+
+    private async Task RequeueUnhandedClaimAsync(
+        TenantDbContext db,
+        ArtimationScriptTestRun run,
+        UnhandedClaimIdentity claim,
+        ArtimationActorContext actor,
+        CancellationToken cancellationToken)
+    {
+        // Cleanup owns only its single SaveChanges transaction. A caller transaction cannot
+        // be treated as a committed claim, or have its unrelated work committed here.
+        if (db.Database.CurrentTransaction is not null) return;
+
+        var entry = db.Entry(run);
+        await entry.ReloadAsync(cancellationToken);
+        if (entry.State == EntityState.Detached ||
+            run.Id != claim.TestRunId || run.ExecutionId != claim.ExecutionId ||
+            run.TargetOrganizationId != claim.TargetOrganizationId ||
+            run.RunnerInstanceId != claim.RunnerInstanceId || run.AttemptId != claim.AttemptId ||
+            run.LeaseToken != claim.LeaseToken || run.ConcurrencyToken != claim.ConcurrencyToken ||
+            run.State != ArtimationScriptTestRunStates.Running ||
+            run.CancellationRequestedAtUtc.HasValue || run.CompletedAtUtc.HasValue ||
+            run.TestSnapshotId.HasValue || run.FailureCode is not null)
+        {
+            return;
+        }
+
+        await new ArtimationScriptTenantService(db, _protector).AddTestRunAuditAsync(
+            run.ScriptDefinitionId, actor, "artimation.script.test_run_claim_requeued",
+            new
+            {
+                TestRunId = run.Id,
+                run.ExecutionId,
+                run.TargetOrganizationId,
+                run.RunnerInstanceId,
+                run.TargetMachineId,
+                run.AttemptId,
+                run.RunnerApplicationVersion,
+                run.RunnerBuildSha256,
+                run.StartedAtUtc,
+                run.LeaseExpiresAtUtc,
+                LeaseTokenFingerprint = Convert.ToHexString(
+                    SHA256.HashData(claim.LeaseToken.ToByteArray())).ToLowerInvariant(),
+                Reason = "artimation.script.test_run.connection_authority_unavailable"
+            }, cancellationToken);
+
+        run.State = ArtimationScriptTestRunStates.Queued;
+        run.RunnerInstanceId = null;
+        run.TargetMachineId = null;
+        run.AttemptId = null;
+        run.RunnerApplicationVersion = null;
+        run.RunnerBuildSha256 = null;
+        run.LeaseToken = null;
+        run.LeaseExpiresAtUtc = null;
+        run.StartedAtUtc = null;
+        run.ConcurrencyToken = Guid.NewGuid();
+        try
+        {
+            // The run reset and old-attempt receipt are one atomic save. The original token
+            // still fences a cancellation/settlement that wins after the fresh reload.
+            await SaveAsync(db, cancellationToken);
+        }
+        catch (ArtimationScriptTestRunException exception)
+            when (exception.Code == "artimation.script.test_run.concurrency")
+        {
+            // SaveAsync cleared the staged receipt and reset. Preserve the winning state and
+            // the original retryable authority response instead of masking it with a conflict.
+        }
+    }
+
     private async Task FailWithoutSnapshotAsync(
         TenantDbContext db,
         ArtimationScriptTestRun run,
@@ -1214,99 +1368,72 @@ public sealed class ArtimationScriptTestRunTenantService
             cancellationToken);
     }
 
-    private async Task<
-        ArtimationConnectionVersion>
-        LoadExecutableConnectionAsync(
-            TenantDbContext db,
-            Guid targetOrganizationId,
-            Guid connectionId,
-            Guid connectionVersionId,
-            CancellationToken cancellationToken)
+    private async Task<ArtimationConnectionRuntimeState> LoadExecutableConnectionAsync(
+        TenantDbContext db, Guid targetOrganizationId, Guid connectionId, Guid connectionVersionId,
+        CancellationToken cancellationToken, string? expectedFingerprint = null)
     {
-        var version =
-            await db.ArtimationConnectionVersions
-                .AsNoTracking()
-                .Include(
-                    value =>
-                        value.Connection)
-                .SingleOrDefaultAsync(
-                    value =>
-                        value.Id ==
-                            connectionVersionId &&
-                        value.ArtimationConnectionId ==
-                            connectionId,
-                    cancellationToken);
-
-        if (
-            version is null ||
-            version.Connection is null)
+        try
+        {
+            return await _connectionAuthority.RequireAsync(db, targetOrganizationId,
+                connectionId, connectionVersionId, expectedFingerprint, cancellationToken);
+        }
+        catch (ArtimationConnectionAuthorityUnavailableException)
+        {
+            throw ServiceUnavailable("artimation.script.test_run.connection_authority_unavailable",
+                "Approved target Connection source authority is unavailable for governed Script testing.");
+        }
+        catch (ArtimationNotFoundException)
         {
             throw NotFoundConnection();
         }
-
-        if (
-            version.Connection
-                .TargetOrganizationId !=
-                    targetOrganizationId ||
-            !string.Equals(
-                version.Connection.Status,
-                ArtimationConnectionStatuses.Active,
-                StringComparison.Ordinal) ||
-            version.Connection
-                .CurrentPublishedVersionNumber !=
-                    version.VersionNumber)
+        catch (ArtimationPolicyException exception)
         {
-            throw Conflict(
-                "artimation.script.test_run.connection_inactive",
-                "Only the current active target Connection Version may authorize a governed Script test.");
+            throw Conflict(exception.Code == "artimation.connection.fingerprint.invalid"
+                    ? "artimation.script.test_run.connection_invalid"
+                    : "artimation.script.test_run.connection_inactive",
+                "Only a verified current active target Connection and live source authority may authorize a governed Script test.");
         }
-
-        if (
-            !ArtimationGovernanceRules
-                .IsSha256(
-                    version.Fingerprint))
-        {
-            throw Conflict(
-                "artimation.script.test_run.connection_invalid",
-                "The governed Script test Connection Version fingerprint is invalid.");
-        }
-
-        return version;
     }
 
-    private static void EnsureNetworkOnly(
-        ArtimationConnectionVersion version)
+    private async Task<ArtimationConnectionAuthorityLease> AcquireExecutableConnectionAsync(
+        TenantDbContext db, Guid targetOrganizationId, Guid connectionId, Guid connectionVersionId,
+        string expectedFingerprint, CancellationToken cancellationToken)
     {
-        var fileRoots =
-            ArtimationGovernanceRules
-                .DeserializeStringArray(
-                    version.ApprovedFileRootsJson);
-
-        var registryRoots =
-            ArtimationGovernanceRules
-                .DeserializeStringArray(
-                    version.ApprovedRegistryRootsJson);
-
-        if (
-            fileRoots.Count != 0 ||
-            registryRoots.Count != 0)
+        try
         {
-            throw Conflict(
-                "artimation.script.test_run.local_resource_isolation_unavailable",
+            return await _connectionAuthority.AcquireAsync(db, targetOrganizationId,
+                connectionId, connectionVersionId, expectedFingerprint, cancellationToken);
+        }
+        catch (ArtimationConnectionAuthorityUnavailableException)
+        {
+            throw ServiceUnavailable("artimation.script.test_run.connection_authority_unavailable",
+                "Approved target Connection source authority is unavailable for governed Script testing.");
+        }
+        catch (ArtimationNotFoundException) { throw NotFoundConnection(); }
+        catch (ArtimationPolicyException)
+        {
+            throw Conflict("artimation.script.test_run.connection_inactive",
+                "Only a verified current active target Connection and live source authority may authorize a governed Script test.");
+        }
+    }
+    private static void EnsureNetworkOnly(ArtimationConnectionRuntimeState version)
+    {
+        if (version.Draft.ApprovedFileRoots.Count != 0 || version.Draft.ApprovedRegistryRoots.Count != 0)
+        {
+            throw Conflict("artimation.script.test_run.local_resource_isolation_unavailable",
                 "Governed PowerShell Script tests currently permit network/cloud collection only; local file and registry roots require a stronger isolation boundary.");
         }
     }
-
     private async Task<
         IReadOnlyList<
             WindowsPowerShellEnvironmentVariable>>
         ResolveCredentialAsync(
-            ArtimationConnectionVersion version,
+            ArtimationConnectionRuntimeState version,
             CancellationToken cancellationToken)
     {
         if (
             string.IsNullOrWhiteSpace(
-                version.CredentialReference))
+                version.Draft.CredentialReference))
         {
             return Array.Empty<
                 WindowsPowerShellEnvironmentVariable>();
@@ -1318,7 +1445,7 @@ public sealed class ArtimationScriptTestRunTenantService
         {
             value =
                 await _secretResolver.ResolveAsync(
-                    version.CredentialReference,
+                    version.Draft.CredentialReference,
                     cancellationToken);
         }
         catch (SecretReferenceResolutionException)
@@ -1394,14 +1521,28 @@ public sealed class ArtimationScriptTestRunTenantService
             return;
         }
 
+        await ReleaseCapacityBestEffortAsync(run.RunnerInstanceId.Value,
+            run.TargetOrganizationId, run.Id, run.AttemptId.Value, run.LeaseToken.Value,
+            reason, cancellationToken);
+    }
+
+    private async Task ReleaseCapacityBestEffortAsync(
+        Guid runnerInstanceId,
+        Guid targetOrganizationId,
+        Guid testRunId,
+        Guid attemptId,
+        Guid leaseToken,
+        string reason,
+        CancellationToken cancellationToken)
+    {
         try
         {
             await _capacityLeases.ReleaseAsync(
-                run.RunnerInstanceId.Value,
-                run.TargetOrganizationId,
-                run.Id,
-                run.AttemptId.Value,
-                run.LeaseToken.Value,
+                runnerInstanceId,
+                targetOrganizationId,
+                testRunId,
+                attemptId,
+                leaseToken,
                 reason,
                 cancellationToken);
         }

@@ -324,7 +324,7 @@ public sealed partial class ArtimationScriptTenantService
                 ValidatedByUserId =
                     RequireUser(command.Actor),
                 ValidatedAtUtc =
-                    DateTime.UtcNow
+                    SnapshotTimestampUtc()
             };
 
         snapshot.SnapshotFingerprint =
@@ -464,7 +464,7 @@ public sealed partial class ArtimationScriptTenantService
                 TestedByUserId =
                     RequireUser(command.Actor),
                 TestedAtUtc =
-                    DateTime.UtcNow
+                    SnapshotTimestampUtc()
             };
 
         snapshot.SnapshotFingerprint =
@@ -1504,6 +1504,14 @@ public sealed partial class ArtimationScriptTenantService
             JsonSerializer.Serialize(
                 value,
                 JsonOptions));
+    }
+
+    private static DateTime SnapshotTimestampUtc()
+    {
+        // PostgreSQL timestamps retain microseconds. Normalize before sealing so
+        // the exact immutable timestamp and fingerprint survive a fresh reload.
+        var value = DateTime.UtcNow;
+        return new DateTime(value.Ticks - value.Ticks % 10, DateTimeKind.Utc);
     }
 
     private static string ValidationSnapshotFingerprint(

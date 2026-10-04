@@ -13,10 +13,20 @@ public sealed class ArtimationExecutionBindingTenantService
             new(JsonSerializerDefaults.Web);
 
     private readonly TenantDbContext _db;
+    private readonly IArtimationConnectionExecutionAuthority _connectionAuthority;
 
     public ArtimationExecutionBindingTenantService(
         TenantDbContext db)
+        : this(db, ArtimationConnectionExecutionAuthorityUnavailable.Instance)
     {
+    }
+
+    public ArtimationExecutionBindingTenantService(
+        TenantDbContext db,
+        IArtimationConnectionExecutionAuthority connectionAuthority)
+    {
+        _connectionAuthority = connectionAuthority ??
+            throw new ArgumentNullException(nameof(connectionAuthority));
         _db =
             db ??
             throw new ArgumentNullException(
@@ -147,6 +157,15 @@ public sealed class ArtimationExecutionBindingTenantService
                 "artimation.binding.cloud_unsupported",
                 "Artimation recipe does not support the connection cloud environment.");
         }
+
+        await using var connectionAuthority =
+            await _connectionAuthority.AcquireAsync(
+                _db,
+                command.TargetOrganizationId,
+                command.ConnectionId,
+                command.ConnectionVersionId,
+                connectionVersion.Fingerprint,
+                cancellationToken);
 
         var connectionHosts =
             ArtimationGovernanceRules
@@ -357,6 +376,7 @@ public sealed class ArtimationExecutionBindingTenantService
                     bindingFingerprint,
                     StringComparison.Ordinal))
             {
+                await connectionAuthority.CommitAsync(cancellationToken);
                 return State(existing);
             }
 
@@ -499,6 +519,7 @@ public sealed class ArtimationExecutionBindingTenantService
 
         await _db.SaveChangesAsync(
             cancellationToken);
+        await connectionAuthority.CommitAsync(cancellationToken);
 
         return State(binding);
     }

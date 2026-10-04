@@ -9,6 +9,19 @@ namespace Arty.Api.Data.Tenant.Artimation;
 
 public sealed class ArtimationJobTenantService
 {
+    private readonly IArtimationConnectionExecutionAuthority _connectionAuthority;
+
+    public ArtimationJobTenantService()
+        : this(ArtimationConnectionExecutionAuthorityUnavailable.Instance)
+    {
+    }
+
+    public ArtimationJobTenantService(
+        IArtimationConnectionExecutionAuthority connectionAuthority)
+    {
+        _connectionAuthority = connectionAuthority ??
+            throw new ArgumentNullException(nameof(connectionAuthority));
+    }
     public async Task<ArtimationJobState>
         CreateAsync(
             TenantDbContext db,
@@ -81,6 +94,15 @@ public sealed class ArtimationJobTenantService
                 "The bound Artimation Connection is no longer current and active.");
         }
 
+        await using var connectionAuthority =
+            await _connectionAuthority.AcquireAsync(
+                db,
+                targetOrganizationId,
+                binding.ConnectionId,
+                binding.ConnectionVersionId,
+                binding.ConnectionFingerprint,
+                cancellationToken);
+
         ArtimationJobPolicy policy;
 
         string idempotencyKey;
@@ -146,6 +168,7 @@ public sealed class ArtimationJobTenantService
                         ?.RuntimeContextFingerprint,
                     StringComparison.Ordinal))
             {
+                await connectionAuthority.CommitAsync(cancellationToken);
                 return State(existingByKey);
             }
 
@@ -297,6 +320,7 @@ public sealed class ArtimationJobTenantService
         await SaveAsync(
             db,
             cancellationToken);
+        await connectionAuthority.CommitAsync(cancellationToken);
 
         return State(job);
     }

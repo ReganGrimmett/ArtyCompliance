@@ -318,6 +318,19 @@ public static class ArtimationJobEndpoints
                 statusCode:
                     StatusCodes.Status400BadRequest);
         }
+        catch (ArtimationConnectionAuthorityUnavailableException exception)
+        {
+            return Results.Problem(title: exception.Code, detail: exception.Message, statusCode: 503);
+        }
+        catch (ArtimationPolicyException exception)
+        {
+            return Results.Problem(title: exception.Code, detail: exception.Message, statusCode: 409);
+        }
+        catch (ArtimationNotFoundException)
+        {
+            return Results.Problem(title: "artimation.job.connection.not_found",
+                detail: "The pinned Connection is unavailable in this Target Organization.", statusCode: 404);
+        }
         catch (UnauthorizedAccessException exception)
         {
             return Results.Problem(

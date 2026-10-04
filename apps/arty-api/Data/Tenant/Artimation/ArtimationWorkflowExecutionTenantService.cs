@@ -19,6 +19,7 @@ public sealed class ArtimationWorkflowExecutionTenantService
         _journal;
 
     private readonly TimeProvider _clock;
+    private readonly IArtimationConnectionExecutionAuthority _connectionAuthority;
 
     private readonly ArtimationHumanReviewRuntimeTenantService?
         _humanReview;
@@ -55,7 +56,24 @@ public sealed class ArtimationWorkflowExecutionTenantService
         ArtimationHumanReviewRuntimeTenantService? humanReview,
         ArtimationPowerShellRuntimeBinder?
             powerShellRuntimeBinder)
+        : this(
+            journal,
+            clock,
+            humanReview,
+            powerShellRuntimeBinder,
+            ArtimationConnectionExecutionAuthorityUnavailable.Instance)
     {
+    }
+
+    public ArtimationWorkflowExecutionTenantService(
+        ArtimationInvocationJournalTenantService journal,
+        TimeProvider clock,
+        ArtimationHumanReviewRuntimeTenantService? humanReview,
+        ArtimationPowerShellRuntimeBinder? powerShellRuntimeBinder,
+        IArtimationConnectionExecutionAuthority connectionAuthority)
+    {
+        _connectionAuthority = connectionAuthority ??
+            throw new ArgumentNullException(nameof(connectionAuthority));
         _journal =
             journal ??
             throw new ArgumentNullException(
@@ -306,12 +324,35 @@ public sealed class ArtimationWorkflowExecutionTenantService
                     result.FailureMessage),
                 cancellationToken);
 
-        var decision =
-            await PlanAsync(
-                db,
-                targetOrganizationId,
-                lease,
-                cancellationToken);
+        ArtimationScheduleDecision decision;
+        try
+        {
+            decision = await PlanAsync(db, targetOrganizationId, lease, cancellationToken);
+        }
+        catch (ArtimationJobTenantException exception) when (!result.Succeeded &&
+            exception.Code is "artimation.workflow.execution.connection.source_denied" or
+                "artimation.workflow.execution.connection.source_unavailable")
+        {
+            // Failure settlement already committed. A source denial may block further planning,
+            // but must not turn that durable receipt into an apparent failed completion request.
+            // Transient authority outages remain Waiting; neither case admits actions or review.
+            var settledJob = await db.ArtimationJobs.AsNoTracking().SingleOrDefaultAsync(value =>
+                value.Id == lease.JobId && value.TargetOrganizationId == targetOrganizationId, cancellationToken)
+                ?? throw NotFound();
+            if (!ArtimationGovernanceRules.IsSha256(settledJob.ExecutionContractFingerprint))
+                throw Conflict("artimation.workflow.execution.runtime_context.invalid",
+                    "The settled workflow execution contract is invalid.");
+            var activeInvocations = await db.ArtimationActionInvocations.AsNoTracking().CountAsync(value =>
+                value.JobId == lease.JobId && value.State == ArtimationInvocationStates.Running, cancellationToken);
+            var blocked = new ArtimationScheduleDecision(
+                exception.StatusCode == StatusCodes.Status503ServiceUnavailable
+                    ? ArtimationScheduleStates.Waiting : ArtimationScheduleStates.Failed,
+                [], [], "{}", null, exception.Code, settledJob.ExecutionContractFingerprint!)
+            {
+                ActiveInvocationCount = activeInvocations
+            };
+            return new(receipt, blocked);
+        }
 
         decision =
             await SuspendReviewIfRequiredAsync(
@@ -543,6 +584,14 @@ public sealed class ArtimationWorkflowExecutionTenantService
                 "The bound target connection is no longer current and active.");
         }
 
+        await RequireConnectionAuthorityAsync(
+            db,
+            targetOrganizationId,
+            binding.ConnectionId,
+            binding.ConnectionVersionId,
+            binding.ConnectionFingerprint,
+            cancellationToken);
+
         if (
             !job.ExecutablePlanSchemaVersion
                 .HasValue ||
@@ -657,6 +706,27 @@ public sealed class ArtimationWorkflowExecutionTenantService
                         .ApprovedRegistryRootsJson));
     }
 
+    private async Task RequireConnectionAuthorityAsync(
+        TenantDbContext db, Guid targetOrganizationId, Guid connectionId, Guid connectionVersionId,
+        string expectedFingerprint, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _connectionAuthority.RequireAsync(db, targetOrganizationId, connectionId,
+                connectionVersionId, expectedFingerprint, cancellationToken);
+        }
+        catch (ArtimationConnectionAuthorityUnavailableException)
+        {
+            throw new ArtimationJobTenantException(StatusCodes.Status503ServiceUnavailable,
+                "artimation.workflow.execution.connection.source_unavailable",
+                "Approved Connection source authority is temporarily unavailable.");
+        }
+        catch (Exception exception) when (exception is ArtimationNotFoundException or ArtimationPolicyException)
+        {
+            throw Conflict("artimation.workflow.execution.connection.source_denied",
+                "Approved Connection source authority is no longer current for this execution.");
+        }
+    }
     private DateTime UtcNow =>
         _clock.GetUtcNow()
             .UtcDateTime;

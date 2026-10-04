@@ -19,6 +19,8 @@ public sealed class ArtimationDispatcherTenantService
         ArtimationRunnerCapacityLeaseService
         _capacityLeases;
 
+    private readonly IArtimationConnectionExecutionAuthority _connectionAuthority;
+
     public ArtimationDispatcherTenantService(
         ArtimationRunnerRegistryService runnerRegistry)
         : this(
@@ -34,7 +36,20 @@ public sealed class ArtimationDispatcherTenantService
         ArtimationRunnerRegistryService runnerRegistry,
         ArtimationRunnerCapacityLeaseService
             capacityLeases)
+        : this(
+            runnerRegistry,
+            capacityLeases,
+            ArtimationConnectionExecutionAuthorityUnavailable.Instance)
     {
+    }
+
+    public ArtimationDispatcherTenantService(
+        ArtimationRunnerRegistryService runnerRegistry,
+        ArtimationRunnerCapacityLeaseService capacityLeases,
+        IArtimationConnectionExecutionAuthority connectionAuthority)
+    {
+        _connectionAuthority = connectionAuthority ??
+            throw new ArgumentNullException(nameof(connectionAuthority));
         _runnerRegistry =
             runnerRegistry ??
             throw new ArgumentNullException(
@@ -168,6 +183,15 @@ public sealed class ArtimationDispatcherTenantService
                 return null;
             }
 
+            await using var connectionAuthority =
+                await AcquireConnectionAuthorityAsync(
+                    db,
+                    targetOrganizationId,
+                    binding.ConnectionId,
+                    binding.ConnectionVersionId,
+                    binding.ConnectionFingerprint,
+                    cancellationToken);
+
             var previousState =
                 job.State;
 
@@ -254,6 +278,7 @@ public sealed class ArtimationDispatcherTenantService
             {
                 await db.SaveChangesAsync(
                     cancellationToken);
+                await CommitConnectionAuthorityAsync(connectionAuthority, cancellationToken);
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -282,6 +307,26 @@ public sealed class ArtimationDispatcherTenantService
                 return null;
             }
 
+            catch
+            {
+                try
+                {
+                    await ReleaseCapacityBestEffortAsync(
+                        attempt,
+                        targetOrganizationId,
+                        job.Id,
+                        "dispatch.tenant_commit_failed",
+                        CancellationToken.None);
+                }
+                catch
+                {
+                    // The central reservation still has its bounded expiry.
+                    // Preserve the original tenant admission failure.
+                }
+
+                db.ChangeTracker.Clear();
+                throw;
+            }
             return Lease(
                 job,
                 binding,
@@ -382,6 +427,9 @@ public sealed class ArtimationDispatcherTenantService
                 attempt);
         }
 
+        await using var connectionAuthority =
+            await AcquireJobConnectionAsync(db, job, cancellationToken);
+
         var previous =
             job.State;
 
@@ -426,6 +474,7 @@ public sealed class ArtimationDispatcherTenantService
         await SaveDispatchAsync(
             db,
             cancellationToken);
+        await CommitConnectionAuthorityAsync(connectionAuthority, cancellationToken);
 
         return Control(
             job,
@@ -590,6 +639,29 @@ public sealed class ArtimationDispatcherTenantService
                 "A job cannot succeed while an invocation is running or its outcome is unknown.");
         }
 
+        if (!completion.Succeeded)
+            return await CompleteOutcomeAsync(
+                db, job, attempt, runnerInstanceId, completion, now,
+                static _ => Task.CompletedTask, cancellationToken);
+
+        await using var connectionAuthority =
+            await AcquireJobConnectionAsync(db, job, cancellationToken);
+        return await CompleteOutcomeAsync(
+            db, job, attempt, runnerInstanceId, completion, now,
+            async token => await CommitConnectionAuthorityAsync(connectionAuthority, token),
+            cancellationToken);
+    }
+
+    private async Task<ArtimationJobState> CompleteOutcomeAsync(
+        TenantDbContext db,
+        ArtimationJob job,
+        ArtimationJobAttempt attempt,
+        Guid runnerInstanceId,
+        ArtimationAttemptCompletion completion,
+        DateTime now,
+        Func<CancellationToken, Task> commitAuthority,
+        CancellationToken cancellationToken)
+    {
         var previous =
             job.State;
 
@@ -717,7 +789,7 @@ public sealed class ArtimationDispatcherTenantService
         await SaveDispatchAsync(
             db,
             cancellationToken);
-
+        await commitAuthority(cancellationToken);
 
         await ReleaseCapacityBestEffortAsync(
             attempt,
@@ -976,40 +1048,96 @@ public sealed class ArtimationDispatcherTenantService
                         ArtimationAttemptStates.ReviewPending,
                 cancellationToken);
 
-    private static async Task<bool>
-        ConnectionStillExecutableAsync(
-            TenantDbContext db,
-            ArtimationExecutionBinding binding,
-            CancellationToken cancellationToken)
+    private async Task<bool> ConnectionStillExecutableAsync(
+        TenantDbContext db,
+        ArtimationExecutionBinding binding,
+        CancellationToken cancellationToken)
     {
-        var connectionVersion =
-            await db.ArtimationConnectionVersions
-                .AsNoTracking()
-                .Include(value => value.Connection)
-                .SingleOrDefaultAsync(
-                    value =>
-                        value.Id ==
-                            binding.ConnectionVersionId &&
-                        value.ArtimationConnectionId ==
-                            binding.ConnectionId,
-                    cancellationToken);
-
-        return
-            connectionVersion is not null &&
-            connectionVersion.Connection
-                .TargetOrganizationId ==
-                    binding.TargetOrganizationId &&
-            string.Equals(
-                connectionVersion.Connection.Status,
-                ArtimationConnectionStatuses.Active,
-                StringComparison.Ordinal) &&
-            connectionVersion.Connection
-                .CurrentPublishedVersionNumber ==
-                    connectionVersion.VersionNumber &&
-            string.Equals(
-                connectionVersion.Fingerprint,
+        try
+        {
+            await _connectionAuthority.RequireAsync(
+                db,
+                binding.TargetOrganizationId,
+                binding.ConnectionId,
+                binding.ConnectionVersionId,
                 binding.ConnectionFingerprint,
-                StringComparison.Ordinal);
+                cancellationToken);
+            return true;
+        }
+        catch (ArtimationConnectionAuthorityUnavailableException)
+        {
+            // An outage leaves the queued job intact for a later dispatch attempt.
+            throw SourceUnavailable();
+        }
+        catch (ArtimationPolicyException)
+        {
+            return false;
+        }
+        catch (ArtimationNotFoundException)
+        {
+            return false;
+        }
+    }
+
+    private Task<ArtimationConnectionAuthorityLease> AcquireConnectionAuthorityAsync(
+        TenantDbContext db, Guid targetOrganizationId, Guid connectionId, Guid connectionVersionId,
+        string expectedFingerprint, CancellationToken cancellationToken) =>
+        MapConnectionAuthorityAsync(() => _connectionAuthority.AcquireAsync(db, targetOrganizationId,
+            connectionId, connectionVersionId, expectedFingerprint, cancellationToken));
+
+    private static Task CommitConnectionAuthorityAsync(
+        ArtimationConnectionAuthorityLease lease, CancellationToken cancellationToken) =>
+        MapConnectionAuthorityAsync(async () =>
+        {
+            await lease.CommitAsync(cancellationToken);
+            return true;
+        });
+
+    private static async Task<T> MapConnectionAuthorityAsync<T>(Func<Task<T>> operation)
+    {
+        try { return await operation(); }
+        catch (ArtimationConnectionAuthorityUnavailableException) { throw SourceUnavailable(); }
+        catch (Exception exception) when (exception is ArtimationNotFoundException or ArtimationPolicyException)
+        {
+            throw new ArtimationDispatchException(409, "artimation.dispatch.connection.source_denied",
+                "Approved Connection source authority is no longer current for this execution.");
+        }
+    }
+
+    private static ArtimationDispatchException SourceUnavailable() =>
+        new(503, "artimation.dispatch.connection.source_unavailable",
+            "Approved Connection source authority is temporarily unavailable.");
+    private async Task<ArtimationConnectionAuthorityLease> AcquireJobConnectionAsync(
+        TenantDbContext db,
+        ArtimationJob job,
+        CancellationToken cancellationToken)
+    {
+        var binding = await db.ArtimationExecutionBindings.AsNoTracking()
+            .SingleOrDefaultAsync(
+                value => value.Id == job.ExecutionBindingId,
+                cancellationToken);
+        if (binding is null ||
+            binding.TargetOrganizationId != job.TargetOrganizationId ||
+            binding.ExecutionId != job.ExecutionId ||
+            binding.CorrelationId != job.CorrelationId ||
+            binding.AssessmentId != job.AssessmentId ||
+            binding.BindingFingerprint != job.BindingFingerprint ||
+            binding.ExecutablePlanFingerprint != job.ExecutablePlanFingerprint ||
+            binding.ExecutablePlanSchemaVersion != job.ExecutablePlanSchemaVersion ||
+            binding.WorkflowCompatibilityMode != job.WorkflowCompatibilityMode ||
+            binding.RunnerType != job.RunnerType ||
+            binding.CloudEnvironment != job.CloudEnvironment)
+            throw new ArtimationDispatchException(
+                "artimation.dispatch.binding.invalid",
+                "The target job does not match its immutable execution binding.");
+
+        return await AcquireConnectionAuthorityAsync(
+            db,
+            job.TargetOrganizationId,
+            binding.ConnectionId,
+            binding.ConnectionVersionId,
+            binding.ConnectionFingerprint,
+            cancellationToken);
     }
 
     private static async Task

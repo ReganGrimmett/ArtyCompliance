@@ -205,6 +205,7 @@ public static class ComplianceOperationsSettingsEndpoints
             ArtyDbContext controlDb,
             ComplianceOperationsAccessService accessService,
             TenantDbContextResolver resolver,
+            Arty.Api.Data.Tenant.Artimation.IArtimationConnectionExecutionAuthority connectionAuthority,
             HttpContext http,
             CancellationToken cancellationToken)
     {
@@ -215,7 +216,7 @@ public static class ComplianceOperationsSettingsEndpoints
             new ComplianceOperationsSettingsSelectorService(
                 controlDb,
                 accessService,
-                resolver);
+                resolver, connectionAuthority);
 
         return await ExecuteAsync(
             () =>
@@ -287,6 +288,12 @@ public static class ComplianceOperationsSettingsEndpoints
                         ["code"] =
                             exception.Code
                     });
+        }
+        catch (Arty.Api.Services.ComplianceOperations.Microsoft.ComplianceMicrosoftRuntimeException exception)
+        {
+            return Results.Problem(statusCode: exception.StatusCode,
+                title: "Microsoft Connection selection is unavailable.",
+                extensions: new Dictionary<string, object?> { ["code"] = exception.Code });
         }
         catch (
             OrganizationDataAuthorityUnavailableException)

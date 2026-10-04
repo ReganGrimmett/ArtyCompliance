@@ -261,7 +261,7 @@ public sealed partial class ArtimationConnectionTenantService
         name.Contains("enrollment", StringComparison.Ordinal) ||
         name is "authmode" or "token" or "certificate" or "source" or "connection";
 
-    private static ArtimationConnectionVersionDraft ReadVerifiedDraft(
+    internal static ArtimationConnectionVersionDraft ReadVerifiedDraft(
         ArtimationConnection connection,
         ArtimationConnectionVersion version)
     {

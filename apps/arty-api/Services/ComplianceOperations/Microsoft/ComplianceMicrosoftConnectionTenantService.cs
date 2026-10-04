@@ -1,13 +1,21 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Http;
+using Arty.Api.Services.Artimation;
 using Arty.Api.Data.Tenant;
 using System.Text.Json;
 using Arty.Api.Data.Tenant.Artimation;
-using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Services.ComplianceOperations.Microsoft;
 
 public sealed class ComplianceMicrosoftConnectionTenantService
 {
+    private readonly IArtimationConnectionExecutionAuthority _connectionAuthority;
+
+    public ComplianceMicrosoftConnectionTenantService(
+        IArtimationConnectionExecutionAuthority? connectionAuthority = null)
+    {
+        _connectionAuthority = connectionAuthority ?? ArtimationConnectionExecutionAuthorityUnavailable.Instance;
+    }
     private static readonly IReadOnlySet<string>
         SecretBearingMetadataKeys =
             new HashSet<string>(
@@ -45,38 +53,49 @@ public sealed class ComplianceMicrosoftConnectionTenantService
                 "Target Organization, Artimation Connection, and Connection Version identities are required.");
         }
 
-        Arty.Application.Artimation
-            .ArtimationConnectionVersionDescriptor descriptor;
-
+        // Preserve the established explicit denial for a known foreign Connection.
+        // Read only its owner identity; no private configuration can cross this check.
+        var owner = await db.ArtimationConnectionVersions.AsNoTracking()
+            .Where(value => value.Id == connectionVersionId && value.ArtimationConnectionId == connectionId)
+            .Select(value => (Guid?)value.Connection.TargetOrganizationId)
+            .SingleOrDefaultAsync(cancellationToken);
+        if (owner.HasValue && owner.Value != targetOrganizationId)
+            throw Failure(StatusCodes.Status409Conflict, "compliance.microsoft.connection.not_executable",
+                "Configured Microsoft Artimation Connection is not executable for the Target Organization.");
+        ArtimationConnectionRuntimeState runtime;
         try
         {
-            descriptor =
-                await new
-                    ArtimationConnectionTenantService(
-                        db)
-                    .GetExecutableVersionAsync(
-                        connectionId,
-                        connectionVersionId,
-                        targetOrganizationId,
-                        cancellationToken);
+            runtime = await _connectionAuthority.RequireAsync(
+                db, targetOrganizationId, connectionId, connectionVersionId,
+                cancellationToken: cancellationToken);
         }
-        catch (
-            ArtimationNotFoundException)
+        catch (ArtimationNotFoundException)
         {
-            throw Failure(
-                StatusCodes.Status404NotFound,
+            throw Failure(StatusCodes.Status404NotFound,
                 "compliance.microsoft.connection.not_found",
                 "Configured Microsoft Artimation Connection version was not found.");
         }
-        catch (
-            ArtimationPolicyException)
+        catch (ArtimationConnectionAuthorityUnavailableException)
         {
-            throw Failure(
-                StatusCodes.Status409Conflict,
+            throw Failure(StatusCodes.Status503ServiceUnavailable,
+                "compliance.microsoft.connection.authority_unavailable",
+                "Approved Microsoft Connection source authority is unavailable.");
+        }
+        catch (ArtimationPolicyException)
+        {
+            throw Failure(StatusCodes.Status409Conflict,
                 "compliance.microsoft.connection.not_executable",
                 "Configured Microsoft Artimation Connection version is not executable for the Target Organization.");
         }
 
+        return FromRuntime(runtime);
+    }
+
+    public static ComplianceMicrosoftResolvedConnection FromRuntime(
+        ArtimationConnectionRuntimeState runtime)
+    {
+        ArgumentNullException.ThrowIfNull(runtime);
+        var descriptor = runtime.Descriptor;
         if (
             !string.Equals(
                 descriptor.ServiceType,
@@ -103,30 +122,10 @@ public sealed class ComplianceMicrosoftConnectionTenantService
                 "Compliance Microsoft collection currently requires ApplicationOAuth.");
         }
 
-        var persisted =
-            await db
-                .ArtimationConnectionVersions
-                .AsNoTracking()
-                .SingleOrDefaultAsync(
-                    value =>
-                        value.Id ==
-                            connectionVersionId &&
-                        value.ArtimationConnectionId ==
-                            connectionId,
-                    cancellationToken);
-
-        if (persisted is null)
-        {
-            throw Failure(
-                StatusCodes.Status404NotFound,
-                "compliance.microsoft.connection.not_found",
-                "Configured Microsoft Artimation Connection version was not found.");
-        }
-
         if (
             string.IsNullOrWhiteSpace(
-                persisted.CredentialReference) ||
-            !persisted.CredentialReference
+                runtime.Draft.CredentialReference) ||
+            !runtime.Draft.CredentialReference
                 .Trim()
                 .StartsWith(
                     "secretref:",
@@ -201,7 +200,7 @@ public sealed class ComplianceMicrosoftConnectionTenantService
 
         var metadata =
             ParseMetadata(
-                persisted.MetadataJson);
+                runtime.Draft.MetadataJson);
 
         return new(
             descriptor.ConnectionId,
@@ -215,7 +214,7 @@ public sealed class ComplianceMicrosoftConnectionTenantService
             cloud.AuthorityRoot,
             metadata.DirectoryTenantId,
             metadata.ClientId,
-            persisted.CredentialReference.Trim(),
+            runtime.Draft.CredentialReference.Trim(),
             approvedHosts,
             approvedScopes);
     }

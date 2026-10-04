@@ -391,9 +391,17 @@ public sealed class ArtimationInvocationJournalTests
                 VersionNumber = 1,
                 CloudEnvironment = "Commercial",
                 AuthenticationMode = ArtimationAuthenticationModes.None,
-                Fingerprint = new string('d', 64),
                 PublishedAtUtc = clock.Now.UtcDateTime
             };
+            version.Fingerprint = ArtimationFingerprint.ComputeConnection(connection.ServiceType,
+                ArtimationGovernanceRules.NormalizeConnectionDraft(connection.ServiceType, new(
+                    version.CloudEnvironment, version.AuthenticationMode, version.CredentialReference,
+                    JsonSerializer.Deserialize<string[]>(version.ApprovedHostsJson)!,
+                    JsonSerializer.Deserialize<string[]>(version.ApprovedScopesJson)!,
+                    JsonSerializer.Deserialize<string[]>(version.ApprovedFileRootsJson)!,
+                    JsonSerializer.Deserialize<string[]>(version.ApprovedRegistryRootsJson)!,
+                    version.MetadataJson)));
+
             var binding = new ArtimationExecutionBinding
             {
                 ExecutionId = Guid.NewGuid(),

@@ -17,11 +17,25 @@ public sealed class ArtimationInvocationJournalTenantService
 {
     private readonly TimeProvider _clock;
     private readonly ArtimationInvocationJournalLimits _limits;
+    private readonly IArtimationConnectionExecutionAuthority _connectionAuthority;
 
     public ArtimationInvocationJournalTenantService(
         TimeProvider? clock = null,
         ArtimationInvocationJournalLimits? limits = null)
+        : this(
+            ArtimationConnectionExecutionAuthorityUnavailable.Instance,
+            clock,
+            limits)
     {
+    }
+
+    public ArtimationInvocationJournalTenantService(
+        IArtimationConnectionExecutionAuthority connectionAuthority,
+        TimeProvider? clock = null,
+        ArtimationInvocationJournalLimits? limits = null)
+    {
+        _connectionAuthority = connectionAuthority ??
+            throw new ArgumentNullException(nameof(connectionAuthority));
         _clock = clock ?? TimeProvider.System;
         _limits = (limits ?? new ArtimationInvocationJournalLimits()).Validate();
     }
@@ -187,6 +201,15 @@ public sealed class ArtimationInvocationJournalTenantService
             string inputs,
             CancellationToken cancellationToken)
     {
+        await using var connectionAuthority =
+            await AcquireConnectionAuthorityAsync(
+                db,
+                authority.Binding.TargetOrganizationId,
+                authority.Binding.ConnectionId,
+                authority.Binding.ConnectionVersionId,
+                authority.Binding.ConnectionFingerprint,
+                cancellationToken);
+
         var inputHash =
             ArtimationInvocationRules.Hash(
                 inputs);
@@ -278,6 +301,7 @@ public sealed class ArtimationInvocationJournalTenantService
                 await CommitAsync(
                     db,
                     authority,
+                    async token => await CommitConnectionAuthorityAsync(connectionAuthority, token),
                     cancellationToken);
             }
 
@@ -299,6 +323,9 @@ public sealed class ArtimationInvocationJournalTenantService
                             "state.invalid",
                             "Persisted invocation state is invalid.")
                 };
+
+            if (!connectionAuthority.IsCommitted)
+                await CommitConnectionAuthorityAsync(connectionAuthority, cancellationToken);
 
             return Receipt(
                 existing,
@@ -379,6 +406,7 @@ public sealed class ArtimationInvocationJournalTenantService
         await CommitAsync(
             db,
             authority,
+            async token => await CommitConnectionAuthorityAsync(connectionAuthority, token),
             cancellationToken);
 
         return Receipt(
@@ -396,7 +424,9 @@ public sealed class ArtimationInvocationJournalTenantService
     {
         ArgumentNullException.ThrowIfNull(command);
         RequireCleanUnitOfWork(db);
-        var authority = await LoadAuthorityAsync(db, targetOrganizationId, lease, cancellationToken);
+        var authority = await LoadAuthorityAsync(
+            db, targetOrganizationId, lease, cancellationToken,
+            requireLiveAdmission: command.Succeeded);
 
         var invocation = await db.ArtimationActionInvocations.SingleOrDefaultAsync(
             value => value.Id == command.InvocationId && value.JobId == lease.JobId, cancellationToken);
@@ -471,24 +501,80 @@ public sealed class ArtimationInvocationJournalTenantService
             command.ExpectedConcurrencyToken != invocation.ConcurrencyToken)
             throw Conflict("concurrency", "The invocation changed before completion.");
 
-        invocation.State = command.Succeeded
-            ? ArtimationInvocationStates.Succeeded : ArtimationInvocationStates.Failed;
-        invocation.OutputsJson = outputs;
-        invocation.OutcomeFingerprint = outcomeHash;
-        invocation.FailureCode = failureCode;
-        invocation.FailureMessage = failureMessage;
-        invocation.CompletedAtUtc = UtcNow;
-        invocation.ConcurrencyToken = Guid.NewGuid();
-        AppendEvent(db, invocation, lease.AttemptId, 2);
-        await CommitAsync(db, authority, cancellationToken);
-        return Receipt(invocation, inputs, ArtimationInvocationDispositions.Replay);
+        async Task<ArtimationInvocationReceipt> PersistOutcomeAsync(
+            Func<CancellationToken, Task> commitAuthority)
+        {
+            invocation.State = command.Succeeded
+                ? ArtimationInvocationStates.Succeeded : ArtimationInvocationStates.Failed;
+            invocation.OutputsJson = outputs;
+            invocation.OutcomeFingerprint = outcomeHash;
+            invocation.FailureCode = failureCode;
+            invocation.FailureMessage = failureMessage;
+            invocation.CompletedAtUtc = UtcNow;
+            invocation.ConcurrencyToken = Guid.NewGuid();
+            AppendEvent(db, invocation, lease.AttemptId, 2);
+            await CommitAsync(db, authority, commitAuthority, cancellationToken);
+            return Receipt(invocation, inputs, ArtimationInvocationDispositions.Replay);
+        }
+
+        // Failure settlement does not admit external work and must remain
+        // available after the central source is revoked.
+        if (!command.Succeeded)
+            return await PersistOutcomeAsync(static _ => Task.CompletedTask);
+
+        await using var connectionAuthority =
+            await AcquireConnectionAuthorityAsync(
+                db,
+                targetOrganizationId,
+                authority.Binding.ConnectionId,
+                authority.Binding.ConnectionVersionId,
+                authority.Binding.ConnectionFingerprint,
+                cancellationToken);
+        return await PersistOutcomeAsync(
+            async token => await CommitConnectionAuthorityAsync(connectionAuthority, token));
     }
 
+    private Task<ArtimationConnectionAuthorityLease> AcquireConnectionAuthorityAsync(
+        TenantDbContext db, Guid targetOrganizationId, Guid connectionId, Guid connectionVersionId,
+        string expectedFingerprint, CancellationToken cancellationToken) =>
+        MapConnectionAuthorityAsync(() => _connectionAuthority.AcquireAsync(db, targetOrganizationId,
+            connectionId, connectionVersionId, expectedFingerprint, cancellationToken));
+
+    private Task<ArtimationConnectionRuntimeState> RequireConnectionAuthorityAsync(
+        TenantDbContext db, Guid targetOrganizationId, Guid connectionId, Guid connectionVersionId,
+        string expectedFingerprint, CancellationToken cancellationToken) =>
+        MapConnectionAuthorityAsync(() => _connectionAuthority.RequireAsync(db, targetOrganizationId,
+            connectionId, connectionVersionId, expectedFingerprint, cancellationToken));
+
+    private static Task CommitConnectionAuthorityAsync(
+        ArtimationConnectionAuthorityLease lease, CancellationToken cancellationToken) =>
+        MapConnectionAuthorityAsync(async () =>
+        {
+            await lease.CommitAsync(cancellationToken);
+            return true;
+        });
+
+    private static async Task<T> MapConnectionAuthorityAsync<T>(Func<Task<T>> operation)
+    {
+        try { return await operation(); }
+        catch (ArtimationConnectionAuthorityUnavailableException)
+        {
+            throw new ArtimationJobTenantException(StatusCodes.Status503ServiceUnavailable,
+                "artimation.invocation.connection.source_unavailable",
+                "Approved Connection source authority is temporarily unavailable.");
+        }
+        catch (Exception exception) when (exception is ArtimationNotFoundException or ArtimationPolicyException)
+        {
+            throw Conflict("connection.source_denied",
+                "Approved Connection source authority is no longer current for this execution.");
+        }
+    }
     private async Task<Authority> LoadAuthorityAsync(
         TenantDbContext db,
         Guid targetOrganizationId,
         ArtimationInvocationLease lease,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool requireLiveAdmission = true)
     {
         ArgumentNullException.ThrowIfNull(lease);
         if (targetOrganizationId == Guid.Empty || lease.JobId == Guid.Empty ||
@@ -545,6 +631,15 @@ public sealed class ArtimationInvocationJournalTenantService
             version.Fingerprint != binding.ConnectionFingerprint)
             throw Conflict("connection.invalid", "The bound target connection is no longer current and active.");
 
+        if (requireLiveAdmission)
+            await RequireConnectionAuthorityAsync(
+                db,
+                targetOrganizationId,
+                binding.ConnectionId,
+                binding.ConnectionVersionId,
+                binding.ConnectionFingerprint,
+                cancellationToken);
+
         if (!job.ExecutablePlanSchemaVersion.HasValue ||
             string.IsNullOrWhiteSpace(job.ExecutablePlanJson) ||
             string.IsNullOrWhiteSpace(job.ExecutablePlanFingerprint))
@@ -577,7 +672,7 @@ public sealed class ArtimationInvocationJournalTenantService
                 throw new InvalidOperationException("Invocation fencing requires canonical concurrency tokens.");
         }
 
-        return new Authority(job, attempt, connection, lease, plan);
+        return new Authority(job, attempt, connection, binding, lease, plan);
     }
 
     private static ActionContext ResolveAction(ArtimationExecutablePlan plan, string nodeId)
@@ -707,7 +802,10 @@ public sealed class ArtimationInvocationJournalTenantService
     }
 
     private async Task CommitAsync(
-        TenantDbContext db, Authority authority, CancellationToken cancellationToken)
+        TenantDbContext db,
+        Authority authority,
+        Func<CancellationToken, Task> commitAuthority,
+        CancellationToken cancellationToken)
     {
         try
         {
@@ -718,6 +816,7 @@ public sealed class ArtimationInvocationJournalTenantService
             authority.Attempt.ConcurrencyToken = Guid.NewGuid();
             authority.Connection.ConcurrencyToken = Guid.NewGuid();
             await db.SaveChangesAsync(cancellationToken);
+            await commitAuthority(cancellationToken);
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -796,6 +895,7 @@ public sealed class ArtimationInvocationJournalTenantService
         ArtimationJob Job,
         ArtimationJobAttempt Attempt,
         ArtimationConnection Connection,
+        ArtimationExecutionBinding Binding,
         ArtimationInvocationLease Lease,
         ArtimationExecutablePlan Plan);
 

@@ -16,6 +16,24 @@ namespace Arty.Api.Tests.Artimation;
 public sealed class ArtimationConnectionAuthorityTests
 {
     [Fact]
+    public void Production_registration_uses_one_live_source_authority_for_execution_and_admission()
+    {
+        using var factory = new WebApplicationFactory<Program>();
+        _ = factory.CreateClient();
+        var authority = factory.Services.GetRequiredService<ArtimationConnectionExecutionAuthority>();
+        Assert.Same(authority, factory.Services.GetRequiredService<Arty.Api.Data.Tenant.Artimation.IArtimationConnectionExecutionAuthority>());
+        Assert.Same(authority, factory.Services.GetRequiredService<Arty.Api.Data.Tenant.Artimation.IArtimationConnectionSourceAdmissionAuthority>());
+        Assert.IsType<ArtimationConnectionTenantServiceFactory>(factory.Services.GetRequiredService<IArtimationConnectionTenantServiceFactory>());
+        using var scope = factory.Services.CreateScope();
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<Arty.Api.Data.Tenant.Artimation.ArtimationJobTenantService>());
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<Arty.Api.Data.Tenant.Artimation.ArtimationDispatcherTenantService>());
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<Arty.Api.Data.Tenant.Artimation.ArtimationInvocationJournalTenantService>());
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<Arty.Api.Data.Tenant.Artimation.ArtimationWorkflowExecutionTenantService>());
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<Arty.Api.Data.Tenant.Artimation.ArtimationPowerShellRuntimeBinder>());
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<Arty.Api.Data.Tenant.Artimation.ArtimationScriptTestRunTenantService>());
+    }
+
+    [Fact]
     public void Authorized_Provider_keeps_distinct_Actor_Target_and_exact_grant()
     {
         var current = Context() with { ActorOrganizationId = Guid.NewGuid(), AccessPath = AccessPath.ProviderDelegated,
@@ -93,6 +111,9 @@ public sealed class ArtimationConnectionAuthorityTests
     [InlineData("POST", "/{connectionId:guid}/activate", P.Connection.Activate, false)]
     [InlineData("POST", "/{connectionId:guid}/disable", P.Connection.Disable, false)]
     [InlineData("POST", "/{connectionId:guid}/retire", P.Connection.Retire, false)]
+    [InlineData("GET", "/sources", P.Connection.View, false)]
+    [InlineData("POST", "/{connectionId:guid}/validate-source", P.Connection.Validate, false)]
+    [InlineData("POST", "/{connectionId:guid}/versions/from-source", P.Connection.Publish, true)]
     public void Management_routes_enforce_explicit_granular_capabilities(string method, string suffix, string permission, bool activation)
     {
         using var factory = new WebApplicationFactory<Program>();

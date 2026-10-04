@@ -1,4 +1,7 @@
 using Arty.Api.Data;
+using Arty.Api.Data.Tenant.Artimation;
+using Arty.Api.Services.Artimation;
+using Arty.Api.Services.ComplianceOperations.Microsoft;
 using Arty.Api.Data.Tenant;
 using Arty.Api.Data.Tenant.ComplianceOperations;
 using Arty.Api.Services.Authority;
@@ -32,15 +35,17 @@ public sealed class ComplianceOperationsSettingsService
     private readonly ArtyDbContext _controlDb;
     private readonly ComplianceOperationsAccessService _access;
     private readonly TenantDbContextResolver _resolver;
+    private readonly IArtimationConnectionExecutionAuthority _connectionAuthority;
 
     public ComplianceOperationsSettingsService(
         ArtyDbContext controlDb,
         ComplianceOperationsAccessService access,
-        TenantDbContextResolver resolver)
+        TenantDbContextResolver resolver, IArtimationConnectionExecutionAuthority? connectionAuthority = null)
     {
         _controlDb = controlDb;
         _access = access;
         _resolver = resolver;
+        _connectionAuthority = connectionAuthority ?? ArtimationConnectionExecutionAuthorityUnavailable.Instance;
     }
 
     public async Task<ComplianceOperationsSettingsBundleResponse>
@@ -225,7 +230,7 @@ public sealed class ComplianceOperationsSettingsService
                     target.Id,
                     definition.Key,
                     normalized.ConfigurationJson,
-                    cancellationToken);
+                    cancellationToken, _connectionAuthority);
 
             if (
                 string.Equals(
@@ -277,6 +282,11 @@ public sealed class ComplianceOperationsSettingsService
                     request.ExpectedConcurrencyToken,
                     actor,
                     cancellationToken);
+        }
+        catch (ComplianceMicrosoftRuntimeException exception) when (exception.StatusCode == 503)
+        {
+            throw new ComplianceOperationsSettingsException(503, exception.Code,
+                "Approved Microsoft Connection source authority is unavailable.");
         }
         catch (
             ComplianceOperationsSettingsTenantReferenceException

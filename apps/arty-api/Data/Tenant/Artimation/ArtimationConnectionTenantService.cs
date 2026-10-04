@@ -20,14 +20,16 @@ public sealed partial class ArtimationConnectionTenantService
             new(JsonSerializerDefaults.Web);
 
     private readonly TenantDbContext _db;
+    private readonly IArtimationConnectionExecutionAuthority _connectionAuthority;
 
-    public ArtimationConnectionTenantService(
-        TenantDbContext db)
+    public ArtimationConnectionTenantService(TenantDbContext db)
+        : this(db, ArtimationConnectionExecutionAuthorityUnavailable.Instance) { }
+
+    public ArtimationConnectionTenantService(TenantDbContext db,
+        IArtimationConnectionExecutionAuthority connectionAuthority)
     {
-        _db =
-            db ??
-            throw new ArgumentNullException(
-                nameof(db));
+        _db = db ?? throw new ArgumentNullException(nameof(db));
+        _connectionAuthority = connectionAuthority ?? throw new ArgumentNullException(nameof(connectionAuthority));
     }
 
     public async Task<ArtimationConnectionState>
@@ -307,9 +309,10 @@ public sealed partial class ArtimationConnectionTenantService
         }
 
 
-        return Descriptor(
-            connection,
-            version);
+        var descriptor = Descriptor(connection, version);
+        await _connectionAuthority.RequireAsync(_db, targetOrganizationId,
+            connectionId, versionId, descriptor.Fingerprint, cancellationToken);
+        return descriptor;
     }
 
     public async Task<ArtimationConnectionState>
@@ -387,6 +390,8 @@ public sealed partial class ArtimationConnectionTenantService
                 "An Artimation Connection cannot become active before a version is published.");
         }
 
+        await using var activationAuthority = await AcquireActivationAuthorityAsync(connection, command.Status, command.ExpectedConcurrencyToken, cancellationToken);
+
         connection.Status =
             command.Status;
 
@@ -410,6 +415,7 @@ public sealed partial class ArtimationConnectionTenantService
             });
 
         await SaveAsync(cancellationToken);
+        if (activationAuthority is not null) await activationAuthority.CommitAsync(cancellationToken);
 
         return State(connection);
     }

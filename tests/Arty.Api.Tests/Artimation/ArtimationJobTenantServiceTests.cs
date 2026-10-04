@@ -327,9 +327,16 @@ public sealed class ArtimationJobTenantServiceTests
                     "[]",
                 MetadataJson =
                     "{}",
-                Fingerprint =
-                    new string('b', 64)
             };
+
+        connectionVersion.Fingerprint = ArtimationFingerprint.ComputeConnection(connection.ServiceType,
+            ArtimationGovernanceRules.NormalizeConnectionDraft(connection.ServiceType, new(
+                connectionVersion.CloudEnvironment, connectionVersion.AuthenticationMode, connectionVersion.CredentialReference,
+                JsonSerializer.Deserialize<string[]>(connectionVersion.ApprovedHostsJson)!,
+                JsonSerializer.Deserialize<string[]>(connectionVersion.ApprovedScopesJson)!,
+                JsonSerializer.Deserialize<string[]>(connectionVersion.ApprovedFileRootsJson)!,
+                JsonSerializer.Deserialize<string[]>(connectionVersion.ApprovedRegistryRootsJson)!,
+                connectionVersion.MetadataJson)));
 
         db.ArtimationConnections.Add(
             connection);

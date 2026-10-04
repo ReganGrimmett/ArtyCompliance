@@ -1,3 +1,5 @@
+using Arty.Api.Data.Tenant.Artimation;
+using Arty.Api.Services.Artimation;
 using Arty.Api.Data;
 using Arty.Api.Data.Tenant;
 using Arty.Api.Data.Tenant.ComplianceOperations;
@@ -62,6 +64,7 @@ public sealed record
 public sealed class
     ComplianceOperationsSettingsSelectorService
 {
+    private readonly IArtimationConnectionExecutionAuthority _connectionAuthority;
     private const int MaximumSearchLength =
         200;
 
@@ -80,8 +83,9 @@ public sealed class
     public ComplianceOperationsSettingsSelectorService(
         ArtyDbContext controlDb,
         ComplianceOperationsAccessService access,
-        TenantDbContextResolver resolver)
+        TenantDbContextResolver resolver, IArtimationConnectionExecutionAuthority? connectionAuthority = null)
     {
+        _connectionAuthority = connectionAuthority ?? ArtimationConnectionExecutionAuthorityUnavailable.Instance;
         _controlDb =
             controlDb ??
             throw new ArgumentNullException(
@@ -567,7 +571,7 @@ public sealed class
                     cancellationToken);
 
         var resolver =
-            new ComplianceMicrosoftConnectionTenantService();
+            new ComplianceMicrosoftConnectionTenantService(_connectionAuthority);
 
         var items =
             new List<
@@ -599,7 +603,7 @@ public sealed class
                     break;
                 }
             }
-            catch (ComplianceMicrosoftRuntimeException)
+            catch (ComplianceMicrosoftRuntimeException exception) when (exception.StatusCode != 503)
             {
                 /*
                  * Non-executable, stale, disabled, wrong-service,

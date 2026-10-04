@@ -421,6 +421,14 @@ public sealed class ArtimationPowerShellRuntimeBinderTests
                         DateTime.UtcNow
                 };
 
+            connectionVersion.Fingerprint = ArtimationFingerprint.ComputeConnection(connection.ServiceType,
+                ArtimationGovernanceRules.NormalizeConnectionDraft(connection.ServiceType, new(
+                    connectionVersion.CloudEnvironment, connectionVersion.AuthenticationMode, connectionVersion.CredentialReference,
+                    ArtimationGovernanceRules.DeserializeStringArray(connectionVersion.ApprovedHostsJson),
+                    ArtimationGovernanceRules.DeserializeStringArray(connectionVersion.ApprovedScopesJson),
+                    ArtimationGovernanceRules.DeserializeStringArray(connectionVersion.ApprovedFileRootsJson),
+                    ArtimationGovernanceRules.DeserializeStringArray(connectionVersion.ApprovedRegistryRootsJson),
+                    connectionVersion.MetadataJson)));
             var execution =
                 Guid.NewGuid();
 

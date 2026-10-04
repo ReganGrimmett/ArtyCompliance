@@ -766,6 +766,24 @@ builder.Services.AddScoped<
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
 
 
+builder.Services.AddSingleton<
+    Arty.Api.Data.Tenant.Artimation.IArtimationConnectionControlPlaneScopeFactory,
+    Arty.Api.Services.Artimation.ArtimationConnectionControlPlaneScopeFactory>();
+builder.Services.AddSingleton<
+    Arty.Api.Data.Tenant.Artimation.IArtimationConnectionRuntimeTenantScopeFactory,
+    Arty.Api.Services.Artimation.ArtimationConnectionRuntimeTenantScopeFactory>();
+builder.Services.AddSingleton<Arty.Api.Services.Artimation.ArtimationConnectionExecutionAuthority>();
+builder.Services.AddSingleton<Arty.Api.Data.Tenant.Artimation.IArtimationConnectionExecutionAuthority>(
+    services => services.GetRequiredService<Arty.Api.Services.Artimation.ArtimationConnectionExecutionAuthority>());
+builder.Services.AddSingleton<Arty.Api.Data.Tenant.Artimation.IArtimationConnectionSourceAdmissionAuthority>(
+    services => services.GetRequiredService<Arty.Api.Services.Artimation.ArtimationConnectionExecutionAuthority>());
+builder.Services.AddSingleton<
+    Arty.Api.Services.Artimation.IArtimationConnectionTenantServiceFactory,
+    Arty.Api.Services.Artimation.ArtimationConnectionTenantServiceFactory>();
+builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationConnectionSourceAdmissionService>();
+builder.Services.AddScoped<
+    Arty.Api.Services.ComplianceOperations.Microsoft.IComplianceMicrosoftTokenAcquirer,
+    Arty.Api.Services.ComplianceOperations.Microsoft.MsalComplianceMicrosoftTokenAcquirer>();
 builder.Services.AddScoped<
     Arty.Api.Data.Tenant.Artimation.ArtimationJobTenantService>();
 

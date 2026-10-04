@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Api.Services.Secrets;
+using Arty.Api.Services.Artimation;
 using Arty.Application.Artimation;
 using Arty.Application.Artimation.Scripts;
 using Arty.Application.Artimation.Windows;
@@ -25,10 +26,13 @@ public sealed class ArtimationPowerShellRuntimeBinder
     private readonly ISecretReferenceResolver
         _secretResolver;
 
+    private readonly IArtimationConnectionExecutionAuthority _connectionAuthority;
+
     public ArtimationPowerShellRuntimeBinder(
         IArtimationPublishedScriptRuntimeSourceResolver
             scriptSourceResolver,
-        ISecretReferenceResolver secretResolver)
+        ISecretReferenceResolver secretResolver,
+        IArtimationConnectionExecutionAuthority? connectionAuthority = null)
     {
         _scriptSourceResolver =
             scriptSourceResolver ??
@@ -39,6 +43,8 @@ public sealed class ArtimationPowerShellRuntimeBinder
             secretResolver ??
             throw new ArgumentNullException(
                 nameof(secretResolver));
+
+        _connectionAuthority = connectionAuthority ?? ArtimationConnectionExecutionAuthorityUnavailable.Instance;
     }
 
     public async Task<ArtimationNativeActionRequest>
@@ -102,23 +108,8 @@ public sealed class ArtimationPowerShellRuntimeBinder
             executionBinding,
             request);
 
-        var connectionVersion =
-            await targetDb
-                .ArtimationConnectionVersions
-                .AsNoTracking()
-                .Include(
-                    value =>
-                        value.Connection)
-                .SingleOrDefaultAsync(
-                    value =>
-                        value.Id ==
-                            executionBinding
-                                .ConnectionVersionId &&
-                        value.ArtimationConnectionId ==
-                            executionBinding
-                                .ConnectionId,
-                    cancellationToken);
-
+        var connectionVersion = await RequireConnectionAuthorityAsync(
+            targetDb, executionBinding, request.TargetOrganizationId, cancellationToken);
         ValidateConnection(
             executionBinding,
             connectionVersion,
@@ -184,6 +175,10 @@ public sealed class ArtimationPowerShellRuntimeBinder
                 exception.Message);
         }
 
+        connectionVersion = await RequireConnectionAuthorityAsync(
+            targetDb, executionBinding, request.TargetOrganizationId, cancellationToken);
+        ValidateConnection(executionBinding, connectionVersion, request);
+
         var environment =
             await ResolveCredentialAsync(
                 connectionVersion!,
@@ -230,6 +225,10 @@ public sealed class ArtimationPowerShellRuntimeBinder
                     .RequiredRunnerCapabilities,
                 environment);
 
+        connectionVersion = await RequireConnectionAuthorityAsync(
+            targetDb, executionBinding, request.TargetOrganizationId, cancellationToken);
+        ValidateConnection(executionBinding, connectionVersion, request);
+
         return request with
         {
             PowerShell =
@@ -268,80 +267,57 @@ public sealed class ArtimationPowerShellRuntimeBinder
         }
     }
 
-    private static void ValidateConnection(
-        ArtimationExecutionBinding binding,
-        ArtimationConnectionVersion? version,
-        ArtimationNativeActionRequest request)
+    private async Task<ArtimationConnectionRuntimeState> RequireConnectionAuthorityAsync(
+        TenantDbContext db, ArtimationExecutionBinding binding, Guid targetOrganizationId,
+        CancellationToken cancellationToken)
     {
-        if (
-            version is null ||
-            version.Connection is null ||
-            version.Connection.TargetOrganizationId !=
-                request.TargetOrganizationId ||
-            !string.Equals(
-                version.Connection.Status,
-                ArtimationConnectionStatuses.Active,
-                StringComparison.Ordinal) ||
-            version.Connection
-                .CurrentPublishedVersionNumber !=
-                    version.VersionNumber ||
-            !string.Equals(
-                version.Fingerprint,
-                binding.ConnectionFingerprint,
-                StringComparison.Ordinal) ||
-            !string.Equals(
-                version.Connection.ServiceType,
-                binding.ServiceType,
-                StringComparison.Ordinal) ||
-            !string.Equals(
-                version.CloudEnvironment,
-                binding.CloudEnvironment,
-                StringComparison.Ordinal))
+        try
         {
-            throw Conflict(
-                "artimation.script.runtime.connection_stale",
-                "The pinned Artimation Connection Version is no longer current, active, or consistent with the execution binding.");
+            return await _connectionAuthority.RequireAsync(db, targetOrganizationId,
+                binding.ConnectionId, binding.ConnectionVersionId,
+                binding.ConnectionFingerprint, cancellationToken);
         }
-
-        var approvedHosts =
-            ArtimationGovernanceRules
-                .DeserializeStringArray(
-                    version.ApprovedHostsJson);
-
-        if (
-            !SetEquals(
-                approvedHosts,
-                request.AllowedHosts))
+        catch (ArtimationConnectionAuthorityUnavailableException)
         {
-            throw Conflict(
-                "artimation.script.runtime.host_policy_mismatch",
-                "Governed PowerShell allowed hosts do not match the pinned target Connection Version.");
+            throw ServiceUnavailable("artimation.script.runtime.connection_authority_unavailable",
+                "Approved target Connection source authority is unavailable for governed PowerShell execution.");
         }
-
-        var approvedFileRoots =
-            ArtimationGovernanceRules
-                .DeserializeStringArray(
-                    version.ApprovedFileRootsJson);
-
-        var approvedRegistryRoots =
-            ArtimationGovernanceRules
-                .DeserializeStringArray(
-                    version.ApprovedRegistryRootsJson);
-
-        if (
-            !SetEquals(
-                approvedFileRoots,
-                request.AllowedFileRoots) ||
-            !SetEquals(
-                approvedRegistryRoots,
-                request.AllowedRegistryRoots))
+        catch (Exception exception) when (exception is ArtimationNotFoundException or ArtimationPolicyException)
         {
-            throw Conflict(
-                "artimation.script.runtime.local_policy_mismatch",
-                "Governed PowerShell local-resource policy does not match the pinned target Connection Version.");
+            throw Conflict("artimation.script.runtime.connection_stale",
+                "The pinned target Connection and source authority are no longer executable.");
         }
     }
 
+    private static void ValidateConnection(
+        ArtimationExecutionBinding binding,
+        ArtimationConnectionRuntimeState runtime,
+        ArtimationNativeActionRequest request)
+    {
+        var descriptor = runtime.Descriptor;
+        var draft = runtime.Draft;
+        if (descriptor.TargetOrganizationId != request.TargetOrganizationId ||
+            descriptor.ConnectionId != binding.ConnectionId ||
+            descriptor.ConnectionVersionId != binding.ConnectionVersionId ||
+            !string.Equals(descriptor.Fingerprint, binding.ConnectionFingerprint, StringComparison.Ordinal) ||
+            !string.Equals(descriptor.ServiceType, binding.ServiceType, StringComparison.Ordinal) ||
+            !string.Equals(draft.CloudEnvironment, binding.CloudEnvironment, StringComparison.Ordinal))
+        {
+            throw Conflict("artimation.script.runtime.connection_stale",
+                "The pinned target Connection does not match the immutable execution binding.");
+        }
+        if (!SetEquals(draft.ApprovedHosts, request.AllowedHosts))
+        {
+            throw Conflict("artimation.script.runtime.host_policy_mismatch",
+                "Governed PowerShell allowed hosts do not match the pinned target Connection Version.");
+        }
+        if (!SetEquals(draft.ApprovedFileRoots, request.AllowedFileRoots) ||
+            !SetEquals(draft.ApprovedRegistryRoots, request.AllowedRegistryRoots))
+        {
+            throw Conflict("artimation.script.runtime.local_policy_mismatch",
+                "Governed PowerShell local-resource policy does not match the pinned target Connection Version.");
+        }
+    }
     private static void ValidateScriptOwner(
         ArtimationExecutionBinding binding,
         ArtimationPowerShellActionInputs inputs)
@@ -437,12 +413,12 @@ public sealed class ArtimationPowerShellRuntimeBinder
         IReadOnlyList<
             WindowsPowerShellEnvironmentVariable>>
         ResolveCredentialAsync(
-            ArtimationConnectionVersion version,
+            ArtimationConnectionRuntimeState version,
             CancellationToken cancellationToken)
     {
         if (
             string.IsNullOrWhiteSpace(
-                version.CredentialReference))
+                version.Draft.CredentialReference))
         {
             return Array.Empty<
                 WindowsPowerShellEnvironmentVariable>();
@@ -455,7 +431,7 @@ public sealed class ArtimationPowerShellRuntimeBinder
             secret =
                 await _secretResolver
                     .ResolveAsync(
-                        version.CredentialReference,
+                        version.Draft.CredentialReference,
                         cancellationToken);
         }
         catch (SecretReferenceResolutionException)

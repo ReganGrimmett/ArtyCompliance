@@ -732,6 +732,13 @@ public sealed partial class
                         DateTime.UtcNow
                 };
 
+            version.Fingerprint = ArtimationFingerprint.ComputeConnection(connection.ServiceType,
+                ArtimationGovernanceRules.NormalizeConnectionDraft(connection.ServiceType, new(
+                    version.CloudEnvironment, version.AuthenticationMode, version.CredentialReference,
+                    ArtimationGovernanceRules.DeserializeStringArray(version.ApprovedHostsJson),
+                    ArtimationGovernanceRules.DeserializeStringArray(version.ApprovedScopesJson),
+                    ArtimationGovernanceRules.DeserializeStringArray(version.ApprovedFileRootsJson),
+                    ArtimationGovernanceRules.DeserializeStringArray(version.ApprovedRegistryRootsJson), version.MetadataJson)));
             tenantDb.AddRange(
                 connection,
                 version);

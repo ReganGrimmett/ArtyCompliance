@@ -89,6 +89,13 @@ public sealed class ArtimationDispatchException
         Code = code;
     }
 
+    public ArtimationDispatchException(int statusCode, string code, string message) : base(message)
+    {
+        StatusCode = statusCode;
+        Code = code;
+    }
+
+    public int StatusCode { get; } = 409;
     public string Code { get; }
 }
 
