@@ -8,6 +8,7 @@ internal static class ArtimationRunnerModelConfiguration
     public static void ConfigureArtimationRunnerPersistence(
         this ModelBuilder modelBuilder)
     {
+        modelBuilder.ConfigureArtimationRunnerWorkloadPersistence();
         modelBuilder.Entity<ArtimationRunnerRegistration>(
             entity =>
             {

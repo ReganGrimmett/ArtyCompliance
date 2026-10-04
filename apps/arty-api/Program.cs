@@ -353,6 +353,8 @@ builder.Services
         builder.Configuration.GetSection("Entra"),
         EntraBearer);
 
+builder.Services.AddArtimationRunnerWorkloadAuthentication(builder.Configuration);
+
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
@@ -2435,6 +2437,8 @@ Arty.Api.Endpoints.ArtimationScriptEndpoints
 app.MapArtimationRecorderEndpoints();
 app.MapArtimationReferenceImageEndpoints();
 app.MapArtimationConnectionEndpoints();
+app.MapArtimationRunnerEnrollmentEndpoints();
+app.MapArtimationRunnerOperationEndpoints();
 Arty.Api.Endpoints.ArtimationScriptTestRunEndpoints
     .MapArtimationScriptTestRunEndpoints(app);app.MapArtimationEvidenceEndpoints();
 
