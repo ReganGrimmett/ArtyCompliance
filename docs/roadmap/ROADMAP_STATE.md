@@ -57,6 +57,50 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G bounded durable fair scheduling worker — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit: 64e9259f05e6388c4a08e82dd61fc7f29a2c0b20.
+Branch: feature/tenant-foundation; push verified against origin.
+
+- Rotate persistent bounded UUID Target/schedule pages across canonical existing
+  active/stable/ready working instances. Dispose owned bookkeeping transactions
+  before source-first admission; recheck fresh original Actor authority for every
+  candidate. Bound global, Target, schedule, catch-up and operation budgets.
+- Commit exact claims with immutable sealed SystemScheduler observations. Fixed
+  denial/backoff preserves due recurrence and original authorizer. Expired claims
+  reconcile; concurrent observers cannot overwrite a new owner's claim.
+- Reconstruct exact committed occurrence, receipt, Binding, Job, plan, runtime,
+  policy and audits in a fresh scope after lost commit responses. Read-only
+  acknowledgment survives pause/revocation; corrupted history stays uncertain
+  without blind enqueue, private content or credential access.
+- Central migration20261004160425 adds only the fairness checkpoint. Tenant
+  migration20261004160429 adds three bookkeeping/history tables and a scoped
+  occurrence key; no receipt/hash/cursor backfill. Down rejects populated
+  dispatch/history before any drop. Operator limits/recovery are documented.
+
+Validation: fresh affected API/test compilation, worker unit32/32 and required
+actual PostgreSQL22/22 passed. Related occurrence, original Actor, schedule,
+historical admission/continuation and signed Program acceptance365/365 passed.
+Zero failures/skips. PostgreSQL proves concurrent claims, actual source/Actor
+revocation, borrowed fences, lost real commit responses, corrupt history,
+cross-Target constraints, empty Down/Up and populated reversal refusal. Full
+Tenant chain and mapped central directory schema passed; this is not a full
+central chain or deployed routing/credential acceptance. Both model drift checks
+passed; synthetic fixture cleanup reached zero. Exact29-path UTF-8/whitespace
+review passed. No full5827 API result is claimed; G/M completion gates remain.
+No production database, identity, infrastructure or frontend change.
+
+Working tree clean after functional push; only this checkpoint follows. Live
+state/preparation stay ignored. Protected tags and historical cleanup intact.
+
+Exact next objective: Step 241G read-only Artimation projection in the persisted
+Operating Calendar with scoped paging and distinct planned/admitted/skipped/
+blocked states, then independent Organization fan-out and G's completion gate.
+Continue H/I/J/K/L/M after G. Do not begin Step 242.
+
+## Prior Validated Batch — 4 October 2026
+
 Step 241G immutable single-Target schedule occurrence admission — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
