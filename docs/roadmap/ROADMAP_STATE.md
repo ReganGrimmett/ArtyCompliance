@@ -57,6 +57,37 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G regression fixture reconciliation — COMPLETE.
+Step 241G remains IN PROGRESS; native manual/continuation/cancellation composition
+acceptance and the remaining completion checks are next.
+
+Implementation commit: 2dcaf27e73d737dd9caf4a6e9ed0e79bb012aeaf.
+Branch: feature/tenant-foundation; push verified against origin; tree clean.
+
+- Align human-review fixtures with canonical Connection fingerprints. Preserve
+  literal generated SQL when EF formats commands containing sealed hash regexes.
+- Run historical lineage migrations on the unchanged current migration context,
+  while limiting historical data fixtures to the columns available at that point.
+  Remove later foreign keys/indexes before excluding their model properties.
+- Preserve rollback history comparisons while excluding only later nullable Bulk
+  pins, after asserting that no Bulk provenance exists. Retain populated-history
+  rollback guards and all authority/isolation assertions.
+- Test fixture changes only; no production implementation or schema changes.
+
+Validation: full API run 5,936 total, 5,914 passed, 22 failed, zero skipped.
+Focused compiled repairs passed 21/25; the remaining historical repairs and nearby
+rollback guards passed 6/6. Every original failed test is covered by a passing
+focused result; this is not a second full API run. Full Application regression
+passed 391/391; full portal suite passed 2,490/2,490 across 486 files. Broad suites
+are retained because these repairs changed only tests. No deployment acceptance.
+
+Exact next unfinished objective: compose genuinely published manual admission,
+retry, re-run and cancellation with signed native transport and server settlement;
+finish relevant model, frontend production and Calendar browser checks. Then
+complete the Step 241G gate and continue Step 241H. Do not begin Step 242.
+
+## Prior Validated Batch — 4 October 2026
+
 Step 241G signed durable native restart operational acceptance — COMPLETE.
 Step 241G remains IN PROGRESS pending its full completion validation gate.
 
