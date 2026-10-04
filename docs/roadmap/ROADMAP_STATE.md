@@ -59,6 +59,35 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241H — governed live invocation-output staging — VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: a17b75e (exact origin HEAD verified after push)
+Working tree: clean after functional commit and push; this checkpoint records the batch.
+
+Implemented:
+- Signed original-workload Begin/state/part-authorization/part-record/complete/abort endpoints. Target, invocation, declared output slot and original lease remain server-authorized.
+- Output filenames, content types, sizes and deadlines derive from immutable compiled action or governed Script approval policy. Staging reads verified approval metadata without decrypting Script content or resolving its credentials again.
+- Joined source/workload/Actor/capacity authority and private Script publication fences span owned metadata commits. Budget, source/publication, workload and tenant transaction fences end before bounded provider I/O; every result acceptance opens fresh authority.
+- Exact pinned multipart completion requires the private result of the registered provider completion contract before an immutable quarantined receipt is written. Quarantine remains quota-charged and creates no Artifact Version early.
+- Uncertain Begin/completion reuses the original stage, reservation and storage identity. Failed cleanup stays charged until exact pinned retry succeeds.
+
+Validation:
+- API compilation passed (two existing unrelated nullable warnings).
+- Eleven real PostgreSQL live-output cases passed across focused runs: multipart, retries, cleanup, substitutions, five committed post-I/O revocation surfaces, and a genuine blocking Script-publication quarantine commit fence.
+- Twelve signed full-Program HTTP checks passed for human-token rejection, caller policy/storage substitution and body bounds.
+- Related staging, shared quota/upload adoption and signed runner regressions: 225/225 passed.
+- Fixture publication verifier and synthetic credential setup repaired narrowly. Workload revocation witness was corrected to include its mandatory disablement timestamp and retested successfully; its earlier exception-only result was not accepted as proof.
+- No model changes or new migration in this batch. Previous validated migration/drift checkpoint remains unchanged. git diff --check and staged review passed.
+
+Limits and next objective:
+- Provider acceptance verifies registered adapter contract ordering and exact identity. This batch does not claim deployed provider physical-byte acceptance or deployed runner end-to-end capture.
+- Native captured-byte handoff and binary journal settlement remain closed/unfinished. Next: connect governed Windows/Playwright captures to this staging API and require exact original quarantined receipts in successful invocation outcomes.
+- Continue automatic receipt-to-Artifact Evidence Version and Assessment/objective association, independent outputs, refresh/history/package and BYOS acceptance; then run the full Step 241H completion gate.
+- Step 241H remains IN PROGRESS. Continue I–M afterward; do not begin Step 242.
+
+## Prior Validated Batch — 4 October 2026
+
 Step 241H shared atomic storage quota and pinned upload admission — COMPLETE.
 Step 241H and Step 241 remain IN PROGRESS. Step 241G is complete.
 
