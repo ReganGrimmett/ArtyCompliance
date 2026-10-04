@@ -57,6 +57,61 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G immutable user retry/re-run admission — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit: 2b98b40b9191ea04af2683095a7458ad06c48a42.
+Branch: feature/tenant-foundation; push verified against origin.
+
+- Add strict identifier-only Retry and Re-run endpoints. Reconstruct immutable
+  Target, Assessment, Artifact, Recipe, Connection, policy and runtime pins from
+  the sealed parent; require fresh current Actor/Target/grant permissions before
+  exposing parent concurrency or eligibility. Preserve all parent history.
+- Retry admits settled Failed/TimedOut parents; Re-run also admits settled
+  Succeeded/Cancelled parents. Reject active, incomplete, uncertain or undecided
+  work and retry of a Web job with an already committed browser invocation.
+- Atomically create fresh binding, execution, queued job, node state and immutable
+  parent receipt under live Connection/publication/Assessment and parent fences.
+  Re-run starts fresh. Never copy leases, attempts, output or browser state.
+- Preserve the existing manual request hash and receipt schema. Reconstruct each
+  continuation chain from its immutable audit pins, including ancestor tokens;
+  exact replay creates no duplicate child/audit. Bound only the exact target-key
+  race retry and preserve caller work on rollback or conflicting requests.
+
+Validation: full API 4,684/4,684 (Artimation filter 1,253), targeted Artimation/Microsoft
+1,262/1,262; zero failures/skips. The 151 new cases cover granular and scoped
+permissions, terminal/uncertain eligibility, cross-target pins, publication and
+binding corruption, replay/lineage, and atomic persistence. Explicit local
+PostgreSQL 14/14 passed: twelve new continuation cases and two representative
+manual coordinator regressions. They cover restart, receipt replay/chains,
+target-key races, rollback and same-context reuse, live revocation and parent
+SHARE locks, scoped restrictive foreign keys and immutable receipts. Tenant
+schemas use the full migration chain; central consumption uses the established
+minimal four-table schema, not the entire central migration chain. PostgreSQL
+Retry uses explicit synthetic attempt settlement; genuine dispatcher failure
+and continuation are separately covered by service tests. Temporary synthetic
+acceptance databases were removed.
+
+Fresh API/test compilation, both EF model-drift checks and git diff --check
+passed. No migration or model change. Previous Application 391/391 and solution
+build remain unchanged; this batch changes no Application/frontend source.
+No production data, credential or identity-provider mutation was required.
+Synthetic acceptance does not claim deployed runner, Entra or cloud tests.
+
+Working tree was clean after the functional push; only this checkpoint follows.
+Logs, live progress and next-batch preparation remain ignored in .arty-work.
+Protected safety tags, intentional .codex/config.toml and approved cleanup remain
+unchanged.
+
+Exact next objective: Step 241G bounded Provider Script source delivery. Derive
+owner and immutable approved Script pins from the server-owned Target invocation
+and original runner lease; resolve only the canonical owner, recheck authority
+following private awaits and deliver no source after cancellation or revocation.
+Follow with authenticated runner operation/recovery, recurrence and independent
+multi-Organization fan-out; proceed through H/I/J/K/L/M. Do not begin Step 242.
+
+## Prior Validated Step 241G Atomic Manual Admission Batch — 4 October 2026
+
 Step 241G atomic manual run admission — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
