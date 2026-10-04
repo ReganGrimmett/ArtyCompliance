@@ -166,7 +166,8 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
             var registry = new ArtimationRunnerRegistryService(central.Db);
             var dispatcher = new ArtimationDispatcherTenantService(registry, new(central.Db), fixture.Authority);
             var journal = new ArtimationInvocationJournalTenantService(fixture.Authority);
-            var workflow = new ArtimationWorkflowExecutionTenantService(journal, TimeProvider.System, null, null, fixture.Authority);
+            var binder = fixture.LiveScript is null ? null : new ArtimationPowerShellRuntimeBinder(fixture.OutputPolicies(), new LiveOutputSyntheticSecrets(), fixture.Authority);
+            var workflow = new ArtimationWorkflowExecutionTenantService(journal, TimeProvider.System, null, binder, fixture.Authority);
             RuntimeScopes = new RunnerOperationTenants(fixture, gate);
             var operations = new ArtimationRunnerLeaseOperationAuthority(new(central.Db, registry), operationControls ?? fixture.ControlPlanes, RuntimeScopes);
             Service = new(operations, dispatcher, workflow, fixture.Authority);

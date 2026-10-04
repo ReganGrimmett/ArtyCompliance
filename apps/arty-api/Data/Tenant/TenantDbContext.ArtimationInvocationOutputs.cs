@@ -117,6 +117,7 @@ public partial class TenantDbContext
                 throw InvalidOutputHistory();
             RequireParent(stageEntry.Entity);
             _ = ArtimationInvocationOutputStageReader.ValidateReceipt(stageEntry.Entity, receipt);
+            _storageAdmissionScope?.RequireStageCompletion(stageEntry.Entity, receipt);
             var parts = ArtimationInvocationOutputParts.AsNoTracking().Where(value => value.StageId == receipt.StageId)
                 .OrderBy(value => value.PartNumber).ToArray();
             var count = stageEntry.Entity.PartCount;

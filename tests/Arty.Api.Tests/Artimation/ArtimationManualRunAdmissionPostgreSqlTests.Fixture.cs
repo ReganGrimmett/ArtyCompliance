@@ -60,7 +60,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         public ActiveSecurityContext Current => new(UserId, Target, ActorOrganizationId, null, AccessPath.ProviderDelegated,
             AccessDesignation.Consultant, AccessGrantId, new HashSet<string>
             { ArtyPermissions.Artimation.Collection.Collect, ArtyPermissions.Artimation.Automation.View,
-                ArtyPermissions.Artimation.Connection.View, ArtyPermissions.Artifact.View });
+                ArtyPermissions.Artimation.Connection.View, ArtyPermissions.Artifact.View }.Concat(LiveScript is null ? Array.Empty<string>() : new[] { ArtyPermissions.Artimation.Script.View, ArtyPermissions.Artimation.Script.Execute }).ToHashSet());
         public ControlPlaneFactory ControlPlanes { get; }
         public RuntimeTenantFactory RuntimeTenants { get; }
         public ArtimationConnectionExecutionAuthority Authority { get; }
@@ -194,16 +194,16 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
             Assert.Equal(SourceVersionId, verified.SourceAdmission!.SourceVersionId);
             await SeedManualArtifactAsync(tenant, ct);
         }
-        private async Task SeedManualArtifactAsync(TenantDbContext db, CancellationToken ct)
+        private async Task SeedManualArtifactAsync(TenantDbContext db, CancellationToken ct, string? graph = null)
         {
             var author = new ArtimationActorContext(UserId, Target, Target, "DirectMember", null, null);
-            var recipes = new ArtimationRecipeTenantService(db);
-            var created = await recipes.CreateAsync(new("manual-admission-recipe", ArtimationRecipeSourceTypes.Organization,
+            var recipes = new ArtimationRecipeTenantService(db, graph is null ? null : OutputProtector);
+            var created = await recipes.CreateAsync(new("manual-admission-recipe" + (graph is null ? "" : "-output"), ArtimationRecipeSourceTypes.Organization,
                 Target, Target, author), ct);
             var saved = await recipes.SaveDraftAsync(new(created.Id, created.ConcurrencyToken,
                 new("Manual admission evidence", null, ArtimationWorkflowSchemaVersions.Graph,
                     ArtimationRunnerTypes.Windows, "microsoft.graph",
-                    """{"graphVersion":2,"entryNodeId":"root","nodes":[{"id":"root","type":"action","actionType":"windows.system-info","actionVersion":1}]}""",
+                    graph ?? """{"graphVersion":2,"entryNodeId":"root","nodes":[{"id":"root","type":"action","actionType":"windows.system-info","actionVersion":1}]}""",
                     ["Commercial"], ["graph.microsoft.com"]), author), ct);
             var recipe = await recipes.PublishAsync(new(created.Id, saved.ConcurrencyToken, author), ct);
             RecipeId = recipe.ArtimationDefinitionId;
@@ -215,7 +215,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
             Assert.True(validation.IsValid, string.Join(",", validation.Errors.Select(value => value.Code)));
             var artifact = new ArtifactDefinition
             {
-                Key = "manual-admission-artifact", SourceType = ArtifactDefinitionSourceTypes.Customer,
+                Key = "manual-admission-artifact" + (graph is null ? "" : "-output"), SourceType = ArtifactDefinitionSourceTypes.Customer,
                 SourceOrganizationId = Target, Status = "Published", CurrentPublishedVersionNumber = 1
             };
             var version = new ArtifactDefinitionVersion
@@ -229,7 +229,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
             ArtifactId = artifact.Id; ArtifactVersionId = version.Id;
             var legacy = new ArtimationConnection
             {
-                TargetOrganizationId = Target, Key = "legacy-manual-runtime", ServiceType = "microsoft.graph",
+                TargetOrganizationId = Target, Key = "legacy-manual-runtime" + (graph is null ? "" : "-output"), ServiceType = "microsoft.graph",
                 Status = ArtimationConnectionStatuses.Active, CurrentPublishedVersionNumber = 1
             };
             var legacyDraft = ArtimationGovernanceRules.NormalizeConnectionDraft(legacy.ServiceType,

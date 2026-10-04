@@ -872,6 +872,17 @@ builder.Services.AddScoped<
 
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunnerLeaseOperationAuthority>();
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunnerLeaseOperationService>();
+builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationInvocationOutputService>(sp =>
+    new Arty.Api.Services.Artimation.ArtimationInvocationOutputService(
+        sp.GetRequiredService<Arty.Api.Services.Artimation.ArtimationRunnerLeaseOperationAuthority>(),
+        sp.GetRequiredService<Arty.Api.Data.Tenant.Artifacts.IArtifactStorageAdmissionScopeFactory>(),
+        sp.GetRequiredService<Arty.Api.Data.Tenant.Artifacts.ArtifactStorageQuotaTenantService>(),
+        sp.GetRequiredService<Arty.Api.Services.Storage.IArtifactObjectStorageBindingSessionFactory>(),
+        sp.GetRequiredService<Arty.Api.Data.Tenant.Artimation.IArtimationConnectionExecutionAuthority>(),
+        sp.GetRequiredService<Arty.Api.Data.Tenant.Artimation.IArtimationPublishedScriptRuntimeSourceResolver>() as
+            Arty.Api.Data.Tenant.Artimation.IArtimationPublishedOutputPolicySource ??
+            Arty.Api.Data.Tenant.Artimation.ArtimationPublishedOutputPolicyUnavailable.Instance,
+        sp.GetRequiredService<Arty.Application.Artifacts.ArtifactUploadLimits>()));
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunnerClaimOperationService>();
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunnerRecoveryService>();
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunnerRequestSettlementService>();
@@ -2487,6 +2498,7 @@ app.MapArtimationCalendarEndpoints();
 app.MapArtimationRunnerEnrollmentEndpoints();
 app.MapArtimationRunnerOperationEndpoints();
 app.MapArtimationRunnerLeaseOperationEndpoints();
+app.MapArtimationInvocationOutputEndpoints();
 app.MapArtimationRunnerClaimOperationEndpoints();
 app.MapArtimationRunnerRecoveryEndpoints();
 app.MapArtimationRunnerRequestSettlementEndpoints();

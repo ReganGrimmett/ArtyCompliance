@@ -207,6 +207,7 @@ internal sealed class ArtimationRunnerLeaseOperationScope : IAsyncDisposable
     private readonly ArtimationRunnerWorkloadBindingFence _fence;
     private readonly ArtimationConnectionRuntimeTenantScope _tenant;
     private readonly ArtimationRunnerLeaseRequest _envelope;
+    private bool _workloadReleased;
     internal Guid Target { get; }
     internal TenantDbContext Db => _tenant.Db;
     internal ArtimationInvocationLease Lease { get; }
@@ -222,18 +223,30 @@ internal sealed class ArtimationRunnerLeaseOperationScope : IAsyncDisposable
     }
     internal async Task RequireCurrentAsync(bool requireCapacity, bool requireRunning, CancellationToken cancellationToken)
     {
+        if (_workloadReleased) throw ArtimationRunnerLeaseOperationAuthority.Denied();
         (Job, Attempt) = await _authority.ReadAsync(_pin, _principal, Db, Target, Lease.JobId, Lease.AttemptId, _envelope,
             requireCapacity, requireRunning, null, cancellationToken);
     }
     internal async Task RequireCurrentForDeliveryAsync(Guid privateSourceOwner, CancellationToken cancellationToken)
     {
+        if (_workloadReleased) throw ArtimationRunnerLeaseOperationAuthority.Denied();
         (Job, Attempt) = await _authority.ReadAsync(_pin, _principal, Db, Target, Lease.JobId, Lease.AttemptId, _envelope,
             true, true, privateSourceOwner, cancellationToken);
     }
 
+    // A detached context carries no live runner authority. Keep it alive only for
+    // persisted transfer identity/no-transaction checks during bounded provider I/O.
+    // Every post-I/O mutation opens a fresh authenticated operation.
+    internal async Task ReleaseWorkloadForStorageIOAsync()
+    {
+        if (_workloadReleased || Db.Database.CurrentTransaction is not null || Db.ChangeTracker.HasChanges())
+            throw ArtimationRunnerLeaseOperationAuthority.Denied();
+        await _fence.DisposeAsync();
+        _workloadReleased = true;
+    }
     public async ValueTask DisposeAsync()
     {
         try { await _tenant.DisposeAsync(); }
-        finally { await _fence.DisposeAsync(); }
+        finally { if (!_workloadReleased) await _fence.DisposeAsync(); }
     }
 }

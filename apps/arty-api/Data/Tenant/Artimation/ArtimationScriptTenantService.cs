@@ -960,6 +960,20 @@ public sealed partial class ArtimationScriptTenantService
         return source;
     }
 
+    // Output admission reads the immutable approval contract only. It never decrypts
+    // script content, repeats execution, or resolves environment credentials.
+    internal async Task<ArtimationScriptPublishedVersionState> RequireVerifiedOutputPolicyAsync(
+        Guid owner, Guid definitionId, Guid versionId, CancellationToken cancellationToken)
+    {
+        var approval = await LoadRuntimePublicationApprovalAsync(owner, definitionId, versionId, cancellationToken);
+        var version = VersionState(approval.Definition, approval.Version);
+        var normalized = ArtimationScriptRules.Seal(new ArtimationScriptDraft(version.Name, version.Description,
+            version.RuntimeEngine, "# Metadata contract validation", version.Parameters, version.Outputs,
+            version.RequiredModules, version.RequiredRunnerCapabilities));
+        if (normalized.ContractFingerprint != version.ContractFingerprint)
+            throw Policy("artimation.script.runtime.approval_invalid", "The immutable governed output contract is invalid.");
+        return version;
+    }
     /// <summary>Final delivery checks the already prepared plaintext against current approval metadata without calling unprotect again.</summary>
     internal async Task<ArtimationScriptPublishedSourceState> RequireVerifiedPublishedBindingAsync(
         Guid ownerOrganizationId, Guid scriptDefinitionId, Guid scriptVersionId, string preparedContent,

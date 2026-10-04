@@ -43,6 +43,7 @@ internal sealed class ArtifactStorageAdmissionScope : IAsyncDisposable
     private readonly Func<CancellationToken, Task> _requireCurrent;
     private IArtifactStorageAdmissionBudgetFence? _budget;
     private readonly Dictionary<Guid, object> _terminalProofs = new();
+    private Func<CancellationToken, Task>? _additionalAuthority;
     private bool _committed;
     private bool _disposed;
     internal TenantDbContext Db => _owned.Db;
@@ -90,6 +91,27 @@ internal sealed class ArtifactStorageAdmissionScope : IAsyncDisposable
     {
         RequireHeld();
         if (proof.Identity.Target != Target || !_terminalProofs.TryAdd(proof.Identity.ReservationId, proof)) throw InvalidScope();
+    }
+    internal void AuthorizeStageCompletion(ArtifactStorageVerifiedCompletion proof)
+    {
+        RequireOwnerKind(ArtifactStorageQuotaOwnerKinds.InvocationStage);
+        AuthorizeTerminal(proof);
+    }
+    internal void RequireStageCompletion(Arty.Api.Data.Tenant.Entities.ArtimationInvocationOutputStage stage,
+        Arty.Api.Data.Tenant.Entities.ArtimationInvocationOutputStageReceipt receipt)
+    {
+        RequireOwnerKind(ArtifactStorageQuotaOwnerKinds.InvocationStage);
+        var reservation = Db.ArtifactStorageAdmissionReservations.AsNoTracking().SingleOrDefault(value =>
+            value.InvocationOutputStageId == stage.Id && value.TargetOrganizationId == Target) ?? throw InvalidScope();
+        if (reservation.State != ArtifactStorageQuotaReservationStates.Reserved ||
+            !_terminalProofs.TryGetValue(reservation.Id, out var value) || value is not ArtifactStorageVerifiedCompletion proof)
+            throw InvalidScope();
+        var identity = ArtifactPinnedStorageTransferIdentity.FromStage(stage, reservation);
+        if (proof.Identity != identity || stage.State != Arty.Application.Artimation.Evidence.ArtimationInvocationOutputStageStates.Quarantined ||
+            receipt.StageId != stage.Id || receipt.TargetOrganizationId != Target || receipt.AdmissionFingerprint != stage.AdmissionFingerprint ||
+            receipt.ObjectKey != identity.ObjectKey || receipt.ObjectVersionId != proof.ObjectVersion || receipt.FileSizeBytes != identity.Bytes ||
+            receipt.Sha256Hex != identity.Sha256 || receipt.PartsFingerprint != proof.PartsFingerprint || receipt.VerifiedAtUtc != stage.CompletedAtUtc)
+            throw InvalidScope();
     }
     internal void RequireTerminal(Arty.Api.Data.Tenant.Entities.ArtifactStorageAdmissionReservation reservation,
         Arty.Api.Data.Tenant.Entities.ArtifactStorageAdmissionSettlement observation)
@@ -139,16 +161,24 @@ internal sealed class ArtifactStorageAdmissionScope : IAsyncDisposable
                 ArtifactPinnedStorageTransferIdentity.FromStage(stage, reservation) != identity) throw InvalidScope();
         }
     }
+    internal void SetAdditionalAuthority(Func<CancellationToken, Task> requireCurrent)
+    {
+        RequireHeld();
+        if (_additionalAuthority is not null) throw InvalidScope();
+        _additionalAuthority = requireCurrent ?? throw new ArgumentNullException(nameof(requireCurrent));
+    }
     internal async Task SaveAndCommitAsync(CancellationToken cancellationToken)
     {
         RequireHeld();
         await _requireCurrent(cancellationToken);
+        if (_additionalAuthority is not null) await _additionalAuthority(cancellationToken);
         RequireHeld();
         try
         {
             using var proof = Db.UseArtifactStorageAdmissionScope(this);
             await Db.SaveChangesAsync(cancellationToken);
             await _requireCurrent(cancellationToken);
+        if (_additionalAuthority is not null) await _additionalAuthority(cancellationToken);
             RequireHeld();
             await _owned.CommitAsync(cancellationToken);
             _committed = true;

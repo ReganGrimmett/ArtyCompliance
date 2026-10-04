@@ -193,7 +193,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         public Task<ArtifactObjectStoragePartDestination> AuthorizePartAsync(ResolvedOrganizationStorageBinding binding,ArtifactObjectStoragePartRequest request,CancellationToken ct=default)
         {
             RequireIo(binding,request.OrganizationId); ct.ThrowIfCancellationRequested();
-            return Task.FromResult(new ArtifactObjectStoragePartDestination("https://objects.synthetic.invalid/part",DateTime.UtcNow.AddMinutes(1),new Dictionary<string,string>()));
+            return Task.FromResult(new ArtifactObjectStoragePartDestination("https://objects.synthetic.invalid/part",request.MaximumExpiresAtUtc is { } deadline ? new[] { deadline, DateTime.UtcNow.AddMinutes(1) }.Min() : DateTime.UtcNow.AddMinutes(1),new Dictionary<string,string>()));
         }
         public async Task<ArtifactStoredObjectInfo> CompleteAsync(ResolvedOrganizationStorageBinding binding,ArtifactObjectStorageCompletionRequest request,CancellationToken ct=default)
         {
