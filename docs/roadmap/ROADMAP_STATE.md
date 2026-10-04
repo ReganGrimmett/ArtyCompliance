@@ -57,6 +57,54 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G original-request settlement acknowledgment after native process loss — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit: 2499ec91b1ce3ca47acb853bdbacddc1320dd6cb.
+Branch: feature/tenant-foundation; push verified against origin.
+
+- Authenticate the current original workload and exact request/build/Target before
+  opening tenant state. Read original Job/Attempt under owned shared locks; verify
+  immutable claim, binding, source version, plan/runtime/admission and private
+  committed settlement history. Return only selector metadata and a frozen lease
+  fingerprint. No action, credential, raw lease, outcome assertion or tenant write.
+- Permit ended Succeeded/Failed/Cancelled/TimedOut/LeaseLost/ReviewPending handoffs.
+  An older expired attempt remains independently provable after a later claim.
+  ReviewPending acknowledges the ended native handoff, never a human decision.
+  Original Actor/source retirement permits read-only cleanup; current workload,
+  registry, identity provider, Target and relationship authority still apply.
+- Native polling requests expiry recovery then the separate original proof. Counts,
+  absence, active/foreign receipts and errors cannot clear native-begun state.
+  Exact durable acknowledgment precedes reuse; the acknowledgment cycle never
+  replays old native work or claims fresh work for that Target. Disk failure stops
+  reuse. Frozen released selector hash bytes and operator guidance are preserved.
+
+Validation: fresh production/test compilation and new acceptance55/55, including
+10 actual PostgreSQL cases, zero failures/skips. These cover exact restart/history,
+older-attempt acknowledgment, corrupted private markers/version metadata, read-only
+cleanup, strict request bodies, current workload/build/Target denial, all six ended
+states, private atomic files and no external replay. Related native transport,
+selector, poller, signed Program and recovery acceptance117/117 passed; the initially
+omitted native lifecycle class was run separately65/65. Related total182, with no
+claim of a combined rerun. Synthetic PostgreSQL fixture cleanup reached zero.
+One production switch-scope name and test namespace imports were repaired before
+acceptance; no behavior/security assertion was removed. Staged exact16-path UTF-8
+and whitespace review passed. No model/migration/frontend change; previous model
+checks remain applicable. Shared source adds only the frozen hash extraction;
+full Application/API and release acceptance remain required at G/M completion.
+No full5622 API result is claimed. No production identity, certificate or database
+configuration changed. Signed native OS results remain synthetic.
+
+Working tree clean after functional push; only this checkpoint follows. Live state
+and preparation remain ignored. Governance, protected tags and approved historical
+inspection cleanup remain intact.
+
+Exact next objective: Step 241G single-Target immutable schedule occurrence admission
+with fresh original Actor authority, atomic Scheduled receipt/Binding/Job/audit and
+cursor advance, then bounded durable worker, Calendar and Organization fan-out.
+Complete G's required gate before H/I/J/K/L/M. Do not begin Step 242.
+## Prior Validated Batch — Native Hosts and Durable Selectors — 4 October 2026
+
 Step 241G executable native hosts, certificate transport and durable claim selectors — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
