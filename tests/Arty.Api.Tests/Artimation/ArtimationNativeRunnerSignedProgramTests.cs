@@ -119,11 +119,14 @@ public sealed partial class ArtimationNativeRunnerSignedProgramTests
     private sealed class Wire : DelegatingHandler
     {
         private readonly bool _lose; public int Outcomes; public List<string> OutcomeBodies = [];
+        internal Func<CancellationToken, Task>? BeforeCompletion { get; set; }
         internal Wire(ArtimationRunnerLeaseOperationSignedFixture f, bool lose) : base(f.App.Server.CreateHandler()) => _lose = lose;
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             var outcome = request.RequestUri!.AbsolutePath.EndsWith("/outcome", StringComparison.Ordinal);
             if (outcome) { Outcomes++; OutcomeBodies.Add(await request.Content!.ReadAsStringAsync(ct)); }
+            if (BeforeCompletion is not null && request.RequestUri!.AbsolutePath.EndsWith("/complete", StringComparison.Ordinal))
+                await BeforeCompletion(ct);
             var response = await base.SendAsync(request, ct);
             if (_lose && outcome && Outcomes == 1 && response.IsSuccessStatusCode)
             { response.Dispose(); throw new HttpRequestException("Synthetic lost committed receipt."); }
