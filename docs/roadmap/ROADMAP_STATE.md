@@ -67,43 +67,44 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 3 October 2026
 
-Step 241F bounded governed HTTPS link file capture — COMPLETE as a logical batch.
+Step 241F recorder/reference-image runtime contracts — COMPLETE as a logical batch.
 Step 241F and Step 241 overall remain IN PROGRESS.
 
-Implementation commit: 7c12944fd261586936f57bdef24e0b14d1860771.
+Implementation commit: 151e0faf52a6a7e69e88bef799aa3babdbad1f20.
 Branch: feature/tenant-foundation; push verified against origin.
 
-- Publish a typed file contract with bounded literal/resolved inputs; retain the
-  canonical binary manifest runtime gate until H integrates automatic delivery.
-- Capture only admitted HTTPS anchor exports from the isolated Playwright page.
-  Recheck redirect hosts/DNS/cookies and pin sockets to validated public IPs.
-- Stream within declared limits, validate MIME/encoding/size/hash and keep
-  verified bytes separate from durable workflow JSON; browser disk downloads
-  remain disabled. Replay and cross-target browser/file reuse fail closed.
-- Validate file evidence against exact admitted authority and observation time.
+- Bind bounded manual recorder state to direct Recipe ownership, actor/user,
+  immutable Target, draft/Connection versions, host/service/cloud and deadline.
+- Enforce sequence/concurrency, exact retry and secret exclusion. Form values
+  remain named references. Compile recordings through the existing graph engine.
+- Create immutable bounded PNG reference metadata/payloads; validate hashes,
+  ownership, chunks, dimensions and decompression. Keep manual assets distinct
+  from compliance evidence and storage authority.
+- Verify actual Chromium masks, including repaired glyph overhang outside masks.
 
-Validation: API Artimation 663/663 and Application Artimation 301/301; zero
-failures or skips. Final Chromium download/interaction checks 64/64 passed.
-Solution build passed with 59 existing xUnit analyzer warnings and zero errors.
-No model/schema change or migration. Latest tenant/central EF drift checks remain
-green. git diff --check passed. Working tree clean after implementation push.
-See STEP_241F_RECONCILIATION.md for capability scope and production acceptance.
+Validation: API Artimation 670/670 and Application Artimation 360/360; zero
+failures or skips. Solution build passed with 61 existing compiler/analyzer
+warnings and zero errors. No model/schema change or migration. Latest tenant and
+central EF drift checks remain green. git diff --check passed.
+Working tree clean after implementation push.
+See STEP_241F_RECONCILIATION.md for scope and remaining acceptance.
 
-Prior admission commit b456394 passed API 627/627 and Application 283/283.
-Table commit a12c9aa passed 573/573 and 263/263; interaction commit bdcb652
-passed 541/541 and 250/250. E publication integration is validated at 9cdc05d;
-production transport/delivery/GUI/deployed acceptance remains in G/H/K/M.
+Prior capture commit 7c12944 passed API 663/663 and Application 301/301;
+final download/interaction Chromium checks 64/64 passed. Download admission
+b456394, table a12c9aa and interaction bdcb652 are validated and pushed.
+E publication integration is validated at 9cdc05d; production transport/delivery/
+GUI/deployed acceptance remains in G/H/K/M.
 
 The last full backend regression remains API 3,900/3,900 and Application 231/231
 at 0a4fbe636dfbf70eb5cb1323e672930c60f82e16. Current batches validate the affected
 Artimation subsystem; no new full API regression count is claimed.
 
-Crash recovery verified HEAD against freshly fetched origin and preserved partial
-work. Protected safety tags and intentional .codex/config.toml remain unchanged.
+Crash recovery verified HEAD against fetched origin and preserved partial work.
+Protected safety tags and intentional .codex/config.toml remain unchanged.
 Authorized historical cleanup commits a56d31e and eb21daf remain pushed.
 Validation outputs and live progress remain ignored in .arty-work.
 
-Exact next objective: Step 241F reference-image infrastructure and Visual
-Recorder backend/runtime contracts. Then continue G management/orchestration and
-H automatic evidence integration, including canonical binary workflow delivery.
-Continue through M; do not begin Step 242.
+Exact next objective: finish Step 241F durable authenticated recorder session and
+target-owned reference asset admission/storage, plus draft/publication reference
+resolution. GUI integration remains K. Continue G through M after remaining F
+backend infrastructure; do not begin Step 242.
