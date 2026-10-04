@@ -57,6 +57,58 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G executable native hosts, certificate transport and durable claim selectors — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit: 48f76a0b436e7aebca470c2c87ed04ebe90eacf0.
+Branch: feature/tenant-foundation; push verified against origin.
+
+- Make existing Windows/Web runner projects executable while preserving their
+  hardened adapters. Share bounded HTTPS app-only transport and a serialized
+  accepted-attempt lifecycle, original identity/lease/contract/action checks,
+  exact in-memory acknowledgment retries and one executor/session per attempt.
+  Failed plans settle only through the existing identifier-only server endpoint.
+- Add existing-certificate Windows My-store access with exact DER/selector,
+  private RSA/validity checks before and after MSAL calls, memory-only app cache
+  and the same4.87.0 identity package already pinned in API. No token/secret
+  fallback, credential installation, enrollment, IAM or production deployment.
+- Persist independent per-Target public selectors and one-way lease fingerprints
+  in private atomic local state. Durable initialization precedes first Idle;
+  missing/corrupt/changed configuration fails closed. Mark native-may-have-begun
+  before any Start/native work. Restart never re-executes that attempt; only
+  exact acknowledged terminal/no-work receipts clear their original selectors.
+- Keep Script/File/Screenshot/Table output staging closed for H. Document
+  operator prerequisites, bounded polling, restart behavior and release limits.
+
+Validation: fresh compilation built both executables and API/tests. Initial180
+new cases passed176; two staging-classification production guards and two
+synthetic MSAL expiry-format assumptions were repaired narrowly. Four staging
+cases passed; both real MSAL public/Government wire cases then passed2/2 with
+signature/issuer/audience/default-scope/expiry/cache assertions preserved.
+Fresh closely related lifecycle/certificate/store/poller acceptance passed133/133;
+unchanged initial transport36 and signed real-Program API11 results remain valid.
+All180 cases are covered; a fresh all180 rerun is not claimed. Existing hardened
+Windows/PowerShell/Web runtime acceptance passed194/194, including one Chromium
+runtime case, zero failures/skips. Both built executable help checks passed.
+New private-store nullable/platform warnings were repaired; existing unrelated
+warnings remain. Exact24-path staged whitespace and UTF-8 review passed.
+No model/migration/frontend/Application source change; prior model-drift and
+Application391/391 evidence remains. No full5567 API run is claimed.
+Signed API uses actual JWT/workload/claim/journal/settlement with synthetic native
+OS results; MSAL uses real certificate flow over intercepted identity endpoints.
+Neither substitutes for deployed identity, service, storage or sovereign acceptance.
+
+Working tree was clean after the functional push; only this checkpoint follows.
+Live progress/preparation stay ignored; protected tags, governance and historical
+cleanup remain intact. No production credential or identity policy changed.
+
+Exact next objective: Step 241G authenticated original-request settlement
+acknowledgment for unresolved native selectors after process loss, then durable
+scheduled occurrences/worker, Calendar and Organization fan-out. Complete G's
+validation gate before H/I/J/K/L/M; do not begin Step 242.
+
+## Prior Validated Batch — Authenticated Recovery and Failure Settlement — 4 October 2026
+
 Step 241G bounded authenticated expiry recovery and server-derived failed-plan settlement — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
