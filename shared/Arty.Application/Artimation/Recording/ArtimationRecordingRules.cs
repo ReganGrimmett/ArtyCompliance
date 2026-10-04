@@ -23,7 +23,7 @@ public static class ArtimationRecordingRules
 
     public static void ValidateContext(ArtimationRecordingContext context, DateTime nowUtc)
     {
-        if (nowUtc.Kind != DateTimeKind.Utc || context.CreatedAtUtc.Kind != DateTimeKind.Utc ||
+        if (context is null || context.AllowedHosts is null || nowUtc.Kind != DateTimeKind.Utc || context.CreatedAtUtc.Kind != DateTimeKind.Utc ||
             context.ExpiresAtUtc.Kind != DateTimeKind.Utc || context.CreatedAtUtc > nowUtc.AddSeconds(5) ||
             context.ExpiresAtUtc <= nowUtc || context.ExpiresAtUtc <= context.CreatedAtUtc ||
             context.ExpiresAtUtc > context.CreatedAtUtc.AddMinutes(MaximumLifetimeMinutes) ||
@@ -43,7 +43,7 @@ public static class ArtimationRecordingRules
 
     public static string NormalizeInputs(ArtimationRecordingContext context, ArtimationRecordedAction action)
     {
-        if (action.ClientEventId == Guid.Empty || action.Sequence is < 1 or > MaximumActions ||
+        if (action is null || action.ClientEventId == Guid.Empty || action.Sequence is < 1 or > MaximumActions ||
             !SupportedActions.Contains(action.ActionType) ||
             !ArtimationWorkflowActionCatalog.TryGet(action.ActionType, 1, out var descriptor) || descriptor is null)
             throw Invalid();
@@ -116,6 +116,7 @@ public sealed class ArtimationVisualRecordingSession
     private readonly object _gate = new();
     private Guid _token = Guid.NewGuid();
     private bool _stopped;
+    private string? _compiledFingerprint;
 
     public ArtimationVisualRecordingSession(ArtimationRecordingContext context, TimeProvider? clock = null)
     {
@@ -125,6 +126,46 @@ public sealed class ArtimationVisualRecordingSession
         _contextFingerprint = ArtimationFingerprint.ComputeObject(_context);
     }
 
+    public ArtimationRecordingSnapshot Snapshot()
+    {
+        lock (_gate)
+            return new(_context with { AllowedHosts = _context.AllowedHosts.ToArray() }, _token, _stopped,
+                _actions.Select(entry => new ArtimationRecordedEntry(entry.Action, entry.Receipt)).ToArray(), _compiledFingerprint);
+    }
+
+    public static ArtimationVisualRecordingSession Restore(
+        ArtimationRecordingSnapshot snapshot, TimeProvider? clock = null)
+    {
+        if (snapshot is null || snapshot.Context is null || snapshot.Entries is null || snapshot.ConcurrencyToken == Guid.Empty || snapshot.Entries.Count > ArtimationRecordingRules.MaximumActions)
+            throw ArtimationRecordingRules.Invalid();
+        if (snapshot.CompiledRecipeFingerprint is not null &&
+            (!snapshot.Stopped || !ArtimationGovernanceRules.IsSha256(snapshot.CompiledRecipeFingerprint)))
+            throw ArtimationRecordingRules.Invalid();
+        var session = new ArtimationVisualRecordingSession(snapshot.Context, clock);
+        var tokens = new HashSet<Guid>();
+        foreach (var entry in snapshot.Entries)
+        {
+            var action = entry?.Action;
+            var receipt = entry?.Receipt;
+            if (entry is null || action is null || receipt is null || action.Sequence != session._actions.Count + 1 || receipt.Sequence != action.Sequence ||
+                receipt.ClientEventId != action.ClientEventId ||
+                receipt.NodeId != "recorded-" + action.Sequence.ToString("D4") ||
+                receipt.ConcurrencyToken == Guid.Empty || !tokens.Add(receipt.ConcurrencyToken) ||
+                !session._receipts.TryAdd(action.ClientEventId, receipt) ||
+                ArtimationRecordingRules.NormalizeInputs(snapshot.Context, action) != action.InputsJson ||
+                ArtimationFingerprint.ComputeObject(action) != receipt.EventFingerprint)
+                throw ArtimationRecordingRules.Invalid();
+            session._actions.Add((action, receipt));
+        }
+        if (!snapshot.Stopped && snapshot.Entries.Count > 0 &&
+            snapshot.ConcurrencyToken != snapshot.Entries[^1].Receipt.ConcurrencyToken)
+            throw ArtimationRecordingRules.Invalid();
+
+        session._token = snapshot.ConcurrencyToken;
+        session._stopped = snapshot.Stopped;
+        session._compiledFingerprint = snapshot.CompiledRecipeFingerprint;
+        return session;
+    }
     public Guid ConcurrencyToken { get { lock (_gate) return _token; } }
 
     public ArtimationRecordingReceipt Append(ArtimationRecordingContext context,
@@ -153,6 +194,18 @@ public sealed class ArtimationVisualRecordingSession
         }
     }
 
+    public ArtimationRecordingSnapshot Cancel(ArtimationRecordingContext context, Guid expectedConcurrencyToken)
+    {
+        lock (_gate)
+        {
+            Validate(context);
+            if (_stopped || expectedConcurrencyToken == Guid.Empty || expectedConcurrencyToken != _token)
+                throw ArtimationRecordingRules.Invalid();
+            _stopped = true;
+            _token = Guid.NewGuid();
+            return Snapshot();
+        }
+    }
     public string StopAndCompile(ArtimationRecordingContext context, Guid expectedConcurrencyToken)
     {
         lock (_gate)
@@ -192,6 +245,8 @@ public sealed class ArtimationVisualRecordingSession
             var compiled = ArtimationWorkflowCompiler.CompileForPublication(ArtimationWorkflowSchemaVersions.Graph,
                 graph, ArtimationRunnerTypes.Web, _context.ServiceType);
             _ = ArtimationSchedulingModel.Create(compiled.Plan);
+            using var fingerprintDocument = JsonDocument.Parse(graph);
+            _compiledFingerprint = ArtimationFingerprint.ComputeObject(fingerprintDocument.RootElement);
             _stopped = true;
             _token = Guid.NewGuid();
             return ArtimationFingerprint.CanonicalizeJson(graph);

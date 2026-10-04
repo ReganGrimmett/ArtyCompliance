@@ -186,3 +186,45 @@ This is runtime/contract infrastructure. Durable authenticated recorder sessions
 target-owned reference asset storage/admission and draft/publication reference
 resolution still require implementation. GUI integration remains K. Next F batch:
 complete durable owner-authorized session and reference asset admission before G.
+
+## Durable authenticated recorder admission batch
+
+Owner-authorized Recipe recording endpoints now persist the immutable admitted
+context, bounded event receipts, concurrency and terminal graph in the owning
+tenant database. Start, append and completion require Automation Edit plus
+Validation Test and their permission prerequisites. Historical read requires
+Automation View; cancellation remains available with Edit after Test revocation.
+Direct owner/user and route/Recipe checks prevent delegated or cross-target
+source access. No frontend field supplies actor or tenant authority.
+
+Accepted events recover across process restarts; identical retries retain the
+same receipt and do not create duplicate audits. Context and snapshot hashes,
+sequence and immutable-prefix checks protect durable history. Expired recordings
+display as expired, reject new events and are audited/cancelled before a fresh
+admission. Cancellation works after draft changes, revocation or expiry.
+
+Recording writes fence the Recipe and Connection alongside session concurrency.
+PostgreSQL tests prove a competing event, Recipe retirement or Connection
+revocation rolls back the stale event and its audit. Completing a recording
+returns a compiler-validated graph without overwriting the Recipe draft.
+Completed graph fingerprints and canonical JSON preserve exact output after
+JSONB reload; the initial PostgreSQL formatting failure was repaired and rerun.
+
+Migration 20261004010437_Step241FDurableRecorder adds only the recording table,
+restrictive owner-source foreign keys, bounded state/deadline/completion checks,
+an active-session unique index and a Recipe recording concurrency token.
+Explicit temporary local PostgreSQL acceptance validates constraints, microsecond
+round-trips, restart/expiry handling, concurrency rollback and migration down/up.
+No production database was changed.
+
+Seventy new cases comprise 53 API admission/permission cases, five explicit
+PostgreSQL cases and twelve Application recovery cases. Full API regression
+4,150/4,150 and full Application 378/378 passed with zero failures/skips.
+Solution build passed with 59 existing test compiler/analyzer warnings and no
+errors; the API build retains its two existing nullable warnings. Tenant and
+central EF models have no drift. git diff --check passed.
+
+This completes durable recorder admission as a logical F batch. Reference-image
+storage/admission and Recipe draft/publication reference resolution remain the
+next F objective. Visual Recorder and designer GUI integration remain K; no F
+or Step 241 completion is claimed.

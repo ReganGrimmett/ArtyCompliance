@@ -22,3 +22,7 @@ public sealed record ArtimationReferenceImageVersion(
     string Fingerprint);
 
 public sealed record ArtimationReferenceImagePayload(ArtimationReferenceImageVersion Version, byte[] Content);
+public sealed record ArtimationRecordedEntry(ArtimationRecordedAction Action, ArtimationRecordingReceipt Receipt);
+public sealed record ArtimationRecordingSnapshot(
+    ArtimationRecordingContext Context, Guid ConcurrencyToken, bool Stopped,
+    IReadOnlyList<ArtimationRecordedEntry> Entries, string? CompiledRecipeFingerprint = null);
