@@ -1,7 +1,7 @@
 namespace Arty.Api.Data.Tenant.Entities;
 
 /// <summary>One immutable Target; policy changes append a version. No worker cursor or saved permission array is stored here.</summary>
-public sealed class ArtimationRunSchedule
+public sealed partial class ArtimationRunSchedule
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid TargetOrganizationId { get; set; }

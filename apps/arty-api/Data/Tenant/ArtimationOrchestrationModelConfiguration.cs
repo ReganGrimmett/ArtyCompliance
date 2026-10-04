@@ -13,6 +13,7 @@ internal static class ArtimationOrchestrationModelConfiguration
         modelBuilder.ConfigureArtimationInvocationPersistence();
         modelBuilder.ConfigureArtimationRunAdmissionPersistence();
         modelBuilder.ConfigureArtimationRunSchedulePersistence();
+        modelBuilder.ConfigureArtimationRunScheduleOccurrencePersistence();
         modelBuilder.Entity<ArtimationJob>(
             entity =>
             {

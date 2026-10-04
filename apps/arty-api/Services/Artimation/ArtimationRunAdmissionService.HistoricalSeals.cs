@@ -49,7 +49,15 @@ public sealed partial class ArtimationRunAdmissionService
         var receipt = await db.ArtimationRunAdmissions.AsNoTracking().SingleOrDefaultAsync(value =>
             value.JobId == parent.Job.Id && value.TargetOrganizationId == parent.Job.TargetOrganizationId, cancellationToken);
         // Legacy jobs may predate receipts. Their complete binding/job/runtime seals were verified above; never backfill history.
-        if (receipt is null) return;
+        if (receipt is null)
+        {
+            // Genuine pre-receipt jobs have no private admission event. Missing modern history must not become legacy authority.
+            if (await db.ArtimationAuditEvents.AsNoTracking().AnyAsync(value => value.EventType == "artimation.run.admitted" &&
+                value.ExecutionBindingId == parent.Binding.Id && value.TargetOrganizationId == parent.Job.TargetOrganizationId, cancellationToken) ||
+                await db.ArtimationRunScheduleOccurrences.AsNoTracking().AnyAsync(value => value.JobId == parent.Job.Id &&
+                    value.TargetOrganizationId == parent.Job.TargetOrganizationId, cancellationToken)) throw InvalidParent();
+            return;
+        }
         if (receipt.RequestSchemaVersion != 1 || receipt.ExecutionBindingId != parent.Binding.Id ||
             receipt.IdempotencyKey != parent.Job.IdempotencyKey || receipt.RequestedByUserId != actor.UserId ||
             receipt.ActorOrganizationId != actor.ActorOrganizationId || receipt.AccessPath != actor.AccessPath ||
@@ -62,9 +70,15 @@ public sealed partial class ArtimationRunAdmissionService
         var expected = ComputeManualFingerprint(parent.Job.TargetOrganizationId, assessmentId, actor, pins, policy, runtimeFingerprint);
         if (receipt.OperationKind == "Manual")
         {
-            if (receipt.ParentJobId.HasValue) throw InvalidParent();
+            if (receipt.ParentJobId.HasValue || receipt.ScheduleId.HasValue || receipt.ScheduleVersionId.HasValue ||
+                receipt.ScheduleFingerprint is not null || receipt.ScheduledForUtc.HasValue) throw InvalidParent();
         }
-        else if ((receipt.OperationKind is "Retry" or "Rerun") && receipt.ParentJobId.HasValue && receipt.ParentJobId != parent.Job.Id)
+        else if (receipt.OperationKind == "Scheduled")
+        {
+            expected = await VerifyHistoricalScheduledReceiptAsync(db, receipt, assessmentId, actor, pins, policy, runtimeFingerprint, cancellationToken);
+        }
+        else if ((receipt.OperationKind is "Retry" or "Rerun") && receipt.ParentJobId.HasValue && receipt.ParentJobId != parent.Job.Id &&
+            !receipt.ScheduleId.HasValue && !receipt.ScheduleVersionId.HasValue && receipt.ScheduleFingerprint is null && !receipt.ScheduledForUtc.HasValue)
         {
             var audit = await db.ArtimationAuditEvents.AsNoTracking().SingleOrDefaultAsync(value =>
                 value.EventType == "artimation.run.admitted" && value.ExecutionBindingId == parent.Binding.Id &&

@@ -324,12 +324,12 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         Assert.Empty(await db.ArtimationRunAdmissions.AsNoTracking().ToArrayAsync(ct));
     });
 
-    private static async Task AssertAtomicCountsAsync(TenantDbContext db, int expected, CancellationToken ct)
+    private static async Task AssertAtomicCountsAsync(TenantDbContext db, int expected, CancellationToken ct, int additionalTransitions = 0)
     {
         Assert.Equal(expected, await db.ArtimationRunAdmissions.CountAsync(ct));
         Assert.Equal(expected, await db.ArtimationExecutionBindings.CountAsync(ct));
         Assert.Equal(expected, await db.ArtimationJobs.CountAsync(ct));
-        Assert.Equal(expected, await db.ArtimationJobTransitions.CountAsync(ct));
+        Assert.Equal(expected + additionalTransitions, await db.ArtimationJobTransitions.CountAsync(ct));
         Assert.Equal(expected, await db.ArtimationJobNodeStates.CountAsync(ct));
         Assert.Equal(expected, await db.ArtimationAuditEvents.CountAsync(value => value.EventType == "artimation.run.admitted", ct));
         Assert.Equal(expected, await db.ArtimationAuditEvents.CountAsync(value => value.EventType == "artimation.execution.authorized", ct));

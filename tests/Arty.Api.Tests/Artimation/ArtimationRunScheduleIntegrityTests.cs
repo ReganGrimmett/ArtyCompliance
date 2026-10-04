@@ -3,6 +3,7 @@ using Arty.Api.Data.Tenant.Artimation;
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Api.Services.Artimation;
 using Arty.Application.Artimation;
+using Arty.Application.Artimation.Scheduling;
 using Arty.Application.Security;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -49,6 +50,10 @@ public sealed class ArtimationRunScheduleIntegrityTests
             case "owner": imported.RecipeOwnerOrganizationId = Guid.NewGuid(); break;
         }
         root.CurrentVersionNumber = 2; root.ConcurrencyToken = Guid.NewGuid(); root.UpdatedAtUtc = f.Time.Now.UtcDateTime;
+        // The unsupported immutable import still needs the current model's coherent version cursor.
+        root.CursorVersionNumber = imported.VersionNumber; root.CursorInitialized = true;
+        root.NextOccurrenceUtc = ArtimationRunOccurrenceRules.FirstAtOrAfter(ArtimationRunScheduleService.OccurrenceRecurrence(imported), imported.AnchorUtc);
+        root.NextEvaluationAtUtc = root.NextOccurrenceUtc;
         f.Db.ArtimationRunScheduleVersions.Add(imported); f.Db.ArtimationRunScheduleAudits.Add(new()
         {
             ScheduleId = root.Id, Schedule = root, TargetOrganizationId = f.Target, ScheduleVersionId = imported.Id,

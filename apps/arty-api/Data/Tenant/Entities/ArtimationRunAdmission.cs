@@ -1,7 +1,7 @@
 namespace Arty.Api.Data.Tenant.Entities;
 
 /// <summary>Append-only server admission receipt. It contains identifiers and hashes, never private policy or credentials.</summary>
-public sealed class ArtimationRunAdmission
+public sealed partial class ArtimationRunAdmission
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid TargetOrganizationId { get; set; }

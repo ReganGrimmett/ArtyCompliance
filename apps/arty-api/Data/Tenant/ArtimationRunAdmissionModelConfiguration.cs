@@ -18,7 +18,7 @@ internal static class ArtimationRunAdmissionModelConfiguration
             {
                 table.HasCheckConstraint("CK_artimation_run_admissions_request", "\"RequestSchemaVersion\" = 1 AND \"RequestFingerprint\" ~ '^[0-9a-f]{64}$'");
                 table.HasCheckConstraint("CK_artimation_run_admissions_operation",
-                    "(\"OperationKind\" = 'Manual' AND \"ParentJobId\" IS NULL) OR (\"OperationKind\" IN ('Retry','Rerun') AND \"ParentJobId\" IS NOT NULL AND \"ParentJobId\" <> \"JobId\")");
+                    """((("OperationKind" = 'Manual' AND "ParentJobId" IS NULL) OR ("OperationKind" IN ('Retry','Rerun') AND "ParentJobId" IS NOT NULL AND "ParentJobId" <> "JobId")) AND "ScheduleId" IS NULL AND "ScheduleVersionId" IS NULL AND "ScheduleFingerprint" IS NULL AND "ScheduledForUtc" IS NULL) OR ("OperationKind" = 'Scheduled' AND "ParentJobId" IS NULL AND "ScheduleId" IS NOT NULL AND "ScheduleVersionId" IS NOT NULL AND "ScheduleFingerprint" IS NOT NULL AND "ScheduledForUtc" IS NOT NULL)""");
             });
             entity.HasKey(value => value.Id);
             entity.Property(value => value.Id).ValueGeneratedNever();

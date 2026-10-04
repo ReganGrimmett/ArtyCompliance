@@ -159,42 +159,11 @@ public sealed partial class ArtimationRunAdmissionService(
         if (await db.ArtimationJobs.AsNoTracking().AnyAsync(value => value.TargetOrganizationId == target &&
             value.IdempotencyKey == key, cancellationToken)) throw IdempotencyConflict();
 
-        var bindingState = await new ArtimationExecutionBindingTenantService(db, connectionAuthority).StageCreateAsync(
-            new CreateArtimationExecutionBindingCommand(Guid.NewGuid(), Guid.NewGuid(), target, command.AssessmentId,
-                artifact.ArtifactDefinitionId, artifact.Id, command.ConnectionId, command.ConnectionVersionId,
-                recipe, actor), connection, cancellationToken);
-        var binding = db.ArtimationExecutionBindings.Local.Single(value => value.Id == bindingState.Id);
-        var job = await jobs.StageCreateAsync(db, target, jobCommand with { ExecutionBindingId = binding.Id },
-            binding, connection, cancellationToken);
-        var receipt = new ArtimationRunAdmission
-        {
-            TargetOrganizationId = target, IdempotencyKey = key, RequestFingerprint = fingerprint,
-            OperationKind = parent?.OperationKind ?? "Manual", ParentJobId = parent?.Job.Id,
-            RequestedByUserId = actor.UserId!.Value, ActorOrganizationId = actor.ActorOrganizationId,
-            AccessPath = actor.AccessPath, Designation = actor.Designation, AccessGrantId = actor.AccessGrantId,
-            ArtifactDefinitionId = artifact.ArtifactDefinitionId, ArtifactDefinitionVersionId = artifact.Id,
-            ArtimationDefinitionId = recipe.ArtimationDefinitionId, ArtimationVersionId = recipe.ArtimationVersionId,
-            RecipeSourceType = recipe.SourceType, RecipeOwnerOrganizationId = recipe.OwnerOrganizationId,
-            ConnectionId = command.ConnectionId, ConnectionVersionId = command.ConnectionVersionId,
-            AssessmentId = command.AssessmentId, ExecutionBindingId = binding.Id, JobId = job.Id, CreatedAtUtc = DateTime.UtcNow
-        };
-        db.ArtimationRunAdmissions.Add(receipt);
-        db.ArtimationAuditEvents.Add(new ArtimationAuditEvent
-        {
-            EventType = "artimation.run.admitted", ExecutionBindingId = binding.Id,
-            ArtimationDefinitionId = recipe.ArtimationDefinitionId, ArtimationVersionId = recipe.ArtimationVersionId,
-            ConnectionId = command.ConnectionId, ConnectionVersionId = command.ConnectionVersionId,
-            AssessmentId = command.AssessmentId, UserId = actor.UserId, ActorOrganizationId = actor.ActorOrganizationId,
-            TargetOrganizationId = target, AccessPath = actor.AccessPath, Designation = actor.Designation,
-            AccessGrantId = actor.AccessGrantId, OccurredAtUtc = receipt.CreatedAtUtc,
-            MetadataJson = JsonSerializer.Serialize(new { AdmissionId = receipt.Id, JobId = job.Id,
-                receipt.RequestSchemaVersion, receipt.RequestFingerprint, receipt.OperationKind, receipt.ParentJobId,
-                ExpectedParentConcurrencyToken = parent?.ExpectedConcurrencyToken,
-                recipe.Fingerprint, recipe.ExecutablePlanFingerprint }, new JsonSerializerOptions(JsonSerializerDefaults.Web))
-        });
+        var result = await StagePreparedRunAsync(db, target, command, actor, key, fingerprint, jobCommand,
+            artifact, recipe, connection, new(parent?.OperationKind ?? "Manual", parent?.Job.Id, parent?.ExpectedConcurrencyToken), cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         await CommitAsync(connection, localTransaction, cancellationToken);
-        return new(receipt.Id, job, false);
+        return result;
     }
     private static async Task CommitAsync(ArtimationConnectionAuthorityLease connection,
         IDbContextTransaction? localTransaction, CancellationToken cancellationToken)
@@ -258,7 +227,8 @@ public sealed partial class ArtimationRunAdmissionService(
         ArtimationPinnedRuntimeContext? runtime, ArtimationParentAdmission? parent, CancellationToken cancellationToken)
     {
         if (receipt.RequestSchemaVersion != 1 || receipt.OperationKind != (parent?.OperationKind ?? "Manual") ||
-            receipt.ParentJobId != parent?.Job.Id ||
+            receipt.ParentJobId != parent?.Job.Id || receipt.ScheduleId.HasValue || receipt.ScheduleVersionId.HasValue ||
+            receipt.ScheduleFingerprint is not null || receipt.ScheduledForUtc.HasValue ||
             receipt.RequestFingerprint != fingerprint || receipt.RequestedByUserId != actor.UserId ||
             receipt.ActorOrganizationId != actor.ActorOrganizationId || receipt.TargetOrganizationId != actor.TargetOrganizationId ||
             receipt.AccessPath != actor.AccessPath || receipt.Designation != actor.Designation || receipt.AccessGrantId != actor.AccessGrantId ||

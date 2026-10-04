@@ -43,6 +43,7 @@ public sealed partial class ArtimationRunScheduleService(IArtimationConnectionEx
             await using var publication = await recipes.AcquireAsync(db, target, draft.Selection.ArtifactDefinitionId,
                 draft.Selection.ArtifactDefinitionVersionId, connection, cancellationToken);
             var version = await PrepareVersionAsync(db, schedule, 1, draft, current, actor, "Create", connection, publication, now, current.AssessmentId, cancellationToken);
+            StagePublishedCursor(schedule, version);
             db.ArtimationRunSchedules.Add(schedule); db.ArtimationRunScheduleVersions.Add(version);
             AddAudit(db, schedule, version, actor, "Created", now);
             await db.SaveChangesAsync(cancellationToken); await CommitAsync(connection, local, cancellationToken);
@@ -72,6 +73,7 @@ public sealed partial class ArtimationRunScheduleService(IArtimationConnectionEx
             var version = await PrepareVersionAsync(db, schedule, checked(previous.VersionNumber + 1), draft,
                 current, actor, "Publish", connection, publication, now, current.AssessmentId, cancellationToken);
             schedule.CurrentVersionNumber = version.VersionNumber; schedule.ConcurrencyToken = Guid.NewGuid(); schedule.UpdatedAtUtc = now;
+            StagePublishedCursor(schedule, version);
             db.ArtimationRunScheduleVersions.Add(version); AddAudit(db, schedule, version, actor, "VersionPublished", now);
             await db.SaveChangesAsync(cancellationToken); await CommitAsync(connection, local, cancellationToken);
             return State(schedule, version);
@@ -140,6 +142,7 @@ public sealed partial class ArtimationRunScheduleService(IArtimationConnectionEx
             if (verified.Fingerprint != version.Fingerprint) throw InvalidPersisted();
             var now = ArtimationRunScheduleRules.Microseconds(clock.GetUtcNow().UtcDateTime);
             schedule.Status = "Active"; schedule.ConcurrencyToken = Guid.NewGuid(); schedule.UpdatedAtUtc = now;
+            StageStatusCursor(schedule);
             AddAudit(db, schedule, version, actor, "Resumed", now);
             await db.SaveChangesAsync(cancellationToken); await CommitAsync(connection, local, cancellationToken);
             return State(schedule, version);
@@ -162,6 +165,7 @@ public sealed partial class ArtimationRunScheduleService(IArtimationConnectionEx
                 throw Conflict("artimation.schedule.state_conflict", "The schedule lifecycle does not permit this change.");
             var now = ArtimationRunScheduleRules.Microseconds(clock.GetUtcNow().UtcDateTime);
             schedule.Status = status; schedule.ConcurrencyToken = Guid.NewGuid(); schedule.UpdatedAtUtc = now;
+            StageStatusCursor(schedule);
             AddAudit(db, schedule, version, actor, status == "Paused" ? "Paused" : "Retired", now);
             await db.SaveChangesAsync(cancellationToken);
             cancellationToken.ThrowIfCancellationRequested(); if (local is not null) await local.CommitAsync(cancellationToken);

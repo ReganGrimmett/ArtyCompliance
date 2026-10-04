@@ -786,6 +786,7 @@ builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationConnectionSour
 builder.Services.AddSingleton<
     Arty.Api.Data.Tenant.Artimation.IArtimationPublishedRecipeAdmissionResolver,
     Arty.Api.Services.Artimation.ArtimationPublishedRecipeAdmissionResolver>();
+builder.Services.AddScoped<Arty.Api.Data.Tenant.Artimation.IArtimationStoredActorAuthority, Arty.Api.Services.Artimation.ArtimationStoredActorAuthority>();
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunAdmissionService>();
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunScheduleService>();
 builder.Services.AddScoped<

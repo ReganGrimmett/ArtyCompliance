@@ -34,7 +34,7 @@ public interface IArtimationPublishedRecipeAdmissionResolver
         CancellationToken cancellationToken = default);
 }
 
-public sealed class ArtimationPublishedRecipeAdmissionLease : IAsyncDisposable
+public sealed partial class ArtimationPublishedRecipeAdmissionLease : IAsyncDisposable
 {
     private readonly IReadOnlyList<IAsyncDisposable> _resources;
     private bool _disposed;

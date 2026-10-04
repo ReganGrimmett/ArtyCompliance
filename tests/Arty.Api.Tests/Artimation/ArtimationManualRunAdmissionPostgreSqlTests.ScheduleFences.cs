@@ -194,11 +194,21 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         var service = ScheduleService(f); var current = ScheduleCurrent(f);
         await service.CreateAsync(db, f.Target, new("pg-down-up-intent", ScheduleDraft(f)), current, ct); db.ChangeTracker.Clear();
         var migration = await ScheduleMigrationAsync(db, ct);
+        async Task<string> ReleasedScheduleReceiptsAsync()
+        {
+            await using var connection = await f.OpenConnectionAsync(true, ct);
+            await using var sql = connection.CreateCommand();
+            sql.CommandText = """
+                SELECT COALESCE(jsonb_agg(to_jsonb(r) - ARRAY['ScheduleId','ScheduleVersionId','ScheduleFingerprint','ScheduledForUtc']::text[] ORDER BY r."Id"),'[]'::jsonb)::text
+                FROM artimation_run_admissions r
+                """;
+            return ArtimationFingerprint.CanonicalizeJson((string)(await sql.ExecuteScalarAsync(ct))!);
+        }
         async Task<string> ExistingHistoryAsync() => JsonSerializer.Serialize(new
         {
             Jobs = await db.ArtimationJobs.AsNoTracking().OrderBy(value => value.Id).ToArrayAsync(ct),
             Bindings = await db.ArtimationExecutionBindings.AsNoTracking().OrderBy(value => value.Id).ToArrayAsync(ct),
-            Receipts = await db.ArtimationRunAdmissions.AsNoTracking().OrderBy(value => value.Id).ToArrayAsync(ct),
+            Receipts = await ReleasedScheduleReceiptsAsync(),
             RecipeDefinitions = await db.ArtimationDefinitions.AsNoTracking().OrderBy(value => value.Id).ToArrayAsync(ct),
             Recipes = await db.ArtimationVersions.AsNoTracking().OrderBy(value => value.Id).ToArrayAsync(ct),
             ConnectionDefinitions = await db.ArtimationConnections.AsNoTracking().OrderBy(value => value.Id).ToArrayAsync(ct),

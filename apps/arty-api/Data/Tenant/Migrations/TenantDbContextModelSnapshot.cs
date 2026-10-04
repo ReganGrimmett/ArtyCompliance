@@ -9453,6 +9453,20 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<Guid>("RequestedByUserId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ScheduleFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid?>("ScheduleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ScheduleVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ScheduledForUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("TargetOrganizationId")
                         .HasColumnType("uuid");
 
@@ -9481,11 +9495,15 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.HasIndex("TargetOrganizationId", "JobId", "ExecutionBindingId");
 
+                    b.HasIndex("TargetOrganizationId", "ScheduleId", "ScheduleVersionId", "ScheduledForUtc");
+
                     b.ToTable("artimation_run_admissions", null, t =>
                         {
-                            t.HasCheckConstraint("CK_artimation_run_admissions_operation", "(\"OperationKind\" = 'Manual' AND \"ParentJobId\" IS NULL) OR (\"OperationKind\" IN ('Retry','Rerun') AND \"ParentJobId\" IS NOT NULL AND \"ParentJobId\" <> \"JobId\")");
+                            t.HasCheckConstraint("CK_artimation_run_admissions_operation", "(((\"OperationKind\" = 'Manual' AND \"ParentJobId\" IS NULL) OR (\"OperationKind\" IN ('Retry','Rerun') AND \"ParentJobId\" IS NOT NULL AND \"ParentJobId\" <> \"JobId\")) AND \"ScheduleId\" IS NULL AND \"ScheduleVersionId\" IS NULL AND \"ScheduleFingerprint\" IS NULL AND \"ScheduledForUtc\" IS NULL) OR (\"OperationKind\" = 'Scheduled' AND \"ParentJobId\" IS NULL AND \"ScheduleId\" IS NOT NULL AND \"ScheduleVersionId\" IS NOT NULL AND \"ScheduleFingerprint\" IS NOT NULL AND \"ScheduledForUtc\" IS NOT NULL)");
 
                             t.HasCheckConstraint("CK_artimation_run_admissions_request", "\"RequestSchemaVersion\" = 1 AND \"RequestFingerprint\" ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("CK_artimation_run_admissions_schedule_hash", "\"ScheduleFingerprint\" IS NULL OR \"ScheduleFingerprint\" ~ '^[0-9a-f]{64}$'");
                         });
                 });
 
@@ -9504,10 +9522,24 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<int>("CurrentVersionNumber")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("CursorInitialized")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("CursorVersionNumber")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Key")
                         .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime?>("NextEvaluationAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("NextOccurrenceUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -9527,11 +9559,19 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.HasIndex("TargetOrganizationId", "Status");
 
+                    b.HasIndex("TargetOrganizationId", "Status", "CursorInitialized", "NextEvaluationAtUtc", "NextOccurrenceUtc");
+
                     b.ToTable("artimation_run_schedules", null, t =>
                         {
+                            t.HasCheckConstraint("CK_artimation_run_schedules_cursor_state", "(\"Status\" = 'Active' AND ((\"NextOccurrenceUtc\" IS NULL AND \"NextEvaluationAtUtc\" IS NULL) OR (\"NextOccurrenceUtc\" IS NOT NULL AND \"NextEvaluationAtUtc\" IS NOT NULL))) OR (\"Status\" IN ('Paused','Retired') AND \"NextEvaluationAtUtc\" IS NULL)");
+
+                            t.HasCheckConstraint("CK_artimation_run_schedules_cursor_version", "\"CursorVersionNumber\" = \"CurrentVersionNumber\"");
+
                             t.HasCheckConstraint("CK_artimation_run_schedules_key", "\"Key\" ~ '^[a-z][a-z0-9._-]{0,127}$'");
 
                             t.HasCheckConstraint("CK_artimation_run_schedules_status", "\"Status\" IN ('Active','Paused','Retired')");
+
+                            t.HasCheckConstraint("CK_artimation_run_schedules_uninitialized", "\"CursorInitialized\" OR (\"NextOccurrenceUtc\" IS NULL AND \"NextEvaluationAtUtc\" IS NULL)");
 
                             t.HasCheckConstraint("CK_artimation_run_schedules_version", "\"CurrentVersionNumber\" >= 1");
                         });
@@ -9593,6 +9633,124 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("artimation_run_schedule_audit", null, t =>
                         {
                             t.HasCheckConstraint("CK_artimation_run_schedule_audit_event", "\"EventType\" IN ('Created','VersionPublished','Paused','Resumed','Retired') AND \"Fingerprint\" ~ '^[0-9a-f]{64}$'");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleOccurrence", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("EvaluationFromUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ExecutionBindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid?>("JobId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("NextOccurrenceUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid>("PreviousScheduleConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RangeDisposition")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("RequestedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ResultScheduleConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("RunAdmissionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ScheduleFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("ScheduleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ScheduleVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ScheduledForUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("SkippedThroughUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RunAdmissionId")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "ScheduleId", "ScheduleVersionId");
+
+                    b.HasIndex("TargetOrganizationId", "ScheduleVersionId", "EvaluationFromUtc")
+                        .IsUnique()
+                        .HasDatabaseName("IX_artimation_run_schedule_occurrences_TargetOrganizationId_S~1");
+
+                    b.HasIndex("TargetOrganizationId", "ScheduleVersionId", "ScheduledForUtc")
+                        .IsUnique()
+                        .HasDatabaseName("IX_artimation_run_schedule_occurrences_TargetOrganizationId_S~2");
+
+                    b.HasIndex("TargetOrganizationId", "RunAdmissionId", "ExecutionBindingId", "JobId");
+
+                    b.HasIndex("TargetOrganizationId", "ScheduleId", "CreatedAtUtc", "Id")
+                        .HasDatabaseName("IX_artimation_run_schedule_occurrences_TargetOrganizationId_S~3");
+
+                    b.ToTable("artimation_run_schedule_occurrences", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_artimation_run_schedule_occurrences_cursor", "\"ScheduledForUtc\" >= \"EvaluationFromUtc\" AND \"CreatedAtUtc\" >= \"ScheduledForUtc\" AND (\"NextOccurrenceUtc\" IS NULL OR \"NextOccurrenceUtc\" > GREATEST(\"ScheduledForUtc\", COALESCE(\"SkippedThroughUtc\", \"ScheduledForUtc\")))");
+
+                            t.HasCheckConstraint("CK_artimation_run_schedule_occurrences_hash", "\"Fingerprint\" ~ '^[0-9a-f]{64}$' AND \"ScheduleFingerprint\" ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("CK_artimation_run_schedule_occurrences_outcome", "(\"Outcome\" = 'Queued' AND \"RunAdmissionId\" IS NOT NULL AND \"ExecutionBindingId\" IS NOT NULL AND \"JobId\" IS NOT NULL) OR (\"Outcome\" IN ('SkippedMisfire','SkippedOverlap') AND \"RunAdmissionId\" IS NULL AND \"ExecutionBindingId\" IS NULL AND \"JobId\" IS NULL)");
+
+                            t.HasCheckConstraint("CK_artimation_run_schedule_occurrences_range", "(\"RangeDisposition\" = 'None' AND \"ScheduledForUtc\" = \"EvaluationFromUtc\" AND \"SkippedThroughUtc\" IS NULL AND \"Outcome\" <> 'SkippedMisfire') OR (\"RangeDisposition\" = 'Coalesced' AND \"ScheduledForUtc\" > \"EvaluationFromUtc\" AND \"SkippedThroughUtc\" IS NOT NULL AND \"SkippedThroughUtc\" >= \"EvaluationFromUtc\" AND \"SkippedThroughUtc\" < \"ScheduledForUtc\" AND \"Outcome\" <> 'SkippedMisfire') OR (\"RangeDisposition\" = 'Missed' AND \"ScheduledForUtc\" = \"EvaluationFromUtc\" AND \"SkippedThroughUtc\" IS NOT NULL AND \"SkippedThroughUtc\" >= \"EvaluationFromUtc\" AND \"Outcome\" = 'SkippedMisfire')");
+
+                            t.HasCheckConstraint("CK_artimation_run_schedule_occurrences_tokens", "\"PreviousScheduleConcurrencyToken\" <> '00000000-0000-0000-0000-000000000000' AND \"ResultScheduleConcurrencyToken\" <> '00000000-0000-0000-0000-000000000000' AND \"PreviousScheduleConcurrencyToken\" <> \"ResultScheduleConcurrencyToken\"");
                         });
                 });
 
@@ -18711,6 +18869,12 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_artimation_run_admissions_artimation_jobs_TargetOrganizati~1");
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "ScheduleId", "ScheduleVersionId")
+                        .HasPrincipalKey("TargetOrganizationId", "ScheduleId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleAudit", b =>
@@ -18730,6 +18894,22 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired();
 
                     b.Navigation("Schedule");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleOccurrence", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "ScheduleId", "ScheduleVersionId")
+                        .HasPrincipalKey("TargetOrganizationId", "ScheduleId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationRunAdmission", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "RunAdmissionId", "ExecutionBindingId", "JobId")
+                        .HasPrincipalKey("TargetOrganizationId", "Id", "ExecutionBindingId", "JobId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleVersion", b =>

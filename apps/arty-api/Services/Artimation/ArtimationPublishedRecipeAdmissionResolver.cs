@@ -24,6 +24,7 @@ public sealed class ArtimationPublishedRecipeAdmissionResolver(
         CancellationToken cancellationToken = default)
     {
         var resources = new List<IAsyncDisposable>();
+        var organizationFences = new HashSet<Guid>();
         try
         {
             ArgumentNullException.ThrowIfNull(connectionAuthority);
@@ -41,7 +42,10 @@ public sealed class ArtimationPublishedRecipeAdmissionResolver(
             // Do not independently reacquire a SHARE lock already held by the exact live source lease.
             // A queued Organization UPDATE could wait for that lease while blocking this second session.
             if (!connectionAuthority.HoldsTargetOrganizationFence)
+            {
                 await RequireOrganizationAsync(control.Db, targetOrganizationId, cancellationToken);
+                organizationFences.Add(targetOrganizationId);
+            }
             await ArtimationRunAdmissionFences.LockAsync<ArtifactDefinition>(targetDb, artifactDefinitionId, cancellationToken);
             var artifact = await targetDb.Set<ArtifactDefinitionVersion>().AsNoTracking()
                 .Include(value => value.Definition).Include(value => value.FrameworkMappings)
@@ -71,6 +75,7 @@ public sealed class ArtimationPublishedRecipeAdmissionResolver(
             if (owner.HasValue && owner != targetOrganizationId)
             {
                 await RequireOrganizationAsync(control.Db, owner.Value, cancellationToken);
+                organizationFences.Add(owner.Value);
                 var scope = await runtimeTenants.OpenAsync(owner.Value, cancellationToken);
                 resources.Add(scope);
                 recipeDb = scope.Db;
@@ -103,6 +108,7 @@ public sealed class ArtimationPublishedRecipeAdmissionResolver(
                 descriptor.ExecutablePlanJson is null || ArtimationFingerprint.CanonicalizeJson(descriptor.ExecutablePlanJson) != planJson)
                 throw InvalidRecipe();
             var lease = new ArtimationPublishedRecipeAdmissionLease(new(artifact, descriptor), resources.ToArray());
+            lease.SetOrganizationProof(connectionAuthority, organizationFences);
             resources.Clear();
             return lease;
         }

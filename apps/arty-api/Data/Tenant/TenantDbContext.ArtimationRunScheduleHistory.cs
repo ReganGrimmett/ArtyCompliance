@@ -39,6 +39,11 @@ public partial class TenantDbContext
                     entry.OriginalValues.GetValue<Guid>(nameof(ArtimationRunSchedule.ConcurrencyToken)) == root.ConcurrencyToken)
                     throw new InvalidOperationException("Schedule identity, concurrency and retirement are immutable.");
                 var originalVersion = entry.OriginalValues.GetValue<int>(nameof(ArtimationRunSchedule.CurrentVersionNumber));
+                if (root.CurrentVersionNumber == originalVersion && IsOccurrenceCursorAdvance(entry))
+                {
+                    RequireOccurrenceCursorAdvance(entry);
+                    continue;
+                }
                 if (root.CurrentVersionNumber != originalVersion)
                 {
                     if (root.Status != originalStatus || root.CurrentVersionNumber != originalVersion + 1 ||
