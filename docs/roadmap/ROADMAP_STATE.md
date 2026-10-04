@@ -57,6 +57,68 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G bounded Provider Script runtime source delivery — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit: d5b0536895807e0fc44c69039ecdd7d43b764133.
+Branch: feature/tenant-foundation; push verified against origin.
+
+- Resolve approved Script source using the original server-owned Target
+  Job/Binding/Attempt/Invocation and runner lease. Verify the shared historical
+  Binding seal, complete pinned compiled plan, selected Script node/input hash,
+  current lease/token/deadlines and exact Target Connection before owner lookup.
+- Derive Provider/Organization owner from that sealed execution. Open only the
+  canonical owner tenant through the existing trusted identifier-only factory;
+  preserve Target Connection, Actor/grant, execution and evidence authority.
+  Require active owner/Target and the exact historical approved Script version.
+- Recompute the unchanged publication, validation and successful test snapshot
+  seals before and after content unprotect. Preserve PostgreSQL microsecond
+  timestamp compatibility and historical draft/version behavior; never select
+  latest source or accept an imported unapproved publication.
+- Recheck source, lease and Connection after credential resolution and workflow
+  planning. A final joined metadata query checks every pending Script together,
+  including earlier Script retirement during a later await. Source-only resolution
+  also checks publication after its final Target awaits. Final guards require no
+  repeated decryption or secret lookup. Sanitize failure/outage responses and
+  propagate cancellation; no source plaintext or secret is persisted in history.
+
+Validation: full API 4,740/4,740, including 1,309 Artimation cases; targeted
+Artimation/Microsoft 1,310/1,310 before
+adding eight PostgreSQL facts, and concrete/preserved runtime 63/63; zero failures
+or skips. The 56 new cases cover genuine approved Provider/direct/delegated and
+Organization publication, original lease/envelope/pin negatives, approval/input
+corruption, source/owner/Target revocation, private-await races, final batch and
+source-return checks, historical versions, cancellation and failed cleanup.
+Repaired PostgreSQL/runtime acceptance passed 71/71, including explicit
+PostgreSQL 8/8, after aligning the frozen fixture clock to persisted microseconds.
+Separate Provider and Target databases use the full tenant migration chain. Central consumption uses the faithful
+minimal six-table source/IdP/Organization/runner schema, not the entire central
+migration chain. Actual publication, manual admission, registry, Dispatcher
+claim/start and journal receipts establish the tested pins. Fresh JSONB and
+microsecond approvals, revocation races, unchanged Target history, scope disposal
+and private-payload exclusion passed. Temporary synthetic databases were removed.
+
+Fresh API/test build, both EF model-drift checks and git diff --check passed.
+No model, migration, public source lookup or identity-provider change was needed.
+Previous Application 391/391 remains unchanged; no Application/frontend source
+changed. Synthetic key/credential adapters do not claim deployed Entra, runner
+transport, external Script execution or cloud acceptance.
+
+Working tree was clean after the functional push; only this checkpoint follows.
+Logs, live progress and future-batch preparation remain ignored in .arty-work.
+Protected safety tags, intentional .codex/config.toml and approved cleanup remain
+unchanged.
+
+Exact next objective: Step 241G runner workload enrollment and authentication.
+Bind a dedicated Entra application identity to an immutable approved registration,
+keep human authentication separate, and expose only authenticated own-runner
+self/heartbeat. Then implement fenced lease operations, truthful server-derived
+workflow finish, safe claim handoff, bounded recovery and executable native hosts;
+continue recurrence/calendar and independent multi-Organization fan-out, then
+H/I/J/K/L/M. Do not begin Step 242.
+
+## Prior Validated Step 241G Immutable Retry/Rerun Batch — 4 October 2026
+
 Step 241G immutable user retry/re-run admission — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
