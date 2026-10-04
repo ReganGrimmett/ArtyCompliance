@@ -57,6 +57,50 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G shared fresh persisted Actor-authority reader — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit: dbd466131b23054b6b88c745b1276e861be081eb.
+Branch: feature/tenant-foundation; push verified against origin.
+
+- Add an internal metadata reader for server-verified immutable execution or
+  schedule identity selection. Direct membership and Provider delegation use
+  actual current User, Organization, relationship, membership, grant, role and
+  permission rows with the established AccessPermissionPolicy.
+- Load membership/affiliation, role permissions and an optional server-built
+  authority predicate in one final joined central statement. Reject predicates
+  from an enumerable or another DbContext before database use; preserve caller
+  tracking and write state. No saved permission list becomes authority.
+- Keep this reusable prerequisite separate from HTTP/JWT, scheduling models,
+  locks, transactions, credentials and writes. Live operation callers remain
+  responsible for original workload/source/capacity fences and expiry at return.
+
+Validation: four actual PostgreSQL cases passed after fresh API/test compilation;
+final membership/permission revocation and guarded Direct/Provider statement
+composition passed with unchanged tenant history and zero remaining fixture
+databases. Predicate-provider boundary plus existing workload authentication,
+enrollment and manual-admission authority regression passed 233/233; zero failures
+or skips. The eight new cases preserve caller work and exercise actual SQL shape.
+The PostgreSQL harness uses the full tenant migration chain and seven additional
+mapped central human-authority tables over the established source schema; this
+is not the complete central migration chain or deployed identity acceptance.
+Latest preceding full API regression remains 4,936/4,936 including 1,505 Artimation
+filter cases; the eight additive reader tests were validated separately.
+No model, migration, public endpoint or production identity change was required.
+Git whitespace, UTF-8 and exact staged-path review passed.
+
+Working tree was clean after the functional push; only this checkpoint follows.
+Live progress, acceptance logs and independent future-batch preparation remain
+ignored. Protected safety tags and approved cleanup remain unchanged.
+
+Exact next objective: Step 241G immutable schedule-management APIs and pure
+recurrence preview, while authenticated fenced lease operations finish their
+source-delivery/late-revocation preparation. Then validate execution transport,
+safe claim handoff, bounded recovery, native hosts and durable scheduled occurrence
+execution/Calendar/Organization fan-out. Continue H/I/J/K/L/M; do not begin Step 242.
+
+## Prior Validated Batch — Original Workload Attempt Provenance — 4 October 2026
+
 Step 241G immutable original workload attempt provenance — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
