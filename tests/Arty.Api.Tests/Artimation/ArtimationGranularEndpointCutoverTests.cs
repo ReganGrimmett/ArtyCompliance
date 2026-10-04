@@ -39,7 +39,7 @@ public sealed class ArtimationGranularEndpointCutoverTests
                 .Count);
 
         Assert.Equal(
-            2,
+            4,
             Regex.Matches(
                 job,
                 Regex.Escape(

@@ -22,12 +22,25 @@ public sealed class ArtimationJobTenantService
         _connectionAuthority = connectionAuthority ??
             throw new ArgumentNullException(nameof(connectionAuthority));
     }
-    public async Task<ArtimationJobState>
-        CreateAsync(
-            TenantDbContext db,
-            Guid targetOrganizationId,
-            CreateArtimationJobCommand command,
-            CancellationToken cancellationToken = default)
+    public Task<ArtimationJobState> CreateAsync(
+        TenantDbContext db, Guid targetOrganizationId, CreateArtimationJobCommand command,
+        CancellationToken cancellationToken = default) =>
+        CreateCoreAsync(db, targetOrganizationId, command, null, null, cancellationToken);
+
+    internal Task<ArtimationJobState> StageCreateAsync(
+        TenantDbContext db, Guid targetOrganizationId, CreateArtimationJobCommand command,
+        ArtimationExecutionBinding verifiedBinding, ArtimationConnectionAuthorityLease authority,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(verifiedBinding);
+        ArgumentNullException.ThrowIfNull(authority);
+        return CreateCoreAsync(db, targetOrganizationId, command, verifiedBinding, authority, cancellationToken);
+    }
+
+    private async Task<ArtimationJobState> CreateCoreAsync(
+        TenantDbContext db, Guid targetOrganizationId, CreateArtimationJobCommand command,
+        ArtimationExecutionBinding? stagedBinding, ArtimationConnectionAuthorityLease? admittedAuthority,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(command);
@@ -38,7 +51,7 @@ public sealed class ArtimationJobTenantService
                 targetOrganizationId);
 
         var binding =
-            await db.ArtimationExecutionBindings
+            stagedBinding ?? await db.ArtimationExecutionBindings
                 .AsNoTracking()
                 .SingleOrDefaultAsync(
                     value =>
@@ -94,14 +107,18 @@ public sealed class ArtimationJobTenantService
                 "The bound Artimation Connection is no longer current and active.");
         }
 
-        await using var connectionAuthority =
-            await _connectionAuthority.AcquireAsync(
-                db,
-                targetOrganizationId,
-                binding.ConnectionId,
-                binding.ConnectionVersionId,
-                binding.ConnectionFingerprint,
-                cancellationToken);
+        await using var ownedAuthority = admittedAuthority is null
+            ? await _connectionAuthority.AcquireAsync(db, targetOrganizationId, binding.ConnectionId,
+                binding.ConnectionVersionId, binding.ConnectionFingerprint, cancellationToken)
+            : null;
+        var connectionAuthority = admittedAuthority ?? ownedAuthority!;
+        var verified = connectionAuthority.State.Descriptor;
+        if (binding.Id != command.ExecutionBindingId || connectionAuthority.IsDisposed || connectionAuthority.IsCommitted ||
+            verified.TargetOrganizationId != targetOrganizationId || verified.ConnectionId != binding.ConnectionId ||
+            verified.ConnectionVersionId != binding.ConnectionVersionId || verified.Fingerprint != binding.ConnectionFingerprint ||
+            verified.ServiceType != binding.ServiceType)
+            throw new ArtimationPolicyException("artimation.job.authority_mismatch",
+                "The Connection authority does not match the exact staged job.");
 
         ArtimationJobPolicy policy;
 
@@ -168,7 +185,7 @@ public sealed class ArtimationJobTenantService
                         ?.RuntimeContextFingerprint,
                     StringComparison.Ordinal))
             {
-                await connectionAuthority.CommitAsync(cancellationToken);
+                if (admittedAuthority is null) await connectionAuthority.CommitAsync(cancellationToken);
                 return State(existingByKey);
             }
 
@@ -317,10 +334,11 @@ public sealed class ArtimationJobTenantService
                     now
             });
 
-        await SaveAsync(
-            db,
-            cancellationToken);
-        await connectionAuthority.CommitAsync(cancellationToken);
+        if (admittedAuthority is null)
+        {
+            await SaveAsync(db, cancellationToken);
+            await connectionAuthority.CommitAsync(cancellationToken);
+        }
 
         return State(job);
     }
@@ -684,7 +702,7 @@ public sealed class ArtimationJobTenantService
         return executablePlan;
     }
 
-    private static ArtimationPinnedRuntimeContext?
+    internal static ArtimationPinnedRuntimeContext?
         ResolveRuntimeContext(
             ArtimationExecutablePlan executablePlan,
             CreateArtimationJobCommand command)

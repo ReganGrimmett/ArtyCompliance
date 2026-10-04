@@ -781,6 +781,10 @@ builder.Services.AddSingleton<
     Arty.Api.Services.Artimation.IArtimationConnectionTenantServiceFactory,
     Arty.Api.Services.Artimation.ArtimationConnectionTenantServiceFactory>();
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationConnectionSourceAdmissionService>();
+builder.Services.AddSingleton<
+    Arty.Api.Data.Tenant.Artimation.IArtimationPublishedRecipeAdmissionResolver,
+    Arty.Api.Services.Artimation.ArtimationPublishedRecipeAdmissionResolver>();
+builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunAdmissionService>();
 builder.Services.AddScoped<
     Arty.Api.Services.ComplianceOperations.Microsoft.IComplianceMicrosoftTokenAcquirer,
     Arty.Api.Services.ComplianceOperations.Microsoft.MsalComplianceMicrosoftTokenAcquirer>();

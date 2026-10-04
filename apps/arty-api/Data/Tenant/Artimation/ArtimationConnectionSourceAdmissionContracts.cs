@@ -105,7 +105,10 @@ public sealed class ArtimationConnectionAuthorityLease : IAsyncDisposable
     private readonly IArtimationConnectionAuthorityFence? _fence;
     public ArtimationConnectionRuntimeState State { get; }
     public bool IsCommitted { get; private set; }
+    internal bool IsDisposed { get; private set; }
     public bool OwnsTenantTransaction => _fence?.OwnsTenantTransaction ?? false;
+    // Trusted server-only proof: only a real source authority fence can establish this lock.
+    internal bool HoldsTargetOrganizationFence => !IsDisposed && _fence is not null && State.SourceAdmission is not null;
 
     internal ArtimationConnectionAuthorityLease(
         ArtimationConnectionRuntimeState state, IArtimationConnectionAuthorityFence? fence)
@@ -116,6 +119,8 @@ public sealed class ArtimationConnectionAuthorityLease : IAsyncDisposable
 
     public async Task CommitAsync(CancellationToken cancellationToken = default)
     {
+        if (IsDisposed) throw new ArtimationPolicyException("artimation.connection.source.authority_released",
+            "The Connection execution authority has been released.");
         if (IsCommitted) return;
         cancellationToken.ThrowIfCancellationRequested();
         if (_fence is not null) await _fence.CommitAsync(cancellationToken);
@@ -124,6 +129,8 @@ public sealed class ArtimationConnectionAuthorityLease : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        if (IsDisposed) return;
+        IsDisposed = true;
         if (_fence is not null) await _fence.DisposeAsync();
     }
 }

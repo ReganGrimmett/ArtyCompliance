@@ -37,6 +37,18 @@ public sealed class ArtimationEndpointContractTests
     }
 
     [Fact]
+    public void Manual_run_requires_collection_collect_and_resolves_production_admission_services()
+    {
+        AssertProtected("POST", "/api/organizations/{organizationId:guid}/artimation/jobs/manual",
+            ArtyPermissions.Artimation.Collection.Collect);
+        using var factory = new WebApplicationFactory<Program>();
+        using var scope = factory.Services.CreateScope();
+        Assert.IsType<Arty.Api.Services.Artimation.ArtimationRunAdmissionService>(
+            scope.ServiceProvider.GetRequiredService<Arty.Api.Services.Artimation.ArtimationRunAdmissionService>());
+        Assert.IsType<Arty.Api.Services.Artimation.ArtimationPublishedRecipeAdmissionResolver>(
+            scope.ServiceProvider.GetRequiredService<Arty.Api.Data.Tenant.Artimation.IArtimationPublishedRecipeAdmissionResolver>());
+    }
+    [Fact]
     public void Cancel_job_requires_runs_cancel()
     {
         AssertProtected(

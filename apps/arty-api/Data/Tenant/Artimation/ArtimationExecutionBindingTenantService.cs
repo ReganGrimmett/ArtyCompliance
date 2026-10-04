@@ -33,10 +33,21 @@ public sealed class ArtimationExecutionBindingTenantService
                 nameof(db));
     }
 
-    public async Task<ArtimationExecutionBindingState>
-        CreateAsync(
-            CreateArtimationExecutionBindingCommand command,
-            CancellationToken cancellationToken = default)
+    public Task<ArtimationExecutionBindingState> CreateAsync(
+        CreateArtimationExecutionBindingCommand command, CancellationToken cancellationToken = default) =>
+        CreateCoreAsync(command, null, cancellationToken);
+
+    internal Task<ArtimationExecutionBindingState> StageCreateAsync(
+        CreateArtimationExecutionBindingCommand command, ArtimationConnectionAuthorityLease authority,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(authority);
+        return CreateCoreAsync(command, authority, cancellationToken);
+    }
+
+    private async Task<ArtimationExecutionBindingState> CreateCoreAsync(
+        CreateArtimationExecutionBindingCommand command, ArtimationConnectionAuthorityLease? admittedAuthority,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Recipe);
@@ -158,14 +169,17 @@ public sealed class ArtimationExecutionBindingTenantService
                 "Artimation recipe does not support the connection cloud environment.");
         }
 
-        await using var connectionAuthority =
-            await _connectionAuthority.AcquireAsync(
-                _db,
-                command.TargetOrganizationId,
-                command.ConnectionId,
-                command.ConnectionVersionId,
-                connectionVersion.Fingerprint,
-                cancellationToken);
+        await using var ownedAuthority = admittedAuthority is null
+            ? await _connectionAuthority.AcquireAsync(_db, command.TargetOrganizationId,
+                command.ConnectionId, command.ConnectionVersionId, connectionVersion.Fingerprint, cancellationToken)
+            : null;
+        var connectionAuthority = admittedAuthority ?? ownedAuthority!;
+        var verified = connectionAuthority.State.Descriptor;
+        if (connectionAuthority.IsDisposed || connectionAuthority.IsCommitted || verified.TargetOrganizationId != command.TargetOrganizationId ||
+            verified.ConnectionId != command.ConnectionId || verified.ConnectionVersionId != command.ConnectionVersionId ||
+            verified.Fingerprint != connectionVersion.Fingerprint || verified.ServiceType != connection.ServiceType)
+            throw new ArtimationPolicyException("artimation.binding.authority_mismatch",
+                "The Connection authority does not match the exact staged execution.");
 
         var connectionHosts =
             ArtimationGovernanceRules
@@ -376,7 +390,7 @@ public sealed class ArtimationExecutionBindingTenantService
                     bindingFingerprint,
                     StringComparison.Ordinal))
             {
-                await connectionAuthority.CommitAsync(cancellationToken);
+                if (admittedAuthority is null) await connectionAuthority.CommitAsync(cancellationToken);
                 return State(existing);
             }
 
@@ -517,9 +531,11 @@ public sealed class ArtimationExecutionBindingTenantService
                     binding.AuthorizedAtUtc
             });
 
-        await _db.SaveChangesAsync(
-            cancellationToken);
-        await connectionAuthority.CommitAsync(cancellationToken);
+        if (admittedAuthority is null)
+        {
+            await _db.SaveChangesAsync(cancellationToken);
+            await connectionAuthority.CommitAsync(cancellationToken);
+        }
 
         return State(binding);
     }

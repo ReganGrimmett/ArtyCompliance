@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Arty.Api.Authorization;
 using Arty.Api.Data.Tenant.Artimation;
 using Arty.Api.Services;
@@ -10,6 +11,24 @@ namespace Arty.Api.Endpoints;
 
 public static class ArtimationJobEndpoints
 {
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    public sealed record ManualRunRequest(
+        Guid ArtifactDefinitionId, Guid ArtifactDefinitionVersionId,
+        Guid ConnectionId, Guid ConnectionVersionId, Guid? AssessmentId,
+        string IdempotencyKey, int? MaxAttempts = null, int? RetryBaseDelaySeconds = null,
+        int? TimeoutSeconds = null, string InitialVariablesJson = "{}",
+        ManualRunLimitsRequest? SchedulingLimits = null);
+
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    public sealed record ManualRunLimitsRequest(
+        int MaximumInvocations = 10000, int MaximumNodeVisits = 100000,
+        int MaximumConcurrency = 8, int MaximumExecutionSeconds = 600,
+        int MaximumPayloadBytes = 65536)
+    {
+        public Arty.Application.Artimation.Workflow.ArtimationSchedulingLimits ToLimits() => new(
+            MaximumInvocations, MaximumNodeVisits, MaximumConcurrency,
+            MaximumExecutionSeconds, MaximumPayloadBytes);
+    }
     public sealed record CreateJobRequest(
         Guid ExecutionBindingId,
         string IdempotencyKey,
@@ -28,6 +47,34 @@ public static class ArtimationJobEndpoints
             app.MapGroup(
                 "/api/organizations/{organizationId:guid}/artimation/jobs")
             .EnforceTargetOrganizationBoundary();
+
+        group.MapPost("/manual", async (Guid organizationId, ManualRunRequest request,
+            TenantDbContextResolver resolver, ICurrentSecurityContext securityContext,
+            ISecurityAuditWriter auditWriter, ArtimationRunAdmissionService service, CancellationToken cancellationToken) =>
+            await ExecuteAsync(async () =>
+            {
+                var current = await RequireCurrentAsync(securityContext, organizationId, cancellationToken);
+                ArtimationRunAdmissionAuthority.Require(current, organizationId, request.AssessmentId);
+                await using var db = await resolver.CreateAsync(organizationId, cancellationToken);
+                var result = await service.AdmitManualAsync(db, organizationId,
+                    new AdmitManualArtimationRunCommand(request.ArtifactDefinitionId,
+                        request.ArtifactDefinitionVersionId, request.ConnectionId, request.ConnectionVersionId,
+                        request.AssessmentId, request.IdempotencyKey, request.MaxAttempts,
+                        request.RetryBaseDelaySeconds, request.TimeoutSeconds, request.InitialVariablesJson,
+                        request.SchedulingLimits?.ToLimits()), current, cancellationToken);
+                if (!result.WasReplay)
+                {
+                    await auditWriter.WriteAsync(new SecurityAuditWriteRequest(
+                        SecurityAuditEventTypes.ArtimationJobQueued, SecurityAuditOutcomes.Succeeded,
+                        UserId: current.UserId.ToString(), TargetOrganizationId: current.TargetOrganizationId,
+                        ActorOrganizationId: current.ActorOrganizationId, AccessPath: current.AccessPath.ToString(),
+                        Designation: current.Designation?.ToString(), AccessGrantId: current.AccessGrantId,
+                        Permission: ArtyPermissions.Artimation.Collection.Collect,
+                        Reason: $"AdmissionId={result.AdmissionId};JobId={result.Job.Id};ExecutionId={result.Job.ExecutionId}"), cancellationToken);
+                }
+                return Results.Ok(result);
+            }))
+            .RequirePermission(ArtyPermissions.Artimation.Collection.Collect);
 
         group.MapGet(
                 "",
@@ -62,6 +109,7 @@ public static class ArtimationJobEndpoints
                         }))
             .RequirePermission(
                 ArtyPermissions.Artimation.Runs.View);
+
 
         group.MapGet(
                 "/{jobId:guid}",
@@ -293,6 +341,10 @@ public static class ArtimationJobEndpoints
         try
         {
             return await operation();
+        }
+        catch (ArtimationRunAdmissionException exception)
+        {
+            return Results.Problem(title: exception.Code, detail: exception.Message, statusCode: exception.StatusCode);
         }
         catch (
             ArtimationJobTenantException
