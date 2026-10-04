@@ -59,6 +59,52 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241H shared atomic storage quota and pinned upload admission — COMPLETE.
+Step 241H and Step 241 remain IN PROGRESS. Step 241G is complete.
+
+Implementation commit: a02ba2b14401e8fa1962d15fd173707516f14acc.
+Branch: feature/tenant-foundation; exact origin push verified; tree clean.
+
+- Serialize ordinary uploads and original-workload invocation reservations under
+  an owned PostgreSQL Target budget fence. Reject caller transactions/dirty work
+  without taking ownership; recheck original authority after Save before commit.
+- Charge canonical files once, legacy scalar-only versions and all uncertain
+  unledgered transfers conservatively. Expiry/status alone never releases bytes.
+- Pin exact original storage registration, transfer identity and multipart plan.
+  Commit admission before provider I/O; persist Completing or CleanupPending
+  before uncertain completion/cleanup. Release only after private verified
+  original Abort/Delete contract success. Preserve charge and identity on retry.
+- Adopt the mandatory factory in both upload endpoint families and Step176
+  materialization. Reacquire authorized evidence associations after an owned
+  retry detaches prior reads; successful recovery now persists Quarantined.
+- Send the actual part-capability deadline to the authenticated storage adapter
+  and reject excessive returned expiry. No clipping or legacy pin backfill.
+  Provider contract validation uses deterministic backends/authenticated adapter
+  transport fixtures; this is not deployed hosted/BYOS physical-byte acceptance.
+
+Validation: quota/adoption103/103; actual quota PostgreSQL18/18 including two
+migration cases; related31/31 (two omitted quota cases, prior output migration,
+26 endpoint contracts, two adapter deadline cases); staging foundation64/64.
+Final cohorts have zero failures/skips. Compiler imports/part-plan arguments and
+one genuine uncertain-retry association bug were repaired with narrow reruns.
+Both central/tenant drift checks pass; synthetic fixtures0; diff check passes.
+Full H completion regression remains due at its gate.
+
+Migration:20261004213217_Step241HAtomicArtifactStorageAdmission adds three tenant
+quota tables, two nullable upload storage pins and a scoped upload alternate key;
+no central migration, grants or historical backfill. First Down guard rejects
+reservation, settlement or pinned-session history before dropping anything.
+Real empty-budget Down/Up, settled-history denial, paired pin constraint and
+unledgered pinned-history preservation pass. No production database was changed.
+
+Exact next unfinished objective: live original-workload invocation output
+staging with governed output-policy derivation, shared quota, bounded pinned
+provider I/O and private receipt journal acceptance; then native runner binary
+handoff and automatic exact-version Artifact/Assessment materialization.
+Continue H/I/J/K/L/M; do not begin Step 242.
+
+## Prior Validated Batch — 4 October 2026
+
 Step 241H immutable invocation-output staging foundation — COMPLETE.
 Step 241H and Step 241 remain IN PROGRESS. Step 241G is complete.
 
