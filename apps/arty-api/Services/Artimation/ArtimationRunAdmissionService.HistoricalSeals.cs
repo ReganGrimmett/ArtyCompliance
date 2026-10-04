@@ -27,7 +27,7 @@ public sealed partial class ArtimationRunAdmissionService
             binding.RecipeOwnerOrganizationId, binding.RecipeFingerprint, binding.ExecutablePlanFingerprint,
             binding.ConnectionId, binding.ConnectionVersionId, binding.ConnectionFingerprint);
     internal static async Task RequireHistoricalReceiptAsync(TenantDbContext db, ArtimationJob job,
-        ArtimationExecutionBinding binding, ArtimationJobPolicy policy, ArtimationPinnedRuntimeContext runtime, CancellationToken ct)
+        ArtimationExecutionBinding binding, ArtimationJobPolicy policy, ArtimationPinnedRuntimeContext? runtime, CancellationToken ct)
     {
         if (job.Id == Guid.Empty || job.TargetOrganizationId != binding.TargetOrganizationId || job.ExecutionBindingId != binding.Id ||
             job.ExecutionId != binding.ExecutionId || job.CorrelationId != binding.CorrelationId ||
@@ -39,7 +39,7 @@ public sealed partial class ArtimationRunAdmissionService
         var actor = new ArtimationActorContext(binding.RequestedByUserId, binding.ActorOrganizationId, binding.TargetOrganizationId,
             binding.AccessPath, binding.Designation, binding.AccessGrantId);
         await VerifyReceiptSealAsync(db, new(job, binding, job.ConcurrencyToken, "Historical"), job.AssessmentId,
-            actor, AdmissionSealPins(binding), policy, runtime.RuntimeContextFingerprint, ct);
+            actor, AdmissionSealPins(binding), policy, runtime?.RuntimeContextFingerprint, ct);
     }
 
     private static async Task VerifyReceiptSealAsync(TenantDbContext db, ArtimationParentAdmission parent,
@@ -55,6 +55,8 @@ public sealed partial class ArtimationRunAdmissionService
             if (await db.ArtimationAuditEvents.AsNoTracking().AnyAsync(value => value.EventType == "artimation.run.admitted" &&
                 value.ExecutionBindingId == parent.Binding.Id && value.TargetOrganizationId == parent.Job.TargetOrganizationId, cancellationToken) ||
                 await db.ArtimationRunScheduleOccurrences.AsNoTracking().AnyAsync(value => value.JobId == parent.Job.Id &&
+                    value.TargetOrganizationId == parent.Job.TargetOrganizationId, cancellationToken) ||
+                await db.ArtimationRunBatchIntents.AsNoTracking().AnyAsync(value => value.JobId == parent.Job.Id &&
                     value.TargetOrganizationId == parent.Job.TargetOrganizationId, cancellationToken)) throw InvalidParent();
             return;
         }
@@ -68,7 +70,13 @@ public sealed partial class ArtimationRunAdmissionService
             receipt.RecipeOwnerOrganizationId != pins.OwnerOrganizationId || receipt.ConnectionId != pins.ConnectionId ||
             receipt.ConnectionVersionId != pins.ConnectionVersionId) throw InvalidParent();
         var expected = ComputeManualFingerprint(parent.Job.TargetOrganizationId, assessmentId, actor, pins, policy, runtimeFingerprint);
-        if (receipt.OperationKind == "Manual")
+        if (receipt.OperationKind != "Bulk" && (receipt.BatchId.HasValue || receipt.BatchItemId.HasValue ||
+            receipt.BatchFingerprint is not null || receipt.BatchItemFingerprint is not null)) throw InvalidParent();
+        if (receipt.OperationKind == "Bulk")
+        {
+            expected = await VerifyHistoricalBulkReceiptAsync(db, receipt, expected, cancellationToken);
+        }
+        else if (receipt.OperationKind == "Manual")
         {
             if (receipt.ParentJobId.HasValue || receipt.ScheduleId.HasValue || receipt.ScheduleVersionId.HasValue ||
                 receipt.ScheduleFingerprint is not null || receipt.ScheduledForUtc.HasValue) throw InvalidParent();

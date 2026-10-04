@@ -22,6 +22,14 @@ internal sealed class ArtimationRunScheduleWorker(IServiceScopeFactory scopes,Ar
                 }
                 catch(OperationCanceledException)when(stoppingToken.IsCancellationRequested){break;}
                 catch(Exception){logger.LogWarning("Bounded schedule sweep is unavailable; durable claims remain recoverable.");}
+                // The bounded batch sweep runs sequentially after scheduling, using independent canonical scopes.
+                try
+                {
+                    await using var batchScope=scopes.CreateAsyncScope();
+                    await batchScope.ServiceProvider.GetRequiredService<ArtimationRunBatchService>().SweepAsync(options,stoppingToken);
+                }
+                catch(OperationCanceledException)when(stoppingToken.IsCancellationRequested){break;}
+                catch(Exception){logger.LogWarning("Bounded batch sweep is unavailable; independent child history remains recoverable.");}
                 await Task.Delay(TimeSpan.FromSeconds(options.IntervalSeconds),stoppingToken);
             }
         }

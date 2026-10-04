@@ -9401,6 +9401,22 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<Guid?>("AssessmentId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("BatchFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid?>("BatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BatchItemFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid?>("BatchItemId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("ConnectionId")
                         .HasColumnType("uuid");
 
@@ -9493,17 +9509,89 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.HasIndex("TargetOrganizationId", "ParentJobId");
 
+                    b.HasIndex("TargetOrganizationId", "BatchId", "BatchItemId")
+                        .IsUnique()
+                        .HasFilter("\"BatchId\" IS NOT NULL");
+
                     b.HasIndex("TargetOrganizationId", "JobId", "ExecutionBindingId");
 
                     b.HasIndex("TargetOrganizationId", "ScheduleId", "ScheduleVersionId", "ScheduledForUtc");
 
                     b.ToTable("artimation_run_admissions", null, t =>
                         {
-                            t.HasCheckConstraint("CK_artimation_run_admissions_operation", "(((\"OperationKind\" = 'Manual' AND \"ParentJobId\" IS NULL) OR (\"OperationKind\" IN ('Retry','Rerun') AND \"ParentJobId\" IS NOT NULL AND \"ParentJobId\" <> \"JobId\")) AND \"ScheduleId\" IS NULL AND \"ScheduleVersionId\" IS NULL AND \"ScheduleFingerprint\" IS NULL AND \"ScheduledForUtc\" IS NULL) OR (\"OperationKind\" = 'Scheduled' AND \"ParentJobId\" IS NULL AND \"ScheduleId\" IS NOT NULL AND \"ScheduleVersionId\" IS NOT NULL AND \"ScheduleFingerprint\" IS NOT NULL AND \"ScheduledForUtc\" IS NOT NULL)");
+                            t.HasCheckConstraint("CK_artimation_run_admissions_batch", "(\"OperationKind\" = 'Bulk' AND \"BatchId\" IS NOT NULL AND \"BatchItemId\" IS NOT NULL AND \"BatchFingerprint\" IS NOT NULL AND \"BatchItemFingerprint\" IS NOT NULL AND \"BatchFingerprint\" ~ '^[0-9a-f]{64}$' AND \"BatchItemFingerprint\" ~ '^[0-9a-f]{64}$') OR (\"OperationKind\" <> 'Bulk' AND \"BatchId\" IS NULL AND \"BatchItemId\" IS NULL AND \"BatchFingerprint\" IS NULL AND \"BatchItemFingerprint\" IS NULL)");
+
+                            t.HasCheckConstraint("CK_artimation_run_admissions_operation", "(((\"OperationKind\" IN ('Manual','Bulk') AND \"ParentJobId\" IS NULL) OR (\"OperationKind\" IN ('Retry','Rerun') AND \"ParentJobId\" IS NOT NULL AND \"ParentJobId\" <> \"JobId\")) AND \"ScheduleId\" IS NULL AND \"ScheduleVersionId\" IS NULL AND \"ScheduleFingerprint\" IS NULL AND \"ScheduledForUtc\" IS NULL) OR (\"OperationKind\" = 'Scheduled' AND \"ParentJobId\" IS NULL AND \"ScheduleId\" IS NOT NULL AND \"ScheduleVersionId\" IS NOT NULL AND \"ScheduleFingerprint\" IS NOT NULL AND \"ScheduledForUtc\" IS NOT NULL)");
 
                             t.HasCheckConstraint("CK_artimation_run_admissions_request", "\"RequestSchemaVersion\" = 1 AND \"RequestFingerprint\" ~ '^[0-9a-f]{64}$'");
 
                             t.HasCheckConstraint("CK_artimation_run_admissions_schedule_hash", "\"ScheduleFingerprint\" IS NULL OR \"ScheduleFingerprint\" ~ '^[0-9a-f]{64}$'");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunBatchIntent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AdmissionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BatchFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("BatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BatchItemFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("BatchItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ExecutionBindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdmissionId")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "BatchId", "BatchItemId")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "AdmissionId", "ExecutionBindingId", "JobId");
+
+                    b.ToTable("artimation_run_batch_intents", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_artimation_run_batch_intents_hashes", "\"Fingerprint\" ~ '^[0-9a-f]{64}$' AND \"RequestFingerprint\" ~ '^[0-9a-f]{64}$' AND \"BatchFingerprint\" IS NOT NULL AND \"BatchItemFingerprint\" IS NOT NULL AND \"BatchFingerprint\" ~ '^[0-9a-f]{64}$' AND \"BatchItemFingerprint\" ~ '^[0-9a-f]{64}$'");
                         });
                 });
 
@@ -19085,6 +19173,16 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasForeignKey("TargetOrganizationId", "ScheduleId", "ScheduleVersionId")
                         .HasPrincipalKey("TargetOrganizationId", "ScheduleId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunBatchIntent", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationRunAdmission", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "AdmissionId", "ExecutionBindingId", "JobId")
+                        .HasPrincipalKey("TargetOrganizationId", "Id", "ExecutionBindingId", "JobId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleAudit", b =>

@@ -49,6 +49,7 @@ public partial class ArtyDbContext
     {
         EnforceStep182ImmutableHistory();
         EnforceArtimationRunnerWorkloadHistory();
+        EnforceArtimationRunBatchHistory();
 
         if (
             ChangeTracker

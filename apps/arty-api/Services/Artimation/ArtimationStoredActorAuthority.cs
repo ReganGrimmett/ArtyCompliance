@@ -82,30 +82,41 @@ public sealed partial class ArtimationStoredActorAuthority(IArtimationConnection
         }
     }
 
-    private async Task<AuthoritySnapshot> ReadAuthorityAsync(ArtyDbContext db, ArtimationRunScheduleVersion version,
-        bool requiresScript, AuthoritySnapshot? previous, bool acquireFences, CancellationToken token)
+    private sealed record StoredActorPins(Guid UserId, Guid ActorOrganizationId, Guid TargetOrganizationId,
+        Guid? AssessmentId, Guid? AuthorizerAssessmentId, string AccessPath, string? Designation, Guid? AccessGrantId);
+
+    private Task<AuthoritySnapshot> ReadAuthorityAsync(ArtyDbContext db, ArtimationRunScheduleVersion version,
+        bool requiresScript, AuthoritySnapshot? previous, bool acquireFences, CancellationToken token) =>
+        ReadAuthorityAsync(db, new StoredActorPins(version.RequestedByUserId, version.ActorOrganizationId,
+            version.TargetOrganizationId, version.AssessmentId, version.AuthorizerAssessmentId,
+            version.AccessPath, version.Designation, version.AccessGrantId),
+            context => ArtimationRunScheduleAuthority.Require(context, version.TargetOrganizationId,
+                version.AssessmentId, "Create", requiresScript), previous, acquireFences, token);
+
+    private async Task<AuthoritySnapshot> ReadAuthorityAsync(ArtyDbContext db, StoredActorPins pins,
+        Action<ActiveSecurityContext> require, AuthoritySnapshot? previous, bool acquireFences, CancellationToken token)
     {
-        var userId = version.RequestedByUserId.ToString("D");
+        var userId = pins.UserId.ToString("D");
         Guid roleId;
         OrganizationMembership membership;
         ThirdPartyAccessGrant? grant = null;
         OrganizationRelationship? relationship = null;
-        if (version.AccessPath == nameof(AccessPath.DirectMember))
+        if (pins.AccessPath == nameof(AccessPath.DirectMember))
         {
-            if (version.AuthorizerAssessmentId.HasValue) throw Denied();
-            membership = await RequireMembershipAsync(db, userId, version.TargetOrganizationId, acquireFences, token);
+            if (pins.AuthorizerAssessmentId.HasValue) throw Denied();
+            membership = await RequireMembershipAsync(db, userId, pins.TargetOrganizationId, acquireFences, token);
             roleId = membership.RoleId;
         }
-        else if (version.AccessPath == nameof(AccessPath.ProviderDelegated) && version.AccessGrantId.HasValue)
+        else if (pins.AccessPath == nameof(AccessPath.ProviderDelegated) && pins.AccessGrantId.HasValue)
         {
-            if (acquireFences) await ArtimationRunAdmissionFences.LockAsync<ThirdPartyAccessGrant>(db, version.AccessGrantId.Value, token);
-            grant = await db.ThirdPartyAccessGrants.AsNoTracking().SingleOrDefaultAsync(value => value.Id == version.AccessGrantId, token);
-            if (grant is null || grant.AssessmentId != version.AuthorizerAssessmentId || !grant.OrganizationRelationshipId.HasValue)
+            if (acquireFences) await ArtimationRunAdmissionFences.LockAsync<ThirdPartyAccessGrant>(db, pins.AccessGrantId.Value, token);
+            grant = await db.ThirdPartyAccessGrants.AsNoTracking().SingleOrDefaultAsync(value => value.Id == pins.AccessGrantId, token);
+            if (grant is null || grant.AssessmentId != pins.AuthorizerAssessmentId || !grant.OrganizationRelationshipId.HasValue)
                 throw Denied();
             if (acquireFences) await ArtimationRunAdmissionFences.LockAsync<OrganizationRelationship>(db, grant.OrganizationRelationshipId.Value, token);
             relationship = await db.OrganizationRelationships.AsNoTracking().SingleOrDefaultAsync(value => value.Id == grant.OrganizationRelationshipId, token)
                 ?? throw Denied();
-            membership = await RequireMembershipAsync(db, userId, version.ActorOrganizationId, acquireFences, token);
+            membership = await RequireMembershipAsync(db, userId, pins.ActorOrganizationId, acquireFences, token);
             roleId = grant.RoleId;
         }
         else throw Denied();
@@ -116,8 +127,8 @@ public sealed partial class ArtimationStoredActorAuthority(IArtimationConnection
         if (!await db.ArtyRoles.AsNoTracking().AnyAsync(value => value.Id == roleId, token)) throw Denied();
         var rows = acquireFences ? await ReadLockedPermissionsAsync(db, roleId, token) :
             await ReadPreviousPermissionsAsync(db, roleId, previous!.Permissions, token);
-        var selection = new ArtimationPersistedActorSelection(version.RequestedByUserId, version.ActorOrganizationId,
-            version.TargetOrganizationId, version.AssessmentId, version.AccessPath, version.Designation, version.AccessGrantId);
+        var selection = new ArtimationPersistedActorSelection(pins.UserId, pins.ActorOrganizationId,
+            pins.TargetOrganizationId, pins.AssessmentId, pins.AccessPath, pins.Designation, pins.AccessGrantId);
         // One canonical reader owns membership/grant/relationship liveness and AccessPermissionPolicy.
         // Its fresh names are intersected with the exact mapping/Permission rows captured under this operation's fences.
         var current = await ArtimationPersistedActorAuthorityReader.ReadAtAsync(db, selection, clock.GetUtcNow().UtcDateTime, token)
@@ -126,8 +137,8 @@ public sealed partial class ArtimationStoredActorAuthority(IArtimationConnection
         var effective = current.Permissions.Where(lockedNames.Contains);
         if (previous is not null) effective = effective.Where(previous.Context.Permissions.Contains);
         var context = current with { Permissions = effective.ToFrozenSet(StringComparer.Ordinal) };
-        if (context.AssessmentId != version.AuthorizerAssessmentId) throw Denied();
-        try { ArtimationRunScheduleAuthority.Require(context, version.TargetOrganizationId, version.AssessmentId, "Create", requiresScript); }
+        if (context.AssessmentId != pins.AuthorizerAssessmentId) throw Denied();
+        try { require(context); }
         catch (UnauthorizedAccessException) { throw Denied(); }
         // Several database awaits may cross an expiry boundary. Recheck captured, fenced periods at the last possible point.
         if ((grant is not null && !IsCurrent(grant.IsActive, grant.RevokedAtUtc, grant.EffectiveFromUtc, grant.ExpiresAtUtc)) ||

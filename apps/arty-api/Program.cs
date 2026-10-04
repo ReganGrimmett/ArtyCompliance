@@ -788,6 +788,8 @@ builder.Services.AddSingleton<
     Arty.Api.Services.Artimation.ArtimationPublishedRecipeAdmissionResolver>();
 builder.Services.AddScoped<Arty.Api.Data.Tenant.Artimation.IArtimationStoredActorAuthority, Arty.Api.Services.Artimation.ArtimationStoredActorAuthority>();
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunAdmissionService>();
+builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationStoredActorAuthority>();
+builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunBatchService>();
 // Bounded hosted scheduling reuses canonical scopes and rechecks original Actor authority per admission.
 builder.Services.AddSingleton(sp =>
     (builder.Configuration.GetSection("Artimation:ScheduleWorker")
@@ -2468,6 +2470,7 @@ app.MapArtimationRecorderEndpoints();
 app.MapArtimationReferenceImageEndpoints();
 app.MapArtimationConnectionEndpoints();
 app.MapArtimationRunScheduleEndpoints();
+app.MapArtimationRunBatchEndpoints();
 app.MapArtimationCalendarEndpoints();
 app.MapArtimationRunnerEnrollmentEndpoints();
 app.MapArtimationRunnerOperationEndpoints();

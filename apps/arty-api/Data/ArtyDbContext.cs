@@ -77,6 +77,7 @@ public partial class ArtyDbContext : DbContext
 
         Step181AuthorityModelConfiguration.Configure(modelBuilder);
         ArtimationRunScheduleWorkerModelConfiguration.Configure(modelBuilder);
+        ArtimationRunBatchModelConfiguration.Configure(modelBuilder);
 
         Step182DeploymentModelConfiguration.Configure(modelBuilder);
 

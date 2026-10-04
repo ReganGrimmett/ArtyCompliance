@@ -227,7 +227,8 @@ public sealed partial class ArtimationRunAdmissionService(
         ArtimationPinnedRuntimeContext? runtime, ArtimationParentAdmission? parent, CancellationToken cancellationToken)
     {
         if (receipt.RequestSchemaVersion != 1 || receipt.OperationKind != (parent?.OperationKind ?? "Manual") ||
-            receipt.ParentJobId != parent?.Job.Id || receipt.ScheduleId.HasValue || receipt.ScheduleVersionId.HasValue ||
+            receipt.ParentJobId != parent?.Job.Id || receipt.BatchId.HasValue || receipt.BatchItemId.HasValue ||
+            receipt.BatchFingerprint is not null || receipt.BatchItemFingerprint is not null || receipt.ScheduleId.HasValue || receipt.ScheduleVersionId.HasValue ||
             receipt.ScheduleFingerprint is not null || receipt.ScheduledForUtc.HasValue ||
             receipt.RequestFingerprint != fingerprint || receipt.RequestedByUserId != actor.UserId ||
             receipt.ActorOrganizationId != actor.ActorOrganizationId || receipt.TargetOrganizationId != actor.TargetOrganizationId ||

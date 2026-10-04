@@ -552,6 +552,173 @@ namespace Arty.Api.Migrations
                     b.ToTable("organization_storage_binding_events", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Entities.ArtimationRunBatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CancelledAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<int>("ItemCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<Guid>("OwnerOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("RequestedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerOrganizationId", "Key")
+                        .IsUnique();
+
+                    b.ToTable("artimation_run_batches", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_artimation_run_batches_bounds", "\"ItemCount\" BETWEEN 1 AND 100 AND \"Fingerprint\" ~ '^[0-9a-f]{64}$' AND \"RequestFingerprint\" ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("CK_artimation_run_batches_time", "\"CancelledAtUtc\" IS NULL OR \"CancelledAtUtc\" >= \"CreatedAtUtc\"");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Entities.ArtimationRunBatchItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("AdmissionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtifactDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtifactDefinitionVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AuthorizerAssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConnectionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConnectionVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("DiagnosticCode")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid?>("ExecutionBindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid?>("JobId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("LastAttemptAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("MaxAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("NextAttemptAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("OwnerOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("RetryBaseDelaySeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("TimeoutSeconds")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TargetOrganizationId");
+
+                    b.HasIndex("BatchId", "Ordinal")
+                        .IsUnique();
+
+                    b.HasIndex("BatchId", "TargetOrganizationId")
+                        .IsUnique();
+
+                    b.HasIndex("OwnerOrganizationId", "BatchId");
+
+                    b.HasIndex("Outcome", "NextAttemptAtUtc", "LastAttemptAtUtc", "Id");
+
+                    b.ToTable("artimation_run_batch_items", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_artimation_run_batch_items_bounds", "\"Ordinal\" BETWEEN 0 AND 99 AND \"Fingerprint\" ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("CK_artimation_run_batch_items_outcome", "(\"Outcome\" = 'Queued' AND \"AdmissionId\" IS NOT NULL AND \"JobId\" IS NOT NULL AND \"ExecutionBindingId\" IS NOT NULL) OR (\"Outcome\" IN ('Pending','Blocked','Uncertain') AND \"AdmissionId\" IS NULL AND \"JobId\" IS NULL AND \"ExecutionBindingId\" IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Entities.ArtimationRunScheduleWorkerCheckpoint", b =>
                 {
                     b.Property<string>("PartitionKey")
@@ -1786,6 +1953,31 @@ namespace Arty.Api.Migrations
                     b.HasOne("Arty.Api.Data.Deployment.OrganizationStorageBinding", null)
                         .WithMany()
                         .HasForeignKey("OrganizationStorageBindingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Entities.ArtimationRunBatch", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Entities.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Entities.ArtimationRunBatchItem", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Entities.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Entities.ArtimationRunBatch", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerOrganizationId", "BatchId")
+                        .HasPrincipalKey("OwnerOrganizationId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
