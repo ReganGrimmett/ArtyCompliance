@@ -133,18 +133,7 @@ public sealed partial class ArtimationRunAdmissionService(
             policy.RetryBaseDelaySeconds, policy.TimeoutSeconds, actor)
         { InitialVariablesJson = command.InitialVariablesJson, SchedulingLimits = command.SchedulingLimits };
         var runtime = ArtimationJobTenantService.ResolveRuntimeContext(plan, jobCommand);
-        var fingerprint = ArtimationFingerprint.ComputeObject(new
-        {
-            SchemaVersion = 1, OperationKind = "Manual", TargetOrganizationId = target,
-            actor.UserId, actor.ActorOrganizationId, actor.AccessPath, actor.Designation, actor.AccessGrantId,
-            command.AssessmentId, ArtifactDefinitionId = artifact.ArtifactDefinitionId, ArtifactVersionId = artifact.Id,
-            ArtifactFingerprint = artifact.Fingerprint, recipe.ArtimationDefinitionId, recipe.ArtimationVersionId,
-            recipe.SourceType, recipe.OwnerOrganizationId, RecipeFingerprint = recipe.Fingerprint,
-            recipe.ExecutablePlanFingerprint, command.ConnectionId, command.ConnectionVersionId,
-            ConnectionFingerprint = connection.State.Descriptor.Fingerprint,
-            policy.MaxAttempts, policy.RetryBaseDelaySeconds, policy.TimeoutSeconds,
-            RuntimeContextFingerprint = runtime?.RuntimeContextFingerprint
-        });
+        var fingerprint = ComputeManualFingerprint(target, command, actor, artifact, recipe, connection.State.Descriptor, policy, runtime);
         if (parent is not null)
         {
             await VerifyParentPinsAsync(db, parent, command, artifact, recipe, connection.State.Descriptor,

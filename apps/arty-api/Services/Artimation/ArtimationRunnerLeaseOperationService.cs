@@ -84,9 +84,10 @@ public sealed class ArtimationRunnerLeaseOperationService(ArtimationRunnerLeaseO
         ArtimationRunnerLeaseRequest envelope, CancellationToken cancellationToken = default)
     {
         await using var scope = await authority.OpenAsync(request, target, job, attempt, envelope, false, cancellationToken);
-        if (scope.Job.State != ArtimationJobStates.Succeeded) await scope.RequireCurrentAsync(true, false, cancellationToken);
+        if (scope.Job.State is not (ArtimationJobStates.Succeeded or ArtimationJobStates.Failed)) await scope.RequireCurrentAsync(true, false, cancellationToken);
         var completion = await dispatcher.CompleteWorkflowAsync(scope.Db, scope.Lease, workflow,
-            token => scope.RequireCurrentAsync(scope.Job.State != ArtimationJobStates.Succeeded, false, token), cancellationToken);
+            token => scope.RequireCurrentAsync(scope.Job.State is not (ArtimationJobStates.Succeeded or ArtimationJobStates.Failed), false, token), cancellationToken,
+            token => scope.RequireCurrentAsync(false, false, token));
         await scope.RequireCurrentAsync(false, false, cancellationToken);
         return completion;
     }

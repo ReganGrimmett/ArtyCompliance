@@ -11,7 +11,8 @@ public sealed partial class ArtimationDispatcherTenantService
     /// <summary>Transport completion has no caller success, retry, failure, plan or evidence assertion.</summary>
     internal async Task<ArtimationJobState> CompleteWorkflowAsync(TenantDbContext db,
         ArtimationInvocationLease lease, ArtimationWorkflowExecutionTenantService workflow,
-        Func<CancellationToken, Task> requireWorkload, CancellationToken cancellationToken = default)
+        Func<CancellationToken, Task> requireWorkload, CancellationToken cancellationToken = default,
+        Func<CancellationToken, Task>? requireTerminalFailureWorkload = null)
     {
         if (db.ChangeTracker.HasChanges() || db.Database.CurrentTransaction is not null ||
             System.Transactions.Transaction.Current is not null)
@@ -31,6 +32,8 @@ public sealed partial class ArtimationDispatcherTenantService
                 new ArtimationAttemptCompletion(false, false, null, null), requireWorkload, cancellationToken); }
             catch { db.ChangeTracker.Clear(); throw; }
         }
+        var failed = await TryCompleteFailedPlanAsync(db, lease, job, attempt, workflow, requireWorkload, requireTerminalFailureWorkload, cancellationToken);
+        if (failed is not null) return failed;
         await using var connectionAuthority = await AcquireJobConnectionAsync(db, job, cancellationToken);
         IDbContextTransaction? legacyTransaction = null;
         var committed = false;
