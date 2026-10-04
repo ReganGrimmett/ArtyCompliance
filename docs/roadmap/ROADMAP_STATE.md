@@ -57,6 +57,50 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G immutable authenticated claim provenance and idempotent handoff — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit: ed0dc61af26e41999e88fa4adfc4c66f07d60c5b.
+Branch: feature/tenant-foundation; push verified against origin.
+
+- Persist an immutable claim request ID/fingerprint on the original workload
+  attempt. Strict authenticated envelopes cannot select an Actor, job, outcome,
+  capacity, clock or tenant authority. Re-enrollment cannot inherit old requests.
+- Replay the exact original request before candidate allocation; concurrent
+  unique losers read the durable winner. Preserve provisional capacity on unknown
+  commit outcomes and release only an exact losing tuple after known rollback.
+- Apply immutable eligibility before bounded selection and final original Actor,
+  source, workload and capacity checks before/after Save and at handoff. Dispose
+  admission scopes before fresh source-first Job/Attempt read-only delivery locks.
+- Add only two nullable tenant claim receipt fields, a paired-field constraint and
+  filtered unique index. No backfill, permission grant or central model change.
+  Migration 20261004115613_Step241GRunnerClaimRequestProvenance refuses Down when
+  claim history is populated; empty-history rollback is covered by actual PG.
+
+Validation: 101 new cases were compiled in the original 125-case acceptance
+cohort (23 actual PostgreSQL including existing workload cases). Its four
+transport/assertion failures were narrowly repaired and passed 4/4 with a fresh
+compilation. Fresh resumed affected acceptance then passed 147/147, including
+36 actual PostgreSQL cases, with zero failures/skips. Interrupted results were
+not used as the recovery gate. Both tenant and central model drift checks passed;
+zero fixture databases remain. Exact 20-path staged, whitespace and UTF-8 review
+passed; generated BOMs were removed without changing C# content.
+The compiled API suite now contains 5,309 cases; a full 5,309 run is not claimed.
+Application code is unchanged; prior 391/391 acceptance remains applicable.
+PG uses full synthetic tenant migrations and mapped central authority tables,
+not the full central migration chain or deployed identity/native-host acceptance.
+
+Working tree was clean after the functional push; only this checkpoint follows.
+Committed governance 783cb04 remains intact. Live progress is local and ignored;
+protected tags and approved historical cleanup remain preserved.
+
+Exact next objective: Step 241G bounded original-workload expiry recovery and
+server-derived failed-plan settlement, then executable native hosts, durable
+scheduled occurrences/worker, Calendar and Organization fan-out. Continue through
+H/I/J/K/L/M; do not begin Step 242.
+
+## Prior Validated Batch — Authenticated Lease Operations — 4 October 2026
+
 Step 241G authenticated runner lease operations — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
