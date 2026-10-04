@@ -57,6 +57,46 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G immutable schedule management and recurrence preview — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit: 08fbd910d3c0a82658f134d43f3d73694ddef3d1.
+Branch: feature/tenant-foundation; push verified against origin.
+
+- Persist target-bound schedules, immutable sealed recipe/connection/runtime/
+  authorization/recurrence versions and append-only audit. Publish, pause, resume
+  and retire use exact optimistic tokens, server-derived authority and source
+  admission fences. Preserve the original authorizer assessment and grant scope.
+- Add server-backed scoped reads and pure preview using the established Calendar
+  recurrence semantics, timezone/DST behavior and bounded policies. Reject client
+  authority and credential fields. These APIs record future intent; durable
+  occurrence admission, timer execution and Organization fan-out remain pending.
+
+Validation: full API 5,075/5,075 including 1,644 Artimation filter cases;
+Application 391/391. Targeted acceptance passed 132/132: 113 new unit cases,
+18 new actual PostgreSQL schedule cases and one existing workload-provenance
+migration regression. Zero failures or skips; both model-drift checks passed;
+fixture cleanup left zero databases. Actual PostgreSQL covers source/legacy
+revocation fences, distinct Provider ownership, unique/concurrency constraints,
+owned rollback, caller transactions, immutable history and migration Down/Up.
+It uses the full tenant migration chain and mapped central source tables, not
+the full central migration chain or deployed human identity/GUI acceptance.
+Tenant migration 20261004080526 adds only schedule, version and audit tables
+with scoped keys/FKs/checks/indices; no existing history or central grants change.
+Git whitespace, UTF-8 and exact 26-path staged review passed.
+
+Working tree was clean after the functional push; only this checkpoint follows.
+Ignored live progress and independent preparation remain local. Protected safety
+tags, approved historical cleanup and local configuration remain unchanged.
+
+Exact next objective: Step 241G bounded fresh persisted Actor authority expiry,
+then authenticated fenced lease operations and private invocation delivery.
+Continue safe claim handoff, bounded recovery, executable native hosts, durable
+schedule occurrence execution/Calendar/Organization fan-out and H/I/J/K/L/M.
+Do not begin Step 242.
+
+## Prior Validated Batch — Shared Persisted Actor Authority Reader — 4 October 2026
+
 Step 241G shared fresh persisted Actor-authority reader — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
