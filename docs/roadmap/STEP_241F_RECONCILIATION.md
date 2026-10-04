@@ -228,3 +228,55 @@ This completes durable recorder admission as a logical F batch. Reference-image
 storage/admission and Recipe draft/publication reference resolution remain the
 next F objective. Visual Recorder and designer GUI integration remain K; no F
 or Step 241 completion is claimed.
+
+## Durable reference images and exact Recipe references — F backend completion
+
+Implementation 4941634928c434962a49495ce498242f5cd2aab9 persists reference-image
+admission in the direct Recipe owner/user context, after current recorder,
+Recipe, Connection, node and token validation. Raw PNG bodies are bounded before
+allocation and independently validated. Metadata pins exact image/session/node,
+SHA-256, dimensions/time and the immutable server-resolved storage registration.
+Historical storage never redirects through a changed current key; changed or
+unavailable registrations fail closed. Signed upload/download authorizations
+remain ephemeral and are not persisted in image metadata.
+
+Created/Uploading/Completing/Ready/Aborted states recover across restarts.
+Provider receipts verify exact object key, byte count and hash. Abort persists
+its fence before remote cleanup, recovers a lost Begin identity and performs
+exact-object deletion. Optimistic concurrency rolls back late completion and
+its Ready audit. Existing adapter contracts explicitly require atomic idempotent
+Begin, no resurrection after Abort, completion fencing and idempotent cleanup;
+actual deployed adapter behavior still requires G/M acceptance.
+
+Captures receive a durable ordinal so simultaneous timestamps never choose a
+random older image. Recorder completion blocks unfinished uploads and embeds
+the latest Ready image per node in its canonical graph without overwriting the
+Recipe draft. Draft and publication validate exact owner/Recipe/node/image/hash/
+fingerprint and verified state. Immutable published version links and restrictive
+foreign keys protect reference history. These assets grant no execution/evidence
+or tenant authority and are separate from compliance evidence materialization.
+
+Sixty-seven new cases comprise 54 API cases (including five explicit PostgreSQL
+facts) and thirteen Application cases. Full API 4,204/4,204 (Artimation 782) and
+Application 391/391 (Artimation 385) passed; no failures/skips. Explicit PostgreSQL
+recorder 5/5 plus image 5/5 passed. Acceptance covers equal-timestamp replacement,
+JSONB/draft/publication restart recovery, ownership/storage/hash failures, lost
+responses after provider success, late Begin/Complete after Abort, competing
+finalization, database constraints and local migration down/up. Test-only SQL
+literal/JSONB baseline failures were repaired and freshly compiled/rerun.
+
+Migration 20261004021125_Step241FReferenceImageAssets adds only the two asset/link
+tables, bounded state/deadline constraints and exact-request/capture/object
+uniqueness. Solution build passed with the two existing API nullable warnings
+and 59 existing test compiler/analyzer warnings. Both EF models have no drift;
+git diff --check passed. Temporary local databases were removed; no production
+migration was applied.
+
+All F capability infrastructure is now implemented and validated: bounded
+interactions, additional waits, table extraction, governed download admission/
+capture, retained network/session hardening, recorder contracts, masked image
+contracts, durable recorder admission, image storage/admission and exact Recipe
+reference binding. F backend infrastructure is COMPLETE. Continue Step 241G.
+K retains Visual Recorder/designer integration; G/H/M retain authenticated runner
+transport, automatic binary evidence delivery and deployed storage/identity/
+network acceptance. Step 241 overall is not complete.
