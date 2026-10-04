@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data.Tenant.OperatingCalendar;
 
-public sealed class CalendarTenantService
+public sealed partial class CalendarTenantService
 {
     private readonly ICurrentSecurityContext
         _securityContext;

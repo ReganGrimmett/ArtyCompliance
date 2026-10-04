@@ -15,12 +15,19 @@ public sealed partial class ArtimationRunAdmissionService
     internal async Task<ArtimationScheduledOccurrenceAcknowledgment?> ReadCommittedScheduledOccurrenceAsync(
         TenantDbContext db,Guid target,ArtimationRunScheduleWorkerCandidate candidate,CancellationToken token)
     {
-        if(target==Guid.Empty||candidate.TargetOrganizationId!=target||db.ChangeTracker.HasChanges()||
+        if (candidate.TargetOrganizationId != target) throw ScheduledConflict();
+        return await ReadCommittedScheduledOccurrenceAsync(db, target, candidate.ScheduleId, candidate.ScheduleVersionId,
+            candidate.ScheduleFingerprint, candidate.EvaluationFromUtc, token);
+    }
+    internal static async Task<ArtimationScheduledOccurrenceAcknowledgment?> ReadCommittedScheduledOccurrenceAsync(
+        TenantDbContext db, Guid target, Guid scheduleId, Guid versionId, string fingerprint, DateTime evaluationFromUtc, CancellationToken token)
+    {
+        if(target==Guid.Empty||scheduleId==Guid.Empty||versionId==Guid.Empty||db.ChangeTracker.HasChanges()||
             db.Database.CurrentTransaction is not null||System.Transactions.Transaction.Current is not null)throw ScheduledConflict();
-        var root=await db.ArtimationRunSchedules.AsNoTracking().SingleOrDefaultAsync(value=>value.Id==candidate.ScheduleId&&value.TargetOrganizationId==target,token)??throw ScheduledConflict();
-        var version=await ArtimationRunScheduleService.RequireHistoricalOccurrenceVersionAsync(db,root,candidate.ScheduleVersionId,candidate.ScheduleFingerprint,token);
+        var root=await db.ArtimationRunSchedules.AsNoTracking().SingleOrDefaultAsync(value=>value.Id==scheduleId&&value.TargetOrganizationId==target,token)??throw ScheduledConflict();
+        var version=await ArtimationRunScheduleService.RequireHistoricalOccurrenceVersionAsync(db,root,versionId,fingerprint,token);
         var occurrence=await db.ArtimationRunScheduleOccurrences.AsNoTracking().SingleOrDefaultAsync(value=>value.TargetOrganizationId==target&&
-            value.ScheduleVersionId==version.Id&&value.EvaluationFromUtc==candidate.EvaluationFromUtc,token);
+            value.ScheduleVersionId==version.Id&&value.EvaluationFromUtc==evaluationFromUtc,token);
         if(occurrence is null)return null;
         RequireOccurrenceSeal(occurrence,version);
         if(occurrence.Outcome=="Queued")

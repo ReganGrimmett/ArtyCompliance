@@ -53,13 +53,13 @@ internal sealed class ArtimationScheduledAdmissionFixture : IAsyncDisposable
     {
         await using var db = Source.Open(); return await (service ?? Service).AdmitScheduledAsync(db, Source.Target, command ?? Command);
     }
-    internal async Task AssertCountsAsync(int occurrences, int runs)
+    internal async Task AssertCountsAsync(int occurrences, int runs, int additionalScheduleAudits = 0)
     {
         await using var db = Source.Open();
         Assert.Equal(occurrences, await db.ArtimationRunScheduleOccurrences.CountAsync()); Assert.Equal(runs, await db.ArtimationJobs.CountAsync());
         Assert.Equal(runs, await db.ArtimationExecutionBindings.CountAsync()); Assert.Equal(runs, await db.ArtimationRunAdmissions.CountAsync());
         Assert.Equal(runs, await db.ArtimationAuditEvents.CountAsync(value => value.EventType == "artimation.run.admitted"));
-        Assert.Equal(2, await db.ArtimationRunScheduleVersions.CountAsync()); Assert.Equal(2, await db.ArtimationRunScheduleAudits.CountAsync());
+        Assert.Equal(2, await db.ArtimationRunScheduleVersions.CountAsync()); Assert.Equal(2 + additionalScheduleAudits, await db.ArtimationRunScheduleAudits.CountAsync());
     }
     public ValueTask DisposeAsync() => Creator.DisposeAsync();
 }
