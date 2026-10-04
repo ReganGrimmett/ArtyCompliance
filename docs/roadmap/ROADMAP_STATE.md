@@ -59,6 +59,32 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241H — native captured-byte handoff and authenticated journal receipt settlement — VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: 78dfb1b (exact origin HEAD verified after push)
+Working tree: clean after functional commit; this checkpoint records the batch.
+
+Implemented:
+- Governed Windows Script, Playwright screenshot/download and canonical table captures retain private bytes outside serialized observation contracts.
+- Native hosts transfer actual captured bytes through original-workload staging and a separate storage client without API identity headers, cookies or redirects. Lease heartbeats continue during bounded output transfer.
+- Exact server admission pins remain immutable across part acknowledgments and completion retries. Uncertain completion reloads its current nonce; lost receipt acknowledgments recover the original quarantine result without repeating execution.
+- Successful binary/Script journal outcomes require all immutable declared outputs and exact Target/Job/Attempt/Invocation/binding/workload/lease/build/plan/input receipts. Metadata, governed Script identity and manifest must agree with the privately verified captured objects.
+- Browser names derive from the immutable server policy; screenshot capture produces actual bounded PNG bytes. Quarantine retains quota charge and creates no Artifact Version early.
+
+Validation:
+- Eight real PostgreSQL native cases passed: actual-byte multi-output handoff, two uncertain completion paths, and five tampered outcome/receipt cases. Happy/retry paths were revalidated after response pinning changed.
+- Related transport/lifecycle/journal/PowerShell/browser checks passed 200; two new screenshot fixtures initially lacked an approved host and were corrected, then passed 2/2 on actual Chromium.
+- Final focused stage-pinning/capability/integrity/lifecycle/PostgreSQL retry run passed 96/96. Includes 21 scoped-storage capability checks and heartbeat-during-transfer acceptance.
+- No model change or new migration; previous migration/drift evidence remains unchanged. git diff --check and staged review passed.
+
+Limits and exact next objective:
+- Actual-byte storage acceptance uses an isolated registered test adapter; deployed provider and deployed runner acceptance remain pending.
+- Next: extend the existing Step 176 materializer to consume successful immutable quarantined receipts into Artifact Evidence Versions and exact Assessment/objective associations without reviving expired runner authority or double-charging staged bytes.
+- Continue independent outputs, refresh/history/finalized-package and BYOS guarantees, followed by the required full Step 241H completion gate. Step 241H remains IN PROGRESS; then continue I–M. Do not begin Step 242.
+
+## Prior Validated Batch — 4 October 2026
+
 Step 241H — governed live invocation-output staging — VALIDATED AND PUSHED.
 
 Branch: feature/tenant-foundation
