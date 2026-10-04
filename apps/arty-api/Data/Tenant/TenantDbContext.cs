@@ -244,6 +244,7 @@ AssessmentConfigurationModelConfiguration.Configure(
         modelBuilder.ConfigureArtimationReferenceImages();
         modelBuilder.ConfigureArtimationScriptPersistence();        modelBuilder.ConfigureArtimationOrchestrationPersistence();
         modelBuilder.ConfigureArtimationEvidencePersistence();
+        modelBuilder.ConfigureArtimationInvocationOutputPersistence();
         ArtimationRunBatchIntentModelConfiguration.Configure(modelBuilder);
         ArtimationRunScheduleDispatchModelConfiguration.Configure(modelBuilder);
         ArtifactApplicabilityModelConfiguration.Configure(modelBuilder);

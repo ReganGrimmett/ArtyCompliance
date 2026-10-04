@@ -8756,6 +8756,237 @@ namespace Arty.Api.Data.Tenant.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationInvocationOutputPart", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("PartNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProviderETag")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<DateTime>("RecordedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Sha256Hex")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("StageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StageId", "PartNumber")
+                        .IsUnique();
+
+                    b.HasIndex("StageId", "TargetOrganizationId");
+
+                    b.ToTable("artimation_invocation_output_parts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_artimation_output_part_integrity", "\"PartNumber\" BETWEEN 1 AND 10000 AND \"FileSizeBytes\" > 0 AND \"Sha256Hex\" ~ '^[0-9a-f]{64}$'");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationInvocationOutputStage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AdmissionFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("AdmissionJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("AdmittedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("AttemptId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ExecutionBindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ExecutionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("ExpectedBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("InvocationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("OutputKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<int>("PartCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PartSizeBytes")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProviderSessionId")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<Guid>("RunnerInstanceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("StorageBindingFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("StorageBindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UploadOperationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("WorkloadBindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("WorkloadIdentityFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UploadOperationId")
+                        .IsUnique();
+
+                    b.HasIndex("AttemptId", "JobId", "RunnerInstanceId");
+
+                    b.HasIndex("ExecutionBindingId", "TargetOrganizationId", "ExecutionId");
+
+                    b.HasIndex("InvocationId", "JobId", "AttemptId");
+
+                    b.HasIndex("TargetOrganizationId", "InvocationId", "OutputKey")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "State", "ExpiresAtUtc");
+
+                    b.HasIndex("JobId", "TargetOrganizationId", "ExecutionId", "ExecutionBindingId");
+
+                    b.ToTable("artimation_invocation_output_stages", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_artimation_output_stage_completion", "(\"State\" IN ('Created','Uploading','Completing') AND \"CompletedAtUtc\" IS NULL) OR (\"State\" IN ('Quarantined','Aborted','Expired') AND \"CompletedAtUtc\" IS NOT NULL AND \"CompletedAtUtc\" >= \"AdmittedAtUtc\")");
+
+                            t.HasCheckConstraint("ck_artimation_output_stage_integrity", "\"ExpectedBytes\" > 0 AND \"PartSizeBytes\" > 0 AND \"PartCount\" BETWEEN 1 AND 10000 AND \"PartCount\" = ((\"ExpectedBytes\" - 1) / \"PartSizeBytes\") + 1 AND \"ExpiresAtUtc\" > \"AdmittedAtUtc\" AND \"WorkloadBindingId\" <> '00000000-0000-0000-0000-000000000000'::uuid AND \"WorkloadIdentityFingerprint\" ~ '^[0-9a-f]{64}$' AND \"StorageBindingFingerprint\" ~ '^[0-9a-f]{64}$' AND \"AdmissionFingerprint\" ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("ck_artimation_output_stage_state", "\"State\" IN ('Created','Uploading','Completing','Quarantined','Aborted','Expired')");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationInvocationOutputStageReceipt", b =>
+                {
+                    b.Property<Guid>("StageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AdmissionFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ObjectKey")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("ObjectVersionId")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("PartsFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("ReceiptFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<int>("SchemaVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Sha256Hex")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("VerifiedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("StageId");
+
+                    b.HasIndex("StageId", "TargetOrganizationId")
+                        .IsUnique();
+
+                    b.ToTable("artimation_invocation_output_stage_receipts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_artimation_output_receipt_integrity", "\"SchemaVersion\" = 1 AND \"FileSizeBytes\" > 0 AND \"AdmissionFingerprint\" ~ '^[0-9a-f]{64}$' AND \"Sha256Hex\" ~ '^[0-9a-f]{64}$' AND \"PartsFingerprint\" ~ '^[0-9a-f]{64}$' AND \"ReceiptFingerprint\" ~ '^[0-9a-f]{64}$'");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationJob", b =>
                 {
                     b.Property<Guid>("Id")
@@ -19022,6 +19253,57 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Navigation("Attempt");
 
                     b.Navigation("Invocation");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationInvocationOutputPart", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationInvocationOutputStage", null)
+                        .WithMany()
+                        .HasForeignKey("StageId", "TargetOrganizationId")
+                        .HasPrincipalKey("Id", "TargetOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationInvocationOutputStage", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationJobAttempt", null)
+                        .WithMany()
+                        .HasForeignKey("AttemptId", "JobId", "RunnerInstanceId")
+                        .HasPrincipalKey("Id", "JobId", "RunnerInstanceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationExecutionBinding", null)
+                        .WithMany()
+                        .HasForeignKey("ExecutionBindingId", "TargetOrganizationId", "ExecutionId")
+                        .HasPrincipalKey("Id", "TargetOrganizationId", "ExecutionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationActionInvocation", null)
+                        .WithMany()
+                        .HasForeignKey("InvocationId", "JobId", "AttemptId")
+                        .HasPrincipalKey("Id", "JobId", "AttemptId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationJob", null)
+                        .WithMany()
+                        .HasForeignKey("JobId", "TargetOrganizationId", "ExecutionId", "ExecutionBindingId")
+                        .HasPrincipalKey("Id", "TargetOrganizationId", "ExecutionId", "ExecutionBindingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationInvocationOutputStageReceipt", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationInvocationOutputStage", null)
+                        .WithOne()
+                        .HasForeignKey("Arty.Api.Data.Tenant.Entities.ArtimationInvocationOutputStageReceipt", "StageId", "TargetOrganizationId")
+                        .HasPrincipalKey("Arty.Api.Data.Tenant.Entities.ArtimationInvocationOutputStage", "Id", "TargetOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationJob", b =>

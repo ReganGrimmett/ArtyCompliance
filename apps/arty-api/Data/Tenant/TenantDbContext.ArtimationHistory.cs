@@ -16,6 +16,7 @@ public partial class TenantDbContext
         EnforceArtimationRecordingHistoryInvariants();
         EnforceArtimationReferenceImageHistory();
         EnforceArtimationEvidenceHistoryInvariants();
+        EnforceArtimationInvocationOutputHistory();
         RejectArtimationVersionMutation();
         RejectArtimationConnectionVersionMutation();
         RejectArtimationExecutionBindingMutation();
