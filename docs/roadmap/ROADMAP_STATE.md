@@ -57,6 +57,57 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G immutable independent multi-Organization fan-out — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit:135d486cb347e63c52fd49c6d3ab7370798164ff.
+Branch:feature/tenant-foundation; push verified against origin.
+
+- Persist bounded, identifier-only sealed owner/item manifests with explicit
+  Target selections and original server-selected delegation. Require fresh direct
+  owner Bulk Collect/Collect and independent child collection authority; replacement
+  grants, ambiguous delegation and stale request permissions do not grant execution.
+- Dispatch each child through its own canonical Target scope. Hold source,
+  publication, original owner and child membership/grant/relationship/permission
+  fences; recheck expiry after SaveChanges before one owned child commit. Atomically
+  persist explicit Bulk receipt, local sealed intent/result, Binding, Job and audits.
+- Run bounded fair fan-out sequentially after scheduling. Verify committed history
+  before observation/retry; lost acknowledgments survive subsequent source/grant
+  retirement. Corrupt or missing modern history remains Uncertain. Cancel fences
+  future admissions without assuming authority to cancel accepted Target jobs.
+- Preserve released Manual/Retry/Rerun/Scheduled hash inputs and verify Bulk
+  lineage through immutable local intent and private audit. Central/Target rollback
+  guards run before any history table, constraint, index or receipt pin is removed.
+
+Validation:49 new unit/HTTP contract cases plus19 actual PostgreSQL cases covered.
+Initial units41/45 passed; invalid fixture keys and endpoint trailing-slash matching
+were repaired, then6/6 failed/related cases passed. Fresh directly affected162/162
+passed, including all49 new unit cases and113 established Actor/manual/schedule/
+worker cases. PostgreSQL fixture SQL formatting failed before admission; that run
+was cancelled. Fresh atomic1/1 and remaining18/18 passed with no skips, including
+real A/B databases, claim/manifest races, lost commit response, cancellation and
+permission writer fences, post-Save expiry rollback, corrupt/missing history,
+caller-work preservation and empty/populated central/Target migration guards.
+The affected API compiled with zero errors and two existing nullable warnings.
+Both central and Target model drift checks passed. All synthetic fixtures reached
+zero, including verified inactive empty/anchored leftovers from the cancelled run.
+No full API/Application regression or deployed production acceptance is claimed.
+
+Migration state:central20261004165432_Step241GRunBatchManifest adds two metadata
+manifest tables. Target20261004165436_Step241GRunBatchIntents adds one immutable
+local result table and four nullable Bulk receipt pins. No historical hash, grant,
+private variables or authority backfill. No production migration/deployment.
+
+Working tree clean after functional commit/push; only this durable checkpoint
+is changed here. Live progress remains ignored in .arty-work/agent-progress.md.
+
+Exact next unfinished objective:finish Step241G operational/native original-request
+and supported-cloud acceptance, then run its required full completion gate before
+advancing to Step241H evidence materialization. Native evidence transfer, workflow
+GUI and deployed acceptance stay in their appropriate H/K/M scope. No Step242.
+
+## Prior Validated Calendar Batch — 4 October 2026
+
 Step 241G persisted Operating Calendar integration — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
