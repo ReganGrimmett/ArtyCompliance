@@ -57,6 +57,54 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G runner workload enrollment and authentication — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit: b1ca4daff525dfa716e0e1af6cd571d5d68a43ed.
+Branch: feature/tenant-foundation; push verified against origin.
+
+- Add a dedicated explicitly selected Entra application bearer policy for runner
+  operations. Require trusted configured issuer/audience, signed current v2
+  application claims (including exactly one idtyp=app) and exact role, then resolve the private request marker to
+  the currently enabled persisted workload registration. Human authentication,
+  organization context and permissions remain separate.
+- Add immutable public workload enrollment history with restricted registration
+  and identity-provider references and unique active registration/principal
+  constraints. Direct organization administrators may enroll or disable only
+  their own Organization/Provider scope with exact runner.admin permission.
+  Registration policy updates require concurrency and preserve workload identity.
+  Registry, enrollment and security audit commit atomically; no automatic grants
+  or registration enrollment, credential persistence or principal mapping.
+- Add workload-only own-runner self and approved-build/protocol heartbeat. Strict
+  requests cannot select a runner, Actor, Target, scope, capacity or credentials.
+  Fresh revocation checks prevent old authority returning an enabled descriptor;
+  disabled enrollment history cannot be deleted, repurposed or reactivated.
+
+Validation: final runner 172/172, including 15 actual PostgreSQL cases, passed after fresh API/test compilation; synthetic runner databases 0; staged whitespace/UTF-8 review green. Final full API regression: 4,912/4,912, including 1,481 Artimation filter cases; zero failures or skips.
+Central migration 20261004061213_Step241GRunnerWorkloadBindings adds only the new
+binding table, restricted foreign keys and indexes; no tenant model change or
+permission data changes. The actual generated central migration Up/Down and restricted/unique references passed local acceptance; Down removes the new binding table while preserving prior runner, capacity and audit history. No legacy enrollment is inferred on re-upgrade.
+Actual PostgreSQL consumption uses the complete current central model-generated
+synthetic schema; this does not claim validation of the whole central migration
+chain. Signed-token requests use the actual Program and production authentication
+policy/middleware with ephemeral RSA keys and static trusted signing metadata.
+Operator prerequisites document the resource API application-only role, idtyp access-token optional claim, v2 token version and resource audience; no production settings are enabled by this batch.
+No external Entra provisioning, deployed sovereign-cloud identity or credential
+creation is claimed. Authentication stays disabled until explicitly configured
+for an approved deployment; existing startup remains compatible.
+
+Working tree was clean after the functional push; only this checkpoint follows.
+Live progress, synthetic acceptance logs and preparation remain ignored.
+Protected safety tags and previously approved repository cleanup remain intact.
+
+Exact next objective: Step 241G immutable original workload provenance on runner
+attempts, then authenticated fenced lease operations with server-derived plan
+completion, safe claim handoff, bounded recovery and executable native hosts.
+Continue schedules/recurrence/calendar and independent Organization fan-out,
+then H/I/J/K/L/M. Do not begin Step 242.
+
+## Prior Validated Batch — Provider Runtime Source Delivery — 4 October 2026
+
 Step 241G bounded Provider Script runtime source delivery — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
