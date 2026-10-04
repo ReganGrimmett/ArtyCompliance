@@ -9,6 +9,7 @@ public partial class TenantDbContext
     {
         EnforceArtimationOrchestrationHistoryInvariants();
         EnforceArtimationRunAdmissionHistory();
+        EnforceArtimationRunScheduleHistory();
         EnforceArtimationRecordingHistoryInvariants();
         EnforceArtimationReferenceImageHistory();
         EnforceArtimationEvidenceHistoryInvariants();

@@ -1,0 +1,170 @@
+using System.Text.Json.Serialization;
+using Arty.Api.Authorization;
+using Arty.Api.Data.Tenant.Artimation;
+using Arty.Api.Services;
+using Arty.Api.Services.Artimation;
+using Arty.Application.Artimation;
+using Arty.Application.Artimation.Scheduling;
+using Arty.Application.Auditing;
+using Arty.Application.Security;
+
+namespace Arty.Api.Endpoints;
+
+public static class ArtimationRunScheduleEndpoints
+{
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    public sealed record ScheduleSelectionRequest(Guid ArtifactDefinitionId, Guid ArtifactDefinitionVersionId,
+        Guid ConnectionId, Guid ConnectionVersionId, Guid? AssessmentId = null, int? MaxAttempts = null,
+        int? RetryBaseDelaySeconds = null, int? TimeoutSeconds = null, string InitialVariablesJson = "{}",
+        ArtimationJobEndpoints.ManualRunLimitsRequest? SchedulingLimits = null);
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    public sealed record RecurrenceRequest(DateTime AnchorUtc, string TimeZoneId, string? RecurrenceRule = null,
+        DateTime? EndsAtUtc = null, string MisfirePolicy = "CoalesceLatest", int MaximumCatchUpOccurrences = 1,
+        string OverlapPolicy = "SkipWhileActive", int MaximumConcurrentRuns = 1, int MisfireGraceSeconds = 300);
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    public sealed record ScheduleDraftRequest(string Name, ScheduleSelectionRequest Selection, RecurrenceRequest Recurrence);
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    public sealed record CreateScheduleRequest(string Key, ScheduleDraftRequest Draft);
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    public sealed record PublishScheduleVersionRequest(Guid ExpectedConcurrencyToken, ScheduleDraftRequest Draft);
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    public sealed record ChangeScheduleStatusRequest(Guid ExpectedConcurrencyToken);
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    public sealed record PreviewScheduleRequest(ScheduleDraftRequest Draft, DateTime FromUtc, int Take = 25);
+
+    public static void MapArtimationRunScheduleEndpoints(this WebApplication app)
+    {
+        var group = app.MapGroup("/api/organizations/{organizationId:guid}/artimation/schedules").EnforceTargetOrganizationBoundary();
+        group.MapGet("", async (Guid organizationId, int? skip, int? take, string? query, string? status,
+            TenantDbContextResolver resolver, ICurrentSecurityContext contexts, ArtimationRunScheduleService service, CancellationToken token) =>
+            await ExecuteAsync(async () =>
+            {
+                var current = await RequireCurrentAsync(contexts, organizationId, token);
+                ArtimationRunScheduleAuthority.Require(current, organizationId, current.AssessmentId, "Read");
+                await using var db = await resolver.CreateAsync(organizationId, token);
+                return Results.Ok(await service.ListAsync(db, organizationId, current, skip ?? 0, take ?? 25, query, status, token));
+            })).RequirePermission(ArtyPermissions.Artimation.Automation.View);
+        group.MapGet("/{scheduleId:guid}", async (Guid organizationId, Guid scheduleId, TenantDbContextResolver resolver,
+            ICurrentSecurityContext contexts, ArtimationRunScheduleService service, CancellationToken token) =>
+            await ExecuteAsync(async () =>
+            {
+                var current = await RequireCurrentAsync(contexts, organizationId, token);
+                ArtimationRunScheduleAuthority.Require(current, organizationId, current.AssessmentId, "Read");
+                await using var db = await resolver.CreateAsync(organizationId, token);
+                return Results.Ok(await service.GetAsync(db, organizationId, scheduleId, current, token));
+            })).RequirePermission(ArtyPermissions.Artimation.Automation.View);
+        group.MapGet("/{scheduleId:guid}/versions", async (Guid organizationId, Guid scheduleId, int? skip, int? take,
+            TenantDbContextResolver resolver, ICurrentSecurityContext contexts, ArtimationRunScheduleService service, CancellationToken token) =>
+            await ExecuteAsync(async () =>
+            {
+                var current = await RequireCurrentAsync(contexts, organizationId, token);
+                ArtimationRunScheduleAuthority.Require(current, organizationId, current.AssessmentId, "Read");
+                await using var db = await resolver.CreateAsync(organizationId, token);
+                return Results.Ok(await service.HistoryAsync(db, organizationId, scheduleId, current, skip ?? 0, take ?? 25, token));
+            })).RequirePermission(ArtyPermissions.Artimation.Automation.View);
+        group.MapGet("/{scheduleId:guid}/versions/{versionId:guid}", async (Guid organizationId, Guid scheduleId, Guid versionId,
+            TenantDbContextResolver resolver, ICurrentSecurityContext contexts, ArtimationRunScheduleService service, CancellationToken token) =>
+            await ExecuteAsync(async () =>
+            {
+                var current = await RequireCurrentAsync(contexts, organizationId, token);
+                ArtimationRunScheduleAuthority.Require(current, organizationId, current.AssessmentId, "Read");
+                await using var db = await resolver.CreateAsync(organizationId, token);
+                return Results.Ok(await service.GetVersionAsync(db, organizationId, scheduleId, versionId, current, token));
+            })).RequirePermission(ArtyPermissions.Artimation.Automation.View);
+        group.MapGet("/{scheduleId:guid}/audit", async (Guid organizationId, Guid scheduleId, int? skip, int? take,
+            TenantDbContextResolver resolver, ICurrentSecurityContext contexts, ArtimationRunScheduleService service, CancellationToken token) =>
+            await ExecuteAsync(async () =>
+            {
+                var current = await RequireCurrentAsync(contexts, organizationId, token);
+                ArtimationRunScheduleAuthority.Require(current, organizationId, current.AssessmentId, "Read");
+                await using var db = await resolver.CreateAsync(organizationId, token);
+                return Results.Ok(await service.AuditAsync(db, organizationId, scheduleId, current, skip ?? 0, take ?? 25, token));
+            })).RequirePermission(ArtyPermissions.Artimation.Automation.View);
+        group.MapPost("/preview", async (Guid organizationId, PreviewScheduleRequest request, TenantDbContextResolver resolver,
+            ICurrentSecurityContext contexts, ArtimationRunScheduleService service, CancellationToken token) =>
+            await ExecuteAsync(async () =>
+            {
+                var current = await RequireCurrentAsync(contexts, organizationId, token); var draft = ToDraft(request.Draft);
+                ArtimationRunScheduleAuthority.Require(current, organizationId, draft.Selection.AssessmentId, "Preview");
+                await using var db = await resolver.CreateAsync(organizationId, token);
+                return Results.Ok(await service.PreviewAsync(db, organizationId, draft, current, request.FromUtc, request.Take, token));
+            })).RequirePermission(ArtyPermissions.Artimation.Schedule.Manage);
+        group.MapPost("", async (Guid organizationId, CreateScheduleRequest request, TenantDbContextResolver resolver,
+            ICurrentSecurityContext contexts, ISecurityAuditWriter audit, ArtimationRunScheduleService service, CancellationToken token) =>
+            await ExecuteAsync(async () =>
+            {
+                var current = await RequireCurrentAsync(contexts, organizationId, token); var draft = ToDraft(request.Draft);
+                ArtimationRunScheduleAuthority.Require(current, organizationId, draft.Selection.AssessmentId, "Create");
+                await using var db = await resolver.CreateAsync(organizationId, token);
+                var state = await service.CreateAsync(db, organizationId, new(request.Key, draft), current, token);
+                await WriteAuditAsync(audit, current, state, "Created", ArtyPermissions.Artimation.Schedule.Manage, token);
+                return Results.Ok(state);
+            })).RequirePermission(ArtyPermissions.Artimation.Schedule.Manage);
+        group.MapPost("/{scheduleId:guid}/versions", async (Guid organizationId, Guid scheduleId, PublishScheduleVersionRequest request,
+            TenantDbContextResolver resolver, ICurrentSecurityContext contexts, ISecurityAuditWriter audit, ArtimationRunScheduleService service, CancellationToken token) =>
+            await ExecuteAsync(async () =>
+            {
+                var current = await RequireCurrentAsync(contexts, organizationId, token); var draft = ToDraft(request.Draft);
+                ArtimationRunScheduleAuthority.Require(current, organizationId, draft.Selection.AssessmentId, "Publish");
+                await using var db = await resolver.CreateAsync(organizationId, token);
+                var state = await service.PublishVersionAsync(db, organizationId, new(scheduleId, request.ExpectedConcurrencyToken, draft), current, token);
+                await WriteAuditAsync(audit, current, state, "VersionPublished", ArtyPermissions.Artimation.Schedule.Manage, token);
+                return Results.Ok(state);
+            })).RequirePermission(ArtyPermissions.Artimation.Schedule.Manage);
+        MapStatus(group, "/{scheduleId:guid}/pause", "Pause", ArtyPermissions.Artimation.Schedule.Pause);
+        MapStatus(group, "/{scheduleId:guid}/resume", "Resume", ArtyPermissions.Artimation.Schedule.Resume);
+        MapStatus(group, "/{scheduleId:guid}/retire", "Retire", ArtyPermissions.Artimation.Schedule.Manage);
+    }
+    private static void MapStatus(RouteGroupBuilder group, string path, string operation, string permission) => group.MapPost(path,
+        async (Guid organizationId, Guid scheduleId, ChangeScheduleStatusRequest request, TenantDbContextResolver resolver,
+            ICurrentSecurityContext contexts, ISecurityAuditWriter audit, ArtimationRunScheduleService service, CancellationToken token) =>
+            await ExecuteAsync(async () =>
+            {
+                var current = await RequireCurrentAsync(contexts, organizationId, token);
+                ArtimationRunScheduleAuthority.Require(current, organizationId, current.AssessmentId, operation);
+                await using var db = await resolver.CreateAsync(organizationId, token);
+                var command = new ChangeArtimationRunScheduleStatusCommand(scheduleId, request.ExpectedConcurrencyToken);
+                var state = operation switch
+                {
+                    "Pause" => await service.PauseAsync(db, organizationId, command, current, token),
+                    "Resume" => await service.ResumeAsync(db, organizationId, command, current, token),
+                    _ => await service.RetireAsync(db, organizationId, command, current, token)
+                };
+                await WriteAuditAsync(audit, current, state, operation, permission, token); return Results.Ok(state);
+            })).RequirePermission(permission);
+    private static ArtimationRunScheduleDraft ToDraft(ScheduleDraftRequest? draft)
+    {
+        if (draft?.Selection is null || draft.Recurrence is null) throw new ArtimationRunScheduleException(400,
+            "artimation.schedule.request.invalid", "A complete schedule selection and recurrence policy are required.");
+        var selection = draft.Selection; var recurrence = draft.Recurrence;
+        return new(draft.Name, new(selection.ArtifactDefinitionId, selection.ArtifactDefinitionVersionId, selection.ConnectionId,
+            selection.ConnectionVersionId, selection.AssessmentId, selection.MaxAttempts, selection.RetryBaseDelaySeconds,
+            selection.TimeoutSeconds, selection.InitialVariablesJson, selection.SchedulingLimits?.ToLimits()),
+            new(recurrence.AnchorUtc, recurrence.TimeZoneId, recurrence.RecurrenceRule, recurrence.EndsAtUtc,
+                recurrence.MisfirePolicy, recurrence.MaximumCatchUpOccurrences, recurrence.OverlapPolicy, recurrence.MaximumConcurrentRuns, recurrence.MisfireGraceSeconds));
+    }
+    private static Task WriteAuditAsync(ISecurityAuditWriter writer, ActiveSecurityContext current, ArtimationRunScheduleState state,
+        string operation, string permission, CancellationToken token) => writer.WriteAsync(new SecurityAuditWriteRequest(
+            "artimation.schedule." + operation.ToLowerInvariant(), SecurityAuditOutcomes.Succeeded, UserId: current.UserId.ToString(),
+            TargetOrganizationId: state.TargetOrganizationId, ActorOrganizationId: current.ActorOrganizationId, AccessPath: current.AccessPath.ToString(),
+            Designation: current.Designation?.ToString(), AccessGrantId: current.AccessGrantId, Permission: permission,
+            Reason: $"ScheduleId={state.Id};VersionId={state.Version.Id};Fingerprint={state.Version.Fingerprint}"), token);
+    private static async Task<ActiveSecurityContext> RequireCurrentAsync(ICurrentSecurityContext contexts, Guid target, CancellationToken token)
+    {
+        var current = await contexts.GetCurrentAsync(token);
+        if (current is null || current.TargetOrganizationId != target) throw new UnauthorizedAccessException("The requested Target Organization is not authorized.");
+        return current;
+    }
+    private static async Task<IResult> ExecuteAsync(Func<Task<IResult>> action)
+    {
+        try { return await action(); }
+        catch (ArtimationRunScheduleException exception) { return Results.Problem(title: exception.Code, detail: exception.Message, statusCode: exception.StatusCode); }
+        catch (ArtimationRunAdmissionException exception) { return Results.Problem(title: exception.Code, detail: exception.Message, statusCode: exception.StatusCode); }
+        catch (ArtimationConnectionAuthorityUnavailableException exception) { return Results.Problem(title: exception.Code, detail: exception.Message, statusCode: 503); }
+        catch (ArtimationJobTenantException exception) { return Results.Problem(title: exception.Code, detail: exception.Message, statusCode: exception.StatusCode); }
+        catch (ArtimationPolicyException exception) { return Results.Problem(title: exception.Code, detail: exception.Message, statusCode: 409); }
+        catch (ArtimationValidationException exception) { return Results.Problem(title: exception.Code, detail: exception.Message, statusCode: 400); }
+        catch (ArtimationNotFoundException) { return Results.Problem(title: "artimation.schedule.not_found", detail: "The selected schedule or publication was not found in this Target scope.", statusCode: 404); }
+        catch (UnauthorizedAccessException exception) { return Results.Problem(detail: exception.Message, statusCode: 403); }
+    }
+}

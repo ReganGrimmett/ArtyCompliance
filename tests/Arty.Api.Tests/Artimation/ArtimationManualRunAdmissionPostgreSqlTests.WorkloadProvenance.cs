@@ -184,7 +184,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         Assert.Empty(migration.UpOperations.OfType<InsertDataOperation>()); Assert.Empty(migration.UpOperations.OfType<UpdateDataOperation>());
         Assert.Empty(migration.UpOperations.OfType<DeleteDataOperation>());
         var migrations = tenant.Database.GetMigrations().ToArray(); var index = Array.IndexOf(migrations, migrationEntry.Key);
-        Assert.True(index > 0); Assert.Equal(migrations[^1], migrationEntry.Key);
+        Assert.True(index > 0); // Later tenant migrations are reversed first and restored to the actual latest checkpoint below.
         await tenant.GetService<IMigrator>().MigrateAsync(migrations[index - 1], ct);
         Assert.Equal(prior, await SnapshotAsync());
         await tenant.GetService<IMigrator>().MigrateAsync(migrations[^1], ct); tenant.ChangeTracker.Clear();

@@ -787,6 +787,7 @@ builder.Services.AddSingleton<
     Arty.Api.Data.Tenant.Artimation.IArtimationPublishedRecipeAdmissionResolver,
     Arty.Api.Services.Artimation.ArtimationPublishedRecipeAdmissionResolver>();
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunAdmissionService>();
+builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunScheduleService>();
 builder.Services.AddScoped<
     Arty.Api.Services.ComplianceOperations.Microsoft.IComplianceMicrosoftTokenAcquirer,
     Arty.Api.Services.ComplianceOperations.Microsoft.MsalComplianceMicrosoftTokenAcquirer>();
@@ -2437,6 +2438,7 @@ Arty.Api.Endpoints.ArtimationScriptEndpoints
 app.MapArtimationRecorderEndpoints();
 app.MapArtimationReferenceImageEndpoints();
 app.MapArtimationConnectionEndpoints();
+app.MapArtimationRunScheduleEndpoints();
 app.MapArtimationRunnerEnrollmentEndpoints();
 app.MapArtimationRunnerOperationEndpoints();
 Arty.Api.Endpoints.ArtimationScriptTestRunEndpoints

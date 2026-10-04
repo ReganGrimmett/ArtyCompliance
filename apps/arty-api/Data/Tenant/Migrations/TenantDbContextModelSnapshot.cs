@@ -9474,6 +9474,312 @@ namespace Arty.Api.Data.Tenant.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunSchedule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CurrentVersionNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TargetOrganizationId", "Key")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "Status");
+
+                    b.ToTable("artimation_run_schedules", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_artimation_run_schedules_key", "\"Key\" ~ '^[a-z][a-z0-9._-]{0,127}$'");
+
+                            t.HasCheckConstraint("CK_artimation_run_schedules_status", "\"Status\" IN ('Active','Paused','Retired')");
+
+                            t.HasCheckConstraint("CK_artimation_run_schedules_version", "\"CurrentVersionNumber\" >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleAudit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ScheduleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ScheduleVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TargetOrganizationId", "ScheduleId", "ScheduleVersionId");
+
+                    b.HasIndex("TargetOrganizationId", "ScheduleId", "OccurredAtUtc", "Id")
+                        .HasDatabaseName("IX_artimation_run_schedule_audit_TargetOrganizationId_Schedul~1");
+
+                    b.ToTable("artimation_run_schedule_audit", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_artimation_run_schedule_audit_event", "\"EventType\" IN ('Created','VersionPublished','Paused','Resumed','Retired') AND \"Fingerprint\" ~ '^[0-9a-f]{64}$'");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AnchorUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ArtifactDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtifactDefinitionVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ArtifactFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("ArtimationDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtimationVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AuthorizerAssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ConnectionFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("ConnectionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConnectionVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime?>("EndsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ExecutablePlanFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("InitialVariablesJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("MaxAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MaximumCatchUpOccurrences")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MaximumConcurrentRuns")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MisfireGraceSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("MisfirePolicy")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<string>("OverlapPolicy")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("RecipeFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid?>("RecipeOwnerOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RecipeSourceType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("RecurrenceRule")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<Guid>("RequestedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("RetryBaseDelaySeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RunnerType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("RuntimeContextFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("ScheduleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SchedulingLimitsJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("SchemaVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ServiceType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<int>("TimeoutSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("AuthorizerAssessmentId");
+
+                    b.HasIndex("ArtifactDefinitionVersionId", "ArtifactDefinitionId");
+
+                    b.HasIndex("ConnectionVersionId", "ConnectionId");
+
+                    b.HasIndex("ScheduleId", "VersionNumber")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "ConnectionId");
+
+                    b.ToTable("artimation_run_schedule_versions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_artimation_run_schedule_versions_authorizer_scope", "\"AuthorizerAssessmentId\" IS NULL OR (\"AssessmentId\" IS NOT NULL AND \"AuthorizerAssessmentId\" = \"AssessmentId\")");
+
+                            t.HasCheckConstraint("CK_artimation_run_schedule_versions_end", "\"EndsAtUtc\" IS NULL OR \"EndsAtUtc\" > \"AnchorUtc\"");
+
+                            t.HasCheckConstraint("CK_artimation_run_schedule_versions_hashes", "\"Fingerprint\" ~ '^[0-9a-f]{64}$' AND \"ArtifactFingerprint\" ~ '^[0-9a-f]{64}$' AND \"RecipeFingerprint\" ~ '^[0-9a-f]{64}$' AND \"ExecutablePlanFingerprint\" ~ '^[0-9a-f]{64}$' AND \"ConnectionFingerprint\" ~ '^[0-9a-f]{64}$' AND (\"RuntimeContextFingerprint\" IS NULL OR \"RuntimeContextFingerprint\" ~ '^[0-9a-f]{64}$')");
+
+                            t.HasCheckConstraint("CK_artimation_run_schedule_versions_number", "\"VersionNumber\" >= 1 AND \"SchemaVersion\" = 1");
+
+                            t.HasCheckConstraint("CK_artimation_run_schedule_versions_policy", "\"MisfireGraceSeconds\" BETWEEN 0 AND 86400 AND \"MaximumCatchUpOccurrences\" BETWEEN 1 AND 100 AND \"MaximumConcurrentRuns\" BETWEEN 1 AND 8 AND ((\"MisfirePolicy\" IN ('SkipMissed','CoalesceLatest') AND \"MaximumCatchUpOccurrences\" = 1) OR \"MisfirePolicy\" = 'CatchUpBounded') AND ((\"OverlapPolicy\" = 'SkipWhileActive' AND \"MaximumConcurrentRuns\" = 1) OR \"OverlapPolicy\" = 'AllowBounded')");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationScriptDefinition", b =>
                 {
                     b.Property<Guid>("Id")
@@ -18390,6 +18696,68 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_artimation_run_admissions_artimation_jobs_TargetOrganizati~1");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleAudit", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationRunSchedule", "Schedule")
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "ScheduleId")
+                        .HasPrincipalKey("TargetOrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "ScheduleId", "ScheduleVersionId")
+                        .HasPrincipalKey("TargetOrganizationId", "ScheduleId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Schedule");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleVersion", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorizerAssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactDefinitionVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ArtifactDefinitionVersionId", "ArtifactDefinitionId")
+                        .HasPrincipalKey("Id", "ArtifactDefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationConnectionVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ConnectionVersionId", "ConnectionId")
+                        .HasPrincipalKey("Id", "ArtimationConnectionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationConnection", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "ConnectionId")
+                        .HasPrincipalKey("TargetOrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationRunSchedule", "Schedule")
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "ScheduleId")
+                        .HasPrincipalKey("TargetOrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Schedule");
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationScriptTestRun", b =>
