@@ -57,6 +57,48 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G immutable single-Target schedule occurrence admission — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit: c49d6a673902b032df2394840cd9b722fbb367b3.
+Branch: feature/tenant-foundation; push verified against origin.
+
+- Atomically seal Scheduled receipt, Binding, Job, audit, immutable occurrence and
+  recurrence cursor under source/publication fences and fresh original Actor,
+  membership, grant, relationship, role and permission authority. No saved bearer
+  or permission snapshot; one immutable Target per execution.
+- Preserve frozen Manual/Retry/Rerun seals. Bound missed-occurrence evaluation and
+  implement SkipMissed, CoalesceLatest, CatchUpBounded, overlap and UTC/DST rules.
+  Historical scheduled parents remain independently reconstructable after source
+  retirement; missing modern private history cannot become legacy authority.
+- Tenant migration20261004152137 adds one occurrence table, cursor and nullable
+  scheduled receipt pins. Existing history stays intact; uninitialized legacy
+  cursors gain no invented recurrence. Down rejects populated scheduled history
+  before any destructive operation; empty Down/Up is reversible.
+
+Validation: new unit104/104 passed. Initial actual PostgreSQL acceptance43/46
+passed; two cancellation-transition count fixtures and one PostgreSQL timestamp
+precision assertion were repaired without weakening security checks. Fresh
+repair/history-loss acceptance6/6 passed, covering all47 new PostgreSQL behaviors
+across the retained and fresh runs. Related acceptance417/428 passed, including
+18 prior actual PostgreSQL cases. Its11 imported-version fixtures were corrected
+with coherent cursor state while preserving intentionally stale version seals;
+fresh11/11 and the entire related integrity class27/27 passed. Zero skipped checks.
+Both tenant and central model drift checks passed. Full tenant migration chain,
+empty reversal and populated-history Down refusal passed on owned synthetic
+PostgreSQL databases; cleanup reached zero. Exact45-path UTF-8 and whitespace
+review passed. No full5773 API result is claimed; Application/API completion gates
+remain required at G/M. No frontend or production database/identity changes.
+
+Working tree clean after functional push; only this durable checkpoint follows.
+Live state/preparation stay ignored. Protected tags and historical cleanup intact.
+
+Exact next objective: Step 241G bounded durable fair scheduling worker and
+historical post-commit acknowledgment, then Calendar and Organization fan-out.
+Complete G's required gate before H/I/J/K/L/M. Do not begin Step 242.
+
+## Prior Validated Batch — 4 October 2026
+
 Step 241G original-request settlement acknowledgment after native process loss — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
