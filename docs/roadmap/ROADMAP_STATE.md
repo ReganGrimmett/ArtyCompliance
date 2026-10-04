@@ -32,6 +32,8 @@ Validated Step 241E work includes the governed script lifecycle, PowerShell sand
 
 The Step 241E.B3D validation passed 3,788 API tests with zero failures, no migration drift, intended migration scope, confirmed migration reversibility, and no script plaintext or secret bytes persisted by test-run orchestration.
 
+Step 241G — connections, scheduling, independent batch execution and operational orchestration — COMPLETE
+
 ## Autonomous Continuation Rule
 
 Continue from the latest validated checkpoint and exact next objective below.
@@ -56,6 +58,52 @@ Exact next unfinished roadmap objective
 Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
+
+Step 241G — Connections, Scheduling, Batch Execution, and Operational Orchestration — COMPLETE.
+Step 241 remains IN PROGRESS; continue Step 241H evidence materialization.
+
+Final acceptance commit: a7a072d7731af49020414eccfca62ce9600c419d.
+Branch: feature/tenant-foundation; exact origin push verified; tree clean.
+
+- Eighteen new composition cases connect production Recipe publication and manual
+  admission to signed native claim/execution/settlement. Retry and re-run retain
+  exact versions, independent child identity, immutable parent history, idempotent
+  admission/replay and released original capacity. Both Connection source forms
+  cover pre-start/in-flight cancellation and late replay denial. A final response
+  barrier proves cancellation capacity remains reserved until acknowledgment.
+- Canonical current-context permission removal, changed Target and disabled source
+  deny continuation without new receipts or execution. Two initially failing
+  permission fixtures were corrected to reload the persisted current context;
+  all six failed/related negative cases then passed. No production code change.
+- Entire signed native class: 37/37 passed, zero skipped, including all 18 new
+  cases and existing restart/lost-acknowledgment/authority rejection acceptance.
+  Human admission is exercised through production services; signed workload HTTP
+  uses real Program middleware. Artifact seed and native OS observations are
+  synthetic. No human HTTP, deployed OS or real provider evidence I/O claim.
+
+Completion gate: full API 5,936 cases ran with 5,914 initial passes and 22 fixture
+failures; all original failures now have passing focused repair results (21/25
+then6/6), as recorded in the prior checkpoint. These test-only changes retain
+unchanged production regression results; no second full API run is claimed.
+Full Application391/391; full portal2,490/2,490; signed native37/37;
+Calendar Chromium6/6; portal lint and production build pass. Both central/Target
+model drift checks pass; synthetic fixture database count0; git diff --check pass.
+The production bundle retains its existing chunk-size advisory.
+
+Migration state: no schema changes in final acceptance/fixture batches. Prior G
+central/Target migrations, real PostgreSQL isolation/race/rollback guards and
+immutable provenance acceptance remain validated. No production deployment.
+Supported Commercial/GCC public and GCC High government handling is covered
+within capability boundaries. Deployed identity, evidence provider I/O and GUI
+acceptance remain their explicit H/K/L/M release scopes.
+
+Exact next unfinished objective: Step 241H durable invocation-output staging with
+immutable Target/workload/storage pins, exact multipart manifest seals and
+historical verification, then quota-fenced private storage I/O and evidence
+materialization. Preserve the binary journal gate until verified I/O is connected.
+Continue through H/I/J/K/L/M. Do not begin Step 242.
+
+## Prior Validated Batch — 4 October 2026
 
 Step 241G regression fixture reconciliation — COMPLETE.
 Step 241G remains IN PROGRESS; native manual/continuation/cancellation composition
