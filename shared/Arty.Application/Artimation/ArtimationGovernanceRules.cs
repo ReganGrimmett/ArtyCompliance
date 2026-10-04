@@ -533,6 +533,8 @@ public static class ArtimationGovernanceRules
             .ToArray();
     }
 
+    public static string NormalizeGovernedJsonObject(string json, string errorCode) =>
+        NormalizeNonSecretJsonObject(json, errorCode, "Governed JSON");
     private static string
         NormalizeNonSecretJsonObject(
             string json,

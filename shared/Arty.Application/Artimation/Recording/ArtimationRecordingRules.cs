@@ -1,0 +1,207 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Arty.Application.Artimation.Web;
+using Arty.Application.Artimation.Workflow;
+
+namespace Arty.Application.Artimation.Recording;
+
+public static class ArtimationRecordingRules
+{
+    public const int MaximumActions = 200;
+    public const int MaximumLifetimeMinutes = 15;
+    private static readonly Regex VariableName = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.CultureInvariant);
+    private static readonly HashSet<string> SupportedActions = new(StringComparer.Ordinal)
+    {
+        "browser.navigate", "browser.click", "browser.fill", "browser.wait", "browser.wait-state",
+        "browser.wait-load", "browser.scroll", "browser.clear", "browser.keyboard",
+        "browser.hover", "browser.double-click", "browser.select-option"
+    };
+    private static readonly HashSet<string> SensitiveQueryKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "access_token", "id_token", "refresh_token", "client_secret", "password", "token", "code"
+    };
+
+    public static void ValidateContext(ArtimationRecordingContext context, DateTime nowUtc)
+    {
+        if (nowUtc.Kind != DateTimeKind.Utc || context.CreatedAtUtc.Kind != DateTimeKind.Utc ||
+            context.ExpiresAtUtc.Kind != DateTimeKind.Utc || context.CreatedAtUtc > nowUtc.AddSeconds(5) ||
+            context.ExpiresAtUtc <= nowUtc || context.ExpiresAtUtc <= context.CreatedAtUtc ||
+            context.ExpiresAtUtc > context.CreatedAtUtc.AddMinutes(MaximumLifetimeMinutes) ||
+            new[] { context.SessionId, context.ActorUserId, context.ActorOrganizationId, context.TargetOrganizationId,
+                context.RecipeOwnerOrganizationId, context.RecipeDefinitionId, context.DraftConcurrencyToken,
+                context.ConnectionId, context.ConnectionVersionId }.Any(id => id == Guid.Empty) ||
+            context.ActorOrganizationId != context.TargetOrganizationId ||
+            context.RecipeOwnerOrganizationId != context.TargetOrganizationId ||
+            !ArtimationGovernanceRules.IsSha256(context.ConnectionFingerprint))
+            throw Invalid();
+        _ = WebRunnerRules.NormalizeAllowedHosts(context.AllowedHosts);
+        var normalized = ArtimationGovernanceRules.NormalizeConnectionDraft(context.ServiceType,
+            new(context.CloudEnvironment, ArtimationAuthenticationModes.None, null, context.AllowedHosts, [], [], [], "{}"));
+        if (ArtimationGovernanceRules.NormalizeServiceType(context.ServiceType) != context.ServiceType ||
+            normalized.CloudEnvironment != context.CloudEnvironment) throw Invalid();
+    }
+
+    public static string NormalizeInputs(ArtimationRecordingContext context, ArtimationRecordedAction action)
+    {
+        if (action.ClientEventId == Guid.Empty || action.Sequence is < 1 or > MaximumActions ||
+            !SupportedActions.Contains(action.ActionType) ||
+            !ArtimationWorkflowActionCatalog.TryGet(action.ActionType, 1, out var descriptor) || descriptor is null)
+            throw Invalid();
+        var json = ArtimationInvocationRules.CanonicalObject(action.InputsJson, 8192);
+        json = ArtimationGovernanceRules.NormalizeGovernedJsonObject(json, "artimation.recording.secret_invalid");
+        using var document = JsonDocument.Parse(json);
+        var root = document.RootElement;
+        if (root.EnumerateObject().Select(property => property.Name).Distinct(StringComparer.Ordinal).Count() != root.EnumerateObject().Count() ||
+            root.EnumerateObject().Any(property => !descriptor.Inputs.Any(input => input.Name == property.Name)))
+            throw Invalid();
+        foreach (var input in descriptor.Inputs)
+        {
+            if (!root.TryGetProperty(input.Name, out var value))
+            {
+                if (input.Required) throw Invalid();
+                continue;
+            }
+            // Form values are never recorded. The designer supplies them via a named
+            // variable at test/execution time; password fields never yield literal data.
+            if (action.ActionType == "browser.fill" && input.Name == "value")
+            {
+                _ = FillVariable(value);
+                continue;
+            }
+            if (value.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(value.GetString()) ||
+                input.MaximumLength.HasValue && value.GetString()!.Length > input.MaximumLength.Value ||
+                value.GetString()!.Contains("{{", StringComparison.Ordinal))
+                throw Invalid();
+        }
+        if (action.ActionType == "browser.navigate")
+        {
+            if (!Uri.TryCreate(root.GetProperty("url").GetString(), UriKind.Absolute, out var uri) ||
+                uri.Scheme != Uri.UriSchemeHttps || uri.Port != 443 || uri.UserInfo.Length != 0 ||
+                !WebRunnerRules.HostIsAllowed(uri.DnsSafeHost, WebRunnerRules.NormalizeAllowedHosts(context.AllowedHosts)))
+                throw Invalid();
+            foreach (var pair in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+                if (SensitiveQueryKeys.Contains(Uri.UnescapeDataString(pair.Split('=')[0])))
+                    throw Invalid();
+        }
+        WebRunnerInteractionRules.ValidatePublicationChoices(action.ActionType, root);
+        return json;
+    }
+
+    public static string FillVariable(JsonElement value)
+    {
+        if (value.ValueKind != JsonValueKind.Object || value.EnumerateObject().Count() != 1 ||
+            !value.TryGetProperty("$ref", out var reference) || reference.ValueKind != JsonValueKind.String ||
+            !reference.GetString()!.StartsWith("variables.", StringComparison.Ordinal))
+            throw Invalid();
+        var name = reference.GetString()!["variables.".Length..];
+        if (!VariableName.IsMatch(name)) throw Invalid();
+        return name;
+    }
+
+    internal static ArtimationValidationException Invalid() =>
+        new("artimation.recording.invalid", "Recorder context, action or concurrency is invalid or unavailable.");
+}
+
+/// <summary>
+/// Server/runner-owned bounded manual recording state. A frontend event is input,
+/// not execution or tenant authority. Durable persistence/transport wraps this contract.
+/// </summary>
+public sealed class ArtimationVisualRecordingSession
+{
+    private readonly ArtimationRecordingContext _context;
+    private readonly string _contextFingerprint;
+    private readonly TimeProvider _clock;
+    private readonly List<(ArtimationRecordedAction Action, ArtimationRecordingReceipt Receipt)> _actions = [];
+    private readonly Dictionary<Guid, ArtimationRecordingReceipt> _receipts = [];
+    private readonly object _gate = new();
+    private Guid _token = Guid.NewGuid();
+    private bool _stopped;
+
+    public ArtimationVisualRecordingSession(ArtimationRecordingContext context, TimeProvider? clock = null)
+    {
+        _clock = clock ?? TimeProvider.System;
+        ArtimationRecordingRules.ValidateContext(context, _clock.GetUtcNow().UtcDateTime);
+        _context = context with { AllowedHosts = context.AllowedHosts.ToArray() };
+        _contextFingerprint = ArtimationFingerprint.ComputeObject(_context);
+    }
+
+    public Guid ConcurrencyToken { get { lock (_gate) return _token; } }
+
+    public ArtimationRecordingReceipt Append(ArtimationRecordingContext context,
+        Guid expectedConcurrencyToken, ArtimationRecordedAction action)
+    {
+        lock (_gate)
+        {
+            Validate(context);
+            var json = ArtimationRecordingRules.NormalizeInputs(_context, action);
+            var canonical = action with { InputsJson = json };
+            var fingerprint = ArtimationFingerprint.ComputeObject(canonical);
+            if (_receipts.TryGetValue(action.ClientEventId, out var prior))
+            {
+                if (prior.EventFingerprint != fingerprint) throw ArtimationRecordingRules.Invalid();
+                return prior; // exact retry is idempotent even after token advanced
+            }
+            if (_stopped || expectedConcurrencyToken != _token || expectedConcurrencyToken == Guid.Empty ||
+                action.Sequence != _actions.Count + 1 || _actions.Count >= ArtimationRecordingRules.MaximumActions)
+                throw ArtimationRecordingRules.Invalid();
+            _token = Guid.NewGuid();
+            var receipt = new ArtimationRecordingReceipt(action.ClientEventId, action.Sequence,
+                "recorded-" + action.Sequence.ToString("D4"), _token, fingerprint);
+            _actions.Add((canonical, receipt));
+            _receipts.Add(action.ClientEventId, receipt);
+            return receipt;
+        }
+    }
+
+    public string StopAndCompile(ArtimationRecordingContext context, Guid expectedConcurrencyToken)
+    {
+        lock (_gate)
+        {
+            Validate(context);
+            if (_stopped || expectedConcurrencyToken != _token || _actions.Count == 0)
+                throw ArtimationRecordingRules.Invalid();
+            var variables = new HashSet<string>(StringComparer.Ordinal);
+            var nodes = new List<Dictionary<string, object>>
+            {
+                new() { ["id"] = "root", ["type"] = "sequence",
+                    ["children"] = _actions.Select(action => action.Receipt.NodeId).ToArray() }
+            };
+            foreach (var (action, receipt) in _actions)
+            {
+                using var inputs = JsonDocument.Parse(action.InputsJson);
+                var node = new Dictionary<string, object>
+                {
+                    ["id"] = receipt.NodeId, ["type"] = "action",
+                    ["actionType"] = action.ActionType, ["actionVersion"] = 1
+                };
+                foreach (var property in inputs.RootElement.EnumerateObject())
+                {
+                    node.Add(property.Name, property.Value.Clone());
+                    if (action.ActionType == "browser.fill" && property.Name == "value")
+                        variables.Add(ArtimationRecordingRules.FillVariable(property.Value));
+                }
+                nodes.Add(node);
+            }
+            var graph = JsonSerializer.Serialize(new
+            {
+                graphVersion = ArtimationWorkflowSchemaVersions.Graph, entryNodeId = "root",
+                variables = variables.OrderBy(name => name, StringComparer.Ordinal)
+                    .Select(name => new { name, type = "string", required = true }),
+                outputs = Array.Empty<object>(), nodes
+            });
+            var compiled = ArtimationWorkflowCompiler.CompileForPublication(ArtimationWorkflowSchemaVersions.Graph,
+                graph, ArtimationRunnerTypes.Web, _context.ServiceType);
+            _ = ArtimationSchedulingModel.Create(compiled.Plan);
+            _stopped = true;
+            _token = Guid.NewGuid();
+            return ArtimationFingerprint.CanonicalizeJson(graph);
+        }
+    }
+
+    private void Validate(ArtimationRecordingContext context)
+    {
+        ArtimationRecordingRules.ValidateContext(context, _clock.GetUtcNow().UtcDateTime);
+        if (ArtimationFingerprint.ComputeObject(context) != _contextFingerprint)
+            throw ArtimationRecordingRules.Invalid();
+    }
+}

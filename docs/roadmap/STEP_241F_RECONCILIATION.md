@@ -144,3 +144,45 @@ The HTTP transport fixture does not claim live external TLS/Entra acceptance.
 G/H/M retain authenticated delivery, durable binary materialization and deployed
 network/credential acceptance. Next F work: reference-image infrastructure and
 Visual Recorder backend/runtime contracts.
+
+## Recorder and reference-image runtime contracts batch
+
+Manual authoring contexts pin actor/user, direct Recipe owner/Target, Recipe
+definition/draft token, Connection Version/hash, service/cloud, allowed hosts and
+a fifteen-minute deadline. Provider-owned Recipe authoring may record its owner's
+context; customer page captures cannot be copied into another owner's library.
+These contexts must be issued by authenticated backend admission.
+
+The bounded recorder accepts two hundred catalogued browser actions. It checks
+exact event identity/sequence, concurrency, idempotent retries and unchanged
+authority. Form fill values are named-variable references only. Governed JSON
+secret checks run before storage in the recording state; secret-bearing URL
+queries, literal credentials, arbitrary JavaScript/script/download events and
+author-controlled tenant fields reject. Stop compiles into the established
+Recipe graph/compiler/scheduler, preserving variable references without values.
+
+Reference images are separate manual authoring assets, not compliance evidence.
+Immutable version metadata binds owner/Recipe/draft/node/session and captures
+exact hash, dimensions, bytes and time. PNG validation checks signature, chunk
+CRC/order/type, RGB/RGBA dimensions, bounded decompression, row filters and exact
+pixel length. Text/EXIF/unknown metadata, trailing data, malformed and oversized
+images reject. Payloads copy verified bytes to preserve ownership.
+
+The Playwright capture keeps a bounded CSS viewport and masks all form controls
+and marked sensitive regions. Their contents are also hidden during the capture
+to prevent glyph overhang outside the mask; animations/caret are suppressed.
+Actual Chromium tests found and repaired two such overhanging pixels. Changing
+masked values now produces identical PNG hashes while each capture receives a
+distinct immutable image version.
+
+Sixty-six new behavior cases cover ownership/session changes, expiry, replay,
+sequence/token conflicts, bounded recording, secret exclusion, existing graph
+compilation, image/version integrity, malformed PNGs and actual Chromium masks.
+Validation: Artimation API 670/670 and Application 360/360 passed; no failures
+or skips. Solution build passed with 61 existing compiler/analyzer warnings and
+zero errors. No model/schema change or migration. git diff --check passed.
+
+This is runtime/contract infrastructure. Durable authenticated recorder sessions,
+target-owned reference asset storage/admission and draft/publication reference
+resolution still require implementation. GUI integration remains K. Next F batch:
+complete durable owner-authorized session and reference asset admission before G.
