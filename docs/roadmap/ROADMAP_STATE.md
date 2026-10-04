@@ -57,6 +57,45 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G bounded fresh persisted Actor authority — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit: be05a036c3a1090675705a5408c9b931db4e4a2b.
+Branch: feature/tenant-foundation; push verified against origin.
+
+- Extend the shared internal Actor reader with a same-statement minimum private
+  authority deadline and exact loaded grant/relationship expiries. Preserve the
+  existing reader signatures and current role/permission reconstruction.
+- Reject enumerable or foreign-context deadline queries before SQL. Empty,
+  non-UTC and expired deadlines fail closed. Live callers must check the returned
+  deadlines with fresh UTC time after their final await before delivery.
+
+Validation: 18/18 freshly compiled reader cases, including ten actual PostgreSQL
+cases (six new, four preceding reader regressions), and 237/237 existing/new
+boundary, workload authentication/enrollment and manual-authority regressions.
+Zero failures or skips; zero remaining fixture databases. Direct and Provider
+SQL includes actual roles/permissions, guard and deadline MIN in one final
+statement; separate-writer deadline removal/expiry denies without tenant writes.
+The deadline-row fixture isolates SQL composition; real runner heartbeat/capacity
+predicates and after-SQL expiry acceptance remain in the next operation batch.
+It uses the full tenant migration chain and mapped central authority tables,
+not the full central migration chain or deployed identity acceptance.
+No model, migration, public endpoint, credential or production policy change.
+Preceding full API remains 5,075/5,075 including 1,644 Artimation filter cases;
+the ten additive cases and affected authority regressions were validated here.
+Git whitespace, UTF-8 and exact three-path staged review passed.
+
+Working tree was clean after the functional push; only this checkpoint follows.
+Live progress/preparation remain ignored; protected tags and approved cleanup
+remain unchanged.
+
+Exact next objective: Step 241G authenticated fenced lease operations and private
+invocation delivery, followed by safe claim handoff, bounded recovery, executable
+native hosts and durable occurrence execution/Calendar/Organization fan-out.
+Continue H/I/J/K/L/M. Do not begin Step 242.
+
+## Prior Validated Batch — Immutable Schedule Management — 4 October 2026
+
 Step 241G immutable schedule management and recurrence preview — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
