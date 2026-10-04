@@ -40,7 +40,7 @@ Continue from the latest validated checkpoint and exact next objective below.
 E and F backend batches are complete; do not restart their discovery or repeat
 validated implementation without evidence of an actual regression.
 
-Proceed through Step 241G, H, I, J, K, L and M. Production acceptance deferred
+Step 241G is complete. Proceed through Step 241H, I, J, K, L and M. Production acceptance deferred
 from E/F remains in the appropriate G/H/K/M gates. Do not begin Step 242.
 
 ## State Update Requirement
@@ -58,6 +58,48 @@ Exact next unfinished roadmap objective
 Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
+
+Step 241H immutable invocation-output staging foundation — COMPLETE.
+Step 241H and Step 241 remain IN PROGRESS. Step 241G is complete.
+
+Implementation commit: a97c017ec4a743eb8d445e2fc64446715406842a.
+Branch: feature/tenant-foundation; exact origin push verified; tree clean.
+
+- Persist original Target/Binding/Job/Attempt/Invocation/workload/build/lease,
+  storage identity, output declaration and exact multipart plan. Accept only a
+  previously committed Running Execute parent; never backfill legacy provenance.
+- Enforce monotonic transfer states, immutable parts/receipts and canonical UTC
+  microseconds. Seal the exact bounded provider completion manifest, including
+  ordinals, byte lengths, hashes and ETags; reject canonically shaped corruption.
+- Historical reads verify original provenance and manifest coverage without
+  acquiring live source/workload/storage authority. Public integrity hashes and
+  historical DTOs do not prove physical provider I/O or grant mutation authority.
+- Keep binary journal output closed. No live upload endpoint, quota admission,
+  actual provider completion or automatic Artifact materialization is claimed.
+
+Validation:64 foundation cases pass, including nondefault multipart sizes. Eight
+actual PostgreSQL cases pass scoped FKs, uniqueness, one-winner completion races,
+caller-transaction preservation, strict JSONB/manifest corruption and empty versus
+populated rollback. Related61/61 pass journal/recovery/evidence/job behavior and
+original-workload migration history. Zero failures/skips in final cohorts. Initial
+fixture namespace error and one negative-test exception expectation were repaired
+narrowly; the failed missing-part case passed before related validation resumed.
+Both central/Target model drift checks pass; owned fixture database count0;
+UTF-8 without BOM and git diff --check confirmed. No full H regression claim yet.
+
+Migration:20261004210921_Step241HInvocationOutputStages adds exactly three tenant
+output tables, four scoped existing-parent alternate keys and restrictive FKs.
+No existing-column change, central migration, grants or backfill. Down checks for
+any Stage/Part/Receipt history before dropping a table or key; real PostgreSQL
+empty Down/Up and populated-history rejection pass. No production migration.
+
+Exact next unfinished objective: shared atomic tenant quota and original-storage
+pins for ordinary Artifact uploads and invocation staging; private verified
+completion/cleanup receipts, no database fence across provider I/O. Then connect
+native binary transfer and automatic exact-version evidence materialization.
+Continue H/I/J/K/L/M; do not begin Step 242.
+
+## Prior Validated Batch — 4 October 2026
 
 Step 241G — Connections, Scheduling, Batch Execution, and Operational Orchestration — COMPLETE.
 Step 241 remains IN PROGRESS; continue Step 241H evidence materialization.
