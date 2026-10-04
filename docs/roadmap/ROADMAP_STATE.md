@@ -57,6 +57,69 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241G authenticated runner lease operations — COMPLETE.
+Step 241G and Step 241 remain IN PROGRESS.
+
+Implementation commit: b4c4a1a4e00d42558f37f36aa721a9d6b44ca3c9.
+Branch: feature/tenant-foundation; push verified against origin.
+
+- Add five private workload-authenticated, no-store lease routes: Start,
+  heartbeat, next invocation, outcome observation and identifier-only completion.
+  Bounded strict bodies accept no Actor, storage, source-owner, credential or
+  client success/retry authority. Historical unpinned attempts and later
+  re-enrollments cannot inherit another original workload attempt.
+- Reconstruct original Actor permissions/grant/relationship, current original
+  workload/registration/IdP, Target, heartbeat and capacity in the final joined
+  SQL statement, then check exact returned deadlines with fresh UTC after SQL.
+  Retain source/legacy Connection authority through owned commits and action
+  handoff. Governed Script delivery also retains canonical publication/approval
+  rows; prepared private bytes are neither persisted nor decrypted twice.
+- Recheck live authority after actual Save and before each owned mutation commit.
+  Late denial rolls back Start, heartbeat, invocation outcomes, cancellation,
+  workflow success and review while preserving existing capacity. Pending work,
+  ambient and caller transactions reject without cleanup. Terminal success
+  requires a durable succeeded plan and private completion marker.
+- Final nonempty delivery retains source-first exact Job/Attempt SHARE locks,
+  then reloads under those locks before final Actor/workload authority. Actual
+  supported cancellation blocks until a valid handoff returns; cancellation
+  committed before lock acquisition denies without a second invocation. Both
+  source/legacy original-code reproductions failed on premature cancellation
+  commit; the four repair cases and full affected acceptance passed afterward.
+- Make evidence-based weighted progress permanent in AGENTS.md. Preserve fixed
+  locally documented weights and per-section milestones on every live update;
+  dashboards/model remain uncommitted. Completed batches and pending whole-section
+  acceptance are distinguished. No percentage increases for elapsed time.
+  Adopt all fourteen efficient execution rules: focused inspection, coherent
+  batches, progressive justified validation, narrow repairs, safe compiled-output
+  reuse and sequential conservative development workloads. Security remains mandatory.
+
+Validation: preceding full API 5,204/5,204, including 1,773 Artimation filter
+cases (1,764 in the namespace), passed before the relational-only delivery repair.
+Fresh current acceptance passed 123/123: 94 signed real-Program HTTP cases and
+29 actual PostgreSQL cases, including all four new delivery repairs. These four
+additive cases raise the compiled suite to 5,208; the full 5,208 suite was not
+rerun in this batch. Application 391/391 and both unchanged model-drift checks
+passed; zero current failures/skips and zero remaining fixture databases.
+Actual PG covers source/legacy and Provider fences, original workload provenance,
+post-Save rollback, caller preservation and heartbeat/capacity/grant expiry.
+It uses full tenant migrations plus mapped central authority tables, not the
+full central migration chain or deployed identity/runner/storage acceptance.
+An exclusive signed Program xUnit collection repairs full-suite host contention
+without changing original 15-second timeouts or production authentication.
+Prior synchronization failures remain recorded locally; corrected fresh results
+supersede them. No model, migration, grant, credential or identity policy change.
+Git whitespace, UTF-8 and exact 37-path staged review passed.
+
+Working tree was clean after the functional push; only this checkpoint follows.
+Live progress/preparation remain local; protected tags and approved cleanup remain.
+
+Exact next objective: Step 241G immutable authenticated claim request provenance
+and safe idempotent claim handoff as one coherent batch, then bounded original-workload expiry recovery,
+failed-plan settlement, executable native hosts, durable scheduled occurrences,
+Calendar and Organization fan-out. Continue H/I/J/K/L/M; do not begin Step 242.
+
+## Prior Validated Batch — Bounded Actor Authority — 4 October 2026
+
 Step 241G bounded fresh persisted Actor authority — COMPLETE.
 Step 241G and Step 241 remain IN PROGRESS.
 
