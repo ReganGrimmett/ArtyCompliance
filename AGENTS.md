@@ -49,29 +49,42 @@ Do not append LASTEXITCODE guard blocks after dotnet build, dotnet test, fronten
 
 Continue implementation without asking for routine approval.
 
-For each logical roadmap batch:
+For every coherent roadmap batch, use the Efficient Engineering Execution Policy in this file as the canonical execution model:
 
-1. Read the roadmap state and relevant authoritative code.
-2. Inspect only what is necessary.
-3. Implement the complete coherent batch.
-4. Add or update tests.
-5. Run required validation.
-6. Diagnose failures from exact command output.
-7. Repair failures.
-8. Repeat validation until green.
-9. Run git diff --check.
-10. Review git status --short and git diff --stat.
-11. Commit the validated logical batch.
-12. Push feature/tenant-foundation to origin.
-13. Update docs/roadmap/ROADMAP_STATE.md.
-14. Continue to the next unfinished roadmap batch.
+INSPECTION
+→ IMPLEMENTATION
+→ VALIDATION
+→ conditional REPAIR
+→ REVIEW
+→ COMMIT
+→ PUSH
+→ NEXT BATCH
 
-Do not stop simply because a build, test, migration, lint, browser test, or script fails.
+Do not artificially split one coherent capability into unnecessary microsteps.
 
-Diagnose and repair the smallest actual cause.
+Inspection establishes the batch scope and authoritative implementation once.
+
+Implementation completes the coherent production change and its tests before broad validation.
+
+Validation proceeds progressively from the narrowest relevant checks to the required completion gate.
+
+If validation fails, repair the smallest actual cause and rerun the failed or closely related validation first. Do not automatically restart broad regression suites after every repair.
+
+After a validated logical batch:
+
+1. Run git diff --check.
+2. Review git status --short and git diff --stat.
+3. Commit the validated logical batch.
+4. Push feature/tenant-foundation to origin.
+5. Verify the push.
+6. Update docs/roadmap/ROADMAP_STATE.md.
+7. Continue directly to the next unfinished roadmap batch.
+
+Do not stop merely because a build, test, migration, lint, browser test, or script fails.
+
+Diagnose and repair routine engineering failures autonomously.
 
 Do not ask the user to perform routine command execution.
-
 ## Stop conditions requiring human involvement
 
 Stop and explain the blocker only when continuing safely requires one of the following:
@@ -285,24 +298,41 @@ Do not begin Step 242 automatically.
 
 ## Persistent live progress reporting
 
-For every autonomous ARTY roadmap mission, create and continuously maintain
-C:\Projects\ArtyCompliance\.arty-work\agent-progress.md.
+Maintain exactly one local live-status file:
 
-This is local operational state, not a log or roadmap checkpoint. Keep it concise,
-UTF-8 without BOM, and ignored by Git through the existing /.arty-work/ rule.
-Never commit it. Never include secrets, tokens, credentials, connection strings,
-tenant data, or sensitive command output.
+C:\Projects\ArtyCompliance\.arty-work\agent-progress.md
 
-The file must always contain:
+Do not maintain a second mirror.
+
+The live dashboard reports only the CURRENT lettered roadmap step. Do not continuously report an overall Step 241 percentage or percentages for every other lettered section.
+
+Keep this file concise, UTF-8 without BOM, ignored by Git, and uncommitted.
+
+Never include secrets, credentials, tokens, connection strings, tenant data, private script content, or sensitive command output.
+
+Use this format:
 
 ~~~text
 # ARTY Agent Progress
 
 Updated:
-Current major step:
-Current roadmap objective:
+
+Current major roadmap: Step 241
+Current step: Step 241G - <name>
+Current step progress: XX.X%
+
+Current objective:
 Current phase:
 Current action:
+
+Current-step requirements:
+- <requirement> - COMPLETE / PARTIAL / NOT STARTED
+- <requirement> - COMPLETE / PARTIAL / NOT STARTED
+
+Completed weighted scope:
+Remaining weighted scope:
+Estimated substantive batches remaining:
+
 Last completed batch:
 Last validated commit:
 Latest validation result:
@@ -310,75 +340,89 @@ Current blocker:
 Next action:
 ~~~
 
-Use a timestamp with a timezone offset for Updated. Use these phase values where
-applicable: RECONCILING, INSPECTING, IMPLEMENTING, BUILDING, TESTING, REPAIRING,
-VALIDATING, REVIEWING, COMMITTING, PUSHING, BLOCKED, COMPLETE.
+Allowed phases:
 
-Update the file when:
+RECONCILING
+INSPECTING
+IMPLEMENTING
+BUILDING
+TESTING
+REPAIRING
+VALIDATING
+REVIEWING
+COMMITTING
+PUSHING
+BLOCKED
+COMPLETE
 
-1. Beginning a roadmap step or substep.
-2. Moving from inspection to implementation.
-3. Starting a significant build, test, browser test, migration validation, or full regression suite.
-4. Beginning a repair loop after validation fails.
-5. Resuming validation after a repair.
-6. Beginning review of a completed batch.
-7. Beginning a commit.
-8. Beginning a push.
-9. Successfully pushing a validated batch.
-10. Encountering a human-decision blocker.
-11. Completing Step 241.
+Current blocker is None unless a real blocker exists.
 
-Before any long-running command, record the exact high-level operation in Current
-action so the dashboard identifies what is running or being waited on. Preserve
-the latest verified results and identify pending validation honestly. Use None
-for Current blocker when there is no blocker.
+### Current-step percentage
 
-The durable docs/roadmap/ROADMAP_STATE.md requirements remain unchanged: update
-and commit that document after validated logical batches. Maintain live progress
-while continuing the mission; progress reporting is not a reason to stop work.
+For the active lettered step only, maintain a fixed requirement-weight model in:
 
-## Evidence-based weighted roadmap progress
+.arty-work/step<major-step><letter>-weights.md
 
-Every live autonomous major-step update must include a percentage dashboard near
-its top: overall major-step percentage and every lettered section's percentage
-and status (COMPLETE, IN PROGRESS, NOT STARTED or BLOCKED). Preserve the existing
-operational fields and all live-update triggers above.
+The requirement weights must total exactly 100%.
 
-Percentages must reflect actual implementation, tests, validated commits and the
-authoritative roadmap/state. Use 0 for no meaningful implementation, 25 for partial
-foundation/contracts/scaffolding, 50 for substantial implementation with major
-remaining work, 75 for most capability with meaningful integration/validation or
-functionality remaining, and 100 only for all required scope implemented and
-appropriately validated. These are milestone anchors; intermediate percentages
-require an explicit evidence-based capability calculation. Completed validated
-sections remain at 100. Never increase
-percentages merely because time has passed or to communicate momentum. Ignored
-preparation and pending validation do not earn completion credit. Backend-only
-completed batches must not hide outstanding whole-section acceptance gates.
+Calculate current-step progress mechanically as:
 
-Establish a fixed documented scope weighting model before calculating overall
-progress. Store it in .arty-work/step<major-step>-weights.md; every lettered section
-has a fixed weight and the weights total exactly 100%. Calculate overall as
-sum(section percentage * section weight / 100), retaining honest decimal precision.
-Do not alter weights to make progress rise faster. A material user-approved scope
-change requires an explicit documented model revision. Keep weighting models and
-live dashboards local, UTF-8 without BOM and uncommitted under /.arty-work/.
+sum(requirement weight × requirement completion fraction)
 
-For Step 241, preserve .arty-work/step241-weights.md and show all 241A through 241M
-in the dashboard. Evidence rationale belongs in the model or roadmap checkpoint;
-the dashboard remains concise. Reassess section percentages when a validated
-logical batch changes completion evidence, then retain/recalculate them on every
-operational status update. Step 241 is complete only after the existing completion
-and production acceptance rules pass; do not begin Step 242 automatically.
+Display the resulting weighted estimate to one decimal place.
 
-The canonical repository dashboard remains
-C:\Projects\ArtyCompliance\.arty-work\agent-progress.md. For this mission also
-maintain the user's explicitly requested local mirrors at
-C:\Projects\ArtyCompliance.arty-work\agent-progress.md and
-C:\Projects\ArtyCompliance.arty-work\step241-weights.md. They contain identical
-operational state/model, stay outside Git, and must never contain sensitive data.
-Commit this governance enhancement with the next appropriate validated batch.
+Example:
 
+51.8%
+
+Do not round the displayed percentage to 1%, 5%, 10%, 25%, or any other reporting interval.
+
+Do not discuss, justify, debate, or reason about percentage rounding in the Codex chat.
+
+Do not perform additional repository inspection, builds, tests, or model reasoning solely to calculate progress.
+
+The percentage is operational telemetry and is subordinate to engineering work.
+
+Update it only when existing development evidence materially changes the completion estimate.
+
+Elapsed time earns no progress.
+
+Ignored or speculative preparation earns no progress.
+
+Do not modify fixed weights merely to make the percentage increase.
+
+A requirement may remain PARTIAL while its weighted completion estimate advances internally.
+
+Reserve a meaningful final portion of the active step for its required completion validation gate.
+
+The active lettered step may not report 100.0% until all required scope and its completion gate have passed.
+
+### Update triggers
+
+Update agent-progress.md when:
+
+1. Beginning or changing the active roadmap objective.
+2. Meaningful implementation advances.
+3. A current-step requirement completes.
+4. Moving between inspection, implementation, validation, repair, review, commit or push.
+5. Starting a significant long-running build, test, browser test, migration validation or regression.
+6. Significant validation succeeds or fails.
+7. A repair materially changes remaining work.
+8. A validated batch is committed or pushed.
+9. A human-decision blocker occurs.
+10. The active lettered step completes.
+
+Before a long-running command, record the high-level operation in Current action.
+
+After it finishes, update validation evidence and progress only if the result materially changes completion evidence.
+
+After the active lettered step reaches 100.0%, switch the dashboard to the next unfinished lettered step.
+
+Do not spend Codex chat output narrating routine percentage changes unless the user explicitly asks.
+
+Durable docs/roadmap/ROADMAP_STATE.md behavior remains unchanged: update and commit it after validated logical batches.
+
+Progress reporting must never stop, restart, or otherwise disrupt the autonomous engineering mission.
 ## Efficient Engineering Execution Policy
 
 ### 1. Inspect once per coherent batch
@@ -452,23 +496,35 @@ Do not run expensive checks whose result cannot reasonably be affected by the cu
 
 ### 5. Full regression is a gate, not a development loop
 
-Do not routinely run the complete Application or API regression suites during implementation.
+Do not routinely run complete Application or API regression suites during implementation.
 
 Do not run them after every repair.
 
-Normally run full backend regressions when:
+During development, prefer:
 
-- completing a lettered Step 241 section
-- implementing broad shared infrastructure
-- performing a significant migration
-- modifying a cross-cutting security/runtime authority
-- targeted validation cannot establish adequate confidence
-- performing Step 241M final validation
+new tests
+→ directly affected tests
+→ related integration/security tests
+→ broader affected suites
 
-A full regression that has already passed for the same unchanged code does not need to be repeated.
+A full regression that already passed for unchanged code does not need to be repeated merely because another unrelated check completed.
 
-Document why a repeated full regression is necessary if one is run again within the same batch.
+Full completion validation is mandatory before declaring a lettered roadmap section complete.
 
+At a lettered-step completion gate:
+
+- run the full API regression when that step changed backend/API/runtime behavior;
+- run the full Application regression when that step changed Application/shared behavior;
+- run required migration/model-drift checks where applicable;
+- run required frontend production validation where applicable;
+- run required Playwright/browser acceptance where applicable;
+- run required security and cross-tenant acceptance for the changed surface.
+
+A broad regression may also be justified before the lettered-step gate when a batch changes shared cross-cutting infrastructure, a significant migration, security/runtime authority, or when targeted validation cannot establish sufficient confidence.
+
+If a broad regression is repeated within the same batch, there must be a technical reason: the intervening repair must be capable of invalidating the preceding result.
+
+Step 241M remains the comprehensive final production-release validation surface.
 ### 6. Efficient repair loop
 
 When validation fails:
@@ -496,22 +552,31 @@ Do not sacrifice correctness merely to avoid compilation.
 
 ### 8. Resource-efficient local execution
 
-The development computer has experienced crashes from sustained .NET CPU saturation.
+The local development computer has experienced crashes from sustained .NET CPU saturation.
 
 Run heavy workloads sequentially.
 
-Never run simultaneously unless specifically justified:
+Do not concurrently run:
 
 - full API regression
 - full Application regression
 - large frontend test suites
-- large Playwright suites
+- large Playwright/browser suites
 - multiple production builds
 
-Prefer conservative MSBuild/.NET parallelism for expensive validation.
+Use targeted validation during implementation and reserve expensive broad validation for justified gates.
 
-Resource throttling must affect development execution only, never production ARTY behavior.
+For expensive local .NET validation, use conservative process/build parallelism where supported and compatible with the command.
 
+A suitable local-only processor cap is:
+
+$env:DOTNET_PROCESSOR_COUNT = [Math]::Min(4, [Environment]::ProcessorCount)
+
+For MSBuild-backed commands, prefer maximum parallelism around 2 where supported and where it does not invalidate the test/build behavior being verified.
+
+Do not persist these development throttles into ARTY production runtime configuration.
+
+If machine stability remains poor, reduce local validation concurrency further rather than skipping required completion validation.
 ### 9. Minimize unnecessary model/repository usage
 
 Avoid:
@@ -566,26 +631,23 @@ Use targeted security tests during development and comprehensive security gates 
 
 ### 13. Progress reporting
 
-Continue maintaining:
+Maintain only:
 
 .arty-work\agent-progress.md
 
-Show:
+Use the Persistent live progress reporting policy above as the single source of truth.
 
-- overall Step 241 percentage
-- each 241A–241M percentage
-- current objective
-- current phase
-- current action
-- latest validation
-- latest commit
-- blocker
-- next action
+Report only the active lettered step.
 
-Do not perform additional inspection or validation solely for the purpose of calculating progress percentages.
+Display its current weighted estimate to one decimal place.
 
-Progress reporting must use evidence already available from the development workflow.
+Do not round to reporting intervals.
 
+Do not discuss percentage mechanics unless the user explicitly asks.
+
+Do not perform extra inspection, testing, or reasoning solely to update progress.
+
+Progress reporting must use evidence already produced by normal engineering work.
 ### 14. Continue autonomously
 
 After applying this policy, immediately continue the existing Step 241 mission.
