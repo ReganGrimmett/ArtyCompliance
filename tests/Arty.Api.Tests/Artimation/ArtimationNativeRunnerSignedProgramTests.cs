@@ -10,7 +10,7 @@ namespace Arty.Api.Tests.Artimation;
 
 // Actual Program/JWT/tenant/runtime transport; native OS work alone is synthetic.
 [Collection(ArtimationRunnerSignedProgramCollection.Name)]
-public sealed class ArtimationNativeRunnerSignedProgramTests
+public sealed partial class ArtimationNativeRunnerSignedProgramTests
 {
     [Theory]
     [InlineData(false, true, false)]

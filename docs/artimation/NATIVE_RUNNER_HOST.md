@@ -99,3 +99,31 @@ durable local selectors and signed real-Program API round trips. Synthetic
 native executors and intercepted identity endpoints do not establish deployed
 Entra connectivity, native service provisioning or production browser/storage
 acceptance. Those remain explicit completion/release gates.
+
+## Operational acceptance surface
+
+The signed Program acceptance suite connects the real HTTP transport, immutable
+original workload claim and server settlement journal to a reopened private
+selector file. It covers legacy and versioned sources, successful and failed
+settlements, source retirement after settlement, active unresolved attempts and
+workload revocation. Restart never invokes native work or claims another request
+for that Target in the acknowledgment cycle. Only an exact server settlement
+proof clears the corresponding selector; denial or an active attempt preserves
+its bytes and original request. The test's native OS executor is synthetic.
+
+Supported Microsoft cloud routing reuses the Step 240 profiles:
+
+| Profile | Entra authority | Microsoft Graph | Acceptance boundary |
+| --- | --- | --- | --- |
+| Commercial | login.microsoftonline.com | graph.microsoft.com | Supported profile and approved resource scopes |
+| GCC | login.microsoftonline.com | graph.microsoft.com | Distinct capability profile; do not treat as GCC High |
+| GCC High | login.microsoftonline.us | graph.microsoft.us | Government authority and matching approved resource scopes |
+
+Connection configuration validation reports `ConnectivityNotTested`. Source
+validation checks current approved identity, owner, capability and immutable
+configuration authority; it does not imply a successful remote provider probe.
+A runner's own API resource is configured independently of Graph. Real MSAL
+certificate assertion tests intercept public and government identity endpoints
+and verify signature, audience and resource scope. Unsupported cloud/capability
+combinations fail closed. These local results do not establish deployed cloud
+connectivity or authorize provisioning identities, credentials or services.
