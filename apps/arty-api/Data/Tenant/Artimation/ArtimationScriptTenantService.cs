@@ -929,6 +929,98 @@ public sealed partial class ArtimationScriptTenantService
                 version),
             content);
     }
+    /// <summary>Bound runtime callers require the original approved publication chain before private source delivery.</summary>
+    internal async Task<ArtimationScriptPublishedSourceState> GetVerifiedPublishedExecutionSourceAsync(
+        Guid ownerOrganizationId, Guid scriptDefinitionId, Guid scriptVersionId,
+        CancellationToken cancellationToken = default)
+    {
+        var before = await LoadRuntimePublicationApprovalAsync(ownerOrganizationId,
+            scriptDefinitionId, scriptVersionId, cancellationToken);
+        var source = await GetPublishedExecutionSourceAsync(ownerOrganizationId,
+            scriptDefinitionId, scriptVersionId, cancellationToken);
+        var seal = ArtimationScriptRules.Seal(new ArtimationScriptDraft(source.Version.Name,
+            source.Version.Description, source.Version.RuntimeEngine, source.Content, source.Version.Parameters,
+            source.Version.Outputs, source.Version.RequiredModules, source.Version.RequiredRunnerCapabilities));
+        RequireMatchingValidation(before.Validation, seal);
+        RequireMatchingTest(before.Test, before.Validation, seal);
+        if (source.Version.PublicationFingerprint != before.Version.PublicationFingerprint ||
+            source.Version.ContentSha256 != before.Version.ContentSha256 ||
+            source.Version.ContractFingerprint != before.Version.ContractFingerprint ||
+            source.Version.SourceType != before.Definition.SourceType || source.Version.OwnerOrganizationId != ownerOrganizationId)
+            throw Policy("artimation.script.runtime.publication_changed", "The exact approved Script publication changed during source resolution.");
+        // Unprotect may await a remote key provider. Reload liveness and the complete immutable approval chain afterward.
+        var after = await LoadRuntimePublicationApprovalAsync(ownerOrganizationId,
+            scriptDefinitionId, scriptVersionId, cancellationToken);
+        if (after.Version.PublicationFingerprint != before.Version.PublicationFingerprint ||
+            after.Version.ContentSha256 != source.Version.ContentSha256 ||
+            after.Version.ContractFingerprint != source.Version.ContractFingerprint ||
+            after.Definition.SourceType != source.Version.SourceType)
+            throw Policy("artimation.script.runtime.publication_changed", "The exact approved Script publication changed during source resolution.");
+        cancellationToken.ThrowIfCancellationRequested();
+        return source;
+    }
+
+    /// <summary>Final delivery checks the already prepared plaintext against current approval metadata without calling unprotect again.</summary>
+    internal async Task<ArtimationScriptPublishedSourceState> RequireVerifiedPublishedBindingAsync(
+        Guid ownerOrganizationId, Guid scriptDefinitionId, Guid scriptVersionId, string preparedContent,
+        CancellationToken cancellationToken = default)
+    {
+        var approval = await LoadRuntimePublicationApprovalAsync(ownerOrganizationId,
+            scriptDefinitionId, scriptVersionId, cancellationToken);
+        var version = VersionState(approval.Definition, approval.Version);
+        var seal = ArtimationScriptRules.Seal(new ArtimationScriptDraft(version.Name, version.Description,
+            version.RuntimeEngine, preparedContent, version.Parameters, version.Outputs,
+            version.RequiredModules, version.RequiredRunnerCapabilities));
+        RequireMatchingValidation(approval.Validation, seal);
+        RequireMatchingTest(approval.Test, approval.Validation, seal);
+        if (seal.ContentSha256 != version.ContentSha256 || seal.ContractFingerprint != version.ContractFingerprint)
+            throw Policy("artimation.script.runtime.publication_changed", "Prepared governed Script source does not match its exact approved publication.");
+        cancellationToken.ThrowIfCancellationRequested();
+        return new(version, preparedContent);
+    }
+    private async Task<(ArtimationScriptDefinition Definition, ArtimationScriptVersion Version,
+        ArtimationScriptValidationSnapshot Validation, ArtimationScriptTestSnapshot Test)>
+        LoadRuntimePublicationApprovalAsync(Guid owner, Guid definitionId, Guid versionId, CancellationToken cancellationToken)
+    {
+        var definition = await _db.ArtimationScriptDefinitions.AsNoTracking().SingleOrDefaultAsync(value =>
+            value.Id == definitionId && value.OwnerOrganizationId == owner, cancellationToken)
+            ?? throw new ArtimationNotFoundException("The exact governed Script owner publication was not found.");
+        var version = await _db.ArtimationScriptVersions.AsNoTracking().SingleOrDefaultAsync(value =>
+            value.Id == versionId && value.ScriptDefinitionId == definitionId, cancellationToken)
+            ?? throw new ArtimationNotFoundException("The exact governed Script publication was not found.");
+        if (definition.Status is not (ArtimationLifecycleStatuses.Draft or ArtimationLifecycleStatuses.Published) ||
+            definition.SourceType is not (ArtimationRecipeSourceTypes.Organization or ArtimationRecipeSourceTypes.Provider) ||
+            !definition.CurrentPublishedVersionNumber.HasValue || definition.CurrentPublishedVersionNumber < version.VersionNumber)
+            throw Policy("artimation.script.runtime.retired", "The governed Script is unavailable for runtime source delivery.");
+        ValidatePublishedVersion(version);
+        var validation = await LoadValidationAsync(definitionId, version.ValidationSnapshotId, cancellationToken);
+        var test = await _db.ArtimationScriptTestSnapshots.AsNoTracking().SingleOrDefaultAsync(value =>
+            value.Id == version.TestSnapshotId && value.ScriptDefinitionId == definitionId, cancellationToken)
+            ?? throw new ArtimationNotFoundException("The approved governed Script test snapshot was not found.");
+        if (!validation.Succeeded || validation.ValidatorContractVersion != ArtimationScriptValidationContracts.CurrentVersion ||
+            !test.Succeeded || test.ValidationSnapshotId != validation.Id ||
+            validation.ContentSha256 != version.ContentSha256 || test.ContentSha256 != version.ContentSha256 ||
+            validation.ContractFingerprint != version.ContractFingerprint || test.ContractFingerprint != version.ContractFingerprint ||
+            test.DraftFingerprint != validation.DraftFingerprint || test.RuntimeEngine != version.RuntimeEngine ||
+            test.RunnerType != ArtimationRunnerTypes.Windows || test.SnapshotFingerprint != TestSnapshotFingerprint(test))
+            throw Policy("artimation.script.runtime.approval_invalid", "The governed Script publication does not match its exact successful approval snapshots.");
+        var manifest = NormalizeOutputManifest(test.OutputManifestJson,
+            Deserialize<ArtimationScriptOutputDefinition>(version.OutputsJson), true);
+        using var manifestDocument = JsonDocument.Parse(manifest);
+        if (test.OutputManifestFingerprint != ArtimationFingerprint.ComputeObject(manifestDocument.RootElement.Clone()))
+            throw Policy("artimation.script.runtime.approval_invalid", "The governed Script approval output manifest does not match its immutable seal.");
+        // Preserve exactly PublishAsync's historical formula, property labels and snapshot timestamp precision.
+        var publication = ArtimationFingerprint.ComputeObject(new
+        {
+            definition.Id, definition.Key, definition.SourceType, definition.OwnerOrganizationId,
+            versionNumber = version.VersionNumber, version.ContentSha256, version.ContractFingerprint,
+            ValidationSnapshotFingerprint = ValidationSnapshotFingerprint(validation),
+            TestSnapshotFingerprint = TestSnapshotFingerprint(test)
+        });
+        if (publication != version.PublicationFingerprint)
+            throw Policy("artimation.script.runtime.approval_invalid", "The governed Script publication does not match its immutable approved publication seal.");
+        return (definition, version, validation, test);
+    }
     public async Task<ArtimationScriptDefinitionState>
         RetireAsync(
             RetireArtimationScriptCommand command,

@@ -267,6 +267,7 @@ public sealed class ArtimationWorkflowExecutionTenantService
                     await _powerShellRuntimeBinder
                         .BindAsync(
                             db,
+                            lease,
                             nativeRequest,
                             cancellationToken);
             }
@@ -295,6 +296,15 @@ public sealed class ArtimationWorkflowExecutionTenantService
                 decision,
                 cancellationToken);
 
+        // Planning/review may await after private bytes are prepared. Check the complete pending Script batch without more private dependency calls.
+        var scripts = admitted.Where(value => value.Request.ActionType == "script.powershell").Select(value => value.Request).ToArray();
+        if (scripts.Length > 0)
+        {
+            if (_powerShellRuntimeBinder is null) throw Conflict(
+                "artimation.workflow.execution.powershell_binder_unavailable", "Governed PowerShell runtime binding is unavailable.");
+            await _powerShellRuntimeBinder.RequireDeliveriesAsync(db, lease, scripts, cancellationToken);
+        }
+        cancellationToken.ThrowIfCancellationRequested();
         return new ArtimationWorkflowAdmissionResult(
             decision,
             admitted);

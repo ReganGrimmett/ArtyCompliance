@@ -50,6 +50,7 @@ public sealed class ArtimationPowerShellRuntimeBinder
     public async Task<ArtimationNativeActionRequest>
         BindAsync(
             TenantDbContext targetDb,
+            ArtimationInvocationLease lease,
             ArtimationNativeActionRequest request,
             CancellationToken cancellationToken = default)
     {
@@ -58,6 +59,7 @@ public sealed class ArtimationPowerShellRuntimeBinder
 
         ArgumentNullException.ThrowIfNull(
             request);
+        ArgumentNullException.ThrowIfNull(lease);
 
         if (
             !string.Equals(
@@ -135,11 +137,7 @@ public sealed class ArtimationPowerShellRuntimeBinder
         {
             scriptSource =
                 await _scriptSourceResolver
-                    .ResolveAsync(
-                        inputs.ScriptOwnerOrganizationId,
-                        inputs.ScriptDefinitionId,
-                        inputs.ScriptVersionId,
-                        cancellationToken);
+                    .ResolveAsync(targetDb, request.TargetOrganizationId, lease, request, cancellationToken);
         }
         catch (
             Exception exception)
@@ -229,13 +227,26 @@ public sealed class ArtimationPowerShellRuntimeBinder
             targetDb, executionBinding, request.TargetOrganizationId, cancellationToken);
         ValidateConnection(executionBinding, connectionVersion, request);
 
-        return request with
-        {
-            PowerShell =
-                powerShell
-        };
+        var boundRequest = request with { PowerShell = powerShell };
+        await RequireDeliveryAsync(targetDb, lease, boundRequest, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        return boundRequest;
     }
 
+    /// <summary>Rechecked after credential and workflow awaits; no raw owner authority crosses this boundary.</summary>
+    internal async Task RequireDeliveryAsync(TenantDbContext targetDb, ArtimationInvocationLease lease,
+        ArtimationNativeActionRequest request, CancellationToken cancellationToken = default)
+    {
+        await _scriptSourceResolver.RequireDeliveryAsync(targetDb, request.TargetOrganizationId, lease, request, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+    internal async Task RequireDeliveriesAsync(TenantDbContext targetDb, ArtimationInvocationLease lease,
+        IReadOnlyList<ArtimationNativeActionRequest> requests, CancellationToken cancellationToken = default)
+    {
+        if (requests.Count == 0) return;
+        await _scriptSourceResolver.RequireDeliveriesAsync(targetDb, requests[0].TargetOrganizationId, lease, requests, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+    }
     private static void ValidateExecutionIdentity(
         ArtimationExecutionBinding binding,
         ArtimationNativeActionRequest request)

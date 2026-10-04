@@ -328,76 +328,6 @@ public sealed class ArtimationExecutionBindingTenantService
                                         .ApprovedRegistryRootsJson)
                     });
 
-        var bindingFingerprint =
-            ArtimationFingerprint
-                .ComputeObject(
-                    new
-                    {
-                        command.ExecutionId,
-                        command.CorrelationId,
-                        command.Actor.UserId,
-                        command.Actor.ActorOrganizationId,
-                        command.TargetOrganizationId,
-                        command.Actor.AccessPath,
-                        command.Actor.Designation,
-                        command.Actor.AccessGrantId,
-                        command.AssessmentId,
-                        frameworkId,
-                        frameworkVersionId,
-                        command.ArtifactDefinitionId,
-                        command.ArtifactDefinitionVersionId,
-                        ArtifactDefinitionFingerprint =
-                            artifactVersion.Fingerprint,
-                        mappingFingerprint,
-                        command.Recipe
-                            .ArtimationDefinitionId,
-                        command.Recipe
-                            .ArtimationVersionId,
-                        command.Recipe.SourceType,
-                        command.Recipe
-                            .OwnerOrganizationId,
-                        command.Recipe.Fingerprint,
-                                                ExecutablePlanSchemaVersion =
-                            executablePlan.PlanSchemaVersion,
-                        ExecutablePlanFingerprint =
-                            executablePlan.Fingerprint,
-                        WorkflowCompatibilityMode =
-                            executablePlan.CompatibilityMode,command.Recipe.RunnerType,
-                        command.Recipe.ServiceType,
-                        command.ConnectionId,
-                        command.ConnectionVersionId,
-                        ConnectionFingerprint =
-                            connectionVersion.Fingerprint,
-                        connectionVersion
-                            .CloudEnvironment,
-                        destinationProfileFingerprint
-                    });
-
-        var existing =
-            await _db.ArtimationExecutionBindings
-                .AsNoTracking()
-                .SingleOrDefaultAsync(
-                    value =>
-                        value.ExecutionId ==
-                            command.ExecutionId,
-                    cancellationToken);
-
-        if (existing is not null)
-        {
-            if (
-                string.Equals(
-                    existing.BindingFingerprint,
-                    bindingFingerprint,
-                    StringComparison.Ordinal))
-            {
-                if (admittedAuthority is null) await connectionAuthority.CommitAsync(cancellationToken);
-                return State(existing);
-            }
-
-            throw new ArtimationConcurrencyException(
-                "ExecutionId already exists with a different immutable Artimation authorization envelope.");
-        }
-
         var binding =
             new ArtimationExecutionBinding
             {
@@ -469,10 +399,38 @@ public sealed class ArtimationExecutionBindingTenantService
                 DestinationProfileFingerprint =
                     destinationProfileFingerprint,
                 BindingFingerprint =
-                    bindingFingerprint,
+                    string.Empty,
                 AuthorizedAtUtc =
                     DateTime.UtcNow
             };
+
+        binding.BindingFingerprint = ArtimationExecutionBindingFingerprint.Compute(binding);
+        var bindingFingerprint = binding.BindingFingerprint;
+
+        var existing =
+            await _db.ArtimationExecutionBindings
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    value =>
+                        value.ExecutionId ==
+                            command.ExecutionId,
+                    cancellationToken);
+
+        if (existing is not null)
+        {
+            if (
+                string.Equals(
+                    existing.BindingFingerprint,
+                    bindingFingerprint,
+                    StringComparison.Ordinal))
+            {
+                if (admittedAuthority is null) await connectionAuthority.CommitAsync(cancellationToken);
+                return State(existing);
+            }
+
+            throw new ArtimationConcurrencyException(
+                "ExecutionId already exists with a different immutable Artimation authorization envelope.");
+        }
 
         _db.ArtimationExecutionBindings.Add(
             binding);

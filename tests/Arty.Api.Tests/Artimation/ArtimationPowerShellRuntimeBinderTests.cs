@@ -25,6 +25,7 @@ public sealed class ArtimationPowerShellRuntimeBinderTests
         var result =
             await fixture.Binder.BindAsync(
                 fixture.Db,
+                fixture.Lease,
                 fixture.Request());
 
         Assert.NotNull(
@@ -58,6 +59,7 @@ public sealed class ArtimationPowerShellRuntimeBinderTests
         var result =
             await fixture.Binder.BindAsync(
                 fixture.Db,
+                fixture.Lease,
                 fixture.Request());
 
         Assert.Equal(
@@ -99,6 +101,7 @@ public sealed class ArtimationPowerShellRuntimeBinderTests
                 () =>
                     fixture.Binder.BindAsync(
                         fixture.Db,
+                        fixture.Lease,
                         request));
     }
 
@@ -112,6 +115,7 @@ public sealed class ArtimationPowerShellRuntimeBinderTests
         var accepted =
             await fixture.Binder.BindAsync(
                 fixture.Db,
+                fixture.Lease,
                 fixture.Request(
                     scriptOwnerOrganizationId:
                         fixture.Target));
@@ -131,6 +135,7 @@ public sealed class ArtimationPowerShellRuntimeBinderTests
                 () =>
                     fixture.Binder.BindAsync(
                         fixture.Db,
+                        fixture.Lease,
                         denied));
     }
 
@@ -148,6 +153,7 @@ public sealed class ArtimationPowerShellRuntimeBinderTests
                 () =>
                     fixture.Binder.BindAsync(
                         fixture.Db,
+                        fixture.Lease,
                         fixture.Request()));
     }
 
@@ -174,6 +180,7 @@ public sealed class ArtimationPowerShellRuntimeBinderTests
                 () =>
                     fixture.Binder.BindAsync(
                         fixture.Db,
+                        fixture.Lease,
                         request));
     }
 
@@ -205,6 +212,7 @@ public sealed class ArtimationPowerShellRuntimeBinderTests
                     () =>
                         fixture.Binder.BindAsync(
                             fixture.Db,
+                            fixture.Lease,
                             request));
 
         Assert.Equal(
@@ -227,6 +235,7 @@ public sealed class ArtimationPowerShellRuntimeBinderTests
                     () =>
                         fixture.Binder.BindAsync(
                             fixture.Db,
+                            fixture.Lease,
                             fixture.Request()));
 
         Assert.Equal(
@@ -284,11 +293,11 @@ public sealed class ArtimationPowerShellRuntimeBinderTests
         if (wrongTarget)
         {
             await Assert.ThrowsAsync<ArtimationJobTenantException>(
-                () => fixture.Binder.BindAsync(fixture.Db, request));
+                () => fixture.Binder.BindAsync(fixture.Db, fixture.Lease, request));
             Assert.Null(fixture.SecretResolver.LastReference);
             return;
         }
-        var admitted = await fixture.Binder.BindAsync(fixture.Db, request);
+        var admitted = await fixture.Binder.BindAsync(fixture.Db, fixture.Lease, request);
         Assert.Equal(fixture.Target, admitted.TargetOrganizationId);
         Assert.Equal(fixture.ScriptOwner, admitted.PowerShell!.ScriptOwnerOrganizationId);
         Assert.Equal(fixture.ScriptVersionId, admitted.PowerShell.ScriptVersionId);
@@ -303,6 +312,8 @@ public sealed class ArtimationPowerShellRuntimeBinderTests
         }
 
         public required TenantDbContext Db { get; init; }
+
+        public required ArtimationInvocationLease Lease { get; init; }
 
         public required Guid Target { get; init; }
 
@@ -519,6 +530,7 @@ public sealed class ArtimationPowerShellRuntimeBinderTests
             {
                 Db =
                     db,
+                Lease = new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()),
                 Target =
                     target,
                 Actor =
@@ -573,8 +585,8 @@ public sealed class ArtimationPowerShellRuntimeBinderTests
                 Guid.NewGuid(),
                 Guid.NewGuid(),
                 ExecutionBinding.ExecutionId,
-                Guid.NewGuid(),
-                Guid.NewGuid(),
+                Lease.AttemptId,
+                Lease.RunnerInstanceId,
                 ExecutionBinding.ActorOrganizationId,
                 Target,
                 null,
@@ -678,9 +690,10 @@ public sealed class ArtimationPowerShellRuntimeBinderTests
 
         public Task<ArtimationScriptPublishedSourceState>
             ResolveAsync(
-                Guid ownerOrganizationId,
-                Guid scriptDefinitionId,
-                Guid scriptVersionId,
+                TenantDbContext targetDb,
+                Guid targetOrganizationId,
+                ArtimationInvocationLease lease,
+                ArtimationNativeActionRequest request,
                 CancellationToken cancellationToken = default)
         {
             cancellationToken
@@ -688,6 +701,17 @@ public sealed class ArtimationPowerShellRuntimeBinderTests
 
             return Task.FromResult(
                 _source);
+        }
+
+        public Task RequireDeliveryAsync(
+            TenantDbContext targetDb,
+            Guid targetOrganizationId,
+            ArtimationInvocationLease lease,
+            ArtimationNativeActionRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.CompletedTask;
         }
     }
 
