@@ -76,6 +76,7 @@ public partial class ArtyDbContext : DbContext
         modelBuilder.ConfigureArtimationRunnerPersistence();
 
         Step181AuthorityModelConfiguration.Configure(modelBuilder);
+        ArtimationRunScheduleWorkerModelConfiguration.Configure(modelBuilder);
 
         Step182DeploymentModelConfiguration.Configure(modelBuilder);
 

@@ -788,6 +788,27 @@ builder.Services.AddSingleton<
     Arty.Api.Services.Artimation.ArtimationPublishedRecipeAdmissionResolver>();
 builder.Services.AddScoped<Arty.Api.Data.Tenant.Artimation.IArtimationStoredActorAuthority, Arty.Api.Services.Artimation.ArtimationStoredActorAuthority>();
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunAdmissionService>();
+// Bounded hosted scheduling reuses canonical scopes and rechecks original Actor authority per admission.
+builder.Services.AddSingleton(sp =>
+    (builder.Configuration.GetSection("Artimation:ScheduleWorker")
+        .Get<Arty.Api.Data.Tenant.Artimation.ArtimationRunScheduleWorkerOptions>() ?? new()).RequireValid());
+builder.Services.AddScoped<Arty.Api.Services.Artimation.IArtimationRunScheduleWorkerDirectory>(sp =>
+    new Arty.Api.Services.Artimation.ArtimationRunScheduleWorkerDirectory(
+        sp.GetRequiredService<Arty.Api.Data.Tenant.Artimation.IArtimationConnectionControlPlaneScopeFactory>(),
+        sp.GetRequiredService<TimeProvider>()));
+builder.Services.AddScoped(sp => new Arty.Api.Services.Artimation.ArtimationRunScheduleDispatchService(
+    sp.GetRequiredService<TimeProvider>(),sp.GetRequiredService<Arty.Api.Data.Tenant.Artimation.ArtimationRunScheduleWorkerOptions>()));
+builder.Services.AddScoped<Arty.Api.Services.Artimation.IArtimationScheduledOccurrenceExecutor>(sp =>
+    new Arty.Api.Services.Artimation.ArtimationScheduledOccurrenceExecutor(sp.GetRequiredService<Arty.Api.Services.Artimation.ArtimationRunAdmissionService>()));
+builder.Services.AddScoped(sp => new Arty.Api.Services.Artimation.ArtimationRunScheduleSweepService(
+    sp.GetRequiredService<Arty.Api.Services.Artimation.IArtimationRunScheduleWorkerDirectory>(),
+    sp.GetRequiredService<Arty.Api.Data.Tenant.Artimation.IArtimationConnectionRuntimeTenantScopeFactory>(),
+    sp.GetRequiredService<Arty.Api.Services.Artimation.ArtimationRunScheduleDispatchService>(),
+    sp.GetRequiredService<Arty.Api.Services.Artimation.IArtimationScheduledOccurrenceExecutor>(),
+    sp.GetRequiredService<Arty.Api.Data.Tenant.Artimation.ArtimationRunScheduleWorkerOptions>(),sp.GetRequiredService<TimeProvider>()));
+builder.Services.AddHostedService(sp => new Arty.Api.Services.Artimation.ArtimationRunScheduleWorker(
+    sp.GetRequiredService<IServiceScopeFactory>(),sp.GetRequiredService<Arty.Api.Data.Tenant.Artimation.ArtimationRunScheduleWorkerOptions>(),
+    sp.GetRequiredService<ILogger<Arty.Api.Services.Artimation.ArtimationRunScheduleWorker>>()));
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunScheduleService>();
 builder.Services.AddScoped<
     Arty.Api.Services.ComplianceOperations.Microsoft.IComplianceMicrosoftTokenAcquirer,

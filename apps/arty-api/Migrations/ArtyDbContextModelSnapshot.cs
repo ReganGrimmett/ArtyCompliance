@@ -552,6 +552,47 @@ namespace Arty.Api.Migrations
                     b.ToTable("organization_storage_binding_events", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Entities.ArtimationRunScheduleWorkerCheckpoint", b =>
+                {
+                    b.Property<string>("PartitionKey")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime?>("ClaimExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ClaimId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("LastFailureCode")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid?>("LastFailureTargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("LastTargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("PartitionKey");
+
+                    b.ToTable("artimation_run_schedule_worker_checkpoint", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_artimation_schedule_worker_claim", "(\"ClaimId\" IS NULL) = (\"ClaimExpiresAtUtc\" IS NULL)");
+
+                            t.HasCheckConstraint("CK_artimation_schedule_worker_code", "\"LastFailureCode\" IS NULL OR \"LastFailureCode\" IN ('TenantUnavailable','WorkerUnavailable')");
+
+                            t.HasCheckConstraint("CK_artimation_schedule_worker_partition", "\"PartitionKey\" = 'default'");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Entities.ArtimationRunnerCapacityLease", b =>
                 {
                     b.Property<Guid>("Id")

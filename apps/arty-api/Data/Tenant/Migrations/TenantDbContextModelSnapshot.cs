@@ -9636,6 +9636,196 @@ namespace Arty.Api.Data.Tenant.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleDispatchState", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ClaimExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ClaimId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ConsecutiveFailures")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("EvaluationFromUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ExpectedScheduleConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("LastObservationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("NextAttemptAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("ScheduleFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("ScheduleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ScheduleVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TargetOrganizationId", "ScheduleVersionId")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "NextAttemptAtUtc", "ClaimExpiresAtUtc")
+                        .HasDatabaseName("IX_artimation_run_schedule_dispatch_state_TargetOrganizationI~1");
+
+                    b.HasIndex("TargetOrganizationId", "ScheduleId", "ScheduleVersionId")
+                        .HasDatabaseName("IX_artimation_run_schedule_dispatch_state_TargetOrganizationI~2");
+
+                    b.ToTable("artimation_run_schedule_dispatch_state", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_artimation_schedule_dispatch_backoff", "(\"Outcome\" IN ('BlockedAuthorizer','BlockedPublication','AuthorityUnavailable','TransientFailure','UncertainCommit')) = (\"NextAttemptAtUtc\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_artimation_schedule_dispatch_claim", "(\"ClaimId\" IS NULL) = (\"ClaimExpiresAtUtc\" IS NULL)");
+
+                            t.HasCheckConstraint("CK_artimation_schedule_dispatch_claim_outcome", "(\"Outcome\" = 'Claimed') = (\"ClaimId\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_artimation_schedule_dispatch_code", "\"Code\" IN ('None','AuthorizerDenied','PublicationDenied','AuthorityUnavailable','PersistenceUnavailable','InternalFailure','SelectionChanged','UncertainCommit')");
+
+                            t.HasCheckConstraint("CK_artimation_schedule_dispatch_failures", "\"ConsecutiveFailures\" BETWEEN 0 AND 16");
+
+                            t.HasCheckConstraint("CK_artimation_schedule_dispatch_hash", "\"ScheduleFingerprint\" ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("CK_artimation_schedule_dispatch_identity", "\"Id\" <> '00000000-0000-0000-0000-000000000000' AND \"TargetOrganizationId\" <> '00000000-0000-0000-0000-000000000000' AND \"ExpectedScheduleConcurrencyToken\" <> '00000000-0000-0000-0000-000000000000' AND \"LastObservationId\" <> '00000000-0000-0000-0000-000000000000'");
+
+                            t.HasCheckConstraint("CK_artimation_schedule_dispatch_outcome", "\"Outcome\" IN ('Claimed','Committed','Acknowledged','BlockedAuthorizer','BlockedPublication','AuthorityUnavailable','TransientFailure','Superseded','UncertainCommit')");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleEvaluationEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AttemptId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int>("ConsecutiveFailures")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("DispatchStateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("EvaluationFromUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime?>("NextAttemptAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ObservedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("OccurrenceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid>("PreviousStateConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ResultStateConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ScheduleFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("ScheduleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ScheduleVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DispatchStateId", "ResultStateConcurrencyToken")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "OccurrenceId");
+
+                    b.HasIndex("TargetOrganizationId", "DispatchStateId", "ScheduleId", "ScheduleVersionId")
+                        .HasDatabaseName("IX_artimation_run_schedule_evaluation_event_TargetOrganizatio~1");
+
+                    b.HasIndex("TargetOrganizationId", "ScheduleVersionId", "ObservedAtUtc", "Id")
+                        .HasDatabaseName("IX_artimation_run_schedule_evaluation_event_TargetOrganizatio~2");
+
+                    b.ToTable("artimation_run_schedule_evaluation_event", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_artimation_schedule_evaluation_attempt", "\"AttemptId\" <> '00000000-0000-0000-0000-000000000000'");
+
+                            t.HasCheckConstraint("CK_artimation_schedule_evaluation_code", "\"Code\" IN ('None','AuthorizerDenied','PublicationDenied','AuthorityUnavailable','PersistenceUnavailable','InternalFailure','SelectionChanged','UncertainCommit')");
+
+                            t.HasCheckConstraint("CK_artimation_schedule_evaluation_failures", "\"ConsecutiveFailures\" BETWEEN 0 AND 16");
+
+                            t.HasCheckConstraint("CK_artimation_schedule_evaluation_hash", "\"Fingerprint\" ~ '^[0-9a-f]{64}$' AND \"ScheduleFingerprint\" ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("CK_artimation_schedule_evaluation_occurrence", "(\"Outcome\" IN ('Committed','Acknowledged')) = (\"OccurrenceId\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_artimation_schedule_evaluation_origin", "\"Origin\" = 'SystemScheduler'");
+
+                            t.HasCheckConstraint("CK_artimation_schedule_evaluation_outcome", "\"Outcome\" IN ('Claimed','Committed','Acknowledged','BlockedAuthorizer','BlockedPublication','AuthorityUnavailable','TransientFailure','Superseded','UncertainCommit')");
+
+                            t.HasCheckConstraint("CK_artimation_schedule_evaluation_token", "\"ResultStateConcurrencyToken\" <> '00000000-0000-0000-0000-000000000000' AND \"ResultStateConcurrencyToken\" <> \"PreviousStateConcurrencyToken\"");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleOccurrence", b =>
                 {
                     b.Property<Guid>("Id")
@@ -9951,6 +10141,26 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                             t.HasCheckConstraint("CK_artimation_run_schedule_versions_policy", "\"MisfireGraceSeconds\" BETWEEN 0 AND 86400 AND \"MaximumCatchUpOccurrences\" BETWEEN 1 AND 100 AND \"MaximumConcurrentRuns\" BETWEEN 1 AND 8 AND ((\"MisfirePolicy\" IN ('SkipMissed','CoalesceLatest') AND \"MaximumCatchUpOccurrences\" = 1) OR \"MisfirePolicy\" = 'CatchUpBounded') AND ((\"OverlapPolicy\" = 'SkipWhileActive' AND \"MaximumConcurrentRuns\" = 1) OR \"OverlapPolicy\" = 'AllowBounded')");
                         });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleWorkerCursor", b =>
+                {
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("LastScheduleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("TargetOrganizationId");
+
+                    b.ToTable("artimation_run_schedule_worker_cursor", (string)null);
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationScriptDefinition", b =>
@@ -18894,6 +19104,33 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired();
 
                     b.Navigation("Schedule");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleDispatchState", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "ScheduleId", "ScheduleVersionId")
+                        .HasPrincipalKey("TargetOrganizationId", "ScheduleId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleEvaluationEvent", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleOccurrence", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "OccurrenceId")
+                        .HasPrincipalKey("TargetOrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleDispatchState", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOrganizationId", "DispatchStateId", "ScheduleId", "ScheduleVersionId")
+                        .HasPrincipalKey("TargetOrganizationId", "Id", "ScheduleId", "ScheduleVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_artimation_run_schedule_evaluation_event_artimation_run_sc~1");
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRunScheduleOccurrence", b =>

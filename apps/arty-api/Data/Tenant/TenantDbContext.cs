@@ -244,6 +244,7 @@ AssessmentConfigurationModelConfiguration.Configure(
         modelBuilder.ConfigureArtimationReferenceImages();
         modelBuilder.ConfigureArtimationScriptPersistence();        modelBuilder.ConfigureArtimationOrchestrationPersistence();
         modelBuilder.ConfigureArtimationEvidencePersistence();
+        ArtimationRunScheduleDispatchModelConfiguration.Configure(modelBuilder);
         ArtifactApplicabilityModelConfiguration.Configure(modelBuilder);
         Step180ProductivityModelConfiguration.Configure(modelBuilder);
         Arty.Api.Data.Tenant.Integrations.ManagedDocumentExternalImportModelConfiguration.Configure(modelBuilder);
