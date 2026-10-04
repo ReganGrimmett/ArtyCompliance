@@ -67,44 +67,47 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 3 October 2026
 
-Step 241F recorder/reference-image runtime contracts — COMPLETE as a logical batch.
+Step 241F durable authenticated recorder admission — COMPLETE as a logical batch.
 Step 241F and Step 241 overall remain IN PROGRESS.
 
-Implementation commit: 151e0faf52a6a7e69e88bef799aa3babdbad1f20.
+Implementation commit: 7b8e52f6ef89767fdb3ddb0dd30e1f30deffd5dc.
 Branch: feature/tenant-foundation; push verified against origin.
 
-- Bind bounded manual recorder state to direct Recipe ownership, actor/user,
-  immutable Target, draft/Connection versions, host/service/cloud and deadline.
-- Enforce sequence/concurrency, exact retry and secret exclusion. Form values
-  remain named references. Compile recordings through the existing graph engine.
-- Create immutable bounded PNG reference metadata/payloads; validate hashes,
-  ownership, chunks, dimensions and decompression. Keep manual assets distinct
-  from compliance evidence and storage authority.
-- Verify actual Chromium masks, including repaired glyph overhang outside masks.
+- Persist direct Recipe-owner/user admission, immutable context, bounded events,
+  exact retry receipts and compiler-validated completion in the owning tenant.
+- Preserve restart recovery, expiry/cancellation, secret exclusion and audit
+  history. Completed graph fingerprints/canonical JSON survive PostgreSQL reload.
+- Fence concurrent recorder, Recipe and Connection changes; stale writes roll
+  back their event and audit. Completion does not overwrite the Recipe draft.
+- Enforce granular Edit/Test/View permissions and owner/route checks.
 
-Validation: API Artimation 670/670 and Application Artimation 360/360; zero
-failures or skips. Solution build passed with 61 existing compiler/analyzer
-warnings and zero errors. No model/schema change or migration. Latest tenant and
-central EF drift checks remain green. git diff --check passed.
+Validation: full API 4,150/4,150 (Artimation 728 cases) and full Application
+378/378 (Artimation 372 cases); zero failures/skips. Explicit local PostgreSQL
+recorder acceptance 5/5 passed, including restart/expiry, timestamp round-trip,
+constraints, rollback and migration down/up. Initial JSONB formatting failure was
+repaired and rerun. Solution build passed with 59 existing test compiler/analyzer
+warnings and no errors; API build retains two existing nullable warnings.
+Tenant and central EF drift checks passed. git diff --check passed.
 Working tree clean after implementation push.
-See STEP_241F_RECONCILIATION.md for scope and remaining acceptance.
 
-Prior capture commit 7c12944 passed API 663/663 and Application 301/301;
-final download/interaction Chromium checks 64/64 passed. Download admission
-b456394, table a12c9aa and interaction bdcb652 are validated and pushed.
-E publication integration is validated at 9cdc05d; production transport/delivery/
-GUI/deployed acceptance remains in G/H/K/M.
+Migration: 20261004010437_Step241FDurableRecorder adds only recording-session
+persistence, source foreign keys/state/deadline/completion checks, active-session
+uniqueness and the Recipe recording concurrency token. Temporary acceptance
+databases were removed; no production database was changed.
+See STEP_241F_RECONCILIATION.md for batch scope and remaining acceptance.
 
-The last full backend regression remains API 3,900/3,900 and Application 231/231
-at 0a4fbe636dfbf70eb5cb1323e672930c60f82e16. Current batches validate the affected
-Artimation subsystem; no new full API regression count is claimed.
+Prior recorder/reference contracts 151e0fa passed API 670/670 and Application
+360/360. Download capture 7c12944, admission b456394, table a12c9aa and
+interaction bdcb652 remain validated/pushed. E publication integration remains
+validated at 9cdc05d; production transport/delivery/GUI/deployed acceptance
+remains tracked in G/H/K/M.
 
-Crash recovery verified HEAD against fetched origin and preserved partial work.
-Protected safety tags and intentional .codex/config.toml remain unchanged.
-Authorized historical cleanup commits a56d31e and eb21daf remain pushed.
-Validation outputs and live progress remain ignored in .arty-work.
+Crash recovery preserved partial work. Protected safety tags and intentional
+.codex/config.toml remain unchanged. Authorized historical cleanup commits
+a56d31e and eb21daf remain pushed. Validation outputs and live progress remain
+ignored in .arty-work.
 
-Exact next objective: finish Step 241F durable authenticated recorder session and
-target-owned reference asset admission/storage, plus draft/publication reference
-resolution. GUI integration remains K. Continue G through M after remaining F
-backend infrastructure; do not begin Step 242.
+Exact next objective: finish Step 241F target-owned reference-image asset
+admission/storage and draft/publication reference resolution. Visual Recorder
+and designer GUI integration remain K. Continue G through M after F backend
+infrastructure; do not begin Step 242.
