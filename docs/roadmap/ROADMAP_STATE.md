@@ -34,13 +34,15 @@ The Step 241E.B3D validation passed 3,788 API tests with zero failures, no migra
 
 Step 241G — connections, scheduling, independent batch execution and operational orchestration — COMPLETE
 
+Step 241H — evidence materialization and Artifact/Assessment integration — COMPLETE; deployed provider/runner release acceptance remains in M.
+
 ## Autonomous Continuation Rule
 
 Continue from the latest validated checkpoint and exact next objective below.
 E and F backend batches are complete; do not restart their discovery or repeat
 validated implementation without evidence of an actual regression.
 
-Step 241G is complete. Proceed through Step 241H, I, J, K, L and M. Production acceptance deferred
+Step 241H is complete. Proceed through Step 241I, J, K, L and M. Production acceptance deferred
 from E/F remains in the appropriate G/H/K/M gates. Do not begin Step 242.
 
 ## State Update Requirement
@@ -58,6 +60,34 @@ Exact next unfinished roadmap objective
 Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
+
+Step 241H — browser receipt integration and original invocation deadlines — COMPLETE, VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: 8efa81796a03d05288abfee4e7605c1910020d19 (exact origin HEAD verified)
+Working tree: clean after functional push; this checkpoint records completion.
+
+Implemented and validated:
+- Exact supported browser/Script action versions admit canonical evidence adapters. Scheduler history and final output projection accept bounded receipt shapes; the authenticated Target journal independently proves exact staged receipt authority. Untrusted binary initial variables remain prohibited.
+- Persist the immutable original scheduled deadline at invocation admission. Private output staging and successful binary settlement cannot extend it using a later journal start or runner lease. Historical unsealed invocations are not backfilled.
+- Actual Chromium screenshot and bounded Unicode table captures pass through private native upload, migrated PostgreSQL receipt settlement and automatic quarantined Artifact Evidence Version plus Assessment/objective associations. Deterministic names, exact hashes/bytes, Hosted/BYOS parity, lost-ack replay, late completion rejection and independent-output behavior are covered.
+- AGENTS.md permanently adopts affected-surface completion validation for G-L. Routine full API/Application regressions are reserved for M; any earlier full run needs a stated concrete justification that targeted checks cannot establish confidence.
+
+Validation:
+- Current affected API invocation/output/native/signed-operation acceptance:234/234, zero failures/skips.
+- Actual PostgreSQL/browser acceptance:12/12 covering screenshots, native receipt integrity/replay and migration safeguards; canonical table acceptance:1/1. These are explicit PostgreSQL runs, not disabled-fixture no-ops.
+- Affected shared scheduling/model/runtime:69/69; repaired Download publication:18/18. Full Application396/396 already passed before the policy change and was retained rather than repeated.
+- The routine full API run was cleanly cancelled at user direction. It has no accepted completion result and is not counted as validation.
+- Both TenantDbContext and ArtyDbContext model-drift checks pass. Working/staged diff checks, review and exact functional push verification pass.
+
+Migration:20261005005244_Step241HOriginalInvocationDeadline adds one nullable UTC deadline column only. Empty Down/Up passes; populated deadline history prevents rollback. No central migration, historical backfill or production database mutation.
+
+Limits and exact next objective:
+- Actual-byte registered test adapters establish logical storage guarantees; deployed provider/runner acceptance remains a Step241M release gate. No production deployment is claimed.
+- Next: Step241I — complete canonical server-backed Recipe inventory/detail/draft/version and lifecycle APIs using existing tenant governance, then remaining workspace overview, automation inventory, operational reads, settings/audit, coverage and evidence freshness. Replace or close legacy placeholder workspace responses; do not introduce a new Artimation subsystem.
+- Step241H is COMPLETE under its affected-surface gate. Step241 remains IN PROGRESS; continue I-M and do not begin Step242.
+
+## Prior Validated Batch — 4 October 2026
 
 Step 241H — immutable refresh history and original storage registrations — VALIDATED AND PUSHED.
 
