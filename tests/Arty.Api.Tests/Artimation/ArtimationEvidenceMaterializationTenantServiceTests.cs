@@ -557,7 +557,7 @@ public sealed partial class
                 true,
             TenantDbContext? existingDb = null,
             DefinitionActorContext? existingActor = null,
-            WindowsPowerShellTestExecutionRequest? scriptRequest = null)
+            WindowsPowerShellTestExecutionRequest? scriptRequest = null, bool artifactOrigin = false, bool organizationOnly = false)
     {
         var db =
             existingDb ?? CreateDb();
@@ -809,6 +809,14 @@ public sealed partial class
             binding.ConnectionFingerprint = scriptRequest.ConnectionFingerprint;
         }
 
+        if (organizationOnly) binding.AssessmentId = null;
+        if (artifactOrigin)
+        {
+            var artifact = new Artifact { OwnerOrganizationId = targetOrganizationId, Name = "Immutable origin", CollectionMethod = "Automatic" };
+            definition.SourceType = "Customer"; definition.Key = "artifact." + artifact.Id.ToString("N") + ".automation";
+            db.AddRange(artifact, new ArtifactArtimationOrigin { ArtifactDefinitionId = definition.Id, ArtifactId = artifact.Id,
+                TargetOrganizationId = targetOrganizationId, ActorOrganizationId = targetOrganizationId, CreatedByUserId = userId });
+        }
         var execution =
             NewExecution(
                 binding,

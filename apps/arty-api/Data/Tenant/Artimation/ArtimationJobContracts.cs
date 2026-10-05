@@ -52,7 +52,10 @@ public sealed record ArtimationJobState(
     DateTime QueuedAtUtc,
     DateTime? StartedAtUtc,
     DateTime? CompletedAtUtc,
-    Guid ConcurrencyToken);
+    Guid ConcurrencyToken)
+{
+    public Guid? OriginArtifactId { get; init; }
+}
 
 public sealed class ArtimationJobTenantException
     : Exception

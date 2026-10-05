@@ -136,16 +136,13 @@ public sealed partial class
                 "Job execution identity no longer matches its immutable Artimation execution binding.");
         }
 
-        if (!binding.AssessmentId.HasValue)
-        {
-            throw Conflict(
-                "artimation.evidence.assessment_required",
-                "The current Artifact evidence lifecycle requires an assessment-scoped Artimation execution.");
-        }
-
-        var assessmentId =
-            binding.AssessmentId.Value;
-
+        var originArtifactId = await ArtifactArtimationOriginAuthority.RequireAsync(_db, command.TargetOrganizationId,
+            binding.ArtifactDefinitionId, binding.AssessmentId, cancellationToken, fence: staged);
+        if (!binding.AssessmentId.HasValue && !originArtifactId.HasValue)
+            throw Conflict("artimation.evidence.assessment_required", "An Assessment requirement or immutable originating Artifact is required.");
+        if (originArtifactId.HasValue && !staged)
+            throw Conflict("artimation.evidence.verified_receipt_required", "Artifact-originated evidence requires verified successful invocation receipts.");
+        var assessmentId = binding.AssessmentId;
         var existing =
             await _db
                 .ArtimationEvidenceMaterializations
@@ -158,6 +155,8 @@ public sealed partial class
         if (existing is not null)
         {
             if (
+                existing.OriginArtifactId != originArtifactId ||
+                existing.AssessmentId != assessmentId ||
                 existing.AttemptId !=
                     attempt.Id ||
                 !string.Equals(
@@ -180,25 +179,14 @@ public sealed partial class
                 cancellationToken);
         }
 
-        var requirement =
-            await _db.AssessmentArtifactRequirements
-                .SingleOrDefaultAsync(
-                    x =>
-                        x.AssessmentId ==
-                            assessmentId &&
-                        x.ArtifactDefinitionId ==
-                            binding.ArtifactDefinitionId &&
-                        x.ArtifactDefinitionVersionId ==
-                            binding.ArtifactDefinitionVersionId &&
-                        x.ArtimationDefinitionId ==
-                            binding.ArtimationDefinitionId &&
-                        x.ArtimationVersionId ==
-                            binding.ArtimationVersionId,
-                    cancellationToken) ??
-            throw Conflict(
-                "artimation.evidence.requirement_not_materialized",
-                "The assessment does not contain the exact Artifact Definition and Artimation requirement bound to this execution.");
-
+        AssessmentArtifactRequirement? requirement = null;
+        if (assessmentId.HasValue)
+        {
+            requirement = await _db.AssessmentArtifactRequirements.SingleOrDefaultAsync(x => x.AssessmentId == assessmentId &&
+                x.ArtifactDefinitionId == binding.ArtifactDefinitionId && x.ArtifactDefinitionVersionId == binding.ArtifactDefinitionVersionId &&
+                x.ArtimationDefinitionId == binding.ArtimationDefinitionId && x.ArtimationVersionId == binding.ArtimationVersionId, cancellationToken)
+                ?? throw Conflict("artimation.evidence.requirement_not_materialized", "The Assessment does not contain the exact immutable execution requirement.");
+        }
         var definitionVersion =
             await _db.ArtifactDefinitionVersions
                 .Include(x => x.FrameworkMappings)
@@ -238,49 +226,17 @@ public sealed partial class
                 "Artifact mapping fingerprint no longer matches the immutable execution binding.");
         }
 
-        var resolvedMappings =
-            await _db
-                .Set<
-                    AssessmentArtifactRequirementControlBinding>()
-                .AsNoTracking()
-                .Where(
-                    x =>
-                        x.AssessmentId ==
-                            assessmentId &&
-                        x.AssessmentArtifactRequirementId ==
-                            requirement.Id &&
-                        x.ArtifactDefinitionVersionId ==
-                            binding.ArtifactDefinitionVersionId)
-                .OrderBy(x => x.AssessmentFrameworkNodeId)
-                .ToListAsync(
-                    cancellationToken);
-
-        if (resolvedMappings.Count == 0)
-        {
-            throw Conflict(
-                "artimation.evidence.resolved_mapping_missing",
-                "The assessment requirement has no resolved Objective/SubObjective associations.");
-        }
-
-        var collectionVersionNumber =
-            checked(
-                (
-                    await _db
-                        .ArtimationEvidenceMaterializations
-                        .Where(
-                            x =>
-                                x.AssessmentArtifactRequirementId ==
-                                    requirement.Id)
-                        .Select(
-                            x =>
-                                (int?)
-                                x.CollectionVersionNumber)
-                        .MaxAsync(
-                            cancellationToken) ??
-                    0
-                ) +
-                1);
-
+        var resolvedMappings = requirement is null ? new List<AssessmentArtifactRequirementControlBinding>() :
+            await _db.Set<AssessmentArtifactRequirementControlBinding>().AsNoTracking().Where(x => x.AssessmentId == assessmentId &&
+                x.AssessmentArtifactRequirementId == requirement.Id && x.ArtifactDefinitionVersionId == binding.ArtifactDefinitionVersionId)
+                .OrderBy(x => x.AssessmentFrameworkNodeId).ToListAsync(cancellationToken);
+        if (requirement is not null && resolvedMappings.Count == 0)
+            throw Conflict("artimation.evidence.resolved_mapping_missing", "The Assessment requirement has no resolved Objective/SubObjective associations.");
+        // An originating Artifact keeps one collection sequence across Organization and Assessment invocations.
+        var requirementId = requirement?.Id;
+        var previous = originArtifactId.HasValue ? _db.ArtimationEvidenceMaterializations.Where(x => x.OriginArtifactId == originArtifactId) :
+            _db.ArtimationEvidenceMaterializations.Where(x => x.AssessmentArtifactRequirementId == requirementId);
+        var collectionVersionNumber = checked((await previous.MaxAsync(x => (int?)x.CollectionVersionNumber, cancellationToken) ?? 0) + 1);
         var materialization =
             new ArtimationEvidenceMaterialization
             {
@@ -327,7 +283,9 @@ public sealed partial class
                     assessmentId,
 
                 AssessmentArtifactRequirementId =
-                    requirement.Id,
+                    requirement?.Id,
+
+                OriginArtifactId = originArtifactId,
 
                 FrameworkId =
                     binding.FrameworkId,
@@ -465,7 +423,7 @@ public sealed partial class
         {
             var artifactId =
                 await ResolveArtifactIdAsync(
-                    requirement,
+                    requirement, originArtifactId, assessmentId,
                     descriptor,
                     cancellationToken);
 
@@ -479,7 +437,7 @@ public sealed partial class
 
                         Name =
                             BuildArtifactName(
-                                requirement.Name,
+                                requirement?.Name ?? definitionVersion.Name,
                                 staged ? descriptor with { OutputKey = descriptor.FileName } : descriptor),
 
                         Description =
@@ -569,6 +527,7 @@ public sealed partial class
                 MaterializationId =
                     materialization.Id,
                 materialization.CollectionVersionNumber,
+                materialization.OriginArtifactId,
                 materialization.OutputCount,
                 materialization.OutputManifestFingerprint,
                 ResolvedMappingCount =
@@ -587,6 +546,15 @@ public sealed partial class
             cancellationToken);
     }
 
+    public async Task<ArtimationEvidenceMaterializationState?> GetOptionalByJobAsync(Guid target, Guid job, CancellationToken ct = default, Guid? assessmentScopeId = null)
+    {
+        if (!await _db.ArtimationJobs.AsNoTracking().AnyAsync(x => x.Id == job && x.TargetOrganizationId == target &&
+            (!assessmentScopeId.HasValue || x.AssessmentId == assessmentScopeId), ct))
+            throw NotFound("artimation.evidence.not_found", "Artimation execution was not found in this scope.");
+        if (!await _db.ArtimationEvidenceMaterializations.AsNoTracking().AnyAsync(x => x.JobId == job && x.TargetOrganizationId == target &&
+            (!assessmentScopeId.HasValue || x.AssessmentId == assessmentScopeId), ct)) return null;
+        return await GetByJobAsync(target, job, ct, assessmentScopeId);
+    }
     public async Task<
         ArtifactObjectStoragePartDestination>
         AuthorizePartAsync(
@@ -820,40 +788,20 @@ public sealed partial class
                             x.IsPrimary,
                         cancellationToken);
 
-            var requirement =
-                await _db.AssessmentArtifactRequirements
-                    .SingleAsync(
-                        x =>
-                            x.Id ==
-                                materialization
-                                    .AssessmentArtifactRequirementId,
-                        cancellationToken);
-
-            if (
-                requirement.ArtifactId.HasValue &&
-                requirement.ArtifactId.Value !=
-                    primary.ArtifactId)
+            if (materialization.OriginArtifactId is { } origin && primary.ArtifactId != origin)
+                throw Conflict("artimation.evidence.primary_artifact_conflict", "Evidence must return to its immutable originating Artifact.");
+            if (materialization.AssessmentArtifactRequirementId is { } requirementId)
             {
-                throw Conflict(
-                    "artimation.evidence.primary_artifact_conflict",
-                    "The Assessment Artifact Requirement is already bound to a different canonical Artifact.");
+                var requirement = await _db.AssessmentArtifactRequirements.SingleAsync(x => x.Id == requirementId &&
+                    x.AssessmentId == materialization.AssessmentId, cancellationToken);
+                if (requirement.ArtifactId.HasValue && requirement.ArtifactId != primary.ArtifactId)
+                    throw Conflict("artimation.evidence.primary_artifact_conflict", "The Assessment requirement is already bound to another Artifact.");
+                requirement.ArtifactId = primary.ArtifactId;
+                requirement.Status = AssessmentArtifactRequirementStatuses.Pending;
+                requirement.SatisfiedAtUtc = null;
+                requirement.UpdatedAtUtc = DateTime.UtcNow;
+                requirement.ConcurrencyToken = Guid.NewGuid();
             }
-
-            requirement.ArtifactId =
-                primary.ArtifactId;
-
-            requirement.Status =
-                AssessmentArtifactRequirementStatuses.Pending;
-
-            requirement.SatisfiedAtUtc =
-                null;
-
-            requirement.UpdatedAtUtc =
-                DateTime.UtcNow;
-
-            requirement.ConcurrencyToken =
-                Guid.NewGuid();
-
             materialization.State =
                 ArtimationEvidenceMaterializationStates.Quarantined;
 
@@ -1047,61 +995,23 @@ public sealed partial class
         }
     }
 
-    private async Task<Guid?> ResolveArtifactIdAsync(
-        AssessmentArtifactRequirement requirement,
-        ArtimationEvidenceOutputDescriptor descriptor,
-        CancellationToken cancellationToken)
+    private async Task<Guid?> ResolveArtifactIdAsync(AssessmentArtifactRequirement? requirement, Guid? origin, Guid? assessment,
+        ArtimationEvidenceOutputDescriptor descriptor, CancellationToken ct)
     {
-        if (
-            descriptor.IsPrimary &&
-            requirement.ArtifactId.HasValue)
+        if (descriptor.IsPrimary && origin.HasValue) return origin;
+        if (descriptor.IsPrimary && requirement?.ArtifactId is { } primary)
         {
-            var exists =
-                await _db.Artifacts.AnyAsync(
-                    x =>
-                        x.Id ==
-                            requirement.ArtifactId.Value &&
-                        x.AssessmentId ==
-                            requirement.AssessmentId &&
-                        !x.IsDeleted,
-                    cancellationToken);
-
-            if (!exists)
-            {
-                throw Conflict(
-                    "artimation.evidence.primary_artifact_missing",
-                    "The canonical requirement Artifact is unavailable.");
-            }
-
-            return requirement.ArtifactId.Value;
+            if (!await _db.Artifacts.AnyAsync(x => x.Id == primary && x.AssessmentId == requirement.AssessmentId && !x.IsDeleted, ct))
+                throw Conflict("artimation.evidence.primary_artifact_missing", "The canonical requirement Artifact is unavailable.");
+            return primary;
         }
-
-        return
-            await (
-                from output
-                in _db.ArtimationEvidenceOutputs
-                join materialization
-                in _db.ArtimationEvidenceMaterializations
-                    on output.MaterializationId
-                    equals materialization.Id
-                where
-                    materialization
-                        .AssessmentArtifactRequirementId ==
-                            requirement.Id &&
-                    output.OutputKey ==
-                        descriptor.OutputKey &&
-                    output.ArtifactVersionId !=
-                        null
-                orderby
-                    materialization
-                        .CollectionVersionNumber
-                        descending
-                select (Guid?)output.ArtifactId
-            )
-            .FirstOrDefaultAsync(
-                cancellationToken);
+        var requirementId = requirement?.Id;
+        return await (from output in _db.ArtimationEvidenceOutputs
+            join materialization in _db.ArtimationEvidenceMaterializations on output.MaterializationId equals materialization.Id
+            where (origin.HasValue ? materialization.OriginArtifactId == origin && materialization.AssessmentId == assessment :
+                materialization.AssessmentArtifactRequirementId == requirementId) && output.OutputKey == descriptor.OutputKey && output.ArtifactVersionId != null
+            orderby materialization.CollectionVersionNumber descending select (Guid?)output.ArtifactId).FirstOrDefaultAsync(ct);
     }
-
     private async Task<
         (ArtimationEvidenceMaterialization Materialization,
          ArtimationEvidenceOutput Output)>
@@ -1293,7 +1203,7 @@ public sealed partial class
                 materialization.CompletedAtUtc,
                 materialization.ConcurrencyToken,
                 outputStates,
-                mappings);
+                mappings) { OriginArtifactId = materialization.OriginArtifactId };
     }
 
     private async Task<ArtimationEvidenceOutputState>

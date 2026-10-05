@@ -69,8 +69,8 @@ public sealed record ArtimationEvidenceMaterializationState(
     Guid ExecutionId,
     Guid CorrelationId,
     Guid TargetOrganizationId,
-    Guid AssessmentId,
-    Guid AssessmentArtifactRequirementId,
+    Guid? AssessmentId,
+    Guid? AssessmentArtifactRequirementId,
     Guid ArtifactDefinitionId,
     Guid ArtifactDefinitionVersionId,
     Guid ArtimationDefinitionId,
@@ -96,7 +96,10 @@ public sealed record ArtimationEvidenceMaterializationState(
     IReadOnlyList<
         ArtimationEvidenceOutputState> Outputs,
     IReadOnlyList<
-        ArtimationEvidenceMappingState> Mappings);
+        ArtimationEvidenceMappingState> Mappings)
+{
+    public Guid? OriginArtifactId { get; init; }
+}
 
 public sealed class ArtimationEvidenceTenantException
     : Exception

@@ -18,22 +18,27 @@ internal sealed class ArtimationSucceededEvidenceAuthority : IAsyncDisposable
     private readonly ArtimationStoredActorAuthorityLease _actor;
     internal ArtimationJob Job { get; }
     internal TenantDbContext Db { get; }
+    internal Guid? OriginArtifactId { get; }
     internal Guid Target => Job.TargetOrganizationId;
     internal ActiveSecurityContext Context => _actor.Context;
-    private ArtimationSucceededEvidenceAuthority(TenantDbContext db, ArtimationJob job, ArtimationStoredActorAuthorityLease actor)
-    { Db = db; Job = job; _actor = actor; }
+    private ArtimationSucceededEvidenceAuthority(TenantDbContext db, ArtimationJob job, ArtimationStoredActorAuthorityLease actor, Guid? origin)
+    { Db = db; Job = job; _actor = actor; OriginArtifactId = origin; }
     internal static async Task<ArtimationSucceededEvidenceAuthority> AcquireAsync(TenantDbContext db, Guid target, Guid job,
         ArtimationStoredActorAuthority actors, CancellationToken ct)
     {
         var selected = await RequireJobAsync(db, target, job, ct);
+        var origin = await ArtifactArtimationOriginAuthority.RequireAsync(db, target, selected.ExecutionBinding.ArtifactDefinitionId, selected.ExecutionBinding.AssessmentId, ct);
         var actor = await actors.AcquireEvidenceActorAsync(db, selected, ct);
-        return new(db, selected, actor);
+        return new(db, selected, actor, origin);
     }
     internal async Task RequireForCommitAsync(CancellationToken ct)
     {
         var current = await RequireJobAsync(Db, Target, Job.Id, ct);
         if (current.ExecutionBindingId != Job.ExecutionBindingId || current.ExecutionBinding.BindingFingerprint != Job.ExecutionBinding.BindingFingerprint ||
             current.Attempts.Single().Id != Job.Attempts.Single().Id) throw Invalid();
+        var origin = await ArtifactArtimationOriginAuthority.RequireAsync(Db, Target, current.ExecutionBinding.ArtifactDefinitionId,
+            current.ExecutionBinding.AssessmentId, ct, fence: Db.Database.CurrentTransaction is not null);
+        if (origin != OriginArtifactId) throw Invalid();
         await _actor.RequireForCommitAsync(ct);
     }
     internal static async Task<ArtimationJob> RequireJobAsync(TenantDbContext db, Guid target, Guid jobId, CancellationToken ct)
@@ -44,10 +49,12 @@ internal sealed class ArtimationSucceededEvidenceAuthority : IAsyncDisposable
         var attempts = job.Attempts.Where(value => value.State == ArtimationAttemptStates.Succeeded).ToArray();
         if (target == Guid.Empty || job.State != ArtimationJobStates.Succeeded || !job.CompletedAtUtc.HasValue || job.CancellationRequestedAtUtc.HasValue ||
             binding.TargetOrganizationId != target || binding.Id != job.ExecutionBindingId || binding.ExecutionId != job.ExecutionId ||
-            binding.CorrelationId != job.CorrelationId || !binding.RequestedByUserId.HasValue || !binding.AssessmentId.HasValue ||
+            binding.CorrelationId != job.CorrelationId || !binding.RequestedByUserId.HasValue ||
             binding.BindingFingerprint != ArtimationExecutionBindingFingerprint.Compute(binding) || attempts.Length != 1 ||
             !attempts[0].CompletedAtUtc.HasValue || attempts[0].JobId != job.Id || attempts[0].RunnerInstanceId == Guid.Empty ||
             !attempts[0].WorkloadBindingId.HasValue || string.IsNullOrWhiteSpace(attempts[0].WorkloadIdentityFingerprint)) throw Invalid();
+        var origin = await ArtifactArtimationOriginAuthority.RequireAsync(db, target, binding.ArtifactDefinitionId, binding.AssessmentId, ct);
+        if (!binding.AssessmentId.HasValue && !origin.HasValue) throw Invalid();
         // Failed older attempts remain history; only the one successful original attempt is eligible.
         job.Attempts = attempts.ToList();
         return job;

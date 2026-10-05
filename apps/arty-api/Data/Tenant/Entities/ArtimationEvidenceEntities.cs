@@ -33,9 +33,11 @@ public sealed class ArtimationEvidenceMaterialization
 
     public Guid? AccessGrantId { get; set; }
 
-    public Guid AssessmentId { get; set; }
+    public Guid? AssessmentId { get; set; }
 
-    public Guid AssessmentArtifactRequirementId
+    public Guid? OriginArtifactId { get; set; }
+
+    public Guid? AssessmentArtifactRequirementId
     {
         get;
         set;
@@ -162,7 +164,7 @@ public sealed class ArtimationEvidenceMaterialization
         ExecutionBinding { get; set; } =
             null!;
 
-    public AssessmentArtifactRequirement
+    public AssessmentArtifactRequirement?
         AssessmentArtifactRequirement
         {
             get;

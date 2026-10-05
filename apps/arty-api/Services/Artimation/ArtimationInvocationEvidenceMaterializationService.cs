@@ -1,3 +1,4 @@
+using Arty.Api.Data.Tenant.Entities;
 using System.Text.Json;
 using Arty.Api.Data.Tenant;
 using Arty.Api.Data.Tenant.Artifacts;
@@ -67,7 +68,7 @@ public sealed class ArtimationInvocationEvidenceMaterializationService
         Guid[] jobs;
         await using (var tenant = await _tenants.OpenAsync(target, token))
         {
-            jobs = await tenant.Db.ArtimationJobs.AsNoTracking().Where(x => x.TargetOrganizationId == target && x.State == ArtimationJobStates.Succeeded && x.ExecutionBinding.AssessmentId.HasValue &&
+            jobs = await tenant.Db.ArtimationJobs.AsNoTracking().Where(x => x.TargetOrganizationId == target && x.State == ArtimationJobStates.Succeeded && (x.ExecutionBinding.AssessmentId.HasValue || tenant.Db.Set<ArtifactArtimationOrigin>().Any(o => o.TargetOrganizationId == target && o.ArtifactDefinitionId == x.ExecutionBinding.ArtifactDefinitionId)) &&
                 !tenant.Db.ArtimationEvidenceMaterializations.Any(m => m.JobId == x.Id && m.State == ArtimationEvidenceMaterializationStates.Quarantined) &&
                 tenant.Db.ArtimationActionInvocations.Any(i => i.JobId == x.Id && i.State == ArtimationInvocationStates.Succeeded &&
                     (i.ActionType == "script.powershell" || i.ActionType == "browser.screenshot" || i.ActionType == "browser.download" || i.ActionType == "browser.extract-table")))

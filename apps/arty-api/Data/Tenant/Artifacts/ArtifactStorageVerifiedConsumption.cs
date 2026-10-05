@@ -66,7 +66,9 @@ internal sealed class ArtifactStorageVerifiedConsumption
         var file = db.ArtifactFiles.Local.SingleOrDefault(x => x.ArtifactVersionId == version.Id) ?? throw Invalid();
         if (!ReferenceEquals(db, Authority.Db) || reservation.Id != Identity.ReservationId || reservation.ArtifactVersionId != _versionId ||
             materialization.JobId != Authority.Job.Id || materialization.AttemptId != Authority.Job.Attempts.Single().Id ||
-            materialization.TargetOrganizationId != Identity.Target || output.MaterializationId != _materializationId || output.ArtifactId != _artifactId ||
+            materialization.TargetOrganizationId != Identity.Target || materialization.ExecutionBindingId != Authority.Job.ExecutionBindingId ||
+            materialization.AssessmentId != Authority.Job.ExecutionBinding.AssessmentId || materialization.OriginArtifactId != Authority.OriginArtifactId ||
+            output.IsPrimary && materialization.OriginArtifactId.HasValue && output.ArtifactId != materialization.OriginArtifactId || output.MaterializationId != _materializationId || output.ArtifactId != _artifactId ||
             output.ArtifactVersionId != _versionId || !output.CompletedAtUtc.HasValue || db.Entry(version).State != EntityState.Added ||
             version.ArtifactId != _artifactId || version.FileName != output.FileName || version.ContentType != output.ContentType ||
             version.StorageObjectKey != Identity.ObjectKey || version.ObjectVersion != Receipt.Object.ObjectVersionId ||

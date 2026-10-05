@@ -39,3 +39,17 @@ it('rejects mismatched evidence Job and automation versions', async () => {
   get.mockResolvedValue({ data: { artifactDefinitionId: 'artifact', artifactDefinitionVersionId: 'foreign', recipeVersionId: 'recipe', artifactFingerprint: 'seal' } })
   await expect(readExecutionAutomation('target', 'artifact', 'av', new AbortController().signal)).rejects.toThrow('version')
 })
+it('reads absence as no recorded materialization and validates Organization Artifact evidence scope', async () => {
+  const get = vi.spyOn(apiClient, 'get').mockResolvedValue({ data: null })
+  const signal = new AbortController().signal
+  await expect(readRunEvidence('target', 'job', signal)).resolves.toBeNull()
+  const data = { targetOrganizationId: 'target', jobId: 'job', assessmentId: null, originArtifactId: 'artifact', materializationId: 'receipt', state: 'Quarantined',
+    outputCount: 1, completedOutputCount: 1, outputs: [{ outputId: 'output', artifactId: 'artifact', artifactVersionId: 'version', isPrimary: true }] }
+  get.mockResolvedValue({ data })
+  await expect(readRunEvidence('target', 'job', signal, { assessmentId: null, originArtifactId: 'artifact' })).resolves.toEqual(data)
+  await expect(readRunEvidence('target', 'job', signal, { assessmentId: null, originArtifactId: 'foreign' })).rejects.toThrow('scope')
+  get.mockResolvedValue({ data: { ...data, outputs: [{ ...data.outputs[0], artifactId: 'foreign' }] } })
+  await expect(readRunEvidence('target', 'job', signal)).rejects.toThrow('identity')
+  get.mockResolvedValue({ data: { ...data, outputCount: 2 } })
+  await expect(readRunEvidence('target', 'job', signal)).rejects.toThrow('identity')
+})

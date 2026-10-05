@@ -92,6 +92,8 @@ public partial class TenantDbContext
                     .IsModified ||
                 entry.Property(x => x.AccessGrantId)
                     .IsModified ||
+                entry.Property(x => x.OriginArtifactId)
+                    .IsModified ||
                 entry.Property(x => x.AssessmentId)
                     .IsModified ||
                 entry.Property(

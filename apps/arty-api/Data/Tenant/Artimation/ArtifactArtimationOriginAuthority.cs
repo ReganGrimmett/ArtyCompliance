@@ -19,7 +19,7 @@ internal static class ArtifactArtimationOriginAuthority
         if (origin is null) return null; // Historical shared Definition executions retain their Assessment contract.
         if (origin.TargetOrganizationId != target || !await db.Artifacts.AsNoTracking().AnyAsync(x => x.Id == origin.ArtifactId &&
             x.OwnerOrganizationId == target && x.OwnershipKind == "Organization" && !x.IsDeleted && !x.IsArchived &&
-            x.CollectionMethod == "Automatic", ct)) throw Invalid();
+            x.CollectionMethod == "Automatic" && (!x.AssessmentId.HasValue || x.AssessmentId == assessment), ct)) throw Invalid();
         if (!await db.ArtifactDefinitions.AsNoTracking().AnyAsync(x => x.Id == definition && x.SourceType == "Customer" &&
             x.SourceOrganizationId == target && x.Key == "artifact." + origin.ArtifactId.ToString("N") + ".automation", ct)) throw Invalid();
         if (assessment.HasValue && await db.AssessmentArtifactRequirements.AsNoTracking().AnyAsync(x => x.AssessmentId == assessment &&

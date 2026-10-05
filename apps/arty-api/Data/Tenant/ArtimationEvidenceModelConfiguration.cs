@@ -14,7 +14,11 @@ internal static class ArtimationEvidenceModelConfiguration
                 entity =>
                 {
                     entity.ToTable(
-                        "artimation_evidence_materializations");
+                        "artimation_evidence_materializations", table => table.HasCheckConstraint(
+                            "CK_artimation_evidence_scope",
+                            "(\"AssessmentId\" IS NOT NULL AND \"AssessmentArtifactRequirementId\" IS NOT NULL) OR (\"AssessmentId\" IS NULL AND \"AssessmentArtifactRequirementId\" IS NULL AND \"OriginArtifactId\" IS NOT NULL)"));
+                    entity.HasIndex(x => new { x.OriginArtifactId, x.CollectionVersionNumber }).IsUnique();
+                    entity.HasOne<Artifact>().WithMany().HasForeignKey(x => x.OriginArtifactId).OnDelete(DeleteBehavior.Restrict);
 
                     entity.HasKey(x => x.Id);
 

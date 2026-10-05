@@ -24,7 +24,16 @@ public sealed partial class ArtimationEvidenceMaterializationTenantService
         var observed = await _db.ArtifactStorageAdmissionReservations.AsNoTracking().SingleAsync(x =>
             x.TargetOrganizationId == authority.Target && x.InvocationOutputStageId == stageId, ct);
         var reservation = await quota.LoadForSettlementAsync(scope, observed.Id, observed.ConcurrencyToken, ct);
-        var artifact = await _db.Artifacts.SingleAsync(x => x.Id == output.ArtifactId && x.AssessmentId == materialization.AssessmentId && !x.IsDeleted, ct);
+        var bindingOrigin = await ArtifactArtimationOriginAuthority.RequireAsync(_db, authority.Target,
+            authority.Job.ExecutionBinding.ArtifactDefinitionId, materialization.AssessmentId, ct, fence: true);
+        if (bindingOrigin != materialization.OriginArtifactId || materialization.AssessmentId != authority.Job.ExecutionBinding.AssessmentId)
+            throw ArtimationSucceededEvidenceAuthority.Invalid();
+        if (_db.Database.IsRelational())
+            await _db.Database.ExecuteSqlRawAsync("SELECT 1 FROM artifacts WHERE \"Id\" = {0} FOR UPDATE", [output.ArtifactId], ct);
+        var artifact = await _db.Artifacts.SingleAsync(x => x.Id == output.ArtifactId && !x.IsDeleted && !x.IsArchived, ct);
+        if (artifact.OwnerOrganizationId != authority.Target || artifact.OwnershipKind != "Organization" ||
+            (output.IsPrimary && bindingOrigin.HasValue ? artifact.Id != bindingOrigin || artifact.AssessmentId.HasValue && artifact.AssessmentId != materialization.AssessmentId :
+                artifact.AssessmentId != materialization.AssessmentId)) throw ArtimationSucceededEvidenceAuthority.Invalid();
         var latest = await _db.ArtifactVersions.Where(x => x.ArtifactId == artifact.Id).MaxAsync(x => (int?)x.VersionNumber, ct) ?? 0;
         var now = ArtimationInvocationOutputRules.Microseconds(DateTime.UtcNow);
         var version = new ArtifactVersion { ArtifactId = artifact.Id, VersionNumber = checked(latest + 1),
@@ -60,13 +69,19 @@ public sealed partial class ArtimationEvidenceMaterializationTenantService
         ArtimationEvidenceMaterialization materialization, Artifact artifact, DateTime now, CancellationToken ct)
     {
         if (artifact.OwnerOrganizationId is { } owner && owner != authority.Target || artifact.OwnershipKind != "Organization" ||
-            artifact.AssessmentId != materialization.AssessmentId) throw ArtimationSucceededEvidenceAuthority.Invalid();
+            (artifact.Id != materialization.OriginArtifactId && artifact.AssessmentId != materialization.AssessmentId)) throw ArtimationSucceededEvidenceAuthority.Invalid();
+        if (!materialization.AssessmentId.HasValue)
+        {
+            if (!materialization.OriginArtifactId.HasValue || artifact.AssessmentId.HasValue) throw ArtimationSucceededEvidenceAuthority.Invalid();
+            return; // Organization evidence never manufactures Assessment/objective associations.
+        }
+        var assessmentId = materialization.AssessmentId.Value;
         var binding = authority.Job.ExecutionBinding;
         var association = await _db.AssessmentArtifactAssociations.SingleOrDefaultAsync(x =>
             x.AssessmentId == materialization.AssessmentId && x.ArtifactId == artifact.Id, ct);
         if (association is null)
         {
-            association = new AssessmentArtifactAssociation { AssessmentId = materialization.AssessmentId,
+            association = new AssessmentArtifactAssociation { AssessmentId = assessmentId,
                 ArtifactId = artifact.Id, ArtifactOwnerOrganizationId = authority.Target, OwnershipKindSnapshot = "Organization",
                 ArtifactNameSnapshot = artifact.Name, RelationshipType = "AssessmentEvidence", IsActive = true,
                 LinkReason = "Automatic Artimation evidence collection", LinkedByUserId = binding.RequestedByUserId!.Value,
@@ -89,7 +104,7 @@ public sealed partial class ArtimationEvidenceMaterializationTenantService
             if (await _db.AssessmentObjectiveArtifactAssociations.AnyAsync(x => x.AssessmentArtifactAssociationId == association.Id &&
                 x.AssessmentFrameworkNodeId == node.Id, ct)) continue;
             _db.AssessmentObjectiveArtifactAssociations.Add(new() { AssessmentArtifactAssociationId = association.Id,
-                AssessmentId = materialization.AssessmentId, AssessmentFrameworkNodeId = node.Id,
+                AssessmentId = assessmentId, AssessmentFrameworkNodeId = node.Id,
                 ParentRequirementNodeId = node.ParentAssessmentNodeId, ObjectiveCodeSnapshot = mapping.CodeSnapshot,
                 CreatedByUserId = binding.RequestedByUserId!.Value, ActorOrganizationId = binding.ActorOrganizationId,
                 AccessPath = binding.AccessPath, Designation = binding.Designation, AccessGrantId = binding.AccessGrantId, CreatedAtUtc = now });

@@ -165,7 +165,7 @@ public static class ArtimationJobEndpoints
                                     organizationId,
                                     jobId,
                                     actor,
-                                    cancellationToken, current.AssessmentId));
+                                    cancellationToken, current.AssessmentId, includeArtifactOrigin: current.HasPermission(ArtyPermissions.Artifact.View) || current.HasPermission(ArtyPermissions.Artimation.Evidence.View)));
                         }))
             .RequirePermission(
                 ArtyPermissions.Artimation.Runs.View);

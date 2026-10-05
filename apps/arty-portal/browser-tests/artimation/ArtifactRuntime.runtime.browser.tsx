@@ -30,7 +30,7 @@ it('shows actual technical success separately from absent evidence and fits narr
   transport.get.mockResolvedValue({ data: { ...empty, runs: { ...empty.runs, totalCount: 1, items: [run] } } }); await render()
   await expect.element(page.getByRole('table', { name: 'Artifact automation recent runs' })).toBeVisible()
   await expect.element(page.getByText('No materialization recorded')).toBeVisible(); await expect.element(page.getByText('6s', { exact: true })).toBeVisible()
-  expect(document.querySelector('a[href="/compliance/artimation/runs/run-one"]')).not.toBeNull()
+  await expect.element(page.getByRole('button', { name: 'View execution execution-one' })).toBeVisible()
   for (const width of [1366, 1920, 2560, 900, 390]) { await act(async () => { await page.viewport(width, 900); await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))) }); expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width + 1) }
 })
 it('performs no history request without Run viewing permission', async () => {

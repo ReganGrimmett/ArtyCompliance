@@ -1392,6 +1392,7 @@ const [
                 publication={
                   publication
                 }
+                focusedEvidenceVersionId={searchParams.get('versionId')}
               />
             )}
           </>

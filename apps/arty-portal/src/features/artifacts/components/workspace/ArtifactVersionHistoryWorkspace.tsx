@@ -37,6 +37,7 @@ import type {
 
 type Props = {
   organizationId: string
+  focusedEvidenceVersionId?: string | null
   artifact:
     OrganizationArtifactLibraryItem
   publication:
@@ -120,9 +121,10 @@ function formatBytes(
   )} ${units[unit]}`
 }
 
-export default function ArtifactVersionHistoryWorkspace(
-  props: Props,
-) {
+export default function ArtifactVersionHistoryWorkspace(props: Props) {
+  return <VersionHistory key={`${props.organizationId}:${props.artifact.artifactId}`} {...props} />
+}
+function VersionHistory(props: Props) {
   const [
     revisions,
     setRevisions,
@@ -143,7 +145,7 @@ export default function ArtifactVersionHistoryWorkspace(
     loading,
     setLoading,
   ] =
-    useState(false)
+    useState(true)
 
   const [
     error,
@@ -190,6 +192,8 @@ export default function ArtifactVersionHistoryWorkspace(
           setRevisions(
             publicationRows,
           )
+
+          if (!Array.isArray(evidenceRows) || evidenceRows.some(row => row.artifactId !== props.artifact.artifactId)) throw new Error('Unexpected Artifact evidence version scope.')
 
           setEvidenceVersions(
             evidenceRows,
@@ -252,6 +256,8 @@ export default function ArtifactVersionHistoryWorkspace(
       load,
     ],
   )
+
+  const selectedEvidence = evidenceVersions.find(version => version.versionId === props.focusedEvidenceVersionId)
 
   return (
     <Stack
@@ -376,6 +382,10 @@ export default function ArtifactVersionHistoryWorkspace(
         </Stack>
       </Paper>
 
+      {!loading && !error && props.focusedEvidenceVersionId && <Alert severity={selectedEvidence ? 'info' : 'warning'}>
+        {selectedEvidence ? `Selected collection evidence: v${selectedEvidence.versionNumber} · ${selectedEvidence.storageState}` : 'The requested evidence version could not be verified for this Artifact.'}
+        {selectedEvidence && <Button color="inherit" onClick={() => document.getElementById(`artifact-evidence-${selectedEvidence.versionId}`)?.scrollIntoView({ block: 'center' })}>Show collection version</Button>}
+      </Alert>}
       {error && (
         <Alert severity="error">
           {error}
@@ -722,6 +732,9 @@ export default function ArtifactVersionHistoryWorkspace(
                       key={
                         version.versionId
                       }
+                      id={`artifact-evidence-${version.versionId}`}
+                      selected={version.versionId === props.focusedEvidenceVersionId}
+                      aria-label={`Evidence version ${version.versionNumber}`}
                       hover
                     >
                       <TableCell>

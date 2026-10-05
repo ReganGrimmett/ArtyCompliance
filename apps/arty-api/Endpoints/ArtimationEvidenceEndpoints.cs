@@ -49,11 +49,11 @@ public static class ArtimationEvidenceEndpoints
                     storage);
 
             var result =
-                await service.GetByJobAsync(
+                await service.GetOptionalByJobAsync(
                     organizationId,
                     jobId, cancellationToken, current!.AssessmentId);
 
-            return Results.Ok(result);
+            return result is null ? Results.Text("null", contentType: "application/json", statusCode: 200) : Results.Ok(result);
         }
         catch (UnauthorizedAccessException) { return Results.Problem(statusCode: 403, title: "artimation.evidence.forbidden"); }
         catch (

@@ -416,7 +416,7 @@ public sealed class ArtimationJobTenantService
             Guid jobId,
             ArtimationActorContext actor,
             CancellationToken cancellationToken = default,
-            Guid? assessmentScopeId = null)
+            Guid? assessmentScopeId = null, bool includeArtifactOrigin = false)
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(actor);
@@ -436,15 +436,15 @@ public sealed class ArtimationJobTenantService
                             targetOrganizationId && (!assessmentScopeId.HasValue || value.AssessmentId == assessmentScopeId),
                     cancellationToken);
 
-        return
-            job is null
-                ? throw new ArtimationJobTenantException(
-                    StatusCodes.Status404NotFound,
-                    "artimation.job.not_found",
-                    "Artimation job was not found.")
-                : State(job);
+        if (job is null) throw new ArtimationJobTenantException(StatusCodes.Status404NotFound, "artimation.job.not_found", "Artimation job was not found.");
+        var state = State(job);
+        if (!includeArtifactOrigin) return state;
+        var origin = await (from o in db.Set<ArtifactArtimationOrigin>().AsNoTracking()
+            join b in db.ArtimationExecutionBindings.AsNoTracking() on o.ArtifactDefinitionId equals b.ArtifactDefinitionId
+            where b.Id == job.ExecutionBindingId && b.TargetOrganizationId == targetOrganizationId && o.TargetOrganizationId == targetOrganizationId
+            select (Guid?)o.ArtifactId).SingleOrDefaultAsync(cancellationToken);
+        return state with { OriginArtifactId = origin };
     }
-
     public async Task<ArtimationJobState>
         CancelAsync(
             TenantDbContext db,

@@ -37,11 +37,11 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
                 var version=await db.ArtifactVersions.AsNoTracking().Include(x=>x.Files).SingleAsync(x=>x.Id==firstPrimary.ArtifactVersionId,ct);
                 // A prior finalized preparation snapshot is persisted using the canonical
                 // entities. This tests exact historical retention, not package publication policy.
-                var package=new ArtifactEvidencePackage{AssessmentId=first.AssessmentId,TargetOrganizationId=f.Source.Target,
+                var package=new ArtifactEvidencePackage{AssessmentId=first.AssessmentId!.Value,TargetOrganizationId=f.Source.Target,
                     Name="Historical collection snapshot",VersionNumber=1,CreatedByUserId=f.Source.UserId,ActorOrganizationId=f.Source.ActorOrganizationId,
                     AccessPath="ProviderDelegated",Designation="Consultant",AccessGrantId=f.Source.AccessGrantId};
                 db.ArtifactEvidencePackages.Add(package);db.SaveChanges();packageId=package.Id;
-                db.ArtifactEvidencePackageBindings.Add(new(){ArtifactEvidencePackageId=package.Id,AssessmentId=first.AssessmentId,
+                db.ArtifactEvidencePackageBindings.Add(new(){ArtifactEvidencePackageId=package.Id,AssessmentId=first.AssessmentId!.Value,
                     ArtifactId=version.ArtifactId,ArtifactVersionId=version.Id,ArtifactOwnerOrganizationId=f.Source.Target,
                     ArtifactDefinitionId=f.Source.ArtifactId,ArtifactDefinitionVersionId=f.Source.ArtifactVersionId,
                     ArtifactNameSnapshot="Historical collection",ArtifactVersionNumberSnapshot=version.VersionNumber,Sha256HashSnapshot=version.Sha256Hash,

@@ -8371,10 +8371,10 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<Guid>("ArtimationVersionId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("AssessmentArtifactRequirementId")
+                    b.Property<Guid?>("AssessmentArtifactRequirementId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("AssessmentId")
+                    b.Property<Guid?>("AssessmentId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("AttemptId")
@@ -8458,6 +8458,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
+                    b.Property<Guid?>("OriginArtifactId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("OutputCount")
                         .HasColumnType("integer");
 
@@ -8534,11 +8537,17 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasIndex("AssessmentArtifactRequirementId", "CollectionVersionNumber")
                         .IsUnique();
 
+                    b.HasIndex("OriginArtifactId", "CollectionVersionNumber")
+                        .IsUnique();
+
                     b.HasIndex("State", "CreatedAtUtc");
 
                     b.HasIndex("TargetOrganizationId", "AssessmentId");
 
-                    b.ToTable("artimation_evidence_materializations", (string)null);
+                    b.ToTable("artimation_evidence_materializations", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_artimation_evidence_scope", "(\"AssessmentId\" IS NOT NULL AND \"AssessmentArtifactRequirementId\" IS NOT NULL) OR (\"AssessmentId\" IS NULL AND \"AssessmentArtifactRequirementId\" IS NULL AND \"OriginArtifactId\" IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationEvidenceOutput", b =>
@@ -19890,8 +19899,7 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasOne("Arty.Api.Data.Tenant.Entities.AssessmentArtifactRequirement", "AssessmentArtifactRequirement")
                         .WithMany()
                         .HasForeignKey("AssessmentArtifactRequirementId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationJobAttempt", "Attempt")
                         .WithMany()
@@ -19910,6 +19918,11 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .HasForeignKey("JobId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Artifact", null)
+                        .WithMany()
+                        .HasForeignKey("OriginArtifactId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("AssessmentArtifactRequirement");
 

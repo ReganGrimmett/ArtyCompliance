@@ -3,7 +3,7 @@ import { Alert, Button, Card, CardContent, Dialog, DialogActions, DialogContent,
 import { Link, useParams } from 'react-router-dom'
 import { useArtySession } from '../../auth/ArtySessionContext'
 import { artyPermissions as P } from '../../auth/permissions'
-import { cancelRun, continueRun, readRun, readRunEvidence, readRuns, type ArtimationRun, type RunAdmission, type RunContinuationBody } from '../../services/api/artimationRuns'
+import { cancelRun, continueRun, readRun, readRunEvidence, readRuns, type ArtimationRun, type RunAdmission, type RunContinuationBody, type RunEvidence } from '../../services/api/artimationRuns'
 import { artimationRoot, artimationSessionStamp, canCollectArtimation } from './artimationWorkspaceModel'
 import { useArtimationRead } from './useArtimationRead'
 import { useAuthoringMutation } from './useAuthoringMutation'
@@ -11,6 +11,7 @@ import { AuthoringReadState } from './ArtimationAuthoringShared'
 import ArtimationCollectAction from './ArtimationCollectAction'
 const terminal = (state: string) => ['Succeeded', 'Failed', 'Cancelled', 'TimedOut'].includes(state)
 const activeRun = (run: ArtimationRun) => !terminal(run.state)
+const evidencePending = (data: { result: RunEvidence | null }) => data.result === null || data.result.completedOutputCount < data.result.outputCount
 const date = (value: string | null) => value ? new Date(value).toLocaleString() : 'Not recorded'
 export default function ArtimationRunsPage() {
   const session = useArtySession(); const stamp = artimationSessionStamp(session)
@@ -38,33 +39,48 @@ export function ArtimationRunDetailPage() {
   if (!stamp || !session.context?.permissions.includes(P.artimationRunsView)) return <Alert severity="info">Run viewing permission is required in the current workspace.</Alert>
   return <RunDetail key={`${stamp}:${runId}`} id={runId} />
 }
-function RunDetail({ id }: { id: string }) {
-  const loader = useCallback((target: string, signal: AbortSignal) => readRun(target, id, signal), [id])
+export function ArtimationArtifactRunDetail({ runId, artifactId, onContinuation }: { runId: string; artifactId: string; onContinuation?: (id: string) => void }) {
+  const session = useArtySession(); const stamp = artimationSessionStamp(session)
+  if (!stamp || !session.context?.permissions.includes(P.artimationRunsView)) return <Alert severity="info">Run viewing permission is required in the current workspace.</Alert>
+  return <RunDetail key={`${stamp}:${runId}:${artifactId}`} id={runId} artifactId={artifactId} onContinuation={onContinuation} />
+}
+function RunDetail({ id, artifactId, onContinuation }: { id: string; artifactId?: string; onContinuation?: (id: string) => void }) {
+  const loader = useCallback(async (target: string, signal: AbortSignal) => {
+    const result = await readRun(target, id, signal)
+    if (artifactId && result.originArtifactId !== artifactId) throw new Error('Unexpected originating Artifact.')
+    return result
+  }, [id, artifactId])
   const read = useArtimationRead(loader, true, id, { intervalMs: 5000, while: activeRun })
-  return <Stack spacing={2}><Button component={Link} to={`${artimationRoot}/runs`}>Back to Runs</Button><AuthoringReadState {...read} />
+  return <Stack spacing={2}>{!artifactId && <Button component={Link} to={`${artimationRoot}/runs`}>Back to Runs</Button>}<AuthoringReadState {...read} />
     {read.data && <><Typography role="status" variant="body2" color="text.secondary">
       {read.error ? 'Live updates unavailable. Showing the last verified run state.' : activeRun(read.data) ? 'Live execution state refreshes automatically every 5 seconds.' : 'Execution settled; automatic refresh stopped.'}
       {read.updatedAt && ` Last verified: ${new Date(read.updatedAt).toLocaleTimeString()}`}
-    </Typography><RunBody key={read.data.id} run={read.data} verified={!read.error} reload={read.reload} /></>}</Stack>
+    </Typography><RunBody key={read.data.id} run={read.data} verified={!read.error} reload={read.reload} onContinuation={onContinuation} /></>}</Stack>
 }
-function RunBody({ run, verified, reload }: { run: ArtimationRun; verified: boolean; reload: () => void }) {
+function RunBody({ run, verified, reload, onContinuation }: { run: ArtimationRun; verified: boolean; reload: () => void; onContinuation?: (id: string) => void }) {
   const session = useArtySession(); const target = session.context!.targetOrganizationId; const permissions = session.context!.permissions
   const [operation, setOperation] = useState<'retry' | 'rerun' | 'cancel' | null>(null)
   const [pending, setPending] = useState<{ operation: 'retry' | 'rerun'; body: RunContinuationBody } | null>(null); const [receipt, setReceipt] = useState<RunAdmission | null>(null)
   const mutation = useAuthoringMutation()
-  const evidenceLoader = useCallback((owner: string, signal: AbortSignal) => readRunEvidence(owner, run.id, signal), [run.id])
-  const evidence = useArtimationRead(evidenceLoader, Boolean(run.assessmentId) && permissions.includes(P.artimationEvidenceView))
+  const evidenceLoader = useCallback(async (owner: string, signal: AbortSignal) => ({ result: await readRunEvidence(owner, run.id, signal,
+    { assessmentId: run.assessmentId, originArtifactId: run.originArtifactId }) }), [run.id, run.assessmentId, run.originArtifactId])
+  const evidenceEligible = Boolean(run.assessmentId || run.originArtifactId) && permissions.includes(P.artimationEvidenceView)
+  const evidence = useArtimationRead(evidenceLoader, evidenceEligible && run.state === 'Succeeded', `${run.id}:${run.state}`, {
+    intervalMs: 5000, while: evidencePending,
+  })
+  const materialization = evidence.data?.result ?? null
   const continuation = canCollectArtimation(permissions)
   const submit = () => void mutation.run(async signal => {
     if (!operation || !verified) return
     if (operation === 'cancel') { const result = await cancelRun(target, run.id, run.concurrencyToken, signal); if (!signal.aborted && (result.cancellationRequested || terminal(result.state))) { setOperation(null); reload() } return }
     const original = pending ?? { operation, body: { expectedConcurrencyToken: run.concurrencyToken, idempotencyKey: crypto.randomUUID() } }; setPending(original)
     const result = await continueRun(target, run, original.operation, original.body, signal)
-    if (!signal.aborted) { setReceipt(result); setPending(null); setOperation(null) }
+    if (!signal.aborted) { setReceipt(result); setPending(null); setOperation(null); onContinuation?.(result.job.id) }
   })
   return <Stack spacing={3}><Card variant="outlined"><CardContent><Stack spacing={2}><Typography variant="h5">{run.runnerType} run · {run.state}</Typography>
     <Typography>{run.cloudEnvironment} · Attempts {run.attemptCount} of {run.maxAttempts} · Timeout {run.timeoutSeconds}s</Typography>
     {([['Run', run.id], ['Execution', run.executionId], ['Correlation', run.correlationId], ['Target Organization', run.targetOrganizationId], ['Assessment', run.assessmentId ?? 'Organization collection'], ['Execution binding', run.executionBindingId]] as const).map(([label, value]) => <Typography key={label} sx={{ overflowWrap: 'anywhere' }}>{label}: {value}</Typography>)}
+    {run.originArtifactId && permissions.includes(P.artifactView) && <Button component={Link} to={`/artifacts/${encodeURIComponent(run.originArtifactId)}?tab=automation`}>Open originating Artifact Automation</Button>}
     <Typography>Queued: {date(run.queuedAtUtc)}</Typography><Typography>Started: {date(run.startedAtUtc)}</Typography><Typography>Completed: {date(run.completedAtUtc)}</Typography>
     {run.nextAttemptAtUtc && <Typography>Next attempt: {date(run.nextAttemptAtUtc)}</Typography>}
     {run.cancellationRequested && <Alert severity="info">Cancellation requested. The persisted state remains {run.state} until the server records settlement.</Alert>}
@@ -77,9 +93,10 @@ function RunBody({ run, verified, reload }: { run: ArtimationRun; verified: bool
     {mutation.message && <Alert severity="warning">The operation outcome could not be verified. Refresh a cancellation request or recover the original continuation; a new execution will not be submitted automatically.</Alert>}
     {receipt && <Alert severity="info">Continuation persisted with state {receipt.job.state}.<Button color="inherit" component={Link} to={`${artimationRoot}/runs/${receipt.job.id}`}>View new run</Button></Alert>}
   </Stack></CardContent></Card>
-  {permissions.includes(P.artimationEvidenceView) && run.assessmentId && <Stack spacing={2}><Typography variant="h6">Evidence materialization</Typography><AuthoringReadState {...evidence} />
-    {evidence.data && evidence.data.assessmentId === run.assessmentId && <><Typography>{evidence.data.state} · {evidence.data.completedOutputCount} of {evidence.data.outputCount} outputs completed</Typography>
-      {evidence.data.outputs.map(output => <Typography key={output.outputId} sx={{ overflowWrap: 'anywhere' }}>{output.outputKey} · {output.kind} · {output.completedAtUtc ? 'Materialized' : 'Pending materialization'}</Typography>)}</>}
+  {evidenceEligible && <Stack spacing={2}><Typography variant="h6">Evidence materialization</Typography><AuthoringReadState {...evidence} />
+    {!evidence.loading && !evidence.error && !materialization && <Typography color="text.secondary">No evidence materialization is recorded for this execution. Technical success alone does not establish accepted evidence.</Typography>}
+    {materialization && materialization.assessmentId === run.assessmentId && (!run.originArtifactId || materialization.originArtifactId === run.originArtifactId) && <><Typography>{materialization.state} · {materialization.completedOutputCount} of {materialization.outputCount} outputs completed</Typography>
+      {materialization.outputs.map(output => <Typography key={output.outputId} sx={{ overflowWrap: 'anywhere' }}>{output.outputKey} · {output.kind} · {output.completedAtUtc ? 'Materialized' : 'Pending materialization'}{output.artifactVersionId && permissions.includes(P.artifactView) && <Button component={Link} to={`/artifacts/${encodeURIComponent(output.artifactId)}?tab=versions&versionId=${encodeURIComponent(output.artifactVersionId)}`} aria-label={`View evidence version ${output.artifactVersionId}`}>View Artifact version</Button>}</Typography>)}</>}
     {evidence.error && <Typography color="text.secondary">No evidence materialization could be verified for this run. Technical success alone does not establish accepted evidence.</Typography>}</Stack>}
   <Dialog open={operation !== null} onClose={() => !mutation.busy && setOperation(null)} fullWidth maxWidth="sm"><DialogTitle>{operation === 'cancel' ? 'Request cancellation?' : pending ? 'Recover original continuation?' : operation === 'retry' ? 'Retry this run?' : 'Re-run this collection?'}</DialogTitle>
     <DialogContent><Typography>{operation === 'cancel' ? 'Cancellation is requested against the current server version. Late completion remains governed by server settlement.' : 'Admission revalidates the original Target, source and Connection authority. A new execution is queued with its own immutable identity.'}</Typography></DialogContent>
