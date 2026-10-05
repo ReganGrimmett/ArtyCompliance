@@ -77,6 +77,21 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After GUI acceptance passes, stop for explicit user confirmation before resuming M. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Authoritative Artifact Dashboard Batch — 5 October 2026
+
+Step241K/L — approved published/active dashboard hierarchy and exact scoped runtime summaries — VALIDATED AND PUSHED. J/K/L remain REOPENED; six-state visual and privileged real execution/evidence acceptance remain unfinished. M is held at the mandatory user GUI confirmation gate.
+
+Branch: feature/tenant-foundation
+Functional commit: 17d1fe156e03b087ca1dbadecab76cba70ce87ef (exact origin identity verified).
+Working tree: prior M dependency/security/acceptance, breadcrumb and unrelated browser repairs remain preserved outside this batch.
+
+Published Artifact Automation now renders the approved dashboard card/action hierarchy and contextual Recent Runs. A published binding alone shows Ready to Collect, never fabricated active collection. Actual active runs/Schedules establish Active; archived resources cannot admit collection. Full-stream server summaries provide last technical success, persisted next dispatch occurrence and the exact materialized primary Evidence Version with its actual quarantine/lifecycle and freshness-policy dates, independently of history pagination. Immutable origin, Target/resource authority and separate Evidence viewing permission remain enforced. Admission/recovery refreshes the scoped snapshot automatically; active reads remain sequential and abort on context change. No entity/model change or migration.
+
+Validation: affected API66/66; explicitly enabled actual PostgreSQL3/3 (immutable origin, persisted Schedule cursor/pause and verified output-to-primary-version summary); client5/5; stable affected Chromium42/42; final TypeScript/lint, production portal build, model-drift assertion and git diff --check passed. Narrow timestamp/name/contrast repairs reran affected checks. Browser dependency preoptimization prevents the observed dependency-reload hook failure. No full API/Application regression was started. Main bundle2,454.09kB/shared Run Detail import advisories remain release observations.
+
+Actual signed-in API/PostgreSQL/Vite/Chromium verifies published readiness, true no-run/no-evidence states and in-place configuration, with no settled console/network failures or overflow at1366/1920/2560/1024/390 widths. Actual focused dashboard/history WCAG audit reports zero violations. Local ignored screenshots: .arty-work/step241K-artifact-dashboard-<width>-live.png and .arty-work/step241K-artifact-dashboard-details-live.png. The active/evidence state passes actual PostgreSQL fixtures and component Chromium; it has not yet run under the signed-in development identity. Connection/Script test-access authorization remains pending; no IAM or identity-provider changes were made.
+
+Exact next objective: complete remaining six-state designer/validation/review visual fidelity, global operational oversight and canonical deep links, then full real GUI acceptance including protected lifecycle, execution/evidence and stale-context behavior. After all automated real GUI acceptance passes, STOP for explicit user confirmation before M. Do not begin Step242.
 ## Latest Artifact-context Operational Integration — 5 October 2026
 
 Step241K/L — contextual canonical Connections, immutable Artifact Schedules and collection detail — VALIDATED AND PUSHED. J/K/L remain REOPENED; real privileged execution/evidence and six-state visual acceptance are unfinished. M remains held at the mandatory user GUI confirmation gate.
