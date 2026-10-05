@@ -61,6 +61,23 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step241I — operational workspace inventories and Assessment scope protection — VALIDATED AND PUSHED.
+
+Branch:feature/tenant-foundation
+Functional commit:e6c6e37e61ecb7d89daa3ddb1cf8f4ec2a8960d3 (exact origin HEAD verified)
+Working tree:clean after functional push; this checkpoint records the batch.
+
+- Add paged/filterable/sortable direct-owner Script metadata and Target/Assessment Run inventories. Preserve established lifecycle and run operations. Propagate server-derived active Assessment scope into legacy job list/detail, raw-binding creation and cancellation; cross-scope requests fail before mutation.
+- Add direct owner-administrator Runner registry reads limited to the authorized Organization/Provider scope. Actual enabled workload enrollment is projected without identity credentials or global infrastructure exposure; existing enrollment/disable governance remains authoritative.
+- Settings resolve actual registered scheduler options, runtime action descriptors and persisted Target applicability policy. Missing optional policy remains explicit; existing policy mutations retain their established governance.
+- Aggregate actual Artimation, Schedule, Run transition and automation-definition audit records with bounded paging/filtering. Include unpublished drafts, exclude foreign Customer source roots, honor Assessment context and expose only scalar identity/type/time metadata. No arbitrary payload, script content, variables or paths.
+
+Validation:affected compilation passes; ten new operational/scope cases pass across initial and targeted audit-repair runs; related job/runner/workspace123/123 passes; explicit migrated PostgreSQL final1/1 passes including native draft jsonb, union audit queries, actual run/script/settings/registry reads and negative legacy Assessment scope paths without mutation. Final cohorts have zero failures/skips. No model change or migration; actual tenant model remains aligned. Review/diff checks and exact push verification pass. No full API/Application regression started.
+
+Exact next objective:Step241I affected-surface completion gate covering canonical workspace, owner/granular/Target security and changed job behavior; retain already-green PostgreSQL evidence for unchanged code. Then Step241J navigation/shell. Step241I and Step241 remain IN PROGRESS until the gate passes. Continue I-M; do not begin Step242.
+
+## Prior Validated Batch — 4 October 2026
+
 Step241I — governed automation draft/lifecycle integration — VALIDATED AND PUSHED.
 
 Branch:feature/tenant-foundation
