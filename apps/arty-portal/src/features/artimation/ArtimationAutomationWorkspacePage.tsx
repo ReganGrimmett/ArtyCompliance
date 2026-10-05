@@ -1,3 +1,4 @@
+import ArtimationCollectAction from './ArtimationCollectAction'
 import { Link } from 'react-router-dom'
 import { artimationRoot } from './artimationWorkspaceModel'
 import { useCallback, useState } from 'react'
@@ -24,6 +25,7 @@ export default function ArtimationAutomationWorkspacePage() {
       <Typography variant="h6" component={Link} to={`${artimationRoot}/automations/${item.artifactDefinitionId}/versions/${item.artifactDefinitionVersionId}`}>{item.name}</Typography>
       <Typography color="text.secondary">{item.key} · {item.sourceType} · {item.status} · Version {item.versionNumber}</Typography>
       <Typography variant="body2" sx={{ mt: 1, overflowWrap: 'anywhere' }}>Recipe version: {item.recipeVersionId}</Typography>
+      <ArtimationCollectAction definitionId={item.artifactDefinitionId} versionId={item.artifactDefinitionVersionId} label="Collect Now" disabled={item.status !== 'Published'} />
       {item.canConfigure && <Button component={Link} to={`${artimationRoot}/automations/drafts/${item.artifactDefinitionId}`}>Edit owned draft</Button>}
     </CardContent></Card>)}
     <Stack direction="row" sx={{ gap: 2, alignItems: 'center' }}>

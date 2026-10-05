@@ -2,6 +2,7 @@ using Arty.Api.Authorization;
 using Arty.Api.Data.Tenant.Artifacts;
 using Arty.Api.Data.Tenant.Artimation;
 using Arty.Api.Services;
+using Arty.Api.Services.Artimation;
 using Arty.Application.Artifacts;
 using Arty.Application.Security;
 
@@ -30,10 +31,13 @@ public static class ArtimationEvidenceEndpoints
         Guid jobId,
         TenantDbContextResolver resolver,
         IArtifactObjectStorage storage,
+        ICurrentSecurityContext security,
         CancellationToken cancellationToken)
     {
         try
         {
+            var current = await security.GetCurrentAsync(cancellationToken);
+            ArtimationWorkspaceAuthority.Require(current, organizationId, ArtyPermissions.Artimation.Evidence.View);
             await using var db =
                 await resolver.CreateAsync(
                     organizationId,
@@ -47,11 +51,11 @@ public static class ArtimationEvidenceEndpoints
             var result =
                 await service.GetByJobAsync(
                     organizationId,
-                    jobId,
-                    cancellationToken);
+                    jobId, cancellationToken, current!.AssessmentId);
 
             return Results.Ok(result);
         }
+        catch (UnauthorizedAccessException) { return Results.Problem(statusCode: 403, title: "artimation.evidence.forbidden"); }
         catch (
             ArtimationEvidenceTenantException
             exception)

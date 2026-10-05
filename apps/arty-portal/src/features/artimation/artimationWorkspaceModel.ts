@@ -29,3 +29,7 @@ export function isArtimationDirectOwner(context: ArtySecurityContext | null) {
 export function canAuthorArtimation(context: ArtySecurityContext | null, permission: string) {
   return isArtimationDirectOwner(context) && Boolean(context?.permissions.includes(permission))
 }
+
+export function canCollectArtimation(permissions: readonly string[] | undefined) {
+  return hasAllPermissions(permissions, [P.artimationCollect, P.artimationAutomationView, P.artimationConnectionView, P.artifactView])
+}

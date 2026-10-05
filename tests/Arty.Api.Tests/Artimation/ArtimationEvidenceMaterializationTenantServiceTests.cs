@@ -497,6 +497,21 @@ public sealed partial class
             exception.Code);
     }
 
+    [Fact]
+    public async Task Get_by_job_preserves_Organization_reads_but_rejects_foreign_active_Assessment()
+    {
+        await using var fixture = await CreateFixtureAsync();
+        var service = fixture.CreateService();
+        var prepared = await service.PrepareAsync(fixture.PrepareCommand());
+        var scoped = await service.GetByJobAsync(prepared.TargetOrganizationId, fixture.Job.Id,
+            assessmentScopeId: prepared.AssessmentId);
+        Assert.Equal(prepared.MaterializationId, scoped.MaterializationId);
+        Assert.Equal(scoped.MaterializationId, (await service.GetByJobAsync(prepared.TargetOrganizationId, fixture.Job.Id)).MaterializationId);
+        var foreign = await Assert.ThrowsAsync<ArtimationEvidenceTenantException>(() =>
+            service.GetByJobAsync(prepared.TargetOrganizationId, fixture.Job.Id, assessmentScopeId: Guid.NewGuid()));
+        Assert.Equal(StatusCodes.Status404NotFound, foreign.StatusCode);
+        Assert.Equal("artimation.evidence.not_found", foreign.Code);
+    }
     private static async Task<
         ArtimationEvidenceMaterializationState>
         CompleteSingleOutputAsync(

@@ -890,7 +890,7 @@ public sealed partial class
         GetByJobAsync(
             Guid targetOrganizationId,
             Guid jobId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default, Guid? assessmentScopeId = null)
     {
         var id =
             await _db
@@ -900,8 +900,7 @@ public sealed partial class
                     x =>
                         x.TargetOrganizationId ==
                             targetOrganizationId &&
-                        x.JobId ==
-                            jobId)
+                        x.JobId == jobId && (!assessmentScopeId.HasValue || x.AssessmentId == assessmentScopeId))
                 .Select(x => (Guid?)x.Id)
                 .SingleOrDefaultAsync(
                     cancellationToken);

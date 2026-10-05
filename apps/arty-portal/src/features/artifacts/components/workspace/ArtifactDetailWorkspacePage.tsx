@@ -1,3 +1,4 @@
+import ArtimationCollectAction from '../../../artimation/ArtimationCollectAction'
 import {
   useCallback,
   useEffect,
@@ -1128,6 +1129,9 @@ const [
               }
             />
 
+            {(artifact.collectionMethod === 'Automatic' || artifact.collectionMethod === 'Artimation') &&
+              artifact.artifactDefinitionId && artifact.artifactDefinitionVersionId && !artifact.isArchived && !artifact.isDeleted &&
+              <ArtimationCollectAction definitionId={artifact.artifactDefinitionId} versionId={artifact.artifactDefinitionVersionId} label="Collect with Artimation" />}
             <ArtifactDetailWorkspaceNavigation
               activeTab={
                 activeTab
