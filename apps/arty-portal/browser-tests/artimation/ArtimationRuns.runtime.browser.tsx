@@ -32,6 +32,7 @@ beforeEach(() => {
   transport.get.mockImplementation(async (url: string) => {
     if (url.endsWith('/assessments')) return { data: [] }
     if (url.endsWith('/jobs/job-id')) return { data: job }
+    if (url.endsWith('/runs/job-id/operational-state')) return { data: { targetOrganizationId: target, jobId: job.id, state: job.state, asOfUtc: job.createdAtUtc, summary: { originArtifactId: null, artifactName: null, artifactDefinitionId: 'definition', artifactDefinitionVersionId: 'definition-version', recipeId: 'recipe', recipeVersionId: 'recipe-version', recipeName: null, recipeVersionNumber: null, runnerInstanceId: null, nodeCount: 0, runningNodeCount: 0, settledNodeCount: 0, evidenceState: null, outputCount: null, completedOutputCount: null }, nodes: { skip: 0, take: 100, totalCount: 0, items: [] }, attempts: { skip: 0, take: 25, totalCount: 0, items: [] }, provenance: null, transitions: null } }
     if (url.endsWith('/connections')) return { data: { totalCount: 1, items: [{ id: 'connection-id', targetOrganizationId: target, key: 'approved.connection', serviceType: 'portal', status: 'Active' }] } }
     if (url.endsWith('/connections/connection-id/versions')) return { data: { connectionId: 'connection-id', totalCount: 1, items: [{ connectionId: 'connection-id', connectionVersionId: 'connection-version', targetOrganizationId: target, versionNumber: 1, cloudEnvironment: 'Commercial' }] } }
     if (url.endsWith('/artifact-version')) return { data: automation }

@@ -9,6 +9,7 @@ import { useArtimationRead } from './useArtimationRead'
 import { useAuthoringMutation } from './useAuthoringMutation'
 import { AuthoringReadState } from './ArtimationAuthoringShared'
 import ArtimationCollectAction from './ArtimationCollectAction'
+import ArtimationRunOperationalStatePanel from './ArtimationRunOperationalStatePanel'
 const terminal = (state: string) => ['Succeeded', 'Failed', 'Cancelled', 'TimedOut'].includes(state)
 const activeRun = (run: ArtimationRun) => !terminal(run.state)
 const evidencePending = (data: { result: RunEvidence | null }) => data.result === null || data.result.completedOutputCount < data.result.outputCount
@@ -18,10 +19,12 @@ export default function ArtimationRunsPage() {
   if (!stamp || !session.context?.permissions.includes(P.artimationRunsView)) return <Alert severity="info">Run viewing permission is required in the current workspace.</Alert>
   return <Runs key={stamp} />
 }
+const activeRunsPage = (data: { items: ArtimationRun[] }) => data.items.some(activeRun)
 function Runs() {
+  const session = useArtySession(); const canArtifact = Boolean(session.context?.permissions.includes(P.artifactView)); const canRecipes = canArtifact && Boolean(session.context?.permissions.includes(P.artimationAutomationView)); const canEvidence = canArtifact && Boolean(session.context?.permissions.includes(P.artimationEvidenceView))
   const [skip, setSkip] = useState(0); const [state, setState] = useState(''); const [runner, setRunner] = useState(''); const [filter, setFilter] = useState({ state: '', runner: '' })
   const loader = useCallback((target: string, signal: AbortSignal) => readRuns(target, signal, skip, filter.state, filter.runner), [skip, filter])
-  const read = useArtimationRead(loader, true)
+  const read = useArtimationRead(loader, true, JSON.stringify([skip, filter]), { intervalMs: 5000, while: activeRunsPage })
   return <Stack spacing={2}><Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', justifyContent: 'space-between', gap: 2 }}><Typography variant="h6">Runs</Typography><ArtimationCollectAction label="+ Run Collection" /></Stack>
     <Stack component="form" direction={{ xs: 'column', md: 'row' }} spacing={2} onSubmit={event => { event.preventDefault(); setSkip(0); setFilter({ state: state.trim(), runner: runner.trim() }) }}>
       <TextField label="Run state filter" value={state} onChange={event => setState(event.target.value)} slotProps={{ htmlInput: { maxLength: 64 } }} helperText="Match the persisted state, for example Running or Failed." />
@@ -29,7 +32,10 @@ function Runs() {
       <Button type="submit">Apply filters</Button><Button onClick={read.reload}>Refresh runs</Button></Stack>
     <AuthoringReadState {...read} />{read.data?.totalCount === 0 && <Alert severity="info">No runs match this workspace and filter.</Alert>}
     {read.data?.items.map(item => <Card key={item.id} variant="outlined"><CardContent><Typography variant="h6" component={Link} to={`${artimationRoot}/runs/${item.id}`} sx={{ overflowWrap: 'anywhere' }}>{item.runnerType} run · {item.state}</Typography>
-      <Typography>{item.cloudEnvironment} · Attempts {item.attemptCount} of {item.maxAttempts}</Typography><Typography color="text.secondary">Queued: {date(item.queuedAtUtc)}</Typography>
+      <Typography>{item.cloudEnvironment} · Attempts {item.attemptCount} of {item.maxAttempts}</Typography><Typography variant="body2">Target: {session.context!.targetOrganizationName}</Typography><Typography color="text.secondary">Queued: {date(item.queuedAtUtc)} · Started: {date(item.startedAtUtc)} · Completed: {date(item.completedAtUtc)}</Typography>
+      {item.operationalSummary && <Stack spacing={.5} sx={{ mt: 1, overflowWrap: 'anywhere' }}><Typography variant="body2">Artifact: {canArtifact && item.operationalSummary.artifactName ? item.operationalSummary.artifactName : item.operationalSummary.artifactDefinitionId}</Typography><Typography variant="body2">Recipe: {canRecipes && item.operationalSummary.recipeName ? item.operationalSummary.recipeName : item.operationalSummary.recipeId} · {canRecipes && item.operationalSummary.recipeVersionNumber ? `v${item.operationalSummary.recipeVersionNumber}` : item.operationalSummary.recipeVersionId}</Typography><Typography variant="body2">Runner: {item.operationalSummary.runnerInstanceId ?? 'No attempt recorded'} · {item.operationalSummary.runningNodeCount} running / {item.operationalSummary.settledNodeCount} settled of {item.operationalSummary.nodeCount} nodes</Typography>
+      {canEvidence && item.operationalSummary.evidenceState && <Typography variant="body2">Evidence: {item.operationalSummary.evidenceState} · {item.operationalSummary.completedOutputCount} / {item.operationalSummary.outputCount} outputs</Typography>}
+      {canArtifact && item.operationalSummary.originArtifactId && <Button component={Link} to={`/artifacts/${encodeURIComponent(item.operationalSummary.originArtifactId)}?tab=automation`} sx={{ alignSelf: 'flex-start', color: 'primary.dark' }}>Open Artifact Automation</Button>}</Stack>}
       {item.cancellationRequested && <Typography>Cancellation requested</Typography>}</CardContent></Card>)}
     {read.data && <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}><Button disabled={!skip} onClick={() => setSkip(Math.max(0, skip - 25))}>Previous</Button><Typography>{read.data.totalCount} runs</Typography><Button disabled={skip + read.data.items.length >= read.data.totalCount} onClick={() => setSkip(skip + 25)}>Next</Button></Stack>}
   </Stack>
@@ -93,6 +99,7 @@ function RunBody({ run, verified, reload, onContinuation }: { run: ArtimationRun
     {mutation.message && <Alert severity="warning">The operation outcome could not be verified. Refresh a cancellation request or recover the original continuation; a new execution will not be submitted automatically.</Alert>}
     {receipt && <Alert severity="info">Continuation persisted with state {receipt.job.state}.<Button color="inherit" component={Link} to={`${artimationRoot}/runs/${receipt.job.id}`}>View new run</Button></Alert>}
   </Stack></CardContent></Card>
+  <ArtimationRunOperationalStatePanel id={run.id} artifactId={run.originArtifactId ?? undefined} hideArtifactLink />
   {evidenceEligible && <Stack spacing={2}><Typography variant="h6">Evidence materialization</Typography><AuthoringReadState {...evidence} />
     {!evidence.loading && !evidence.error && !materialization && <Typography color="text.secondary">No evidence materialization is recorded for this execution. Technical success alone does not establish accepted evidence.</Typography>}
     {materialization && materialization.assessmentId === run.assessmentId && (!run.originArtifactId || materialization.originArtifactId === run.originArtifactId) && <><Typography>{materialization.state} · {materialization.completedOutputCount} of {materialization.outputCount} outputs completed</Typography>

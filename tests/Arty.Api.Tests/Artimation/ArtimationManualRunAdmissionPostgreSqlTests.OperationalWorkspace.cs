@@ -36,6 +36,14 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         Assert.Equal(script.Id,Assert.Single((await service.ScriptsAsync(f.Target,current,query:"ops-script",ct:ct)).Items).Id);
         var runs=await service.RunsAsync(f.Target,current with{AssessmentId=f.EvidenceAssessmentId},state:"Queued",ct:ct);
         Assert.Equal(1,runs.TotalCount);Assert.Equal(admitted.Job.Id,Assert.Single(runs.Items).Id);
+        var observed=await service.RunStateAsync(f.Target,admitted.Job.Id,current,ct:ct);
+        Assert.Equal(f.Target,observed.TargetOrganizationId);Assert.Equal(f.RecipeVersionId,observed.Summary.RecipeVersionId);
+        Assert.NotNull(observed.Provenance);Assert.Equal(f.Target,observed.Provenance.TargetOrganizationId);
+        Assert.Equal(observed.Summary,Assert.Single(runs.Items).OperationalSummary);
+        var noAudit=await service.RunStateAsync(f.Target,admitted.Job.Id,current with{Permissions=new HashSet<string>{P.Runs.View}},ct:ct);
+        Assert.Null(noAudit.Provenance);Assert.Null(noAudit.Transitions);Assert.Null(noAudit.Summary.ArtifactName);Assert.Null(noAudit.Summary.EvidenceState);
+        await Assert.ThrowsAsync<ArtimationNotFoundException>(()=>service.RunStateAsync(f.Target,admitted.Job.Id,current with{AssessmentId=Guid.NewGuid()},ct:ct));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>service.RunStateAsync(f.ForeignTarget,admitted.Job.Id,current,ct:ct));
         Assert.Empty((await service.RunsAsync(f.Target,current with{AssessmentId=Guid.NewGuid()},ct:ct)).Items);
         var legacy=new ArtimationJobTenantService(f.Authority);var originalActor=ArtimationRequestActorResolver.Require(f.Current,f.Target);var otherScope=Guid.NewGuid();
         Assert.Empty(await legacy.ListAsync(db,f.Target,originalActor,25,ct,otherScope));

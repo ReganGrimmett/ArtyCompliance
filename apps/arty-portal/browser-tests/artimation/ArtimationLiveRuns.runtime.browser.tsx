@@ -8,6 +8,8 @@ import { artyPermissions as P } from '../../src/auth/permissions'
 import { ArtimationRunDetailPage } from '../../src/features/artimation/ArtimationRunsPage'
 const transport = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 vi.mock('../../src/services/api/client', () => ({ apiClient: transport }))
+// Isolate job polling; independent node/attempt observation polling has its own affected acceptance suite.
+vi.mock('../../src/features/artimation/ArtimationRunOperationalStatePanel', () => ({ default: () => null }))
 const target = '10000000-0000-0000-0000-000000000001'
 const job = { id: 'job-id', executionId: 'execution-id', executionBindingId: 'binding-id', correlationId: 'correlation-id', targetOrganizationId: target, assessmentId: null, idempotencyKey: 'original-key', runnerType: 'Web', cloudEnvironment: 'Commercial', state: 'Failed', attemptCount: 1, maxAttempts: 3, retryBaseDelaySeconds: 10, timeoutSeconds: 600, cancellationRequested: false, concurrencyToken: 'server-token', createdAtUtc: '2026-10-05T00:00:00Z', queuedAtUtc: '2026-10-05T00:00:00Z', startedAtUtc: null, completedAtUtc: '2026-10-05T00:01:00Z', nextAttemptAtUtc: null }
 let host: HTMLDivElement | null = null; let root: Root | null = null

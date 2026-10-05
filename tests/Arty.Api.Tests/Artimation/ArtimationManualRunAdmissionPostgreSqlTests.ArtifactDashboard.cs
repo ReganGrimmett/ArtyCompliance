@@ -38,6 +38,14 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
             Assert.Equal(materialized.JobId, inventory.LatestRun!.Id); Assert.Equal(primary.ArtifactVersionId, inventory.LatestEvidence!.ArtifactVersionId);
             Assert.Equal("Quarantined", inventory.LatestEvidence.StorageState);
             Assert.Null(Assert.Single((await service.InventoryAsync(f.Source.Target, denied, ct: ct)).Items.Where(x => x.ArtifactId == f.Source.OutputOriginArtifactId)).LatestEvidence);
-            Assert.False(db.Database.HasPendingModelChanges());
+                        var operational=new ArtimationOperationalWorkspaceService(db);
+            var observation=await operational.RunStateAsync(f.Source.Target,materialized.JobId,current,ct:ct);
+            Assert.Equal(f.Source.OutputOriginArtifactId,observation.Summary.OriginArtifactId);Assert.Equal(recipe.Id,observation.Summary.RecipeVersionId);Assert.Equal(materialized.State,observation.Summary.EvidenceState);
+            Assert.Equal(materialized.OutputCount,observation.Summary.OutputCount);Assert.Equal(materialized.CompletedOutputCount,observation.Summary.CompletedOutputCount);
+            Assert.True(observation.Attempts.TotalCount>0);Assert.True(observation.Nodes.TotalCount>0);
+            Assert.Equal(f.Runner.Lease.RunnerInstanceId,observation.Summary.RunnerInstanceId);
+            Assert.DoesNotContain("LeaseToken",System.Text.Json.JsonSerializer.Serialize(observation));
+            Assert.Null((await operational.RunStateAsync(f.Source.Target,materialized.JobId,denied,ct:ct)).Summary.EvidenceState);
+Assert.False(db.Database.HasPendingModelChanges());
         }, assessment: false, byos: false, artifactOrigin: true, operationTimeoutSeconds: 210, tenantQuotaBytes: 128);
 }

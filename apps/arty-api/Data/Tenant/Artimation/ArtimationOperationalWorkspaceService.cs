@@ -14,7 +14,7 @@ public sealed record ArtimationWorkspaceSettings(Guid TargetOrganizationId,int P
     int ScheduleCandidateTimeoutSeconds,bool HasConfiguredApplicabilityPolicy,bool? RequireTechnologyAssociations,
     bool? RequireServiceAgreementAssociations,Guid? ApplicabilityConcurrencyToken,IReadOnlyList<ArtimationWorkflowActionDescriptor> Actions);
 
-public sealed class ArtimationOperationalWorkspaceService(TenantDbContext db)
+public sealed partial class ArtimationOperationalWorkspaceService(TenantDbContext db)
 {
     public async Task<ArtimationWorkspacePage<ArtimationScriptDefinitionState>> ScriptsAsync(Guid target,ActiveSecurityContext current,
         int skip=0,int take=25,string? query=null,string? status=null,string sort="key",CancellationToken ct=default)
@@ -35,13 +35,14 @@ public sealed class ArtimationOperationalWorkspaceService(TenantDbContext db)
     {
         ArtimationWorkspaceAuthority.Require(current,target,P.Runs.View);Page(skip,take,null);
         if(state is {Length:>64}||runnerType is {Length:>64}||sort is not("newest" or "oldest"))throw Invalid();
-        var jobs=db.ArtimationJobs.AsNoTracking().Where(x=>x.TargetOrganizationId==target);
+        var jobs=ScopedRuns(target,current);
         if(current.AssessmentId.HasValue)jobs=jobs.Where(x=>x.AssessmentId==current.AssessmentId);
         if(!string.IsNullOrWhiteSpace(state))jobs=jobs.Where(x=>x.State==state);
         if(!string.IsNullOrWhiteSpace(runnerType))jobs=jobs.Where(x=>x.RunnerType==runnerType);
         var total=await jobs.CountAsync(ct);var ordered=sort=="oldest"?jobs.OrderBy(x=>x.CreatedAtUtc).ThenBy(x=>x.Id):jobs.OrderByDescending(x=>x.CreatedAtUtc).ThenBy(x=>x.Id);
         var rows=await ordered.Skip(skip).Take(take).ToArrayAsync(ct);
-        return new(skip,take,total,rows.Select(ArtimationJobTenantService.State).ToArray());
+        var summaries=await RunSummariesAsync(target,current,rows.Select(x=>x.Id).ToArray(),ct);
+        return new(skip,take,total,rows.Select(row=>ArtimationJobTenantService.State(row) with { OperationalSummary=summaries.GetValueOrDefault(row.Id), OriginArtifactId=summaries.GetValueOrDefault(row.Id)?.OriginArtifactId }).ToArray());
     }
     public async Task<ArtimationWorkspacePage<ArtimationWorkspaceAuditItem>> AuditAsync(Guid target,ActiveSecurityContext current,
         int skip=0,int take=25,string? eventType=null,string? kind=null,CancellationToken ct=default)

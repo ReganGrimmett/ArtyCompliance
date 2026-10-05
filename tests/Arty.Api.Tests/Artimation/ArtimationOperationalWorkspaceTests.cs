@@ -15,7 +15,7 @@ using P = Arty.Application.Security.ArtyPermissions.Artimation;
 
 namespace Arty.Api.Tests.Artimation;
 
-public sealed class ArtimationOperationalWorkspaceTests
+public sealed partial class ArtimationOperationalWorkspaceTests
 {
     [Fact]
     public async Task Audit_includes_unpublished_automation_drafts_and_excludes_foreign_Customer_sources()

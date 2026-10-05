@@ -55,6 +55,7 @@ public sealed record ArtimationJobState(
     Guid ConcurrencyToken)
 {
     public Guid? OriginArtifactId { get; init; }
+    public ArtimationRunSourceSummary? OperationalSummary { get; init; }
 }
 
 public sealed class ArtimationJobTenantException

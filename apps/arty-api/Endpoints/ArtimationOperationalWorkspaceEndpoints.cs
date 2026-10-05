@@ -17,6 +17,7 @@ public static class ArtimationOperationalWorkspaceEndpoints
         var group=app.MapGroup("/api/organizations/{organizationId:guid}/artimation").EnforceTargetOrganizationBoundary();
         group.MapGet("/scripts/inventory",ScriptsAsync).RequirePermission(P.Script.View);
         group.MapGet("/runs",RunsAsync).RequirePermission(P.Runs.View);
+        group.MapGet("/runs/{jobId:guid}/operational-state",RunStateAsync).RequirePermission(P.Runs.View);
         group.MapGet("/audit",AuditAsync).RequirePermission(P.Audit.View);
         group.MapGet("/settings",SettingsAsync).RequirePermission(P.Automation.Edit).RequirePermission(ArtifactDefinitionPermissions.Manage);
         group.MapGet("/runners",async(Guid organizationId,int? skip,int? take,string? runnerType,bool? enabled,
@@ -33,6 +34,9 @@ public static class ArtimationOperationalWorkspaceEndpoints
     private static Task<IResult> RunsAsync(Guid organizationId,int? skip,int? take,string? state,string? runnerType,string? sort,
         TenantDbContextResolver resolver,ICurrentSecurityContext security,CancellationToken ct)=>
         WithAsync(organizationId,P.Runs.View,resolver,security,ct,(service,current)=>service.RunsAsync(organizationId,current,skip??0,take??25,state,runnerType,sort??"newest",ct));
+    private static Task<IResult> RunStateAsync(Guid organizationId,Guid jobId,int? nodeSkip,int? attemptSkip,int? transitionSkip,
+        TenantDbContextResolver resolver,ICurrentSecurityContext security,CancellationToken ct)=>
+        WithAsync(organizationId,P.Runs.View,resolver,security,ct,(service,current)=>service.RunStateAsync(organizationId,jobId,current,nodeSkip??0,attemptSkip??0,transitionSkip??0,ct));
     private static Task<IResult> AuditAsync(Guid organizationId,int? skip,int? take,string? eventType,string? kind,
         TenantDbContextResolver resolver,ICurrentSecurityContext security,CancellationToken ct)=>
         WithAsync(organizationId,P.Audit.View,resolver,security,ct,(service,current)=>service.AuditAsync(organizationId,current,skip??0,take??25,eventType,kind,ct));
@@ -52,5 +56,6 @@ public static class ArtimationOperationalWorkspaceEndpoints
         }
         catch(UnauthorizedAccessException){return Results.Problem(statusCode:403,title:"artimation.workspace.forbidden");}
         catch(ArtimationPolicyException error){return Results.Problem(statusCode:400,title:error.Code);}
+        catch(ArtimationNotFoundException){return Results.Problem(statusCode:404,title:"artimation.run.not_found");}
     }
 }

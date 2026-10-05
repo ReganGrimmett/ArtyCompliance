@@ -22,7 +22,12 @@ public sealed record ArtimationRunScheduleVersionDescriptor(Guid Id, Guid Schedu
     string? RuntimeContextFingerprint, ArtimationRunRecurrence Recurrence, DateTime CreatedAtUtc);
 public sealed record ArtimationRunScheduleState(Guid Id, Guid TargetOrganizationId, string Key, string Status,
     int CurrentVersionNumber, Guid ConcurrencyToken, DateTime CreatedAtUtc, DateTime UpdatedAtUtc,
-    ArtimationRunScheduleVersionDescriptor Version) { public Guid? OriginArtifactId { get; init; } }
+    ArtimationRunScheduleVersionDescriptor Version)
+{
+    public Guid? OriginArtifactId { get; init; }
+    public bool CursorInitialized { get; init; }
+    public DateTime? NextOccurrenceUtc { get; init; }
+}
 public sealed record ArtimationRunScheduleListResult(int Skip, int Take, int TotalCount, IReadOnlyList<ArtimationRunScheduleState> Items) { public Guid? ArtifactId { get; init; } }
 public sealed record ArtimationRunScheduleVersionListResult(Guid ScheduleId, int Skip, int Take, int TotalCount,
     IReadOnlyList<ArtimationRunScheduleVersionDescriptor> Items) { public Guid? ArtifactId { get; init; } }
