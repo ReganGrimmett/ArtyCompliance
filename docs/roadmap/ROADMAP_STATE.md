@@ -42,13 +42,15 @@ Step 241J — Compliance Operations navigation, Artimation shell and persisted O
 
 Step 241K — Artifact Automation and Full Recipe Designer GUI — COMPLETE; deployed release acceptance remains M.
 
+Step 241L — operational workspaces and contextual execution GUI — COMPLETE.
+
 ## Autonomous Continuation Rule
 
 Continue from the latest validated checkpoint and exact next objective below.
 E and F backend batches are complete; do not restart their discovery or repeat
 validated implementation without evidence of an actual regression.
 
-Step 241K is complete. Proceed through Step 241L and M. Production acceptance deferred
+Step 241L is complete. Proceed through Step 241M. Production acceptance deferred
 from E/F remains in the appropriate G/H/K/M gates. Do not begin Step 242.
 
 ## State Update Requirement
@@ -66,6 +68,20 @@ Exact next unfinished roadmap objective
 Keep updates concise and factual.
 
 ## Latest Validated Batch — 5 October 2026
+
+Step241L — Connections, Schedules, Runs, Runners, Settings and contextual execution GUI — COMPLETE.
+
+Branch: feature/tenant-foundation
+Functional commit: e38f051f17f8fc7444eb8df78a4ea7c9f2a3f789 (exact origin HEAD verified).
+Working tree: clean after functional push; this checkpoint records completion.
+
+Runners display persisted Target-owned Organization/Provider registration, enrollment, version/protocol, capacity limits and heartbeat metadata. Direct administrator and granular permission boundaries suppress unauthorized views. Effective Settings display actual worker configuration, nullable applicability policy and the governed action catalog. Server authorization remains decisive; no identity-provider, credential or infrastructure mutation is introduced. Context changes abort operational reads and suppress late results. All required L inventory/detail, schedule/configuration/history, contextual collection and continuation capabilities are implemented.
+
+Completion gate: affected API90/90, explicitly enabled real PostgreSQL operational query1/1, frontend6/6 and integrated operational Chromium36/36 passed with a clean console. TypeScript, changed-surface lint, production build and git diff --check passed. Earlier validated Connection, Run and Schedule batch results remain trustworthy. No model/migration changes or production database actions. Full API/Application regressions remain reserved for M. Existing bundle/import advisories remain for M performance review.
+
+Exact next objective: Step241M comprehensive release validation and hardening, including backend/frontend/browser regressions, PostgreSQL/model state, security/cross-tenant and deployment/identity/storage acceptance evidence. Step241M is NOT COMPLETE. Do not infer deployed release acceptance from local fixtures. Continue M; do not begin Step242.
+
+## Prior Validated Batch — 5 October 2026
 
 Step241L — governed Schedules and explicit Assessment collection GUI — VALIDATED AND PUSHED.
 
