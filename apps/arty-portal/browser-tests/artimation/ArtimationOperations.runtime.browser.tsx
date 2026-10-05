@@ -1,3 +1,4 @@
+import { assertArtimationAccessibility } from './accessibility'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -23,7 +24,7 @@ async function render(kind: 'runners' | 'settings', value = session()) {
   await act(async () => root!.render(<ThemeProvider theme={createArtyTheme('light')}><CssBaseline /><ArtySessionContext.Provider value={value}><MemoryRouter>{kind === 'runners' ? <ArtimationRunnersPage /> : <ArtimationSettingsPage />}</MemoryRouter></ArtySessionContext.Provider></ThemeProvider>))
 }
 beforeEach(() => { transport.get.mockClear(); transport.get.mockImplementation(async (url: string) => ({ data: url.endsWith('/settings') ? settings : { skip: 0, take: 25, totalCount: 26, items: [runner] } })); })
-afterEach(async () => { await act(async () => root?.unmount()); host?.remove(); root = null; host = null; vi.resetAllMocks() })
+afterEach(async () => { try { if (host) await assertArtimationAccessibility(host) } finally { await act(async () => root?.unmount()); host?.remove(); root = null; host = null; vi.resetAllMocks() } })
 it('shows persisted Runner metadata, applies filters and pages without invented online state', async () => {
   await render('runners')
   await expect.element(page.getByText('Application 1.2.3 · Protocol 7 · Capacity limit 3')).toBeVisible()

@@ -71,7 +71,9 @@ export default function ComplianceOperationsWorkspaceChrome({ children }: { chil
     )
 
   const breadcrumbLabel =
-    inventoryRoute
+    location.pathname === '/compliance/artimation' || location.pathname.startsWith('/compliance/artimation/')
+      ? 'Artimation'
+      : inventoryRoute
       ? 'Asset Inventory'
       : location.pathname.startsWith(
             '/compliance/scheduled-reviews',

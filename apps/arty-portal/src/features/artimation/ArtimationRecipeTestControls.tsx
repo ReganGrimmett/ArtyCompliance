@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Accordion, AccordionDetails, AccordionSummary, Alert, Button, Card, CardContent, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import { useArtySession } from '../../auth/ArtySessionContext'
 import { artyPermissions as P } from '../../auth/permissions'
-import { cancelRecipeTest, prepareRecipeTest, queueRecipeTest, readRecipeTests, type RecipeTestPlan, type TestMode } from '../../services/api/artimationRecipeTests'
+import { cancelRecipeTest, prepareRecipeTest, queueRecipeTest, readRecipeTests, type RecipeTestPlan, type RecipeTestRun, type TestMode } from '../../services/api/artimationRecipeTests'
 import ArtimationTestConnectionPicker, { type ConnectionSelection } from './ArtimationTestConnectionPicker'
 import { canAuthorArtimation } from './artimationWorkspaceModel'
 import { useArtimationRead } from './useArtimationRead'
@@ -10,6 +10,7 @@ import { useAuthoringMutation } from './useAuthoringMutation'
 import { AuthoringReadState } from './ArtimationAuthoringShared'
 const modes: { value: TestMode; label: string }[] = [{ value: 'Step', label: 'Test Step' }, { value: 'Branch', label: 'Test Branch' },
   { value: 'From', label: 'Run From Here' }, { value: 'Through', label: 'Run Through Here' }, { value: 'Run', label: 'Test Run' }]
+const activeRecipeTests = (runs: RecipeTestRun[]) => runs.some(run => ['Queued', 'Running'].includes(run.state))
 export default function ArtimationRecipeTestControls({ recipeId, token, recipeJson, serviceType, ready, retired, initialMode = 'Run', initialNodeId = '', compact = false }: {
   recipeId: string; token: string; recipeJson: string; serviceType: string; ready: boolean; retired: boolean; initialMode?: TestMode; initialNodeId?: string; compact?: boolean
 }) {
@@ -28,9 +29,7 @@ export default function ArtimationRecipeTestControls({ recipeId, token, recipeJs
   const key = JSON.stringify([token, mode, selected, ready])
   const plan = ready && planned?.key === key ? planned.value : null
   const loader = useCallback((owner: string, signal: AbortSignal) => readRecipeTests(owner, recipeId, signal), [recipeId])
-  const runs = useArtimationRead(loader, true, recipeId)
-  const active = runs.data?.some(run => ['Queued', 'Running'].includes(run.state))
-  useEffect(() => { if (!active) return; const interval = setInterval(runs.reload, 5000); return () => clearInterval(interval) }, [active, runs.reload])
+  const runs = useArtimationRead(loader, true, recipeId, { intervalMs: 5000, while: activeRecipeTests })
   let nodes: { id: string; type: string }[] = []
   try { const parsed = JSON.parse(recipeJson); if (Array.isArray(parsed.nodes)) nodes = parsed.nodes.filter((node: { id?: unknown; type?: unknown }) => typeof node?.id === 'string' && typeof node.type === 'string') } catch { /* Saved graph validation owns the diagnostic. */ }
   let inputs: Record<string, unknown> | null = null

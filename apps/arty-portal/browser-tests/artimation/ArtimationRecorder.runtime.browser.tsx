@@ -1,3 +1,4 @@
+import { assertArtimationAccessibility } from './accessibility'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -42,7 +43,7 @@ beforeEach(() => {
     : path.endsWith('/capabilities') ? { recordingActions: [{ actionType: 'browser.fill', label: 'Fill field', requiredPermission: null, inputs: [{ name: 'selector', required: true }, { name: 'value', required: true }] }], maximumRecordingActions: 200, maximumReferenceImageBytes: 4194304 }
     : path.endsWith('/reference-images') ? [] : path.includes('/recordings/') ? recording : { recipe: { state: { id: 'recipe', ownerOrganizationId: 'owner', concurrencyToken: 'draft-token', status: 'Draft' } }, draft } }))
 })
-afterEach(async () => { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks() })
+afterEach(async () => { try { if (host) await assertArtimationAccessibility(host) } finally { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks() } })
 it('recovers the server timeline and appends only variable references for fill actions', async () => {
   await render('/recipes/recipe/recording?recording=session')
   await expect.element(page.getByText('Recording · 1 recorded actions')).toBeVisible()

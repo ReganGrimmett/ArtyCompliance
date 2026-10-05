@@ -97,3 +97,23 @@ it('does not request Connection selection without its granular permission', asyn
   await expect.element(page.getByText('Connection view permission is required to select an approved test Connection.')).toBeVisible()
   expect(api.connections).not.toHaveBeenCalled(); await expect.element(page.getByRole('button', { name: 'Queue Test Run' })).toBeDisabled()
 })
+it('preserves verified Recipe test state through background outage and stops after receipt settlement', async () => {
+  const running = { id: 'run', state: 'Running', mode: 'Run', nodeId: null, createdAtUtc: '2026-10-05T00:00:00Z', concurrencyToken: 'run-token', cancellationRequested: false }
+  api.runs.mockResolvedValueOnce([running]).mockRejectedValueOnce(new Error('temporary outage')).mockResolvedValue([{ ...running, state: 'Succeeded', completionFingerprint: 'persisted-receipt' }])
+  await render(); await expect.element(page.getByText('Test Run · Running', { exact: true })).toBeVisible()
+  await expect.element(page.getByText(/current workspace data could not be verified/)).toBeVisible({ timeout: 8000 })
+  await expect.element(page.getByText('Test Run · Running', { exact: true })).toBeVisible()
+  await expect.element(page.getByText('Completion receipt: persisted-receipt')).toBeVisible({ timeout: 8000 })
+  const count = api.runs.mock.calls.length; await act(async () => new Promise(done => setTimeout(done, 5300))); expect(api.runs.mock.calls.length).toBe(count)
+}, 25000)
+it('does not overlap slow Recipe test reads and suppresses their old-target response', async () => {
+  const running = { id: 'run', state: 'Running', mode: 'Step', nodeId: 'a', createdAtUtc: '2026-10-05T00:00:00Z', concurrencyToken: 'run-token', cancellationRequested: false }
+  let finish!: (value: unknown) => void; let signal: AbortSignal | undefined
+  api.runs.mockResolvedValue([]).mockResolvedValueOnce([running]).mockImplementationOnce((_target: string, _recipe: string, nextSignal: AbortSignal) => { signal = nextSignal; return new Promise(done => { finish = done }) })
+  await render(); await expect.element(page.getByText('Test Step · Running', { exact: true })).toBeVisible()
+  await act(async () => new Promise(done => setTimeout(done, 5300))); expect(api.runs.mock.calls.length).toBe(2)
+  await act(async () => new Promise(done => setTimeout(done, 5300))); expect(api.runs.mock.calls.length).toBe(2)
+  await render(session('other-target')); expect(signal?.aborted).toBe(true)
+  await act(async () => finish([{ ...running, state: 'Succeeded', completionFingerprint: 'old-target-receipt' }]))
+  expect(document.body.textContent).not.toContain('old-target-receipt'); expect(document.body.textContent).not.toContain('Test Step · Running')
+}, 20000)
