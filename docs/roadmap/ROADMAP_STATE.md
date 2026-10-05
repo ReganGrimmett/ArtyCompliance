@@ -67,6 +67,20 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 5 October 2026
 
+Step241L — governed Connection operational workspace — VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: 633b9db8d226d0eaae201c1ff7e7a529ef3c4000 (exact origin HEAD verified).
+Working tree: clean after functional push; this checkpoint records the batch.
+
+Connection inventory/search/status paging and immutable version history use current Target APIs. Granular actions create drafts, validate selected approved source versions or public configuration, publish/activate versions and confirm lifecycle changes using server concurrency tokens. Capability choices come from the authoritative backend catalog. Credentials and source identity authority are not accepted by the portal. Organization/permission changes unmount forms, abort reads/mutations and suppress late responses. Validation is not presented as provider connectivity success.
+
+Validation: affected API110/110, frontend unit10/10 and Chromium13/13 (retained11 plus repaired2 closing-menu workflows) passed. TypeScript, changed-surface lint and production build pass. The MUI input API repair was followed by the failed TypeScript check first. No entity/model change or migration; existing Connection/source PostgreSQL and model-drift evidence remain valid. No full API/Application regression started.
+
+Exact next objective: Step241L server-backed Runs/detail and contextual admission/continuation GUI, followed by Schedules, Runners/Settings and affected completion gate. Step241L remains IN PROGRESS. Continue L-M; do not begin Step242.
+
+## Prior Validated Batch — 5 October 2026
+
 Step241K — Artifact Automation and Full Recipe Designer GUI — COMPLETE.
 
 Branch: feature/tenant-foundation
