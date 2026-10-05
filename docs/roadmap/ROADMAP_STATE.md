@@ -77,6 +77,18 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After the complete Conditional Access MFA / Assessment Collection side-quest acceptance passes, checkpoint and resume the exact unfinished Step 241 objective without a separate confirmation stop. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Simplified Collection Watch Batch — 5 October 2026
+
+Step241K/J/L side quest — Collect, review and confirm with optional live watching — VALIDATED AND PUSHED. The complete side quest and J/K/L execution acceptance remain open; M is not complete.
+
+Branch: feature/tenant-foundation. Functional commit: 265ef1f70db5f69578d6809a3e6ed01f28bf2481, verified identical to origin.
+
+Artifact and Assessment collection require only the named Artifact selection and explicit confirmation. Saved automation supplies the governed defaults; normal collection shows no Connection selector, technical identifiers or Runtime JSON. Optional Watch collection after starting opens compact server-backed execution state and recorded-step progress. Bulk collection watches one explicitly chosen admitted Artifact at a time. Terminal execution and evidence materialization/quarantine remain distinct; no elapsed-time percentages or fabricated acceptance. Background outages retain the last verified snapshot; exact Artifact/Assessment/Target and permission changes fail closed. Initial admission receipts are explicitly labeled to distinguish them from current live state.
+
+Validation: 17/17 affected Chromium cases passed, covering refresh, terminal settlement, quarantine, outages, foreign Artifact/organization boundaries, permissions, responsive layout and single/bulk watching. Type compilation, affected lint and portal production build passed. The actual signed-in API/Vite Artifact and Assessment collection dialogs passed five responsive widths, zero accessibility violations and clean settled console/network. Their current missing configuration correctly blocks collection; no real Require MFA run or evidence acceptance was claimed. No backend, model or migration changed. Unrelated interrupted M work remains preserved.
+
+Exact next unfinished objective: governed interactive Microsoft authentication in the approved native Browser runner, then publish/configure the real Require MFA workflow and validate execution, bounded evidence and Assessment acceptance. After full side-quest acceptance, resume the exact unfinished Step241M position. Do not begin Step242.
+
 ## Latest Bounded Browser Evidence Batch — 5 October 2026
 
 Step241K/F side quest — exact browser assertions and bounded evidence capture — VALIDATED AND PUSHED. J/K/L and the complete side quest remain open; M is not complete.
