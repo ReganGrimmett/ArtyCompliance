@@ -17,7 +17,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         var page=await reads.AutomationsAsync(f.Target,current,take:1,query:"manual",sort:"name",ct:ct);
         var item=Assert.Single(page.Items);Assert.Equal(f.ArtifactId,item.ArtifactDefinitionId);
         Assert.Equal(f.ArtifactVersionId,item.ArtifactDefinitionVersionId);Assert.Equal(f.RecipeVersionId,item.RecipeVersionId);
-        var overview=await reads.OverviewAsync(f.Target,current,ct);Assert.Equal(1,overview.AutomationCount);Assert.Equal(0,overview.RunCount);
+        var overview=await reads.OverviewAsync(f.Target,current,ct);Assert.Equal(1,overview.AutomationCount);Assert.Equal(0,overview.RunCount); Assert.Equal(0,overview.FailedRunCount); Assert.Equal(0,overview.RetryingRunCount); Assert.Null(overview.NextSchedule);
         Assert.Equal(item,await reads.AutomationAsync(f.Target,f.ArtifactId,f.ArtifactVersionId,current,ct));
         await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>reads.OverviewAsync(Guid.NewGuid(),current,ct));
         Assert.False(db.ChangeTracker.HasChanges());

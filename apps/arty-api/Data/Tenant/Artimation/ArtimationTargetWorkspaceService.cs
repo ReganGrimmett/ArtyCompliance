@@ -14,7 +14,13 @@ public sealed record ArtimationArtifactAutomationItem(Guid ArtifactDefinitionId,
     string Key, string Name, string SourceType, Guid? SourceOrganizationId, string Status, int VersionNumber,
     Guid RecipeId, Guid RecipeVersionId, string ArtifactFingerprint, bool CanConfigure, bool CanPublish);
 public sealed record ArtimationWorkspaceOverview(Guid TargetOrganizationId, Guid? AssessmentId, DateTime AsOfUtc,
-    int AutomationCount, int? RunCount, int? ActiveRunCount, int? ConnectionCount, int? ScheduleCount, int? EvidenceCount);
+    int AutomationCount, int? RunCount, int? ActiveRunCount, int? ConnectionCount, int? ScheduleCount, int? EvidenceCount)
+{
+    public int? FailedRunCount { get; init; }
+    public int? RetryingRunCount { get; init; }
+    public int ActiveScheduleCount { get; init; }
+    public ArtifactAutomationNextSchedule? NextSchedule { get; init; }
+}
 public sealed record ArtimationEvidenceFreshnessItem(Guid ArtifactId, Guid? ArtifactVersionId, string Name,
     Guid? ArtifactDefinitionId, Guid? ArtifactDefinitionVersionId, string? StorageState, string FreshnessState,
     DateTime? EvidenceObservedAtUtc, DateTime? FreshUntilUtc, DateTime? ExpiresAtUtc);
@@ -49,13 +55,15 @@ public sealed partial class ArtimationTargetWorkspaceService(TenantDbContext db,
     {
         RequireAutomation(current,target);
         var count=await AutomationVersions(target,current).CountAsync(ct);
-        int? runs=null,active=null,connections=null,schedules=null,evidence=null;
+        int? runs=null,active=null,connections=null,schedules=null,evidence=null,failed=null,retrying=null;
         if(ArtimationPermissionCatalog.IsGranted(current.Permissions,P.Runs.View))
         {
-            var jobs=db.ArtimationJobs.AsNoTracking().Where(x=>x.TargetOrganizationId==target);
+            var jobs=db.ArtimationJobs.AsNoTracking().Where(x=>x.TargetOrganizationId==target && x.ExecutionBinding.TargetOrganizationId==target && x.ExecutionId==x.ExecutionBinding.ExecutionId);
             if(current.AssessmentId.HasValue) jobs=jobs.Where(x=>x.AssessmentId==current.AssessmentId);
             runs=await jobs.CountAsync(ct);
             active=await jobs.CountAsync(x=>x.State=="Queued"||x.State=="Dispatching"||x.State=="Running"||x.State=="ReviewPending",ct);
+            failed=await jobs.CountAsync(x=>x.State=="Failed"||x.State=="TimedOut",ct);
+            retrying=await jobs.CountAsync(x=>x.AttemptCount>1&&(x.State=="Queued"||x.State=="Dispatching"||x.State=="Running"),ct);
         }
         // Connections are Organization configuration, not Assessment-scoped counts.
         if(!current.AssessmentId.HasValue&&ArtimationPermissionCatalog.IsGranted(current.Permissions,P.Connection.View))
@@ -64,6 +72,15 @@ public sealed partial class ArtimationTargetWorkspaceService(TenantDbContext db,
         if(current.AssessmentId.HasValue) schedulesQuery=schedulesQuery.Where(x=>db.ArtimationRunScheduleVersions.Any(v=>
             v.TargetOrganizationId==target&&v.ScheduleId==x.Id&&v.VersionNumber==x.CurrentVersionNumber&&v.AssessmentId==current.AssessmentId));
         schedules=await schedulesQuery.CountAsync(ct);
+        var currentSchedules=from root in schedulesQuery
+            join version in db.ArtimationRunScheduleVersions.AsNoTracking() on root.Id equals version.ScheduleId
+            where version.TargetOrganizationId==target && version.VersionNumber==root.CurrentVersionNumber
+            select new { Root=root, Version=version };
+        var activeSchedules=await currentSchedules.CountAsync(x=>x.Root.Status=="Active",ct);
+        var nextSchedule=await currentSchedules.Where(x=>x.Root.Status=="Active"&&x.Root.CursorInitialized&&
+            x.Root.CursorVersionNumber==x.Root.CurrentVersionNumber&&x.Root.NextOccurrenceUtc.HasValue&&x.Root.NextEvaluationAtUtc.HasValue)
+            .OrderBy(x=>x.Root.NextOccurrenceUtc).ThenBy(x=>x.Root.Id)
+            .Select(x=>new ArtifactAutomationNextSchedule(x.Root.Id,x.Version.Name,x.Root.NextOccurrenceUtc!.Value,x.Version.TimeZoneId)).FirstOrDefaultAsync(ct);
         if(ArtimationPermissionCatalog.IsGranted(current.Permissions,P.Evidence.View)&&current.HasPermission(ArtyPermissions.Artifact.View))
         {
             var artifacts=EvidenceArtifacts(target,current);
@@ -73,7 +90,7 @@ public sealed partial class ArtimationTargetWorkspaceService(TenantDbContext db,
                         x.ArtifactOwnerOrganizationId==target&&x.IsActive).Select(x=>x.ArtifactVersionId).FirstOrDefault()??a.CurrentVersionId)),ct);
             else evidence=await artifacts.CountAsync(a=>db.ArtifactVersions.Any(v=>v.ArtifactId==a.Id&&v.Id==a.CurrentVersionId),ct);
         }
-        return new(target,current.AssessmentId,Now,count,runs,active,connections,schedules,evidence);
+        return new(target,current.AssessmentId,Now,count,runs,active,connections,schedules,evidence) { FailedRunCount=failed, RetryingRunCount=retrying, ActiveScheduleCount=activeSchedules, NextSchedule=nextSchedule };
     }
     public async Task<ArtimationWorkspacePage<ArtimationEvidenceFreshnessItem>> FreshnessAsync(Guid target,
         ActiveSecurityContext current, int skip=0,int take=25,string? query=null,CancellationToken ct=default)

@@ -1,3 +1,4 @@
+import { assertArtimationAccessibility } from './accessibility'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -12,8 +13,9 @@ import ArtimationWorkspacePage from '../../src/features/artimation/ArtimationWor
 import ArtimationAutomationWorkspacePage from '../../src/features/artimation/ArtimationAutomationWorkspacePage'
 import type { ArtimationOverview } from '../../src/services/api/artimationWorkspace'
 
-const transport = vi.hoisted(() => ({ overview: vi.fn(), automations: vi.fn() }))
-vi.mock('../../src/services/api/artimationWorkspace', () => ({ readArtimationOverview: transport.overview, readArtimationAutomations: transport.automations }))
+const transport = vi.hoisted(() => ({ overview: vi.fn(), automations: vi.fn(), freshness: vi.fn() }))
+vi.mock('../../src/services/api/artifactAutomationExperience', () => ({ readArtifactAutomationInventory: transport.automations }))
+vi.mock('../../src/services/api/artimationWorkspace', () => ({ readArtimationOverview: transport.overview, readArtimationAutomations: transport.automations, readArtimationFreshnessPreview: transport.freshness }))
 let root: Root | null = null
 let host: HTMLDivElement | null = null
 const target = '10000000-0000-0000-0000-000000000001'
@@ -41,7 +43,7 @@ async function render(value: ArtySessionValue, path = '/compliance/artimation') 
         <Route path="/access-denied" element={<div>Denied workspace</div>} /></Routes><Location />
     </MemoryRouter></ArtySessionContext.Provider></ThemeProvider>))
 }
-afterEach(async () => { await act(async () => root?.unmount()); host?.remove(); root = null; host = null; vi.resetAllMocks() })
+afterEach(async () => { try { if (host) await assertArtimationAccessibility(host) } finally { await act(async () => root?.unmount()); host?.remove(); root = null; host = null; vi.resetAllMocks() } })
 describe('Artimation canonical shell acceptance', () => {
   it('keeps overview controls usable across laptop, mobile and ultrawide widths', async () => {
     transport.overview.mockResolvedValue(result())
@@ -49,7 +51,7 @@ describe('Artimation canonical shell acceptance', () => {
     for (const width of [1366, 390, 2560]) {
       await act(async () => { await page.viewport(width, 900); await new Promise(done => setTimeout(done, 400)) })
       await expect.element(page.getByRole('button', { name: 'Refresh overview' })).toBeVisible()
-      await expect.element(page.getByRole('tab', { name: 'Artifact automations' })).toBeVisible()
+      await expect.element(page.getByRole('tab', { name: 'Automations' })).toBeVisible()
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width + 1)
     }
     await act(async () => { await page.viewport(1366, 900); await new Promise(done => setTimeout(done, 400)) })
@@ -61,8 +63,8 @@ describe('Artimation canonical shell acceptance', () => {
     await expect.element(page.getByLabelText('Current route')).toHaveTextContent('/compliance/artimation?scope=active#overview')
     await expect.element(page.getByRole('heading', { name: '7', exact: true })).toBeVisible()
     expect(document.body.textContent).not.toContain('Connections')
-    await act(async () => userEvent.click(page.getByRole('tab', { name: 'Artifact automations' })))
-    await expect.element(page.getByText('No published Artifact automations are available in this workspace.')).toBeVisible()
+    await act(async () => userEvent.click(page.getByRole('tab', { name: 'Automations' })))
+    await expect.element(page.getByRole('heading', { name: 'No Artifact automations configured' })).toBeVisible()
     expect(transport.overview.mock.calls[0][0]).toBe(target)
   })
   it('blocks unauthorized requests and preserves a granular shell', async () => {

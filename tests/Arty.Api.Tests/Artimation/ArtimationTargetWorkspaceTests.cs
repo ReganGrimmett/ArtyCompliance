@@ -12,7 +12,7 @@ using P = Arty.Application.Security.ArtyPermissions.Artimation;
 
 namespace Arty.Api.Tests.Artimation;
 
-public sealed class ArtimationTargetWorkspaceTests
+public sealed partial class ArtimationTargetWorkspaceTests
 {
     private static readonly DateTime AsOf=new(2026,10,4,12,0,0,DateTimeKind.Utc);
     private sealed class Clock : TimeProvider {public override DateTimeOffset GetUtcNow()=>new(AsOf);}
