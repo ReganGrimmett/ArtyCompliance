@@ -67,6 +67,20 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 5 October 2026
 
+Step241L — governed Schedules and explicit Assessment collection GUI — VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: 060836d6fc797f1f9b5b167e71ab72307d639b17 (exact origin HEAD verified).
+Working tree: clean after functional push; this checkpoint records the batch.
+
+Schedules provide persisted inventory, immutable configuration/history, server recurrence preview, confirmed publication and lifecycle actions with exact concurrency tokens. Policy options come from the authoritative API. Any draft change invalidates preview; unchanged precise UTC anchors remain intact. Source and Connection versions remain explicit. Contextual collection supports server-backed Assessment selection and fixed Assessment workspace actions; stale Target and permission contexts abort operations and hide late receipts. Organization collection is distinguished from Assessment evidence. No credential entry or frontend authority is introduced.
+
+Validation: affected API109/109, frontend unit/contract41/41 and Chromium21/21 passed. Repaired responsive/navigation fixtures passed12/12 with a clean console; unchanged Run9/9 retained. TypeScript, changed-surface lint and production build pass. Existing bundle/import advisories remain. No model change or migration; prior unchanged PostgreSQL/runtime and model-drift evidence retained. No full API/Application regression started.
+
+Exact next objective: Step241L Runners/Settings operational GUI and affected completion gate. Step241L remains IN PROGRESS. Continue L-M; do not begin Step242.
+
+## Prior Validated Batch — 5 October 2026
+
 Step241L — persisted Runs and contextual collection/continuation workspace — VALIDATED AND PUSHED.
 
 Branch: feature/tenant-foundation
