@@ -1,3 +1,4 @@
+using Arty.Api.Services.Storage;
 using Arty.Api.Authorization;
 using Arty.Api.Data.Tenant.Artifacts;
 using Arty.Api.Data.Tenant.Definitions;
@@ -32,6 +33,7 @@ public static class ArtifactEvidencePurgeEndpoints
         TenantDbContextResolver resolver,
         ICurrentSecurityContext securityContext,
         IArtifactObjectStorage storage,
+        IArtifactObjectStorageBindingSessionFactory bindings,
         CancellationToken cancellationToken)
     {
         var current =
@@ -70,7 +72,7 @@ public static class ArtifactEvidencePurgeEndpoints
         var service =
             new ArtifactEvidencePurgeTenantService(
                 db,
-                storage);
+                storage, bindings);
 
         try
         {

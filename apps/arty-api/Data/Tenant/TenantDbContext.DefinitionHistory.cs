@@ -9,6 +9,8 @@ public partial class TenantDbContext
     public override int SaveChanges(
         bool acceptAllChangesOnSuccess)
     {
+        if (RequiresArtifactEvidencePackageFence()) return SaveArtifactEvidencePackages(acceptAllChangesOnSuccess);
+
         EnforceDefinitionHistoryInvariants();
 
         return base.SaveChanges(
@@ -19,6 +21,8 @@ public partial class TenantDbContext
         bool acceptAllChangesOnSuccess,
         CancellationToken cancellationToken = default)
     {
+        if (RequiresArtifactEvidencePackageFence()) return SaveArtifactEvidencePackagesAsync(acceptAllChangesOnSuccess, cancellationToken);
+
         EnforceDefinitionHistoryInvariants();
 
         return base.SaveChangesAsync(

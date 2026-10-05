@@ -45,21 +45,22 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         internal RunnerOperationHarness Runner { get; }
         private ArtimationConnectionControlPlaneScope Control { get; }
         internal Artifact Artifact { get; private set; } = null!;
-        internal ArtifactUploadLimits Limits { get; } = ArtifactUploadLimits.Default with
+        internal ArtifactUploadLimits Limits { get; private set; } = ArtifactUploadLimits.Default with
             { MaxFileBytes=100, TenantQuotaBytes=100, MaxBatchBytes=100, PartSizeBytes=10 };
         internal StorageQuotaBackendStore Provider { get; } = new();
         internal Guid StorageId { get; private set; }
         internal string StorageHash { get; private set; } = string.Empty;
         internal DefinitionActorContext Actor => new(Source.UserId,Source.ActorOrganizationId,"ProviderDelegated","Consultant",Source.AccessGrantId);
         private StorageQuotaSetup(Fixture source,RunnerOperationHarness runner,ArtimationConnectionControlPlaneScope control) { Source=source; Runner=runner; Control=control; }
-        internal static async Task<StorageQuotaSetup> CreateAsync(Fixture source,CancellationToken ct)
+        internal static async Task<StorageQuotaSetup> CreateAsync(Fixture source,CancellationToken ct,string bindingKind=OrganizationStorageBindingKinds.Hosted,long tenantQuotaBytes=100)
         {
             var runner = await RunnerOperationHarness.CreateAsync(source,false,false,null,ct);
             StorageQuotaSetup? setup=null;
             try
             {
                 setup=new StorageQuotaSetup(source,runner,await source.ControlPlanes.OpenAsync(ct));
-                await setup.SeedStorageAsync(ct);
+                setup.Limits=setup.Limits with{TenantQuotaBytes=tenantQuotaBytes};
+                await setup.SeedStorageAsync(ct,bindingKind);
                 setup.Artifact = await setup.AddArtifactAsync(ct);
                 return setup;
             }
@@ -106,7 +107,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
                 StorageId,StorageHash,Limits.PartSizeBytes,checked((int)((bytes + Limits.PartSizeBytes - 1) / Limits.PartSizeBytes)),new("system-info",ArtimationEvidenceOutputKinds.Structured,"system-info.json","application/json",
                     bytes,new string('a',64),true,admitted,"{}"),admitted,ArtimationInvocationOutputRules.Microseconds(attempt.LeaseExpiresAtUtc));
         }
-        private async Task SeedStorageAsync(CancellationToken ct)
+        private async Task SeedStorageAsync(CancellationToken ct,string bindingKind)
         {
             await using var central=await Source.ControlPlanes.OpenAsync(ct); var db=central.Db;
             var model=db.GetService<IDesignTimeModel>().Model;
@@ -122,7 +123,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
                 LifecycleState=OrganizationDataInstanceLifecycleStates.Ready,ServerHost="synthetic-canonical.invalid",
                 DatabaseName="synthetic-quota-existing",StorageBindingKey="quota-original",RegisteredAccessPath="DirectMember",CreatedAtUtc=now };
             var binding=new OrganizationStorageBinding { OrganizationId=Source.Target,RegistrationIdempotencyKey=Guid.NewGuid(),ValidationIdempotencyKey=Guid.NewGuid(),
-                BindingKey=instance.StorageBindingKey,BindingKind=OrganizationStorageBindingKinds.Hosted,ProviderKind=ArtifactStorageProviderKinds.RemoteAdapter,
+                BindingKey=instance.StorageBindingKey,BindingKind=bindingKind,ProviderKind=ArtifactStorageProviderKinds.RemoteAdapter,
                 AdapterBaseUri="https://storage.synthetic.invalid/",AllowedObjectHostsJson="[\"objects.synthetic.invalid\"]",
                 RootPrefix="organizations/"+Source.Target.ToString("N"),State=OrganizationStorageBindingStates.Validated,
                 CreatedByUserId=Source.UserId,ActorOrganizationId=Source.ActorOrganizationId,AccessPath="ProviderDelegated",CreatedAtUtc=now,ValidatedAtUtc=now };
@@ -169,7 +170,8 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
     {
         internal System.Collections.Concurrent.ConcurrentDictionary<Guid,ArtifactObjectStorageSessionRequest> Sessions { get; }=new();
         internal System.Collections.Concurrent.ConcurrentDictionary<Guid,bool> Aborted { get; }=new();
-        internal int BeginCalls,CompleteCalls,AbortCalls,DeleteCalls;
+        internal int BeginCalls,CompleteCalls,AbortCalls,DeleteCalls,HistoricalDownloadCalls;
+        internal bool AllowHistoricalDownload;
         internal bool FailBegin,FailComplete,FailDelete;
         internal bool VerifyStoredBytes;
         internal System.Collections.Concurrent.ConcurrentDictionary<(Guid Owner,int Part),byte[]> StoredParts { get; }=new();
@@ -239,7 +241,15 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
             ct.ThrowIfCancellationRequested(); if(setup.Provider.FailDelete) throw Unavailable();
             return new(request.StorageObjectKey,true);
         }
-        public Task<ArtifactObjectStorageDownloadAuthorization> AuthorizeDownloadAsync(ResolvedOrganizationStorageBinding binding,ArtifactObjectStorageDownloadRequest request,CancellationToken ct=default)=>throw new InvalidOperationException("No download is authorized by quota acceptance.");
+        public Task<ArtifactObjectStorageDownloadAuthorization> AuthorizeDownloadAsync(ResolvedOrganizationStorageBinding binding,ArtifactObjectStorageDownloadRequest request,CancellationToken ct=default)
+        {
+            if(!setup.Provider.AllowHistoricalDownload) throw new InvalidOperationException("No download is authorized by quota acceptance.");
+            RequireIo(binding,request.OrganizationId);ct.ThrowIfCancellationRequested();
+            var original=Assert.Single(setup.Provider.Sessions.Values,value=>value.StorageObjectKey==request.StorageObjectKey);
+            Assert.Equal(original.ExpectedBytes,request.ExpectedBytes);Assert.Equal(original.ExpectedSha256,request.ExpectedSha256);
+            Interlocked.Increment(ref setup.Provider.HistoricalDownloadCalls);
+            return Task.FromResult(new ArtifactObjectStorageDownloadAuthorization("https://objects.synthetic.invalid/historical",DateTime.UtcNow.AddMinutes(1),new Dictionary<string,string>()));
+        }
         private static ArtifactObjectStorageUnavailableException Unavailable()=>new("Synthetic storage provider contract unavailable.");
     }
 }

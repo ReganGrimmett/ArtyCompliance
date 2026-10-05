@@ -43,15 +43,15 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         public Task<string> ResolveAsync(string reference, CancellationToken ct=default)
         { Assert.Equal("secretref:keyvault:synthetic-approval",reference); ct.ThrowIfCancellationRequested(); return Task.FromResult("synthetic-live-output-credential"); }
     }
-    private static async Task RunLiveOutputAsync(Func<StorageQuotaSetup, ArtimationAdmittedAction, ArtimationInvocationOutputService, CancellationToken, Task> test, Microsoft.EntityFrameworkCore.Diagnostics.IInterceptor? gate=null, bool multiple=false, bool assessment=false)
+    private static async Task RunLiveOutputAsync(Func<StorageQuotaSetup, ArtimationAdmittedAction, ArtimationInvocationOutputService, CancellationToken, Task> test, Microsoft.EntityFrameworkCore.Diagnostics.IInterceptor? gate=null, bool multiple=false, bool assessment=false, int operationTimeoutSeconds=90, bool byos=false, long tenantQuotaBytes=100)
     {
         if (!Required) return;
         using var setupDeadline = new CancellationTokenSource(TimeSpan.FromMinutes(4));
         await using var source = await Fixture.CreateAsync(setupDeadline.Token);
         await source.PublishLiveOutputRecipeAsync(setupDeadline.Token,multiple);
         if (assessment) await SeedCaptureAssessmentAsync(source, setupDeadline.Token);
-        await using var setup = await StorageQuotaSetup.CreateAsync(source, setupDeadline.Token);
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        await using var setup = await StorageQuotaSetup.CreateAsync(source, setupDeadline.Token, byos ? Arty.Application.Deployment.OrganizationStorageBindingKinds.BringYourOwn : Arty.Application.Deployment.OrganizationStorageBindingKinds.Hosted, tenantQuotaBytes);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(operationTimeoutSeconds));
         var ct = deadline.Token;
         await setup.Runner.Service.StartAsync(setup.Runner.Request, source.Target, setup.Runner.Lease.JobId, setup.Runner.Lease.AttemptId, setup.Runner.Envelope, ct);
         var next = await setup.Runner.Service.AdmitNextAsync(setup.Runner.Request, source.Target, setup.Runner.Lease.JobId, setup.Runner.Lease.AttemptId, setup.Runner.Envelope, ct);

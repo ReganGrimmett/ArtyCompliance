@@ -149,7 +149,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         });
     }
 
-    private sealed class RunnerOperationHarness : IAsyncDisposable
+    private sealed partial class RunnerOperationHarness : IAsyncDisposable
     {
         private readonly Fixture _fixture;
         private readonly ArtimationConnectionControlPlaneScope _central;

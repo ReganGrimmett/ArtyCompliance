@@ -39,6 +39,7 @@ public partial class TenantDbContext
         EnforceGovernedRichTextCollaborationInvariants();
         EnforceAssessmentWorkflowInvariants();
         EnforceArtifactQuarantineInvariants();
+        EnforceArtifactEvidencePackageHistory();
         EnforceTechnologyRegistryInvariants();
 
     }

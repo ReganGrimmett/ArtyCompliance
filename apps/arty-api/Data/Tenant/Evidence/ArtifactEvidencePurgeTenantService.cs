@@ -1,3 +1,4 @@
+using Arty.Api.Services.Storage;
 using System.Text.Json;
 using Arty.Api.Data.Tenant.Artifacts;
 using Arty.Api.Data.Tenant.Entities;
@@ -10,11 +11,13 @@ public sealed class ArtifactEvidencePurgeTenantService
 {
     private readonly TenantDbContext _db;
     private readonly IArtifactObjectStorage _storage;
+    private readonly IArtifactObjectStorageBindingSessionFactory? _bindings;
 
     public ArtifactEvidencePurgeTenantService(
         TenantDbContext db,
-        IArtifactObjectStorage storage)
+        IArtifactObjectStorage storage, IArtifactObjectStorageBindingSessionFactory? bindings = null)
     {
+        _bindings = bindings;
         _db =
             db ??
             throw new ArgumentNullException(
@@ -276,7 +279,7 @@ public sealed class ArtifactEvidencePurgeTenantService
         try
         {
             providerResult =
-                await _storage.DeleteAsync(
+                await (await ArtifactEvidenceStorageRegistration.ResolveAsync(_db, command.TargetOrganizationId, version, _storage, _bindings, cancellationToken)).DeleteAsync(
                     new ArtifactObjectStorageDeleteRequest(
                         command.TargetOrganizationId,
                         version.StorageObjectKey,

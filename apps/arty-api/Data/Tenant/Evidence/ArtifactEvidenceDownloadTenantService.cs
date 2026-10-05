@@ -1,3 +1,4 @@
+using Arty.Api.Services.Storage;
 using System.Text.Json;
 using Arty.Api.Data.Tenant.Artifacts;
 using Arty.Api.Data.Tenant.Entities;
@@ -20,11 +21,13 @@ public sealed class ArtifactEvidenceDownloadTenantService
 
     private readonly TenantDbContext _db;
     private readonly IArtifactObjectStorage _storage;
+    private readonly IArtifactObjectStorageBindingSessionFactory? _bindings;
 
     public ArtifactEvidenceDownloadTenantService(
         TenantDbContext db,
-        IArtifactObjectStorage storage)
+        IArtifactObjectStorage storage, IArtifactObjectStorageBindingSessionFactory? bindings = null)
     {
+        _bindings = bindings;
         _db =
             db ??
             throw new ArgumentNullException(
@@ -137,7 +140,7 @@ public sealed class ArtifactEvidenceDownloadTenantService
         try
         {
             authorization =
-                await _storage.AuthorizeDownloadAsync(
+                await (await ArtifactEvidenceStorageRegistration.ResolveAsync(_db, command.TargetOrganizationId, physicalObject.Version, _storage, _bindings, cancellationToken)).AuthorizeDownloadAsync(
                     storageRequest,
                     cancellationToken);
         }
@@ -282,6 +285,7 @@ public sealed class ArtifactEvidenceDownloadTenantService
         if (lineage is null)
         {
             return new PhysicalEvidenceObject(
+                targetVersion,
                 targetVersion.StorageObjectKey,
                 targetVersion.FileName,
                 targetVersion.ContentType,
@@ -337,6 +341,7 @@ public sealed class ArtifactEvidenceDownloadTenantService
         }
 
         return new PhysicalEvidenceObject(
+            sourceVersion,
             lineage.SourceStorageObjectKeySnapshot,
             lineage.SourceFileNameSnapshot,
             lineage.SourceContentTypeSnapshot,
@@ -632,6 +637,7 @@ public sealed class ArtifactEvidenceDownloadTenantService
     }
 
     private sealed record PhysicalEvidenceObject(
+        ArtifactVersion Version,
         string StorageObjectKey,
         string FileName,
         string ContentType,
