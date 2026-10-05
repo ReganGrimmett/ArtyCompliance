@@ -46,7 +46,8 @@ export type ArtifactAutomationRun = { id: string; executionId: string; state: st
   queuedAtUtc: string; startedAtUtc: string | null; completedAtUtc: string | null; cancellationRequested: boolean;
   artifactDefinitionVersionId: string; recipeVersionId: string; connectionId: string; connectionVersionId: string;
   evidenceState: string | null; outputCount: number; completedOutputCount: number }
-export type ArtifactAutomationRuntime = { targetOrganizationId: string; artifactId: string; activeRunCount: number;
+export type ArtifactAutomationEvidenceSnapshot = { artifactId: string; jobId: string; artifactVersionId: string; versionNumber: number; storageState: string; lifecycleState: string; collectedAtUtc: string; observedAtUtc: string | null; freshUntilUtc: string | null; expiresAtUtc: string | null }
+export type ArtifactAutomationRuntime = { lastSuccessfulRun?: ArtifactAutomationRun | null; latestEvidence?: ArtifactAutomationEvidenceSnapshot | null; activeScheduleCount?: number; nextSchedule?: { scheduleId: string; name: string; scheduledForUtc: string; timeZoneId: string } | null; targetOrganizationId: string; artifactId: string; activeRunCount: number;
   runs: { items: ArtifactAutomationRun[]; skip: number; take: number; totalCount: number } }
 export async function readArtifactAutomationRuntime(target: string, artifact: string, signal: AbortSignal, skip = 0) {
   const { data } = await apiClient.get<ArtifactAutomationRuntime>(`${path(target, artifact)}/runtime`, { signal, params: { skip, take: 25 } })
@@ -56,5 +57,10 @@ export async function readArtifactAutomationRuntime(target: string, artifact: st
       !item.connectionVersionId || !['Queued', 'Dispatching', 'Running', 'ReviewPending', 'Succeeded', 'Failed', 'Cancelled', 'TimedOut'].includes(item.state) ||
       !Number.isInteger(item.outputCount) || item.outputCount < 0 || !Number.isInteger(item.completedOutputCount) || item.completedOutputCount < 0 || item.completedOutputCount > item.outputCount))
     throw new Error('Unexpected Artifact automation runtime scope.')
+  if (data.activeScheduleCount !== undefined && (!Number.isInteger(data.activeScheduleCount) || data.activeScheduleCount < 0) ||
+    data.lastSuccessfulRun && (data.lastSuccessfulRun.state !== 'Succeeded' || !data.lastSuccessfulRun.id || !data.lastSuccessfulRun.executionId || !data.lastSuccessfulRun.recipeVersionId) ||
+    data.nextSchedule && (!data.nextSchedule.scheduleId || !data.nextSchedule.name || !data.nextSchedule.timeZoneId || !Number.isFinite(Date.parse(data.nextSchedule.scheduledForUtc)) || !data.activeScheduleCount) ||
+    data.latestEvidence && (data.latestEvidence.artifactId !== artifact || !data.latestEvidence.jobId || !data.latestEvidence.artifactVersionId || !Number.isInteger(data.latestEvidence.versionNumber) || data.latestEvidence.versionNumber < 1 || !Number.isFinite(Date.parse(data.latestEvidence.collectedAtUtc))))
+    throw new Error('Unexpected Artifact automation summary scope.')
   return data
 }

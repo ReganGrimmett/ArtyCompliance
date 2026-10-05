@@ -15,11 +15,14 @@ public sealed partial class ArtifactAutomationExperienceTests
         var root = OriginRoot(artifact); var second = OriginRoot(other); db.AddRange(artifact, other, root, second,
             Origin(artifact, root), Origin(other, second));
         var first = OriginJob(target, root.Id, "Succeeded"); var active = OriginJob(target, root.Id, "ReviewPending");
+        first.QueuedAtUtc = DateTime.UtcNow.AddMinutes(-1); first.CompletedAtUtc = first.QueuedAtUtc; active.QueuedAtUtc = DateTime.UtcNow;
         db.AddRange(first, active, OriginJob(target, second.Id, "Running"), OriginJob(Guid.NewGuid(), root.Id, "Running"));
         await db.SaveChangesAsync(); artifact.ArtifactDefinitionId = second.Id; await db.SaveChangesAsync();
         var result = await new ArtifactAutomationExperienceTenantService(db).RuntimeAsync(target, artifact.Id, RunContext(target), take: 1);
         Assert.Equal(target, result.TargetOrganizationId); Assert.Equal(artifact.Id, result.ArtifactId);
         Assert.Equal(2, result.Runs.TotalCount); Assert.Equal(1, result.ActiveRunCount); Assert.Single(result.Runs.Items);
+        Assert.Equal(active.Id, result.Runs.Items[0].Id); Assert.Equal(first.Id, result.LastSuccessfulRun!.Id);
+        Assert.Equal(0, result.ActiveScheduleCount); Assert.Null(result.NextSchedule); Assert.Null(result.LatestEvidence);
         var all = await new ArtifactAutomationExperienceTenantService(db).RuntimeAsync(target, artifact.Id, RunContext(target));
         Assert.Equal(new[] { first.Id, active.Id }.Order(), all.Runs.Items.Select(x => x.Id).Order());
         Assert.All(all.Runs.Items, x => { Assert.Null(x.EvidenceState); Assert.Equal(0, x.CompletedOutputCount); });
@@ -86,7 +89,24 @@ public sealed partial class ArtifactAutomationExperienceTests
         var visible = Assert.Single((await service.RuntimeAsync(target, artifact.Id, permitted)).Runs.Items);
         Assert.Equal("Preparing", visible.EvidenceState); Assert.Equal(2, visible.OutputCount); Assert.Equal(1, visible.CompletedOutputCount);
     }
-    private static ActiveSecurityContext RunContext(Guid target) => Context(target) with { Permissions = Context(target).Permissions.Append(P.Runs.View).ToHashSet() };
+    [Fact]
+    public async Task Latest_primary_evidence_summary_is_exact_origin_version_and_separately_permission_gated()
+    {
+        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var other = Artifact(target);
+        var root = OriginRoot(artifact); var job = OriginJob(target, root.Id, "Succeeded");
+        var collected = DateTime.UtcNow.AddMinutes(-2);
+        var version = new ArtifactVersion { ArtifactId = artifact.Id, VersionNumber = 3, StorageState = "Quarantined", LifecycleState = "Draft", EvidenceObservedAtUtc = collected };
+        var materialization = new ArtimationEvidenceMaterialization { JobId = job.Id, TargetOrganizationId = target, OriginArtifactId = artifact.Id, State = "Quarantined", OutputCount = 1, CompletedOutputCount = 1 };
+        db.AddRange(artifact, other, root, Origin(artifact, root), job, version, materialization,
+            new ArtimationEvidenceOutput { MaterializationId = materialization.Id, ArtifactId = artifact.Id, ArtifactVersionId = version.Id, IsPrimary = true, CompletedAtUtc = collected });
+        await db.SaveChangesAsync(); var service = new ArtifactAutomationExperienceTenantService(db); var current = RunContext(target);
+        Assert.Null((await service.RuntimeAsync(target, artifact.Id, current)).LatestEvidence);
+        var permitted = current with { Permissions = current.Permissions.Append(P.Evidence.View).ToHashSet() };
+        var snapshot = (await service.RuntimeAsync(target, artifact.Id, permitted, skip: 1)).LatestEvidence!;
+        Assert.Equal(artifact.Id, snapshot.ArtifactId); Assert.Equal(job.Id, snapshot.JobId); Assert.Equal(version.Id, snapshot.ArtifactVersionId);
+        Assert.Equal(3, snapshot.VersionNumber); Assert.Equal("Quarantined", snapshot.StorageState); Assert.Equal("Draft", snapshot.LifecycleState); Assert.Equal(collected, snapshot.CollectedAtUtc);
+        Assert.Null((await service.RuntimeAsync(target, other.Id, permitted)).LatestEvidence);
+    }    private static ActiveSecurityContext RunContext(Guid target) => Context(target) with { Permissions = Context(target).Permissions.Append(P.Runs.View).ToHashSet() };
     private static ArtifactDefinition OriginRoot(Artifact artifact) => new() { Key = "artifact." + artifact.Id.ToString("N") + ".automation",
         SourceType = "Customer", SourceOrganizationId = artifact.OwnerOrganizationId };
     private static ArtifactArtimationOrigin Origin(Artifact artifact, ArtifactDefinition root) => new() { ArtifactId = artifact.Id,

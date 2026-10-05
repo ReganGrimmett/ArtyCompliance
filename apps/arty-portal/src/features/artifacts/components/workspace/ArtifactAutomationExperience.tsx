@@ -23,8 +23,8 @@ import { AuthoringReadState } from '../../../artimation/ArtimationAuthoringShare
 import { ArtimationRecipeEditor } from '../../../artimation/ArtimationRecipeDetail'
 import { ArtifactConnectionConfiguration } from '../../../artimation/ArtimationConnectionsPage'
 import { ArtifactScheduleConfiguration } from '../../../artimation/ArtimationSchedulesPage'
-import ArtimationCollectAction from '../../../artimation/ArtimationCollectAction'
 import ArtifactAutomationRunHistory from '../../../artimation/ArtifactAutomationRunHistory'
+import ArtifactAutomationDashboard from '../../../artimation/ArtifactAutomationDashboard'
 const artifactAutomationSteps = ['Details', 'Builder', 'Validation and Schedule', 'Review and Activate'] as const
 const panel = { borderRadius: '12px', boxShadow: 'none', minWidth: 0 }
 function SetupCard({ icon, title, value, description, onClick }: { icon: React.ReactNode; title: string; value: string; description: string; onClick?: () => void }) {
@@ -63,7 +63,7 @@ function Experience({ detail, pendingReview = false, onReload }: { detail: Organ
     <AuthoringReadState {...read} />
     {pendingReview && <Alert severity="info">The Artifact is pending approval. Complete its review before editing automation configuration.</Alert>}
     {mutation.message && <Alert severity="warning" action={<Button color="inherit" onClick={() => { setCheckpoint(null); read.reload() }}>Reload configuration</Button>}>{mutation.message}</Alert>}
-    {current && !configure && <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1.6fr) minmax(320px, 1fr)' } }}>
+    {current && !configure && !detail.configuration?.artimationVersionId && <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1.6fr) minmax(320px, 1fr)' } }}>
       <Card variant="outlined" sx={panel}><CardContent sx={{ p: { xs: 2, md: 2.25 }, '&:last-child': { pb: 2.25 } }}><Stack spacing={1.5}>
         <Stack direction="row" spacing={2}><Box sx={{ bgcolor: 'action.hover', p: 1.5, color: 'primary.main', borderRadius: '8px', display: 'flex', alignItems: 'center' }}><SettingsRoundedIcon fontSize="large" /></Box><Box><Typography variant="h5" sx={{ fontWeight: 800 }}>Automation Setup</Typography><Typography color="text.secondary" variant="body2">Configure and manage automated collection for this Organization Artifact. These settings define how Artimation collects, validates, and processes its evidence.</Typography></Box></Stack>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 1.5 }}>
@@ -87,8 +87,8 @@ function Experience({ detail, pendingReview = false, onReload }: { detail: Organ
         <Divider /><Box sx={{ bgcolor: 'action.hover', borderRadius: '8px', p: 2.5 }}><Stack direction="row" spacing={2}><HelpOutlineRoundedIcon color="primary" fontSize="large" /><Box><Typography color="primary" sx={{ fontWeight: 800 }}>Need Help?</Typography><Typography color="text.secondary" variant="body2" sx={{ my: 1 }}>View configuration guidance or contact your administrator for approved Connection and runner access.</Typography><Button endIcon={<ArrowForwardRoundedIcon />} onClick={() => setGuidance(value => !value)}>Open Documentation</Button></Box></Stack></Box>
       </Stack></CardContent></Card>
     </Box>}
-    {current && !configure && artifact.artifactDefinitionId && artifact.artifactDefinitionVersionId && <ArtimationCollectAction artifactId={artifact.artifactId} definitionId={artifact.artifactDefinitionId} versionId={artifact.artifactDefinitionVersionId} expectedTargetOrganizationId={artifact.ownerOrganizationId} label="Run Now" />}
-    {current && !configure && <ArtifactAutomationRunHistory artifactId={artifact.artifactId} />}
+
+    {current && !configure && <ArtifactAutomationRunHistory artifactId={artifact.artifactId} dashboard={detail.configuration?.artimationVersionId ? runtime => <ArtifactAutomationDashboard detail={detail} runtime={runtime} schedules={schedules} editable={editable} configure={step => { setConfigure(true); void persist(current.draft.recipeId, step) }} connections={() => setOperationPanel('connections')} scheduleSettings={() => setOperationPanel('schedules')} /> : undefined} />}
     <Dialog open={operationPanel !== null} onClose={() => { setOperationPanel(null); schedules.reload() }} fullWidth maxWidth="lg"><DialogTitle>{operationPanel === 'connections' ? 'Artifact Connections' : 'Artifact Schedules'}</DialogTitle><DialogContent>{operationPanel === 'connections' ? <ArtifactConnectionConfiguration /> : operationPanel === 'schedules' ? <ArtifactScheduleConfiguration artifactId={artifact.artifactId} definitionId={artifact.artifactDefinitionId ?? ''} versionId={artifact.artifactDefinitionVersionId ?? ''} /> : null}</DialogContent><DialogActions><Button onClick={() => { setOperationPanel(null); schedules.reload() }}>Close Artifact settings</Button></DialogActions></Dialog>
     {guidance && <Alert severity="info">Choose an owned Recipe, configure only server-approved actions, save and validate its checkpoint, and test against an approved Connection. Publishing creates an immutable Recipe version. Activation additionally requires an exact published Artifact automation binding and an authorized schedule or manual collection request.</Alert>}
     {current && configure && <RecipeConfiguration detail={detail} checkpoint={!editable && readOnlyStep !== null ? { ...current, draft: { ...current.draft, wizardStep: readOnlyStep } } : current} editable={editable} busy={mutation.busy} persist={persist} onCreated={setCheckpoint} exit={() => setConfigure(false)} onPublished={receipt => { setCheckpoint(receipt.checkpoint); setConfigure(false); onReload?.() }} />}

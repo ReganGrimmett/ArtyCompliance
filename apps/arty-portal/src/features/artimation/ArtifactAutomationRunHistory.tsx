@@ -8,20 +8,21 @@ import { artimationRoot } from './artimationWorkspaceModel'
 import { useArtimationRead } from './useArtimationRead'
 import { AuthoringReadState } from './ArtimationAuthoringShared'
 import { ArtimationArtifactRunDetail } from './ArtimationRunsPage'
-const active = (data: ArtifactAutomationRuntime) => data.activeRunCount > 0
+const active = (data: ArtifactAutomationRuntime) => data.activeRunCount > 0 || (data.activeScheduleCount ?? 0) > 0
 const date = (value: string | null) => value ? new Date(value).toLocaleString() : 'Not started'
 function duration(start: string | null, end: string | null) {
   if (!start || !end) return end ? 'Not recorded' : 'Pending settlement'
   return `${Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 1000))}s`
 }
-export default function ArtifactAutomationRunHistory({ artifactId }: { artifactId: string }) {
+export type ArtifactRuntimeRead = { data: ArtifactAutomationRuntime | null; loading: boolean; error: boolean; updatedAt: number | null; reload: () => void }
+export default function ArtifactAutomationRunHistory({ artifactId, dashboard }: { artifactId: string; dashboard?: (read: ArtifactRuntimeRead) => React.ReactNode }) {
   const session = useArtySession(); const [skip, setSkip] = useState(0); const [selected, setSelected] = useState<string | null>(null)
   const allowed = Boolean(session.context?.permissions.includes(P.artimationRunsView))
   const evidenceVisible = Boolean(session.context?.permissions.includes(P.artimationEvidenceView))
   const loader = useCallback((target: string, signal: AbortSignal) => readArtifactAutomationRuntime(target, artifactId, signal, skip), [artifactId, skip])
   const read = useArtimationRead(loader, allowed, `${artifactId}:${skip}`, { intervalMs: 5000, while: active })
-  if (!allowed) return <Alert severity="info">Run viewing permission is required to inspect this Artifact’s execution history.</Alert>
-  return <Card variant="outlined" sx={{ borderRadius: '12px', boxShadow: 'none', minWidth: 0 }}><CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+  if (!allowed) return <>{dashboard?.(read)}<Alert severity="info">Run viewing permission is required to inspect this Artifact’s execution history.</Alert></>
+  return <>{dashboard?.(read)}<Card id="artifact-automation-run-history" variant="outlined" sx={{ borderRadius: '12px', boxShadow: 'none', minWidth: 0 }}><CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
     <Stack spacing={1.5}><Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
       <Box><Typography variant="h6" sx={{ fontWeight: 800 }}>Recent Runs</Typography><Typography variant="body2" color="text.secondary">Executions bound to this Artifact’s immutable automation origin.</Typography></Box>
       <Button onClick={read.reload}>Refresh Artifact runs</Button>
@@ -33,5 +34,5 @@ export default function ArtifactAutomationRunHistory({ artifactId }: { artifactI
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}><Button disabled={!skip} onClick={() => setSkip(Math.max(0, skip - 25))}>Previous Artifact runs</Button><Typography variant="body2">{read.data.runs.totalCount} executions</Typography><Button disabled={skip + read.data.runs.items.length >= read.data.runs.totalCount} onClick={() => setSkip(skip + 25)}>Next Artifact runs</Button></Stack>
     </>}
     <Dialog open={selected !== null} onClose={() => setSelected(null)} fullWidth maxWidth="lg"><DialogTitle>Artifact collection run</DialogTitle><DialogContent>{selected && <ArtimationArtifactRunDetail runId={selected} artifactId={artifactId} onContinuation={id => { setSelected(id); read.reload() }} />}</DialogContent><DialogActions>{selected && <Button component={Link} to={`${artimationRoot}/runs/${selected}`}>Open operational Run Detail</Button>}<Button onClick={() => setSelected(null)}>Close run details</Button></DialogActions></Dialog>
-  </Stack></CardContent></Card>
+  </Stack></CardContent></Card></>
 }

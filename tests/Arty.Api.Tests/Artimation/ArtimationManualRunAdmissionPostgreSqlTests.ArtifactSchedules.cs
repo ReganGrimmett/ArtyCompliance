@@ -31,6 +31,16 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         var denied = current with { Permissions = current.Permissions.Where(x => x != ArtyPermissions.Artifact.View).ToHashSet() };
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.ListAsync(restart, f.Target, denied, cancellationToken: ct, artifactId: f.OutputOriginArtifactId));
         Assert.Empty(await restart.ArtimationJobs.ToArrayAsync(ct)); Assert.Equal(1, await restart.ArtimationRunSchedules.CountAsync(ct));
+        var runtimeCurrent = ArtifactPublicationContext(f) with { Permissions = ArtifactPublicationContext(f).Permissions.Append(ArtyPermissions.Artimation.Runs.View).ToHashSet() };
+        var runtimeService = new ArtifactAutomationExperienceTenantService(restart);
+        var runtime = await runtimeService.RuntimeAsync(f.Target, f.OutputOriginArtifactId, runtimeCurrent, ct: ct);
+        Assert.Equal(1, runtime.ActiveScheduleCount); Assert.Equal(schedule.Id, runtime.NextSchedule!.ScheduleId);
+        var persisted = await restart.ArtimationRunSchedules.AsNoTracking().SingleAsync(ct);
+        Assert.Equal(persisted.NextOccurrenceUtc, runtime.NextSchedule.ScheduledForUtc);
+        Assert.Equal(0, (await runtimeService.RuntimeAsync(f.Target, other.Id, runtimeCurrent, ct: ct)).ActiveScheduleCount);
+        await service.PauseAsync(restart, f.Target, new(schedule.Id, schedule.ConcurrencyToken), current, ct);
+        var afterPause = await runtimeService.RuntimeAsync(f.Target, f.OutputOriginArtifactId, runtimeCurrent, ct: ct);
+        Assert.Equal(0, afterPause.ActiveScheduleCount); Assert.Null(afterPause.NextSchedule);
         await using (var change = f.OpenTenant())
         {
             var artifact = await change.Artifacts.SingleAsync(x => x.Id == f.OutputOriginArtifactId, ct);

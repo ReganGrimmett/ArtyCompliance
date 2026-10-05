@@ -6,5 +6,5 @@ export async function assertArtimationAccessibility(host: HTMLElement) {
   await act(async () => new Promise(done => setTimeout(done, 400)))
   const roots = [host, ...Array.from(document.querySelectorAll('.MuiModal-root'))]
   const results = await axe.run({ include: roots }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } })
-  expect(results.violations.map(item => ({ id: item.id, impact: item.impact, targets: item.nodes.map(node => node.target) }))).toEqual([])
+  expect(results.violations.map(item => ({ id: item.id, impact: item.impact, nodes: item.nodes.map(node => ({ target: node.target, html: node.html, summary: node.failureSummary })) }))).toEqual([])
 }

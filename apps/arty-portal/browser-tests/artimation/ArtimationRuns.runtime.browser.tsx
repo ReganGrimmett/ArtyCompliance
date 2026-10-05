@@ -15,7 +15,7 @@ vi.mock('../../src/services/api/client', () => ({ apiClient: transport }))
 const target = '10000000-0000-0000-0000-000000000001'
 const job = { id: 'job-id', executionId: 'execution-id', executionBindingId: 'binding-id', correlationId: 'correlation-id', targetOrganizationId: target, assessmentId: null, idempotencyKey: 'original-key', runnerType: 'Web', cloudEnvironment: 'Commercial', state: 'Failed', attemptCount: 1, maxAttempts: 3, retryBaseDelaySeconds: 10, timeoutSeconds: 600, cancellationRequested: false, concurrencyToken: 'server-token', createdAtUtc: '2026-10-05T00:00:00Z', queuedAtUtc: '2026-10-05T00:00:00Z', startedAtUtc: null, completedAtUtc: '2026-10-05T00:01:00Z', nextAttemptAtUtc: null }
 const automation = { artifactDefinitionId: 'artifact-id', artifactDefinitionVersionId: 'artifact-version', name: 'Governed collection', versionNumber: 2, recipeVersionId: 'recipe-version', artifactFingerprint: 'artifact-seal' }
-let host: HTMLDivElement | null = null; let root: Root | null = null
+let host: HTMLDivElement | null = null; let root: Root | null = null; const admitted = vi.fn()
 function session(permissions = Object.values(P), owner = target): ArtySessionValue {
   return { account: null, context: { organizationId: owner, organizationName: 'Target', targetOrganizationId: owner, targetOrganizationName: 'Target', actorOrganizationId: owner, actorOrganizationName: 'Actor', role: 'Member', accessPath: 'DirectMember', accessGrantId: null, designation: null, token: 'test-only', permissions }, workspaceSessionKey: `session-${owner}`, preferredWorkspaceKey: null, workspaces: [], initializing: false, busy: false, error: null, signIn: async () => {}, selectWorkspace: async () => {}, chooseWorkspace: () => {}, signOut: async () => {}, clearError: () => {} }
 }
@@ -25,7 +25,7 @@ async function render(path: string, value = session()) {
   await act(async () => root!.render(<ThemeProvider theme={createArtyTheme('light')}><CssBaseline /><ArtySessionContext.Provider value={value}><MemoryRouter initialEntries={[path]}><Routes>
     <Route path="/runs" element={<ArtimationRunsPage />} /><Route path="/runs/:runId" element={<ArtimationRunDetailPage />} />
     <Route path="/assessment-collection" element={<ArtimationCollectAction definitionId="artifact-id" versionId="artifact-version" assessmentId="assessment-id" expectedTargetOrganizationId={target} label="Collect Now" />} />
-    <Route path="/collection" element={<ArtimationCollectAction definitionId="artifact-id" versionId="artifact-version" label="Run Now" />} />
+    <Route path="/collection" element={<ArtimationCollectAction definitionId="artifact-id" versionId="artifact-version" label="Run Now" onAdmitted={admitted} />} />
   </Routes></MemoryRouter></ArtySessionContext.Provider></ThemeProvider>))
 }
 beforeEach(() => {
@@ -97,6 +97,7 @@ it('queues exact Artifact and Connection versions without reporting collection s
   await chooseConnection()
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Queue collection' })))
   await expect.element(page.getByText(/Admission does not establish successful collection/)).toBeVisible()
+  expect(admitted).toHaveBeenCalledOnce()
   expect(transport.post.mock.calls[0][1]).toEqual({ artifactDefinitionId: 'artifact-id', artifactDefinitionVersionId: 'artifact-version', connectionId: 'connection-id', connectionVersionId: 'connection-version', assessmentId: null, idempotencyKey: expect.any(String), initialVariablesJson: '{}' })
 })
 it('pins an unknown manual admission and retries only its original key and selectors', async () => {
