@@ -65,6 +65,20 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 5 October 2026
 
+Step241K — native Recipe authoring-test execution and restart settlement — VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: c7725b985c7f0291dd46b9f413d0a85c18a72417 (exact origin HEAD verified).
+Working tree: clean after functional push; this checkpoint records the batch.
+
+Native hosts poll the separate test queue after explicit production no-work, persist exact purpose/snapshot selectors before admission and use fresh governed Web/Windows executors. An uncertain admission is never retried; exact observations and terminal delivery may retry without repeating native effects. Heartbeats fence the original snapshot and cancellation stops native work. Restart reads only the original authenticated settlement proof. Private captured-output seals bind the saved test context and invocation, reject production evidence stages and erase captured bytes after delivery. Production selector serialization remains compatible. No test evidence is materialized into compliance storage.
+
+Validation: affected runner/API214/214 passed; signed/private wire12/12 passed, including the real Windows executor through authenticated HTTP. Application capture10/10 passed after repairing final-output handling; unchanged related scheduler45/45 retained. PostgreSQL claim/journal/restart/migration acceptance2/2 passed. The sole positive Script test rejection was an incomplete synthetic output envelope; the repaired affected suite passed. Affected API and native builds pass. No model change or migration; prior clean model-drift evidence retained. No frontend changes and no full API/Application regression started. Deployed identity/browser/storage acceptance remains M.
+
+Exact next objective: Step241K saved-draft Test Step/Branch/From/Through/Run GUI controls with server-backed Connection selection, then live Playwright recording transport and the affected K completion gate. Step241K remains IN PROGRESS. Continue K-M; do not begin Step242.
+
+## Prior Validated Batch — 5 October 2026
+
 Step241K — authenticated Recipe test runner backend — VALIDATED AND PUSHED.
 
 Branch: feature/tenant-foundation
