@@ -35,6 +35,20 @@ public static class ArtimationRunScheduleEndpoints
     public static void MapArtimationRunScheduleEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/organizations/{organizationId:guid}/artimation/schedules").EnforceTargetOrganizationBoundary();
+        group.MapGet("/capabilities", async (Guid organizationId, ICurrentSecurityContext contexts, CancellationToken ct) =>
+            await ExecuteAsync(async () =>
+            {
+                var current = await RequireCurrentAsync(contexts, organizationId, ct);
+                ArtimationRunScheduleAuthority.Require(current, organizationId, current.AssessmentId, "Read");
+                return Results.Ok(new {
+                    TargetOrganizationId = organizationId,
+                    Defaults = new ArtimationRunRecurrence(DateTime.UnixEpoch, "UTC", null),
+                    MisfirePolicies = ArtimationRunScheduleRules.MisfirePolicies.Order().ToArray(),
+                    OverlapPolicies = ArtimationRunScheduleRules.OverlapPolicies.Order().ToArray(),
+                    ArtimationRunScheduleRules.MaximumPreviewOccurrences,
+                    MaximumCatchUpOccurrences = 100, MaximumConcurrentRuns = 8, MaximumMisfireGraceSeconds = 86400
+                });
+            })).RequirePermission(ArtyPermissions.Artimation.Automation.View);
         group.MapGet("", async (Guid organizationId, int? skip, int? take, string? query, string? status,
             TenantDbContextResolver resolver, ICurrentSecurityContext contexts, ArtimationRunScheduleService service, CancellationToken token) =>
             await ExecuteAsync(async () =>

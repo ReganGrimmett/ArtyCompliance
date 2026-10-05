@@ -11,6 +11,10 @@ public sealed record ArtimationRunRecurrence(
 public static class ArtimationRunScheduleRules
 {
     public const int MaximumPreviewOccurrences = 100;
+    public static IReadOnlySet<string> MisfirePolicies { get; } = new HashSet<string>(
+        ["SkipMissed", "CoalesceLatest", "CatchUpBounded"], StringComparer.Ordinal);
+    public static IReadOnlySet<string> OverlapPolicies { get; } = new HashSet<string>(
+        ["SkipWhileActive", "AllowBounded"], StringComparer.Ordinal);
     public static ArtimationRunRecurrence Normalize(ArtimationRunRecurrence recurrence)
     {
         ArgumentNullException.ThrowIfNull(recurrence);
@@ -21,10 +25,10 @@ public static class ArtimationRunScheduleRules
         var anchor = Microseconds(recurrence.AnchorUtc);
         var end = recurrence.EndsAtUtc.HasValue ? Microseconds(recurrence.EndsAtUtc.Value) : (DateTime?)null;
         if (end.HasValue && end <= anchor) throw new ArgumentException("Schedule end must be after its anchor.");
-        if (recurrence.MisfirePolicy is not ("SkipMissed" or "CoalesceLatest" or "CatchUpBounded") ||
+        if (!MisfirePolicies.Contains(recurrence.MisfirePolicy) ||
             recurrence.MaximumCatchUpOccurrences is < 1 or > 100 || recurrence.MisfireGraceSeconds is < 0 or > 86400 ||
             (recurrence.MisfirePolicy != "CatchUpBounded" && recurrence.MaximumCatchUpOccurrences != 1) ||
-            recurrence.OverlapPolicy is not ("SkipWhileActive" or "AllowBounded") ||
+            !OverlapPolicies.Contains(recurrence.OverlapPolicy) ||
             recurrence.MaximumConcurrentRuns is < 1 or > 8 ||
             (recurrence.OverlapPolicy == "SkipWhileActive" && recurrence.MaximumConcurrentRuns != 1))
             throw new ArgumentException("The bounded schedule misfire and overlap policies are invalid.");

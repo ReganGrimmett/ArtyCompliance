@@ -26,6 +26,7 @@ export default function ArtimationShell() {
     ...(canAuthorArtimation(context, P.artimationScriptView) ? [{ label: 'Script Library', path: `${artimationRoot}/scripts` }] : []),
     ...(context.permissions.includes(P.artimationConnectionView) ? [{ label: 'Connections', path: `${artimationRoot}/connections` }] : []),
     ...(context.permissions.includes(P.artimationRunsView) ? [{ label: 'Runs', path: `${artimationRoot}/runs` }] : []),
+    ...(context.permissions.includes(P.artimationAutomationView) ? [{ label: 'Schedules', path: `${artimationRoot}/schedules` }] : []),
   ]
   const selected = [...entries].sort((a, b) => b.path.length - a.path.length).find(entry => entry.path === artimationRoot
     ? location.pathname === entry.path : location.pathname === entry.path || location.pathname.startsWith(`${entry.path}/`))?.path ?? false

@@ -47,12 +47,12 @@ describe('Artimation canonical shell acceptance', () => {
     transport.overview.mockResolvedValue(result())
     await render(session())
     for (const width of [1366, 390, 2560]) {
-      await page.viewport(width, 900)
+      await act(async () => { await page.viewport(width, 900); await new Promise(done => setTimeout(done, 400)) })
       await expect.element(page.getByRole('button', { name: 'Refresh overview' })).toBeVisible()
       await expect.element(page.getByRole('tab', { name: 'Artifact automations' })).toBeVisible()
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width + 1)
     }
-    await page.viewport(1366, 900)
+    await act(async () => { await page.viewport(1366, 900); await new Promise(done => setTimeout(done, 400)) })
   })
   it('renders persisted counts, hides unauthorized metrics, redirects and navigates', async () => {
     transport.overview.mockResolvedValue(result())

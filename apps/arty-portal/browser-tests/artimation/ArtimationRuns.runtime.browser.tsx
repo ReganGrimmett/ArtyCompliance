@@ -23,18 +23,20 @@ async function render(path: string, value = session()) {
   if (!host) { host = document.createElement('div'); document.body.append(host); root = createRoot(host) }
   await act(async () => root!.render(<ThemeProvider theme={createArtyTheme('light')}><CssBaseline /><ArtySessionContext.Provider value={value}><MemoryRouter initialEntries={[path]}><Routes>
     <Route path="/runs" element={<ArtimationRunsPage />} /><Route path="/runs/:runId" element={<ArtimationRunDetailPage />} />
+    <Route path="/assessment-collection" element={<ArtimationCollectAction definitionId="artifact-id" versionId="artifact-version" assessmentId="assessment-id" expectedTargetOrganizationId={target} label="Collect Now" />} />
     <Route path="/collection" element={<ArtimationCollectAction definitionId="artifact-id" versionId="artifact-version" label="Run Now" />} />
   </Routes></MemoryRouter></ArtySessionContext.Provider></ThemeProvider>))
 }
 beforeEach(() => {
   transport.get.mockImplementation(async (url: string) => {
+    if (url.endsWith('/assessments')) return { data: [] }
     if (url.endsWith('/jobs/job-id')) return { data: job }
     if (url.endsWith('/connections')) return { data: { totalCount: 1, items: [{ id: 'connection-id', targetOrganizationId: target, key: 'approved.connection', serviceType: 'portal', status: 'Active' }] } }
     if (url.endsWith('/connections/connection-id/versions')) return { data: { connectionId: 'connection-id', totalCount: 1, items: [{ connectionId: 'connection-id', connectionVersionId: 'connection-version', targetOrganizationId: target, versionNumber: 1, cloudEnvironment: 'Commercial' }] } }
     if (url.endsWith('/artifact-version')) return { data: automation }
     return { data: { skip: 0, take: 25, totalCount: 1, items: [job] } }
   })
-  transport.post.mockImplementation(async (_url: string, body: { idempotencyKey: string }) => ({ data: { admissionId: 'receipt', wasReplay: false, job: { ...job, id: 'new-job', executionId: 'new-execution', state: 'Queued', idempotencyKey: body.idempotencyKey } } }))
+  transport.post.mockImplementation(async (_url: string, body: { idempotencyKey: string }) => ({ data: { admissionId: 'receipt', wasReplay: false, job: { ...job, id: 'new-job', executionId: 'new-execution', state: 'Queued', idempotencyKey: body.idempotencyKey, assessmentId: 'assessmentId' in body ? body.assessmentId : null } } }))
 })
 afterEach(async () => { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks() })
 async function chooseConnection() {
@@ -126,4 +128,14 @@ it('blocks stale run detail and does not expose forbidden retry actions', async 
   await expect.element(page.getByText(/current workspace data could not be verified/)).toBeVisible()
   expect(document.body.textContent).not.toContain('Retry this run')
   expect(transport.post).not.toHaveBeenCalled()
+})
+it('queues the original Assessment context and rejects a mismatched Target toolbar', async () => {
+  await render('/assessment-collection')
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Collect Now' })))
+  await chooseConnection()
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Queue collection' })))
+  await expect.element(page.getByText(/Persisted run state: Queued/)).toBeVisible()
+  expect(transport.post.mock.calls[0][1].assessmentId).toBe('assessment-id')
+  await render('/assessment-collection', session(Object.values(P), 'foreign-target'))
+  expect(document.body.textContent).not.toContain('Collect Now')
 })

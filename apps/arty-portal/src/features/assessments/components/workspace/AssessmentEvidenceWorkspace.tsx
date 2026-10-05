@@ -1,4 +1,5 @@
-﻿import {
+import ArtimationCollectAction from '../../../artimation/ArtimationCollectAction'
+import {
   useEffect,
   useMemo,
   useRef,
@@ -1263,6 +1264,8 @@ export default function AssessmentEvidenceWorkspace({
             Assessment-scoped projection of canonical Organization Artifacts, Evidence Requests, collection activity, review state, and package history.
           </Typography>
         </Box>
+
+        <ArtimationCollectAction assessmentId={assessmentId} expectedTargetOrganizationId={organizationId} label="Collect Now" />
 
         <Button
           variant="contained"

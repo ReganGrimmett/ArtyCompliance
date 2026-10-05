@@ -1,3 +1,4 @@
+import { ArtimationAssessmentPicker } from './ArtimationExecutionPickers'
 import { useCallback, useState } from 'react'
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
@@ -10,14 +11,16 @@ import { useArtimationRead } from './useArtimationRead'
 import { useAuthoringMutation } from './useAuthoringMutation'
 import { AuthoringReadState } from './ArtimationAuthoringShared'
 import ArtimationTestConnectionPicker, { type ConnectionSelection } from './ArtimationTestConnectionPicker'
-export default function ArtimationCollectAction({ definitionId = '', versionId = '', assessmentId = null, label = 'Run Now', disabled = false }: { definitionId?: string; versionId?: string; assessmentId?: string | null; label?: string; disabled?: boolean }) {
+export default function ArtimationCollectAction({ definitionId = '', versionId = '', assessmentId = null, expectedTargetOrganizationId, label = 'Run Now', disabled = false }: { definitionId?: string; versionId?: string; assessmentId?: string | null; expectedTargetOrganizationId?: string; label?: string; disabled?: boolean }) {
   const session = useArtySession(); const stamp = artimationSessionStamp(session)
+  if (expectedTargetOrganizationId && expectedTargetOrganizationId !== session.context?.targetOrganizationId) return null
   if (!stamp || !canCollectArtimation(session.context?.permissions) || assessmentId && !session.context?.permissions.includes(P.assessmentView)) return null
   return <Collect key={`${stamp}:${definitionId}:${versionId}:${assessmentId}`} definitionId={definitionId} versionId={versionId} assessmentId={assessmentId} label={label} disabled={disabled} />
 }
 function Collect({ definitionId, versionId, assessmentId, label, disabled }: { definitionId: string; versionId: string; assessmentId: string | null; label: string; disabled: boolean }) {
   const session = useArtySession(); const target = session.context!.targetOrganizationId
   const [open, setOpen] = useState(false); const [skip, setSkip] = useState(0); const [selected, setSelected] = useState({ id: definitionId, version: versionId })
+  const [selectedAssessment, setSelectedAssessment] = useState<string | null>(assessmentId)
   const [connection, setConnection] = useState<ConnectionSelection>({ connectionId: '', connectionVersionId: '' }); const [variables, setVariables] = useState('{}')
   const [pending, setPending] = useState<ManualRunBody | null>(null); const [receipt, setReceipt] = useState<RunAdmission | null>(null); const mutation = useAuthoringMutation()
   const listLoader = useCallback((owner: string, signal: AbortSignal) => readArtimationAutomations(owner, signal, skip), [skip])
@@ -28,7 +31,7 @@ function Collect({ definitionId, versionId, assessmentId, label, disabled }: { d
   const submit = () => void mutation.run(async signal => {
     if (!automation.data || !connection.connectionVersionId) return
     const body = pending ?? { artifactDefinitionId: automation.data.artifactDefinitionId, artifactDefinitionVersionId: automation.data.artifactDefinitionVersionId,
-      ...connection, assessmentId, idempotencyKey: crypto.randomUUID(), initialVariablesJson: variables }
+      ...connection, assessmentId: selectedAssessment, idempotencyKey: crypto.randomUUID(), initialVariablesJson: variables }
     setPending(body)
     const result = await admitRun(target, body, signal)
     if (!signal.aborted) { setReceipt(result); setPending(null) }
@@ -41,6 +44,7 @@ function Collect({ definitionId, versionId, assessmentId, label, disabled }: { d
         const item = inventory.data?.items.find(value => value.artifactDefinitionVersionId === event.target.value); setSelected({ id: item?.artifactDefinitionId ?? '', version: item?.artifactDefinitionVersionId ?? '' }); setConnection({ connectionId: '', connectionVersionId: '' })
       }}><MenuItem value="" disabled>Select a published automation</MenuItem>{inventory.data?.items.map(item => <MenuItem key={item.artifactDefinitionVersionId} value={item.artifactDefinitionVersionId}>{item.name} · Version {item.versionNumber}</MenuItem>)}</TextField>
         {inventory.data && <Stack direction="row" spacing={1}><Button disabled={!skip || Boolean(pending) || Boolean(receipt)} onClick={() => { setSkip(Math.max(0, skip - 25)); setSelected({ id: '', version: '' }) }}>Previous automations</Button><Button disabled={skip + inventory.data.items.length >= inventory.data.totalCount || Boolean(pending) || Boolean(receipt)} onClick={() => { setSkip(skip + 25); setSelected({ id: '', version: '' }) }}>Next automations</Button></Stack>}</>}
+      {!assessmentId && session.context!.permissions.includes(P.assessmentView) && <ArtimationAssessmentPicker value={selectedAssessment} onChange={setSelectedAssessment} disabled={mutation.busy || Boolean(pending) || Boolean(receipt)} />}
       <AuthoringReadState {...automation} />
       {automation.data && <><Typography variant="h6">{automation.data.name} · Version {automation.data.versionNumber}</Typography>
         <Typography color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>Recipe version: {automation.data.recipeVersionId}</Typography>
