@@ -77,6 +77,18 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After the complete Conditional Access MFA / Assessment Collection side-quest acceptance passes, checkpoint and resume the exact unfinished Step 241 objective without a separate confirmation stop. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Artifact Collection Default Batch — 5 October 2026
+
+Step241K/J/L side quest — Artifact Run Now with saved governed defaults — VALIDATED AND PUSHED. The side quest and J/K/L real acceptance remain open; M is not complete.
+
+Branch: feature/tenant-foundation. Functional commit: 34dbb0cd4037ff62a12826240bef6ea7e09a40d6, verified identical to origin.
+
+The Artifact workspace header and Automation Run Now now use a confirmation-only collection route. The request carries only its idempotency key; the server resolves immutable publication and governed Connection defaults, fences the current Artifact/configuration through canonical admission and recovers the original receipt across changed defaults. Artifact-only collection does not create or repin Assessment requirements; the Assessment Collect Now route retains its exact mapping/scope and historical requirement contract. Wrong Actor/Target, external or Assessment-scoped authority and cross-Artifact/cross-Assessment receipt recovery fail closed. No model or migration changed.
+
+Validation: 33 focused selection checks passed (30 API/body/authority checks plus 3 actual PostgreSQL commit/restart/rollback cases). 17 focused Chromium checks passed, including 5 new Artifact confirmation/retry/permission/stale-context/receipt cases and 12 directly related Assessment/dashboard cases. Type compilation, affected lint and portal production build passed. Actual signed-in API/Vite Artifact Run Now shows saved-default readiness and no runtime JSON/version/Connection forms; confirmation remains disabled while its Connection is unconfigured. Actual dialog passed five responsive widths and scoped accessibility with zero violations and clean console/network. No MFA execution or accepted evidence is claimed.
+
+Working tree: unrelated interrupted M files remain preserved. Exact next unfinished objective: implement and prove the attempt-scoped interactive Microsoft authentication checkpoint, bounded Require MFA verification/capture and real managed evidence/Assessment propagation, along with remaining substantive builder/Script/bulk acceptance. Then resume unfinished Step241 through M, without Step242.
+
 ## Latest Assessment Collection Selection Batch — 5 October 2026
 
 Step241K/J/L side quest — selection-only Assessment collection and governed default Connection — VALIDATED AND PUSHED. The full side quest and J/K/L real acceptance remain open; M is not complete.
