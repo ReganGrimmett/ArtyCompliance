@@ -90,7 +90,21 @@ public sealed class ArtimationInfrastructureDeploymentService(ArtyDbContext cont
         await using var deploymentLock = new FileStream(Path.Combine(targetDirectory, "deployment.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         await using var db = await tenants.CreateAsync(target, ct);
         var request = await db.TenantDeploymentRequests.SingleOrDefaultAsync(value => value.TargetOrganizationId == target && value.DeploymentKey == key, ct);
-        if (request?.Status == (int)TenantDeploymentStatus.Active) return Map(request);
+        if (request?.Status == (int)TenantDeploymentStatus.Active)
+        {
+            // Explicitly reusing an approved deployment may resume its stopped processes.
+            // Native durable selectors, identity/configuration pins and workload authority
+            // remain intact; a previous verification never supplies current runtime health.
+            foreach(var type in new[]{intent.Browser?"Web":null,intent.PowerShell?"Windows":null}.OfType<string>())
+            {
+                await RequireAsync(target,intent,true,ct);
+                await ProvisionRunnerAsync(target,type,current,targetDirectory,ct);
+            }
+            await RequireAsync(target,intent,true,ct);
+            control.SecurityAuditEvents.Add(new(){EventType="artimation.infrastructure.processes_resumed",Outcome="Succeeded",UserId=current.UserId.ToString(),TargetOrganizationId=target,ActorOrganizationId=current.ActorOrganizationId,AccessPath=current.AccessPath.ToString(),Permission=ArtyPermissions.Deployment.Manage,Reason=$"DeploymentId={request.Id}"});
+            await control.SaveChangesAsync(ct);
+            return Map(request);
+        }
         if (request?.Status == (int)TenantDeploymentStatus.Failed) throw Failure(409, "failed_deployment_requires_review");
         if (request is null)
         {
@@ -306,12 +320,24 @@ public sealed class ArtimationInfrastructureDeploymentService(ArtyDbContext cont
         try
         {
             var part=await managedBackend.AuthorizePartAsync(binding,new(binding.OrganizationId,upload,session.ProviderSessionId,key,1,bytes.Length),ct);
-            var etag=await managedBackend.ReceivePartAsync(part.RequiredHeaders[ArtyManagedArtifactObjectStorageBackend.CapabilityHeader],new MemoryStream(bytes),bytes.Length,ct);
+            using var transfer = new HttpClient(new HttpClientHandler { AllowAutoRedirect=false,UseCookies=false }) { Timeout=TimeSpan.FromSeconds(15) };
+            using var put = new HttpRequestMessage(HttpMethod.Put,part.UploadUri) { Content=new ByteArrayContent(bytes) };
+            put.Headers.Add(ArtyManagedArtifactObjectStorageBackend.CapabilityHeader,part.RequiredHeaders[ArtyManagedArtifactObjectStorageBackend.CapabilityHeader]);
+            using var uploaded = await transfer.SendAsync(put,HttpCompletionOption.ResponseHeadersRead,ct);
+            if(uploaded.StatusCode!=System.Net.HttpStatusCode.NoContent || uploaded.Headers.ETag is null)
+                throw Failure(409,"storage_transfer_verification_failed");
+            var etag=uploaded.Headers.ETag.ToString();
             await managedBackend.CompleteAsync(binding,new(binding.OrganizationId,upload,session.ProviderSessionId,key,new[]{new ArtifactObjectStorageCompletedPart(1,bytes.Length,hash,etag)}),ct);
             var download=await managedBackend.AuthorizeDownloadAsync(binding,new(binding.OrganizationId,key,"verification.bin","application/octet-stream",bytes.Length,hash,TimeSpan.FromMinutes(1)),ct);
-            var read=await managedBackend.OpenDownloadAsync(download.RequiredHeaders[ArtyManagedArtifactObjectStorageBackend.CapabilityHeader],ct);await using var stream=read.Content;
-            using var result=new MemoryStream();await stream.CopyToAsync(result,ct);
-            if(!result.ToArray().SequenceEqual(bytes))throw Failure(409,"storage_verification_failed");
+            using var get = new HttpRequestMessage(HttpMethod.Get,download.DownloadUri);
+            get.Headers.Add(ArtyManagedArtifactObjectStorageBackend.CapabilityHeader,download.RequiredHeaders[ArtyManagedArtifactObjectStorageBackend.CapabilityHeader]);
+            using var downloaded = await transfer.SendAsync(get,HttpCompletionOption.ResponseHeadersRead,ct);
+            if(downloaded.StatusCode!=System.Net.HttpStatusCode.OK || downloaded.Content.Headers.ContentLength!=bytes.Length)
+                throw Failure(409,"storage_transfer_verification_failed");
+            await using var stream=await downloaded.Content.ReadAsStreamAsync(ct);
+            var result=new byte[bytes.Length+1];var count=0;
+            while(count<result.Length) {var read=await stream.ReadAsync(result.AsMemory(count),ct);if(read==0)break;count+=read;}
+            if(count!=bytes.Length || !result.AsSpan(0,count).SequenceEqual(bytes))throw Failure(409,"storage_verification_failed");
         }
         finally{await managedBackend.DeleteAsync(binding,new(binding.OrganizationId,key,bytes.Length,hash),CancellationToken.None);}
     }

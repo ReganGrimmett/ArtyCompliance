@@ -12,7 +12,7 @@ using Microsoft.Extensions.Options;
 
 namespace Arty.Api.Tests.Step182;
 
-public sealed class ArtyManagedEvidenceStorageTests
+public sealed partial class ArtyManagedEvidenceStorageTests
 {
     [Fact]
     public async Task Real_binary_roundtrip_is_verified_immutable_and_survives_reopened_provider()

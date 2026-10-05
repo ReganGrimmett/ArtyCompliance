@@ -22,15 +22,15 @@ The dedicated development workload API emits v2 app-only tokens with `idtyp=app`
 
 Server-side direct Target membership, Runner administration and Deployment view are required to inspect readiness. Deployment management is additionally required for mutations, and Storage management for selected storage installation. Delegated, assessment-scoped, foreign-Target and missing-permission contexts fail closed. The portal aborts stale reads and mutations when its authorization context changes.
 
-Canonical tenant deployment requests and history preserve phases and results. Private target-specific receipts preserve created identities and certificates across interruption; repeat deployment reuses them. Failed provisioning remains a reviewable failure rather than silently erasing its history.
+Canonical tenant deployment requests and history preserve phases and results. Private target-specific receipts preserve created identities and certificates across interruption; repeat deployment reuses them. Failed provisioning remains a reviewable failure rather than silently erasing its history. Reusing an Active approved deployment may resume stopped owned processes while preserving native durable selectors and exact identity/configuration pins. It does not replay effects or supply a fresh health result; Test configuration must recheck runtime health.
 
 An incorrect release binding may be repaired only for this deployment's unchanged, never-started registration: no authenticated heartbeat, capacity lease or persisted execution selector may exist. Canonical enrollment uses the expected registration token and preserves identity, organization and runner type. Existing operating configurations require review.
 
 ## Configuration verification
 
-A launched process, enrollment timestamp or registration update is not runtime health. **Test configuration** requires a fresh authenticated heartbeat audit for every selected runner and the exact enrolled workload identity. Selected managed storage receives a random temporary canary through its canonical provider, verifies the complete hash and bytes, and removes the object. This canary is not Artifact evidence and creates no Evidence Version.
+A launched process, enrollment timestamp or registration update is not runtime health. **Test configuration** requires a fresh authenticated heartbeat audit for every selected runner and the exact enrolled workload identity. Selected managed storage receives a random temporary canary through its real HTTPS upload/download endpoints, verifies the complete hash and bytes, and removes the object. Redirects, cookies, invalid TLS, missing ETags and unexpected response sizes fail verification. This canary is not Artifact evidence and creates no Evidence Version.
 
-Configuration verification does not substitute for real HTTPS object-transfer acceptance, governed Script execution, Recipe execution, destination access, human MFA interaction or evidence materialization. These remain separate acceptance gates. Unsupported or failed checks never display a successful deployment result.
+Configuration verification does not substitute for governed Script execution, Recipe execution, destination access, human MFA interaction or evidence materialization. These remain separate acceptance gates. Unsupported or failed checks never display a successful deployment result.
 
 ## Local validation checkpoint
 
