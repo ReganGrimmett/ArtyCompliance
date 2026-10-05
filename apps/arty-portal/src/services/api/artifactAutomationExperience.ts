@@ -42,3 +42,19 @@ export async function publishArtifactAutomationBinding(target: string, artifact:
     !data.artifactConcurrencyToken || !data.artifactDefinitionId || !data.artifactDefinitionVersionId) throw new Error('Unexpected Artifact automation publication receipt.')
   return data
 }
+export type ArtifactAutomationRun = { id: string; executionId: string; state: string; runnerType: string; attemptCount: number;
+  queuedAtUtc: string; startedAtUtc: string | null; completedAtUtc: string | null; cancellationRequested: boolean;
+  artifactDefinitionVersionId: string; recipeVersionId: string; connectionId: string; connectionVersionId: string;
+  evidenceState: string | null; outputCount: number; completedOutputCount: number }
+export type ArtifactAutomationRuntime = { targetOrganizationId: string; artifactId: string; activeRunCount: number;
+  runs: { items: ArtifactAutomationRun[]; skip: number; take: number; totalCount: number } }
+export async function readArtifactAutomationRuntime(target: string, artifact: string, signal: AbortSignal, skip = 0) {
+  const { data } = await apiClient.get<ArtifactAutomationRuntime>(`${path(target, artifact)}/runtime`, { signal, params: { skip, take: 25 } })
+  if (data?.targetOrganizationId !== target || data.artifactId !== artifact || !Number.isInteger(data.activeRunCount) || data.activeRunCount < 0 ||
+    !data.runs || !Array.isArray(data.runs.items) || data.runs.skip !== skip || !Number.isInteger(data.runs.totalCount) || data.runs.totalCount < 0 ||
+    data.runs.items.some(item => !item.id || !item.executionId || !item.artifactDefinitionVersionId || !item.recipeVersionId ||
+      !item.connectionVersionId || !['Queued', 'Dispatching', 'Running', 'ReviewPending', 'Succeeded', 'Failed', 'Cancelled', 'TimedOut'].includes(item.state) ||
+      !Number.isInteger(item.outputCount) || item.outputCount < 0 || !Number.isInteger(item.completedOutputCount) || item.completedOutputCount < 0 || item.completedOutputCount > item.outputCount))
+    throw new Error('Unexpected Artifact automation runtime scope.')
+  return data
+}

@@ -26,6 +26,6 @@ export function ArtimationAssessmentPicker({ value, onChange, disabled = false }
     const { data } = await apiClient.get<AssessmentSummary[]>(`/api/organizations/${encodeURIComponent(target)}/assessments`, { signal }); if (!Array.isArray(data)) throw new Error('Unexpected Assessment list.'); return data
   }, [])
   const read = useArtimationRead(loader, true)
-  return <Stack spacing={1}><AuthoringReadState {...read} /><TextField select label="Assessment evidence context" value={value && read.data?.some(item => item.id === value) ? value : ''} disabled={disabled || !read.data} onChange={event => onChange(event.target.value || null)} helperText="An Assessment supplies governed evidence mappings. Organization runs do not establish Assessment evidence.">
+  return <Stack spacing={1}><AuthoringReadState {...read} /><TextField select label="Assessment evidence context" value={value && read.data?.some(item => item.id === value) ? value : ''} disabled={disabled || !read.data} onChange={event => onChange(event.target.value || null)} slotProps={{ formHelperText: { sx: { color: "text.secondary", "&.Mui-disabled": { color: "text.secondary" } } } }} helperText="An Assessment supplies governed evidence mappings. Organization runs do not establish Assessment evidence.">
     <MenuItem value="">Organization run without Assessment evidence mapping</MenuItem>{read.data?.filter(item => !item.isFinalized).map(item => <MenuItem key={item.id} value={item.id}>{item.name} · {item.status}</MenuItem>)}</TextField></Stack>
 }

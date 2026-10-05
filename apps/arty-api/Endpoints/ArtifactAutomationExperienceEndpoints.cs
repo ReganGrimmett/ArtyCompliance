@@ -57,6 +57,11 @@ public static class ArtifactAutomationExperienceEndpoints
         }).RequirePermission(P.Automation.View).RequirePermission(ArtyPermissions.Artifact.View);
         var group = app.MapGroup("/api/organizations/{organizationId:guid}/artifacts/library/{artifactId:guid}/automation-ui")
             .EnforceTargetOrganizationBoundary();
+        group.MapGet("/runtime", (Guid organizationId, Guid artifactId, int? skip, int? take,
+            TenantDbContextResolver resolver, ICurrentSecurityContext security, CancellationToken ct) =>
+            WithAsync(organizationId, resolver, security, ct, (service, current) =>
+                service.RuntimeAsync(organizationId, artifactId, current, skip ?? 0, take ?? 25, ct)))
+            .RequirePermission(P.Automation.View).RequirePermission(P.Runs.View).RequirePermission(ArtyPermissions.Artifact.View);
         group.MapPost("/publish", PublishBindingAsync).RequirePermission(P.Automation.Edit).RequirePermission(P.Automation.Publish)
             .RequirePermission(ArtyPermissions.Artifact.Upload).RequirePermission(ArtyPermissions.Artifact.View)
             .RequirePermission(ArtifactDefinitionPermissions.Manage).RequirePermission(ArtifactDefinitionPermissions.Publish);

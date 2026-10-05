@@ -49,11 +49,11 @@ function Collect({ definitionId, versionId, assessmentId, label, disabled }: { d
       {automation.data && <><Typography variant="h6">{automation.data.name} · Version {automation.data.versionNumber}</Typography>
         <Typography color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>Recipe version: {automation.data.recipeVersionId}</Typography>
         <ArtimationTestConnectionPicker labelPrefix="Collection" value={connection} onChange={setConnection} disabled={mutation.busy || Boolean(pending) || Boolean(receipt)} />
-        <TextField label="Runtime variables (JSON)" multiline minRows={3} value={variables} disabled={mutation.busy || Boolean(pending) || Boolean(receipt)} onChange={event => setVariables(event.target.value)} slotProps={{ htmlInput: { maxLength: 65536 } }} helperText="Named nonsecret variables only. Credential references come from the governed Connection." /></>}
+        <TextField label="Runtime variables (JSON)" multiline minRows={3} value={variables} disabled={mutation.busy || Boolean(pending) || Boolean(receipt)} onChange={event => setVariables(event.target.value)} slotProps={{ htmlInput: { maxLength: 65536 }, formHelperText: { sx: { color: "text.secondary", "&.Mui-disabled": { color: "text.secondary" } } } }} helperText="Named nonsecret variables only. Credential references come from the governed Connection." /></>}
       {mutation.message && <Alert severity="warning">Admission outcome is unverified. Retry the original request to recover its receipt; it will use the same idempotency key.</Alert>}
       {pending && !mutation.busy && <Alert severity="info">The original request remains pinned. Changing configuration is disabled until its outcome is reconciled.</Alert>}
       {receipt && <Alert severity="info">Persisted run state: {receipt.job.state}. Admission does not establish successful collection.
-        {session.context!.permissions.includes(P.artimationRunsView) && <Button component={Link} to={`${artimationRoot}/runs/${receipt.job.id}`}>View run</Button>}</Alert>}
+        {session.context!.permissions.includes(P.artimationRunsView) && <Button color="inherit" component={Link} to={`${artimationRoot}/runs/${receipt.job.id}`}>View run</Button>}</Alert>}
     </Stack></DialogContent><DialogActions><Button disabled={mutation.busy} onClick={() => setOpen(false)}>Close</Button>
       {!receipt && <Button variant="contained" disabled={mutation.busy || !automation.data || !connection.connectionVersionId || !validVariables} onClick={submit}>{pending ? 'Retry original admission' : 'Queue collection'}</Button>}</DialogActions></Dialog></>
 }

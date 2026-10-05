@@ -37,6 +37,8 @@ public sealed partial class ArtifactAutomationExperienceTests
         Assert.Single(await db.Set<ArtifactDefinitionApplicabilityRule>().Where(x => x.ArtifactDefinitionVersionId == second.ArtifactDefinitionVersionId).ToArrayAsync());
         Assert.Equal(secondRecipe.ArtimationVersionId, (await db.OrganizationArtifactConfigurations.SingleAsync()).ArtimationVersionId);
         Assert.Equal(2, await db.ArtimationAuditEvents.CountAsync(x => x.EventType == "artimation.artifact_binding.published"));
+        var origin = Assert.Single(await db.Set<ArtifactArtimationOrigin>().ToArrayAsync());
+        Assert.Equal(artifact.Id, origin.ArtifactId); Assert.Equal(target, origin.TargetOrganizationId); Assert.Equal(first.ArtifactDefinitionId, origin.ArtifactDefinitionId);
     }
     [Theory]
     [InlineData("publish")][InlineData("manage")][InlineData("definition-publish")][InlineData("actor")][InlineData("target")][InlineData("assessment")]

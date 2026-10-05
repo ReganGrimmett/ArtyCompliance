@@ -28,6 +28,7 @@ beforeEach(() => {
   checkpoint = { targetOrganizationId: target, artifactId, concurrencyToken: null, draft: { recipeId: null, wizardStep: 0 } }
   transport.get.mockImplementation(async (url: string) => {
     if (url.endsWith('/automation-ui')) return { data: checkpoint }
+    if (url.endsWith('/automation-ui/runtime')) return { data: { targetOrganizationId: target, artifactId, activeRunCount: 0, runs: { skip: 0, take: 25, totalCount: 0, items: [] } } }
     if (url.endsWith('/artifact-automations')) return { data: { items: [{ artifactId, artifactName: 'Existing Artifact', targetOrganizationId: target, recipeId, recipeVersionId: null, state: 'Draft', scheduleExpression: null }], totalCount: 1, skip: 0, take: 25 } }
     if (url.endsWith('/recipes')) return { data: { items: [{ state: { id: recipeId, key: 'owned', status: 'Draft' }, name: 'Owned Recipe' }], totalCount: 1, skip: 0, take: 25 } }
     if (url.endsWith(`/recipes/${recipeId}`)) return { data: { recipe: { name: 'Owned Recipe', state: { id: recipeId, key: 'owned', ownerOrganizationId: target, sourceType: 'Organization', status: 'Draft', concurrencyToken: 'recipe-token' } }, draft: { name: 'Owned Recipe', description: 'Collection goal', runnerType: 'Web', serviceType: 'browser.test', schemaVersion: 2, recipeJson: '{"graphVersion":2,"entryNodeId":"root","nodes":[{"id":"root","type":"sequence","children":[]}]}', supportedCloudEnvironments: ['Commercial'], destinationHosts: ['example.com'] } } }

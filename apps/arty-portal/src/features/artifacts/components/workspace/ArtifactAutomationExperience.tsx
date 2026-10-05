@@ -20,6 +20,7 @@ import { useArtimationRead } from '../../../artimation/useArtimationRead'
 import { useAuthoringMutation } from '../../../artimation/useAuthoringMutation'
 import { AuthoringReadState } from '../../../artimation/ArtimationAuthoringShared'
 import { ArtimationRecipeEditor } from '../../../artimation/ArtimationRecipeDetail'
+import ArtifactAutomationRunHistory from '../../../artimation/ArtifactAutomationRunHistory'
 const artifactAutomationSteps = ['Details', 'Builder', 'Validation and Schedule', 'Review and Activate'] as const
 const panel = { borderRadius: '12px', boxShadow: 'none', minWidth: 0 }
 function SetupCard({ icon, title, value, description, onClick }: { icon: React.ReactNode; title: string; value: string; description: string; onClick?: () => void }) {
@@ -79,6 +80,7 @@ function Experience({ detail, pendingReview = false, onReload }: { detail: Organ
         <Divider /><Box sx={{ bgcolor: 'action.hover', borderRadius: '8px', p: 2.5 }}><Stack direction="row" spacing={2}><HelpOutlineRoundedIcon color="primary" fontSize="large" /><Box><Typography color="primary" sx={{ fontWeight: 800 }}>Need Help?</Typography><Typography color="text.secondary" variant="body2" sx={{ my: 1 }}>View configuration guidance or contact your administrator for approved Connection and runner access.</Typography><Button endIcon={<ArrowForwardRoundedIcon />} onClick={() => setGuidance(value => !value)}>Open Documentation</Button></Box></Stack></Box>
       </Stack></CardContent></Card>
     </Box>}
+    {current && !configure && <ArtifactAutomationRunHistory artifactId={artifact.artifactId} />}
     {guidance && <Alert severity="info">Choose an owned Recipe, configure only server-approved actions, save and validate its checkpoint, and test against an approved Connection. Publishing creates an immutable Recipe version. Activation additionally requires an exact published Artifact automation binding and an authorized schedule or manual collection request.</Alert>}
     {current && configure && <RecipeConfiguration detail={detail} checkpoint={!editable && readOnlyStep !== null ? { ...current, draft: { ...current.draft, wizardStep: readOnlyStep } } : current} editable={editable} busy={mutation.busy} persist={persist} onCreated={setCheckpoint} exit={() => setConfigure(false)} onPublished={receipt => { setCheckpoint(receipt.checkpoint); setConfigure(false); onReload?.() }} />}
   </Stack>

@@ -1,3 +1,4 @@
+import { assertArtimationAccessibility } from './accessibility'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -38,7 +39,7 @@ beforeEach(() => {
   })
   transport.post.mockImplementation(async (_url: string, body: { idempotencyKey: string }) => ({ data: { admissionId: 'receipt', wasReplay: false, job: { ...job, id: 'new-job', executionId: 'new-execution', state: 'Queued', idempotencyKey: body.idempotencyKey, assessmentId: 'assessmentId' in body ? body.assessmentId : null } } }))
 })
-afterEach(async () => { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks() })
+afterEach(async () => { try { if (host) await assertArtimationAccessibility(host) } finally { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks() } })
 async function chooseConnection() {
   await expect.element(page.getByRole('combobox', { name: 'Collection Connection', exact: true })).toBeVisible()
   await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Collection Connection', exact: true })))

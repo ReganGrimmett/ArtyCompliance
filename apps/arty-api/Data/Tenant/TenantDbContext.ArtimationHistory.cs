@@ -7,6 +7,12 @@ public partial class TenantDbContext
 {
     private void EnforceArtimationHistoryInvariants()
     {
+        if (ChangeTracker.Entries<ArtifactArtimationOrigin>().Any(entry =>
+            entry.State is EntityState.Modified or EntityState.Deleted ||
+            (entry.State == EntityState.Added && (entry.Entity.ArtifactDefinitionId == Guid.Empty ||
+             entry.Entity.ArtifactId == Guid.Empty || entry.Entity.TargetOrganizationId == Guid.Empty ||
+             entry.Entity.CreatedByUserId == Guid.Empty || entry.Entity.ActorOrganizationId != entry.Entity.TargetOrganizationId))))
+            throw new InvalidOperationException("Artifact Artimation origins are immutable nonempty authorization records.");
         EnforceArtimationOrchestrationHistoryInvariants();
         EnforceArtimationRunAdmissionHistory();
         EnforceArtimationRunBatchIntentHistory();

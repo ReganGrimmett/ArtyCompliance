@@ -56,6 +56,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         Assert.False(await verify.ArtifactDefinitions.AnyAsync(x => x.Key == "artifact." + artifactId.ToString("N") + ".automation", ct));
         var config = await verify.OrganizationArtifactConfigurations.SingleAsync(x => x.ArtifactId == artifactId, ct);
         Assert.Null(config.ArtimationVersionId); Assert.Equal(configToken, config.ConcurrencyToken);
+        Assert.Empty(await verify.Set<ArtifactArtimationOrigin>().Where(x => x.ArtifactId == artifactId).ToArrayAsync(ct));
         Assert.Empty(await verify.ArtimationAuditEvents.Where(x => x.EventType == "artimation.artifact_binding.published").ToArrayAsync(ct));
     });
     private static ActiveSecurityContext ArtifactPublicationContext(Fixture f) => ArtifactUiContext(f) with {

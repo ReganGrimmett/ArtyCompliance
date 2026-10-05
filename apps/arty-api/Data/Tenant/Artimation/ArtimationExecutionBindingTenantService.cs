@@ -87,6 +87,9 @@ public sealed class ArtimationExecutionBindingTenantService
                 "Artifact Definition version was not found in the Target Organization tenant.");
         }
 
+        await ArtifactArtimationOriginAuthority.RequireAsync(_db, command.TargetOrganizationId,
+            command.ArtifactDefinitionId, command.AssessmentId, cancellationToken, fence: true);
+
         ValidateArtifactRecipeOwnership(
             artifactVersion,
             command.Recipe,

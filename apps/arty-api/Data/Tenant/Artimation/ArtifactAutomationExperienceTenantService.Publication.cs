@@ -35,6 +35,10 @@ public sealed partial class ArtifactAutomationExperienceTenantService
         // A dedicated canonical Definition prevents changing another Artifact's shared template.
         var root = await db.ArtifactDefinitions.SingleOrDefaultAsync(x => x.Key == key && x.SourceType == "Customer" && x.SourceOrganizationId == target, ct);
         if (root is { Status: "Retired" }) throw Invalid();
+        var origin = root is null ? null : await db.Set<ArtifactArtimationOrigin>().AsNoTracking()
+            .SingleOrDefaultAsync(x => x.ArtifactDefinitionId == root.Id, ct);
+        if (root is not null && (origin is null || origin.ArtifactId != id || origin.TargetOrganizationId != target))
+            throw new ArtimationPolicyException("artimation.artifact_origin.invalid", "The existing canonical Definition has no matching immutable Artifact origin.");
         if (root is not null && artifact.ArtifactDefinitionId == root.Id && config.ArtimationDefinitionId == recipe.ArtimationDefinitionId &&
             config.ArtimationVersionId == recipe.Id && await db.ArtifactDefinitionVersions.AsNoTracking().AnyAsync(x => x.Id == artifact.ArtifactDefinitionVersionId &&
                 x.ArtifactDefinitionId == root.Id && x.ArtimationDefinitionId == recipe.ArtimationDefinitionId && x.ArtimationVersionId == recipe.Id, ct))
@@ -81,6 +85,9 @@ public sealed partial class ArtifactAutomationExperienceTenantService
             new ArtifactDefinitionRegistryState(root.Id, root.Key, root.SourceType, root.SourceOrganizationId, root.Status, root.CurrentPublishedVersionNumber, root.DraftBaseVersionNumber, root.ConcurrencyToken);
         state = await lifecycle.SaveDraftAsync(new(state.Id, state.ConcurrencyToken, draft, actor), ct);
         var publication = await lifecycle.PublishAsync(new(state.Id, state.ConcurrencyToken, actor, target), ct);
+        if (root is null) db.Set<ArtifactArtimationOrigin>().Add(new() { ArtifactDefinitionId = publication.ArtifactDefinitionId,
+            ArtifactId = id, TargetOrganizationId = target, CreatedByUserId = current.UserId,
+            ActorOrganizationId = current.ActorOrganizationId!.Value, CreatedAtUtc = DateTime.UtcNow });
         artifact.ArtifactDefinitionId = publication.ArtifactDefinitionId;
         artifact.ArtifactDefinitionVersionId = publication.VersionId;
         artifact.ConcurrencyToken = Guid.NewGuid(); artifact.UpdatedAtUtc = DateTime.UtcNow;

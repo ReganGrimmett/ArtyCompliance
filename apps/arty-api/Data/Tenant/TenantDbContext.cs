@@ -240,6 +240,7 @@ AssessmentConfigurationModelConfiguration.Configure(
         modelBuilder.ConfigureArtifactQuarantinePersistence();
         ArtifactEvidenceGovernanceModelConfiguration.Configure(modelBuilder);
         modelBuilder.ConfigureTechnologyRegistryPersistence();
+        modelBuilder.ConfigureArtifactArtimationOrigins();
         modelBuilder.ConfigureArtimationPersistence();
         modelBuilder.ConfigureArtimationRecordingPersistence();
         modelBuilder.ConfigureArtimationRecipeTests();
