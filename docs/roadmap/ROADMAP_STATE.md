@@ -65,6 +65,20 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 5 October 2026
 
+Step241K — Artifact automation draft authoring GUI — VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: bea7c40f1876194b7f99ec9a784baba25f1ff03c (exact origin HEAD verified).
+Working tree: clean after functional push; this checkpoint records the batch.
+
+Persisted automation draft inventory/search/paging, create/edit, publish/retire and exact Recipe version binding reuse the existing Artifact Definition lifecycle. Customer/direct and Provider/delegated source contexts remain distinct. Management and publication permissions are checked separately; malformed advanced configuration blocks save/publication, optimistic conflicts preserve edits, and owner/permission loss aborts pending mutations. Existing framework mappings, relationships, applicability and evidence/custom-schema fields are preserved.
+
+Validation: affected frontend unit7/7, new automation draft Chromium4/4 and related shell Chromium5/5; changed-surface lint, TypeScript and production build pass. Existing bundling advisories remain. No backend/model changes or migrations; trusted I automation lifecycle/security/PostgreSQL evidence retained. No full API/Application regression started.
+
+Exact next objective: Step241K recorder/reference-image GUI and governed graph-scoped Recipe test controls, followed by the affected completion gate. Step241K remains IN PROGRESS. Continue K-M; do not begin Step242.
+
+## Prior Validated Batch — 5 October 2026
+
 Step241K — visual Recipe graph designer and private server autosave — VALIDATED AND PUSHED.
 
 Branch: feature/tenant-foundation
