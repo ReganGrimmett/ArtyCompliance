@@ -15,7 +15,20 @@ namespace Arty.Api.Data.Tenant.Artimation;
 public sealed record ArtifactAutomationUiDraft(Guid? RecipeId, int WizardStep);
 public sealed record ArtifactAutomationExperience(Guid TargetOrganizationId, Guid ArtifactId,
     Guid? ConcurrencyToken, ArtifactAutomationUiDraft Draft);
-public sealed record ArtifactAutomationInventoryItem(Guid ArtifactId, string ArtifactName, Guid TargetOrganizationId, Guid? RecipeId, Guid? RecipeVersionId, string State, string? ScheduleExpression);
+public sealed record ArtifactAutomationInventoryItem(Guid ArtifactId, string ArtifactName, Guid TargetOrganizationId, Guid? RecipeId, Guid? RecipeVersionId, string State, string? ScheduleExpression)
+{
+    public string? RecipeName { get; init; }
+    public int? RecipeVersionNumber { get; init; }
+    public int ScheduleCount { get; init; }
+    public int ActiveScheduleCount { get; init; }
+    public ArtifactAutomationNextSchedule? NextSchedule { get; init; }
+    public int? ActiveRunCount { get; init; }
+    public ArtifactAutomationInventoryRun? LatestRun { get; init; }
+    public ArtifactAutomationEvidenceSnapshot? LatestEvidence { get; init; }
+    public string? EvidenceFreshnessState { get; init; }
+}
+public sealed record ArtifactAutomationInventoryRun(Guid Id, string State, string RunnerType, int AttemptCount,
+    DateTime QueuedAtUtc, DateTime? StartedAtUtc, DateTime? CompletedAtUtc, bool CancellationRequested);
 public sealed partial class ArtifactAutomationExperienceTenantService(TenantDbContext db)
 {
     private const string CheckpointKey = "artifactAutomationUi";
@@ -40,10 +53,10 @@ public sealed partial class ArtifactAutomationExperienceTenantService(TenantDbCo
         if (!string.IsNullOrEmpty(query)) rows = rows.Where(x => x.Artifact.Name.ToLower().Contains(query));
         var count = await rows.CountAsync(ct);
         var page = await rows.OrderBy(x => x.Artifact.Name).ThenBy(x => x.Artifact.Id).Skip(skip).Take(take).ToArrayAsync(ct);
-        return new(skip, take, count, page.Select(x => new ArtifactAutomationInventoryItem(x.Artifact.Id, x.Artifact.Name, target,
-            ReadDraft(x.Configuration.AutomationConfigurationJson).RecipeId ?? x.Configuration.ArtimationDefinitionId,
-            x.Configuration.ArtimationVersionId, x.Configuration.ArtimationVersionId.HasValue ? "Published binding" : "Draft",
-            x.Configuration.ScheduleExpression)).ToArray());
+        var items = page.Select(x => new ArtifactAutomationInventoryItem(x.Artifact.Id, x.Artifact.Name, target,
+            x.Configuration.ArtimationVersionId.HasValue ? x.Configuration.ArtimationDefinitionId : ReadDraft(x.Configuration.AutomationConfigurationJson).RecipeId,
+            x.Configuration.ArtimationVersionId, x.Configuration.ArtimationVersionId.HasValue ? "Published binding" : "Draft", null)).ToArray();
+        return new(skip, take, count, await EnrichInventoryAsync(target, items, current, ct));
     }
     public async Task<IReadOnlyList<ArtifactAutomationInventoryItem>> ContextsAsync(Guid target, Guid referenceId, bool recipe,
         ActiveSecurityContext current, CancellationToken ct = default)

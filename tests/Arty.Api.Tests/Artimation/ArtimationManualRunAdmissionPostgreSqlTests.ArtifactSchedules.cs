@@ -37,10 +37,14 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         Assert.Equal(1, runtime.ActiveScheduleCount); Assert.Equal(schedule.Id, runtime.NextSchedule!.ScheduleId);
         var persisted = await restart.ArtimationRunSchedules.AsNoTracking().SingleAsync(ct);
         Assert.Equal(persisted.NextOccurrenceUtc, runtime.NextSchedule.ScheduledForUtc);
+        var inventory = Assert.Single((await runtimeService.InventoryAsync(f.Target, runtimeCurrent, ct: ct)).Items.Where(x => x.ArtifactId == f.OutputOriginArtifactId));
+        Assert.Equal(1, inventory.ScheduleCount); Assert.Equal(1, inventory.ActiveScheduleCount); Assert.Equal(runtime.NextSchedule, inventory.NextSchedule);
         Assert.Equal(0, (await runtimeService.RuntimeAsync(f.Target, other.Id, runtimeCurrent, ct: ct)).ActiveScheduleCount);
         await service.PauseAsync(restart, f.Target, new(schedule.Id, schedule.ConcurrencyToken), current, ct);
         var afterPause = await runtimeService.RuntimeAsync(f.Target, f.OutputOriginArtifactId, runtimeCurrent, ct: ct);
         Assert.Equal(0, afterPause.ActiveScheduleCount); Assert.Null(afterPause.NextSchedule);
+        var pausedInventory = Assert.Single((await runtimeService.InventoryAsync(f.Target, runtimeCurrent, ct: ct)).Items.Where(x => x.ArtifactId == f.OutputOriginArtifactId));
+        Assert.Equal(1, pausedInventory.ScheduleCount); Assert.Equal(0, pausedInventory.ActiveScheduleCount); Assert.Null(pausedInventory.NextSchedule);
         await using (var change = f.OpenTenant())
         {
             var artifact = await change.Artifacts.SingleAsync(x => x.Id == f.OutputOriginArtifactId, ct);

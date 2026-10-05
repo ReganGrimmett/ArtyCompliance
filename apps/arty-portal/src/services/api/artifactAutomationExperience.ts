@@ -19,11 +19,21 @@ export async function createArtifactRecipe(target: string, artifact: string, art
   return scoped((await apiClient.post<ArtifactAutomationExperience>(`${path(target, artifact)}/recipe`,
     { expectedArtifactConcurrencyToken: artifactToken, expectedConcurrencyToken: token }, { signal })).data, target, artifact)
 }
-export type ArtifactAutomationInventoryItem = { artifactId: string; artifactName: string; targetOrganizationId: string; recipeId: string | null; recipeVersionId: string | null; state: string; scheduleExpression: string | null }
+export type ArtifactAutomationInventoryItem = { artifactId: string; artifactName: string; targetOrganizationId: string; recipeId: string | null; recipeVersionId: string | null; state: string; scheduleExpression: string | null; recipeName?: string | null; recipeVersionNumber?: number | null; scheduleCount?: number; activeScheduleCount?: number; nextSchedule?: ArtifactAutomationRuntime['nextSchedule']; activeRunCount?: number | null; latestRun?: { id: string; state: string; runnerType: string; attemptCount: number; queuedAtUtc: string; startedAtUtc: string | null; completedAtUtc: string | null; cancellationRequested: boolean } | null; latestEvidence?: ArtifactAutomationEvidenceSnapshot | null; evidenceFreshnessState?: string | null }
 export async function readArtifactAutomationInventory(target: string, signal: AbortSignal, skip = 0, query = '') {
   const { data } = await apiClient.get<{ items: ArtifactAutomationInventoryItem[]; totalCount: number; skip: number; take: number }>(
     `/api/organizations/${encodeURIComponent(target)}/artimation/artifact-automations`, { signal, params: { skip, take: 25, query } })
   if (!Array.isArray(data.items) || data.items.some(item => item.targetOrganizationId !== target || !item.artifactId) || !Number.isInteger(data.totalCount)) throw new Error('Unexpected Artifact automation inventory.')
+  for (const item of data.items) {
+    if (item.scheduleCount !== undefined && (!Number.isInteger(item.scheduleCount) || item.scheduleCount < 0) ||
+      item.activeScheduleCount !== undefined && (!Number.isInteger(item.activeScheduleCount) || item.activeScheduleCount < 0 || item.scheduleCount === undefined || item.activeScheduleCount > item.scheduleCount) ||
+      item.activeRunCount != null && (!Number.isInteger(item.activeRunCount) || item.activeRunCount < 0) ||
+      item.recipeVersionNumber != null && (!Number.isInteger(item.recipeVersionNumber) || item.recipeVersionNumber < 1 || !item.recipeId || !item.recipeVersionId) ||
+      item.nextSchedule && (!item.nextSchedule.scheduleId || !item.activeScheduleCount || !Number.isFinite(Date.parse(item.nextSchedule.scheduledForUtc))) ||
+      item.latestRun && (!item.latestRun.id || !['Queued', 'Dispatching', 'Running', 'ReviewPending', 'Succeeded', 'Failed', 'Cancelled', 'TimedOut'].includes(item.latestRun.state) || !Number.isFinite(Date.parse(item.latestRun.queuedAtUtc))) ||
+      item.latestEvidence && (item.latestEvidence.artifactId !== item.artifactId || !item.latestEvidence.artifactVersionId || !Number.isInteger(item.latestEvidence.versionNumber) || item.latestEvidence.versionNumber < 1 || !Number.isFinite(Date.parse(item.latestEvidence.collectedAtUtc))))
+      throw new Error('Unexpected Artifact automation operational summary.')
+  }
   return data
 }
 export async function readArtifactAuthoringContexts(target: string, reference: string, kind: 'recipe' | 'automation', signal: AbortSignal) {

@@ -27,6 +27,17 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
             Assert.Equal(primary.CompletedAtUtc, evidence.CollectedAtUtc);
             var denied = current with { Permissions = current.Permissions.Where(x => x != ArtyPermissions.Artimation.Evidence.View).ToHashSet() };
             Assert.Null((await service.RuntimeAsync(f.Source.Target, f.Source.OutputOriginArtifactId, denied, ct: ct)).LatestEvidence);
+            var pin = await db.ArtimationJobs.AsNoTracking().Where(x => x.Id == materialized.JobId).Select(x => x.ExecutionBinding.ArtimationVersionId).SingleAsync(ct);
+            var recipe = await db.ArtimationVersions.AsNoTracking().SingleAsync(x => x.Id == pin, ct);
+            var config = await db.OrganizationArtifactConfigurations.SingleOrDefaultAsync(x => x.ArtifactId == f.Source.OutputOriginArtifactId, ct);
+            if (config is null) { config = new() { ArtifactId = f.Source.OutputOriginArtifactId, TargetOrganizationId = f.Source.Target }; db.Add(config); }
+            config.ArtimationDefinitionId = recipe.ArtimationDefinitionId; config.ArtimationVersionId = recipe.Id;
+            await db.SaveChangesAsync(ct);
+            var inventory = Assert.Single((await service.InventoryAsync(f.Source.Target, current, ct: ct)).Items.Where(x => x.ArtifactId == f.Source.OutputOriginArtifactId));
+            Assert.Equal(recipe.Id, inventory.RecipeVersionId); Assert.Equal(recipe.Name, inventory.RecipeName);
+            Assert.Equal(materialized.JobId, inventory.LatestRun!.Id); Assert.Equal(primary.ArtifactVersionId, inventory.LatestEvidence!.ArtifactVersionId);
+            Assert.Equal("Quarantined", inventory.LatestEvidence.StorageState);
+            Assert.Null(Assert.Single((await service.InventoryAsync(f.Source.Target, denied, ct: ct)).Items.Where(x => x.ArtifactId == f.Source.OutputOriginArtifactId)).LatestEvidence);
             Assert.False(db.Database.HasPendingModelChanges());
         }, assessment: false, byos: false, artifactOrigin: true, operationTimeoutSeconds: 210, tenantQuotaBytes: 128);
 }
