@@ -1,3 +1,5 @@
+import ArtimationAutomationDrafts from '../features/artimation/ArtimationAutomationDrafts'
+import ArtimationAutomationDraftDetail from '../features/artimation/ArtimationAutomationDraftDetail'
 import ArtimationRecipeInventory from '../features/artimation/ArtimationRecipeInventory'
 import ArtimationRecipeDetailPage from '../features/artimation/ArtimationRecipeDetail'
 import ArtimationScriptLibrary from '../features/artimation/ArtimationScriptLibrary'
@@ -598,6 +600,9 @@ export const router =
           children: [
             { index: true, element: <ArtimationWorkspacePage /> },
             { path: 'automations', element: <ArtimationAutomationWorkspacePage /> },
+            { path: 'automations/drafts', element: <ArtimationAutomationDrafts /> },
+            { path: 'automations/drafts/new', element: <ArtimationAutomationDraftDetail /> },
+            { path: 'automations/drafts/:definitionId', element: <ArtimationAutomationDraftDetail /> },
             { path: 'automations/:definitionId/versions/:versionId', element: <ArtimationAutomationDetail /> },
             { path: 'recipes', element: <ArtimationRecipeInventory /> },
             { path: 'recipes/:recipeId', element: <ArtimationRecipeDetailPage /> },

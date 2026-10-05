@@ -1,3 +1,4 @@
+import { canEditAutomation } from '../../services/api/artimationAutomationAuthoring'
 import { artyPermissions as P } from '../../auth/permissions'
 import { Alert, Box, Chip, Stack, Tab, Tabs } from '@mui/material'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
@@ -20,10 +21,11 @@ export default function ArtimationShell() {
   const overview = canReadArtimationOverview(context.permissions)
   const entries = [
     ...(overview ? [{ label: 'Overview', path: artimationRoot }, { label: 'Artifact automations', path: `${artimationRoot}/automations` }] : []),
+    ...(canEditAutomation(context) ? [{ label: 'Automation drafts', path: `${artimationRoot}/automations/drafts` }] : []),
     ...(canAuthorArtimation(context, P.artimationAutomationView) ? [{ label: 'Recipes', path: `${artimationRoot}/recipes` }] : []),
     ...(canAuthorArtimation(context, P.artimationScriptView) ? [{ label: 'Script Library', path: `${artimationRoot}/scripts` }] : []),
   ]
-  const selected = entries.find(entry => entry.path === artimationRoot
+  const selected = [...entries].sort((a, b) => b.path.length - a.path.length).find(entry => entry.path === artimationRoot
     ? location.pathname === entry.path : location.pathname === entry.path || location.pathname.startsWith(`${entry.path}/`))?.path ?? false
   return <Stack spacing={3} sx={{ width: '100%', minWidth: 0 }}>
     <EnterpriseWorkspaceHeader title="Artimation" description="Governed automation and evidence collection for the active workspace." />

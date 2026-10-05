@@ -24,6 +24,7 @@ export default function ArtimationAutomationWorkspacePage() {
       <Typography variant="h6" component={Link} to={`${artimationRoot}/automations/${item.artifactDefinitionId}/versions/${item.artifactDefinitionVersionId}`}>{item.name}</Typography>
       <Typography color="text.secondary">{item.key} · {item.sourceType} · {item.status} · Version {item.versionNumber}</Typography>
       <Typography variant="body2" sx={{ mt: 1, overflowWrap: 'anywhere' }}>Recipe version: {item.recipeVersionId}</Typography>
+      {item.canConfigure && <Button component={Link} to={`${artimationRoot}/automations/drafts/${item.artifactDefinitionId}`}>Edit owned draft</Button>}
     </CardContent></Card>)}
     <Stack direction="row" sx={{ gap: 2, alignItems: 'center' }}>
       <Button disabled={skip === 0} onClick={() => setPage({ stamp, skip: Math.max(0, skip - 25) })}>Previous</Button>
