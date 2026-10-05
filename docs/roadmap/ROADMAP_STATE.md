@@ -59,6 +59,32 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241H — immutable refresh history and original storage registrations — VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: a37402c239bb6fd45e5472834d6f8ddba5e8f2a6 (exact origin HEAD verified)
+Working tree: clean after functional commit; this checkpoint records the batch.
+
+Implemented and validated:
+- A second genuine successful collection reuses each canonical Artifact and creates independent version2 files. Prior versions, explicit pinned workspace links, inactive relationships and finalized exact-version package snapshots remain unchanged.
+- Download and retention deletion resolve a materialized version's original sealed registration, including source versions behind reuse lineage. New staged evidence cannot fall back to active storage when provenance is missing or changed; older unsealed evidence retains its established path.
+- Finalized package metadata and bindings reject edits, deletion, appending and forged detached originals. PostgreSQL saves own or reuse an explicit transaction and lock affected binding/parent rows before checking persisted state; synchronous/asynchronous saves and disabled automatic change detection are covered.
+- Hosted/BYOS fixtures prove original private-byte registration access after active storage switches and creator-grant revocation, plus fail-closed rejection of changed original registrations and wrong Targets. Refresh never repeats successful provider completion.
+
+Validation:
+- Initial refresh correctly exceeded the existing100-byte single-collection fixture quota. Only the two-generation fixture was given128-byte capacity; production quota limits and conservative accounting remain unchanged.
+- Repaired refresh and guard acceptance passed10/10. After row-fence hardening, another10/10 passed, including two actual PostgreSQL blocking witnesses for finalization/edit contention.
+- Related download, purge, endpoint, historical-reference and package guard checks passed34/34.
+- Final focused actual PostgreSQL acceptance passed1/1 after the last save-path change, proving synchronous package creation and a genuinely blocked edit with automatic change detection disabled that is rejected after finalization commits.
+- No EF model change or migration. Diff checks, staged review and functional push verification passed.
+
+Limits and exact next objective:
+- Isolated registered adapters exercise actual byte/provenance and PostgreSQL behavior; deployed provider/runner acceptance remains pending. Package fixtures prove pinned-history retention and mutation rejection, not package publication policy.
+- Next: finish browser-capture/evidence integration and deterministic naming acceptance, then run the required full API/Application, migration/security and applicable browser completion gate for Step 241H.
+- Step 241H remains IN PROGRESS. Continue I–M after its gate; do not begin Step 242.
+
+## Prior Validated Batch — 4 October 2026
+
 Step 241H — successful receipt consumption into quarantined evidence — VALIDATED AND PUSHED.
 
 Branch: feature/tenant-foundation
