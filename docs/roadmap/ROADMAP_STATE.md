@@ -75,7 +75,21 @@ Real authenticated Chromium initially denied Artimation because the local centra
 
 Run Detail lacked automatic active-state updates; the L repair and all12 affected component Chromium cases are established after narrow contrast repairs. The real Artimation breadcrumb was incorrect and is repaired. Detailed live classifications and remaining acceptance are in docs/artimation/STEP_241_JKL_GUI_RECONCILIATION.md. These repairs are not yet a completed real-portal gate or a validated commit.
 
-Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After GUI acceptance passes, stop for explicit user confirmation before resuming M. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
+Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After the complete Conditional Access MFA / Assessment Collection side-quest acceptance passes, checkpoint and resume the exact unfinished Step 241 objective without a separate confirmation stop. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
+
+## Latest Assessment Scope and Artifact Applicability Batch — 5 October 2026
+
+Step241K/J/L side quest — shared catalog scope and canonical Assessment associations — VALIDATED AND PUSHED. J/K/L and the complete Conditional Access side quest remain open; M is not complete.
+
+Branch: feature/tenant-foundation. Functional commit: f7d0eda91c2e7365d955ba81b6f740411fd16f20, verified identical to origin.
+
+Assessment Settings now prominently exposes multi-select scope using the same active tenant-owned categories/values configured in Artifact Settings. The former built-in environment technology/service-agreement scope remains under Advanced: published-definition technology scope, preserving immutable published-definition rules. Current Artifact selections match OR within categories and AND across categories. Applicable Artifact inventory includes uncollected mapped Artifacts and resolves exact Assessment objectives through validated framework semantic bridges; linking cannot bypass applicability or cross-target authority. Concurrency, finalized-state guards and attributed revision snapshots govern scope changes.
+
+Validation: 43 affected API tests passed, including 27 new scope/association cases, 10 existing association cases and 6 authority cases; 13 related framework/mapping tests also passed. Actual PostgreSQL restart, query translation, idempotent association, populated rollback rejection and empty rollback/reapply passed. Model drift absent. Five API query tests, nine Chromium component/browser tests, affected lint/types and portal production build passed. Actual signed-in API/Vite portal persisted all nine authorized configured scope choices, showed three applicable Artifacts, and associated Conditional Access Policy with ARTY CMMC L2 Updated and both AC.L2-3.1.1 mapped objectives. The prior CMMC L1 association and evidence history were preserved; no evidence version was fabricated. Real Settings/catalog navigation, five responsive widths and scope accessibility passed; settled console/network clean.
+
+Migration: additive Step241KAssessmentArtifactCatalogScope applied to the canonical localhost development tenant; guarded rollback tested in an isolated PostgreSQL database. Unrelated interrupted M source/test/package changes remain preserved and uncommitted.
+
+Exact next objective: implement selection-only Assessment Collect Now with server-resolved immutable collection bindings and current requirements, then finish the governed Artifact builder and real Require MFA browser authentication/capture/evidence journey. No Runtime JSON or identity fields in the normal collection dialog. Complete the remaining real Assessment, bulk collection, mapping, permission, responsive and execution acceptance before returning to unfinished Step241M release validation. Do not begin Step242.
 
 ## Latest Managed HTTPS Transfer and Recovery Batch — 5 October 2026
 
