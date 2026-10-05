@@ -65,6 +65,19 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 5 October 2026
 
+Step241K — native Recipe authoring-test purpose isolation — VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: 0265c81c7b65a6069e6fe539b13f1003ef498736 (exact origin HEAD verified).
+Working tree: clean after functional push; this checkpoint records the batch.
+
+Native Web/Windows requests distinguish immutable authoring-test snapshots from published Recipe versions. Test identity pins execution, attempt, runner, owner, user, draft/scope seals, Connection version and original deadline. Mixed published/test purposes, foreign Actor/Target, Assessment context and invalid/expired pins fail closed. Browser sessions remain bound to one snapshot. Windows primitives and published governed Scripts retain existing isolation. Private download/PowerShell output conversion carries test provenance and is rejected by production evidence conversion. Production wire serialization omits the absent optional purpose, preserving existing fingerprint shape.
+
+Validation: new native-purpose API20/20; affected native, Windows, real Chromium interaction/download and PowerShell security API145 cases, with144 passing initially and the sole private PowerShell provenance failure repaired. Failed/directly affected PowerShell49/49 passed after repair; unaffected successful browser/native results retained. Application PowerShell contracts11/11 passed. Affected API, Web and Windows builds pass. No model changes, migration or frontend changes; no full API/Application regression started.
+
+Exact next objective: Step241K authenticated native authoring-test claim/lease, original human permission fences, scheduler action admission/outcome journal and host polling, then GUI test controls and live Playwright recording transport. Native purpose is not claimed as completed queue execution. Step241K remains IN PROGRESS. Continue K-M; do not begin Step242.
+## Prior Validated Batch — 5 October 2026
+
 Step241K — immutable isolated Recipe authoring-test admission — VALIDATED AND PUSHED.
 
 Branch: feature/tenant-foundation
