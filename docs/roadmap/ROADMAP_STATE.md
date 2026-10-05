@@ -38,13 +38,15 @@ Step 241H — evidence materialization and Artifact/Assessment integration — C
 
 Step 241I — server-backed Artimation workspace APIs — COMPLETE; full GUI and final release acceptance remain J-M.
 
+Step 241J — Compliance Operations navigation, Artimation shell and persisted Overview — COMPLETE.
+
 ## Autonomous Continuation Rule
 
 Continue from the latest validated checkpoint and exact next objective below.
 E and F backend batches are complete; do not restart their discovery or repeat
 validated implementation without evidence of an actual regression.
 
-Step 241I is complete. Proceed through Step 241J, K, L and M. Production acceptance deferred
+Step 241J is complete. Proceed through Step 241K, L and M. Production acceptance deferred
 from E/F remains in the appropriate G/H/K/M gates. Do not begin Step 242.
 
 ## State Update Requirement
@@ -62,6 +64,20 @@ Exact next unfinished roadmap objective
 Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
+
+Step241J — Compliance Operations Navigation and Artimation Shell — COMPLETE, VALIDATED AND PUSHED.
+
+Branch:feature/tenant-foundation
+Functional commit:b21f4c472f62190b0a34f8afcc28d86ff01ec579 (exact origin HEAD verified).
+Working tree:clean after functional push; this checkpoint records completion.
+
+Canonical /compliance/artimation shell, Overview and published Artifact automation route are integrated into the existing Compliance Operations sidebar. Legacy Artimation redirects preserve path, query and fragment. Granular visibility does not require unrelated Compliance permissions or create another primary navigation item. Actual persisted API counts remain nullable when inaccessible; no fake counts. Abortable session-stamped reads immediately hide and reject stale Target/security results. Loading, recoverable errors, empty states and responsive layouts are implemented.
+
+Validation:affected TypeScript compilation and frontend production build pass; changed-surface ESLint passes; targeted frontend/navigation/permission unit13/13; affected Chromium31/31 including prior Compliance sidebar checks, stale Target rejection, denied reads, deep links, retry/empty states and390/1366/2560 widths. Final browser gate has no console errors. Existing production bundling advisories remain. No backend/model changes or migrations; trusted Step241I API/security/PostgreSQL evidence retained. No full API/Application regression started.
+
+Exact next objective:Step241K — Artifact Automation and full Recipe Designer GUI, including governed Script Library, visual/advanced authoring, recording, reference images, autosave and test/validation/publication flows. Continue K-M; do not begin Step242.
+
+## Prior Validated Batch — 4 October 2026
 
 Step241I — Server-Backed Artimation Workspace APIs — COMPLETE, VALIDATED AND PUSHED.
 
