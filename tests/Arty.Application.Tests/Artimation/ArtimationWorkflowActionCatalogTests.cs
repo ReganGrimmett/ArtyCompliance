@@ -8,6 +8,18 @@ namespace Arty.Application.Tests.Artimation;
 public sealed class ArtimationWorkflowActionCatalogTests
 {
     [Fact]
+    public void Frame_scope_is_optional_typed_and_available_only_for_supported_selector_actions()
+    {
+        foreach (var action in ArtimationWorkflowActionCatalog.All.Where(x => x.ActionType.StartsWith("browser.", StringComparison.Ordinal)))
+        {
+            var frame = action.Inputs.SingleOrDefault(x => x.Name == "frameSelector");
+            if (action.Version == 2)
+            { Assert.NotNull(frame); Assert.False(frame.Required); Assert.Equal("string", frame.ValueType); Assert.Equal(2000, frame.MaximumLength); }
+            else Assert.Null(frame);
+        }
+    }
+
+    [Fact]
     public void Catalog_contains_all_required_categories()
     {
         var categories =
@@ -45,7 +57,7 @@ public sealed class ArtimationWorkflowActionCatalogTests
     public void Catalog_has_expected_canonical_cardinality()
     {
         Assert.Equal(
-            39,
+            55,
             ArtimationWorkflowActionCatalog.All.Count);
     }
 
@@ -75,7 +87,7 @@ public sealed class ArtimationWorkflowActionCatalogTests
             ArtimationWorkflowActionCatalog.All
                 .Where(
                     value =>
-                        value.EnabledForPublication &&
+                        value.EnabledForPublication && value.Version == 1 &&
                         value.SupportedRunnerTypes.Contains(
                             ArtimationRunnerTypes.Web,
                             StringComparer.Ordinal))
@@ -122,7 +134,7 @@ public sealed class ArtimationWorkflowActionCatalogTests
             ArtimationWorkflowActionCatalog.All
                 .Where(
                     value =>
-                        value.EnabledForPublication &&
+                        value.EnabledForPublication && value.Version == 1 &&
                         value.SupportedRunnerTypes.Contains(
                             ArtimationRunnerTypes.Windows,
                             StringComparer.Ordinal))

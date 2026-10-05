@@ -13,6 +13,9 @@ public static class WebMicrosoftAuthenticationRules
     public const string ActionType = "browser.authenticate-microsoft";
     public const string PortalHost = "entra.microsoft.com";
     public const string AuthorityHost = "login.microsoftonline.com";
+    // Finite observed Commercial Entra floated-frame endpoints. No suffix wildcard.
+    public static IReadOnlyList<string> PortalFrameHosts { get; } = Array.AsReadOnly(new[]
+    { "sandbox-1.reactblade.portal.azure.net", "sandbox-2.reactblade.portal.azure.net", "sandbox-3.reactblade.portal.azure.net", "sandbox-4.reactblade.portal.azure.net", "sandbox-5.reactblade.portal.azure.net" });
     public static string Fingerprint(WebMicrosoftAuthenticationBinding value) => ArtimationFingerprint.ComputeObject(value with { BindingFingerprint = "" });
     public static void Require(WebMicrosoftAuthenticationBinding value, ArtimationNativeActionRequest request)
     {

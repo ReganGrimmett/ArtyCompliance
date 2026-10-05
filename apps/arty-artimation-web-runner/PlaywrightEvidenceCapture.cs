@@ -6,33 +6,31 @@ namespace Arty.Artimation.WebRunner;
 // No author JavaScript, credentials, page text, URL or authentication bytes enter output metadata.
 internal static class PlaywrightEvidenceCapture
 {
-    private static readonly HashSet<string> AuthenticationHosts = new(StringComparer.OrdinalIgnoreCase)
-    { "login.microsoftonline.com", "login.microsoftonline.us", "login.partner.microsoftonline.cn", "login.live.com", "account.live.com" };
-    internal static async Task<byte[]> ScreenshotAsync(IPage page, JsonElement inputs, CancellationToken ct)
+    internal static async Task<byte[]> ScreenshotAsync(IPage page, JsonElement inputs, CancellationToken ct, IFrame? frame = null)
     {
-        try { return await ScreenshotCoreAsync(page, inputs, ct); }
+        try { return await ScreenshotCoreAsync(page, inputs, ct, frame); }
         catch (PlaywrightException) { throw new WebRunnerOutputValidationException(); }
     }
-    private static async Task<byte[]> ScreenshotCoreAsync(IPage page, JsonElement inputs, CancellationToken ct)
+    private static async Task<byte[]> ScreenshotCoreAsync(IPage page, JsonElement inputs, CancellationToken ct, IFrame? frame)
     {
         await RequireEvidencePageAsync(page, ct);
         var fullPage = Flag(inputs, "fullPage", false);
         var selector = inputs.TryGetProperty("selector", out var value) ? Text(value, 2000) : null;
-        if (selector is not null && fullPage) throw new WebRunnerOutputValidationException();
+        if (frame is not null && frame != page.MainFrame && selector is null || selector is not null && fullPage) throw new WebRunnerOutputValidationException();
         if (selector is null) return await page.ScreenshotAsync(new() { Type = ScreenshotType.Png, FullPage = fullPage }).WaitAsync(ct);
-        var region = await UniqueVisibleAsync(page, selector, ct);
+        var region = await UniqueVisibleAsync(frame ?? page.MainFrame, selector, ct);
         return await region.ScreenshotAsync(new() { Type = ScreenshotType.Png }).WaitAsync(ct);
     }
-    internal static async Task AssertAsync(IPage page, string action, JsonElement inputs, CancellationToken ct)
+    internal static async Task AssertAsync(IPage page, string action, JsonElement inputs, CancellationToken ct, IFrame? frame = null)
     {
-        try { await AssertCoreAsync(page, action, inputs, ct); }
+        try { await AssertCoreAsync(page, action, inputs, ct, frame); }
         catch (PlaywrightException) { throw new WebRunnerOutputValidationException(); }
     }
-    private static async Task AssertCoreAsync(IPage page, string action, JsonElement inputs, CancellationToken ct)
+    private static async Task AssertCoreAsync(IPage page, string action, JsonElement inputs, CancellationToken ct, IFrame? frame)
     {
         await RequireEvidencePageAsync(page, ct);
         if (!inputs.TryGetProperty("selector", out var source)) throw new WebRunnerOutputValidationException();
-        var locator = await UniqueVisibleAsync(page, Text(source, 2000), ct);
+        var locator = await UniqueVisibleAsync(frame ?? page.MainFrame, Text(source, 2000), ct);
         if (action == "browser.assert-text")
         {
             if (!inputs.TryGetProperty("text", out var expectedValue)) throw new WebRunnerOutputValidationException();
@@ -48,19 +46,15 @@ internal static class PlaywrightEvidenceCapture
         }
         else throw new WebRunnerOutputValidationException();
     }
-    private static async Task<ILocator> UniqueVisibleAsync(IPage page, string selector, CancellationToken ct)
+    private static async Task<ILocator> UniqueVisibleAsync(IFrame frame, string selector, CancellationToken ct)
     {
-        var locator = page.Locator(selector);
+        var locator = frame.Locator(selector);
         if (await locator.CountAsync().WaitAsync(ct) != 1 || !await locator.IsVisibleAsync().WaitAsync(ct)) throw new WebRunnerOutputValidationException();
         return locator;
     }
     private static async Task RequireEvidencePageAsync(IPage page, CancellationToken ct)
     {
-        if (Uri.TryCreate(page.Url, UriKind.Absolute, out var url) && AuthenticationHosts.Contains(url.Host)) throw new WebRunnerOutputValidationException();
-        // Inspect only whether a password field is visible; never read its value.
-        var passwords = page.Locator("input[type='password']");
-        for (var i = 0; i < await passwords.CountAsync().WaitAsync(ct); i++)
-            if (await passwords.Nth(i).IsVisibleAsync().WaitAsync(ct)) throw new WebRunnerOutputValidationException();
+        await PlaywrightMicrosoftAuthentication.RequireNotAuthenticationScreenAsync(page, ct);
     }
     private static bool Flag(JsonElement inputs, string name, bool? fallback)
     {

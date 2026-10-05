@@ -40,7 +40,7 @@ export default function ArtimationWorkflowDesigner({ text, onChange, runnerType,
   }
   const compatible = capabilities?.actions.filter(action => action.supportedRunnerTypes.includes(runnerType) &&
     (action.serviceTypePrefixes.length === 0 || action.serviceTypePrefixes.some(prefix => serviceType.startsWith(prefix)))) ?? []
-  const applyInput = (name: string, value: unknown) => commit(() => ({ ...graph!, nodes: graph!.nodes.map(node => node.id === chosen?.id ? { ...node, [name]: value } : node) }))
+  const applyInput = (name: string, value: unknown) => commit(() => ({ ...graph!, nodes: graph!.nodes.map(node => node.id === chosen?.id ? Object.fromEntries(Object.entries({ ...node, [name]: value }).filter(([key, input]) => key !== 'frameSelector' || input !== '')) as GraphNode : node) }))
   const controlInputs = capabilities?.nodes.find(item => item.type === chosen?.type)?.inputs ?? []
   const action = capabilities?.actions.find(item => item.actionType === chosen?.actionType && item.version === chosen?.actionVersion)
   const ordered = graph?.nodes.find(node => node.id === graph?.entryNodeId)?.children
@@ -147,7 +147,7 @@ function ActionInputField({ input, value, disabled, onChange, onValidityChange }
   if (input.valueType === 'boolean') return <TextField size="small" select label={label} disabled={disabled} value={value === undefined ? '' : String(value)}
     onChange={event => onChange(event.target.value === 'true')}><MenuItem value="true">True</MenuItem><MenuItem value="false">False</MenuItem></TextField>
   return <TextField size="small" label={label} disabled={disabled} type={input.valueType === 'integer' ? 'number' : 'text'}
-    value={current?.text ?? serialized} error={Boolean(current?.invalid)} helperText={current?.invalid ? 'Enter valid JSON.' : input.valueType}
+    value={current?.text ?? serialized} error={Boolean(current?.invalid)} helperText={current?.invalid ? 'Enter valid JSON.' : input.name === 'frameSelector' ? 'Optional CSS selector for one visible iframe on approved hosts. Leave blank for the main page.' : input.valueType}
     slotProps={{ formHelperText: { sx: { '&.Mui-disabled': { color: 'text.secondary' } } }, htmlInput: { maxLength: input.maximumLength ?? undefined, min: input.minimumInteger ?? undefined, max: input.maximumInteger ?? undefined } }}
     onChange={event => {
       const text = event.target.value

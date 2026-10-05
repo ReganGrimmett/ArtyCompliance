@@ -34,10 +34,14 @@ public static class ArtimationMicrosoftDirectoryMetadata
     public const string ServiceType="browser.microsoft-entra";
     // Profile schema 1 is immutable. Vendor changes require a new explicit profile version.
     // Microsoft endpoint guidance: https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-safelist-urls
-    public static IReadOnlyList<string> ApprovedHosts { get; } = Array.AsReadOnly(new[]{
+    private static IReadOnlyList<string> Schema1Hosts { get; } = Array.AsReadOnly(new[]{
         "entra.microsoft.com","portal.azure.com","login.microsoftonline.com","login.live.com",
         "aadcdn.msauth.net","aadcdn.msftauth.net","aadcdn.msftauthimages.net","aadcdn.msauthimages.net",
         "graph.microsoft.com","main.iam.ad.ext.azure.com","hosting.portal.azure.net","reactblade.portal.azure.net"});
+    public const int CurrentSchemaVersion = 2;
+    public static IReadOnlyList<string> ApprovedHosts { get; } = Array.AsReadOnly(Schema1Hosts.Concat(WebMicrosoftAuthenticationRules.PortalFrameHosts).ToArray());
+    public static IReadOnlyList<string> HostsFor(int schemaVersion) => schemaVersion switch
+    { 1 => Schema1Hosts, 2 => ApprovedHosts, _ => throw Invalid() };
     private static readonly JsonSerializerOptions Json=new(JsonSerializerDefaults.Web){PropertyNameCaseInsensitive=false,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow};
     public static string Serialize(ArtimationMicrosoftDirectoryAdmission value)
     { Require(value);return JsonSerializer.Serialize(new Dictionary<string,ArtimationMicrosoftDirectoryAdmission>{{Root,value}},Json); }
@@ -51,7 +55,7 @@ public static class ArtimationMicrosoftDirectoryMetadata
     }
     public static void Require(ArtimationMicrosoftDirectoryAdmission value)
     {
-        if(value.SchemaVersion!=1 || value.TargetOrganizationId==Guid.Empty || value.IdentityProviderId==Guid.Empty ||
+        if(value.SchemaVersion is not (1 or 2) || value.TargetOrganizationId==Guid.Empty || value.IdentityProviderId==Guid.Empty ||
             value.DirectoryTenantId==Guid.Empty || value.CloudEnvironment!="Commercial" ||
             value.Issuer!=$"https://login.microsoftonline.com/{value.DirectoryTenantId:D}/v2.0" ||
             !ArtimationGovernanceRules.IsSha256(value.ProviderFingerprint))throw Invalid();
@@ -59,10 +63,11 @@ public static class ArtimationMicrosoftDirectoryMetadata
     public static void RequireDraft(string service,ArtimationConnectionVersionDraft draft,ArtimationMicrosoftDirectoryAdmission admission)
     {
         Require(admission);
+        var hosts = HostsFor(admission.SchemaVersion);
         if(service!=ServiceType || draft.AuthenticationMode!=ArtimationAuthenticationModes.Interactive ||
             draft.CloudEnvironment!=admission.CloudEnvironment || draft.CredentialReference is not null ||
             draft.ApprovedScopes.Count!=0 || draft.ApprovedFileRoots.Count!=0 || draft.ApprovedRegistryRoots.Count!=0 ||
-            draft.ApprovedHosts.Count!=ApprovedHosts.Count || !ApprovedHosts.All(host=>draft.ApprovedHosts.Contains(host,StringComparer.OrdinalIgnoreCase)) ||
+            draft.ApprovedHosts.Count!=hosts.Count || !hosts.All(host=>draft.ApprovedHosts.Contains(host,StringComparer.OrdinalIgnoreCase)) ||
             !draft.ApprovedHosts.Contains(WebMicrosoftAuthenticationRules.PortalHost,StringComparer.OrdinalIgnoreCase) ||
             !draft.ApprovedHosts.Contains(WebMicrosoftAuthenticationRules.AuthorityHost,StringComparer.OrdinalIgnoreCase))throw Invalid();
     }

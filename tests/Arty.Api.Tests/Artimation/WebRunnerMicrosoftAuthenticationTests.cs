@@ -125,6 +125,28 @@ public sealed class WebRunnerMicrosoftAuthenticationTests
         Assert.Throws<Arty.Infrastructure.Artimation.Runner.ArtimationRunnerHostException>(()=>(options with{AllowInteractiveMicrosoftAuthentication=true,TargetOrganizationIds=[Guid.NewGuid(),Guid.NewGuid()]}).Validate());
         Assert.Throws<Arty.Infrastructure.Artimation.Runner.ArtimationRunnerHostException>(()=>(options with{AllowInteractiveMicrosoftAuthentication=true,RunnerType="Windows",TargetMachineId=Guid.NewGuid()}).Validate());
     }
+    [Theory]
+    [InlineData("correct", true)][InlineData("wrong", false)][InlineData("foreign-origin", false)]
+    [InlineData("not-admitted", false)][InlineData("duplicate", false)][InlineData("hidden", false)]
+    [InlineData("unscoped", false)][InlineData("password", false)]
+    public async Task Framed_directory_proof_requires_unique_visible_exact_identity_on_finite_admitted_Microsoft_hosts(string cause, bool expected)
+    {
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+        await using var context = await browser.NewContextAsync();
+        var page = await context.NewPageAsync(); var binding = Binding(Request());
+        var frameHost = cause == "foreign-origin" ? "foreign.example.test" : WebMicrosoftAuthenticationRules.PortalFrameHosts[1];
+        var proof = cause == "unscoped" ? $"<div>Tenant ID</div><aside>{binding.DirectoryTenantId:D}</aside>" :
+            $"<section><label>Tenant ID</label><div><span>{(cause == "wrong" ? Guid.NewGuid() : binding.DirectoryTenantId):D}</span></div></section>";
+        if (cause == "password") proof += "<input type='password' value='private-test-value-never-read'>";
+        var main = $"<iframe id='proof' {(cause == "hidden" ? "hidden" : "")} src='https://{frameHost}/proof'></iframe>";
+        if (cause == "duplicate") main += $"<iframe src='https://{frameHost}/proof'></iframe>";
+        await page.RouteAsync("**/*", route => route.FulfillAsync(new() { ContentType = "text/html", Body = new Uri(route.Request.Url).Host == WebMicrosoftAuthenticationRules.PortalHost ? main : proof }));
+        await page.GotoAsync(WebMicrosoftAuthenticationRules.Overview(binding).AbsoluteUri);
+        var hosts = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { WebMicrosoftAuthenticationRules.PortalHost };
+        if (cause != "not-admitted") hosts.Add(frameHost);
+        Assert.Equal(expected, await PlaywrightMicrosoftAuthentication.IsReadyAsync(page, binding, CancellationToken.None, hosts));
+    }
     private static ArtimationNativeActionRequest Request()=>new(Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),
         Guid.NewGuid(),Guid.NewGuid(),null,Guid.NewGuid(),Guid.NewGuid(),WebMicrosoftAuthenticationRules.ActionType,1,"{}",10,DateTime.UtcNow.AddSeconds(15),
         [WebMicrosoftAuthenticationRules.PortalHost,WebMicrosoftAuthenticationRules.AuthorityHost],[],[]);

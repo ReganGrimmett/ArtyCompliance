@@ -95,3 +95,21 @@ it('physically drags the exact requested action when several palette actions are
   expect(graph().nodes.find(node => node.type === 'action')?.actionType).toBe('browser.wait')
   expect(graph().nodes.some(node => node.actionType === 'browser.click')).toBe(false)
 })
+it('drags the exact version-two frame action and clears scope without changing the legacy node', async () => {
+  const legacy = capabilities.actions[0]
+  const framed = { ...legacy, version: 2, label: 'Wait in Frame', inputs: [...legacy.inputs,
+    { name: 'frameSelector', valueType: 'string', required: false, maximumLength: 2000, minimumInteger: null, maximumInteger: null }] }
+  transport.get.mockResolvedValue({ data: { ...capabilities, actions: [legacy, framed] } })
+  await render({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'sequence', children: ['legacy'] },
+    { id: 'legacy', type: 'action', actionType: 'browser.wait', actionVersion: 1, selector: '#original' }] })
+  await act(async () => userEvent.dragAndDrop(page.getByRole('button', { name: 'Wait in Frame', exact: true }), page.getByRole('region', { name: 'Workflow canvas' })))
+  await expect.poll(() => graph().nodes.length).toBe(3)
+  const added = graph().nodes.find(node => node.actionVersion === 2)!
+  await act(async () => userEvent.click(page.getByRole('button', { name: added.id, exact: true })))
+  await expect.element(page.getByText('Optional CSS selector for one visible iframe on approved hosts. Leave blank for the main page.')).toBeVisible()
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'frameSelector', exact: true }), 'iframe.active'))
+  expect(graph().nodes.find(node => node.id === added.id)?.frameSelector).toBe('iframe.active')
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'frameSelector', exact: true }), ''))
+  expect(graph().nodes.find(node => node.id === added.id)).not.toHaveProperty('frameSelector')
+  expect(graph().nodes.find(node => node.id === 'legacy')).toEqual({ id: 'legacy', type: 'action', actionType: 'browser.wait', actionVersion: 1, selector: '#original' })
+})

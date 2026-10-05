@@ -247,9 +247,15 @@ public sealed partial class ArtimationInfrastructureDeploymentService
         if (File.Exists(Path.Combine(directory,"release-update.json"))) throw Failure(409,"release_recovery_required");
         var release=ReadInstalledRelease(directory);
         if (release is null) return Path.Combine(Options.BundleDirectory,type);
-        if (release.BundleDirectory!=Path.Combine(Options.ReleaseBundleDirectory,type) ||
+        if (!IsApprovedInstalledBundle(Options,release.BundleDirectory,type) ||
             ReleaseManifestAsync(release.BundleDirectory,default).GetAwaiter().GetResult()!=release.ManifestFingerprint) throw Failure(409,"release_package_changed");
         return release.BundleDirectory;
+    }
+    internal static bool IsApprovedInstalledBundle(ArtimationInfrastructureOptions options, string directory, string type)
+    {
+        if (type is not ("Web" or "Windows") || !Path.IsPathFullyQualified(directory)) return false;
+        return new[] { options.ReleaseBundleDirectory }.Concat(options.RetainedReleaseBundleDirectories)
+            .Where(Path.IsPathFullyQualified).Any(root => directory == Path.Combine(root,type));
     }
     private static ReleaseReceipt? ReadInstalledRelease(string directory)
     {

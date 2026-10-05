@@ -6,7 +6,7 @@ namespace Arty.Artimation.WebRunner;
 /// storage state, screenshots or DOM text enter the checkpoint receipt.</summary>
 internal static class PlaywrightMicrosoftAuthentication
 {
-    internal static async Task WaitAsync(IPage page, WebMicrosoftAuthenticationBinding authority, CancellationToken ct)
+    internal static async Task WaitAsync(IPage page, WebMicrosoftAuthenticationBinding authority, CancellationToken ct, IReadOnlySet<string>? admittedHosts = null)
     {
         try
         {
@@ -15,26 +15,44 @@ internal static class PlaywrightMicrosoftAuthentication
             while (true)
             {
                 ct.ThrowIfCancellationRequested();
-                if (await IsReadyAsync(page, authority, ct)) return;
+                if (await IsReadyAsync(page, authority, ct, admittedHosts)) return;
                 await Task.Delay(TimeSpan.FromMilliseconds(250), ct);
             }
         }
         catch (PlaywrightException) { throw new WebRunnerOutputValidationException(); }
     }
-    internal static async Task<bool> IsReadyAsync(IPage page, WebMicrosoftAuthenticationBinding authority, CancellationToken ct)
+    internal static async Task<bool> IsReadyAsync(IPage page, WebMicrosoftAuthenticationBinding authority, CancellationToken ct, IReadOnlySet<string>? admittedHosts = null)
     {
         ct.ThrowIfCancellationRequested();
         if (!Uri.TryCreate(page.Url, UriKind.Absolute, out var location) || location.Scheme != "https" ||
             !string.Equals(location.Host, WebMicrosoftAuthenticationRules.PortalHost, StringComparison.OrdinalIgnoreCase) ||
             !string.IsNullOrEmpty(location.UserInfo)) return false;
         if (await HasAuthenticationScreenAsync(page, ct)) return false;
-        // Verify a unique visible directory identity in its Tenant ID field, not a page-wide UUID or a URL claim.
-        var field=page.GetByText("Tenant ID",new(){Exact=true});
-        if(await field.CountAsync().WaitAsync(ct)!=1 || !await field.IsVisibleAsync().WaitAsync(ct))return false;
-        var container=field.Locator("..");
-        if(await container.EvaluateAsync<string>("element=>element.tagName").WaitAsync(ct) is "BODY" or "HTML")return false;
-        var identity=container.GetByText(authority.DirectoryTenantId.ToString("D"),new(){Exact=true});
-        return await identity.CountAsync().WaitAsync(ct)==1 && await identity.IsVisibleAsync().WaitAsync(ct);
+        var proofHosts = new HashSet<string>(WebMicrosoftAuthenticationRules.PortalFrameHosts, StringComparer.OrdinalIgnoreCase)
+        { WebMicrosoftAuthenticationRules.PortalHost };
+        if (admittedHosts is not null) proofHosts.IntersectWith(admittedHosts);
+        try
+        {
+            ILocator? proof = null;
+            foreach (var frame in page.Frames)
+            {
+                if (frame.IsDetached) continue;
+                if (frame.ParentFrame is not null && !await (await frame.FrameElementAsync().WaitAsync(ct)).IsVisibleAsync().WaitAsync(ct)) continue;
+                var field = frame.GetByText("Tenant ID", new() { Exact = true });
+                var count = await field.CountAsync().WaitAsync(ct);
+                if (count == 0) continue;
+                // A foreign, duplicate or unadmitted framed proof cannot authenticate the Target.
+                if (count != 1 || proof is not null || !await PlaywrightFrameScope.IsAdmittedAsync(frame, proofHosts, ct) ||
+                    !await field.IsVisibleAsync().WaitAsync(ct)) return false;
+                proof = field;
+            }
+            if (proof is null) return false;
+            var container = proof.Locator("..");
+            if (await container.EvaluateAsync<string>("element=>element.tagName").WaitAsync(ct) is "BODY" or "HTML") return false;
+            var identity = container.GetByText(authority.DirectoryTenantId.ToString("D"), new() { Exact = true });
+            return await identity.CountAsync().WaitAsync(ct) == 1 && await identity.IsVisibleAsync().WaitAsync(ct);
+        }
+        catch (PlaywrightException) { return false; } // A loading/detached portal frame earns no readiness.
     }
     internal static async Task RequireNotAuthenticationScreenAsync(IPage page, CancellationToken ct)
     {
@@ -46,8 +64,9 @@ internal static class PlaywrightMicrosoftAuthentication
         foreach (var frame in candidate.Frames)
         {
             ct.ThrowIfCancellationRequested();
-            if (Uri.TryCreate(frame.Url, UriKind.Absolute, out var location) &&
-                location.Host.ToLowerInvariant() is "login.microsoftonline.com" or "login.microsoftonline.us" or "login.chinacloudapi.cn" or "login.live.com")
+            var actualOrigin = await frame.EvaluateAsync<string>("()=>location.origin").WaitAsync(ct);
+            if (Uri.TryCreate(actualOrigin, UriKind.Absolute, out var location) &&
+                location.Host.ToLowerInvariant() is "login.microsoftonline.com" or "login.microsoftonline.us" or "login.chinacloudapi.cn" or "login.live.com" or "account.live.com" or "login.partner.microsoftonline.cn")
                 return true;
             var passwords = frame.Locator("input[type='password']");
             for (var index = 0; index < await passwords.CountAsync().WaitAsync(ct); index++)

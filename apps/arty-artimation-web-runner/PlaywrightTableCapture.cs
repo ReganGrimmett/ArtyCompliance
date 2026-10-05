@@ -5,13 +5,13 @@ namespace Arty.Artimation.WebRunner;
 
 internal static class PlaywrightTableCapture
 {
-    internal static async Task<string> CaptureAsync(IPage page, WebRunnerStep step, CancellationToken cancellationToken)
+    internal static async Task<string> CaptureAsync(IPage page, WebRunnerStep step, CancellationToken cancellationToken, IFrame? frame = null)
     {
         WebRunnerTableRules.ValidateDefinition(step);
         cancellationToken.ThrowIfCancellationRequested();
         try
         {
-            var table = page.Locator(step.Selector!);
+            var table = (frame ?? page.MainFrame).Locator(step.Selector!);
             await table.WaitForAsync(new() { State = WaitForSelectorState.Visible,
                 Timeout = step.TimeoutMilliseconds ?? 30000 }).WaitAsync(cancellationToken);
             // This fixed DOM reader never executes author-provided JavaScript.

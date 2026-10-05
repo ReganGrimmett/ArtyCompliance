@@ -118,5 +118,42 @@ public sealed class ArtimationMicrosoftBrowserConnectionTests
         Assert.Equal(f.Target,bound.MicrosoftAuthentication.TargetOrganizationId);Assert.Equal(deadline,bound.MicrosoftAuthentication.NotAfterUtc);
         Assert.Throws<ArtimationPolicyException>(()=>ArtimationMicrosoftDirectoryMetadata.Bind(request with{TargetOrganizationId=f.ForeignTarget},state.MicrosoftDirectory!,connection.Id,version.ConnectionVersionId,version.Fingerprint,deadline));
     }
+    [Fact]
+    public async Task New_frame_profile_publication_preserves_legacy_schema_authority_and_history()
+    {
+        await using var f = await ArtimationApprovedSourceFixture.CreateAsync();
+        var connection = await f.Connections().CreateAsync(new(f.Target, "microsoft-browser", ArtimationMicrosoftDirectoryMetadata.ServiceType, f.Actor));
+        ArtimationMicrosoftDirectoryAdmission legacy;
+        await using (var lease = await f.Authority.AcquireDirectoryAsync(f.Db, f.Target, connection.Id)) legacy = lease.Admission with { SchemaVersion = 1 };
+        var old = await f.Connections().PublishVersionAsync(new(connection.Id, connection.ConcurrencyToken, ArtimationMicrosoftBrowserConnectionService.Draft(legacy), f.Actor));
+        await using var restarted = f.Open();
+        var state = await f.Authority.RequireAsync(restarted, f.Target, connection.Id, old.ConnectionVersionId, old.Fingerprint);
+        Assert.Equal(1, state.MicrosoftDirectory!.SchemaVersion); Assert.Equal(12, state.Descriptor.ApprovedHosts.Count);
+        await using (var fence = await f.Authority.AcquireAsync(restarted, f.Target, connection.Id, old.ConnectionVersionId, old.Fingerprint)) await fence.CommitAsync(CancellationToken.None);
+        var service = Service(f); var current = await f.Connections().GetAsync(f.Target, connection.Id, f.Actor);
+        var validation = await service.ValidateAsync(f.Db, f.Target, connection.Id, f.Actor);
+        var updated = await service.PublishAsync(f.Db, f.Target, connection.Id, current.ConcurrencyToken, validation.Fingerprint, f.Actor);
+        var next = await f.Authority.RequireAsync(restarted, f.Target, connection.Id, updated.ConnectionVersionId, updated.Fingerprint);
+        Assert.Equal(2, next.MicrosoftDirectory!.SchemaVersion); Assert.Equal(17, next.Descriptor.ApprovedHosts.Count);
+        Assert.Equal(old.Fingerprint, (await f.Connections().HistoryAsync(f.Target, connection.Id, f.Actor)).Items.Single(x => x.ConnectionVersionId == old.ConnectionVersionId).Fingerprint);
+    }
+    [Theory]
+    [InlineData("new-host-on-old")][InlineData("missing-new-host")][InlineData("wildcard")][InlineData("foreign-host")][InlineData("unknown-schema")]
+    public async Task Profile_hosts_are_exact_and_schema_bound(string cause)
+    {
+        await using var f = await ArtimationApprovedSourceFixture.CreateAsync();
+        var connection = await f.Connections().CreateAsync(new(f.Target, "microsoft-browser", ArtimationMicrosoftDirectoryMetadata.ServiceType, f.Actor));
+        await using var lease = await f.Authority.AcquireDirectoryAsync(f.Db, f.Target, connection.Id);
+        var admission = lease.Admission; var draft = ArtimationMicrosoftBrowserConnectionService.Draft(admission);
+        switch (cause)
+        {
+            case "new-host-on-old": admission = admission with { SchemaVersion = 1 }; break;
+            case "missing-new-host": draft = draft with { ApprovedHosts = draft.ApprovedHosts.Take(12).ToArray() }; break;
+            case "wildcard": draft = draft with { ApprovedHosts = draft.ApprovedHosts.Take(draft.ApprovedHosts.Count - 1).Append("*.reactblade.portal.azure.net").ToArray() }; break;
+            case "foreign-host": draft = draft with { ApprovedHosts = draft.ApprovedHosts.Take(draft.ApprovedHosts.Count - 1).Append("foreign.example.test").ToArray() }; break;
+            default: admission = admission with { SchemaVersion = 3 }; break;
+        }
+        Assert.Throws<ArtimationPolicyException>(() => ArtimationMicrosoftDirectoryMetadata.RequireDraft(ArtimationMicrosoftDirectoryMetadata.ServiceType, draft, admission));
+    }
     private static ArtimationMicrosoftBrowserConnectionService Service(ArtimationApprovedSourceFixture f)=>new(f.Authority,new ArtimationConnectionTenantServiceFactory(f.Authority));
 }

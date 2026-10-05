@@ -6,26 +6,27 @@ namespace Arty.Artimation.WebRunner;
 internal static class PlaywrightWebInteractions
 {
     internal static async Task<bool> TryExecuteAsync(
-        IPage page, WebRunnerStep step, CancellationToken cancellationToken)
+        IPage page, WebRunnerStep step, CancellationToken cancellationToken, IFrame? frame = null)
     {
         if (!WebRunnerInteractionRules.IsSupported(step.Kind)) return false;
         WebRunnerInteractionRules.Validate(step);
         cancellationToken.ThrowIfCancellationRequested();
+        frame ??= page.MainFrame;
         var timeout = step.TimeoutMilliseconds ?? 30000;
         Task operation = step.Kind switch
         {
-            WebRunnerStepKind.ScrollIntoView => page.Locator(step.Selector!).ScrollIntoViewIfNeededAsync(
+            WebRunnerStepKind.ScrollIntoView => frame.Locator(step.Selector!).ScrollIntoViewIfNeededAsync(
                 new LocatorScrollIntoViewIfNeededOptions { Timeout = timeout }),
-            WebRunnerStepKind.Clear => page.Locator(step.Selector!).FillAsync("",
+            WebRunnerStepKind.Clear => frame.Locator(step.Selector!).FillAsync("",
                 new LocatorFillOptions { Timeout = timeout }),
-            WebRunnerStepKind.Keyboard => page.Locator(step.Selector!).PressAsync(step.Value!,
+            WebRunnerStepKind.Keyboard => frame.Locator(step.Selector!).PressAsync(step.Value!,
                 new LocatorPressOptions { Timeout = timeout }),
-            WebRunnerStepKind.Hover => page.Locator(step.Selector!).HoverAsync(
+            WebRunnerStepKind.Hover => frame.Locator(step.Selector!).HoverAsync(
                 new LocatorHoverOptions { Timeout = timeout }),
-            WebRunnerStepKind.DoubleClick => page.Locator(step.Selector!).DblClickAsync(
+            WebRunnerStepKind.DoubleClick => frame.Locator(step.Selector!).DblClickAsync(
                 new LocatorDblClickOptions { Timeout = timeout }),
-            WebRunnerStepKind.WaitForSelector => page.WaitForSelectorAsync(step.Selector!,
-                new PageWaitForSelectorOptions
+            WebRunnerStepKind.WaitForSelector => frame.WaitForSelectorAsync(step.Selector!,
+                new FrameWaitForSelectorOptions
                 {
                     State = step.WaitState switch
                     {

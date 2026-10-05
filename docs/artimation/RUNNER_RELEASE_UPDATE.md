@@ -11,3 +11,12 @@ The registration row lock also fences production, authoring and recording capaci
 A private durable release journal retains old/new configuration and enrollment receipts before any mutation. Recovery reconciles only the two distinct approved builds against the persisted registration. It preserves selector revision/history and fails closed on unknown configuration, package, identity or registration changes. The original journal is archived after settlement. Normal deployment resume also refuses an unresolved release journal and retains existing capability opt-ins.
 
 Installation is not runtime health. The persisted deployment reports verification required until Test configuration proves fresh authenticated heartbeats for its deployed runners and the selected managed-storage transfer. That requirement survives portal reload. Microsoft human sign-in and actual evidence/Assessment acceptance remain separate collection gates.
+
+When promoting a new immutable candidate directory, the operator can list exact
+prior package roots in `RetainedReleaseBundleDirectories`. Existing installed
+receipts remain readable only at those approved workload paths and only while
+their complete manifest fingerprints match. The current candidate does not
+replace files underneath a running process. Retained roots are server
+configuration, never supplied by the GUI or a deployment request. Unlisted,
+relative, traversal and mismatched workload paths fail closed. Keep a retained
+root until its installed runners have been explicitly updated and verified.

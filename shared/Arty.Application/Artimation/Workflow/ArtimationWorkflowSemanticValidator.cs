@@ -198,6 +198,7 @@ public static class ArtimationWorkflowSemanticValidator
                     $"Action '{actionType}' is not available for publication.");
         }
 
+        WebRunnerFrameRules.ValidatePublication(descriptor, node);
         WebRunnerInteractionRules.ValidatePublicationChoices(actionType, node);
         WebRunnerDownloadRules.ValidatePublicationChoices(actionType, node);
         if (actionType == "script.powershell")

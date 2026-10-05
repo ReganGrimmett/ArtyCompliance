@@ -17,7 +17,7 @@ public sealed partial class ArtimationConnectionExecutionAuthority
         try
         {
             await using var control=await controlPlanes.OpenAsync(ct);
-            var current=await ReadDirectoryAsync(control.Db,expected.TargetOrganizationId,expected.IdentityProviderId,ct);
+            var current=await ReadDirectoryAsync(control.Db,expected.TargetOrganizationId,expected.IdentityProviderId,ct,expected.SchemaVersion);
             if(current!=expected || state.Descriptor.TargetOrganizationId!=expected.TargetOrganizationId)throw Invalid();
         }
         catch(DbException){throw Unavailable();}
@@ -39,9 +39,9 @@ public sealed partial class ArtimationConnectionExecutionAuthority
             }
             if(db.Database.IsRelational())tenantTransaction=await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted,cancellationToken);
             await LockOrganizationAsync(control.Db,targetOrganizationId,cancellationToken);
-            var admission=await ReadDirectoryAsync(control.Db,targetOrganizationId,expected?.IdentityProviderId,cancellationToken);
+            var admission=await ReadDirectoryAsync(control.Db,targetOrganizationId,expected?.IdentityProviderId,cancellationToken,expected?.SchemaVersion ?? ArtimationMicrosoftDirectoryMetadata.CurrentSchemaVersion);
             await LockIdentityProviderAsync(control.Db,targetOrganizationId,admission.IdentityProviderId,cancellationToken);
-            admission=await ReadDirectoryAsync(control.Db,targetOrganizationId,admission.IdentityProviderId,cancellationToken);
+            admission=await ReadDirectoryAsync(control.Db,targetOrganizationId,admission.IdentityProviderId,cancellationToken,admission.SchemaVersion);
             if(expected is not null && admission!=expected)throw Invalid();
             await LockDestinationAsync(db,targetOrganizationId,connectionId,cancellationToken);
             var connection=await db.ArtimationConnections.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==connectionId && x.TargetOrganizationId==targetOrganizationId,cancellationToken)??throw NotFound();
@@ -63,7 +63,7 @@ public sealed partial class ArtimationConnectionExecutionAuthority
             finally{try{if(centralTransaction is not null)await centralTransaction.DisposeAsync();}finally{if(control is not null)await control.DisposeAsync();}}
         }
     }
-    private static async Task<ArtimationMicrosoftDirectoryAdmission> ReadDirectoryAsync(ArtyDbContext db,Guid target,Guid? selected,CancellationToken ct)
+    private static async Task<ArtimationMicrosoftDirectoryAdmission> ReadDirectoryAsync(ArtyDbContext db,Guid target,Guid? selected,CancellationToken ct,int schemaVersion)
     {
         await RequireOrganizationAsync(db,target,ct);
         var candidates=await db.OrganizationIdentityProviders.AsNoTracking().Where(x=>x.OrganizationId==target && x.IsEnabled &&
@@ -72,7 +72,7 @@ public sealed partial class ArtimationConnectionExecutionAuthority
         if(!Guid.TryParse(provider.ExternalTenantId,out var directory) || directory==Guid.Empty)throw Invalid();
         var snapshot=Arty.Application.Artimation.ArtimationFingerprint.ComputeObject(new{provider.Id,provider.OrganizationId,provider.ProviderType,
             provider.Issuer,provider.ExternalTenantId,provider.IsEnabled,provider.RequireSso,provider.CreatedAtUtc,provider.UpdatedAtUtc});
-        var admission=new ArtimationMicrosoftDirectoryAdmission(1,target,provider.Id,directory,"Commercial",provider.Issuer,snapshot);
+        var admission=new ArtimationMicrosoftDirectoryAdmission(schemaVersion,target,provider.Id,directory,"Commercial",provider.Issuer,snapshot);
         ArtimationMicrosoftDirectoryMetadata.Require(admission);return admission;
     }
     private sealed class DirectoryLeaseFence(ArtimationMicrosoftDirectoryAuthorityLease lease):IArtimationConnectionAuthorityFence

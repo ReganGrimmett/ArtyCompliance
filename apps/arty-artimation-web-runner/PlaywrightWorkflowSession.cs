@@ -106,8 +106,9 @@ public sealed class PlaywrightWorkflowSession
             request.ActorOrganizationId == Guid.Empty ||
             request.ArtimationDefinitionId == Guid.Empty ||
             !ArtimationNativePurposeRules.IsValid(request) ||
-            request.ActionVersion !=
-                1 ||
+            (request.ActionVersion != 1 && !(request.ActionVersion == 2 &&
+                ArtimationWorkflowActionCatalog.TryGet(request.ActionType, 2, out var frameAction) &&
+                frameAction!.Inputs.Any(input => input.Name == "frameSelector"))) ||
             request.NotAfterUtc.Kind !=
                 DateTimeKind.Utc)
         {
@@ -251,20 +252,27 @@ public sealed class PlaywrightWorkflowSession
 
         try
         {
+            using var scopedInputs = JsonDocument.Parse(request.InputsJson);
+            if (scopedInputs.RootElement.ValueKind != JsonValueKind.Object) throw new WebRunnerValidationException("Browser inputs must be an object.");
+            if (scopedInputs.RootElement.EnumerateObject().Count(value => value.Name == "frameSelector") > 1) throw new WebRunnerValidationException("Frame scope must be unique.");
+            if (scopedInputs.RootElement.TryGetProperty("frameSelector", out _) &&
+                (!ArtimationWorkflowActionCatalog.TryGet(request.ActionType, request.ActionVersion, out var frameContract) ||
+                 !frameContract!.Inputs.Any(input => input.Name == "frameSelector")))
+                throw new WebRunnerValidationException("Frame targeting requires the governed version-two selector contract.");
             if (request.ActionType == WebMicrosoftAuthenticationRules.ActionType)
             {
                 using var authInputs=JsonDocument.Parse(request.InputsJson);
                 if(authInputs.RootElement.ValueKind!=JsonValueKind.Object || authInputs.RootElement.EnumerateObject().Any())
                     throw new WebRunnerValidationException("Human authentication does not accept credentials, identity or arbitrary navigation inputs.");
                 _authenticationFingerprint=request.MicrosoftAuthentication!.BindingFingerprint;
-                await PlaywrightMicrosoftAuthentication.WaitAsync(_page!,request.MicrosoftAuthentication,timeout.Token);
+                await PlaywrightMicrosoftAuthentication.WaitAsync(_page!,request.MicrosoftAuthentication,timeout.Token,_allowedHosts!);
                 _authenticated=true;
                 return Success(request,"{}");
             }
             if (request.MicrosoftAuthentication is { } testAuth && !_authenticated && request.AuthoringTest is not null)
             {
                 _authenticationFingerprint = testAuth.BindingFingerprint;
-                await PlaywrightMicrosoftAuthentication.WaitAsync(_page!, testAuth, timeout.Token);
+                await PlaywrightMicrosoftAuthentication.WaitAsync(_page!, testAuth, timeout.Token,_allowedHosts!);
                 _authenticated = true;
             }
             if(request.MicrosoftAuthentication is not null)
@@ -299,7 +307,7 @@ public sealed class PlaywrightWorkflowSession
             if (request.ActionType == "browser.screenshot")
             {
                 using var screenshotInputs = JsonDocument.Parse(request.InputsJson);
-                var bytes = await PlaywrightEvidenceCapture.ScreenshotAsync(_page!, screenshotInputs.RootElement, timeout.Token);
+                var bytes = await PlaywrightEvidenceCapture.ScreenshotAsync(_page!, screenshotInputs.RootElement, timeout.Token, await PlaywrightFrameScope.ResolveAsync(_page!, screenshotInputs.RootElement, _allowedHosts!, timeout.Token));
                 if (bytes.Length == 0 || bytes.LongLength > WebRunnerDownloadRules.MaximumFileBytes)
                     return Failure(request, ArtimationNativeActionFailureCodes.ExecutionFailed, "Governed screenshot exceeded the capture limit.");
                 var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
@@ -584,10 +592,11 @@ public sealed class PlaywrightWorkflowSession
             throw new InvalidOperationException(
                 "Browser workflow session is not initialized.");
 
+        var frame = await PlaywrightFrameScope.ResolveAsync(page, inputs, _allowedHosts!, cancellationToken);
         var interaction = WebRunnerInteractionRules.FromWorkflowInputs(actionType, inputs);
         if (interaction is not null)
         {
-            await PlaywrightWebInteractions.TryExecuteAsync(page, interaction, cancellationToken);
+            await PlaywrightWebInteractions.TryExecuteAsync(page, interaction, cancellationToken, frame);
             return "{}";
         }
 
@@ -607,7 +616,7 @@ public sealed class PlaywrightWorkflowSession
                 return "{}";
 
             case "browser.click":
-                await page.Locator(
+                await frame.Locator(
                         Text(
                             inputs,
                             "selector"))
@@ -617,7 +626,7 @@ public sealed class PlaywrightWorkflowSession
                 return "{}";
 
             case "browser.fill":
-                await page.Locator(
+                await frame.Locator(
                         Text(
                             inputs,
                             "selector"))
@@ -631,13 +640,13 @@ public sealed class PlaywrightWorkflowSession
 
             case "browser.assert-text":
             case "browser.assert-checked":
-                await PlaywrightEvidenceCapture.AssertAsync(page, actionType, inputs, cancellationToken);
+                await PlaywrightEvidenceCapture.AssertAsync(page, actionType, inputs, cancellationToken, frame);
                 return "{}";
 
             case "browser.extract-table":
             {
                 var json = await PlaywrightTableCapture.CaptureAsync(page,
-                    WebRunnerTableRules.FromWorkflowInputs(inputs), cancellationToken);
+                    WebRunnerTableRules.FromWorkflowInputs(inputs), cancellationToken, frame);
                 using var table = JsonDocument.Parse(json);
                 return Canonical(new { table = table.RootElement.Clone() });
             }
@@ -645,7 +654,7 @@ public sealed class PlaywrightWorkflowSession
             case "browser.extract-text":
             {
                 var value =
-                    await page.Locator(
+                    await frame.Locator(
                             Text(
                                 inputs,
                                 "selector"))
@@ -663,7 +672,7 @@ public sealed class PlaywrightWorkflowSession
             case "browser.extract-attribute":
             {
                 var value =
-                    await page.Locator(
+                    await frame.Locator(
                             Text(
                                 inputs,
                                 "selector"))
@@ -688,7 +697,7 @@ public sealed class PlaywrightWorkflowSession
             }
 
             case "browser.select-option":
-                await page.Locator(
+                await frame.Locator(
                         Text(
                             inputs,
                             "selector"))

@@ -32,6 +32,9 @@ public sealed class ArtimationInfrastructureOptions
     public bool EnableDevelopmentHost { get; set; }
     public string BundleDirectory { get; set; } = string.Empty;
     public string ReleaseBundleDirectory { get; set; } = string.Empty;
+    // Operator-approved immutable prior packages stay readable during a reviewed update.
+    // Never supplied by a deployment request or client-selected filesystem path.
+    public string[] RetainedReleaseBundleDirectories { get; set; } = [];
     public string PowerShellExecutable { get; set; } = string.Empty;
     public string ApiBaseUri { get; set; } = string.Empty;
     public string StateDirectory { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ArtyCompliance", "ArtimationInfrastructure");

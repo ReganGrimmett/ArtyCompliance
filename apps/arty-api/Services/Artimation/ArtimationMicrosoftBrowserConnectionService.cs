@@ -43,7 +43,7 @@ public sealed class ArtimationMicrosoftBrowserConnectionService(IArtimationMicro
     public static ArtimationConnectionVersionDraft Draft(ArtimationMicrosoftDirectoryAdmission admission)
     {
         var draft=ArtimationGovernanceRules.NormalizeConnectionDraft(ArtimationMicrosoftDirectoryMetadata.ServiceType,
-            new(admission.CloudEnvironment,ArtimationAuthenticationModes.Interactive,null,ArtimationMicrosoftDirectoryMetadata.ApprovedHosts,[],[],[],
+            new(admission.CloudEnvironment,ArtimationAuthenticationModes.Interactive,null,ArtimationMicrosoftDirectoryMetadata.HostsFor(admission.SchemaVersion),[],[],[],
                 ArtimationMicrosoftDirectoryMetadata.Serialize(admission)));
         ArtimationMicrosoftDirectoryMetadata.RequireDraft(ArtimationMicrosoftDirectoryMetadata.ServiceType,draft,admission);return draft;
     }
