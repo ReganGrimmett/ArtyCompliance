@@ -9,13 +9,13 @@ namespace Arty.Api.Data.Tenant.Artimation;
 
 public sealed record ArtimationRecordingState(
     Guid SessionId, string State, Guid ConcurrencyToken, int ActionCount,
-    ArtimationRecordingContext Context, ArtimationRecordingSnapshot Snapshot, string? CompiledRecipeJson);
+    ArtimationRecordingContext Context, ArtimationRecordingSnapshot Snapshot, string? CompiledRecipeJson, bool LiveRequested = false);
 
 public sealed record StartArtimationRecordingCommand(
     Guid RequestId, Guid RecipeDefinitionId, Guid ExpectedRecipeConcurrencyToken,
     Guid ConnectionId, Guid ConnectionVersionId, ArtimationActorContext Actor);
 
-public sealed class ArtimationRecorderTenantService
+public sealed partial class ArtimationRecorderTenantService
 {
     private readonly TenantDbContext _db;
     private readonly TimeProvider _clock;
@@ -114,12 +114,13 @@ public sealed class ArtimationRecorderTenantService
         var (row, definition, version) = await RequireMutableAsync(sessionId, actor, cancellationToken);
         var snapshot = ReadSnapshot(row);
         var recording = ArtimationVisualRecordingSession.Restore(snapshot, _clock);
+        if (row.LiveRequested && !_liveObservation) throw Invalid();
         var receipt = recording.Append(snapshot.Context, expectedToken, action);
         if (snapshot.Entries.Any(value => value.Receipt.ClientEventId == receipt.ClientEventId)) return State(row);
         StoreSnapshot(row, recording.Snapshot());
         Fence(definition, version.Connection);
         Audit(row, actor, "artimation.recording.action_recorded", receipt.EventFingerprint);
-        await SaveAsync(cancellationToken);
+        if (!_liveObservation) await SaveAsync(cancellationToken);
         return State(row);
     }
 
@@ -135,6 +136,7 @@ public sealed class ArtimationRecorderTenantService
         if (images.Any(value => value.State is "Created" or "Uploading" or "Completing"))
             throw new ArtimationPolicyException("artimation.recording.reference_images.pending",
                 "Complete or abort pending reference image uploads before completing this recording.");
+        if (await _db.Set<Arty.Api.Data.Tenant.Entities.ArtimationLiveRecordingCommand>().AnyAsync(x => x.SessionId == sessionId && x.State != "Succeeded", cancellationToken)) throw Invalid();
         var graph = recording.StopAndCompile(snapshot.Context, expectedToken);
         var references = images.Where(value => value.State == "Ready")
             .GroupBy(value => value.NodeId, StringComparer.Ordinal)
@@ -157,6 +159,7 @@ public sealed class ArtimationRecorderTenantService
         row.State = "Completed";
         StoreSnapshot(row, recording.Snapshot() with { CompiledRecipeFingerprint = GraphFingerprint(graph) });
         Fence(definition, version.Connection);
+        await ClearLivePrivateAsync(row.Id, cancellationToken);
         Audit(row, actor, "artimation.recording.completed");
         await SaveAsync(cancellationToken);
         return State(row);
@@ -174,6 +177,7 @@ public sealed class ArtimationRecorderTenantService
         StoreSnapshot(row, snapshot with { Stopped = true, ConcurrencyToken = Guid.NewGuid() });
         row.State = "Cancelled";
         _db.Entry(definition).Property<Guid>("RecordingFenceToken").CurrentValue = Guid.NewGuid();
+        await ClearLivePrivateAsync(row.Id, cancellationToken);
         Audit(row, actor, "artimation.recording.cancelled");
         await SaveAsync(cancellationToken);
         return State(row);
@@ -313,7 +317,7 @@ public sealed class ArtimationRecorderTenantService
         var snapshot = ReadSnapshot(row);
         return new(row.Id, row.State == "Recording" && row.ExpiresAtUtc <= Now ? "Expired" : row.State,
             row.ConcurrencyToken, snapshot.Entries.Count, snapshot.Context, snapshot,
-            row.CompiledRecipeJson is null ? null : ArtimationFingerprint.CanonicalizeJson(row.CompiledRecipeJson));
+            row.CompiledRecipeJson is null ? null : ArtimationFingerprint.CanonicalizeJson(row.CompiledRecipeJson), row.LiveRequested);
     }
 
     private void Audit(ArtimationRecordingSession row, ArtimationActorContext actor, string eventType, string? eventFingerprint = null) =>

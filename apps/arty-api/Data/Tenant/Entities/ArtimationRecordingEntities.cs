@@ -13,6 +13,7 @@ public sealed class ArtimationRecordingSession
     public string ContextFingerprint { get; set; } = "";
     public string SnapshotJson { get; set; } = "{}";
     public string SnapshotFingerprint { get; set; } = "";
+    public bool LiveRequested { get; set; }
     public string State { get; set; } = "Recording";
     public Guid ConcurrencyToken { get; set; } = Guid.NewGuid();
     public string? CompiledRecipeJson { get; set; }

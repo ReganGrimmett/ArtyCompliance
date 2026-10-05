@@ -7,6 +7,7 @@ internal static class ArtimationRecordingModelConfiguration
 {
     public static void ConfigureArtimationRecordingPersistence(this ModelBuilder modelBuilder)
     {
+        modelBuilder.ConfigureLiveRecording();
         modelBuilder.Entity<ArtimationDefinition>().Property<Guid>("RecordingFenceToken")
             .HasDefaultValue(Guid.Empty).IsConcurrencyToken();
         modelBuilder.Entity<ArtimationRecordingSession>(entity =>
@@ -23,6 +24,7 @@ internal static class ArtimationRecordingModelConfiguration
             });
             entity.HasKey(value => value.Id);
             entity.Property(value => value.State).HasMaxLength(20).IsRequired();
+            entity.Property(value => value.LiveRequested).HasDefaultValue(false);
             entity.Property(value => value.ContextJson).HasColumnType("jsonb").IsRequired();
             entity.Property(value => value.SnapshotJson).HasColumnType("jsonb").IsRequired();
             entity.Property(value => value.CompiledRecipeJson).HasColumnType("jsonb");

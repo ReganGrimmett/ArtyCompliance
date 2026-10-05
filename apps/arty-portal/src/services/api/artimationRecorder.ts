@@ -5,7 +5,7 @@ import { putAuthorizedRichTextImagePart, sha256Hex } from '../../features/artifa
 export type RecorderCapabilities = AuthoringCapabilities & { recordingActions: AuthoringAction[]; maximumRecordingActions: number; maximumReferenceImageBytes: number }
 export type RecordingContext = { sessionId: string; actorOrganizationId: string; targetOrganizationId: string; recipeOwnerOrganizationId: string; recipeDefinitionId: string; draftConcurrencyToken: string; connectionId: string; connectionVersionId: string; serviceType: string; cloudEnvironment: string; allowedHosts: string[]; expiresAtUtc: string }
 export type RecordedEntry = { action: { clientEventId: string; sequence: number; actionType: string; inputsJson: string }; receipt: { nodeId: string; eventFingerprint: string } }
-export type RecordingState = { sessionId: string; state: string; concurrencyToken: string; actionCount: number; context: RecordingContext; snapshot: { entries: RecordedEntry[] }; compiledRecipeJson: string | null }
+export type RecordingState = { sessionId: string; state: string; concurrencyToken: string; actionCount: number; context: RecordingContext; snapshot: { entries: RecordedEntry[] }; compiledRecipeJson: string | null; liveRequested?: boolean }
 export type ReferenceImage = { imageVersionId: string; state: string; concurrencyToken: string; expiresAtUtc: string; version: { imageVersionId: string; recordingSessionId: string; ownerOrganizationId: string; recipeDefinitionId: string; nodeId: string; width: number; height: number; bytes: number; sha256Hex: string; fingerprint: string } }
 export function recipeAssetPath(target: string, recipe: string, suffix: string) { return `${authoringPath(target, 'recipes', recipe)}${suffix}` }
 export function verifyRecording(state: RecordingState, target: string, recipe: string) {
@@ -72,4 +72,21 @@ export async function downloadReferenceImage(target: string, recipe: string, ima
   const blob = new Blob(chunks, { type: 'image/png' })
   if (blob.size !== image.version.bytes || await sha256Hex(blob) !== image.version.sha256Hex || signal.aborted) throw new Error('Reference image integrity check failed.')
   return new Blob([blob], { type: 'image/png' })
+}
+
+export type LiveRecordingCommand = { commandId: string; sessionId: string; state: 'Queued' | 'Executing' | 'Succeeded' | 'Failed'; action: RecordedEntry['action']; recordingConcurrencyToken: string; frameBase64: string | null }
+function verifyLive(data: LiveRecordingCommand, session: string) {
+  if (data.sessionId !== session || data.commandId !== data.action.clientEventId || !['Queued', 'Executing', 'Succeeded', 'Failed'].includes(data.state) || !data.recordingConcurrencyToken ||
+    data.frameBase64 && (data.frameBase64.length > 6 * 1024 * 1024 || !data.frameBase64.startsWith('iVBORw0KGgo'))) throw new Error('Unexpected live recording response.')
+  return data
+}
+export async function readLiveRecording(target: string, recipe: string, session: string, signal: AbortSignal) {
+  const { data } = await apiClient.get<LiveRecordingCommand | null>(recipeAssetPath(target, recipe, `/recordings/${encodeURIComponent(session)}/live`), { signal })
+  return data === null ? null : verifyLive(data, session)
+}
+export async function queueLiveRecording(target: string, recipe: string, session: string, body: { expectedConcurrencyToken: string; action: RecordedEntry['action']; variablesJson: string }, signal: AbortSignal) {
+  const { data } = await apiClient.post<LiveRecordingCommand>(recipeAssetPath(target, recipe, `/recordings/${encodeURIComponent(session)}/live/commands`), body, { signal })
+  const command = verifyLive(data, session)
+  if (command.commandId !== body.action.clientEventId) throw new Error('Unexpected live command receipt.')
+  return command
 }

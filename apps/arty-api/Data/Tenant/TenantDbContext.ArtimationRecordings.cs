@@ -12,6 +12,7 @@ public partial class TenantDbContext
 
     private void EnforceArtimationRecordingHistoryInvariants()
     {
+        EnforceLiveRecordingHistory();
         foreach (var entry in ChangeTracker.Entries<ArtimationRecordingSession>())
         {
             if (entry.State == EntityState.Deleted) throw RecordingHistoryInvalid();
@@ -21,7 +22,7 @@ public partial class TenantDbContext
             var mutable = new HashSet<string>(StringComparer.Ordinal)
             {
                 nameof(current.SnapshotJson), nameof(current.SnapshotFingerprint), nameof(current.ConcurrencyToken),
-                nameof(current.State), nameof(current.CompiledRecipeJson), nameof(current.UpdatedAtUtc)
+                nameof(current.State), nameof(current.CompiledRecipeJson), nameof(current.UpdatedAtUtc), nameof(current.LiveRequested)
             };
             if (entry.Properties.Any(property => property.IsModified && !mutable.Contains(property.Metadata.Name)) ||
                 old.State != "Recording" || current.State is not ("Recording" or "Completed" or "Cancelled") ||
@@ -29,6 +30,8 @@ public partial class TenantDbContext
                 throw RecordingHistoryInvalid();
             var before = JsonSerializer.Deserialize<ArtimationRecordingSnapshot>(old.SnapshotJson) ?? throw RecordingHistoryInvalid();
             var after = JsonSerializer.Deserialize<ArtimationRecordingSnapshot>(current.SnapshotJson) ?? throw RecordingHistoryInvalid();
+            if (entry.Property(nameof(current.LiveRequested)).IsModified &&
+                (old.LiveRequested || !current.LiveRequested || before.Entries.Count != 0 || after.Entries.Count != 0 || current.State != "Recording")) throw RecordingHistoryInvalid();
             if (ArtimationFingerprint.ComputeObject(before.Context) != ArtimationFingerprint.ComputeObject(after.Context) ||
                 before.Entries.Count > after.Entries.Count || after.Entries.Count > before.Entries.Count + 1 ||
                 before.Entries.Where((value, index) => ArtimationFingerprint.ComputeObject(value) !=

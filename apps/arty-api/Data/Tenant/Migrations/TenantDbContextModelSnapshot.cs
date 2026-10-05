@@ -9567,6 +9567,153 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("artimation_job_transitions", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationLiveRecordingClaim", b =>
+                {
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ApplicationVersion")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<Guid>("AttemptId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BuildSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ContextFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("LeaseToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ProtocolVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RunnerInstanceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetMachineId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("WorkloadBindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("WorkloadIdentityFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("SessionId");
+
+                    b.HasIndex("TargetOrganizationId", "RequestId")
+                        .IsUnique();
+
+                    b.ToTable("artimation_live_recording_claims", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_live_recording_claim_deadline", "\"ExpiresAtUtc\" > \"CreatedAtUtc\" AND \"ExpiresAtUtc\" <= \"CreatedAtUtc\" + interval '15 minutes'");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationLiveRecordingCommand", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ActionJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("AdmittedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ExpectedRecordingConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ObservationFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ProtectedFrameJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ProtectedVariablesJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SessionId")
+                        .IsUnique()
+                        .HasFilter("\"State\" IN ('Queued','Executing')");
+
+                    b.HasIndex("SessionId", "Sequence")
+                        .IsUnique();
+
+                    b.ToTable("artimation_live_recording_commands", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_live_recording_command_completion", "(\"State\" IN ('Succeeded','Failed')) = (\"CompletedAtUtc\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_live_recording_command_sequence", "\"Sequence\" BETWEEN 1 AND 200");
+
+                            t.HasCheckConstraint("CK_live_recording_command_state", "\"State\" IN ('Queued','Executing','Succeeded','Failed')");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRecipeReferenceImageBinding", b =>
                 {
                     b.Property<Guid>("Id")
@@ -9955,6 +10102,11 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.Property<DateTime>("ExpiresAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("LiveRequested")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<Guid>("OwnerOrganizationId")
                         .HasColumnType("uuid");
@@ -19915,6 +20067,24 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .IsRequired();
 
                     b.Navigation("Job");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationLiveRecordingClaim", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationRecordingSession", null)
+                        .WithOne()
+                        .HasForeignKey("Arty.Api.Data.Tenant.Entities.ArtimationLiveRecordingClaim", "SessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationLiveRecordingCommand", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationRecordingSession", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRecipeReferenceImageBinding", b =>

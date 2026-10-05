@@ -148,3 +148,32 @@ receipts, and production receipts cannot substitute for test captures. Binary by
 are verified locally and cleared after delivery; the test journal retains bounded
 capture metadata, without materializing compliance evidence. Local wire tests do
 not establish deployed Entra, browser or storage acceptance.
+## Live manual Recipe recording
+
+When both production and Recipe test queues return no work, enrolled Web hosts
+poll a separate live recording queue. A direct owner explicitly opts an empty,
+saved-draft recording session into live mode. The original owner, Connection
+version/source, draft, workload binding, runner, machine and 15-minute deadline
+remain fenced. Live recording has no production Job, published Version or
+evidence authority.
+
+A session claim is immutable and is never reassigned. A fresh host after a crash
+cannot resume its browser or replay recorded history. Exact claim replay is
+marked and cannot start another native browser. Commands are durably admitted
+before browser interaction. An uncertain admission stays Executing; the owner
+must cancel and start a fresh recording. Only exact observed-result delivery may
+retry. Each native action also monitors current owner/source/workload authority;
+revocation or cancellation closes the isolated page.
+
+The existing governed action catalog and approved-host/DNS/WebSocket boundaries
+apply. Popups and downloads cannot create another uncontrolled browser surface.
+Fill actions record named variable references only. Temporary non-secret form
+values are protected separately and removed on settlement or cancellation;
+password and marked-sensitive fields are rejected. Masked PNG previews are
+protected, original-owner authoring assets, never compliance evidence. Only the
+latest settled frame is retained, and frames are not released after the original
+session deadline or a terminal transition. Existing immutable reference-image
+upload/version binding remains a separate deliberate authoring operation.
+
+Local signed HTTP, Chromium and PostgreSQL validation does not provision or
+substitute for deployed Entra/runner acceptance in the final release gate.

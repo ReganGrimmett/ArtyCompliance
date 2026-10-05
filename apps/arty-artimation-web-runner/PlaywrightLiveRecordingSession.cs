@@ -1,0 +1,83 @@
+using System.Text.Json;
+using Arty.Application.Artimation;
+using Arty.Application.Artimation.Recording;
+using Arty.Application.Artimation.Web;
+using Arty.Infrastructure.Artimation.Runner;
+using Microsoft.Playwright;
+namespace Arty.Artimation.WebRunner;
+/// <summary>Fresh manual browser context, original 15-minute fence, masked authoring frames and governed action catalog.</summary>
+public sealed class PlaywrightLiveRecordingSession:IArtimationLiveRecordingExecutor
+{
+    private readonly ArtimationRecordingContext _recording;
+    private readonly WebRunnerNetworkPolicy _policy;
+    private IPlaywright? _playwright;private IBrowser? _browser;private IBrowserContext? _context;private IPage? _page;
+    private readonly HashSet<Guid> _admitted=[];
+    private readonly SemaphoreSlim _gate=new(1,1);
+    public PlaywrightLiveRecordingSession(ArtimationRecordingContext context,WebRunnerNetworkPolicy? policy=null) {
+        _recording=context;_policy=policy??new();ArtimationRecordingRules.ValidateContext(context,DateTime.UtcNow);
+    }
+    internal PlaywrightLiveRecordingSession(ArtimationRecordingContext context,IPage page,WebRunnerNetworkPolicy policy):this(context,policy){_page=page;_context=page.Context;}
+    private async Task OpenAsync(CancellationToken ct)
+    {
+        if(_page is not null)return;
+        _playwright=await Playwright.CreateAsync().WaitAsync(ct);
+        _browser=await _playwright.Chromium.LaunchAsync(new(){Headless=true}).WaitAsync(ct);
+        _context=await _browser.NewContextAsync(new(){AcceptDownloads=false,IgnoreHTTPSErrors=false,
+            JavaScriptEnabled=true,Locale="en-US",TimezoneId="UTC",ServiceWorkers=ServiceWorkerPolicy.Block,ViewportSize=new(){Width=1440,Height=900}}).WaitAsync(ct);
+        _context.SetDefaultTimeout(30000);_context.SetDefaultNavigationTimeout(30000);
+        var hosts=WebRunnerRules.NormalizeAllowedHosts(_recording.AllowedHosts);
+        await _context.RouteAsync("**/*",async route=> {
+            if(await _policy.IsHttpRequestAllowedAsync(route.Request.Url,hosts,ct))await route.ContinueAsync();else await route.AbortAsync("blockedbyclient");
+        });
+        await _context.RouteWebSocketAsync("**/*",socket=> {
+            if(_policy.IsWebSocketAllowedWithResolution(socket.Url,hosts,ct))socket.ConnectToServer();
+            else _=socket.CloseAsync(new(){Code=1008,Reason="Blocked by Artimation network policy."});
+        });
+        _page=await _context.NewPageAsync().WaitAsync(ct);
+        _context.Page+=(_,page)=> {if(page!=_page)_=page.CloseAsync();}; // No ungoverned popups.
+        _page.Download+=(_,download)=>_=download.CancelAsync();
+    }
+    public async Task<byte[]?> ExecuteRecordingAsync(ArtimationLiveRecordingCommand command,CancellationToken ct)
+    {
+        await _gate.WaitAsync(ct);
+        try {
+            ArtimationRecordingRules.ValidateContext(_recording,DateTime.UtcNow);
+            if(command.CommandId!=command.Action.ClientEventId||command.ExpectedRecordingConcurrencyToken==Guid.Empty||!_admitted.Add(command.CommandId))throw ArtimationLiveRecordingRules.Invalid();
+            var normalized=ArtimationRecordingRules.NormalizeInputs(_recording,command.Action);
+            var values=ArtimationLiveRecordingRules.NormalizeVariables(command.Action,command.VariablesJson);
+            using var deadline=CancellationTokenSource.CreateLinkedTokenSource(ct);
+            deadline.CancelAfter(new[]{TimeSpan.FromSeconds(30),_recording.ExpiresAtUtc-DateTime.UtcNow}.Min());
+            await OpenAsync(deadline.Token);var page=_page!;
+            using var cancel=deadline.Token.Register(()=>{_=page.CloseAsync();});
+            using var inputs=JsonDocument.Parse(normalized);
+            string Text(string name)=>inputs.RootElement.GetProperty(name).GetString()!;
+            var interaction=WebRunnerInteractionRules.FromWorkflowInputs(command.Action.ActionType,inputs.RootElement);
+            if(interaction is not null)await PlaywrightWebInteractions.TryExecuteAsync(page,interaction,deadline.Token);
+            else switch(command.Action.ActionType) {
+                case "browser.navigate":if(!await _policy.IsHttpRequestAllowedAsync(Text("url"),WebRunnerRules.NormalizeAllowedHosts(_recording.AllowedHosts),deadline.Token))throw ArtimationLiveRecordingRules.Invalid();
+                    await page.GotoAsync(Text("url"),new(){WaitUntil=WaitUntilState.DOMContentLoaded}).WaitAsync(deadline.Token);break;
+                case "browser.click":await page.Locator(Text("selector")).ClickAsync().WaitAsync(deadline.Token);break;
+                case "browser.wait":await page.Locator(Text("selector")).WaitForAsync(new(){State=WaitForSelectorState.Visible}).WaitAsync(deadline.Token);break;
+                case "browser.select-option":await page.Locator(Text("selector")).SelectOptionAsync(Text("value")).WaitAsync(deadline.Token);break;
+                case "browser.fill":
+                    var locator=page.Locator(Text("selector"));
+                    var type=await locator.GetAttributeAsync("type").WaitAsync(deadline.Token);
+                    if(string.Equals(type,"password",StringComparison.OrdinalIgnoreCase)||await locator.Locator("xpath=ancestor-or-self::*[@data-arty-sensitive]").CountAsync().WaitAsync(deadline.Token)>0)
+                        throw ArtimationLiveRecordingRules.Invalid();
+                    using(var variables=JsonDocument.Parse(values)) {
+                        var name=ArtimationRecordingRules.FillVariable(inputs.RootElement.GetProperty("value"));
+                        await locator.FillAsync(variables.RootElement.GetProperty(name).GetString()!).WaitAsync(deadline.Token);
+                    }
+                    break;
+                default:throw ArtimationLiveRecordingRules.Invalid();
+            }
+            deadline.Token.ThrowIfCancellationRequested();
+            var capture=await new PlaywrightReferenceImageCapture(_policy).CaptureAsync(page,_recording,$"recorded-{command.Action.Sequence}",deadline.Token);
+            return capture.Content;
+        }catch(OperationCanceledException){if(_page is not null)await _page.CloseAsync();throw;}
+        finally{_gate.Release();}
+    }
+    public async ValueTask DisposeAsync() {
+        try{if(_context is not null)await _context.CloseAsync();}finally{try{if(_browser is not null)await _browser.CloseAsync();}finally{_playwright?.Dispose();_gate.Dispose();}}
+    }
+}

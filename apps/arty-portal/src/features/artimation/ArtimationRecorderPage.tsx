@@ -10,6 +10,8 @@ import { artimationRoot, artimationSessionStamp, canAuthorArtimation } from './a
 import { useArtimationRead } from './useArtimationRead'
 import { useAuthoringMutation } from './useAuthoringMutation'
 import { AuthoringReadState } from './ArtimationAuthoringShared'
+import ArtimationLiveRecorderControls from './ArtimationLiveRecorderControls'
+import ArtimationTestConnectionPicker, { type ConnectionSelection } from './ArtimationTestConnectionPicker'
 export default function ArtimationRecorderPage() {
   const session = useArtySession(); const { recipeId } = useParams()
   if (!recipeId || !canAuthorArtimation(session.context, P.artimationAutomationView)) return <Alert severity="info">Recording requires the direct Recipe owner workspace.</Alert>
@@ -18,7 +20,7 @@ export default function ArtimationRecorderPage() {
 function Recorder({ recipe }: { recipe: string }) {
   const session = useArtySession(); const target = session.context!.targetOrganizationId; const [search, setSearch] = useSearchParams()
   const sessionId = search.get('recording'); const requestId = useRef(crypto.randomUUID())
-  const [recording, setRecording] = useState<RecordingState | null>(null); const [connection, setConnection] = useState(''); const [version, setVersion] = useState('')
+  const [recording, setRecording] = useState<RecordingState | null>(null); const [connection, setConnection] = useState<ConnectionSelection>({ connectionId: '', connectionVersionId: '' })
   const [actionType, setActionType] = useState(''); const [values, setValues] = useState<Record<string, string>>({}); const [notice, setNotice] = useState<string | null>(null)
   const mutation = useAuthoringMutation()
   const loader = useCallback(async (owner: string, signal: AbortSignal) => {
@@ -41,10 +43,10 @@ function Recorder({ recipe }: { recipe: string }) {
   return <Stack spacing={2}><Button component={Link} to={`${artimationRoot}/recipes/${recipe}`} sx={{ alignSelf: 'flex-start' }}>Back to Recipe</Button>
     <Typography variant="h6">Recording and reference images</Typography><AuthoringReadState {...read} /><AuthoringReadState {...resumed} />
     <Alert severity="info">Sessions bind one source owner, saved Recipe draft and approved Connection version. Recorded fill values use named variables; credentials and literal form values are never recorded.</Alert>
-    {read.data && !active && <Stack spacing={2}><TextField label="Recording Connection ID" value={connection} disabled={!canRecord || mutation.busy} onChange={event => setConnection(event.target.value)} />
-      <TextField label="Recording Connection version ID" value={version} disabled={!canRecord || mutation.busy} onChange={event => setVersion(event.target.value)} />
-      {canRecord && <Button variant="contained" disabled={mutation.busy || !connection || !version || read.data.detail.draft?.runnerType !== 'Web'} onClick={() => void mutation.run(async signal => {
-        const next = await writeRecording(target, recipe, null, '', { requestId: requestId.current, expectedRecipeConcurrencyToken: read.data!.detail.recipe.state.concurrencyToken, connectionId: connection, connectionVersionId: version }, signal)
+    {read.data && !active && <Stack spacing={2}>{canAuthorArtimation(session.context, P.artimationConnectionView) ? <ArtimationTestConnectionPicker labelPrefix="Recording" value={connection} onChange={setConnection} disabled={!canRecord || mutation.busy} serviceType={read.data.detail.draft?.serviceType} />
+      : <Alert severity="info">Connection View permission is required to select a recording Connection.</Alert>}
+      {canRecord && <Button variant="contained" disabled={mutation.busy || !connection.connectionId || !connection.connectionVersionId || read.data.detail.draft?.runnerType !== 'Web'} onClick={() => void mutation.run(async signal => {
+        const next = await writeRecording(target, recipe, null, '', { requestId: requestId.current, expectedRecipeConcurrencyToken: read.data!.detail.recipe.state.concurrencyToken, connectionId: connection.connectionId, connectionVersionId: connection.connectionVersionId }, signal)
         if (!signal.aborted) { setRecording(next); setSearch({ recording: next.sessionId }) }
       })}>Start recording session</Button>}
       <Typography variant="body2" color="text.secondary">To recover an existing session, open its saved recording URL.</Typography></Stack>}
@@ -54,7 +56,9 @@ function Recorder({ recipe }: { recipe: string }) {
       <Button onClick={() => { setRecording(null); resumed.reload() }}>Refresh session</Button></Stack></CardContent></Card>
       {active.snapshot.entries.map(entry => <Card key={entry.action.clientEventId} variant="outlined"><CardContent><Typography variant="subtitle1">{entry.action.sequence}. {actions.find(value => value.actionType === entry.action.actionType)?.label ?? entry.action.actionType}</Typography>
         <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{entry.receipt.nodeId} · {entry.receipt.eventFingerprint}</Typography></CardContent></Card>)}
-      {isRecording && canRecord && <Card variant="outlined"><CardContent><Stack spacing={2}><Typography variant="h6">Record an authoring action</Typography>
+      {active.liveRequested && isRecording && <ArtimationLiveRecorderControls target={target} recipe={recipe} recording={active} actions={actions} onChange={setRecording} editable={canRecord} />}
+      {isRecording && canRecord && !active.liveRequested && <Card variant="outlined"><CardContent><Stack spacing={2}><Typography variant="h6">Record an authoring action</Typography>
+        {!active.actionCount && <Button variant="contained" disabled={mutation.busy} onClick={() => operate("live", { expectedConcurrencyToken: active.concurrencyToken })}>Open live Web recorder</Button>}
         <TextField select label="Recorded action" value={actionType} disabled={mutation.busy} onChange={event => { setActionType(event.target.value); setValues({}) }}>{actions.map(value => <MenuItem key={value.actionType} value={value.actionType}>{value.label}</MenuItem>)}</TextField>
         {selected?.inputs.map(input => <TextField key={input.name} label={`Recorded ${input.name}`} value={values[input.name] ?? ''} required={input.required} disabled={mutation.busy} helperText={actionType === 'browser.fill' && input.name === 'value' ? 'Named variable only, for example accountName. Never enter credentials or literal form values.' : null} onChange={event => setValues(current => ({ ...current, [input.name]: event.target.value }))} />)}
         <Button disabled={mutation.busy || !selected || active.actionCount >= (read.data?.capabilities.maximumRecordingActions ?? 0) || selected.inputs.some(input => input.required && !values[input.name]?.trim())} onClick={() => {

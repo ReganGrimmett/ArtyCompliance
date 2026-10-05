@@ -16,11 +16,14 @@ public sealed partial class ArtimationRunnerSerialPoller
     private readonly Func<TimeSpan, CancellationToken, Task> _delay;
     private readonly TimeProvider _clock;
     private readonly Func<ArtimationRecipeTestLease,CancellationToken,Task<ArtimationRecipeTestCompletion?>>? _testRun;
+    private readonly ArtimationLiveRecordingLifecycle? _recording;
     public ArtimationRunnerSerialPoller(ArtimationRunnerHostOptions host, ArtimationRunnerPollingOptions polling,
         IArtimationRunnerTransport transport, ArtimationRunnerAtomicSelectorStore store,
         IArtimationNativeAttemptExecutorFactory executors)
         : this(host, polling, transport, store, new ArtimationRunnerLeaseLifecycle(transport, executors, host).RunAsync,
             (interval, ct) => Task.Delay(interval, ct), TimeProvider.System) {
+        if(transport is IArtimationLiveRecordingTransport live && executors is IArtimationLiveRecordingExecutorFactory liveExecutors)
+            _recording=new(transport,live,liveExecutors,host);
         if(transport is IArtimationRecipeTestRunnerTransport tests&&executors is IArtimationRecipeTestExecutorFactory testExecutors)
             _testRun=new ArtimationRecipeTestLeaseLifecycle(transport,tests,testExecutors,host).RunAsync;
     }
@@ -89,6 +92,10 @@ public sealed partial class ArtimationRunnerSerialPoller
                 {
                     await _store.AcknowledgeNoWorkAsync(target, selector.RequestId!.Value, ct);
                     if(_testRun is not null)await ProcessTestAsync(target,ct);
+                    if(_recording is not null && _store.Snapshot.Targets.Single(x=>x.TargetOrganizationId==target).Phase==ArtimationRunnerSelectorRules.Idle) {
+                        try{await _recording.RunAsync(target,ct);}catch(ArtimationRunnerHostException){ }
+                        catch(OperationCanceledException) when(!ct.IsCancellationRequested){ }
+                    }
                     continue;
                 }
                 // Conservative before Start, delivery and every private/native await. A crash here may strand work,

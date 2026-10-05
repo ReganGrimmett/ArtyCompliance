@@ -3,7 +3,7 @@ using Arty.Infrastructure.Artimation.Runner;
 
 namespace Arty.Artimation.WebRunner;
 
-public sealed class WebNativeAttemptExecutorFactory : IArtimationNativeAttemptExecutorFactory,IArtimationRecipeTestExecutorFactory
+public sealed class WebNativeAttemptExecutorFactory : IArtimationNativeAttemptExecutorFactory,IArtimationRecipeTestExecutorFactory,IArtimationLiveRecordingExecutorFactory
 {
     public Task<IArtimationNativeAttemptExecutor> CreateAsync(ArtimationRunnerClaimControl lease, CancellationToken cancellationToken = default)
     {
@@ -13,6 +13,10 @@ public sealed class WebNativeAttemptExecutorFactory : IArtimationNativeAttemptEx
     public Task<IArtimationNativeAttemptExecutor> CreateTestAsync(ArtimationRecipeTestLease lease,CancellationToken ct=default)
     {
         ct.ThrowIfCancellationRequested();return Task.FromResult<IArtimationNativeAttemptExecutor>(new Executor(new PlaywrightWorkflowSession()));
+    }
+    public Task<IArtimationLiveRecordingExecutor> CreateRecordingAsync(Arty.Application.Artimation.Recording.ArtimationRecordingContext context,CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();return Task.FromResult<IArtimationLiveRecordingExecutor>(new PlaywrightLiveRecordingSession(context));
     }
     private sealed class Executor(PlaywrightWorkflowSession session) : IArtimationNativeAttemptExecutor
     {

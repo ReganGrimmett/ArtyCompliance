@@ -786,6 +786,7 @@ builder.Services.AddScoped<Arty.Api.Data.Tenant.Artimation.IArtimationStoredActo
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunAdmissionService>();
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationStoredActorAuthority>();
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRecipeTestRunnerService>();
+builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationLiveRecorderRunnerService>();
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationInvocationEvidenceMaterializationService>(sp => new(
     sp.GetRequiredService<Arty.Api.Data.Tenant.Artimation.IArtimationConnectionRuntimeTenantScopeFactory>(),
     sp.GetRequiredService<Arty.Api.Services.Artimation.ArtimationStoredActorAuthority>(),
@@ -2496,6 +2497,7 @@ app.MapArtimationRunnerEnrollmentEndpoints();
 app.MapArtimationRunnerOperationEndpoints();
 app.MapArtimationRunnerLeaseOperationEndpoints();
 app.MapArtimationRecipeTestRunnerEndpoints();
+app.MapArtimationLiveRecorderRunnerEndpoints();
 app.MapArtimationInvocationOutputEndpoints();
 app.MapArtimationRunnerClaimOperationEndpoints();
 app.MapArtimationRunnerRecoveryEndpoints();

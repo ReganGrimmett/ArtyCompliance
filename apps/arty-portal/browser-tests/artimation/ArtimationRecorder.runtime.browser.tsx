@@ -27,8 +27,19 @@ async function render(path: string, value = session()) {
     <MemoryRouter initialEntries={[path]}><Routes><Route path="/recipes/:recipeId/recording" element={<ArtimationRecorderPage />} /></Routes></MemoryRouter>
   </ArtySessionContext.Provider></ThemeProvider>))
 }
+async function chooseRecordingConnection() {
+  await expect.element(page.getByRole('combobox', { name: 'Recording Connection', exact: true })).toBeVisible()
+  await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Recording Connection', exact: true })))
+  await act(async () => userEvent.click(page.getByRole('option', { name: 'Approved Web · CustomWeb' })))
+  await act(async () => new Promise(resolve => setTimeout(resolve, 400)))
+  await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Recording Connection version' })))
+  await act(async () => userEvent.click(page.getByRole('option', { name: 'Version 1 · Commercial' })))
+  await act(async () => new Promise(resolve => setTimeout(resolve, 400)))
+}
 beforeEach(() => {
-  transport.get.mockImplementation(async (path: string) => ({ data: path.endsWith('/capabilities') ? { recordingActions: [{ actionType: 'browser.fill', label: 'Fill field', requiredPermission: null, inputs: [{ name: 'selector', required: true }, { name: 'value', required: true }] }], maximumRecordingActions: 200, maximumReferenceImageBytes: 4194304 }
+  transport.get.mockImplementation(async (path: string) => ({ data: path.endsWith('/connections') ? { items: [{ id: 'connection', targetOrganizationId: 'owner', key: 'Approved Web', serviceType: 'CustomWeb', status: 'Active', currentPublishedVersionNumber: 1 }], totalCount: 1 }
+    : path.endsWith('/connections/connection/versions') ? { connectionId: 'connection', items: [{ connectionId: 'connection', connectionVersionId: 'version', targetOrganizationId: 'owner', versionNumber: 1, cloudEnvironment: 'Commercial' }], totalCount: 1 }
+    : path.endsWith('/capabilities') ? { recordingActions: [{ actionType: 'browser.fill', label: 'Fill field', requiredPermission: null, inputs: [{ name: 'selector', required: true }, { name: 'value', required: true }] }], maximumRecordingActions: 200, maximumReferenceImageBytes: 4194304 }
     : path.endsWith('/reference-images') ? [] : path.includes('/recordings/') ? recording : { recipe: { state: { id: 'recipe', ownerOrganizationId: 'owner', concurrencyToken: 'draft-token', status: 'Draft' } }, draft } }))
 })
 afterEach(async () => { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks() })
@@ -50,8 +61,7 @@ it('recovers the server timeline and appends only variable references for fill a
 it('starts from the exact saved Recipe token and approved Connection version', async () => {
   transport.post.mockResolvedValue({ data: recording })
   await render('/recipes/recipe/recording')
-  await expect.element(page.getByRole('textbox', { name: 'Recording Connection ID', exact: true })).toBeVisible()
-  await act(async () => { await userEvent.fill(page.getByRole('textbox', { name: 'Recording Connection ID', exact: true }), 'connection'); await userEvent.fill(page.getByRole('textbox', { name: 'Recording Connection version ID' }), 'version') })
+  await chooseRecordingConnection()
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Start recording session' })))
   await expect.element(page.getByText('Recording · 1 recorded actions')).toBeVisible()
   expect(transport.post.mock.calls[0][1]).toMatchObject({ expectedRecipeConcurrencyToken: 'draft-token', connectionId: 'connection', connectionVersionId: 'version' })
@@ -71,9 +81,8 @@ it('blocks delegated private recording reads and aborts owner work on context lo
   await expect.element(page.getByText('Recording requires the direct Recipe owner workspace.')).toBeVisible()
   expect(transport.get).not.toHaveBeenCalled()
   await render('/recipes/recipe/recording')
-  await expect.element(page.getByRole('textbox', { name: 'Recording Connection ID', exact: true })).toBeVisible()
+  await chooseRecordingConnection()
   transport.post.mockImplementation(() => new Promise(() => {}))
-  await act(async () => { await userEvent.fill(page.getByRole('textbox', { name: 'Recording Connection ID', exact: true }), 'connection'); await userEvent.fill(page.getByRole('textbox', { name: 'Recording Connection version ID' }), 'version') })
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Start recording session' })))
   const signal = transport.post.mock.calls[0][2].signal as AbortSignal
   await render('/recipes/recipe/recording', session('provider'))
@@ -98,4 +107,63 @@ it('revokes verified reference previews when the owner workspace changes', async
     expect(revoke).toHaveBeenCalledWith(src)
     expect(document.querySelector('img')).toBeNull()
   } finally { fetch.mockRestore(); revoke.mockRestore() }
+})
+
+it('queues a live fill as a named variable and waits for actual runner success', async () => {
+  let state = { ...recording, liveRequested: true, actionCount: 0, snapshot: { entries: [] as typeof recording.snapshot.entries } }
+  let command: { commandId: string; sessionId: string; state: string; action: typeof recording.snapshot.entries[0]['action']; recordingConcurrencyToken: string; frameBase64: null } | null = null
+  const get = transport.get.getMockImplementation()!
+  transport.get.mockImplementation(async (path: string, options: unknown) => path.endsWith('/live') ? { data: command }
+    : path.includes('/recordings/') ? { data: state } : get(path, options))
+  transport.post.mockImplementation(async (path: string, body: { action: typeof recording.snapshot.entries[0]['action'] }) => {
+    expect(path).toContain('/recordings/session/live/commands')
+    command = { commandId: body.action.clientEventId, sessionId: 'session', state: 'Queued', action: body.action, recordingConcurrencyToken: 'record-token', frameBase64: null }
+    return { data: command }
+  })
+  await render('/recipes/recipe/recording?recording=session')
+  await expect.element(page.getByRole('heading', { name: 'Live Visual Recorder' })).toBeVisible()
+  await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Live browser action' })))
+  await act(async () => userEvent.click(page.getByRole('option', { name: 'Fill field' })))
+  await act(async () => new Promise(resolve => setTimeout(resolve, 400)))
+  await act(async () => { await userEvent.fill(page.getByRole('textbox', { name: 'Live selector' }), '#name'); await userEvent.fill(page.getByRole('textbox', { name: 'Live value', exact: true }), 'accountName'); await userEvent.fill(page.getByRole('textbox', { name: 'Temporary non-secret form value' }), 'synthetic input') })
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Execute and record action' })))
+  await expect.element(page.getByText('Browser action: Queued')).toBeVisible()
+  await expect.element(page.getByText('Recording · 0 recorded actions')).toBeVisible()
+  const body = transport.post.mock.calls[0][1]
+  expect(JSON.parse(body.action.inputsJson)).toEqual({ selector: '#name', value: { $ref: 'variables.accountName' } })
+  expect(JSON.parse(body.variablesJson)).toEqual({ accountName: 'synthetic input' }); expect(body).not.toHaveProperty('runnerInstanceId')
+  command = { ...command!, state: 'Succeeded', recordingConcurrencyToken: 'runner-token' }
+  state = { ...state, actionCount: 1, concurrencyToken: 'runner-token', snapshot: { entries: [{ action: body.action, receipt: { nodeId: 'recorded-0001', eventFingerprint: 'recorded-fingerprint' } }] } }
+  await act(async () => new Promise(resolve => setTimeout(resolve, 2200)))
+  await expect.element(page.getByText('Browser action: Succeeded')).toBeVisible()
+  await expect.element(page.getByText('Recording · 1 recorded actions')).toBeVisible()
+  await expect.element(page.getByRole('textbox', { name: 'Temporary non-secret form value' })).toHaveValue('')
+})
+it('rejects a foreign live-session response and prevents sending another browser action', async () => {
+  const get = transport.get.getMockImplementation()!
+  transport.get.mockImplementation(async (path: string, options: unknown) => path.endsWith('/live') ? { data: { sessionId: 'foreign', commandId: 'event', action: recording.snapshot.entries[0].action, state: 'Succeeded', recordingConcurrencyToken: 'token' } }
+    : path.includes('/recordings/') ? { data: { ...recording, liveRequested: true } } : get(path, options))
+  await render('/recipes/recipe/recording?recording=session')
+  await expect.element(page.getByText('Live recorder status is unavailable. Refresh before sending another action.')).toBeVisible()
+  await expect.element(page.getByRole('button', { name: 'Execute and record action' })).toBeDisabled()
+  expect(transport.post).not.toHaveBeenCalled()
+})
+it('clears an already displayed private preview when live authority reads fail', async () => {
+  const canvas = document.createElement('canvas'); canvas.width = 2; canvas.height = 2
+  const frame = canvas.toDataURL('image/png').split(',')[1]
+  let revoked = false
+  const get = transport.get.getMockImplementation()!
+  transport.get.mockImplementation(async (path: string, options: unknown) => {
+    if (path.endsWith('/live')) {
+      if (revoked) throw new Error('synthetic authority loss')
+      return { data: { sessionId: 'session', commandId: 'event', action: recording.snapshot.entries[0].action, state: 'Succeeded', recordingConcurrencyToken: 'record-token', frameBase64: frame } }
+    }
+    return path.includes('/recordings/') ? { data: { ...recording, liveRequested: true } } : get(path, options)
+  })
+  await render('/recipes/recipe/recording?recording=session')
+  await expect.element(page.getByAltText('Masked live browser preview')).toBeVisible()
+  revoked = true
+  await act(async () => new Promise(resolve => setTimeout(resolve, 2200)))
+  await expect.element(page.getByText('Live recorder status is unavailable. Refresh before sending another action.')).toBeVisible()
+  await expect.element(page.getByAltText('Masked live browser preview')).not.toBeInTheDocument()
 })
