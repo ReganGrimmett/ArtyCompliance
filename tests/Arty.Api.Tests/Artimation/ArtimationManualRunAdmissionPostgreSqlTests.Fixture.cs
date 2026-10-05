@@ -44,6 +44,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         public Guid ArtifactId { get; private set; }
         public Guid ArtifactVersionId { get; private set; }
         internal Guid? EvidenceAssessmentId { get; set; }
+        internal string CaptureRunnerType { get; private set; } = ArtimationRunnerTypes.Windows;
         public Guid RecipeId { get; private set; }
         public Guid RecipeVersionId { get; private set; }
         public Guid LegacyId { get; private set; }
@@ -203,7 +204,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
                 Target, Target, author), ct);
             var saved = await recipes.SaveDraftAsync(new(created.Id, created.ConcurrencyToken,
                 new("Manual admission evidence", null, ArtimationWorkflowSchemaVersions.Graph,
-                    ArtimationRunnerTypes.Windows, "microsoft.graph",
+                    CaptureRunnerType, "microsoft.graph",
                     graph ?? """{"graphVersion":2,"entryNodeId":"root","nodes":[{"id":"root","type":"action","actionType":"windows.system-info","actionVersion":1}]}""",
                     ["Commercial"], ["graph.microsoft.com"]), author), ct);
             var recipe = await recipes.PublishAsync(new(created.Id, saved.ConcurrencyToken, author), ct);

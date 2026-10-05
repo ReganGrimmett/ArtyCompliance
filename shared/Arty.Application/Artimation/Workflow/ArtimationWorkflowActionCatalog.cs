@@ -88,6 +88,11 @@ public sealed record ArtimationWorkflowActionDescriptor(
 
 public static class ArtimationWorkflowActionCatalog
 {
+    // Only these exact action versions have native private-byte capture and the
+    // authenticated journal receipt validator. Future binary actions fail closed
+    // until their canonical evidence adapter is implemented.
+    public static bool HasCanonicalEvidenceManifestAdapter(string actionType, int version) =>
+        version == 1 && actionType is "script.powershell" or "browser.screenshot" or "browser.download" or "browser.extract-table";
     public const int CatalogContractVersion = 1;
 
     private static readonly IReadOnlyList<

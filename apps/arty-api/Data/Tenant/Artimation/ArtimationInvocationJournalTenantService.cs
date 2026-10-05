@@ -189,7 +189,7 @@ public sealed partial class ArtimationInvocationJournalTenantService
             action,
             frame,
             inputs,
-            cancellationToken, requireWorkload);
+            cancellationToken, requireWorkload, scheduledAction.NotAfterUtc);
     }
 
     private async Task<ArtimationInvocationReceipt>
@@ -200,7 +200,7 @@ public sealed partial class ArtimationInvocationJournalTenantService
             string frame,
             string inputs,
             CancellationToken cancellationToken,
-            Func<CancellationToken, Task>? requireWorkload = null)
+            Func<CancellationToken, Task>? requireWorkload = null, DateTime? admittedNotAfterUtc = null)
     {
         await using var connectionAuthority =
             await AcquireConnectionAuthorityAsync(
@@ -396,6 +396,7 @@ public sealed partial class ArtimationInvocationJournalTenantService
 
                 StartedAtUtc =
                     UtcNow,
+                AdmittedNotAfterUtc = admittedNotAfterUtc.HasValue ? new DateTime(admittedNotAfterUtc.Value.Ticks - admittedNotAfterUtc.Value.Ticks % 10, DateTimeKind.Utc) : null,
 
                 ConcurrencyToken =
                     Guid.NewGuid()

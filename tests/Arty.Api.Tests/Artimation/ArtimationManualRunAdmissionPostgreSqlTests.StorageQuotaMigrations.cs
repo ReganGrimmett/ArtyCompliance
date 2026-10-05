@@ -66,7 +66,8 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
             await db.Database.ExecuteSqlInterpolatedAsync($"UPDATE artifact_upload_sessions SET \"StorageBindingId\"={f.StorageId}, \"StorageBindingFingerprint\"={f.StorageHash} WHERE \"Id\"={old.Id}", ct);
             Assert.Empty(await db.ArtifactStorageAdmissionReservations.AsNoTracking().ToArrayAsync(ct));
             var before = await f.SnapshotAsync(ct); var migrations = db.Database.GetMigrations().ToArray();
-            var denied = await Assert.ThrowsAsync<PostgresException>(() => db.GetService<IMigrator>().MigrateAsync(migrations[^2], ct));
+            var quotaIndex = Array.FindIndex(migrations, value => value.EndsWith("_Step241HAtomicArtifactStorageAdmission", StringComparison.Ordinal));
+            var denied = await Assert.ThrowsAsync<PostgresException>(() => db.GetService<IMigrator>().MigrateAsync(migrations[quotaIndex - 1], ct));
             Assert.Equal(PostgresErrorCodes.RaiseException, denied.SqlState); Assert.Equal(before, await f.SnapshotAsync(ct));
             Assert.False(db.Database.HasPendingModelChanges()); Assert.Equal(0, f.Provider.BeginCalls);
         });

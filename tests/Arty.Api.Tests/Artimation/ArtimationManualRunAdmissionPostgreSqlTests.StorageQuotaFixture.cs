@@ -54,12 +54,13 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         private StorageQuotaSetup(Fixture source,RunnerOperationHarness runner,ArtimationConnectionControlPlaneScope control) { Source=source; Runner=runner; Control=control; }
         internal static async Task<StorageQuotaSetup> CreateAsync(Fixture source,CancellationToken ct,string bindingKind=OrganizationStorageBindingKinds.Hosted,long tenantQuotaBytes=100)
         {
-            var runner = await RunnerOperationHarness.CreateAsync(source,false,false,null,ct);
+            var runner = await RunnerOperationHarness.CreateAsync(source,source.CaptureRunnerType == ArtimationRunnerTypes.Web,false,null,ct);
             StorageQuotaSetup? setup=null;
             try
             {
                 setup=new StorageQuotaSetup(source,runner,await source.ControlPlanes.OpenAsync(ct));
                 setup.Limits=setup.Limits with{TenantQuotaBytes=tenantQuotaBytes};
+                if(source.CaptureRunnerType == ArtimationRunnerTypes.Web) setup.Limits=setup.Limits with{MaxFileBytes=tenantQuotaBytes,MaxBatchBytes=tenantQuotaBytes,PartSizeBytes=16384};
                 await setup.SeedStorageAsync(ct,bindingKind);
                 setup.Artifact = await setup.AddArtifactAsync(ct);
                 return setup;

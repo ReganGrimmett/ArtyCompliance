@@ -52,7 +52,8 @@ internal sealed class ArtimationInvocationOutputPolicy : IAsyncDisposable
             throw Denied();
         var timeout = config.RootElement.TryGetProperty("timeoutSeconds", out var configured)
             ? configured.GetInt32() : Math.Min(descriptor.MaximumTimeoutSeconds, runtime.Limits.MaximumExecutionSeconds);
-        var deadline = new[] { operation.Attempt.LeaseExpiresAtUtc, invocation.StartedAtUtc.AddSeconds(timeout),
+        if (!invocation.AdmittedNotAfterUtc.HasValue || invocation.AdmittedNotAfterUtc.Value.Kind != DateTimeKind.Utc) throw Denied();
+        var deadline = new[] { operation.Attempt.LeaseExpiresAtUtc, invocation.AdmittedNotAfterUtc.Value, invocation.StartedAtUtc.AddSeconds(timeout),
             job.StartedAtUtc!.Value.AddSeconds(runtime.Limits.MaximumExecutionSeconds), operation.Attempt.StartedAtUtc!.Value.AddSeconds(job.TimeoutSeconds) }.Min();
         if (timeout < 1 || timeout > descriptor.MaximumTimeoutSeconds || deadline <= DateTime.UtcNow) throw Denied();
         var connection = await connections.RequireAsync(db, operation.Target, binding.ConnectionId,

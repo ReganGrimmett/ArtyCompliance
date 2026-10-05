@@ -8,16 +8,16 @@ namespace Arty.Application.Tests.Artimation;
 public sealed class ArtimationDownloadPublicationTests
 {
     [Fact]
-    public void Download_publishes_typed_file_contract_but_runtime_requires_evidence_adapter()
+    public void Download_publishes_typed_file_contract_and_pins_the_canonical_evidence_adapter()
     {
         var compiled = Compile(Node());
         Assert.True(ArtimationWorkflowActionCatalog.TryGet("browser.download", 1, out var descriptor));
         Assert.Equal("file", Assert.Single(descriptor!.Outputs).ValueType);
         Assert.Equal(new[] { "selector", "fileName", "contentType", "maxBytes" },
             descriptor.Inputs.Select(input => input.Name));
-        var error = Assert.Throws<ArtimationValidationException>(() => ArtimationSchedulingModel.Create(compiled.Plan));
-        Assert.Equal("artimation.schedule.manifest.required", error.Code);
-        var authoringModel = ArtimationSchedulingModel.Create(compiled.Plan, requireRuntimeAdapters: false);
+        var authoringModel = ArtimationSchedulingModel.Create(compiled.Plan);
+        var pinned = ArtimationRuntimeContextRules.Pin(compiled.Plan);
+        Assert.Equal(authoringModel.Budget.ExecutionContractFingerprint, pinned.ExecutionContractFingerprint);
         var now = DateTime.UtcNow;
         var scheduled = Assert.Single(ArtimationWorkflowScheduler.PlanNext(authoringModel, "{}", [], now, now).Actions);
         Assert.Equal("browser.download", scheduled.ActionType);

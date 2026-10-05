@@ -41,6 +41,7 @@ public partial class TenantDbContext
             {
                 if (entry.Entity.State != ArtimationInvocationStates.Running ||
                     entry.Entity.CompletedAtUtc.HasValue || entry.Entity.OutputsJson is not null ||
+                    entry.Entity.AdmittedNotAfterUtc.HasValue && (entry.Entity.AdmittedNotAfterUtc.Value.Kind != DateTimeKind.Utc || entry.Entity.AdmittedNotAfterUtc <= entry.Entity.StartedAtUtc) ||
                     entry.Entity.OutcomeFingerprint is not null ||
                     events.Count(item => item.InvocationId == entry.Entity.Id && item.SequenceNumber == 1) != 1)
                     throw new InvalidOperationException("A new invocation requires exactly one start event.");
@@ -73,7 +74,8 @@ public partial class TenantDbContext
                 nameof(ArtimationActionInvocation.PlanFingerprint),
                 nameof(ArtimationActionInvocation.InputFingerprint),
                 nameof(ArtimationActionInvocation.InputsJson),
-                nameof(ArtimationActionInvocation.StartedAtUtc)
+                nameof(ArtimationActionInvocation.StartedAtUtc),
+                nameof(ArtimationActionInvocation.AdmittedNotAfterUtc)
             })
             {
                 if (entry.Property(property).IsModified)

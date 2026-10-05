@@ -13,12 +13,13 @@ public sealed partial class ArtimationInvocationJournalTenantService
 {
     // Called only inside the original owned success mutation. These immutable
     // records are historical lookup evidence, never new storage-I/O credentials.
-    private static async Task RequireStagedOutputsAsync(TenantDbContext db,Authority authority,
+    private async Task RequireStagedOutputsAsync(TenantDbContext db,Authority authority,
         ArtimationActionInvocation invocation,string outputs,CancellationToken ct)
     {
-        if(invocation.ActionType is not ("script.powershell" or "browser.screenshot" or "browser.download" or "browser.extract-table")) return;
+        if(!ArtimationWorkflowActionCatalog.HasCanonicalEvidenceManifestAdapter(invocation.ActionType, invocation.ActionVersion)) return;
         try
         {
+            if (!invocation.AdmittedNotAfterUtc.HasValue || invocation.AdmittedNotAfterUtc.Value <= UtcNow) throw InvalidStagedOutput();
             using var document=JsonDocument.Parse(outputs);
             var root=document.RootElement;
             var keyed=new Dictionary<string,JsonElement>(StringComparer.Ordinal);

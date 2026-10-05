@@ -494,35 +494,25 @@ Preferred order:
 
 Do not run expensive checks whose result cannot reasonably be affected by the current batch.
 
-### 5. Full regression is a gate, not a development loop
+### 5. Risk-based completion validation before Step 241M
 
-Do not routinely run complete Application or API regression suites during implementation.
+For Steps 241G through 241L, do not start routine full API or full Application regression suites, including at lettered-step completion gates.
 
-Do not run them after every repair.
+Use affected-surface validation in this order:
 
-During development, prefer:
+1. affected build;
+2. new or changed tests;
+3. directly related Artimation tests;
+4. relevant PostgreSQL tests;
+5. relevant security and cross-tenant tests;
+6. migration and model-drift checks where applicable;
+7. frontend and browser checks where applicable.
 
-new tests
-→ directly affected tests
-→ related integration/security tests
-→ broader affected suites
+Required lettered-step completion validation remains mandatory and must establish confidence across the changed surface. Reuse trustworthy results for unchanged code.
 
-A full regression that already passed for unchanged code does not need to be repeated merely because another unrelated check completed.
+Reserve full API and full Application regressions for Step 241M final release validation. Before any pre-241M full regression, state the specific technical reason that targeted validation cannot establish confidence. If there is no concrete justification, do not run it.
 
-Full completion validation is mandatory before declaring a lettered roadmap section complete.
-
-At a lettered-step completion gate:
-
-- run the full API regression when that step changed backend/API/runtime behavior;
-- run the full Application regression when that step changed Application/shared behavior;
-- run required migration/model-drift checks where applicable;
-- run required frontend production validation where applicable;
-- run required Playwright/browser acceptance where applicable;
-- run required security and cross-tenant acceptance for the changed surface.
-
-A broad regression may also be justified before the lettered-step gate when a batch changes shared cross-cutting infrastructure, a significant migration, security/runtime authority, or when targeted validation cannot establish sufficient confidence.
-
-If a broad regression is repeated within the same batch, there must be a technical reason: the intervening repair must be capable of invalidating the preceding result.
+After a repair, rerun only failed and directly affected validation first. Do not restart broad suites automatically. Repeat a previously passed check only when the intervening repair could invalidate its result.
 
 Step 241M remains the comprehensive final production-release validation surface.
 ### 6. Efficient repair loop

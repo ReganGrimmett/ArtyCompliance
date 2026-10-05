@@ -90,7 +90,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
             "Dispatching","Dispatching",f.Runner.Envelope.LeaseToken,action.Request.NotAfterUtc,f.Runner.Envelope.ProtocolVersion,f.Runner.Envelope.ApplicationVersion,f.Runner.Envelope.BuildSha256,120,false);
     private static ArtimationRunnerHttpTransport NativeOutputTransport(StorageQuotaSetup f,ArtimationAdmittedAction action,ArtimationInvocationOutputService service,string uncertainty)
     {
-        var options=new ArtimationRunnerHostOptions("https://api.synthetic.invalid/",f.Runner.Lease.RunnerInstanceId,"Windows",f.Runner.Envelope.ApplicationVersion,f.Runner.Envelope.BuildSha256,[f.Source.Target],Guid.NewGuid());
+        var options=new ArtimationRunnerHostOptions("https://api.synthetic.invalid/",f.Runner.Lease.RunnerInstanceId,f.Source.CaptureRunnerType,f.Runner.Envelope.ApplicationVersion,f.Runner.Envelope.BuildSha256,[f.Source.Target],f.Source.CaptureRunnerType == ArtimationRunnerTypes.Windows ? Guid.NewGuid() : null);
         return new(options,new NativeOutputTokens(),new HttpClient(new NativeOutputApiBridge(f,action,service,uncertainty)),TimeProvider.System,
             new HttpClient(new NativeOutputPartStore(f)));
     }

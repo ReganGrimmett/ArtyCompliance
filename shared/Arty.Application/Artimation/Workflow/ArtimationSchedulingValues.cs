@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using Arty.Application.Artimation.Evidence;
 using Arty.Application.Artimation.Web;
 
 namespace Arty.Application.Artimation.Workflow;
@@ -124,6 +126,44 @@ internal sealed class ArtimationSchedulingValues
         _ => false
     };
 
+    // Shape validation only: the target-owned journal independently proves the
+    // exact authenticated receipt before storing a successful observation.
+    // Binary values remain prohibited as untrusted initial execution variables.
+    internal static bool MatchesEvidenceReceipt(JsonElement value, string type, string? inputsJson = null)
+    {
+        if (value.ValueKind != JsonValueKind.Object ||
+            !value.TryGetProperty("stageId", out var stage) || stage.ValueKind != JsonValueKind.String ||
+            !stage.TryGetGuid(out var stageId) || stageId == Guid.Empty ||
+            !value.TryGetProperty("receiptFingerprint", out var fingerprint) || fingerprint.ValueKind != JsonValueKind.String ||
+            !ArtimationInvocationOutputRules.IsCanonicalHash(fingerprint.GetString()))
+            return false;
+        if (type == "table")
+        {
+            try
+            {
+                using var inputs = JsonDocument.Parse(inputsJson ?? """{"selector":"table","outputKey":"table"}""");
+                var definition = WebRunnerTableRules.FromWorkflowInputs(inputs.RootElement);
+                var captured = JsonNode.Parse(value.GetRawText())!.AsObject();
+                captured.Remove("stageId"); captured.Remove("receiptFingerprint");
+                _ = WebRunnerTableRules.ValidateCapturedJson(captured.ToJsonString(), definition);
+                return true;
+            }
+            catch (Exception error) when (error is JsonException or InvalidOperationException or
+                WebRunnerValidationException or WebRunnerOutputValidationException) { return false; }
+        }
+        if (type is not ("file" or "screenshot") ||
+            !value.TryGetProperty("fileName", out var name) || name.ValueKind != JsonValueKind.String ||
+            string.IsNullOrWhiteSpace(name.GetString()) || name.GetString()!.Length > 260 ||
+            !value.TryGetProperty("contentType", out var contentType) || contentType.ValueKind != JsonValueKind.String ||
+            string.IsNullOrWhiteSpace(contentType.GetString()) || contentType.GetString()!.Length > 256 ||
+            !value.TryGetProperty("bytes", out var bytes) || bytes.ValueKind != JsonValueKind.Number ||
+            !bytes.TryGetInt64(out var count) || count is < 1 or > 104857600 ||
+            !value.TryGetProperty("sha256", out var hash) || hash.ValueKind != JsonValueKind.String ||
+            !ArtimationInvocationOutputRules.IsCanonicalHash(hash.GetString()))
+            return false;
+        return type != "screenshot" || contentType.GetString() == "image/png" &&
+            name.GetString()!.EndsWith(".png", StringComparison.Ordinal);
+    }
     internal static bool Equivalent(JsonElement a, JsonElement b) =>
         ArtimationFingerprint.CanonicalizeJson(a.GetRawText()) ==
         ArtimationFingerprint.CanonicalizeJson(b.GetRawText());

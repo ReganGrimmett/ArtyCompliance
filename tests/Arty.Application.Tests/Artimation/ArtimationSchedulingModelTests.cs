@@ -129,14 +129,17 @@ public sealed class ArtimationSchedulingModelTests
     }
 
     [Fact]
-    public void Binary_evidence_requires_a_manifest_adapter()
+    public void Screenshot_scheduling_pins_the_available_canonical_evidence_adapter()
     {
         var plan = Compiled(new[]
         {
             """{"id":"root","type":"action","actionType":"browser.screenshot","actionVersion":1}"""
         }, runner: "Web");
-        var error = Assert.Throws<ArtimationValidationException>(() => ArtimationSchedulingModel.Create(plan));
-        Assert.Equal("artimation.schedule.manifest.required", error.Code);
+        var model = ArtimationSchedulingModel.Create(plan);
+        var runtime = ArtimationRuntimeContextRules.Pin(plan);
+        Assert.Equal(model.Budget.ExecutionContractFingerprint, runtime.ExecutionContractFingerprint);
+        Assert.False(ArtimationWorkflowActionCatalog.HasCanonicalEvidenceManifestAdapter("browser.screenshot", 2));
+        Assert.False(ArtimationWorkflowActionCatalog.HasCanonicalEvidenceManifestAdapter("browser.future-capture", 1));
     }
 
     [Fact]

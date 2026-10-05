@@ -219,7 +219,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
             await db.Database.ExecuteSqlRawAsync(command.CommandText, ct);
         var registration = new ArtimationRunnerRegistration
         {
-            RunnerInstanceId = Guid.NewGuid(), RunnerType = ArtimationRunnerTypes.Windows, ScopeType = ArtimationRunnerScopes.Organization,
+            RunnerInstanceId = Guid.NewGuid(), RunnerType = f.CaptureRunnerType, ScopeType = ArtimationRunnerScopes.Organization,
             ScopeOrganizationId = f.Target, AllowedCloudEnvironmentsJson = "[\"Commercial\"]", ApplicationVersion = "1.0.0",
             BuildSha256 = new string('a', 64), ProtocolVersion = ArtimationProtocol.CurrentVersion, MaxConcurrentJobs = 2
         };

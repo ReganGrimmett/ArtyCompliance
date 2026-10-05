@@ -7882,6 +7882,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<int>("ActionVersion")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("AdmittedNotAfterUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("AttemptId")
                         .HasColumnType("uuid");
 

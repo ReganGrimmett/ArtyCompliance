@@ -92,6 +92,7 @@ public sealed class ArtimationSchedulingModel
                     throw Error("action.unavailable", "A pinned, available action and compatible runner are required.");
                 if (
                     requireRuntimeAdapters &&
+                    !ArtimationWorkflowActionCatalog.HasCanonicalEvidenceManifestAdapter(descriptor.ActionType, descriptor.Version) &&
                     descriptor.Outputs.Any(
                         value =>
                             value.ValueType is

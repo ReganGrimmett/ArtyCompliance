@@ -22,6 +22,7 @@ public sealed class ArtimationActionInvocation
     public string? FailureMessage { get; set; }
 
     public DateTime StartedAtUtc { get; set; }
+    public DateTime? AdmittedNotAfterUtc { get; set; }
     public DateTime? CompletedAtUtc { get; set; }
     public Guid ConcurrencyToken { get; set; } = Guid.NewGuid();
     public ArtimationJob Job { get; set; } = null!;

@@ -8,6 +8,31 @@ namespace Arty.Application.Tests.Artimation;
 
 public sealed class ArtimationWorkflowSchedulerTests
 {
+    [Theory]
+    [InlineData("valid")]
+    [InlineData("missing-receipt")]
+    [InlineData("wrong-hash")]
+    [InlineData("wrong-mime")]
+    [InlineData("wrong-extension")]
+    public void Screenshot_history_requires_a_bounded_canonical_receipt_shape(string variant)
+    {
+        var model = ArtimationSchedulingModel.Create(Compiled(new[] { """{"id":"root","type":"action","actionType":"browser.screenshot","actionVersion":1}""" },
+            outputs: """[{"name":"evidence","type":"screenshot","source":"root.file"}]""", runner: "Web"));
+        var proposal = Assert.Single(Decide(model).Actions);
+        var file = new Dictionary<string, object?> {
+            ["stageId"] = Guid.NewGuid(), ["receiptFingerprint"] = new string('a', 64),
+            ["fileName"] = "arty-screenshot.png", ["contentType"] = "image/png",
+            ["bytes"] = 10, ["sha256"] = new string('b', 64) };
+        if (variant == "missing-receipt") file.Remove("stageId");
+        if (variant == "wrong-hash") file["sha256"] = "invalid";
+        if (variant == "wrong-mime") file["contentType"] = "application/octet-stream";
+        if (variant == "wrong-extension") file["fileName"] = "caller.exe";
+        var json = JsonSerializer.Serialize(new { file });
+        var completed = Complete(proposal, outputs: json);
+        if (variant == "valid") Assert.Equal(ArtimationScheduleStates.Succeeded, Decide(model, new[] { completed }).State);
+        else Assert.Equal("artimation.schedule.history.output",
+            Assert.Throws<ArtimationValidationException>(() => Decide(model, new[] { completed })).Code);
+    }
     [Fact]
     public void Sequence_exposes_only_its_first_unfinished_action()
     {

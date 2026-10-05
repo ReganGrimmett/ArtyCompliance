@@ -170,7 +170,8 @@ public static class ArtimationWorkflowScheduler
                         !source.StartsWith("variables.", StringComparison.Ordinal))
                         source = "outputs." + source;
                     var value = scope.Resolve(source);
-                    if (!ArtimationSchedulingValues.MatchesType(value, output.Type))
+                    if (!ArtimationSchedulingValues.MatchesType(value, output.Type) &&
+                        !ArtimationSchedulingValues.MatchesEvidenceReceipt(value, output.Type))
                         throw Error("output.type", "Final output does not match its pinned workflow declaration.");
                     outputs.Add(output.Name, value);
                 }
@@ -352,7 +353,9 @@ public static class ArtimationWorkflowScheduler
                 {
                     if (output.Required) throw Error("history.output", "Required action output is missing.");
                 }
-                else if (!ArtimationSchedulingValues.MatchesType(value, output.ValueType))
+                else if (!ArtimationSchedulingValues.MatchesType(value, output.ValueType) &&
+                    !(ArtimationWorkflowActionCatalog.HasCanonicalEvidenceManifestAdapter(descriptor.ActionType, descriptor.Version) &&
+                      ArtimationSchedulingValues.MatchesEvidenceReceipt(value, output.ValueType, inputs)))
                     throw Error("history.output", "Recorded output violates its action schema.");
             }
             scope.Set("outputs." + id, outputs);
