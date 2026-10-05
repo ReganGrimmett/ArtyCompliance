@@ -65,6 +65,19 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 5 October 2026
 
+Step241K — authenticated Recipe test runner backend — VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: a4a79a6b736e6be9d5e8a9114c753c938612858d (exact origin HEAD verified).
+Working tree: clean after functional push; this checkpoint records the batch.
+
+Separate native test claim/lease endpoints pin the original authenticated workload, machine, attempt and request. Current Target scope, original human permissions, saved owner draft, immutable Connection and bounded capacity are fenced before admission and private delivery. The established scheduler selects actions from sealed scope and persisted observations; exact result replay and server-derived terminal receipts are idempotent. Cancellation, expired actions and abandoned leases record conservative unknown outcomes without replaying native effects. Prepared Script delivery verifies exact historical approval/content seals without retrieving plaintext or credentials again. Test journals do not create production jobs, versions, execution bindings or evidence.
+
+Validation: affected Recipe API52/52 passed. PostgreSQL found a JSONB formatting replay bug; canonical JSON comparison repaired both outcome replay and prepared inputs. Failed/affected PostgreSQL runner2/2 then passed, including concurrent claim replay, restart receipts, rich Script input delivery, unknown settlement, Target constraint and guarded migration down/up. Prior admission PostgreSQL1/1 retained. Directly affected signed replay/private Script delivery4/4 passed after repair; unchanged successful authority/cancellation tests retained. Tenant model drift is clean. Migration adds only the claim table, nullable admission token and Target composite key; populated history blocks rollback. No frontend changes or full API/Application regression.
+
+Exact next objective: Step241K native host polling/execution and conservative selector recovery for Recipe authoring tests, then GUI test controls and live Playwright recording transport. The backend is not claimed as completed deployed host/GUI execution. Step241K remains IN PROGRESS. Continue K-M; do not begin Step242.
+## Prior Validated Batch — 5 October 2026
+
 Step241K — native Recipe authoring-test purpose isolation — VALIDATED AND PUSHED.
 
 Branch: feature/tenant-foundation
