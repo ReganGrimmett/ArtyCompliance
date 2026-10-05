@@ -65,6 +65,20 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 5 October 2026
 
+Step241K — recorder recovery and immutable reference-image authoring GUI — VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: 6af9b6497739b220a127d68b35f81246b1be9868 (exact origin HEAD verified).
+Working tree: clean after functional push; this checkpoint records the batch.
+
+Direct-owner recording admission, saved-session URL recovery, server receipt timeline, variable-only manual action entry, complete/cancel and completed graph application use the existing durable recording lifecycle. Server recording descriptors/bounds drive controls. Immutable PNG admission/upload/abort and authenticated preview use real provider authorization/ETag; previews enforce owner/Recipe/version identity, bounded bytes and SHA-256 and revoke on context loss. These are authoring assets, separate from collected compliance evidence.
+
+Validation: affected API73/73; related recording/recovery/reference Application84/84; reference storage/authority frontend6/6; recorder Chromium5/5 across targeted runs and related authoring checks. One MUI closing-menu test click was repaired and only that failed case rerun. Lint, TypeScript and production build pass; existing bundle advisories remain. No model change or migration; unchanged backend PostgreSQL lifecycle evidence retained. No full API/Application regression started.
+
+Exact next objective: Step241K governed graph-scoped Recipe test controls and live Playwright recording transport. The manual recording workbench is not claimed as complete live capture. Step241K remains IN PROGRESS. Continue K-M; do not begin Step242.
+
+## Prior Validated Batch — 5 October 2026
+
 Step241K — Artifact automation draft authoring GUI — VALIDATED AND PUSHED.
 
 Branch: feature/tenant-foundation
