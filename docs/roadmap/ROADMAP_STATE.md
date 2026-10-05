@@ -36,13 +36,15 @@ Step 241G — connections, scheduling, independent batch execution and operation
 
 Step 241H — evidence materialization and Artifact/Assessment integration — COMPLETE; deployed provider/runner release acceptance remains in M.
 
+Step 241I — server-backed Artimation workspace APIs — COMPLETE; full GUI and final release acceptance remain J-M.
+
 ## Autonomous Continuation Rule
 
 Continue from the latest validated checkpoint and exact next objective below.
 E and F backend batches are complete; do not restart their discovery or repeat
 validated implementation without evidence of an actual regression.
 
-Step 241H is complete. Proceed through Step 241I, J, K, L and M. Production acceptance deferred
+Step 241I is complete. Proceed through Step 241J, K, L and M. Production acceptance deferred
 from E/F remains in the appropriate G/H/K/M gates. Do not begin Step 242.
 
 ## State Update Requirement
@@ -60,6 +62,20 @@ Exact next unfinished roadmap objective
 Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
+
+Step241I — Server-Backed Artimation Workspace APIs — COMPLETE, VALIDATED AND PUSHED.
+
+Branch:feature/tenant-foundation
+Latest functional commit:e6c6e37e61ecb7d89daa3ddb1cf8f4ec2a8960d3; checkpoint HEAD5890fcc5bbe0a87c7e67dadadaa3d6baa87f77cf verified at origin before this completion record.
+Working tree:clean before this completion checkpoint.
+
+Completion gate:159/159 consolidated affected API, owner/granular/Target security, workspace, Artifact Definition and changed job checks pass with zero failures/skips. Retain the already-green explicit PostgreSQL owner Recipe history1/1, workspace/quarantined evidence2/2, automation publication/rollback1/1 and final operational/audit/Assessment scope/Runner registry1/1 cohorts for unchanged code. Affected compilation passes. No model changes or migrations; actual migrated tenant model is aligned. No frontend changed in I. No full API/Application regression was run for I; comprehensive final release regressions remain M.
+
+Required server-backed surfaces are present: persisted permission-filtered overview; published and owned draft automation inventory/lifecycle; source-owner Recipe lifecycle and installed Target binding selection metadata; paged governed Script metadata with existing protected lifecycle; established G Connections/Schedules; paged scoped Runs with contextual actions; authorized Runner registry/enrollment/disable; actual server/persisted settings with established policy mutation APIs; sanitized aggregate audit including draft events; pinned Target coverage and evidence freshness. Three former placeholder controller/service surfaces are closed. No production mock data or fake counts.
+
+Exact next objective:Step241J — Compliance Operations navigation and permission-aware Artimation shell, followed by K designer and L operational GUI. Step241I is COMPLETE under the risk-based affected-surface gate. Step241 remains IN PROGRESS. Continue J-M; do not begin Step242.
+
+## Prior Validated Batch — 4 October 2026
 
 Step241I — operational workspace inventories and Assessment scope protection — VALIDATED AND PUSHED.
 
