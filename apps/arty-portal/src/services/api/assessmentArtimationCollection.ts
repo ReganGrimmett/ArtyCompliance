@@ -31,3 +31,14 @@ export async function readCollectionConnection(target: string, artifact: string,
 export async function saveCollectionConnection(target: string, artifact: string, expectedConcurrencyToken: string, connectionId: string, signal: AbortSignal) {
  const { data } = await apiClient.put<CollectionConnection>(connectionRoot(target, artifact), { expectedConcurrencyToken, connectionId }, { signal }); return checkedConnection(data, target, artifact)
 }
+const artifactRoot = (target: string, artifact: string) => `/api/organizations/${encodeURIComponent(target)}/artifacts/library/${encodeURIComponent(artifact)}/automation-ui/collect`
+export async function readArtifactCollection(target: string, artifact: string, signal: AbortSignal) {
+ const { data } = await apiClient.get<{ targetOrganizationId: string; item: CollectionChoice }>(artifactRoot(target, artifact), { signal })
+ if (data.targetOrganizationId !== target || data.item?.artifactId !== artifact || !data.item.name || typeof data.item.available !== 'boolean') throw new Error('Unexpected Artifact collection scope.')
+ return data.item
+}
+export async function collectConfiguredArtifact(target: string, artifact: string, idempotencyKey: string, signal: AbortSignal) {
+ const { data } = await apiClient.post<RunAdmission>(artifactRoot(target, artifact), { idempotencyKey }, { signal })
+ if (!data.admissionId || data.job?.targetOrganizationId !== target || data.job.assessmentId !== null || !data.job.id || !data.job.executionId) throw new Error('Unexpected Artifact collection receipt.')
+ return data
+}

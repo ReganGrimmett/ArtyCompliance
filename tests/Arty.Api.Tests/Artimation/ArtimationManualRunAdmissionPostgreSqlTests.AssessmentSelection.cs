@@ -38,6 +38,22 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         Assert.Empty(await verify.ArtimationJobs.ToArrayAsync(ct));Assert.Empty(await verify.ArtimationExecutionBindings.ToArrayAsync(ct));Assert.Empty(await verify.ArtimationRunAdmissions.ToArrayAsync(ct));
         Assert.Equal(before,(await verify.Assessments.SingleAsync(x=>x.Id==assessment,ct)).ConcurrencyToken);
     });
+    [Fact]
+    public Task Artifact_selection_PostgreSQL_commits_exact_job_without_assessment_state_and_recovers_after_restart() => RunAsync(async(f,ct)=>
+    {
+        var (artifact,assessment) = await SeedAssessmentSelection(f,ct); Guid job;
+        await using(var db=f.OpenTenant()) job=(await f.Service().AdmitConfiguredArtifactAsync(db,f.Target,null,artifact,"artifact-selection-pg",f.Current,ct)).Job.Id;
+        await using(var changes=f.OpenTenant())
+        {
+            var config=await changes.OrganizationArtifactConfigurations.SingleAsync(x=>x.ArtifactId==artifact,ct);
+            config.IntegrationConnectionId=null;config.ConcurrencyToken=Guid.NewGuid();await changes.SaveChangesAsync(ct);
+        }
+        await using var restart=f.OpenTenant();
+        var again=await f.Service().AdmitConfiguredArtifactAsync(restart,f.Target,null,artifact,"artifact-selection-pg",f.Current,ct);
+        Assert.True(again.WasReplay);Assert.Equal(job,again.Job.Id);Assert.Null(again.Job.AssessmentId);
+        Assert.Single(await restart.ArtimationJobs.ToArrayAsync(ct));Assert.Empty(await restart.AssessmentArtifactRequirements.ToArrayAsync(ct));
+        Assert.Empty(await restart.AssessmentRevisions.Where(x=>x.AssessmentId==assessment).ToArrayAsync(ct));Assert.Empty(await restart.ArtifactVersions.ToArrayAsync(ct));
+    });
     private static async Task<(Guid Artifact,Guid Assessment)> SeedAssessmentSelection(Fixture f,CancellationToken ct)
     {
         await using var db=f.OpenTenant();var actor=ArtifactPublicationContext(f);

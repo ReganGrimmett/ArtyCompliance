@@ -104,6 +104,49 @@ public sealed class AssessmentArtimationSelectionTests
         var json=JsonSerializer.Serialize(new Dictionary<string,object>{{"idempotencyKey","selection-contract"},{"artifactIds",new[]{Guid.NewGuid()}},{field,"forbidden"}});
         Assert.Throws<JsonException>(()=>JsonSerializer.Deserialize<Arty.Api.Endpoints.AssessmentArtimationCollectionEndpoints.SelectionRequest>(json,new JsonSerializerOptions(JsonSerializerDefaults.Web)));
     }
+    [Fact]
+    public async Task Artifact_collection_uses_saved_pins_without_assessment_mutation_and_recovers_changed_defaults()
+    {
+        await using var f = await ArtimationManualAdmissionFixture.CreateAsync(); var s = await Seed(f);
+        var current = f.Current with { Permissions = f.Current.Permissions.Where(x => x != ArtyPermissions.Assessment.View).ToHashSet() };
+        var preview = await new AssessmentArtimationCollectionResolver(f.Db).ReadArtifactAsync(f.Target, s.Artifact.Id, current);
+        Assert.True(preview.Available); Assert.Equal(s.Artifact.Id, preview.ArtifactId);
+        var run = await f.Service.AdmitConfiguredArtifactAsync(f.Db, f.Target, null, s.Artifact.Id, "artifact-saved-default", current);
+        Assert.Null(run.Job.AssessmentId); Assert.Equal(s.Artifact.ArtifactDefinitionVersionId, (await f.Db.ArtimationRunAdmissions.SingleAsync()).ArtifactDefinitionVersionId);
+        var config = await f.Db.OrganizationArtifactConfigurations.SingleAsync(x => x.ArtifactId == s.Artifact.Id);
+        config.IntegrationConnectionId = null; config.ConcurrencyToken = Guid.NewGuid(); await f.Db.SaveChangesAsync(); f.Db.ChangeTracker.Clear();
+        var again = await f.Service.AdmitConfiguredArtifactAsync(f.Db, f.Target, null, s.Artifact.Id, "artifact-saved-default", current);
+        Assert.True(again.WasReplay); Assert.Equal(run.Job.Id, again.Job.Id);
+        Assert.Single(await f.Db.ArtimationJobs.ToArrayAsync()); Assert.Empty(await f.Db.AssessmentArtifactRequirements.ToArrayAsync());
+        Assert.Empty(await f.Db.AssessmentRevisions.ToArrayAsync()); Assert.Empty(await f.Db.ArtifactVersions.ToArrayAsync());
+    }
+    [Theory]
+    [InlineData("wrong-target")][InlineData("assessment-grant")][InlineData("external")][InlineData("no-collect")]
+    public async Task Artifact_collection_denies_changed_actor_or_assessment_grant_authority(string cause)
+    {
+        await using var f = await ArtimationManualAdmissionFixture.CreateAsync(); var s = await Seed(f);
+        var current = cause switch { "wrong-target" => f.Current with {TargetOrganizationId = Guid.NewGuid()},
+            "assessment-grant" => f.Current with {AssessmentId = s.Assessment.Id}, "external" => f.Current with {AccessPath = AccessPath.ExternalGrant},
+            _ => f.Current with {Permissions = f.Current.Permissions.Where(x => x != P.Collection.Collect).ToHashSet()} };
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => f.Service.AdmitConfiguredArtifactAsync(f.Db, f.Target, null, s.Artifact.Id, "artifact-denied", current));
+        Assert.Empty(await f.Db.ArtimationJobs.ToArrayAsync()); Assert.Empty(await f.Db.AssessmentArtifactRequirements.ToArrayAsync());
+    }
+    [Fact]
+    public async Task Artifact_receipt_cannot_be_recovered_as_an_assessment_collection_or_different_artifact()
+    {
+        await using var f = await ArtimationManualAdmissionFixture.CreateAsync(); var s = await Seed(f);
+        await f.Service.AdmitConfiguredArtifactAsync(f.Db, f.Target, null, s.Artifact.Id, "artifact-origin-replay", f.Current);
+        await Assert.ThrowsAsync<ArtimationRunAdmissionException>(() => f.Service.AdmitAssessmentArtifactAsync(f.Db, f.Target, s.Assessment.Id, s.Artifact.Id, "artifact-origin-replay", f.Current));
+        await Assert.ThrowsAsync<ArtimationRunAdmissionException>(() => f.Service.AdmitConfiguredArtifactAsync(f.Db, f.Target, null, Guid.NewGuid(), "artifact-origin-replay", f.Current));
+        Assert.Single(await f.Db.ArtimationJobs.ToArrayAsync()); Assert.Empty(await f.Db.AssessmentArtifactRequirements.ToArrayAsync());
+    }
+    [Theory]
+    [InlineData("initialVariablesJson")][InlineData("assessmentId")][InlineData("connectionId")]
+    public void Artifact_collection_body_accepts_only_its_request_key(string field)
+    {
+        var json = JsonSerializer.Serialize(new Dictionary<string,object>{{"idempotencyKey","artifact-contract"},{field,"forbidden"}});
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Arty.Api.Endpoints.AssessmentArtimationCollectionEndpoints.ArtifactRequest>(json, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+    }
     private sealed record State(Assessment Assessment,Artifact Artifact,OrganizationArtifactConfiguration Config);
     private static async Task<State> Seed(ArtimationManualAdmissionFixture f, bool finalized = false)
     {

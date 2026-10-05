@@ -15,6 +15,9 @@ public static class AssessmentArtimationCollectionEndpoints
     public sealed record SelectionRequest(string IdempotencyKey, IReadOnlyList<Guid> ArtifactIds);
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     public sealed record ConnectionRequest(Guid ExpectedConcurrencyToken, Guid ConnectionId);
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    public sealed record ArtifactRequest(string IdempotencyKey);
+    public sealed record ArtifactChoice(Guid TargetOrganizationId, AssessmentCollectionChoice Item);
     public sealed record ItemResult(Guid ArtifactId, ArtimationRunAdmissionResult? Admission, string? FailureCode);
     public sealed record SelectionResult(Guid TargetOrganizationId, Guid AssessmentId, IReadOnlyList<ItemResult> Items);
     public static void MapAssessmentArtimationCollectionEndpoints(this WebApplication app)
@@ -51,6 +54,19 @@ public static class AssessmentArtimationCollectionEndpoints
                 }
                 return Results.Ok(new SelectionResult(organizationId, assessmentId, items));
             })).RequirePermission(P.Collection.Collect).RequirePermission(ArtyPermissions.Assessment.View);
+        var artifactCollection = app.MapGroup("/api/organizations/{organizationId:guid}/artifacts/library/{artifactId:guid}/automation-ui/collect").EnforceTargetOrganizationBoundary();
+        artifactCollection.MapGet("", async (Guid organizationId, Guid artifactId, TenantDbContextResolver resolver, ICurrentSecurityContext security, CancellationToken ct) =>
+            await Execute(async () => { var current = await Current(security, organizationId, null, ct); await using var db = await resolver.CreateAsync(organizationId, ct);
+                return Results.Ok(new ArtifactChoice(organizationId, await new AssessmentArtimationCollectionResolver(db).ReadArtifactAsync(organizationId, artifactId, current, ct))); }))
+            .RequirePermission(P.Collection.Collect).RequirePermission(P.Automation.View).RequirePermission(ArtyPermissions.Artifact.View);
+        artifactCollection.MapPost("", async (Guid organizationId, Guid artifactId, ArtifactRequest request, TenantDbContextResolver resolver,
+            ICurrentSecurityContext security, ArtimationRunAdmissionService admission, CancellationToken ct) =>
+            await Execute(async () => { var current = await Current(security, organizationId, null, ct);
+                if (string.IsNullOrWhiteSpace(request.IdempotencyKey) || request.IdempotencyKey.Length > 128) return Results.BadRequest();
+                await using var db = await resolver.CreateAsync(organizationId, ct);
+                var key = ArtimationFingerprint.ComputeObject(new { request.IdempotencyKey, artifactId, target = organizationId, operation = "ArtifactCollect" });
+                return Results.Ok(await admission.AdmitConfiguredArtifactAsync(db, organizationId, null, artifactId, key, current, ct)); }))
+            .RequirePermission(P.Collection.Collect).RequirePermission(P.Automation.View).RequirePermission(ArtyPermissions.Artifact.View);
         var defaults = app.MapGroup("/api/organizations/{organizationId:guid}/artifacts/library/{artifactId:guid}/automation-ui/collection-connection").EnforceTargetOrganizationBoundary();
         defaults.MapGet("", async (Guid organizationId, Guid artifactId, TenantDbContextResolver resolver, ICurrentSecurityContext security, CancellationToken ct) =>
             await Execute(async () => { var current = await Current(security, organizationId, null, ct); await using var db = await resolver.CreateAsync(organizationId, ct);
