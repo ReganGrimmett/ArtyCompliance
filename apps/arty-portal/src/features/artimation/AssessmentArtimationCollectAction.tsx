@@ -1,3 +1,4 @@
+import ArtimationCollectionWatch from './ArtimationCollectionWatch'
 import { useCallback, useState } from 'react'
 import { Alert, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Stack, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
@@ -18,6 +19,7 @@ function Collect({ assessmentId, artifactId, onAdmitted }: { assessmentId: strin
  const bulk = session.context!.permissions.includes(P.artimationBulkCollect)
  const [open,setOpen] = useState(false); const [selection,setSelection] = useState<string[]>(artifactId ? [artifactId] : [])
  const [pending,setPending] = useState<CollectionRequest | null>(null); const [receipt,setReceipt] = useState<CollectionResult | null>(null)
+ const [watchAfter,setWatchAfter]=useState(false); const [watchArtifact,setWatchArtifact]=useState<string|null>(null)
  const mutation = useAuthoringMutation()
  const loader = useCallback((owner: string, signal: AbortSignal) => readAssessmentCollection(owner, assessmentId, signal),[assessmentId])
  const read = useArtimationRead(loader,open,assessmentId)
@@ -27,28 +29,34 @@ function Collect({ assessmentId, artifactId, onAdmitted }: { assessmentId: strin
   if (!request.artifactIds.length || request.artifactIds.length > 100 || request.artifactIds.length > 1 && !bulk) return
   setPending(request)
   const result = await collectAssessmentArtifacts(target,assessmentId,request,signal)
-  if (!signal.aborted) { setReceipt(result); setPending(null); onAdmitted?.() }
+  if (!signal.aborted) { setReceipt(result); setPending(null); setWatchArtifact(watchAfter ? result.items.find(x=>x.admission)?.artifactId ?? null : null); onAdmitted?.() }
  })
  return <><Button variant="outlined" onClick={()=>setOpen(true)}>{artifactId ? 'Collect with Artimation' : 'Collect Now'}</Button>
   <Dialog open={open} onClose={()=>{if(!mutation.busy)setOpen(false)}} fullWidth maxWidth="md"><DialogTitle>Collect Assessment Artifacts</DialogTitle><DialogContent><Stack spacing={2} sx={{pt:1}}>
-   <Typography>Select the Artifacts to collect for this Assessment. ARTY uses their saved automation and governed Connection settings.</Typography>
+   <Typography>Select the Artifacts to collect for this Assessment. ARTY uses their saved automation settings.</Typography>
    <AuthoringReadState {...read}/>
    {read.data?.items.length===0 && <Alert severity="info">No Artifacts match this Assessment's current scope and framework mappings.</Alert>}
    {read.data && !receipt && <>
     {bulk && <Button disabled={mutation.busy || Boolean(pending)} onClick={()=>setSelection(read.data!.items.filter(x=>x.available).map(x=>x.artifactId))}>Select all available Artifacts</Button>}
     {read.data.items.map(item=><Stack key={item.artifactId} spacing={.5} sx={{borderBottom:1,borderColor:'divider',pb:1}}>
      <FormControlLabel control={<Checkbox checked={selected.includes(item.artifactId)} disabled={!item.available || mutation.busy || Boolean(pending)} onChange={(_,checked)=>setSelection(previous=>checked ? bulk ? [...previous.filter(id=>id!==item.artifactId),item.artifactId] : [item.artifactId] : previous.filter(id=>id!==item.artifactId))}/>} label={item.name}/>
-     {!item.available && <Typography variant="body2" color="text.secondary">{item.unavailableReason}</Typography>}
+     {!item.available && <Typography variant="body2" color="text.secondary">{item.collectionMethod==='Automatic' ? 'Collection is not ready yet. Complete the saved Automation configuration.' : item.unavailableReason}</Typography>}
      {!item.available && session.context!.permissions.includes(P.artimationAutomationView) && item.collectionMethod==='Automatic' && <Button component={Link} to={`/artifacts/${encodeURIComponent(item.artifactId)}?tab=automation`}>Configure {item.name}</Button>}
     </Stack>)}
     <Typography>{selected.length} Artifact(s) selected. Collection begins only after confirmation.</Typography>
    </>}
+   {!receipt && session.context!.permissions.includes(P.artimationRunsView) && <FormControlLabel control={<Checkbox checked={watchAfter} disabled={mutation.busy} onChange={(_,checked)=>setWatchAfter(checked)}/>} label="Watch collection after starting"/>}
    {pending && !mutation.busy && <Alert severity="warning">The request outcome is unverified. Retry this exact selection to recover its durable receipts.</Alert>}
    {mutation.message && <Alert severity="warning">Collection could not be verified. The original selection is retained.</Alert>}
    {receipt && receipt.items.map(item=><Alert key={item.artifactId} severity={item.admission ? 'info' : 'warning'}>
-    {read.data?.items.find(x=>x.artifactId===item.artifactId)?.name ?? 'Selected Artifact'}: {item.admission ? `Persisted run state: ${item.admission.job.state}` : 'Not queued. Review the Artifact configuration and try again.'}
+    {read.data?.items.find(x=>x.artifactId===item.artifactId)?.name ?? 'Selected Artifact'}: {item.admission ? `Initial admission state: ${item.admission.job.state}` : 'Not queued. Review the Artifact configuration and try again.'}
+    {item.admission && session.context!.permissions.includes(P.artimationRunsView) && <Button color="inherit" onClick={()=>setWatchArtifact(item.artifactId)}>Watch {read.data?.items.find(x=>x.artifactId===item.artifactId)?.name ?? 'collection'}</Button>}
     {item.admission && session.context!.permissions.includes(P.artimationRunsView) && <Button component={Link} color="inherit" to={`${artimationRoot}/runs/${item.admission.job.id}`}>View live run</Button>}
    </Alert>)}
+   {watchArtifact && receipt?.items.find(x=>x.artifactId===watchArtifact)?.admission && <>
+    <Button sx={{alignSelf:'flex-start'}} onClick={()=>setWatchArtifact(null)}>Hide progress</Button>
+    <ArtimationCollectionWatch runId={receipt.items.find(x=>x.artifactId===watchArtifact)!.admission!.job.id} artifactId={watchArtifact} assessmentId={assessmentId} organizationId={target}/>
+   </>}
   </Stack></DialogContent><DialogActions><Button disabled={mutation.busy} onClick={()=>setOpen(false)}>Close</Button>
    {!receipt && <Button variant="contained" disabled={mutation.busy || !pending && (selected.length===0 || selected.length>100 || selected.length>1 && !bulk)} onClick={submit}>{pending ? 'Retry original collection' : 'Confirm collection'}</Button>}
   </DialogActions></Dialog></>
