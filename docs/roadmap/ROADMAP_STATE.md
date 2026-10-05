@@ -65,6 +65,20 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step241K — owner Recipe and governed Script authoring GUI — VALIDATED AND PUSHED.
+
+Branch:feature/tenant-foundation
+Functional commit:9e3d22cc2b68187b0bc1eed86d7951a8c7ae6e81 (exact origin HEAD verified).
+Working tree:clean after functional push; this checkpoint records the batch.
+
+Add scoped Recipe inventory, create, detail, server draft save, validation/publication/retirement and immutable version history; exact published Artifact automation details; protected Script Library/create/detail/source/contracts/history with governed validation, test queue/cancel and receipt-bound publication. Source authoring is direct-owner only; delegated private reads are not issued. Optimistic conflicts preserve edits and offer server reload. Script publication requires a successful test receipt for the matching validation and current Target; modified source/contracts invalidate local readiness. No private authoring content is cached persistently.
+
+Validation:affected TypeScript and production build pass; changed-surface lint passes; related frontend unit18/18; Artimation browser10/10 plus final directly affected Script security2/2 (3 unrelated cases explicitly filtered). Browser console is clean. Retain trusted unchanged backend lifecycle/security/PostgreSQL evidence from I/E/G. No backend/model changes or migrations. No full API/Application regression started.
+
+Exact next objective:Step241K visual graph designer/Step Inspector, recorder/reference images, server autosave/recovery, governed graph-scoped Recipe test controls and remaining automation authoring UX. Step241K remains IN PROGRESS. Continue K-M; do not begin Step242.
+
+## Prior Validated Batch — 4 October 2026
+
 Step241J — Compliance Operations Navigation and Artimation Shell — COMPLETE, VALIDATED AND PUSHED.
 
 Branch:feature/tenant-foundation
