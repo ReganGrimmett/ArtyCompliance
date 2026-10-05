@@ -77,6 +77,21 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After GUI acceptance passes, stop for explicit user confirmation before resuming M. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Artifact-context Operational Integration — 5 October 2026
+
+Step241K/L — contextual canonical Connections, immutable Artifact Schedules and collection detail — VALIDATED AND PUSHED. J/K/L remain REOPENED; real privileged execution/evidence and six-state visual acceptance are unfinished. M remains held at the mandatory user GUI confirmation gate.
+
+Branch: feature/tenant-foundation
+Functional commit: 3aa1ee3ce6cc35823cacd7160430bb1259a4092c (exact origin identity verified).
+Working tree: prior M dependency/security/acceptance, breadcrumb and unrelated browser repairs remain preserved outside this batch.
+
+Artifact Schedule inventories, counts, exact detail and version history now use server-side immutable originating-Artifact scope and explicit response identity. Mutable Artifact bindings cannot redirect historical scope; missing/deleted/foreign resources and missing permission fail closed. Schedule admission now revalidates and fences the actual originating Artifact lifecycle. Archive blocks new admission while retaining authorized history. Reusable Connections, configuration, exact Schedule creation/history/pause/resume and admitted run detail stay inside the canonical Artifact context; existing global operational routes retain their behavior. Read failures disable sensitive mutation against stale state. No new model or migration was required.
+
+Validation: affected API92/92, explicitly enabled actual PostgreSQL1/1, client18/18 and65 distinct affected Chromium cases established, including contextual creation/history/pause, same-Target scope rejection, stale organization responses and accessibility. Narrow accessibility/navigation repairs reran only failed/directly affected cases. Final TypeScript, affected lint, production portal build and git diff --check passed. No full API/Application regression was started. Portal main bundle2,454.01kB and existing shared Run Detail import advisory remain release-hardening observations.
+
+Actual signed-in API/PostgreSQL/Vite/Chromium confirms Artifact-scoped zero Schedule inventory in place, hidden unauthorized creation and clean settled-operation console/network at1366/1920/2560/1024/390 widths without overflow. Screenshots: local ignored .arty-work/step241K-artifact-schedules-<width>-live.png. Current identity lacks Connection viewing/lifecycle and Script lifecycle access; Run Now remains permission-gated. Explicit localhost acceptance access authorization was requested; no IAM or identity-provider mutation has been made. Navigation cancelled one superseded access request; settled operations have no failures. No actual collection has yet run.
+
+Exact next objective: implement the server-backed active Artifact dashboard, remaining six-state mockup fidelity, complete global oversight/deep links and dedicated real GUI acceptance. After all automated real GUI acceptance passes, STOP for explicit user GUI confirmation before M. Do not begin Step242.
 ## Latest Artifact-origin Evidence and Contextual Results Batch — 5 October 2026
 
 Step241K/L — successful collection evidence returns to its immutable originating Artifact — VALIDATED AND PUSHED. J/K/L remain REOPENED; the complete real GUI acceptance/user confirmation gate is unfinished and M is NOT COMPLETE.
