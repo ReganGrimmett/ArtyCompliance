@@ -1,3 +1,4 @@
+using Arty.Application.Artimation.Recording;
 using Arty.Application.Artimation;
 using Arty.Application.Artimation.Workflow;
 using Arty.Application.Security;
@@ -7,7 +8,8 @@ public sealed record ArtimationAuthoringPort(string Name, string Kind);
 public sealed record ArtimationAuthoringNode(string Type, IReadOnlyList<ArtimationAuthoringPort> Ports, IReadOnlyList<ArtimationWorkflowActionInputDescriptor> Inputs);
 public sealed record ArtimationRecipeAuthoringCapabilities(int SchemaVersion, int MaximumNodes,
     IReadOnlyList<string> RunnerTypes, IReadOnlyList<string> ValueTypes, IReadOnlyList<string> FailureBehaviors,
-    IReadOnlyList<ArtimationAuthoringNode> Nodes, IReadOnlyList<ArtimationWorkflowActionDescriptor> Actions);
+    IReadOnlyList<ArtimationAuthoringNode> Nodes, IReadOnlyList<ArtimationWorkflowActionDescriptor> Actions,
+    IReadOnlyList<ArtimationWorkflowActionDescriptor> RecordingActions, int MaximumRecordingActions, int MaximumReferenceImageBytes);
 public static class ArtimationRecipeAuthoringCatalog
 {
     public static ArtimationRecipeAuthoringCapabilities Read(ActiveSecurityContext? current, Guid owner)
@@ -17,7 +19,7 @@ public static class ArtimationRecipeAuthoringCatalog
             ArtimationRunnerTypes.All.Order().ToArray(), ArtimationWorkflowValueTypes.All.Order().ToArray(),
             ArtimationWorkflowFailureBehaviors.All.Order().ToArray(),
             ArtimationWorkflowNodeTypes.Authored.Order().Select(type => new ArtimationAuthoringNode(type, Ports(type), Inputs(type))).ToArray(),
-            ArtimationWorkflowActionCatalog.All);
+            ArtimationWorkflowActionCatalog.All, ArtimationRecordingRules.ActionDescriptors, ArtimationRecordingRules.MaximumActions, ArtimationReferenceImageRules.MaximumBytes);
     }
     private static ArtimationWorkflowActionInputDescriptor[] Inputs(string type) => type switch
     {

@@ -16,6 +16,10 @@ public sealed class ArtimationRecipeAuthoringTests
         Assert.Equal(2,catalog.SchemaVersion); Assert.Equal(ArtimationWorkflowLimits.MaxNodes,catalog.MaximumNodes);
         Assert.Equal(ArtimationWorkflowNodeTypes.Authored.Order(),catalog.Nodes.Select(x=>x.Type));
         Assert.Same(ArtimationWorkflowActionCatalog.All,catalog.Actions);
+        Assert.Equal(Arty.Application.Artimation.Recording.ArtimationRecordingRules.MaximumActions,catalog.MaximumRecordingActions);
+        Assert.Same(Arty.Application.Artimation.Recording.ArtimationRecordingRules.ActionDescriptors,catalog.RecordingActions);
+        Assert.DoesNotContain(catalog.RecordingActions,x=>x.ActionType=="script.invoke");
+        Assert.Equal(Arty.Application.Artimation.Recording.ArtimationReferenceImageRules.MaximumBytes,catalog.MaximumReferenceImageBytes);
         Assert.Equal(ArtimationWorkflowLimits.MaxRetryAttempts,Assert.Single(catalog.Nodes.Single(x=>x.Type=="retry").Inputs,x=>x.Name=="maxAttempts").MaximumInteger);
         Assert.Contains(catalog.Nodes,x=>x.Type=="condition"&&x.Ports.Any(p=>p.Name=="falseNode"));
         Assert.Contains(catalog.Nodes,x=>x.Type=="switch"&&x.Ports.Any(p=>p.Name=="cases"&&p.Kind=="map"));

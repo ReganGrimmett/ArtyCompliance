@@ -16,6 +16,7 @@ public static class ArtimationRecordingRules
         "browser.wait-load", "browser.scroll", "browser.clear", "browser.keyboard",
         "browser.hover", "browser.double-click", "browser.select-option"
     };
+    public static IReadOnlyList<ArtimationWorkflowActionDescriptor> ActionDescriptors { get; } = ArtimationWorkflowActionCatalog.All.Where(value => SupportedActions.Contains(value.ActionType)).ToArray();
     private static readonly HashSet<string> SensitiveQueryKeys = new(StringComparer.OrdinalIgnoreCase)
     {
         "access_token", "id_token", "refresh_token", "client_secret", "password", "token", "code"
