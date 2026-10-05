@@ -43,13 +43,17 @@ public sealed class PlaywrightWorkflowSession
     private IReadOnlySet<string>? _allowedHosts;
 
     private bool _disposed;
+    private readonly bool _allowInteractiveAuthentication;
+    private string? _authenticationFingerprint;
+    private bool _authenticated;
     private PlaywrightDownloadCapture? _downloadCapture;
     private readonly HashSet<Guid> _downloadInvocations = new();
     private readonly SemaphoreSlim _actionGate = new(1, 1);
 
     public PlaywrightWorkflowSession(
-        WebRunnerNetworkPolicy? networkPolicy = null)
+        WebRunnerNetworkPolicy? networkPolicy = null, bool allowInteractiveAuthentication = false)
     {
+        _allowInteractiveAuthentication = allowInteractiveAuthentication;
         _networkPolicy =
             networkPolicy ??
             new WebRunnerNetworkPolicy();
@@ -57,8 +61,9 @@ public sealed class PlaywrightWorkflowSession
 
     // Test fixtures supply an actual isolated Chromium page without external navigation.
     internal PlaywrightWorkflowSession(IPage page, WebRunnerNetworkPolicy? policy = null,
-        Func<HttpMessageHandler>? downloadTransport = null)
+        Func<HttpMessageHandler>? downloadTransport = null, bool allowInteractiveAuthentication = false)
     {
+        _allowInteractiveAuthentication = allowInteractiveAuthentication;
         _page = page ?? throw new ArgumentNullException(nameof(page));
         _context = page.Context;
         _networkPolicy = policy ?? new WebRunnerNetworkPolicy();
@@ -147,6 +152,29 @@ public sealed class PlaywrightWorkflowSession
                     exception.Message));
         }
 
+        if (request.MicrosoftAuthentication is { } authentication)
+        {
+            try
+            {
+                if (!_allowInteractiveAuthentication) throw new WebRunnerValidationException("Interactive browser execution is not enabled on this runner.");
+                WebMicrosoftAuthenticationRules.Require(authentication, request);
+                if (request.ActionType == WebMicrosoftAuthenticationRules.ActionType)
+                {
+                    using var declared=JsonDocument.Parse(request.InputsJson);
+                    if(declared.RootElement.ValueKind!=JsonValueKind.Object || declared.RootElement.EnumerateObject().Any())
+                        throw new WebRunnerValidationException("Human authentication has no workflow-supplied identity or credential inputs.");
+                }
+                if (_authenticationFingerprint is not null && _authenticationFingerprint != authentication.BindingFingerprint ||
+                    !_authenticated && request.ActionType != WebMicrosoftAuthenticationRules.ActionType)
+                    throw new WebRunnerValidationException("Microsoft authentication must establish this exact session first.");
+            }
+            catch (Exception exception) when (exception is WebRunnerValidationException or JsonException)
+            {
+                return Failure(request, ArtimationNativeActionFailureCodes.SessionMismatch, "Interactive Microsoft authentication authority is unavailable or does not match the session.");
+            }
+        }
+        else if (request.ActionType == WebMicrosoftAuthenticationRules.ActionType || _authenticationFingerprint is not null)
+            return Failure(request, ArtimationNativeActionFailureCodes.SessionMismatch, "Interactive Microsoft authentication requires its original server admission.");
         if (request.ActionType == "browser.download")
         {
             try
@@ -175,7 +203,7 @@ public sealed class PlaywrightWorkflowSession
         {
             await EnsureStartedAsync(
                 allowedHosts,
-                cancellationToken);
+                cancellationToken, request.MicrosoftAuthentication is not null);
         }
         catch (Exception exception)
             when (
@@ -222,6 +250,18 @@ public sealed class PlaywrightWorkflowSession
 
         try
         {
+            if (request.ActionType == WebMicrosoftAuthenticationRules.ActionType)
+            {
+                using var authInputs=JsonDocument.Parse(request.InputsJson);
+                if(authInputs.RootElement.ValueKind!=JsonValueKind.Object || authInputs.RootElement.EnumerateObject().Any())
+                    throw new WebRunnerValidationException("Human authentication does not accept credentials, identity or arbitrary navigation inputs.");
+                _authenticationFingerprint=request.MicrosoftAuthentication!.BindingFingerprint;
+                await PlaywrightMicrosoftAuthentication.WaitAsync(_page!,request.MicrosoftAuthentication,timeout.Token);
+                _authenticated=true;
+                return Success(request,"{}");
+            }
+            if(request.MicrosoftAuthentication is not null)
+                await PlaywrightMicrosoftAuthentication.RequireNotAuthenticationScreenAsync(_page!,timeout.Token);
             if (request.ActionType == "browser.download")
             {
                 _downloadCapture ??= new PlaywrightDownloadCapture(_networkPolicy);
@@ -314,8 +354,7 @@ public sealed class PlaywrightWorkflowSession
         catch (PlaywrightException exception)
         {
             return Failure(request, WebRunnerFailureCodes.BrowserExecutionFailed,
-                request.ActionType == "browser.download"
-                    ? "Governed download browser capture failed."
+                request.ActionType == "browser.download" || request.MicrosoftAuthentication is not null ? "Governed browser operation failed."
                     : LimitErrorMessage(exception.Message));
         }
         catch (InvalidOperationException exception)
@@ -411,7 +450,7 @@ public sealed class PlaywrightWorkflowSession
 
     private async Task EnsureStartedAsync(
         IReadOnlySet<string> allowedHosts,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, bool interactive = false)
     {
         if (_page is not null)
         {
@@ -434,8 +473,7 @@ public sealed class PlaywrightWorkflowSession
                 .LaunchAsync(
                     new BrowserTypeLaunchOptions
                     {
-                        Headless =
-                            true
+                        Headless = !interactive
                     })
                 .WaitAsync(
                     cancellationToken);
