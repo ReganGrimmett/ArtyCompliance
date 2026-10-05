@@ -61,6 +61,22 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step241I — governed automation draft/lifecycle integration — VALIDATED AND PUSHED.
+
+Branch:feature/tenant-foundation
+Functional commit:ce71f36ae8965ffc3fad52d812063e8150d5a03c (exact origin HEAD verified)
+Working tree:clean after functional push; this checkpoint records the batch.
+
+- Add bounded owned automation draft inventory/detail plus Create/Save/Publish/Retire facades over the existing Artifact Definition lifecycle. No second automation model. Optimistic concurrency, framework Objective applicability, custom schema validation, immutable publication and audit remain canonical.
+- Actor, Target, source-owner scope and granular Artimation plus Artifact Definition permissions are server derived. Customer writes require direct source ownership; delegated Provider writes use only the authenticated Actor's source owner for internal exact published Recipe proof. Source Recipe payloads are not exposed across tenants.
+- Native PostgreSQL jsonb filtering precedes paging; partial legacy Artimation drafts remain count-correct and repairable. Creation plus initial draft save is transactional. Publication rejects incomplete/mismatched/retired Recipe bindings; installed Target selection uses previously validated published binding metadata.
+
+Validation:affected compilation passes; automation lifecycle/negative-path/legacy repair cases13/13 pass; related Recipe/Artifact Definition/workspace contracts52/52 passed and remain valid after localized draft-query repair; explicit migrated PostgreSQL draft paging/publication/concurrency/retirement and failed-create rollback1/1 passes. Final cohorts have zero failures/skips. No model change or migration; actual model remains aligned. Diff review and exact push verification pass. Full regressions remain reserved for M.
+
+Exact next objective:Step241I — complete paged operational Script/Run inventories, authorized Runner management reads, server-resolved settings and sanitized aggregate audit; then affected-surface I completion gate. Step241I and Step241 remain IN PROGRESS; continue I-M and do not begin Step242.
+
+## Prior Validated Batch — 4 October 2026
+
 Step241I — persisted Target workspace projections and legacy placeholder closure — VALIDATED AND PUSHED.
 
 Branch:feature/tenant-foundation
