@@ -69,7 +69,7 @@ Keep updates concise and factual.
 
 ## Current Reconciliation — 5 October 2026
 
-J/K/L completion claims are reopened at the user's request for real running-portal acceptance. M is NOT COMPLETE. Artifact-first foundation 1cef316 is validated and pushed on feature/tenant-foundation; prior M and live Run Detail changes remain preserved in the working tree.
+J/K/L completion claims are reopened at the user's request for real running-portal acceptance. M is NOT COMPLETE. Artifact-first foundation 1cef316 and canonical publication0efa264 are validated and pushed on feature/tenant-foundation; prior M and live Run Detail changes remain preserved in the working tree.
 
 Real authenticated Chromium initially denied Artimation because the local central database stopped at Step240. The reviewed additive central migrations and both stable localhost canonical tenant upgrades now pass. The actual canonical workspace, authorized navigation, Overview and server-backed empty inventories are visible. Connection and Script lifecycle permissions require explicit test-access configuration. No frontend authority bypass is introduced.
 
@@ -77,6 +77,21 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After GUI acceptance passes, stop for explicit user confirmation before resuming M. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Canonical Artifact Publication Batch — 5 October 2026
+
+Step241K — immutable Artifact automation binding publication and published Recipe recovery — VALIDATED AND PUSHED. J/K/L remain REOPENED; GUI confirmation gate has not passed and M is NOT COMPLETE.
+
+Branch: feature/tenant-foundation
+Functional commit: 0efa264ce612d6699ecf5de864ba8af2f39db432 (exact origin identity verified).
+Working tree: prior M dependency/security/broad acceptance and live Run Detail repairs remain preserved outside this logical batch.
+
+The existing Artifact Review stage now selects and confirms an exact published Recipe version. One transaction publishes the canonical dedicated Artifact Definition and updates that Artifact/configuration, with optimistic tokens, direct owner/Target authority, granular publish permissions and idempotent replay. Original evidence metadata, pinned relationships, explicit restricted applicability and historical versions remain intact; a missing prior applicability rule fails closed. Pending Artifact review locks edits. Publication creates neither a collection job nor an active schedule.
+
+Real authenticated API/PostgreSQL/Vite/Chromium acceptance passed saved Recipe validation and publication, reload of the exact immutable published graph, and successful Artifact binding publication with a server-refreshed Configured card and no operation console/network failures. This acceptance exposed and repaired the prior post-publication empty-editor fallback. Published inspection does not overwrite the Recipe; further changes explicitly create a governed working draft. Read-only wizard inspection submits no checkpoint mutation. Warning-action contrast is repaired.
+
+Validation: affected backend50/50, explicitly enabled actual PostgreSQL publication/rollback2/2, all26 affected contextual/publication/authoring/saved-test Chromium cases established across narrow repairs, final TypeScript, changed-surface lint, production portal build and git diff --check passed. No entity/model change or migration. Main bundle2,446.68kB retains the release-hardening size advisory. Screenshots remain local and ignored: .arty-work/step241K-artifact-validation-publication-live.png and .arty-work/step241K-artifact-binding-published-live.png. These are partial GUI states, not the six-state final visual acceptance gate.
+
+Exact next unfinished objective: immutable originating-Artifact execution/evidence attribution, Artifact active dashboard and per-Artifact history, contextual schedule/Connection/runner integration and the remaining mockup fidelity and dedicated real GUI acceptance. Organization-only evidence materialization remains unsupported by the Assessment-required path and must be reconciled before claiming collection completion. Connection/Script lifecycle local acceptance needs explicitly authorized test access. Continue the GUI repair; after its complete automated real gate, stop for explicit user GUI confirmation before M. Do not begin Step242.
 ## Latest Artifact-first Validated Batch — 5 October 2026
 
 Step241K — existing-Artifact authoring foundation — VALIDATED AND PUSHED; J/K/L remain REOPENED.
