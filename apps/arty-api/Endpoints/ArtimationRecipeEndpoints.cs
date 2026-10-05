@@ -22,6 +22,11 @@ public static class ArtimationRecipeEndpoints
     {
         var group = app.MapGroup("/api/organizations/{organizationId:guid}/artimation/recipes")
             .EnforceTargetOrganizationBoundary();
+        group.MapGet("/capabilities", async (Guid organizationId, ICurrentSecurityContext security, CancellationToken ct) =>
+        {
+            try { return (IResult)Results.Ok(ArtimationRecipeAuthoringCatalog.Read(await security.GetCurrentAsync(ct), organizationId)); }
+            catch (UnauthorizedAccessException) { return Results.Problem(statusCode:403,title:"artimation.recipe.authoring_forbidden"); }
+        }).RequirePermission(P.Automation.View);
         group.MapGet("", ListAsync).RequirePermission(P.Automation.View);
         group.MapGet("/{recipeId:guid}", GetAsync).RequirePermission(P.Automation.View);
         group.MapGet("/{recipeId:guid}/draft", DraftAsync).RequirePermission(P.Automation.View);
@@ -29,6 +34,7 @@ public static class ArtimationRecipeEndpoints
         group.MapGet("/{recipeId:guid}/versions/{versionId:guid}", VersionAsync).RequirePermission(P.Automation.View);
         group.MapPost("", CreateAsync).RequirePermission(P.Automation.Edit);
         group.MapPut("/{recipeId:guid}/draft", SaveAsync).RequirePermission(P.Automation.Edit);
+        group.MapPut("/{recipeId:guid}/draft/checkpoint", CheckpointAsync).RequirePermission(P.Automation.Edit);
         group.MapPost("/{recipeId:guid}/validate", ValidateAsync).RequirePermission(P.Validation.Manage);
         group.MapPost("/{recipeId:guid}/publish", PublishAsync).RequirePermission(P.Automation.Publish);
         group.MapPost("/{recipeId:guid}/retire", RetireAsync).RequirePermission(P.Automation.Deactivate);
@@ -62,6 +68,11 @@ public static class ArtimationRecipeEndpoints
         WithServiceAsync(organizationId, P.Automation.Edit, resolver, security, protector, ct,
             async (service, actor) => { await service.GetWorkspaceAsync(organizationId, recipeId, actor, ct);
                 return await service.SaveDraftAsync(new(recipeId, request.ExpectedConcurrencyToken, request.Draft, actor), ct); });
+    private static Task<IResult> CheckpointAsync(Guid organizationId, Guid recipeId, DraftRequest request,
+        TenantDbContextResolver resolver, ICurrentSecurityContext security, IArtimationScriptContentProtector protector,
+        CancellationToken ct) => WithServiceAsync(organizationId, P.Automation.Edit, resolver, security, protector, ct,
+            (service, actor) => service.SaveAuthoringCheckpointAsync(organizationId, recipeId,
+                request.ExpectedConcurrencyToken, request.Draft, actor, ct));
     private static Task<IResult> ValidateAsync(Guid organizationId, Guid recipeId, DraftRequest request, TenantDbContextResolver resolver,
         ICurrentSecurityContext security, IArtimationScriptContentProtector protector, CancellationToken ct) =>
         WithServiceAsync(organizationId, P.Validation.Manage, resolver, security, protector, ct,

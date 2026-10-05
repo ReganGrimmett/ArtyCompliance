@@ -88,6 +88,25 @@ public sealed partial class ArtimationRecipeTenantService
         return new(true, ArtimationFingerprint.ComputeRecipe(normalized), compiled.Plan.Fingerprint);
     }
 
+    // Private owner checkpoint only. It never creates a published version or execution
+    // authority. Publication and explicit validation still compile and prove references.
+    public async Task<ArtimationDefinitionState> SaveAuthoringCheckpointAsync(Guid owner, Guid id,
+        Guid expectedConcurrencyToken, ArtimationRecipeDraft draft, ArtimationActorContext actor,
+        CancellationToken cancellationToken = default)
+    {
+        _ = await GetWorkspaceAsync(owner, id, actor, cancellationToken);
+        var root = await GetDefinitionAsync(id, cancellationToken);
+        EnsureWritable(root); EnsureToken(root.ConcurrencyToken, expectedConcurrencyToken);
+        var normalized = ArtimationGovernanceRules.NormalizeRecipeDraft(draft);
+        root.DraftRecipeJson = JsonSerializer.Serialize(normalized, JsonOptions);
+        root.DraftBaseVersionNumber = root.CurrentPublishedVersionNumber;
+        root.UpdatedByUserId = actor.UserId; root.UpdatedAtUtc = DateTime.UtcNow;
+        root.ConcurrencyToken = Guid.NewGuid();
+        AddAudit("artimation.recipe.authoring_checkpoint_saved", root.Id, null, actor,
+            new { root.DraftBaseVersionNumber, normalized.SchemaVersion });
+        await SaveAsync(cancellationToken);
+        return State(root);
+    }
     private async Task<ArtimationDefinition> ReadWorkspaceRootAsync(Guid owner, Guid id,
         ArtimationActorContext actor, CancellationToken cancellationToken)
     {

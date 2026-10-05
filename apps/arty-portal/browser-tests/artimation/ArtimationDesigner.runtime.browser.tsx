@@ -1,0 +1,87 @@
+import { act, useState } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
+import { Button, CssBaseline, ThemeProvider } from '@mui/material'
+import { createArtyTheme } from '../../src/app/theme'
+import { ArtySessionContext, type ArtySessionValue } from '../../src/auth/ArtySessionContext'
+import { artyPermissions as P } from '../../src/auth/permissions'
+import ArtimationWorkflowDesigner from '../../src/features/artimation/ArtimationWorkflowDesigner'
+import type { AuthoringCapabilities, WorkflowGraph } from '../../src/features/artimation/artimationGraphModel'
+const transport = vi.hoisted(() => ({ get: vi.fn() }))
+vi.mock('../../src/services/api/client', () => ({ apiClient: { get: transport.get } }))
+let root: Root | null = null; let host: HTMLDivElement | null = null
+const target = '10000000-0000-0000-0000-000000000001'
+const session: ArtySessionValue = { context: { organizationId: target, organizationName: 'Target', targetOrganizationId: target,
+  targetOrganizationName: 'Target', actorOrganizationId: target, actorOrganizationName: 'Target', role: 'Member',
+  accessPath: 'DirectMember', accessGrantId: null, designation: null, token: 'test-only', permissions: Object.values(P) },
+  account: null, workspaces: [], workspaceSessionKey: 'test-session', preferredWorkspaceKey: null,
+  initializing: false, busy: false, error: null, signIn: async () => {}, selectWorkspace: async () => {}, chooseWorkspace: () => {}, signOut: async () => {}, clearError: () => {} }
+const capabilities: AuthoringCapabilities = { schemaVersion: 2, maximumNodes: 10, runnerTypes: ['Web'], valueTypes: ['string'], failureBehaviors: ['Stop'],
+  nodes: [{ type: 'sequence', ports: [{ name: 'children', kind: 'list' }] }, { type: 'condition', ports: [{ name: 'trueNode', kind: 'single' }, { name: 'falseNode', kind: 'single' }], inputs: [{ name: 'expression', valueType: 'string', required: true, maximumLength: 4000, minimumInteger: null, maximumInteger: null }] }, { type: 'action', ports: [] }],
+  actions: [{ actionType: 'browser.wait', version: 1, label: 'Wait for element', category: 'Browser', requiredPermission: null, supportedRunnerTypes: ['Web'], serviceTypePrefixes: ['browser.'],
+    riskClassification: 'ReadOnly', isAuthorable: true, enabledForPublication: true, availabilityReason: null, maximumTimeoutSeconds: 300,
+    inputs: [{ name: 'selector', valueType: 'string', required: true, maximumLength: 256, minimumInteger: null, maximumInteger: null }], outputs: [] }] }
+export function DesignerHarness({ initial, editable }: { initial: WorkflowGraph; editable: boolean }) {
+  const [text, setText] = useState(JSON.stringify(initial))
+  const [valid, setValid] = useState(true)
+  return <><ArtimationWorkflowDesigner text={text} onChange={setText} runnerType="Web" serviceType="browser.service" editable={editable} onValidityChange={setValid} /><Button disabled={!valid}>Validate visible draft</Button><output aria-label="Authored graph">{text}</output></>
+}
+async function render(initial: WorkflowGraph, editable = true) {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+  host = document.createElement('div'); document.body.append(host); root = createRoot(host)
+  await act(async () => root!.render(<ThemeProvider theme={createArtyTheme('light')}><CssBaseline /><ArtySessionContext.Provider value={session}><DesignerHarness initial={initial} editable={editable} /></ArtySessionContext.Provider></ThemeProvider>))
+  await expect.element(page.getByRole('region', { name: 'Workflow canvas' })).toBeVisible()
+  await act(async () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+}
+function graph(): WorkflowGraph { return JSON.parse(document.querySelector('[aria-label="Authored graph"]')!.textContent!) as WorkflowGraph }
+beforeEach(() => transport.get.mockResolvedValue({ data: capabilities }))
+afterEach(async () => { await act(async () => root?.unmount()); host?.remove(); root = null; host = null; vi.resetAllMocks() })
+it('physically drags a pinned server action into the canvas and edits its typed input', async () => {
+  await render({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'sequence', children: [] }] })
+  await act(async () => userEvent.dragAndDrop(page.getByRole('button', { name: 'Wait for element' }), page.getByRole('region', { name: 'Workflow canvas' })))
+  await expect.poll(() => graph().nodes.length).toBe(2)
+  const added = graph().nodes.find(node => node.type === 'action')!
+  expect(added.actionVersion).toBe(1); expect(graph().nodes[0].children).toEqual([added.id])
+  await act(async () => userEvent.click(page.getByRole('button', { name: added.id, exact: true })))
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'selector (required)' }), 'body'))
+  expect(graph().nodes.find(node => node.id === added.id)?.selector).toBe('body')
+})
+it('physically connects a selected control port without replacing the other branch', async () => {
+  await render({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'sequence', children: ['choice'] },
+    { id: 'choice', type: 'condition', expression: 'true', trueNode: 'a' },
+    { id: 'a', type: 'action', actionType: 'browser.wait', actionVersion: 1, selector: 'body' },
+    { id: 'b', type: 'action', actionType: 'browser.wait', actionVersion: 1, selector: 'body' }] })
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'choice', exact: true })))
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'expression (required)' }), 'variables.enabled == true'))
+  await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Connection port' })))
+  await act(async () => userEvent.click(page.getByRole('option', { name: 'falseNode' })))
+  await act(async () => new Promise<void>(resolve => window.setTimeout(resolve, 400)))
+  await act(async () => userEvent.dragAndDrop(page.getByText('Drag selected connection port'), page.getByRole('button', { name: 'b', exact: true })))
+  await expect.poll(() => graph().nodes.find(node => node.id === 'choice')?.falseNode).toBe('b')
+  expect(graph().nodes.find(node => node.id === 'choice')?.trueNode).toBe('a')
+  expect(graph().nodes.find(node => node.id === 'choice')?.expression).toBe('variables.enabled == true')
+  await expect.element(page.getByRole('img', { name: 'Workflow connections' })).toBeVisible()
+})
+it('keeps read-only graph editing disabled at laptop and mobile widths', async () => {
+  await render({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'sequence', children: [] }] }, false)
+  for (const width of [1366, 390]) {
+    await act(async () => { await page.viewport(width, 900); await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))) })
+    await expect.element(page.getByRole('button', { name: 'Wait for element' })).toBeDisabled()
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width + 1)
+  }
+  await act(async () => { await page.viewport(1366, 900); await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))) })
+})
+
+it('blocks validation while a visible JSON input has an incomplete edit', async () => {
+  transport.get.mockResolvedValue({ data: { ...capabilities, actions: [{ ...capabilities.actions[0], inputs: [
+    { name: 'payload', valueType: 'json', required: true, maximumLength: 1000, minimumInteger: null, maximumInteger: null }] }] } })
+  await render({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'action', actionType: 'browser.wait', actionVersion: 1, payload: {} }] })
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'root', exact: true })))
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'payload (required)' }), '{'))
+  await expect.element(page.getByRole('button', { name: 'Validate visible draft' })).toBeDisabled()
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'payload (required)' }), '{"key":"value"}'))
+  await expect.element(page.getByRole('button', { name: 'Validate visible draft' })).toBeEnabled()
+  expect(graph().nodes[0].payload).toEqual({ key: 'value' })
+  await act(async () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+})

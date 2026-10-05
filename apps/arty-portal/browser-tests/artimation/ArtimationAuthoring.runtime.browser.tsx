@@ -11,8 +11,9 @@ import ArtimationRecipeInventory from '../../src/features/artimation/ArtimationR
 import ArtimationRecipeDetailPage from '../../src/features/artimation/ArtimationRecipeDetail'
 import ArtimationScriptDetailPage from '../../src/features/artimation/ArtimationScriptDetail'
 import type { RecipeDraft } from '../../src/services/api/artimationAuthoring'
-const transport = vi.hoisted(() => ({ recipes: vi.fn(), recipe: vi.fn(), history: vi.fn(), script: vi.fn(), versions: vi.fn(), runs: vi.fn(), source: vi.fn(), write: vi.fn() }))
-vi.mock('../../src/services/api/artimationAuthoring', () => ({ readRecipeList: transport.recipes, readRecipeDetail: transport.recipe,
+const transport = vi.hoisted(() => ({ recipes: vi.fn(), recipe: vi.fn(), history: vi.fn(), script: vi.fn(), versions: vi.fn(), runs: vi.fn(), source: vi.fn(), write: vi.fn(), catalog: vi.fn() }))
+vi.mock('../../src/services/api/client', () => ({ apiClient: { get: transport.catalog } }))
+vi.mock('../../src/services/api/artimationAuthoring', async importOriginal => ({ ...await importOriginal<typeof import('../../src/services/api/artimationAuthoring')>(), readRecipeList: transport.recipes, readRecipeDetail: transport.recipe,
   readRecipeVersions: transport.history, readScriptDetail: transport.script, readScriptVersions: transport.versions,
   readScriptTestRuns: transport.runs, readScriptSource: transport.source, authoringWrite: transport.write }))
 const target = '10000000-0000-0000-0000-000000000001'
@@ -38,6 +39,7 @@ async function render(path: string, value = session()) {
   </ArtySessionContext.Provider></ThemeProvider>))
 }
 beforeEach(() => {
+  transport.catalog.mockResolvedValue({ data: { schemaVersion: 2, maximumNodes: 500, nodes: [], actions: [], runnerTypes: ['Web', 'Windows'], valueTypes: [], failureBehaviors: [] } })
   transport.recipes.mockResolvedValue({ skip: 0, take: 25, totalCount: 1, items: [{ state, name: draft.name, runnerType: 'Web', description: null }] })
   transport.recipe.mockResolvedValue({ recipe: { state, name: draft.name }, draft })
   transport.history.mockResolvedValue({ skip: 0, take: 25, totalCount: 0, items: [] })
@@ -95,4 +97,38 @@ it('invalidates Script validation when the contract has unsaved edits', async ()
   await expect.element(page.getByRole('button', { name: 'Validate Script' })).toBeEnabled()
   await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'Parameter, output and module contract' }), '{}'))
   await expect.element(page.getByRole('button', { name: 'Validate Script' })).toBeDisabled()
+})
+
+
+it('serializes autosave checkpoints and carries forward only server-issued tokens', async () => {
+  let finish!: (value: { concurrencyToken: string }) => void
+  transport.write.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
+    .mockResolvedValue({ concurrencyToken: 'checkpoint-two' })
+  await render('/recipes/recipe-id')
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'Recipe name' }), 'First autosave'))
+  await act(async () => new Promise<void>(resolve => window.setTimeout(resolve, 1000)))
+  await expect.poll(() => transport.write.mock.calls.length).toBe(1)
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'Recipe name' }), 'Latest autosave'))
+  expect(transport.write).toHaveBeenCalledTimes(1)
+  await act(async () => finish({ concurrencyToken: 'checkpoint-one' }))
+  await act(async () => new Promise<void>(resolve => window.setTimeout(resolve, 1000)))
+  await expect.poll(() => transport.write.mock.calls.length).toBe(2)
+  expect(transport.write.mock.calls[0][3]).toBe('draft/checkpoint')
+  expect(transport.write.mock.calls[0][4].expectedConcurrencyToken).toBe('server-token')
+  expect(transport.write.mock.calls[1][4]).toMatchObject({ expectedConcurrencyToken: 'checkpoint-one', draft: { name: 'Latest autosave' } })
+  await expect.element(page.getByText('Server checkpoint saved')).toBeVisible()
+})
+it('aborts a pending private checkpoint when owner authority is lost', async () => {
+  let finish!: (value: { concurrencyToken: string }) => void
+  transport.write.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
+  await render('/recipes/recipe-id')
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'Recipe name' }), 'Private owner changes'))
+  await act(async () => new Promise<void>(resolve => window.setTimeout(resolve, 1000)))
+  await expect.poll(() => transport.write.mock.calls.length).toBe(1)
+  const signal = transport.write.mock.calls[0][5] as AbortSignal
+  await render('/recipes/recipe-id', session(Object.values(P), 'other-actor'))
+  expect(signal.aborted).toBe(true)
+  expect(document.body.textContent).not.toContain('Private owner changes')
+  await act(async () => finish({ concurrencyToken: 'late-owner-result' }))
+  expect(transport.write).toHaveBeenCalledTimes(1)
 })

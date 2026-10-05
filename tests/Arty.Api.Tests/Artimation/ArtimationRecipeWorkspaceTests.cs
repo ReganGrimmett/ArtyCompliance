@@ -148,7 +148,7 @@ public sealed class ArtimationRecipeWorkspaceTests
         using var factory = new WebApplicationFactory<Program>(); _ = factory.CreateClient();
         var routes = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>();
         var prefix = "/api/organizations/{organizationId:guid}/artimation/recipes";
-        var expected = new[] {("GET","",P.Automation.View),("GET","/{recipeId:guid}",P.Automation.View),
+        var expected = new[] {("GET","/capabilities",P.Automation.View),("PUT","/{recipeId:guid}/draft/checkpoint",P.Automation.Edit),("GET","",P.Automation.View),("GET","/{recipeId:guid}",P.Automation.View),
             ("GET","/{recipeId:guid}/draft",P.Automation.View),("GET","/{recipeId:guid}/versions",P.Automation.View),
             ("GET","/{recipeId:guid}/versions/{versionId:guid}",P.Automation.View),("POST","",P.Automation.Edit),
             ("PUT","/{recipeId:guid}/draft",P.Automation.Edit),("POST","/{recipeId:guid}/validate",P.Validation.Manage),

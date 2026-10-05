@@ -1,3 +1,5 @@
+import { useRecipeAutosave } from './useRecipeAutosave'
+import ArtimationWorkflowDesigner from './ArtimationWorkflowDesigner'
 import { useCallback, useState } from 'react'
 import { Alert, Button, Card, CardContent, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import { Link, useParams } from 'react-router-dom'
@@ -23,12 +25,14 @@ function Editor({ detail, reload }: { detail: RecipeDetail; reload: () => void }
   const session = useArtySession(); const state = detail.recipe.state
   const [draft, setDraft] = useState<RecipeDraft>(detail.draft ?? { name: detail.recipe.name, description: null, schemaVersion: 2,
     runnerType: 'Web', serviceType: '', recipeJson: '', supportedCloudEnvironments: [], destinationHosts: [] })
+  const [graphInputsValid, setGraphInputsValid] = useState(true)
   const [valid, setValid] = useState(false); const [notice, setNotice] = useState<string | null>(null)
   const [historySkip, setHistorySkip] = useState(0)
   const mutation = useAuthoringMutation()
   const historyLoader = useCallback((target: string, signal: AbortSignal) => readRecipeVersions(target, state.id, signal, historySkip), [state.id, historySkip])
   const history = useArtimationRead(historyLoader, true, JSON.stringify([state.id, historySkip]))
   const editable = state.status !== 'Retired' && canAuthorArtimation(session.context, P.artimationAutomationEdit)
+  const autosave = useRecipeAutosave(session.context!.targetOrganizationId, state.id, state.concurrencyToken, detail.draft, draft, editable && !mutation.busy)
   const change = <K extends keyof RecipeDraft>(field: K, value: RecipeDraft[K]) => { setDraft(current => ({ ...current, [field]: value })); setValid(false); setNotice(null) }
   const write = (action: string, body: unknown, method: 'post' | 'put' = 'post') => void mutation.run(async signal => {
     await authoringWrite(session.context!.targetOrganizationId, 'recipes', state.id, action, body, signal, method)
@@ -45,16 +49,19 @@ function Editor({ detail, reload }: { detail: RecipeDetail; reload: () => void }
       <TextField label="Destination hosts" helperText="Allowed destination hostnames, separated with commas." value={draft.destinationHosts.join(', ')} disabled={!editable || mutation.busy} onChange={event => change('destinationHosts', event.target.value.split(',').map(value => value.trim()).filter(Boolean))} />
       <TextField multiline minRows={12} label="Advanced Recipe JSON" value={draft.recipeJson} disabled={!editable || mutation.busy} onChange={event => change('recipeJson', event.target.value)} slotProps={{ input: { sx: { fontFamily: 'monospace', fontSize: '0.95rem' } } }} />
     </Stack>
+    <ArtimationWorkflowDesigner text={draft.recipeJson} onChange={value => change('recipeJson', value)} runnerType={draft.runnerType} serviceType={draft.serviceType} editable={editable && !mutation.busy} onValidityChange={setGraphInputsValid} />
+    <Typography variant="body2" role="status" color="text.secondary">{autosave.saving ? 'Saving server checkpoint' : autosave.saved ? 'Server checkpoint saved' : 'Unsaved authoring changes'}</Typography>
+    {autosave.error && <Alert severity="warning" action={<Button onClick={reload}>Reload server version</Button>}>{autosave.error}</Alert>}
     {mutation.message && <Alert severity="error" action={<Button onClick={reload}>Reload server version</Button>}>{mutation.message}</Alert>}
     {notice && <Alert severity="success">{notice}</Alert>}
     <Stack direction="row" sx={{ gap: 2, flexWrap: 'wrap' }}>
-      {editable && <Button variant="contained" disabled={mutation.busy} onClick={() => write('draft', { expectedConcurrencyToken: state.concurrencyToken, draft }, 'put')}>Save draft</Button>}
-      {canAuthorArtimation(session.context, P.artimationValidationManage) && state.status !== 'Retired' && <Button disabled={mutation.busy} onClick={() => void mutation.run(async signal => {
-        const result = await authoringWrite<{ valid: boolean }>(session.context!.targetOrganizationId, 'recipes', state.id, 'validate', { expectedConcurrencyToken: state.concurrencyToken, draft }, signal)
+      {editable && <Button variant="contained" disabled={mutation.busy || autosave.saving} onClick={() => void autosave.flush()}>Save draft</Button>}
+      {canAuthorArtimation(session.context, P.artimationValidationManage) && state.status !== 'Retired' && <Button disabled={mutation.busy || autosave.saving || !autosave.saved || !graphInputsValid} onClick={() => void mutation.run(async signal => {
+        const result = await authoringWrite<{ valid: boolean }>(session.context!.targetOrganizationId, 'recipes', state.id, 'validate', { expectedConcurrencyToken: autosave.token, draft }, signal)
         if (!signal.aborted) { setValid(result.valid); setNotice(result.valid ? 'The current draft passed server validation.' : null) }
       })}>Validate</Button>}
-      {canAuthorArtimation(session.context, P.artimationAutomationPublish) && state.status !== 'Retired' && <Button disabled={mutation.busy || !valid || JSON.stringify(draft) !== JSON.stringify(detail.draft)} onClick={() => write('publish', { expectedConcurrencyToken: state.concurrencyToken })}>Publish saved draft</Button>}
-      {canAuthorArtimation(session.context, P.artimationAutomationDeactivate) && state.status !== 'Retired' && <Button color="warning" disabled={mutation.busy} onClick={() => write('retire', { expectedConcurrencyToken: state.concurrencyToken })}>Retire Recipe</Button>}
+      {canAuthorArtimation(session.context, P.artimationAutomationPublish) && state.status !== 'Retired' && <Button disabled={mutation.busy || autosave.saving || !valid || !autosave.saved || !graphInputsValid} onClick={() => write('publish', { expectedConcurrencyToken: autosave.token })}>Publish saved draft</Button>}
+      {canAuthorArtimation(session.context, P.artimationAutomationDeactivate) && state.status !== 'Retired' && <Button color="warning" disabled={mutation.busy || autosave.saving} onClick={() => write('retire', { expectedConcurrencyToken: autosave.token })}>Retire Recipe</Button>}
     </Stack>
     <Typography variant="h6">Immutable version history</Typography><AuthoringReadState {...history} />
     {history.data?.totalCount === 0 && <Alert severity="info">This Recipe has no published versions.</Alert>}
