@@ -65,6 +65,19 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 5 October 2026
 
+Step241K — immutable isolated Recipe authoring-test admission — VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: 6445cd3448fb1657cb93e24da269300de4f0ef01 (exact origin HEAD verified).
+Working tree: clean after functional push; this checkpoint records the batch.
+
+Test admission pins the exact saved owner draft, selected graph scope, immutable Connection version and governed runtime variables in a separate snapshot. Direct owner and action permissions are enforced before admission; Recipe/Connection fences and request fingerprints make concurrent replay idempotent. Queued cancellation uses optimistic concurrency. Snapshots, owner identity, original deadlines and terminal receipts cannot be mutated. Separate invocation history rejects action admission before an actual running attempt. No publication versions, production execution bindings or compliance evidence are created, and queued state is not reported as execution success.
+
+Validation: affected Recipe API69/69, including new admission/security32/32; real PostgreSQL concurrent replay, reopen recovery, independent Actor/Target constraint and migration acceptance1/1. Empty migration down/up passed; populated history blocks rollback. Tenant model drift is clean. Migration adds only three authoring-test history tables. Test fixture repairs preserved action permissions and immutable Connection ownership; failed/affected checks were rerun. No frontend changes and no full API/Application regression started.
+
+Exact next objective: Step241K authenticated native authoring-test claim/lease, scheduler-backed action execution and result receipts, then GUI test controls and live Playwright recording transport. Admission remains queued until a real runner establishes an outcome. Step241K remains IN PROGRESS. Continue K-M; do not begin Step242.
+## Prior Validated Batch — 5 October 2026
+
 Step241K — saved-draft Recipe test scope planning — VALIDATED AND PUSHED.
 
 Branch: feature/tenant-foundation
