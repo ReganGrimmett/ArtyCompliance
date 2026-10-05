@@ -13,7 +13,7 @@ public sealed class ArtimationWorkflowActionCatalogTests
         foreach (var action in ArtimationWorkflowActionCatalog.All.Where(x => x.ActionType.StartsWith("browser.", StringComparison.Ordinal)))
         {
             var frame = action.Inputs.SingleOrDefault(x => x.Name == "frameSelector");
-            if (action.Version == 2)
+            if (action.Version == 2 || action.ActionType == "browser.screenshot" && action.Version == 3)
             { Assert.NotNull(frame); Assert.False(frame.Required); Assert.Equal("string", frame.ValueType); Assert.Equal(2000, frame.MaximumLength); }
             else Assert.Null(frame);
         }
@@ -57,7 +57,7 @@ public sealed class ArtimationWorkflowActionCatalogTests
     public void Catalog_has_expected_canonical_cardinality()
     {
         Assert.Equal(
-            55,
+            56,
             ArtimationWorkflowActionCatalog.All.Count);
     }
 

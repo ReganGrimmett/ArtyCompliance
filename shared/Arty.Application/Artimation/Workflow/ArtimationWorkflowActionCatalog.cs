@@ -93,7 +93,8 @@ public static class ArtimationWorkflowActionCatalog
     // until their canonical evidence adapter is implemented.
     public static bool HasCanonicalEvidenceManifestAdapter(string actionType, int version) =>
         version == 1 && actionType is "script.powershell" or "browser.screenshot" or "browser.download" or "browser.extract-table" ||
-        version == 2 && actionType is "browser.screenshot" or "browser.extract-table";
+        version == 2 && actionType is "browser.screenshot" or "browser.extract-table" ||
+        version == 3 && actionType == "browser.screenshot";
     public const int CatalogContractVersion = 1;
 
     private static readonly IReadOnlyList<
@@ -766,6 +767,10 @@ public static class ArtimationWorkflowActionCatalog
             action.ActionType != "browser.download" && action.Inputs.Any(input => input.Name == "selector")).ToArray())
             actions.Add(original with { Version = 2, Label = original.Label + " in Frame",
                 Inputs = original.Inputs.Concat([Text("frameSelector", false, 2000)]).ToArray() });
+        var capture = actions.Single(action => action.ActionType == "browser.screenshot" && action.Version == 2);
+        actions.Add(capture with { Version = 3, Label = "Capture Bounded Evidence Region",
+            Inputs = capture.Inputs.Where(input => input.Name != "selector").Concat([
+                Text("selector", true, 2000), Text("contextSelectors", true, 8192)]).ToArray() });
         return actions;
     }
 

@@ -146,8 +146,8 @@ function ActionInputField({ input, value, disabled, onChange, onValidityChange }
   const label = `${input.name}${input.required ? ' (required)' : ''}`
   if (input.valueType === 'boolean') return <TextField size="small" select label={label} disabled={disabled} value={value === undefined ? '' : String(value)}
     onChange={event => onChange(event.target.value === 'true')}><MenuItem value="true">True</MenuItem><MenuItem value="false">False</MenuItem></TextField>
-  return <TextField size="small" label={label} disabled={disabled} type={input.valueType === 'integer' ? 'number' : 'text'}
-    value={current?.text ?? serialized} error={Boolean(current?.invalid)} helperText={current?.invalid ? 'Enter valid JSON.' : input.name === 'frameSelector' ? 'Optional CSS selector for one visible iframe on approved hosts. Leave blank for the main page.' : input.valueType}
+  return <TextField size="small" label={label} disabled={disabled} multiline={input.name === 'contextSelectors'} minRows={input.name === 'contextSelectors' ? 3 : undefined} type={input.valueType === 'integer' ? 'number' : 'text'}
+    value={current?.text ?? serialized} error={Boolean(current?.invalid)} helperText={current?.invalid ? 'Enter valid JSON.' : input.name === 'frameSelector' ? 'Optional CSS selector for one visible iframe on approved hosts. Leave blank for the main page.' : input.name === 'contextSelectors' ? 'One to four unique visible context selectors, one per line. All anchors must fit in the viewport.' : input.valueType}
     slotProps={{ formHelperText: { sx: { '&.Mui-disabled': { color: 'text.secondary' } } }, htmlInput: { maxLength: input.maximumLength ?? undefined, min: input.minimumInteger ?? undefined, max: input.maximumInteger ?? undefined } }}
     onChange={event => {
       const text = event.target.value

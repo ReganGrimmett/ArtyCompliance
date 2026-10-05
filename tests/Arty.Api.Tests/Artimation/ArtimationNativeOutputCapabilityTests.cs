@@ -43,10 +43,11 @@ public sealed class ArtimationNativeOutputCapabilityTests
         Assert.Equal(new byte[] { 1, 2, 3 }, f.Bytes); // caller-owned capture is preserved
     }
 
-    [Fact]
-    public async Task Scoped_part_put_has_actual_bytes_without_API_identity_and_returns_only_receipt_metadata()
+    [Theory]
+    [InlineData(1)][InlineData(2)][InlineData(3)]
+    public async Task Scoped_part_put_has_actual_bytes_without_API_identity_and_returns_only_receipt_metadata(int version)
     {
-        using var f = new Fixture("none");
+        using var f = new Fixture("none", version);
         var result = await f.RunAsync();
         Assert.Equal(1, f.Storage.Calls); Assert.Equal(1, f.Api.RecordCalls); Assert.Equal(1, f.Api.CompleteCalls);
         Assert.Null(result.CapturedOutputs); Assert.Null(result.DownloadCapture);
@@ -75,14 +76,14 @@ public sealed class ArtimationNativeOutputCapabilityTests
         public ArtimationRunnerClaimControl Lease;
         public ArtimationNativeActionRequest Request;
         public ArtimationNativeActionResult Result;
-        public Fixture(string change)
+        public Fixture(string change, int version = 1)
         {
             var target = Guid.NewGuid(); var runner = Guid.NewGuid(); var now = DateTime.UtcNow;
             var options = new ArtimationRunnerHostOptions("https://api.synthetic.invalid/", runner, "Web", "1.0.0", new string('a', 64), [target]);
             Lease = new(Guid.NewGuid(), target, Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), runner, 1, "Dispatching", "Dispatching",
                 Guid.NewGuid(), now.AddMinutes(1), ArtimationProtocol.CurrentVersion, options.ApplicationVersion, options.BuildSha256, 120, false);
             Request = new(Guid.NewGuid(), Guid.NewGuid(), Lease.ExecutionId, Lease.AttemptId, runner, target, target, null,
-                Guid.NewGuid(), Guid.NewGuid(), "browser.screenshot", 1, "{}", 120, now.AddMinutes(1), [], [], []);
+                Guid.NewGuid(), Guid.NewGuid(), "browser.screenshot", version, "{}", 120, now.AddMinutes(1), [], [], []);
             var hash = Convert.ToHexString(SHA256.HashData(Bytes)).ToLowerInvariant();
             Result = new(Request.InvocationId, Request.InvocationConcurrencyToken, true, "{\"file\":{\"fileName\":\"caller-name.exe\"}}", null, null,
                 CapturedOutputs: [new("file", Bytes, hash, now)]);

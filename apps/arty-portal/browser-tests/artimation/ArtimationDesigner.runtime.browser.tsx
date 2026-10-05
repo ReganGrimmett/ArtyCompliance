@@ -113,3 +113,18 @@ it('drags the exact version-two frame action and clears scope without changing t
   expect(graph().nodes.find(node => node.id === added.id)).not.toHaveProperty('frameSelector')
   expect(graph().nodes.find(node => node.id === 'legacy')).toEqual({ id: 'legacy', type: 'action', actionType: 'browser.wait', actionVersion: 1, selector: '#original' })
 })
+it('drags version-three bounded evidence capture and authors multiline context anchors', async () => {
+  const capture = { ...capabilities.actions[0], actionType: 'browser.screenshot', version: 3, label: 'Capture Bounded Evidence Region',
+    inputs: [capabilities.actions[0].inputs[0], { name: 'contextSelectors', valueType: 'string', required: true, maximumLength: 8192, minimumInteger: null, maximumInteger: null }] }
+  transport.get.mockResolvedValue({ data: { ...capabilities, actions: [capture] } })
+  await render({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'sequence', children: [] }] })
+  await act(async () => userEvent.dragAndDrop(page.getByRole('button', { name: 'Capture Bounded Evidence Region', exact: true }), page.getByRole('region', { name: 'Workflow canvas' })))
+  await expect.poll(() => graph().nodes.length).toBe(2)
+  const added = graph().nodes.find(node => node.type === 'action')!
+  expect(added.actionVersion).toBe(3)
+  await act(async () => userEvent.click(page.getByRole('button', { name: added.id, exact: true })))
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'selector (required)', exact: true }), '#mfa'))
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'contextSelectors (required)', exact: true }), '#brand\n#policy\n#grant'))
+  expect(graph().nodes.find(node => node.id === added.id)?.contextSelectors).toBe('#brand\n#policy\n#grant')
+  await expect.element(page.getByText('One to four unique visible context selectors, one per line. All anchors must fit in the viewport.')).toBeVisible()
+})

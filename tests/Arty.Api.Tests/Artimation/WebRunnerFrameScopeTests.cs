@@ -74,6 +74,15 @@ public sealed class WebRunnerFrameScopeTests
         var result = await f.Session.ExecuteAsync(Request("browser.assert-text", new { frameSelector = "iframe#scope", selector = "#proof", text = "Require MFA" }) with { ActionVersion = version });
         Assert.False(result.Succeeded); Assert.Null(result.CapturedOutputs);
     }
+    [Theory]
+    [InlineData("valid")][InlineData("foreign-origin")][InlineData("password-frame")]
+    public async Task Bounded_capture_reuses_exact_frame_and_authentication_authority(string cause)
+    {
+        await using var f = await Fixture.CreateAsync(cause);
+        var result = await f.Session.ExecuteAsync(Request("browser.screenshot", new { frameSelector = "iframe#scope", selector = "#mfa", contextSelectors = "#proof" }) with { ActionVersion = 3 });
+        Assert.Equal(cause == "valid", result.Succeeded);
+        if (cause == "valid") Assert.NotEmpty(Assert.Single(result.CapturedOutputs!).Content); else Assert.Null(result.CapturedOutputs);
+    }
     private static ArtimationNativeActionRequest Request(string action, object inputs) => new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(),
         Guid.NewGuid(), Guid.NewGuid(), null, Guid.NewGuid(), Guid.NewGuid(), action, 2, JsonSerializer.Serialize(inputs), 10,
         DateTime.UtcNow.AddSeconds(15), ["portal.example.test", "frame.example.test"], [], []);

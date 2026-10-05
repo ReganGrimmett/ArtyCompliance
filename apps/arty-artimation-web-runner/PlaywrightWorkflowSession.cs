@@ -106,8 +106,8 @@ public sealed class PlaywrightWorkflowSession
             request.ActorOrganizationId == Guid.Empty ||
             request.ArtimationDefinitionId == Guid.Empty ||
             !ArtimationNativePurposeRules.IsValid(request) ||
-            (request.ActionVersion != 1 && !(request.ActionVersion == 2 &&
-                ArtimationWorkflowActionCatalog.TryGet(request.ActionType, 2, out var frameAction) &&
+            (request.ActionVersion != 1 && !(request.ActionVersion is 2 or 3 &&
+                ArtimationWorkflowActionCatalog.TryGet(request.ActionType, request.ActionVersion, out var frameAction) &&
                 frameAction!.Inputs.Any(input => input.Name == "frameSelector"))) ||
             request.NotAfterUtc.Kind !=
                 DateTimeKind.Utc)
@@ -259,6 +259,8 @@ public sealed class PlaywrightWorkflowSession
                 (!ArtimationWorkflowActionCatalog.TryGet(request.ActionType, request.ActionVersion, out var frameContract) ||
                  !frameContract!.Inputs.Any(input => input.Name == "frameSelector")))
                 throw new WebRunnerValidationException("Frame targeting requires the governed version-two selector contract.");
+            if (ArtimationWorkflowActionCatalog.TryGet(request.ActionType, request.ActionVersion, out var captureContract))
+                WebRunnerBoundedCaptureRules.ValidatePublication(captureContract!, scopedInputs.RootElement);
             if (request.ActionType == WebMicrosoftAuthenticationRules.ActionType)
             {
                 using var authInputs=JsonDocument.Parse(request.InputsJson);
@@ -357,6 +359,11 @@ public sealed class PlaywrightWorkflowSession
         {
             return Failure(request, WebRunnerFailureCodes.OutputValidationFailed,
                 "Governed download capture failed its admitted file, network or evidence contract.");
+        }
+        catch (ArtimationValidationException)
+        {
+            return Failure(request, WebRunnerFailureCodes.OutputValidationFailed,
+                "Browser capture inputs are outside the governed bounded-region contract.");
         }
         catch (WebRunnerOutputValidationException)
         {

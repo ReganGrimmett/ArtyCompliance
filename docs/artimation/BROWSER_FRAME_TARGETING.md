@@ -35,3 +35,20 @@ Native and compiler fixtures verify the framed selector contracts. Production
 MFA collection additionally requires the real portal, an approved native
 release, genuine human authentication and verified evidence/Assessment
 materialization. Diagnostic browser inspection images are not Artifact evidence.
+## Bounded context capture
+
+`browser.screenshot@3` adds the literal `contextSelectors` field: one to four
+unique selectors separated by newlines, alongside the required primary
+`selector`. Each anchor must resolve to exactly one visible element in the
+selected admitted frame and lie fully within the current viewport. The native
+runner captures their smallest enclosing rectangle as private PNG bytes. No
+authored coordinates, JavaScript, DOM text, credentials or screenshot bytes
+enter action metadata. `fullPage` must be absent or false. Authentication-screen
+protection covers every page and frame and is rechecked immediately before
+capture. Versions one and two reject the new field and preserve their original
+capture semantics; unknown versions cannot gain this capability.
+
+For the Conditional Access evidence workflow, the primary is the checked MFA
+control. Visible Microsoft branding, the exact Require MFA policy heading and
+the Grant heading provide context. Any missing/hidden/duplicate/offscreen
+anchor fails the capture rather than producing ambiguous or whole-page evidence.

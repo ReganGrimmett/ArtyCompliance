@@ -140,7 +140,8 @@ public sealed class ArtimationSchedulingModelTests
         Assert.Equal(model.Budget.ExecutionContractFingerprint, runtime.ExecutionContractFingerprint);
         Assert.True(ArtimationWorkflowActionCatalog.HasCanonicalEvidenceManifestAdapter("browser.screenshot", 2));
         Assert.True(ArtimationWorkflowActionCatalog.HasCanonicalEvidenceManifestAdapter("browser.extract-table", 2));
-        Assert.False(ArtimationWorkflowActionCatalog.HasCanonicalEvidenceManifestAdapter("browser.screenshot", 3));
+        Assert.True(ArtimationWorkflowActionCatalog.HasCanonicalEvidenceManifestAdapter("browser.screenshot", 3));
+        Assert.False(ArtimationWorkflowActionCatalog.HasCanonicalEvidenceManifestAdapter("browser.screenshot", 4));
         Assert.False(ArtimationWorkflowActionCatalog.HasCanonicalEvidenceManifestAdapter("browser.future-capture", 1));
     }
 

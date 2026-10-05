@@ -17,6 +17,26 @@ internal static class PlaywrightEvidenceCapture
         var fullPage = Flag(inputs, "fullPage", false);
         var selector = inputs.TryGetProperty("selector", out var value) ? Text(value, 2000) : null;
         if (frame is not null && frame != page.MainFrame && selector is null || selector is not null && fullPage) throw new WebRunnerOutputValidationException();
+        if (inputs.TryGetProperty("contextSelectors", out var contexts))
+        {
+            if (selector is null || fullPage || contexts.ValueKind != JsonValueKind.String) throw new WebRunnerOutputValidationException();
+            var selectors = WebRunnerBoundedCaptureRules.Parse(contexts.GetString()!, selector).Prepend(selector);
+            var boxes = new List<(float X, float Y, float Width, float Height)>();
+            foreach (var anchor in selectors)
+            {
+                var locator = await UniqueVisibleAsync(frame ?? page.MainFrame, anchor, ct);
+                var box = await locator.BoundingBoxAsync().WaitAsync(ct) ?? throw new WebRunnerOutputValidationException();
+                boxes.Add((box.X, box.Y, box.Width, box.Height));
+            }
+            var viewport = await page.EvaluateAsync<int[]>("()=>[innerWidth,innerHeight]").WaitAsync(ct);
+            if (boxes.Any(box => box.Width <= 0 || box.Height <= 0 || box.X < 0 || box.Y < 0 ||
+                box.X + box.Width > viewport[0] || box.Y + box.Height > viewport[1])) throw new WebRunnerOutputValidationException();
+            var x = MathF.Floor(boxes.Min(box => box.X)); var y = MathF.Floor(boxes.Min(box => box.Y));
+            var right = MathF.Ceiling(boxes.Max(box => box.X + box.Width)); var bottom = MathF.Ceiling(boxes.Max(box => box.Y + box.Height));
+            await RequireEvidencePageAsync(page, ct);
+            return await page.ScreenshotAsync(new() { Type = ScreenshotType.Png,
+                Clip = new() { X = x, Y = y, Width = right - x, Height = bottom - y } }).WaitAsync(ct);
+        }
         if (selector is null) return await page.ScreenshotAsync(new() { Type = ScreenshotType.Png, FullPage = fullPage }).WaitAsync(ct);
         var region = await UniqueVisibleAsync(frame ?? page.MainFrame, selector, ct);
         return await region.ScreenshotAsync(new() { Type = ScreenshotType.Png }).WaitAsync(ct);
