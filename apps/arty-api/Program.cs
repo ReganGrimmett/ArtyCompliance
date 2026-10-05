@@ -118,22 +118,6 @@ builder.Services.AddScoped<
     Arty.Application.Calendar.IReminderService,
     Arty.Application.Calendar.ReminderService>();
 
-
-builder.Services.AddScoped<
-    Arty.Application.Artimation.IArtimationWorkspaceReadService,
-    Arty.Application.Artimation.ArtimationWorkspaceReadService>();
-
-
-builder.Services.AddScoped<
-    Arty.Application.Artimation.IAssessmentArtimationService,
-    Arty.Application.Artimation.AssessmentArtimationService>();
-
-
-builder.Services.AddScoped<
-    Arty.Application.Artimation.IArtimationAutomationService,
-    Arty.Application.Artimation.ArtimationAutomationService>();
-
-
 builder.Services.AddOpenApi();
 
 
@@ -2497,6 +2481,7 @@ Arty.Api.Endpoints.ArtimationHumanReviewEndpoints
 Arty.Api.Endpoints.ArtimationScriptEndpoints
     .MapArtimationScriptEndpoints(app);
 app.MapArtimationRecipeEndpoints();
+app.MapArtimationTargetWorkspaceEndpoints();
 app.MapArtimationRecorderEndpoints();
 app.MapArtimationReferenceImageEndpoints();
 app.MapArtimationConnectionEndpoints();

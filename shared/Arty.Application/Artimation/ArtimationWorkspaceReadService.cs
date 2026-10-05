@@ -1,66 +1,12 @@
 using Arty.Application.Artimation.Contracts;
 
-
 namespace Arty.Application.Artimation;
 
-
-public sealed class ArtimationWorkspaceReadService :
-    IArtimationWorkspaceReadService
+// Retired placeholder facade. Canonical Organization-scoped APIs serve persisted data.
+public sealed class ArtimationWorkspaceReadService : IArtimationWorkspaceReadService
 {
-
-
-    public Task<IReadOnlyList<ArtimationRunnerReadModel>> GetRunnersAsync(
-        CancellationToken cancellationToken)
-    {
-
-        IReadOnlyList<ArtimationRunnerReadModel> result =
-            Array.Empty<ArtimationRunnerReadModel>();
-
-
-        return Task.FromResult(result);
-
-    }
-
-
-
-    public Task<IReadOnlyList<ArtimationExecutionReadModel>> GetExecutionsAsync(
-        Guid assessmentId,
-        CancellationToken cancellationToken)
-    {
-
-        IReadOnlyList<ArtimationExecutionReadModel> result =
-            Array.Empty<ArtimationExecutionReadModel>();
-
-
-        return Task.FromResult(result);
-
-    }
-
-
-
-    public Task<ArtimationCaptureActivityReadModel> GetCaptureActivityAsync(
-        Guid executionId,
-        CancellationToken cancellationToken)
-    {
-
-        return Task.FromResult(
-            new ArtimationCaptureActivityReadModel
-            {
-
-                ExecutionId =
-                    executionId,
-
-                CapturedArtifacts =
-                    0,
-
-                CapturedScreenshots =
-                    0,
-
-                GeneratedAtUtc =
-                    DateTime.UtcNow
-
-            });
-
-    }
-
+    public Task<IReadOnlyList<ArtimationRunnerReadModel>> GetRunnersAsync(CancellationToken cancellationToken) => throw Unavailable();
+    public Task<IReadOnlyList<ArtimationExecutionReadModel>> GetExecutionsAsync(Guid assessmentId,CancellationToken cancellationToken) => throw Unavailable();
+    public Task<ArtimationCaptureActivityReadModel> GetCaptureActivityAsync(Guid executionId,CancellationToken cancellationToken) => throw Unavailable();
+    private static NotSupportedException Unavailable() => new("Use canonical Organization-scoped Artimation workspace APIs.");
 }

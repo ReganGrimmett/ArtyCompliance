@@ -1,62 +1,13 @@
 using Arty.Application.Artimation;
-using Xunit;
 
 namespace Arty.Application.Tests.Artimation;
 
-
 public sealed class ArtimationWorkspaceReadServiceTests
 {
-
     [Fact]
-    public async Task Returns_runner_collection()
-    {
-        var service =
-            new ArtimationWorkspaceReadService();
-
-        var result =
-            await service.GetRunnersAsync(
-                CancellationToken.None);
-
-        Assert.NotNull(result);
-    }
-
-
+    public async Task Retired_runner_inventory_fails_closed()=>await Assert.ThrowsAsync<NotSupportedException>(()=>new ArtimationWorkspaceReadService().GetRunnersAsync(CancellationToken.None));
     [Fact]
-    public async Task Returns_execution_collection_for_assessment()
-    {
-        var service =
-            new ArtimationWorkspaceReadService();
-
-        var result =
-            await service.GetExecutionsAsync(
-                Guid.NewGuid(),
-                CancellationToken.None);
-
-        Assert.NotNull(result);
-    }
-
-
+    public async Task Retired_execution_inventory_fails_closed()=>await Assert.ThrowsAsync<NotSupportedException>(()=>new ArtimationWorkspaceReadService().GetExecutionsAsync(Guid.NewGuid(),CancellationToken.None));
     [Fact]
-    public async Task Returns_capture_activity_for_execution()
-    {
-        var service =
-            new ArtimationWorkspaceReadService();
-
-        var executionId =
-            Guid.NewGuid();
-
-        var result =
-            await service.GetCaptureActivityAsync(
-                executionId,
-                CancellationToken.None);
-
-        Assert.Equal(
-            executionId,
-            result.ExecutionId);
-
-        Assert.NotEqual(
-            default,
-            result.GeneratedAtUtc);
-    }
-
+    public async Task Retired_capture_counts_fail_closed()=>await Assert.ThrowsAsync<NotSupportedException>(()=>new ArtimationWorkspaceReadService().GetCaptureActivityAsync(Guid.NewGuid(),CancellationToken.None));
 }

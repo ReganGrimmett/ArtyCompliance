@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Arty.Api.Controllers;
 
 
-[ApiController]
+[NonController]
 [Authorize]
 [Route("api/organizations/{organizationId:guid}/artimation/automations")]
 public sealed class ArtimationAutomationController :

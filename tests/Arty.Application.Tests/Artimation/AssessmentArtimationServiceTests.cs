@@ -1,33 +1,9 @@
 using Arty.Application.Artimation;
-using Xunit;
 
 namespace Arty.Application.Tests.Artimation;
 
-
 public sealed class AssessmentArtimationServiceTests
 {
-
     [Fact]
-    public async Task Returns_summary_for_requested_assessment()
-    {
-        var service =
-            new AssessmentArtimationService();
-
-        var assessmentId =
-            Guid.NewGuid();
-
-        var result =
-            await service.GetSummaryAsync(
-                assessmentId,
-                CancellationToken.None);
-
-        Assert.Equal(
-            assessmentId,
-            result.AssessmentId);
-
-        Assert.NotEqual(
-            default,
-            result.GeneratedAtUtc);
-    }
-
+    public async Task Retired_summary_cannot_return_placeholder_counts()=>await Assert.ThrowsAsync<NotSupportedException>(()=>new AssessmentArtimationService().GetSummaryAsync(Guid.NewGuid(),CancellationToken.None));
 }
