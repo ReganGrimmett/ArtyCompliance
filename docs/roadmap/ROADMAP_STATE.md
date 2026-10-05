@@ -77,6 +77,17 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After the complete Conditional Access MFA / Assessment Collection side-quest acceptance passes, checkpoint and resume the exact unfinished Step 241 objective without a separate confirmation stop. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Bounded Native Evidence Capture Batch — 5 October 2026
+
+Step241K/F side quest — visible context anchors for bounded native evidence — VALIDATED AND PUSHED. Functional commit: 409ae83e643ecc0ee9a715436059278d4a25fd37, verified identical to origin/feature/tenant-foundation. Genuine Conditional Access MFA evidence, exact Assessment propagation and remaining side-quest acceptance remain open. J/K/L and M are not complete.
+
+The real Entra policy editor separates the exact policy heading and Grant/MFA checkbox into adjacent panels. The version-three screenshot action captures the smallest enclosing rectangle of one primary and one to four unique visible context anchors. Literal selector limits, distinct fields, viewport bounds, original frame/host authority, authentication-screen guards and canonical private PNG integrity remain server/native governed. Original screenshot versions reject the new context field and preserve their contracts. The Artifact Step Inspector exposes multiline context selectors, and physical Chromium drag/drop preserves the exact version.
+
+Validation: 285 directly related API/native/session/output-integrity checks, 98 affected compiler/scheduler/publication checks and seven actual Chromium designer checks passed. Frontend types, affected lint, portal production bundle and native release publish passed. Narrow compilation and test-fixture/version-expectation repairs were followed by affected validation only. No model or migration changed, and no new PostgreSQL/full M gate result is claimed.
+
+The existing signed-in deployment GUI reviewed and installed the bounded-capture Web package, resumed the original deployment and passed fresh authenticated Web/Windows heartbeat plus actual managed-storage upload/download verification, persisted after reload with clean settled console/network. The existing Microsoft browser Connection now has explicitly validated/published schema-two version two while preserving version one. Identities, certificates, original packages and historical evidence remain intact.
+
+Unrelated interrupted M files remain preserved and uncommitted; operational state and diagnostic outputs remain ignored. Exact next objective: save/recover/validate the existing Artifact's governed Require MFA Recipe, perform native human Microsoft authentication, establish genuine bounded screenshot evidence and exact Assessment propagation, finish builder and single/bulk/all collection acceptance, then continue the exact Step241 mission through M. Do not begin Step242.
 ## Latest Governed Browser Frame Batch — 5 October 2026
 
 Step241K/F side quest — explicit framed browser actions and Microsoft directory proof — VALIDATED AND PUSHED. Functional commit: e4eb966466673fec087d95eb293132bdd447627a, verified identical to origin/feature/tenant-foundation. Genuine MFA evidence and Assessment acceptance remain open; J/K/L and M are not complete.
