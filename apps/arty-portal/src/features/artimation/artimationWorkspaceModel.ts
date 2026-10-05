@@ -3,7 +3,7 @@ import type { ArtySessionValue, ArtySecurityContext } from '../../auth/ArtySessi
 
 export const artimationRoot = '/compliance/artimation'
 export const artimationReadPermissions = [P.artimationAutomationView, P.artimationScriptView,
-  P.artimationRunsView, P.artimationEvidenceView, P.artimationAuditView, P.artimationRunnerAdmin]
+  P.artimationConnectionView, P.artimationScheduleManage, P.artimationRunsView, P.artimationEvidenceView, P.artimationAuditView, P.artimationRunnerAdmin]
 export function canEnterArtimation(permissions: readonly string[] | null | undefined) {
   return hasAnyPermission(permissions, artimationReadPermissions)
 }

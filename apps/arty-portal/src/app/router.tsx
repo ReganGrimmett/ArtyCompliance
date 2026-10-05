@@ -1,3 +1,4 @@
+import ArtimationConnectionsPage, { ArtimationConnectionDetailPage } from '../features/artimation/ArtimationConnectionsPage'
 import ArtimationRecorderPage from '../features/artimation/ArtimationRecorderPage'
 import ArtimationAutomationDrafts from '../features/artimation/ArtimationAutomationDrafts'
 import ArtimationAutomationDraftDetail from '../features/artimation/ArtimationAutomationDraftDetail'
@@ -608,6 +609,8 @@ export const router =
             { path: 'recipes', element: <ArtimationRecipeInventory /> },
             { path: 'recipes/:recipeId', element: <ArtimationRecipeDetailPage /> },
             { path: 'recipes/:recipeId/recording', element: <ArtimationRecorderPage /> },
+            { path: 'connections', element: <ArtimationConnectionsPage /> },
+            { path: 'connections/:connectionId', element: <ArtimationConnectionDetailPage /> },
             { path: 'scripts', element: <ArtimationScriptLibrary /> },
             { path: 'scripts/:scriptId', element: <ArtimationScriptDetailPage /> },
           ],

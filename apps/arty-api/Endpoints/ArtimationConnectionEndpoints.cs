@@ -41,6 +41,16 @@ public static class ArtimationConnectionEndpoints
         var group = app.MapGroup("/api/organizations/{organizationId:guid}/artimation/connections")
             .EnforceTargetOrganizationBoundary();
         group.MapGet("", ListAsync).RequirePermission(P.Connection.View);
+        group.MapGet("/capabilities", (Guid organizationId, TenantDbContextResolver resolver,
+            ICurrentSecurityContext security, CancellationToken ct) =>
+            WithTenantAsync(organizationId, [P.Connection.View], resolver, security, ct, (_, _) =>
+                Task.FromResult<object>(new {
+                    TargetOrganizationId = organizationId,
+                    CloudEnvironments = Arty.Application.Technologies.TechnologyCloudEnvironments.All.Order().ToArray(),
+                    PublicAuthenticationMode = ArtimationAuthenticationModes.None,
+                    Statuses = new[] { ArtimationConnectionStatuses.Draft, ArtimationConnectionStatuses.Active,
+                        ArtimationConnectionStatuses.Disabled, ArtimationConnectionStatuses.Retired }
+                }))).RequirePermission(P.Connection.View);
         group.MapGet("/sources", SourcesAsync).RequirePermission(P.Connection.View);
         group.MapPost("/{connectionId:guid}/validate-source", ValidateSourceAsync).RequirePermission(P.Connection.Validate);
         group.MapPost("/{connectionId:guid}/versions/from-source", PublishFromSourceAsync)

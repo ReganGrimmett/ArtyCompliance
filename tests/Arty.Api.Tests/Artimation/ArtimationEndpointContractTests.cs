@@ -73,6 +73,16 @@ public sealed class ArtimationEndpointContractTests
             "/api/organizations/{organizationId:guid}/artimation/evidence/jobs/{jobId:guid}",
             ArtyPermissions.Artimation.Evidence.View);
     }
+    [Fact]
+    public async Task Connection_capabilities_require_scoped_view_permission_and_reject_anonymous_requests()
+    {
+        AssertProtected("GET", "/api/organizations/{organizationId:guid}/artimation/connections/capabilities",
+            ArtyPermissions.Artimation.Connection.View);
+        using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+        var result = await client.GetAsync($"/api/organizations/{Guid.NewGuid()}/artimation/connections/capabilities");
+        Assert.Equal(System.Net.HttpStatusCode.Unauthorized, result.StatusCode);
+    }
     private static void AssertProtected(
         string method,
         string route,

@@ -285,6 +285,12 @@ export const artyPermissions = {
     'artimation.audit.export',
 
   artimationConnectionView: 'artimation.connection.view',
+  artimationConnectionCreate: 'artimation.connection.create',
+  artimationConnectionValidate: 'artimation.connection.validate',
+  artimationConnectionPublish: 'artimation.connection.publish',
+  artimationConnectionActivate: 'artimation.connection.activate',
+  artimationConnectionDisable: 'artimation.connection.disable',
+  artimationConnectionRetire: 'artimation.connection.retire',
 
   artimationRunnerAdmin:
     'artimation.runner.admin',
