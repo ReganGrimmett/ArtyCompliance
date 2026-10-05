@@ -2514,6 +2514,7 @@ app.MapArtimationReferenceImageEndpoints();
 app.MapArtimationConnectionEndpoints();
 app.MapArtimationRunScheduleEndpoints();
 app.MapArtimationRunBatchEndpoints();
+app.MapAssessmentArtimationCollectionEndpoints();
 app.MapArtimationCalendarEndpoints();
 app.MapArtimationRunnerEnrollmentEndpoints();
 app.MapArtimationInfrastructureEndpoints();

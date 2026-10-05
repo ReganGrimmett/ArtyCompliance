@@ -9,7 +9,11 @@ public sealed record AdmitManualArtimationRunCommand(
     Guid ConnectionId, Guid ConnectionVersionId, Guid? AssessmentId,
     string IdempotencyKey, int? MaxAttempts = null, int? RetryBaseDelaySeconds = null,
     int? TimeoutSeconds = null, string InitialVariablesJson = "{}",
-    ArtimationSchedulingLimits? SchedulingLimits = null);
+    ArtimationSchedulingLimits? SchedulingLimits = null)
+{
+    internal Guid? SelectionArtifactId { get; init; }
+    internal Guid? SelectionConfigurationToken { get; init; }
+}
 
 public sealed record RetryArtimationRunCommand(Guid ParentJobId, Guid ExpectedConcurrencyToken, string IdempotencyKey);
 public sealed record RerunArtimationRunCommand(Guid ParentJobId, Guid ExpectedConcurrencyToken, string IdempotencyKey);

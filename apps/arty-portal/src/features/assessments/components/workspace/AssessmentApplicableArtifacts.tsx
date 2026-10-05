@@ -1,3 +1,4 @@
+import AssessmentArtimationCollectAction from '../../../artimation/AssessmentArtimationCollectAction'
 import { useCallback, useState } from 'react'
 import { Alert, Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
@@ -56,7 +57,7 @@ function Inventory({ organizationId, assessmentId, associatedIds, onAssociated }
      <TableCell>{item.objectiveMappingCount ?? 0}</TableCell>
      <TableCell><Chip size="small" variant="outlined" label={associatedIds.includes(item.artifactId) ? 'Associated' : 'Not associated'}/></TableCell>
      <TableCell>{item.currentFinalizedVersionId ? 'Finalized evidence available' : item.currentVersionId ? 'Evidence awaiting review' : 'Not collected'}</TableCell>
-     <TableCell>{canLink && !associatedIds.includes(item.artifactId) && <Button onClick={()=>setSelected(item)} disabled={mutation.busy} aria-label={`Associate ${item.name}`}>Associate Artifact</Button>}{session.context!.permissions.includes(P.artimationAutomationView) && <Button component={Link} to={`/artifacts/${encodeURIComponent(item.artifactId)}?tab=automation`}>Configure automation</Button>}</TableCell>
+     <TableCell>{item.collectionMethod === 'Automatic' && <AssessmentArtimationCollectAction assessmentId={assessmentId} organizationId={organizationId} artifactId={item.artifactId}/>} {canLink && !associatedIds.includes(item.artifactId) && <Button onClick={()=>setSelected(item)} disabled={mutation.busy} aria-label={`Associate ${item.name}`}>Associate Artifact</Button>}{session.context!.permissions.includes(P.artimationAutomationView) && <Button component={Link} to={`/artifacts/${encodeURIComponent(item.artifactId)}?tab=automation`}>Configure automation</Button>}</TableCell>
     </TableRow>)}</TableBody>
    </Table></TableContainer>}
    <Stack direction="row" spacing={1} sx={{alignItems:'center',flexWrap:'wrap'}}><Button disabled={page===1 || read.loading} onClick={()=>setPage(p=>p-1)}>Previous applicable Artifacts</Button><Typography>Page {page}</Typography><Button disabled={!read.data || page*25>=read.data.totalCount || read.loading} onClick={()=>setPage(p=>p+1)}>Next applicable Artifacts</Button><Button onClick={read.reload}>Refresh applicable Artifacts</Button></Stack>

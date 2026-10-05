@@ -123,6 +123,7 @@ public sealed partial class ArtimationRunAdmissionService(
         else
             ArtimationRunAdmissionAuthority.RequireContinuation(current, target, command.AssessmentId,
                 parent.OperationKind, RequiresScript(plan));
+        await EnsureSelectionRequirementAsync(db, target, command, artifact, recipe, actor, cancellationToken);
         await RequireAssessmentAsync(db, command.AssessmentId, artifact, recipe, cancellationToken);
         ArtimationJobPolicy policy;
         try { policy = ArtimationOrchestrationRules.NormalizePolicy(recipe.RunnerType,

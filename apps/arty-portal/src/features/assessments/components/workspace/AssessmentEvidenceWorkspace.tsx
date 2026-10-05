@@ -1,5 +1,5 @@
 import AssessmentApplicableArtifacts from './AssessmentApplicableArtifacts'
-import ArtimationCollectAction from '../../../artimation/ArtimationCollectAction'
+import AssessmentArtimationCollectAction from '../../../artimation/AssessmentArtimationCollectAction'
 import {
   useEffect,
   useMemo,
@@ -1261,7 +1261,7 @@ export default function AssessmentEvidenceWorkspace({
           </Typography>
         </Box>
 
-        <ArtimationCollectAction assessmentId={assessmentId} expectedTargetOrganizationId={organizationId} label="Collect Now" />
+        <AssessmentArtimationCollectAction assessmentId={assessmentId} organizationId={organizationId} />
 
         <Button
           variant="contained"
