@@ -156,6 +156,7 @@ function AppLayoutContent() {
   const settingsCatalog = useWorkspaceSettingsCatalog()
   const navigate = useNavigate()
   const location = useLocation()
+  const artifactDetail = /^\/artifacts\/[^/]+$/.test(location.pathname)
   const theme = useTheme()
 
   const mobile =
@@ -819,9 +820,9 @@ function AppLayoutContent() {
           flex: 1,
           minWidth: 0,
           pt: {
-            xs: '68px',
-            md: '72px',
-            xl: '78px',
+            xs: artifactDetail ? '57px' : '68px',
+            md: artifactDetail ? '61px' : '72px',
+            xl: artifactDetail ? '65px' : '78px',
           },
         }}
       >
@@ -837,6 +838,7 @@ function AppLayoutContent() {
               lg: 3,
               xl: 3.5,
             },
+            ...(artifactDetail ? { py: { xs: 2, sm: 1.5 } } : {}),
           }}
         >
           <ComplianceOperationsWorkspaceChrome key={workspaceSessionKey ?? 'no-workspace'}>

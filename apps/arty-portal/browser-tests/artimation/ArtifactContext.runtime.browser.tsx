@@ -33,6 +33,7 @@ beforeEach(() => {
     if (url.endsWith('/recipes')) return { data: { items: [{ state: { id: recipeId, key: 'owned', status: 'Draft' }, name: 'Owned Recipe' }], totalCount: 1, skip: 0, take: 25 } }
     if (url.endsWith(`/recipes/${recipeId}`)) return { data: { recipe: { name: 'Owned Recipe', state: { id: recipeId, key: 'owned', ownerOrganizationId: target, sourceType: 'Organization', status: 'Draft', concurrencyToken: 'recipe-token' } }, draft: { name: 'Owned Recipe', description: 'Collection goal', runnerType: 'Web', serviceType: 'browser.test', schemaVersion: 2, recipeJson: '{"graphVersion":2,"entryNodeId":"root","nodes":[{"id":"root","type":"sequence","children":[]}]}', supportedCloudEnvironments: ['Commercial'], destinationHosts: ['example.com'] } } }
     if (url.endsWith('/capabilities')) return { data: { schemaVersion: 2, maximumNodes: 10, failureBehaviors: ['Stop'], nodes: [{ type: 'sequence', ports: [{ name: 'children', kind: 'list' }] }], actions: [], runnerTypes: ['Web'], valueTypes: ['string'] } }
+    if (url.endsWith('/schedules')) return { data: { artifactId, items: [], totalCount: 0, skip: 0, take: 25 } }
     if (url.endsWith('/test-runs')) return { data: [] }
     throw new Error(`Unexpected test request: ${url}`)
   })
@@ -109,7 +110,10 @@ it('recovers an exact published Recipe in the Artifact review without replacing 
   await expect.element(page.getByText('Automation: Preserved published workflow', { exact: true })).toBeVisible()
   await expect.element(page.getByRole('button', { name: 'Create Working Draft', exact: true })).toBeVisible()
   await expect.element(page.getByRole('button', { name: 'Publish saved Recipe', exact: true })).toBeDisabled()
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Activate Automation', exact: true })))
   await expect.element(page.getByRole('combobox', { name: 'Published Recipe version' })).toBeEnabled()
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Close activation review', exact: true })))
+  await act(async () => new Promise<void>(resolve => window.setTimeout(resolve, 250)))
   await act(async () => userEvent.click(page.getByText('Details', { exact: true })))
   await expect.element(page.getByRole('textbox', { name: 'Automation Name' })).toHaveValue('Preserved published workflow')
   expect(transport.post).not.toHaveBeenCalled(); expect(transport.put.mock.calls.every(call => call[0].endsWith('/automation-ui'))).toBe(true)

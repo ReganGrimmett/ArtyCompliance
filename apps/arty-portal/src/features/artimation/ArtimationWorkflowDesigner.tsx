@@ -4,7 +4,7 @@ import CodeRoundedIcon from '@mui/icons-material/CodeRounded'
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
 import ArtimationGraphConnections from './ArtimationGraphConnections'
 import { useState, useRef } from 'react'
-import { Alert, Box, Button, Card, CardContent, Chip, Divider, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, Card, CardContent, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import { useArtySession } from '../../auth/ArtySessionContext'
 import { apiClient } from '../../services/api/client'
 import { authoringPath } from '../../services/api/artimationAuthoring'
@@ -13,14 +13,14 @@ import { AuthoringReadState } from './ArtimationAuthoringShared'
 import { addGraphAction, connectGraphNodes, parseWorkflowGraph, removeGraphNode, reorderGraphSequence,
   type AuthoringCapabilities, type ActionInput, type GraphNode, type WorkflowGraph } from './artimationGraphModel'
 const paletteLoader = async (target: string, signal: AbortSignal) => (await apiClient.get<AuthoringCapabilities>(`${authoringPath(target, 'recipes')}/capabilities`, { signal })).data
-export default function ArtimationWorkflowDesigner({ text, onChange, runnerType, serviceType, editable, onValidityChange, compact = false, onTestStep }: {
-  text: string; onChange: (text: string) => void; runnerType: string; serviceType: string; editable: boolean; onValidityChange?: (valid: boolean) => void; compact?: boolean; onTestStep?: (id: string) => void
+export default function ArtimationWorkflowDesigner({ text, onChange, runnerType, serviceType, editable, onValidityChange, compact = false, onTestStep, onSaveStep, saving = false }: {
+  text: string; onChange: (text: string) => void; runnerType: string; serviceType: string; editable: boolean; onValidityChange?: (valid: boolean) => void; compact?: boolean; onTestStep?: (id: string) => void; onSaveStep?: () => Promise<boolean>; saving?: boolean
 }) {
   const session = useArtySession(); const read = useArtimationRead(paletteLoader, true)
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<string | null>(null); const [portName, setPortName] = useState('')
   const [target, setTarget] = useState(''); const [mapKey, setMapKey] = useState(''); const [error, setError] = useState<string | null>(null)
-  const invalidInputs = useRef(new Set<string>())
+  const invalidInputs = useRef(new Set<string>()); const [inputsValid, setInputsValid] = useState(true)
   const [advanced, setAdvanced] = useState(''); const [advancedBase, setAdvancedBase] = useState('')
   let graph: WorkflowGraph | null = null
   try { graph = parseWorkflowGraph(text) } catch { /* Preserve invalid/legacy source for the Advanced Editor. */ }
@@ -30,7 +30,7 @@ export default function ArtimationWorkflowDesigner({ text, onChange, runnerType,
     if (!editable) return
     try { const next = operation(); onChange(JSON.stringify(next, null, 2)); const updated = next.nodes.find(node => node.id === selected); if (updated) { setAdvanced(JSON.stringify(updated, null, 2)); setAdvancedBase(JSON.stringify(updated)) }; setError(null) } catch (failure) { setError(failure instanceof Error ? failure.message : 'The graph edit could not be applied.') }
   }
-  const choose = (node: GraphNode) => { invalidInputs.current.clear(); onValidityChange?.(true); setSelected(node.id); setAdvanced(JSON.stringify(node, null, 2)); setAdvancedBase(JSON.stringify(node)); setPortName(''); setError(null) }
+  const choose = (node: GraphNode) => { invalidInputs.current.clear(); setInputsValid(true); onValidityChange?.(true); setSelected(node.id); setAdvanced(JSON.stringify(node, null, 2)); setAdvancedBase(JSON.stringify(node)); setPortName(''); setError(null) }
   const advancedText = chosen && advancedBase !== JSON.stringify(chosen) ? JSON.stringify(chosen, null, 2) : advanced
   const ports = capabilities?.nodes.find(item => item.type === chosen?.type)?.ports ?? []
   const link = (destination: string) => {
@@ -52,10 +52,10 @@ export default function ArtimationWorkflowDesigner({ text, onChange, runnerType,
     {error && <Alert severity="error">{error}</Alert>}
     {!graph && <Alert severity="info">The current source is not a typed graph. Keep editing it in the Advanced Editor or initialize a new graph explicitly.</Alert>}
     {!graph && editable && capabilities && <Button onClick={() => onChange(JSON.stringify({ graphVersion: capabilities.schemaVersion, entryNodeId: 'root', variables: [], outputs: [], nodes: [{ id: 'root', type: 'sequence', children: [] }] }, null, 2))}>Initialize typed graph</Button>}
-    {graph && capabilities && <Box sx={{ display: 'grid', gap: 2, alignItems: 'start', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)', lg: 'minmax(0, .95fr) minmax(0, 1fr) minmax(0, 1.3fr)' } }}>
+    {graph && capabilities && <Box sx={{ display: 'grid', gap: compact ? 1 : 2, alignItems: compact ? 'stretch' : 'start', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)', lg: compact ? 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr)' : 'minmax(0, .95fr) minmax(0, 1fr) minmax(0, 1.3fr)' } }}>
       <Card variant="outlined" sx={{ borderRadius: '12px' }}><CardContent sx={{ p: 1.5 }}><Stack spacing={1.5}><Box><Typography component="h3" variant="subtitle1" sx={{ fontWeight: 800 }}>Available Steps</Typography><Typography variant="body2" color="text.secondary">Drag and drop steps to build your collection workflow.</Typography></Box>
         <TextField size="small" label="Search steps" value={search} onChange={event => setSearch(event.target.value)} slotProps={{ input: { startAdornment: <SearchRoundedIcon color="action" sx={{ mr: 1 }} /> } }} />
-        <Box sx={{ maxHeight: 530, overflowY: 'auto', pr: .5 }}>
+        <Box sx={{ maxHeight: compact ? 340 : 530, overflowY: 'auto', pr: .5 }}>
         {[...new Set(compatible.map(item => item.category))].map(category => {
           const items = compatible.filter(item => item.category === category && `${item.label} ${item.actionType}`.toLowerCase().includes(search.toLowerCase()))
           return items.length ? <Box key={category} sx={{ mb: 1.5 }}><Typography variant="subtitle2" sx={{ fontWeight: 750, mb: .75 }}>{category} ({items.length})</Typography><Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))', md: '1fr', xl: 'repeat(2,minmax(0,1fr))' }, gap: .75 }}>
@@ -72,13 +72,13 @@ export default function ArtimationWorkflowDesigner({ text, onChange, runnerType,
             </Box>
           })}</Box></Box> : null
         })}</Box>
-        <Divider /><TextField select label="Add control node" value="" disabled={!editable || graph.nodes.length >= capabilities.maximumNodes} onChange={event => {
+        <Accordion disableGutters defaultExpanded={!compact} sx={{ boxShadow: 'none', '&:before': { display: 'none' } }}><AccordionSummary><Typography variant="body2" sx={{ fontWeight: 650 }}>Advanced workflow controls</Typography></AccordionSummary><AccordionDetails sx={{ p: 0 }}><TextField size="small" fullWidth select label="Add control node" value="" disabled={!editable || graph.nodes.length >= capabilities.maximumNodes} onChange={event => {
           const descriptor = capabilities.nodes.find(item => item.type === event.target.value)
           if (!descriptor || !graph) return
           const node: GraphNode = { id: `step-${crypto.randomUUID()}`, type: descriptor.type }
           for (const port of descriptor.ports) node[port.name] = port.kind === 'list' ? [] : port.kind === 'map' ? {} : ''
           commit(() => ({ ...graph!, nodes: [...graph!.nodes, node] })); choose(node)
-        }}>{capabilities.nodes.filter(node => node.type !== 'action').map(node => <MenuItem key={node.type} value={node.type}>{node.type}</MenuItem>)}</TextField>
+        }}>{capabilities.nodes.filter(node => node.type !== 'action').map(node => <MenuItem key={node.type} value={node.type}>{node.type}</MenuItem>)}</TextField></AccordionDetails></Accordion>
       </Stack></CardContent></Card>
       <Card component="section" aria-label="Workflow canvas" variant="outlined" sx={{ borderRadius: '12px' }} onDragOver={event => { event.preventDefault() }} onDrop={event => {
         event.preventDefault(); const identity = event.dataTransfer.getData('application/arty-action')
@@ -99,26 +99,26 @@ export default function ArtimationWorkflowDesigner({ text, onChange, runnerType,
           {capabilities.nodes.find(item => item.type === node.type)?.ports.map(port => <Typography key={port.name} variant="body2" sx={{ mt: 1, overflowWrap: 'anywhere' }}>{port.name}: {JSON.stringify(node[port.name] ?? null)}</Typography>)}</>}
         </Box>)}
         </Stack></Box>
+        {editable && <Box sx={{ border: '1px dashed', borderColor: 'primary.light', borderRadius: '8px', p: 2, textAlign: 'center', bgcolor: 'action.hover' }}><Typography variant="body2" color="text.secondary">Drag steps here or choose from the left panel</Typography></Box>}
         {nodes.length > capabilities.maximumNodes && <Alert severity="warning">This draft exceeds the server node limit. The Advanced Editor preserves the full source.</Alert>}
       </Stack></CardContent></Card>
       <Card variant="outlined" sx={{ borderRadius: '12px', gridColumn: { md: '1 / -1', lg: 'auto' } }}><CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}><Stack spacing={1.5}><Box><Typography component="h3" variant="subtitle1" sx={{ fontWeight: 800 }}>Edit Step Settings</Typography><Typography variant="body2" color="text.secondary">Step Inspector</Typography></Box>
         {!chosen && <Typography color="text.secondary">Select a workflow step.</Typography>}
-        {chosen?.type === 'action' && onTestStep && <Button variant="outlined" onClick={() => onTestStep(chosen.id)}>Test Step</Button>}
         {chosen && <>
           <Typography sx={{ overflowWrap: 'anywhere', fontWeight: 750 }}>{compact ? action?.label ?? chosen.type : chosen.id}</Typography>
-          <Button disabled={!editable || graph.entryNodeId === chosen.id} onClick={() => commit(() => ({ ...graph!, entryNodeId: chosen.id }))}>Set entry step</Button>
           {chosen.actionType === 'script.powershell' && <GovernedScriptVersionPicker key={chosen.id} definitionId={String(chosen.scriptDefinitionId ?? '')} versionId={String(chosen.scriptVersionId ?? '')} disabled={!editable} select={version => commit(() => ({ ...graph!, nodes: graph!.nodes.map(node => node.id === chosen.id ? { ...node, scriptOwnerOrganizationId: session.context!.targetOrganizationId, scriptDefinitionId: version.scriptDefinitionId, scriptVersionId: version.scriptVersionId, parameters: node.scriptVersionId === version.scriptVersionId ? node.parameters ?? {} : {} } : node) }))} />}
           {(action?.inputs ?? controlInputs).map(input => <ActionInputField key={`${chosen.id}:${input.name}`} input={input}
             value={chosen[input.name]} disabled={!editable} onChange={value => applyInput(input.name, value)} onValidityChange={valid => {
               const key = `${chosen.id}:${input.name}`
               if (valid) invalidInputs.current.delete(key); else invalidInputs.current.add(key)
-              onValidityChange?.(invalidInputs.current.size === 0)
+              setInputsValid(invalidInputs.current.size === 0); onValidityChange?.(invalidInputs.current.size === 0)
             }} />)}
-          <TextField select label="Failure behavior" value={String(chosen.failureBehavior ?? '')} disabled={!editable}
+          <TextField size="small" select label="Failure behavior" value={String(chosen.failureBehavior ?? '')} disabled={!editable}
             onChange={event => applyInput('failureBehavior', event.target.value)}>{capabilities.failureBehaviors.map(value => <MenuItem key={value} value={value}>{value}</MenuItem>)}</TextField>
-          {ports.length > 0 && <><TextField select label="Connection port" value={portName} disabled={!editable} onChange={event => setPortName(event.target.value)}>{ports.map(port => <MenuItem key={port.name} value={port.name}>{port.name}</MenuItem>)}</TextField>
+          <Accordion disableGutters defaultExpanded={!compact} sx={{ boxShadow: 'none', '&:before': { display: 'none' } }}><AccordionSummary><Typography variant="body2" sx={{ fontWeight: 650 }}>Advanced Settings</Typography></AccordionSummary><AccordionDetails sx={{ p: 0 }}><Stack spacing={1.5}><Button disabled={!editable || graph.entryNodeId === chosen.id} onClick={() => commit(() => ({ ...graph!, entryNodeId: chosen.id }))}>Set entry step</Button>
+          {ports.length > 0 && <><TextField size="small" select label="Connection port" value={portName} disabled={!editable} onChange={event => setPortName(event.target.value)}>{ports.map(port => <MenuItem key={port.name} value={port.name}>{port.name}</MenuItem>)}</TextField>
             {ports.find(port => port.name === portName)?.kind === 'map' && <TextField label="Switch case key" value={mapKey} onChange={event => setMapKey(event.target.value)} />}
-            <TextField select label="Destination step" value={target} disabled={!editable} onChange={event => setTarget(event.target.value)}>{graph.nodes.filter(node => node.id !== chosen.id).map(node => <MenuItem key={node.id} value={node.id}>{node.id}</MenuItem>)}</TextField>
+            <TextField size="small" select label="Destination step" value={target} disabled={!editable} onChange={event => setTarget(event.target.value)}>{graph.nodes.filter(node => node.id !== chosen.id).map(node => <MenuItem key={node.id} value={node.id}>{node.id}</MenuItem>)}</TextField>
             <Button disabled={!editable || !portName || !target} onClick={() => link(target)}>Connect steps</Button>
             <Box draggable={editable && Boolean(portName)} onDragStart={event => event.dataTransfer.setData('application/arty-port', `${chosen.id}:${portName}`)} sx={{ border: '1px dashed', borderColor: 'divider', p: 1.5 }}>Drag selected connection port</Box></>}
           <TextField multiline minRows={6} label="Advanced step configuration" value={advancedText} disabled={!editable} onChange={event => { setAdvanced(event.target.value); setAdvancedBase(JSON.stringify(chosen)) }} />
@@ -127,6 +127,8 @@ export default function ArtimationWorkflowDesigner({ text, onChange, runnerType,
             if (!value || value.id !== chosen.id || value.type !== chosen.type) throw new Error('Preserve the selected step identity and type.')
             return { ...graph!, nodes: graph!.nodes.map(node => node.id === chosen.id ? value : node) }
           })}>Apply step configuration</Button>
+          </Stack></AccordionDetails></Accordion>
+          <Stack direction="row" useFlexGap sx={{ gap: 1, flexWrap: 'wrap', justifyContent: 'flex-end' }}>{chosen.type === 'action' && onTestStep && <Button variant="outlined" sx={{ color: 'primary.dark' }} onClick={() => onTestStep(chosen.id)}>Test Step</Button>}{onSaveStep && <Button variant="contained" disabled={!editable || saving || !inputsValid} onClick={() => void onSaveStep()}>Save Step</Button>}</Stack>
           <Button variant="outlined" color="inherit" disabled={!editable || graph.entryNodeId === chosen.id} onClick={() => commit(() => removeGraphNode(graph!, chosen.id, capabilities))}>Remove step</Button>
         </>}
       </Stack></CardContent></Card>
@@ -142,11 +144,11 @@ function ActionInputField({ input, value, disabled, onChange, onValidityChange }
   const [edit, setEdit] = useState<{ base: string; text: string; invalid: boolean } | null>(null)
   const current = edit?.base === serialized ? edit : null
   const label = `${input.name}${input.required ? ' (required)' : ''}`
-  if (input.valueType === 'boolean') return <TextField select label={label} disabled={disabled} value={value === undefined ? '' : String(value)}
+  if (input.valueType === 'boolean') return <TextField size="small" select label={label} disabled={disabled} value={value === undefined ? '' : String(value)}
     onChange={event => onChange(event.target.value === 'true')}><MenuItem value="true">True</MenuItem><MenuItem value="false">False</MenuItem></TextField>
-  return <TextField label={label} disabled={disabled} type={input.valueType === 'integer' ? 'number' : 'text'}
+  return <TextField size="small" label={label} disabled={disabled} type={input.valueType === 'integer' ? 'number' : 'text'}
     value={current?.text ?? serialized} error={Boolean(current?.invalid)} helperText={current?.invalid ? 'Enter valid JSON.' : input.valueType}
-    slotProps={{ htmlInput: { maxLength: input.maximumLength ?? undefined, min: input.minimumInteger ?? undefined, max: input.maximumInteger ?? undefined } }}
+    slotProps={{ formHelperText: { sx: { '&.Mui-disabled': { color: 'text.secondary' } } }, htmlInput: { maxLength: input.maximumLength ?? undefined, min: input.minimumInteger ?? undefined, max: input.maximumInteger ?? undefined } }}
     onChange={event => {
       const text = event.target.value
       if (input.valueType === 'json') {

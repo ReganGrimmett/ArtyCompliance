@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Alert, Button, Card, CardContent, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { Accordion, AccordionDetails, AccordionSummary, Alert, Button, Card, CardContent, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import { useArtySession } from '../../auth/ArtySessionContext'
 import { artyPermissions as P } from '../../auth/permissions'
 import { cancelRecipeTest, prepareRecipeTest, queueRecipeTest, readRecipeTests, type RecipeTestPlan, type TestMode } from '../../services/api/artimationRecipeTests'
@@ -10,8 +10,8 @@ import { useAuthoringMutation } from './useAuthoringMutation'
 import { AuthoringReadState } from './ArtimationAuthoringShared'
 const modes: { value: TestMode; label: string }[] = [{ value: 'Step', label: 'Test Step' }, { value: 'Branch', label: 'Test Branch' },
   { value: 'From', label: 'Run From Here' }, { value: 'Through', label: 'Run Through Here' }, { value: 'Run', label: 'Test Run' }]
-export default function ArtimationRecipeTestControls({ recipeId, token, recipeJson, serviceType, ready, retired, initialMode = 'Run', initialNodeId = '' }: {
-  recipeId: string; token: string; recipeJson: string; serviceType: string; ready: boolean; retired: boolean; initialMode?: TestMode; initialNodeId?: string
+export default function ArtimationRecipeTestControls({ recipeId, token, recipeJson, serviceType, ready, retired, initialMode = 'Run', initialNodeId = '', compact = false }: {
+  recipeId: string; token: string; recipeJson: string; serviceType: string; ready: boolean; retired: boolean; initialMode?: TestMode; initialNodeId?: string; compact?: boolean
 }) {
   const session = useArtySession(); const target = session.context!.targetOrganizationId
   const canTest = !retired && canAuthorArtimation(session.context, P.artimationValidationTest)
@@ -36,16 +36,16 @@ export default function ArtimationRecipeTestControls({ recipeId, token, recipeJs
   let inputs: Record<string, unknown> | null = null
   try { const value = JSON.parse(variables); if (value && typeof value === 'object' && !Array.isArray(value)) inputs = value } catch { /* Preserve typed input until valid. */ }
   const duration = Number(timeout); const durationValid = Number.isInteger(duration) && duration >= 1 && duration <= 600
-  return <Card variant="outlined"><CardContent><Stack spacing={2}>
-    <Typography variant="h6">Saved Recipe tests</Typography>
-    <Typography color="text.secondary">Tests execute the saved draft in an isolated runner session. They do not publish the Recipe or collect compliance evidence.</Typography>
+  return <Card variant="outlined"><CardContent sx={compact ? { p: 1.5, '&:last-child': { pb: 1.5 } } : undefined}><Stack spacing={compact ? 1.5 : 2}>
+    <Typography variant="h6" sx={compact ? { fontSize: 18, fontWeight: 800 } : undefined}>Saved Recipe tests</Typography>
+    <Typography variant="body2" color="text.secondary">Tests execute the saved draft in an isolated runner session. They do not publish the Recipe or collect compliance evidence.</Typography>
     {!ready && <Alert severity="info">Save a valid server checkpoint before preparing or running a test.</Alert>}
     {canTest && <>
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-        <TextField select fullWidth label="Test mode" value={mode} disabled={mutation.busy} onChange={event => { setMode(event.target.value as TestMode); setNotice(null) }}>
+        <TextField size={compact ? 'small' : 'medium'} select fullWidth label="Test mode" value={mode} disabled={mutation.busy} onChange={event => { setMode(event.target.value as TestMode); setNotice(null) }}>
           {modes.map(item => <MenuItem key={item.value} value={item.value}>{item.label}</MenuItem>)}
         </TextField>
-        {mode !== 'Run' && <TextField select fullWidth label="Test starting or ending step" value={nodes.some(node => node.id === nodeId) ? nodeId : ''} disabled={mutation.busy} onChange={event => { setNodeId(event.target.value); setNotice(null) }}>
+        {mode !== 'Run' && <TextField size={compact ? 'small' : 'medium'} select fullWidth label="Test starting or ending step" value={nodes.some(node => node.id === nodeId) ? nodeId : ''} disabled={mutation.busy} onChange={event => { setNodeId(event.target.value); setNotice(null) }}>
           {nodes.map(node => <MenuItem key={node.id} value={node.id}>{node.id} · {node.type}</MenuItem>)}
         </TextField>}
       </Stack>
@@ -57,8 +57,10 @@ export default function ArtimationRecipeTestControls({ recipeId, token, recipeJs
       {plan && <Alert severity="info">Prepared {modes.find(item => item.value === mode)!.label}: {plan.scope.nodeIds.join(', ')}</Alert>}
       {canConnect ? <ArtimationTestConnectionPicker key={serviceType} value={connection} onChange={value => setSelection({ service: serviceType, value })} disabled={mutation.busy} serviceType={serviceType} />
         : <Alert severity="info">Connection view permission is required to select an approved test Connection.</Alert>}
-      <TextField label="Test variable values" multiline minRows={3} value={variables} disabled={mutation.busy} error={!inputs} helperText="Use a JSON object matching the saved Recipe variables. Never enter credentials." onChange={event => setVariables(event.target.value)} />
-      <TextField label="Test timeout in seconds" type="number" value={timeout} disabled={mutation.busy} error={!durationValid} onChange={event => setTimeout(event.target.value)} />
+      <Accordion disableGutters defaultExpanded={!compact} sx={{ boxShadow: 'none', '&:before': { display: 'none' } }}><AccordionSummary><Typography variant="body2" sx={{ fontWeight: 650 }}>Advanced test inputs</Typography></AccordionSummary><AccordionDetails><Stack spacing={1.5}>
+      <TextField size={compact ? 'small' : 'medium'} fullWidth label="Test variable values" multiline minRows={3} value={variables} disabled={mutation.busy} error={!inputs} helperText="Use a JSON object matching the saved Recipe variables. Never enter credentials." onChange={event => setVariables(event.target.value)} />
+      <TextField size={compact ? 'small' : 'medium'} fullWidth label="Test timeout in seconds" type="number" value={timeout} disabled={mutation.busy} error={!durationValid} onChange={event => setTimeout(event.target.value)} />
+      </Stack></AccordionDetails></Accordion>
       <Button variant="contained" disabled={mutation.busy || !plan || !inputs || !durationValid || !canConnect || !connection.connectionId || !connection.connectionVersionId}
         onClick={() => void mutation.run(async signal => {
           const identity = JSON.stringify([token, mode, selected, connection, inputs, duration])

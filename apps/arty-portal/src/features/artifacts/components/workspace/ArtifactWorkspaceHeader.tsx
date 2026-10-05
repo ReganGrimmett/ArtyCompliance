@@ -17,7 +17,7 @@ function SummaryItem({ label, value }: { label: string; value: string }) {
 }
 export default function ArtifactWorkspaceHeader({ artifact, onNavigateTab }: Props) {
   const lifecycle = resolveArtifactLifecyclePresentation(artifact.status, artifact.isArchived, artifact.isDeleted)
-  return <Stack spacing={1.5}>
+  return <Stack spacing={1}>
     <Stack direction="row" spacing={2} sx={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: { xs: 'wrap', sm: 'nowrap' }, rowGap: 1 }}>
       <Box sx={{ minWidth: 0 }}><Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
         <Typography variant="h4" sx={{ fontWeight: 850, lineHeight: 1.15, fontSize: { xs: '1.5rem', md: '1.8rem' }, overflowWrap: 'anywhere' }}>{artifact.name}</Typography>
