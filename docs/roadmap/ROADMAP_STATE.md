@@ -77,6 +77,15 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After the complete Conditional Access MFA / Assessment Collection side-quest acceptance passes, checkpoint and resume the exact unfinished Step 241 objective without a separate confirmation stop. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Governed Browser Frame Batch — 5 October 2026
+
+Step241K/F side quest — explicit framed browser actions and Microsoft directory proof — VALIDATED AND PUSHED. Functional commit: e4eb966466673fec087d95eb293132bdd447627a, verified identical to origin/feature/tenant-foundation. Genuine MFA evidence and Assessment acceptance remain open; J/K/L and M are not complete.
+
+Version-two selector actions support explicit, unique visible iframe targeting while preserving original version-one contracts. Every frame ancestor must remain on immutable approved HTTPS origins; hidden, ambiguous, foreign-origin and authentication-screen capture paths fail closed. Microsoft directory proof supports visible admitted portal frames without trusting iframe attributes. New server-published directory profiles use the finite schema-two host set; historical schema-one authority remains unchanged. Operator-configured exact retained package roots allow original installed runners to resume without replacing their identities or release receipts.
+
+Validation: 335 affected API, 80 affected Application, six actual isolated PostgreSQL and 17 Chromium cases passed. Portal types/lint/production build and native Web release publish passed. The actual signed-in deployment GUI installed the reviewed Web package, resumed the original deployment and passed authenticated Web/Windows heartbeat plus managed-storage upload/download verification, persisted after reload. Existing build/test warnings remain. No model or migration changed; no full M regression result is claimed.
+
+Unrelated interrupted M source, tests and dependency changes remain preserved and uncommitted. Private live status, release bundles and diagnostic outputs remain ignored. Exact next objective: publish the governed Microsoft browser profile, configure the existing Artifact's exact Require MFA Recipe, perform native human authentication and establish genuine bounded evidence with exact Assessment propagation. Remaining builder and single/bulk/all collection acceptance follows; continue the exact Step241 mission through M, never Step242.
 ## Latest Reviewed Idle Runner Release Batch — 5 October 2026
 
 Step241K/F/L side quest — reviewed native release update and real deployment verification — VALIDATED AND PUSHED. Genuine MFA collection, evidence/Assessment acceptance and the complete side quest remain open; J/K/L and M are not complete.
