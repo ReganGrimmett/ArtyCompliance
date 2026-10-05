@@ -221,6 +221,7 @@ AssessmentConfigurationModelConfiguration.Configure(
         modelBuilder.ConfigureArtifactTypePersistence();
         modelBuilder.ConfigureArtifactApplicabilityConfigurationPersistence();
         modelBuilder.ConfigureOrganizationArtifactApplicabilitySelectionPersistence();
+        modelBuilder.ConfigureAssessmentArtifactScope();
         modelBuilder.ConfigureOrganizationArtifactCreationPersistence();
         modelBuilder.ConfigureArtifactDefinitionAuditPersistence();
         modelBuilder.ConfigureArtifactRelationshipPersistence();

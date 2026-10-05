@@ -1314,6 +1314,8 @@ const filterOptions =
         ? (
 
          <ArtifactSettingsWorkspace
+          key={JSON.stringify([organizationId, searchParams.get('settingsTab')])}
+          initialTab={searchParams.get('settingsTab') === 'applicability' ? 'applicability' : 'types'}
           organizationId={
            organizationId
           }

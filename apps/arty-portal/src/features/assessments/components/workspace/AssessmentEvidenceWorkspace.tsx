@@ -1,3 +1,4 @@
+import AssessmentApplicableArtifacts from './AssessmentApplicableArtifacts'
 import ArtimationCollectAction from '../../../artimation/ArtimationCollectAction'
 import {
   useEffect,
@@ -824,6 +825,7 @@ export default function AssessmentEvidenceWorkspace({
               1,
             pageSize:
               50,
+            applicableAssessmentId: assessmentId,
           },
         )
 
@@ -837,11 +839,7 @@ export default function AssessmentEvidenceWorkspace({
           result.items.some(
             artifact =>
               artifact.artifactId ===
-                current &&
-              Boolean(
-                artifact
-                  .currentFinalizedVersionId,
-              ),
+                current,
           )
             ? current
             : '',
@@ -950,12 +948,10 @@ export default function AssessmentEvidenceWorkspace({
 
   async function linkExistingOrganizationArtifact() {
     if (
-      !selectedOrganizationArtifact ||
       !selectedOrganizationArtifact
-        .currentFinalizedVersionId
     ) {
       setOrganizationArtifactError(
-        'Select an Organization Artifact with a current finalized version.',
+        'Select an applicable Organization Artifact.',
       )
 
       return
@@ -978,7 +974,7 @@ export default function AssessmentEvidenceWorkspace({
         {
           artifactVersionId:
             selectedOrganizationArtifact
-              .currentFinalizedVersionId,
+              .currentFinalizedVersionId ?? null,
           assessmentFrameworkNodeIds:
             [],
           linkReason:
@@ -1815,6 +1811,7 @@ export default function AssessmentEvidenceWorkspace({
 <Stack
           spacing={2}
         >
+          <AssessmentApplicableArtifacts organizationId={organizationId} assessmentId={assessmentId} associatedIds={artifacts.map(item => item.id)} onAssociated={reloadAssessmentArtifacts}/>
           <Card
             variant="outlined"
           >
@@ -1907,7 +1904,7 @@ export default function AssessmentEvidenceWorkspace({
                       </span>
 
                       <span>
-                        {artifact.status}
+                        {artifact.currentFinalizedVersionId ? 'Finalized evidence' : artifact.currentVersionId ? 'Evidence not finalized' : 'Not collected'}
                       </span>
                     </Button>
                   ),
@@ -2304,16 +2301,10 @@ export default function AssessmentEvidenceWorkspace({
                       event.target.value,
                     )
                 }
-                helperText="Only a current finalized Artifact Version can be linked. Existing evidence is associated, not cloned."
+                helperText="Only Artifacts matching the Assessment framework and applicability are shown. ARTY resolves mapped Objectives automatically. An uncollected Artifact can be linked before collection; existing finalized evidence remains pinned."
               >
                 {organizationArtifacts
-                  .filter(
-                    artifact =>
-                      Boolean(
-                        artifact
-                          .currentFinalizedVersionId,
-                      ),
-                  )
+
                   .map(
                     artifact => (
                       <MenuItem

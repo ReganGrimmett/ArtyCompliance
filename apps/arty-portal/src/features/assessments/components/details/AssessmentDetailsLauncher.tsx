@@ -42,7 +42,7 @@ export default function AssessmentDetailsLauncher() {
           setOpen(true)
         }
       >
-        Assessment Details
+        Assessment Settings
       </Button>
 
       <Dialog
@@ -54,7 +54,7 @@ export default function AssessmentDetailsLauncher() {
         maxWidth="xl"
       >
         <DialogTitle>
-          Assessment Details
+          Assessment Settings
         </DialogTitle>
 
         <DialogContent dividers>

@@ -6,7 +6,7 @@ using Arty.Application.Security;
 
 namespace Arty.Api.Endpoints;
 
-public static class ArtifactApplicabilityEndpoints
+public static partial class ArtifactApplicabilityEndpoints
 {
     public static void MapArtifactApplicabilityEndpoints(
         this WebApplication app)
@@ -50,6 +50,8 @@ public static class ArtifactApplicabilityEndpoints
                 UpdateSettingsAsync)
             .RequirePermission(
                 ArtyPermissions.Applicability.ManageSettings);
+
+        app.MapAssessmentArtifactScopeEndpoints();
 
         var assessment =
             app.MapGroup(

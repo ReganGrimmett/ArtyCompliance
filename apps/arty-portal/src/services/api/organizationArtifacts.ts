@@ -347,6 +347,7 @@ export type OrganizationArtifactDetail = {
     OrganizationArtifactRichText | null
 }
 export type OrganizationArtifactLibraryQuery = {
+  applicableAssessmentId?: string
   search?: string
   includeArchived?: boolean
   includeDeleted?: boolean
@@ -474,6 +475,8 @@ export function buildOrganizationArtifactLibraryQuery(
     )
   }
 
+  setTextQueryParameter(params, 'applicableAssessmentId', query.applicableAssessmentId)
+
   setTextQueryParameter(
     params,
     'status',
@@ -552,6 +555,7 @@ export function buildOrganizationArtifactLibraryQuery(
 export async function listOrganizationArtifacts(
   organizationId: string,
   query: OrganizationArtifactLibraryQuery = {},
+  signal?: AbortSignal,
 ) {
   const response =
     await apiClient.get<
@@ -561,6 +565,7 @@ export async function listOrganizationArtifacts(
         organizationId,
       ),
       {
+        signal,
         params:
           buildOrganizationArtifactLibraryQuery(
             query,
@@ -912,6 +917,7 @@ export async function linkOrganizationArtifactToAssessment(
   assessmentId: string,
   request:
     LinkOrganizationArtifactToAssessmentRequest,
+  signal?: AbortSignal,
 ) {
   const response =
     await apiClient.post<
@@ -922,6 +928,7 @@ export async function linkOrganizationArtifactToAssessment(
         artifactId,
       )}/assessments/${assessmentId}/link`,
       request,
+      { signal },
     )
 
   return response.data

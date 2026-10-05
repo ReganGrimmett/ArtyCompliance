@@ -15,6 +15,7 @@ import ArtifactApplicabilitySettingsPanel from './ArtifactApplicabilitySettingsP
 import ArtifactTypeSettingsPanel from './ArtifactTypeSettingsPanel'
 
 type Props = {
+  initialTab?: 'types' | 'applicability'
   organizationId: string
   canManage: boolean
   actorOrganizationId?:
@@ -33,7 +34,7 @@ export default function ArtifactSettingsWorkspace(
     setTab,
   ] =
     useState<SettingsTab>(
-      'types',
+      props.initialTab ?? 'types',
     )
 
   return (

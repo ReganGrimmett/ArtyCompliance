@@ -12314,6 +12314,48 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("assessment_artifact_requirement_control_bindings", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentArtifactScopeSelection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtifactApplicabilityDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtifactApplicabilityValueId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DefinitionNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ValueNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArtifactApplicabilityDefinitionId");
+
+                    b.HasIndex("ArtifactApplicabilityValueId");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("TargetOrganizationId", "AssessmentId", "ArtifactApplicabilityDefinitionId", "ArtifactApplicabilityValueId")
+                        .IsUnique();
+
+                    b.ToTable("assessment_artifact_scope_selections", (string)null);
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentArtifactVersionBinding", b =>
                 {
                     b.Property<Guid>("Id")
@@ -20567,6 +20609,28 @@ namespace Arty.Api.Data.Tenant.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_assessment_artifact_requirement_control_bindings_assessmen~2");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentArtifactScopeSelection", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactApplicabilityDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("ArtifactApplicabilityDefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtifactApplicabilityValue", null)
+                        .WithMany()
+                        .HasForeignKey("ArtifactApplicabilityValueId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_assessment_artifact_scope_selections_artifact_applicabilit~1");
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.AssessmentArtifactVersionBinding", b =>

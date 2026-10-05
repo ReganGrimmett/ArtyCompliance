@@ -85,3 +85,10 @@ describe(
 
  },
 )
+it('pins applicability filtering to the supplied Assessment without changing ordinary inventory', () => {
+ const assessment = 'd2b6eb26-ed81-49eb-bfc6-7b18e10c43b1'
+ const query = buildOrganizationArtifactLibraryQuery({ applicableAssessmentId: assessment, page: 2, pageSize: 25 })
+ expect(query.get('applicableAssessmentId')).toBe(assessment)
+ expect(query.get('page')).toBe('2')
+ expect(buildOrganizationArtifactLibraryQuery({}).has('applicableAssessmentId')).toBe(false)
+})

@@ -125,6 +125,7 @@ group.MapPost(
         string? sortField,
         string? sortDirection,
         string[]? applicability,
+        Guid? applicableAssessmentId,
         TenantDbContextResolver resolver,
         ICurrentSecurityContext securityContext,
         CancellationToken cancellationToken)
@@ -132,9 +133,9 @@ group.MapPost(
         var actor =
             await ResolveActorAsync(
                 organizationId,
-                null,
+                applicableAssessmentId,
                 allowAssessmentScope:
-                    false,
+                    applicableAssessmentId.HasValue,
                 securityContext,
                 cancellationToken);
 
@@ -172,6 +173,12 @@ group.MapPost(
             }
         }
 
+        if (applicableAssessmentId.HasValue)
+        {
+            var current = await securityContext.GetCurrentAsync(cancellationToken);
+            if (current is null || !current.HasPermission(ArtyPermissions.Assessment.View)) return Results.Forbid();
+        }
+
         await using var db =
             await resolver.CreateAsync(
                 organizationId,
@@ -205,7 +212,7 @@ group.MapPost(
                             includeDeleted ??
                                 false,
                             deletedOnly ??
-                                false),
+                                false, applicableAssessmentId),
                         cancellationToken)));
     }
 

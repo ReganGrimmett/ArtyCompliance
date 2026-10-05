@@ -42,7 +42,7 @@ public sealed record OrganizationArtifactLibraryQuery(
     string? SortDirection = null,
     IReadOnlyList<string>? ApplicabilityFilters = null,
     bool IncludeDeleted = false,
-    bool DeletedOnly = false);
+    bool DeletedOnly = false, Guid? ApplicableAssessmentId = null);
 
 public sealed record
     OrganizationArtifactObjectiveMappingInput(

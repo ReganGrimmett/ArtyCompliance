@@ -224,6 +224,15 @@ public sealed partial class OrganizationArtifactTenantService
                 request.TargetOrganizationId,
                 request.ApplicabilityFilters);
 
+        if (request.ApplicableAssessmentId.HasValue)
+        {
+            if (request.ApplicableAssessmentId == Guid.Empty || request.IncludeArchived || request.IncludeDeleted || request.DeletedOnly)
+                throw Validation("artifact.library.assessment_scope_invalid", "Applicable Assessment inventory requires an active Assessment scope.");
+            var applicable = await ResolveAssessmentArtifactMappingsAsync(request.TargetOrganizationId, request.ApplicableAssessmentId.Value, ct: cancellationToken);
+            var ids = applicable.Keys.ToArray();
+            artifactQuery = artifactQuery.Where(x => ids.Contains(x.Id));
+        }
+
         var query =
             artifactQuery
                 .Select(
@@ -1644,6 +1653,9 @@ public sealed partial class OrganizationArtifactTenantService
             .Distinct()
             .ToArray();
 
+        requestedNodeIds = await ResolveAssessmentLinkNodesAsync(command.TargetOrganizationId, command.AssessmentId,
+            artifact.Id, requestedNodeIds, cancellationToken);
+
         var nodes =
             requestedNodeIds.Length == 0
                 ? new List<AssessmentFrameworkNode>()
@@ -1675,7 +1687,7 @@ public sealed partial class OrganizationArtifactTenantService
                     !string.Equals(
                         node.CanonicalType,
                         "Objective",
-                        StringComparison.OrdinalIgnoreCase))
+                        StringComparison.OrdinalIgnoreCase) && !string.Equals(node.CanonicalType, "SubObjective", StringComparison.OrdinalIgnoreCase))
         )
         {
             throw Validation(

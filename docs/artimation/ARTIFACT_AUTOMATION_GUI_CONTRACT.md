@@ -272,25 +272,10 @@ Perform an explicit visual comparison.
 The approved mockup is the acceptance target.
 Fix meaningful differences in layout, hierarchy, spacing, sizing, component placement, controls, or workflow before declaring the GUI accepted.
 Do not waive visual differences merely because the page is functional.
-10. HARD USER CONFIRMATION GATE
-After all GUI implementation and automated GUI acceptance have passed, STOP.
-Do not continue the remaining roadmap automatically.
-Provide me with:
-- what was implemented in Artifact Automation
-- what was implemented in Compliance Operations Artimation
-- any J/K/L scope that had to be reopened
-- relevant routes
-- Playwright acceptance results
-- frontend/component test results
-- browser console/network result
-- responsive acceptance result
-- screenshots or exact screenshot locations for the key implemented GUI states
-- any remaining known discrepancy from the approved mockup
-- Git commit/push status
-Then state:
-GUI ACCEPTANCE READY FOR USER CONFIRMATION
-Wait for my explicit confirmation.
-Do not resume Step 241M or any subsequent remaining roadmap work until I confirm that the GUI looks correct.
-My confirmation is now a mandatory roadmap gate.
-After I explicitly confirm the GUI, resume the remaining Step 241 roadmap automatically under the existing AGENTS.md validation policy.
+10. REAL ACCEPTANCE AND AUTONOMOUS CONTINUATION
+The latest Conditional Access MFA / Assessment Collection side-quest instruction supersedes the earlier separate GUI user-confirmation stop gate.
+Preserve every real GUI acceptance requirement above and the side-quest execution, evidence, Assessment, mapping and collection acceptance gates.
+Report verified implementation, routes, targeted tests, actual console/network, responsive results, screenshots, discrepancies and commit/push status.
+After the complete side quest is implemented, validated, committed and pushed, checkpoint the roadmap and immediately resume the exact unfinished Step 241 position through Step 241M.
+No separate user-confirmation stop gate applies. Pause only for established human-decision conditions, including interactive Microsoft authentication when required.
 Do not begin Step 242.

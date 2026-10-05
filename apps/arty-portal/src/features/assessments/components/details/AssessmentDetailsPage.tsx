@@ -6,6 +6,9 @@ import {
 
 import {
   Alert,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
   Box,
   CircularProgress,
   Stack,
@@ -26,6 +29,7 @@ import {
   type AssessmentDetail,
 } from '../../../../services/api/assessments'
 
+import AssessmentArtifactScopePanel from '../../AssessmentArtifactScopePanel'
 import AssessmentApplicabilityPanel from '../../AssessmentApplicabilityPanel'
 import AssessmentMetadataPanel from './AssessmentMetadataPanel'
 import AssessmentConfigurationPanel from './AssessmentConfigurationPanel'
@@ -185,7 +189,7 @@ export default function AssessmentDetailsPage({
             letterSpacing: 0.8,
           }}
         >
-          Assessment Details
+          Assessment Settings
         </Typography>
 
         <Typography
@@ -208,6 +212,34 @@ export default function AssessmentDetailsPage({
         </Typography>
       </Box>
 
+      <AssessmentArtifactScopePanel
+        organizationId={
+          organizationId
+        }
+        assessmentId={
+          assessmentId
+        }
+        assessmentConcurrencyToken={
+          assessment
+            .concurrencyToken
+        }
+        isFinalized={
+          assessment.isFinalized
+        }
+        onChanged={
+          async () => {
+            await changed()
+          }
+        }
+      />
+
+      <Accordion>
+        <AccordionSummary><Typography>Advanced: published-definition technology scope</Typography></AccordionSummary>
+        <AccordionDetails>
+          <Typography color="text.secondary" sx={{mb:2}}>Existing technology environment and Service Agreement selections are retained for immutable published Artifact definitions. Current Organization Artifact scope uses the Artifact Settings dropdowns above.</Typography>
+          <AssessmentApplicabilityPanel organizationId={organizationId} assessmentId={assessmentId} assessmentConcurrencyToken={assessment.concurrencyToken} isFinalized={assessment.isFinalized} onChanged={changed}/>
+        </AccordionDetails>
+      </Accordion>
       <AssessmentMetadataPanel
         key={
           assessment.concurrencyToken
@@ -268,26 +300,7 @@ export default function AssessmentDetailsPage({
         }
       />
 
-      <AssessmentApplicabilityPanel
-        organizationId={
-          organizationId
-        }
-        assessmentId={
-          assessmentId
-        }
-        assessmentConcurrencyToken={
-          assessment
-            .concurrencyToken
-        }
-        isFinalized={
-          assessment.isFinalized
-        }
-        onChanged={
-          async () => {
-            await changed()
-          }
-        }
-      />
+
     </Stack>
   )
 }
