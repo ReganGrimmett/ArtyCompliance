@@ -40,13 +40,15 @@ Step 241I — server-backed Artimation workspace APIs — COMPLETE; full GUI and
 
 Step 241J — Compliance Operations navigation, Artimation shell and persisted Overview — COMPLETE.
 
+Step 241K — Artifact Automation and Full Recipe Designer GUI — COMPLETE; deployed release acceptance remains M.
+
 ## Autonomous Continuation Rule
 
 Continue from the latest validated checkpoint and exact next objective below.
 E and F backend batches are complete; do not restart their discovery or repeat
 validated implementation without evidence of an actual regression.
 
-Step 241J is complete. Proceed through Step 241K, L and M. Production acceptance deferred
+Step 241K is complete. Proceed through Step 241L and M. Production acceptance deferred
 from E/F remains in the appropriate G/H/K/M gates. Do not begin Step 242.
 
 ## State Update Requirement
@@ -64,6 +66,18 @@ Exact next unfinished roadmap objective
 Keep updates concise and factual.
 
 ## Latest Validated Batch — 5 October 2026
+
+Step241K — Artifact Automation and Full Recipe Designer GUI — COMPLETE.
+
+Branch: feature/tenant-foundation
+Functional commit: 69f35c38dc9b40ec0e3c054b13eef6c6f0477233; preceding checkpoint: 1a1c7f0f77861a4e9564ac342f0b3b45e7901693 (origin verified).
+Working tree: clean before this completion checkpoint.
+
+All required K authoring surfaces are implemented: persisted Automation/Recipe inventories and detail, governed Script Library, visual recorder, drag/drop graph designer, advanced editor and Step Inspector, immutable reference images, autosave/recovery, scoped tests, Validate and Publish. The integrated six-file Artimation Chromium completion gate passed34/34. Current affected backend, negative-path authority/cross-tenant, real PostgreSQL, frontend unit, TypeScript, lint, production build and model-drift validation are retained from their validated logical batches. No intervening production changes invalidate those results. Live recorder migration was validated down/up with populated-history rollback protection. Full API/Application regressions remain reserved for M under the risk-based policy; deployed production acceptance remains M.
+
+Exact next objective: Step241L server-backed operational Connections, Schedules, Runs/detail, Runners and Settings GUI, contextual execution and organization-switch protection. Continue L-M; do not begin Step242.
+
+## Prior Validated Batch — 5 October 2026
 
 Step241K — governed live Playwright Visual Recorder — VALIDATED AND PUSHED.
 
