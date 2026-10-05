@@ -77,6 +77,23 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After GUI acceptance passes, stop for explicit user confirmation before resuming M. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Target Infrastructure Deployment Batch — 5 October 2026
+
+Step241K/J/L — development infrastructure deployment GUI and canonical ARTY-managed storage — VALIDATED AND PUSHED. J/K/L remain REOPENED; M remains held behind full real GUI acceptance and user confirmation.
+
+Branch: feature/tenant-foundation
+Functional commit: 31fe3b4af1f649d36ac851270a4dcd63c5f295cb (exact origin identity verified).
+Working tree: unrelated prior M dependencies/security and reference-image PostgreSQL changes remain preserved outside this batch.
+
+Artimation → Runners now provides server-authorized Check readiness, deployment review, Deploy infrastructure and Test configuration. The first supported profile is explicitly Development/Windows; unsupported and production hosts fail closed. Target-derived certificate identities, a separate app-only workload API, canonical enrollment and target-specific private receipts preserve partial provisioning. The existing Microsoft collector applications remain unchanged. Canonical managed evidence storage initializes only an unused Disabled hosted registration, protects binary IO outside the database/web root and retains immutable exact-object transfer capabilities. Operating storage and runner identities cannot be silently repurposed.
+
+Validation:119 distinct related API checks established (deployment30, managed filesystem storage17, enrollment/self72);1/1 explicitly enabled actual PostgreSQL additive permission metadata/no-grant-backfill test;9/9 client and11/11 Chromium component tests; affected lint, production build and git diff --check passed. Local central permission migration was reviewed/applied; model drift remains clear, no tenant/model migration. No full API/Application regression. Existing bundle/import advisories and component test-only modal act warnings remain observations.
+
+Actual signed-in API/canonical PostgreSQL/Vite/Chromium GUI deployment provisioned both native workloads and protected storage. Recovery repaired a wrong DLL build binding only on unchanged never-started registrations, preserving identities/certificates and prior configuration. A real app-only token lacked the required idtyp claim; the owned workload resource manifest was repaired, preserving the fail-closed validator. Both native workloads then produced actual authenticated heartbeat audits and the real GUI Test configuration passed its canonical storage canary round trip/cleanup. This is not Recipe execution or accepted Artifact evidence. A portal context expiration was renewed through existing Microsoft session bootstrap; no human authority bypass. The deployment panel passed1366/1920/2560/1024/390 widths with zero overflow/WCAG violations and clean settled console/network. Ignored screenshots: .arty-work/artimation-infrastructure-<width>-live.png.
+
+User authorization allowed necessary development identity provisioning and local acceptance access. One exact development membership received an isolated audited role cloned from its existing permissions plus required lifecycle/deployment capabilities; shared roles and other memberships were not modified. This is an operational development fixture, not a general self-elevation endpoint.
+
+Exact next objective: complete actual Artifact-context protected Connection/Script lifecycle, Recipe execution, HTTPS object transfer, evidence materialization, recording/reference-image, Conditional Access side quest and second-Target acceptance. Production client deployment adapters, supervision and certificate renewal remain unsupported by this initial development profile. Full GUI/side-quest confirmation gates remain unsatisfied; do not resume M or begin Step242.
 ## Latest Independent Artifact GUI Acceptance Batch — 5 October 2026
 
 Step241K/J/L — contextual test-state stability, explicit dialog closure and global navigation — VALIDATED AND PUSHED. J/K/L remain REOPENED; complete GUI acceptance and user confirmation have not passed. M remains held.
