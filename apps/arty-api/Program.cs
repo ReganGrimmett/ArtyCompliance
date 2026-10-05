@@ -15,6 +15,18 @@ using Arty.Api.Services.ComplianceOperations;
 using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
+// A bounded development deployment produces this private workload profile.
+// Human authentication and production host configuration remain independent.
+var infrastructureProfile=builder.Configuration.GetSection(Arty.Api.Services.Artimation.ArtimationInfrastructureOptions.Section)
+    .Get<Arty.Api.Services.Artimation.ArtimationInfrastructureOptions>() ?? new();
+if(builder.Environment.IsDevelopment() && infrastructureProfile.EnableDevelopmentHost)
+{
+    Arty.Api.Services.Artimation.ArtimationInfrastructureDeploymentService.PrivateDirectory(infrastructureProfile.StateDirectory);
+    builder.Configuration.AddJsonFile(Path.Combine(infrastructureProfile.StateDirectory,"workload-authentication.json"),optional:true,reloadOnChange:false);
+}
+builder.Services.AddOptions<Arty.Api.Services.Artimation.ArtimationInfrastructureOptions>()
+    .Bind(builder.Configuration.GetSection(Arty.Api.Services.Artimation.ArtimationInfrastructureOptions.Section));
+builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationInfrastructureDeploymentService>();
 
 IdentityConfigurationValidator.Validate(
     builder.Configuration,
@@ -38,7 +50,8 @@ builder.Services.AddCors(options =>
                 "X-Arty-Enrollment-Id",
                 "X-Arty-Enrollment-Expires-At",
                 "X-Arty-Package-Sha256",
-                "Content-Disposition"
+                "Content-Disposition",
+                "ETag"
             );
     });
 });
@@ -549,6 +562,13 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     Arty.Api.Services.Storage.IArtifactObjectStorageBackend,
     Arty.Api.Services.Storage.DisabledArtifactObjectStorageBackend>();
+builder.Services.AddDataProtection();
+builder.Services.AddOptions<Arty.Api.Services.Storage.ArtyManagedStorageOptions>()
+    .Bind(builder.Configuration.GetSection(Arty.Api.Services.Storage.ArtyManagedStorageOptions.Section))
+    .Validate(value => value.IsValid(), "ARTY-managed evidence storage configuration is invalid.").ValidateOnStart();
+builder.Services.AddScoped<Arty.Api.Services.Storage.ArtyManagedArtifactObjectStorageBackend>();
+builder.Services.AddScoped<Arty.Api.Services.Storage.IArtifactObjectStorageBackend>(sp =>
+    sp.GetRequiredService<Arty.Api.Services.Storage.ArtyManagedArtifactObjectStorageBackend>());
 
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
@@ -2421,6 +2441,7 @@ app.MapArtifactEvidencePurgeEndpoints();
 app.MapArtifactEvidenceReuseCandidateEndpoints();
 app.MapArtifactLifecycleEndpoints();
 app.MapArtifactUploadEndpoints();
+app.MapArtyManagedEvidenceTransfers();
 app.MapAssessmentWorkflowEndpoints();
 app.MapAssessmentWorkspaceEndpoints();
 app.MapAssessmentQaEndpoints();
@@ -2495,6 +2516,7 @@ app.MapArtimationRunScheduleEndpoints();
 app.MapArtimationRunBatchEndpoints();
 app.MapArtimationCalendarEndpoints();
 app.MapArtimationRunnerEnrollmentEndpoints();
+app.MapArtimationInfrastructureEndpoints();
 app.MapArtimationRunnerOperationEndpoints();
 app.MapArtimationRunnerLeaseOperationEndpoints();
 app.MapArtimationRecipeTestRunnerEndpoints();

@@ -25,6 +25,8 @@ public static class OrganizationStorageBindingKinds
 
 public static class ArtifactStorageProviderKinds
 {
+    public const string ArtyManaged = "ArtyManaged";
+
     public const string Disabled =
         "Disabled";
 

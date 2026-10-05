@@ -1,0 +1,405 @@
+using System.Diagnostics;
+using System.Security.AccessControl;
+using System.Security.Cryptography;
+using System.Security.Principal;
+using System.Text.Json;
+using Arty.Api.Data;
+using Arty.Api.Data.Entities;
+using Arty.Application.Artifacts;
+using Arty.Api.Data.Deployment;
+using Arty.Api.Data.Tenant;
+using Arty.Api.Data.Tenant.Deployment;
+using Arty.Api.Services;
+using Arty.Api.Services.Authentication;
+using Arty.Api.Services.Authority;
+using Arty.Api.Services.Storage;
+using Arty.Application.Artimation.Orchestration;
+using Arty.Application.Deployment;
+using Arty.Application.ProviderOperations;
+using Arty.Application.Security;
+using Arty.Domain.Security;
+using Arty.Infrastructure.Artimation.Runner;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+
+namespace Arty.Api.Services.Artimation;
+
+public sealed class ArtimationInfrastructureOptions
+{
+    public const string Section = "Arty:ArtimationInfrastructure";
+    public bool EnableDevelopmentHost { get; set; }
+    public string BundleDirectory { get; set; } = string.Empty;
+    public string PowerShellExecutable { get; set; } = string.Empty;
+    public string ApiBaseUri { get; set; } = string.Empty;
+    public string StateDirectory { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ArtyCompliance", "ArtimationInfrastructure");
+}
+public sealed record ArtimationInfrastructureIntent(bool Browser, bool PowerShell, bool EvidenceStorage);
+public sealed record ArtimationInfrastructureRequirement(string Name, string State, string Detail);
+public sealed record ArtimationInfrastructurePlan(Guid TargetOrganizationId, string Profile, bool CanDeploy,
+    IReadOnlyList<ArtimationInfrastructureRequirement> Requirements);
+public sealed record ArtimationInfrastructureDeployment(Guid TargetOrganizationId, Guid DeploymentId, string State,
+    string? FailureCode, DateTime UpdatedAtUtc);
+
+/// <summary>One bounded development-host profile. Deployment uses canonical enrollment/storage and TenantDeployment history.</summary>
+public sealed class ArtimationInfrastructureDeploymentService(ArtyDbContext control, TenantDbContextResolver tenants,
+    ICurrentSecurityContext security, OrganizationDataAuthorityResolver authority, OrganizationStorageBindingResolver storage,
+    IOptions<ArtimationInfrastructureOptions> configured, IOptions<ArtyManagedStorageOptions> managed,
+    IHostEnvironment environment, IConfiguration configuration, IOptionsMonitorCache<JwtBearerOptions> bearerCache,
+    IOptionsMonitorCache<ArtimationRunnerAuthenticationOptions> workloadCache, ArtyManagedArtifactObjectStorageBackend managedBackend)
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private ArtimationInfrastructureOptions Options => configured.Value;
+    public async Task<ArtimationInfrastructurePlan> PlanAsync(Guid target, ArtimationInfrastructureIntent intent, CancellationToken ct)
+    {
+        await RequireAsync(target, intent, false, ct);
+        ValidateIntent(intent);
+        var requirements = new List<ArtimationInfrastructureRequirement>();
+        var authentication=configuration.GetSection(ArtimationRunnerAuthenticationOptions.SectionName).Get<ArtimationRunnerAuthenticationOptions>()??new();
+        var host = environment.IsDevelopment() && OperatingSystem.IsWindows() && Options.EnableDevelopmentHost;
+        requirements.Add(new("Deployment host", host ? "READY" : "BLOCKED", host ? "Authorized development host profile" : "No supported deployment host profile is enabled for this environment."));
+        var providers = await control.OrganizationIdentityProviders.AsNoTracking().Where(value => value.OrganizationId == target && value.IsEnabled && value.ProviderType == IdentityProviderType.MicrosoftEntra).Take(2).ToArrayAsync(ct);
+        var directory = providers.Length == 1 && Guid.TryParse(providers[0].ExternalTenantId, out var tenant) && tenant != Guid.Empty && providers[0].Issuer == $"https://login.microsoftonline.com/{tenant:D}/v2.0";
+        requirements.Add(new("Organization identity", directory ? "READY" : "BLOCKED", directory ? "Existing Commercial Entra organization mapping" : "A unique approved Commercial Entra mapping is required."));
+        if (intent.Browser || intent.PowerShell)
+        {
+            var compatible=!authentication.Enabled || directory && authentication.AuthorityProfileKey=="arty-development" && authentication.TrustedIssuers.SequenceEqual(new[]{providers[0].Issuer});
+            requirements.Add(new("Workload authentication profile",compatible?"READY":"BLOCKED",compatible?"Dedicated ARTY development runner authentication profile":"Existing runner authentication is incompatible; changing it requires an approved migration."));
+            var files = intent.Browser ? new[] { "Web" } : Array.Empty<string>();
+            if (intent.PowerShell) files = files.Append("Windows").ToArray();
+            var bundles = files.All(type => File.Exists(Path.Combine(Options.BundleDirectory, type, $"Arty.Artimation.{type}Runner.exe")) && File.Exists(Path.Combine(Options.BundleDirectory,type,$"Arty.Artimation.{type}Runner.dll")) && (type!="Web" || File.Exists(Path.Combine(Options.BundleDirectory,type,"playwright.ps1")))) &&
+                Path.IsPathFullyQualified(Options.PowerShellExecutable) && File.Exists(Options.PowerShellExecutable) &&
+                Uri.TryCreate(Options.ApiBaseUri, UriKind.Absolute, out var api) && api.Scheme == "https" && api.UserInfo.Length == 0 && api.AbsolutePath == "/" && api.Query.Length==0 && api.Fragment.Length==0;
+            requirements.Add(new("Runner release packages", bundles ? "READY" : "BLOCKED", bundles ? "Approved native runner packages are installed on the deployment host." : "The deployment host needs approved runner packages, PowerShell and a fixed HTTPS API profile."));
+            requirements.Add(new("Administrator consent", "ACTION REQUIRED", "Deployment provisions certificate workload identities and grants only the ARTY runner application role using the signed-in development administrator."));
+        }
+        if (intent.EvidenceStorage)
+            requirements.Add(new("ARTY evidence storage", managed.Value.Enabled && managed.Value.IsValid() ? "READY" : "BLOCKED", managed.Value.Enabled && managed.Value.IsValid() ? "ARTY-managed provider configured; deployment initializes its protected application data directory." : "The ARTY-managed provider must be enabled by the deployment host administrator."));
+        return new(target, "ARTY development host", requirements.All(value => value.State != "BLOCKED"), requirements);
+    }
+    public async Task<ArtimationInfrastructureDeployment> DeployAsync(Guid target, ArtimationInfrastructureIntent intent, CancellationToken ct)
+    {
+        var current = await RequireAsync(target, intent, true, ct);
+        ValidateIntent(intent);
+        var plan = await PlanAsync(target, intent, ct);
+        if (!plan.CanDeploy) throw Failure(409, "prerequisites_unavailable");
+        var profile = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { target, intent, Options.BundleDirectory, Options.ApiBaseUri }, Json)));
+        var key = "artimation.infrastructure." + profile;
+        PrivateDirectory(Options.StateDirectory);
+        var targetDirectory = Path.Combine(Options.StateDirectory, target.ToString("N")); PrivateDirectory(targetDirectory);
+        await using var deploymentLock = new FileStream(Path.Combine(targetDirectory, "deployment.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        await using var db = await tenants.CreateAsync(target, ct);
+        var request = await db.TenantDeploymentRequests.SingleOrDefaultAsync(value => value.TargetOrganizationId == target && value.DeploymentKey == key, ct);
+        if (request?.Status == (int)TenantDeploymentStatus.Active) return Map(request);
+        if (request?.Status == (int)TenantDeploymentStatus.Failed) throw Failure(409, "failed_deployment_requires_review");
+        if (request is null)
+        {
+            request = new() { Id = Guid.NewGuid(), TargetOrganizationId = target, ActorOrganizationId = target,
+                AccessPath = current.AccessPath.ToString(), DeploymentKey = key, Status = (int)TenantDeploymentStatus.Requested,
+                CreatedUtc = DateTime.UtcNow, ModifiedUtc = DateTime.UtcNow };
+            db.TenantDeploymentRequests.Add(request); await db.SaveChangesAsync(ct);
+        }
+        try
+        {
+            AtomicWrite(Path.Combine(targetDirectory, request.Id.ToString("N")+".json"),JsonSerializer.Serialize(intent,Json));
+            if(request.Status == (int)TenantDeploymentStatus.Requested) await TransitionAsync(db, request, TenantDeploymentStatus.Validating, current, ct);
+            if (intent.EvidenceStorage) await ProvisionStorageAsync(target, current, db, ct);
+            await RequireAsync(target, intent, true, ct);
+            if(request.Status == (int)TenantDeploymentStatus.Validating) await TransitionAsync(db, request, TenantDeploymentStatus.Provisioning, current, ct);
+            foreach (var type in new[] { intent.Browser ? "Web" : null, intent.PowerShell ? "Windows" : null }.OfType<string>())
+            {
+                await RequireAsync(target, intent, true, ct);
+                await ProvisionRunnerAsync(target, type, current, targetDirectory, ct);
+            }
+            if(request.Status == (int)TenantDeploymentStatus.Provisioning) await TransitionAsync(db, request, TenantDeploymentStatus.Initializing, current, ct);
+            // A launched process or newly-created registration is not a workload heartbeat.
+            return Map(request);
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            request.FailureReason = error is ArtimationRunnerWorkloadException known ? known.Code : "artimation.deployment.provisioning_failed";
+            await TransitionAsync(db, request, TenantDeploymentStatus.Failed, current, CancellationToken.None);
+            throw Failure(409, request.FailureReason.Replace("artimation.deployment.", "", StringComparison.Ordinal));
+        }
+    }
+    public async Task<ArtimationInfrastructureDeployment?> LatestAsync(Guid target,CancellationToken ct)
+    {
+        await RequireAsync(target,new(false,false,false),false,ct);await using var db=await tenants.CreateAsync(target,ct);
+        var request=await db.TenantDeploymentRequests.AsNoTracking().Where(value=>value.TargetOrganizationId==target && value.DeploymentKey.StartsWith("artimation.infrastructure.")).OrderByDescending(value=>value.ModifiedUtc).ThenBy(value=>value.Id).FirstOrDefaultAsync(ct);
+        return request is null?null:Map(request);
+    }
+    public async Task<ArtimationInfrastructureDeployment> ReadAsync(Guid target, Guid id, CancellationToken ct)
+    {
+        await RequireAsync(target, new(false,false,false), false, ct);
+        await using var db = await tenants.CreateAsync(target, ct);
+        var request = await db.TenantDeploymentRequests.AsNoTracking().SingleOrDefaultAsync(value => value.Id == id && value.TargetOrganizationId == target && value.DeploymentKey.StartsWith("artimation.infrastructure."), ct) ?? throw Failure(404,"not_found");
+        return Map(request);
+    }
+    private async Task ProvisionStorageAsync(Guid target, ActiveSecurityContext current, TenantDbContext db, CancellationToken ct)
+    {
+        PrivateDirectory(managed.Value.RootDirectory);
+        var resolved = await authority.ResolveAsync(target, ct);
+        if (resolved.HostingModel != OrganizationDataHostingModels.Hosted || resolved.StorageBindingKey != "default") throw Failure(409,"storage_authority_requires_transition");
+        _ = await storage.ResolveCurrentAsync(target, ct);
+        await using var transaction = control.Database.IsRelational() ? await control.Database.BeginTransactionAsync(ct) : null;
+        if(control.Database.IsRelational())
+        {
+            _=await control.OrganizationAuthorityStates.FromSqlInterpolated($"SELECT * FROM organization_authority_states WHERE \"OrganizationId\"={target} FOR SHARE").AsNoTracking().SingleAsync(ct);
+            var fenced=await authority.ResolveAsync(target,ct);
+            if(fenced.HostingModel!=resolved.HostingModel || fenced.StorageBindingKey!=resolved.StorageBindingKey || fenced.InstanceId!=resolved.InstanceId)throw Failure(409,"storage_authority_changed");
+        }
+        var binding = control.Database.IsRelational() ? await control.OrganizationStorageBindings.FromSqlInterpolated($"SELECT * FROM organization_storage_bindings WHERE \"OrganizationId\" = {target} AND \"BindingKey\" = 'default' FOR UPDATE").SingleAsync(ct) : await control.OrganizationStorageBindings.SingleAsync(value => value.OrganizationId == target && value.BindingKey == "default", ct);
+        if (binding.ProviderKind == ArtifactStorageProviderKinds.ArtyManaged) return;
+        if (binding.ProviderKind != ArtifactStorageProviderKinds.Disabled || binding.State != OrganizationStorageBindingStates.Validated ||
+            await db.ArtifactStorageAdmissionReservations.AnyAsync(value => value.StorageBindingId == binding.Id, ct) ||
+            await db.ArtimationReferenceImages.AnyAsync(value => value.StorageBindingId == binding.Id, ct) ||
+            await db.ArtifactUploadSessions.AnyAsync(value => value.StorageBindingId == binding.Id, ct)) throw Failure(409,"existing_storage_registration_in_use");
+        await RequireAsync(target, new(false,false,true), true, ct);
+        // Initial installation only: an unused disabled provider cannot have accepted binary IO.
+        // Never change an operating provider or its historical object registrations.
+        binding.ProviderKind = ArtifactStorageProviderKinds.ArtyManaged;
+        binding.AdapterBaseUri = managed.Value.PublicBaseUri; binding.CredentialReference = null;
+        binding.AllowedObjectHostsJson = JsonSerializer.Serialize(new[] { new Uri(managed.Value.PublicBaseUri).Host });
+        binding.ConcurrencyToken = Guid.NewGuid(); binding.ValidatedAtUtc = DateTime.UtcNow;
+        control.OrganizationStorageBindingEvents.Add(new() { OrganizationStorageBindingId = binding.Id, OrganizationId = target,
+            EventType = "HostedProviderInstalled", BindingKey = binding.BindingKey, State = binding.State,
+            ActorUserId = current.UserId, ActorOrganizationId = current.ActorOrganizationId, AccessPath = current.AccessPath.ToString(),
+            Reason = "Initial ARTY-managed provider installation on an unused disabled hosted registration." });
+        await control.SaveChangesAsync(ct); if (transaction is not null) await transaction.CommitAsync(ct);
+    }
+    private async Task ProvisionRunnerAsync(Guid target, string type, ActiveSecurityContext current, string targetDirectory, CancellationToken ct)
+    {
+        var provider = await control.OrganizationIdentityProviders.AsNoTracking().SingleAsync(value => value.OrganizationId == target && value.IsEnabled && value.ProviderType == IdentityProviderType.MicrosoftEntra, ct);
+        var directory = Path.Combine(targetDirectory, type); PrivateDirectory(directory);
+        if(type=="Web")
+        {
+            var browserInstall=new ProcessStartInfo(Options.PowerShellExecutable){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true};
+            foreach(var argument in new[]{"-NoProfile","-File",Path.Combine(Options.BundleDirectory,"Web","playwright.ps1"),"install","chromium"})browserInstall.ArgumentList.Add(argument);
+            using var installer=Process.Start(browserInstall)??throw Failure(503,"browser_installer_unavailable");
+            using var installTimeout=CancellationTokenSource.CreateLinkedTokenSource(ct);installTimeout.CancelAfter(TimeSpan.FromMinutes(2));
+            var installOutput=ReadBoundedAsync(installer.StandardOutput,installTimeout.Token);var installError=ReadBoundedAsync(installer.StandardError,installTimeout.Token);
+            try{await installer.WaitForExitAsync(installTimeout.Token);await Task.WhenAll(installOutput,installError);if(installer.ExitCode!=0)throw Failure(409,"browser_install_failed");}
+            catch{if(!installer.HasExited)installer.Kill(entireProcessTree:true);try{await Task.WhenAll(installOutput,installError);}catch{}throw;}
+        }
+        var script = Path.Combine(AppContext.BaseDirectory, "Deployment", "Deploy-ArtimationDevelopmentIdentity.ps1");
+        var start = new ProcessStartInfo(Options.PowerShellExecutable) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (var arg in new[] { "-NoProfile", "-File", script, "-TargetOrganizationId", target.ToString("D"), "-DirectoryTenantId", provider.ExternalTenantId!, "-RunnerType", type, "-StateDirectory", directory }) start.ArgumentList.Add(arg);
+        using var process = Process.Start(start) ?? throw Failure(503,"executor_unavailable");
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct); timeout.CancelAfter(TimeSpan.FromMinutes(2));
+        var stdout = ReadBoundedAsync(process.StandardOutput, timeout.Token); var stderr = ReadBoundedAsync(process.StandardError, timeout.Token);
+        string output;
+        try { await process.WaitForExitAsync(timeout.Token); output = await stdout; _ = await stderr; }
+        catch { if(!process.HasExited)process.Kill(entireProcessTree:true); try { await Task.WhenAll(stdout,stderr); } catch { } throw; }
+        if (process.ExitCode != 0 || output.Length > 32768) throw Failure(409,"identity_provisioning_denied");
+        var identity = JsonSerializer.Deserialize<IdentityResult>(output, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw Failure(409,"identity_receipt_invalid");
+        if (identity.TargetOrganizationId != target || identity.DirectoryTenantId.ToString("D") != provider.ExternalTenantId || identity.RunnerType != type) throw Failure(409,"identity_receipt_invalid");
+        var workloadConfiguration = new { ArtimationRunnerAuthentication = new { Enabled=true, AuthorityProfileKey="arty-development", Authority=$"https://login.microsoftonline.com/{identity.DirectoryTenantId:D}/v2.0", Audience=identity.ResourceApplicationId.ToString("D"), RequiredApplicationRole="Artimation.Runner", TrustedIssuers=new[] { provider.Issuer } } };
+        var authPath = Path.Combine(Options.StateDirectory, "workload-authentication.json");
+        var expectedAuth = JsonSerializer.Serialize(workloadConfiguration, Json);
+        var currentAuth = configuration.GetSection(ArtimationRunnerAuthenticationOptions.SectionName).Get<ArtimationRunnerAuthenticationOptions>();
+        if(currentAuth?.Enabled == true && (currentAuth.Audience != identity.ResourceApplicationId.ToString("D") || !currentAuth.AllowsIssuer(provider.Issuer,identity.DirectoryTenantId)))
+            throw Failure(409,"existing_authentication_requires_review");
+        if(File.Exists(authPath) && File.ReadAllText(authPath) != expectedAuth) throw Failure(409,"authentication_configuration_changed_requires_review");
+        AtomicWrite(authPath, expectedAuth);
+        ((IConfigurationRoot)configuration).Reload(); workloadCache.Clear(); bearerCache.TryRemove(ArtimationRunnerAuthenticationOptions.Scheme);
+        var bundle = Path.Combine(Options.BundleDirectory, type);
+        var executable = Path.Combine(bundle, $"Arty.Artimation.{type}Runner.exe");
+        var entry = Path.Combine(bundle, $"Arty.Artimation.{type}Runner.dll");
+        var hash = Convert.ToHexStringLower(SHA256.HashData(await File.ReadAllBytesAsync(entry, ct)));
+        var version = FileVersionInfo.GetVersionInfo(entry).ProductVersion ?? throw Failure(409,"release_invalid");
+        var auth = configuration.GetSection(ArtimationRunnerAuthenticationOptions.SectionName).Get<ArtimationRunnerAuthenticationOptions>() ?? throw Failure(409,"authentication_unavailable");
+        await RequireAsync(target, new(type=="Web",type=="Windows",false),true,ct);
+        if(!auth.Enabled || !auth.IsValid() || auth.Audience!=identity.ResourceApplicationId.ToString("D") || !auth.AllowsIssuer(provider.Issuer,identity.DirectoryTenantId))throw Failure(409,"authentication_unavailable");
+        var state = Path.Combine(directory,"runner-state"); PrivateDirectory(state);
+        var certificate = new ArtimationRunnerCertificateOptions(identity.RunnerApplicationId, identity.DirectoryTenantId,"login.microsoftonline.com", "api://"+identity.ResourceApplicationId.ToString("D"), identity.CertificateThumbprint, identity.CertificateSha256, "CurrentUser");
+        var host = new ArtimationRunnerHostOptions(Options.ApiBaseUri, identity.RunnerInstanceId, type, version, hash, new[] { target }, type == "Windows" ? identity.RunnerInstanceId : null);
+        var configPath = Path.Combine(directory,"runner.json");
+        var text = JsonSerializer.Serialize(new {host,certificate,polling=new ArtimationRunnerPollingOptions(state,10000)},Json);
+        var previousConfiguration = File.Exists(configPath) ? File.ReadAllText(configPath) : null;
+        var existing = await control.ArtimationRunnerRegistrations.AsNoTracking().SingleOrDefaultAsync(value => value.RunnerInstanceId == identity.RunnerInstanceId, ct);
+        Guid enrolledToken;
+        if(existing is null)
+        {
+            var enrollment = new ArtimationRunnerEnrollmentService(control,new(control),Microsoft.Extensions.Options.Options.Create(auth));
+            var registered = await enrollment.EnrollAsync(target,new(new(identity.RunnerInstanceId,type,"Organization",target,new[]{"Commercial"},version,hash,ArtimationProtocol.CurrentVersion,1),auth.AuthorityProfileKey,provider.Issuer,identity.DirectoryTenantId,identity.RunnerServicePrincipalId,identity.RunnerApplicationId),current,ct);
+            enrolledToken=registered.Registration.ConcurrencyToken;
+        }
+        else
+        {
+            if(existing.RunnerType!=type || existing.ScopeType!="Organization" || existing.ScopeOrganizationId!=target || !existing.IsEnabled || existing.ProtocolVersion!=ArtimationProtocol.CurrentVersion ||
+                !await control.ArtimationRunnerWorkloadBindings.AsNoTracking().AnyAsync(value=>value.RunnerRegistrationId==existing.Id && value.IsEnabled && value.AuthorityProfileKey==auth.AuthorityProfileKey && value.Issuer==provider.Issuer && value.TenantId==identity.DirectoryTenantId && value.ApplicationId==identity.RunnerApplicationId && value.ServicePrincipalObjectId==identity.RunnerServicePrincipalId,ct))throw Failure(409,"existing_runner_requires_review");
+            enrolledToken=existing.ConcurrencyToken;
+            if (existing.ApplicationVersion != version || existing.BuildSha256 != hash || previousConfiguration != text)
+            {
+                // Repair only this deployment's never-started registration. An operating runner,
+                // unresolved selector or another administrator's change requires explicit review.
+                var baselinePath = Path.Combine(directory,"enrollment.json");
+                var baseline = File.Exists(baselinePath) ? JsonSerializer.Deserialize<EnrollmentReceipt>(File.ReadAllText(baselinePath),Json) : null;
+                var previous = previousConfiguration is null ? null : JsonSerializer.Deserialize<ArtimationRunnerDeploymentOptions>(previousConfiguration,Json);
+                var reason = $"RunnerInstanceId={identity.RunnerInstanceId:D};WorkloadAuthenticated=True";
+                var hasAuthenticatedHeartbeat = await control.SecurityAuditEvents.AsNoTracking().AnyAsync(value => value.EventType == "artimation.runner.authenticated_heartbeat" && value.TargetOrganizationId == target && value.Reason == reason,ct);
+                var hasCapacityLease = await control.ArtimationRunnerCapacityLeases.AsNoTracking().AnyAsync(value => value.RunnerInstanceId == identity.RunnerInstanceId,ct);
+                if (!CanRepairUnstartedRunner(existing.ConcurrencyToken,baseline?.ConcurrencyToken,
+                    hasAuthenticatedHeartbeat,hasCapacityLease,File.Exists(Path.Combine(state,"selectors.json"))) ||
+                    previous?.Host.ApplicationVersion != existing.ApplicationVersion || previous.Host.BuildSha256 != existing.BuildSha256 ||
+                    JsonSerializer.Serialize(previous with {Host=host},Json) != text)
+                    throw Failure(409,"existing_runner_requires_review");
+                var enrollment = new ArtimationRunnerEnrollmentService(control,new(control),Microsoft.Extensions.Options.Options.Create(auth));
+                var repaired = await enrollment.EnrollAsync(target,new(new(identity.RunnerInstanceId,type,"Organization",target,new[]{"Commercial"},version,hash,ArtimationProtocol.CurrentVersion,1),auth.AuthorityProfileKey,provider.Issuer,identity.DirectoryTenantId,identity.RunnerServicePrincipalId,identity.RunnerApplicationId,existing.ConcurrencyToken),current,ct);
+                enrolledToken=repaired.Registration.ConcurrencyToken;
+                if (!File.Exists(configPath+".previous")) AtomicWrite(configPath+".previous",previousConfiguration!);
+                AtomicWrite(baselinePath,JsonSerializer.Serialize(new {ConcurrencyToken=enrolledToken,StartedAtUtc=DateTime.UtcNow},Json));
+            }
+        }
+        AtomicWrite(configPath,text);
+        await RequireAsync(target,new(type=="Web",type=="Windows",false),true,ct);
+        // Fixed executable/arguments from the approved server release profile. No shell or caller script.
+        var enrollmentPath=Path.Combine(directory,"enrollment.json");
+        if(!File.Exists(enrollmentPath))AtomicWrite(enrollmentPath,JsonSerializer.Serialize(new {ConcurrencyToken=enrolledToken, StartedAtUtc=DateTime.UtcNow},Json));
+        ArtimationDevelopmentRunnerProcesses.Start(target,type,executable,configPath);
+    }
+    public async Task<ArtimationInfrastructureDeployment> TestAsync(Guid target, Guid id, CancellationToken ct)
+    {
+        var current=await RequireAsync(target,new(false,false,false),true,ct);
+        var directory=Path.Combine(Options.StateDirectory,target.ToString("N")); PrivateDirectory(directory);
+        await using var held=new FileStream(Path.Combine(directory,"deployment.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);
+        await using var db=await tenants.CreateAsync(target,ct);
+        var request=await db.TenantDeploymentRequests.SingleOrDefaultAsync(value=>value.Id==id && value.TargetOrganizationId==target && value.DeploymentKey.StartsWith("artimation.infrastructure."),ct)??throw Failure(404,"not_found");
+        if(request.Status is not ((int)TenantDeploymentStatus.Initializing) and not ((int)TenantDeploymentStatus.Active))throw Failure(409,"deployment_not_initialized");
+        var intent=JsonSerializer.Deserialize<ArtimationInfrastructureIntent>(File.ReadAllText(Path.Combine(directory,id.ToString("N")+".json")),Json)??throw Failure(409,"configuration_unavailable");
+        ValidateIntent(intent); await RequireAsync(target,intent,true,ct);
+        foreach(var type in new[]{intent.Browser?"Web":null,intent.PowerShell?"Windows":null}.OfType<string>())
+        {
+            var runnerDirectory=Path.Combine(directory,type);PrivateDirectory(runnerDirectory);
+            var identity=JsonSerializer.Deserialize<IdentityResult>(File.ReadAllText(Path.Combine(runnerDirectory,"identity.json")),new JsonSerializerOptions{PropertyNameCaseInsensitive=true})??throw Failure(409,"identity_receipt_invalid");
+            var started=JsonSerializer.Deserialize<EnrollmentReceipt>(File.ReadAllText(Path.Combine(runnerDirectory,"enrollment.json")),Json)??throw Failure(409,"registration_unavailable");
+            var runner=await control.ArtimationRunnerRegistrations.AsNoTracking().SingleOrDefaultAsync(value=>value.RunnerInstanceId==identity.RunnerInstanceId && value.ScopeOrganizationId==target && value.ScopeType=="Organization" && value.RunnerType==type && value.IsEnabled,ct);
+            if(runner is null || !AuthenticatedHeartbeat(runner.ConcurrencyToken,runner.LastHeartbeatAtUtc,started.ConcurrencyToken,started.StartedAtUtc,DateTime.UtcNow) ||
+                !await control.ArtimationRunnerWorkloadBindings.AsNoTracking().AnyAsync(value=>value.RunnerRegistrationId==runner.Id && value.IsEnabled && value.DisabledAtUtc==null && value.ApplicationId==identity.RunnerApplicationId && value.ServicePrincipalObjectId==identity.RunnerServicePrincipalId && value.TenantId==identity.DirectoryTenantId,ct))throw Failure(409,"authenticated_runner_heartbeat_pending");
+            var reason=$"RunnerInstanceId={identity.RunnerInstanceId:D};WorkloadAuthenticated=True";
+            var recent=DateTime.UtcNow.AddSeconds(-45);
+            if(!await control.SecurityAuditEvents.AsNoTracking().AnyAsync(value=>value.EventType=="artimation.runner.authenticated_heartbeat" && value.Outcome=="Succeeded" && value.TargetOrganizationId==target && value.Reason==reason && value.OccurredAtUtc>started.StartedAtUtc && value.OccurredAtUtc>=recent,ct))throw Failure(409,"authenticated_runner_heartbeat_pending");
+        }
+        if(intent.EvidenceStorage)
+        {
+            var binding=await storage.ResolveCurrentAsync(target,ct);
+            await VerifyStorageAsync(binding,ct);
+        }
+        await RequireAsync(target,intent,true,ct);
+        if(request.Status==(int)TenantDeploymentStatus.Initializing)await TransitionAsync(db,request,TenantDeploymentStatus.Active,current,ct);
+        control.SecurityAuditEvents.Add(new(){EventType="artimation.infrastructure.configuration_verified",Outcome="Succeeded",UserId=current.UserId.ToString(),TargetOrganizationId=target,ActorOrganizationId=current.ActorOrganizationId,AccessPath=current.AccessPath.ToString(),Permission=ArtyPermissions.Deployment.Manage,Reason=$"DeploymentId={id}"});
+        await control.SaveChangesAsync(ct);
+        return Map(request);
+    }
+    internal static bool CanRepairUnstartedRunner(Guid registrationToken,Guid? enrollmentToken,
+        bool hasAuthenticatedHeartbeat,bool hasCapacityLease,bool hasSelectors) =>
+        enrollmentToken.HasValue && enrollmentToken.Value != Guid.Empty && registrationToken == enrollmentToken.Value &&
+        !hasAuthenticatedHeartbeat && !hasCapacityLease && !hasSelectors;
+    internal static bool AuthenticatedHeartbeat(Guid token,DateTime heartbeat,Guid enrolledToken,DateTime enrolledAt,DateTime now)=>
+        token!=enrolledToken && heartbeat>enrolledAt && heartbeat<=now && now-heartbeat<TimeSpan.FromSeconds(45);
+    private async Task VerifyStorageAsync(ResolvedOrganizationStorageBinding binding,CancellationToken ct)
+    {
+        var bytes=RandomNumberGenerator.GetBytes(64); var hash=Convert.ToHexStringLower(SHA256.HashData(bytes));
+        var upload=Guid.NewGuid();var key=$"deployment-check/{binding.OrganizationId:N}/{upload:N}";
+        var request=new ArtifactObjectStorageSessionRequest(binding.OrganizationId,upload,key,bytes.Length,hash,1);
+        var session=await managedBackend.BeginAsync(binding,request,ct);
+        try
+        {
+            var part=await managedBackend.AuthorizePartAsync(binding,new(binding.OrganizationId,upload,session.ProviderSessionId,key,1,bytes.Length),ct);
+            var etag=await managedBackend.ReceivePartAsync(part.RequiredHeaders[ArtyManagedArtifactObjectStorageBackend.CapabilityHeader],new MemoryStream(bytes),bytes.Length,ct);
+            await managedBackend.CompleteAsync(binding,new(binding.OrganizationId,upload,session.ProviderSessionId,key,new[]{new ArtifactObjectStorageCompletedPart(1,bytes.Length,hash,etag)}),ct);
+            var download=await managedBackend.AuthorizeDownloadAsync(binding,new(binding.OrganizationId,key,"verification.bin","application/octet-stream",bytes.Length,hash,TimeSpan.FromMinutes(1)),ct);
+            var read=await managedBackend.OpenDownloadAsync(download.RequiredHeaders[ArtyManagedArtifactObjectStorageBackend.CapabilityHeader],ct);await using var stream=read.Content;
+            using var result=new MemoryStream();await stream.CopyToAsync(result,ct);
+            if(!result.ToArray().SequenceEqual(bytes))throw Failure(409,"storage_verification_failed");
+        }
+        finally{await managedBackend.DeleteAsync(binding,new(binding.OrganizationId,key,bytes.Length,hash),CancellationToken.None);}
+    }
+    private static async Task<string> ReadBoundedAsync(StreamReader reader,CancellationToken ct)
+    {
+        var result=new System.Text.StringBuilder();var buffer=new char[1024];int read;
+        while((read=await reader.ReadAsync(buffer,ct))!=0){if(result.Length+read>32768)throw Failure(409,"executor_output_invalid");result.Append(buffer,0,read);}return result.ToString();
+    }
+    private sealed record EnrollmentReceipt(Guid ConcurrencyToken,DateTime StartedAtUtc);
+    private async Task<ActiveSecurityContext> RequireAsync(Guid target, ArtimationInfrastructureIntent intent, bool write, CancellationToken ct)
+    {
+        var current = await security.GetCurrentAsync(ct);
+        ArtimationRunnerEnrollmentService.RequireAdministrator(current,target);
+        if (!current!.HasPermission(write ? ArtyPermissions.Deployment.Manage : ArtyPermissions.Deployment.View) || write && intent.EvidenceStorage && !current.HasPermission(ArtyPermissions.Storage.Manage)) throw Failure(403,"forbidden");
+        return current;
+    }
+    private static void ValidateIntent(ArtimationInfrastructureIntent intent) { if (!intent.Browser && !intent.PowerShell && !intent.EvidenceStorage) throw Failure(400,"select_capability"); }
+    private static async Task TransitionAsync(TenantDbContext db, TenantDeploymentRequest request,TenantDeploymentStatus next,ActiveSecurityContext current,CancellationToken ct)
+    {
+        if (request.Status == (int)next) return;
+        if (!TenantDeploymentTransitions.CanTransition((TenantDeploymentStatus)request.Status,next)) throw Failure(409,"invalid_transition");
+        db.TenantDeploymentHistory.Add(new() {Id=Guid.NewGuid(),TenantDeploymentRequestId=request.Id,PreviousStatus=request.Status,NewStatus=(int)next,ActorOrganizationId=current.ActorOrganizationId!.Value,AccessPath=current.AccessPath.ToString(),CreatedUtc=DateTime.UtcNow});
+        request.Status=(int)next;request.ModifiedUtc=DateTime.UtcNow;await db.SaveChangesAsync(ct);
+    }
+    private static ArtimationInfrastructureDeployment Map(TenantDeploymentRequest value) => new(value.TargetOrganizationId,value.Id,((TenantDeploymentStatus)value.Status).ToString(),value.FailureReason,value.ModifiedUtc);
+    private static ArtimationRunnerWorkloadException Failure(int status,string code) => new(status,"artimation.deployment."+code,"The deployment could not establish the required approved infrastructure. Review its readiness requirements.");
+    internal static void AtomicWrite(string path,string value)
+    {
+        foreach(var candidate in new[]{path,path+".pending"})if(new FileInfo(candidate).LinkTarget is not null || Directory.Exists(candidate))throw Failure(409,"file_invalid");
+        var pending=path+".pending";using(var stream=new FileStream(pending,FileMode.Create,FileAccess.Write,FileShare.None)){using var writer=new StreamWriter(stream,new System.Text.UTF8Encoding(false),leaveOpen:true);writer.Write(value);writer.Flush();stream.Flush(true);}File.Move(pending,path,true);
+    }
+    internal static void PrivateDirectory(string path)
+    {
+        if(!Path.IsPathFullyQualified(path))throw Failure(409,"directory_invalid");
+        for(var current=new DirectoryInfo(path);current is not null;current=current.Parent)if(current.LinkTarget is not null || current.Exists && (current.Attributes & FileAttributes.ReparsePoint)!=0)throw Failure(409,"directory_invalid");
+        if(!Directory.Exists(path))
+        {
+            Directory.CreateDirectory(path);
+            if(OperatingSystem.IsWindows())SetPrivateAcl(path);
+            else File.SetUnixFileMode(path,UnixFileMode.UserRead|UnixFileMode.UserWrite|UnixFileMode.UserExecute);
+        }
+        if(OperatingSystem.IsWindows())RequirePrivateAcl(path);
+        else if((File.GetUnixFileMode(path)&(UnixFileMode.GroupRead|UnixFileMode.GroupWrite|UnixFileMode.GroupExecute|UnixFileMode.OtherRead|UnixFileMode.OtherWrite|UnixFileMode.OtherExecute))!=0)throw Failure(409,"directory_not_private");
+    }
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static void RequirePrivateAcl(string path)
+    {
+        using var identity=WindowsIdentity.GetCurrent();var acl=new DirectoryInfo(path).GetAccessControl(AccessControlSections.Access|AccessControlSections.Owner);
+        var allowed=new[]{identity.User!.Value,new SecurityIdentifier(WellKnownSidType.LocalSystemSid,null).Value,new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid,null).Value};
+        if(acl.GetOwner(typeof(SecurityIdentifier)) is not SecurityIdentifier owner || !allowed.Contains(owner.Value))throw Failure(409,"directory_not_private");
+        foreach(FileSystemAccessRule rule in acl.GetAccessRules(true,true,typeof(SecurityIdentifier)))if(rule.AccessControlType==AccessControlType.Allow && !allowed.Contains(rule.IdentityReference.Value))throw Failure(409,"directory_not_private");
+    }
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static void SetPrivateAcl(string path)
+    {
+        using var identity=WindowsIdentity.GetCurrent();var security=new DirectorySecurity();security.SetOwner(identity.User!);security.SetAccessRuleProtection(true,false);
+        security.AddAccessRule(new FileSystemAccessRule(identity.User!,FileSystemRights.FullControl,InheritanceFlags.ContainerInherit|InheritanceFlags.ObjectInherit,PropagationFlags.None,AccessControlType.Allow));new DirectoryInfo(path).SetAccessControl(security);
+    }
+    private sealed record IdentityResult(Guid TargetOrganizationId,Guid DirectoryTenantId,string RunnerType,Guid RunnerInstanceId,Guid ResourceApplicationId,Guid RunnerApplicationId,Guid RunnerServicePrincipalId,string CertificateThumbprint,string CertificateSha256);
+}
+internal static class ArtimationDevelopmentRunnerProcesses
+{
+    private static readonly Dictionary<string,Process> Processes=new();
+    private sealed record ProcessReceipt(int Id,DateTime StartedAtUtc);
+    internal static void Start(Guid target,string type,string executable,string configuration)
+    {
+        lock(Processes)
+        {
+            var key=target.ToString("N")+":"+type;
+            if(Processes.TryGetValue(key,out var previous)&&!previous.HasExited)return;
+            var receiptPath=Path.Combine(Path.GetDirectoryName(configuration)!,"process.json");
+            if(new FileInfo(receiptPath).LinkTarget is not null)throw new InvalidOperationException("Invalid process receipt.");
+            if(File.Exists(receiptPath))
+            {
+                var receipt=JsonSerializer.Deserialize<ProcessReceipt>(File.ReadAllText(receiptPath))??throw new InvalidOperationException("Invalid process receipt.");
+                Process? recovered=null;
+                try{recovered=Process.GetProcessById(receipt.Id);}catch(ArgumentException){ }
+                if(recovered is not null)
+                {
+                    if(!recovered.HasExited && recovered.StartTime.ToUniversalTime()==receipt.StartedAtUtc && Path.GetFullPath(recovered.MainModule!.FileName).Equals(Path.GetFullPath(executable),StringComparison.OrdinalIgnoreCase))
+                    {Processes[key]=recovered;return;}
+                    recovered.Dispose();
+                }
+            }
+            var start=new ProcessStartInfo(executable){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=Path.GetDirectoryName(executable)!};
+            start.ArgumentList.Add("--config");start.ArgumentList.Add(configuration);
+            var launched=Process.Start(start)??throw new InvalidOperationException("Runner start unavailable.");Processes[key]=launched;
+            ArtimationInfrastructureDeploymentService.AtomicWrite(receiptPath,JsonSerializer.Serialize(new ProcessReceipt(launched.Id,launched.StartTime.ToUniversalTime())));
+        }
+    }
+}

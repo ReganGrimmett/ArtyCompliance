@@ -287,6 +287,9 @@ public sealed class ArtimationRunnerEnrollmentAndSelfTests
             before.ApplicationVersion, before.BuildSha256));
         Assert.Equal(enrolled.Registration.RunnerInstanceId, after.RunnerInstanceId);
         Assert.NotEqual(before.ConcurrencyToken, after.ConcurrencyToken);
+        var heartbeatAudit=Assert.Single(await fixture.Db.SecurityAuditEvents.AsNoTracking().Where(value=>value.EventType=="artimation.runner.authenticated_heartbeat").ToArrayAsync());
+        Assert.Equal(fixture.Target,heartbeatAudit.TargetOrganizationId);Assert.Null(heartbeatAudit.UserId);
+        Assert.Equal($"RunnerInstanceId={after.RunnerInstanceId:D};WorkloadAuthenticated=True",heartbeatAudit.Reason);
         Assert.Equal(before.ScopeOrganizationId, after.ScopeOrganizationId);
         Assert.Equal(before.ScopeType, after.ScopeType);
         Assert.Equal(before.AllowedCloudEnvironments, after.AllowedCloudEnvironments);

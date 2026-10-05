@@ -25,6 +25,9 @@ public sealed class ArtimationRunnerSelfService(
                 "artimation.runner.build_or_protocol_mismatch", "Runner heartbeat must match its approved protocol and build.");
         await registry.HeartbeatAsync(runner.RunnerInstanceId, command.ExpectedConcurrencyToken, cancellationToken);
         // A concurrent disable must not return an apparently enabled workload descriptor.
-        return (await identities.RequireAsync(context, cancellationToken)).Registration;
+        var verified=(await identities.RequireAsync(context,cancellationToken)).Registration;
+        registry.ControlPlaneDb.SecurityAuditEvents.Add(new(){EventType="artimation.runner.authenticated_heartbeat",Outcome="Succeeded",TargetOrganizationId=verified.ScopeOrganizationId,AccessPath="RunnerWorkload",Reason=$"RunnerInstanceId={verified.RunnerInstanceId:D};WorkloadAuthenticated=True"});
+        await registry.ControlPlaneDb.SaveChangesAsync(cancellationToken);
+        return (await identities.RequireAsync(context,cancellationToken)).Registration;
     }
 }

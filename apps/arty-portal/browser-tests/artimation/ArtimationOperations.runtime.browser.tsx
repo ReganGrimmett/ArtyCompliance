@@ -11,11 +11,12 @@ import { artyPermissions as P } from '../../src/auth/permissions'
 import ArtimationRunnersPage, { ArtimationSettingsPage } from '../../src/features/artimation/ArtimationOperationsPage'
 const transport = vi.hoisted(() => ({ get: vi.fn() }))
 vi.mock('../../src/services/api/client', () => ({ apiClient: transport }))
+const operationalPermissions = Object.values(P).filter(permission => ![P.deploymentView, P.deploymentManage, P.storageManage].includes(permission as typeof P.deploymentView))
 const target = '10000000-0000-0000-0000-000000000001'
 const settings = { targetOrganizationId: target, protocolVersion: 7, scheduleSweepIntervalSeconds: 37, scheduleCandidateTimeoutSeconds: 19, hasConfiguredApplicabilityPolicy: false, requireTechnologyAssociations: null, requireServiceAgreementAssociations: null, applicabilityConcurrencyToken: null, actions: [{ actionType: 'Web.Test', version: 1, label: 'Approved action', category: 'Browser', riskClassification: 'ReadOnly', supportedRunnerTypes: ['Web'], enabledForPublication: false, availabilityReason: 'Server policy', requiredPermission: P.artimationAutomationEdit }] }
 const runner = { runnerInstanceId: 'registered-runner', runnerType: 'Web', scopeType: 'Organization', isEnabled: true, workloadEnrolled: false, applicationVersion: '1.2.3', protocolVersion: 7, maxConcurrentJobs: 3, lastHeartbeatAtUtc: '2026-10-05T01:00:00Z', concurrencyToken: 'nonce' }
 let host: HTMLDivElement | null = null; let root: Root | null = null
-function session(permissions = Object.values(P), owner = target, delegated = false): ArtySessionValue {
+function session(permissions = operationalPermissions, owner = target, delegated = false): ArtySessionValue {
   return { account: null, context: { organizationId: owner, organizationName: 'Target', targetOrganizationId: owner, targetOrganizationName: 'Target', actorOrganizationId: delegated ? 'provider' : owner, actorOrganizationName: 'Actor', role: 'Member', accessPath: delegated ? 'ProviderDelegated' : 'DirectMember', accessGrantId: delegated ? 'grant' : null, designation: null, token: 'test-only', permissions }, workspaceSessionKey: `session-${owner}`, preferredWorkspaceKey: null, workspaces: [], initializing: false, busy: false, error: null, signIn: async () => {}, selectWorkspace: async () => {}, chooseWorkspace: () => {}, signOut: async () => {}, clearError: () => {} }
 }
 async function render(kind: 'runners' | 'settings', value = session()) {
@@ -37,7 +38,7 @@ it('shows persisted Runner metadata, applies filters and pages without invented 
   await expect.poll(() => transport.get.mock.calls.at(-1)?.[1].params.skip).toBe(25)
 })
 it('blocks delegated and missing-permission Runner reads', async () => {
-  await render('runners', session(Object.values(P), target, true))
+  await render('runners', session(operationalPermissions, target, true))
   expect(transport.get).not.toHaveBeenCalled()
   await render('runners', session([P.artimationAutomationView]))
   expect(transport.get).not.toHaveBeenCalled()
@@ -75,7 +76,7 @@ it('aborts Runner reads on Target switch and never renders abandoned metadata', 
   await expect.poll(() => transport.get.mock.calls.length).toBe(1)
   const signal = transport.get.mock.calls[0][1].signal as AbortSignal
   transport.get.mockResolvedValue({ data: { skip: 0, take: 25, totalCount: 0, items: [] } })
-  await render('runners', session(Object.values(P), 'other-target'))
+  await render('runners', session(operationalPermissions, 'other-target'))
   expect(signal.aborted).toBe(true)
   await act(async () => release({ data: { totalCount: 1, items: [runner] } }))
   await expect.element(page.getByText('No registered Runners match the current Target filters.')).toBeVisible()

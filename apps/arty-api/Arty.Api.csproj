@@ -42,4 +42,7 @@
       <LogicalName>Arty.Cmmc.L2Rev2.AuthoritativeSource.json</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
+<ItemGroup>
+    <Content Include="..\..\tools\Deploy-ArtimationDevelopmentIdentity.ps1" Link="Deployment\Deploy-ArtimationDevelopmentIdentity.ps1" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

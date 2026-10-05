@@ -10,7 +10,9 @@ public static class ArtimationRunnerAuthenticationServiceCollectionExtensions
         this IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<ArtimationRunnerWorkloadIdentityResolver>();
-        services.AddScoped<ArtimationRunnerEnrollmentService>();
+        services.AddScoped<ArtimationRunnerEnrollmentService>(provider=>new(
+            provider.GetRequiredService<Arty.Api.Data.ArtyDbContext>(),provider.GetRequiredService<ArtimationRunnerRegistryService>(),
+            Microsoft.Extensions.Options.Options.Create(configuration.GetSection(ArtimationRunnerAuthenticationOptions.SectionName).Get<ArtimationRunnerAuthenticationOptions>()??new())));
         services.AddScoped<ArtimationRunnerSelfService>();
         services.AddOptions<ArtimationRunnerAuthenticationOptions>()
             .Bind(configuration.GetSection(ArtimationRunnerAuthenticationOptions.SectionName))

@@ -1,4 +1,7 @@
 export const artyPermissions = {
+  deploymentView: 'deployment.view',
+  deploymentManage: 'deployment.manage',
+  storageManage: 'storage.manage',
   complianceWorkspaceView: 'compliance.operations.view',
   complianceWorkspaceViewPortfolio: 'compliance.operations.portfolio.view',
   complianceWorkspaceViewProviderSelf: 'compliance.operations.provider-self.view',
