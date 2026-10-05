@@ -324,7 +324,11 @@ public static class ArtimationWorkflowActionCatalog
                         maximumLength: 260),
                     Flag(
                         "fullPage",
-                        required: false)),
+                        required: false),
+                    Text(
+                        "selector",
+                        required: false,
+                        maximumLength: 2000)),
                 Outputs(
                     Output(
                         "file",
@@ -392,6 +396,14 @@ public static class ArtimationWorkflowActionCatalog
                 NoOutputs()));
 
         // --------------------------------------------------------
+        // These assertions inspect the active bound page without journaling its visible content.
+        actions.Add(ReadyBrowser("browser.assert-text", "Verify Visible Text",
+            ArtimationWorkflowActionRiskClassifications.ReadOnly,
+            Inputs(Text("selector", true, 2000), Text("text", true, 1024), Flag("exact", false)), NoOutputs()));
+        actions.Add(ReadyBrowser("browser.assert-checked", "Verify Checked Control",
+            ArtimationWorkflowActionRiskClassifications.ReadOnly,
+            Inputs(Text("selector", true, 2000), Flag("checked", true)), NoOutputs()));
+
         // Current Windows Runner primitives.
         // --------------------------------------------------------
 

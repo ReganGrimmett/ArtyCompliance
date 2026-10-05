@@ -252,8 +252,7 @@ public sealed class PlaywrightWorkflowSession
             if (request.ActionType == "browser.screenshot")
             {
                 using var screenshotInputs = JsonDocument.Parse(request.InputsJson);
-                var fullPage = screenshotInputs.RootElement.TryGetProperty("fullPage", out var full) && full.GetBoolean();
-                var bytes = await _page!.ScreenshotAsync(new PageScreenshotOptions { Type = ScreenshotType.Png, FullPage = fullPage }).WaitAsync(timeout.Token);
+                var bytes = await PlaywrightEvidenceCapture.ScreenshotAsync(_page!, screenshotInputs.RootElement, timeout.Token);
                 if (bytes.Length == 0 || bytes.LongLength > WebRunnerDownloadRules.MaximumFileBytes)
                     return Failure(request, ArtimationNativeActionFailureCodes.ExecutionFailed, "Governed screenshot exceeded the capture limit.");
                 var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
@@ -305,7 +304,7 @@ public sealed class PlaywrightWorkflowSession
         catch (WebRunnerOutputValidationException)
         {
             return Failure(request, WebRunnerFailureCodes.OutputValidationFailed,
-                "Captured browser output violates its governed shape or size contract.");
+                "Browser evidence or assertion failed its governed visible-state, unique-selector or capture contract.");
         }
         catch (WebRunnerValidationException)
         {
@@ -581,6 +580,11 @@ public sealed class PlaywrightWorkflowSession
                             "value"))
                     .WaitAsync(
                         cancellationToken);
+                return "{}";
+
+            case "browser.assert-text":
+            case "browser.assert-checked":
+                await PlaywrightEvidenceCapture.AssertAsync(page, actionType, inputs, cancellationToken);
                 return "{}";
 
             case "browser.extract-table":
