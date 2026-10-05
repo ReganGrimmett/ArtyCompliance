@@ -92,3 +92,43 @@ it('bulk Assessment collection watches one admitted Artifact at a time while pre
  await expect.element(page.getByRole('region',{name:'Collection progress'}).getByText('Second configured Artifact')).toBeVisible()
  expect(transport.post.mock.calls[0][1].artifactIds).toEqual([artifact,second]);expect(Object.keys(transport.post.mock.calls[0][1]).sort()).toEqual(['artifactIds','idempotencyKey'])
 })
+it('shows a server-confirmed Microsoft sign-in checkpoint without exposing identity or pretending progress',async()=>{
+ const fallback=transport.get.getMockImplementation()!
+ transport.get.mockImplementation(async(url:string,...args:unknown[])=>{
+  const response=await fallback(url,...args)
+  if(url.endsWith('/operational-state'))response.data.nodes={skip:0,take:100,totalCount:1,items:[{id:'node',nodeId:'authenticate',nodeType:'Action',state:'Running',executionCount:1,retryCount:0,iterationCount:0,lastAttemptId:'attempt',failureCode:null,updatedAtUtc:new Date().toISOString(),microsoftAuthenticationActive:true}]}
+  return response
+ })
+ await render();await expect.element(page.getByText(/Microsoft sign-in checkpoint is active/)).toBeVisible()
+ expect(document.body.textContent).not.toContain('directoryTenantId');expect(document.body.textContent).not.toMatch(/\d+%/)
+ await expect.element(page.getByRole('progressbar',{name:'Collection is active'})).toBeVisible()
+})
+it('continues observing completed uploads until quarantine settlement is confirmed',async()=>{
+ state='Succeeded';let quarantined=false;const fallback=transport.get.getMockImplementation()!
+ transport.get.mockImplementation(async(url:string,...args:unknown[])=>{
+  const response=await fallback(url,...args);if(url.includes('/evidence/jobs/'))response.data.state=quarantined?'Quarantined':'Uploading';return response
+ })
+ await render();await expect.element(page.getByText(/1 of 1 evidence outputs materialized · Uploading/)).toBeVisible()
+ expect(document.body.textContent).toContain('Status updates automatically');quarantined=true;const before=transport.get.mock.calls.length
+ await act(async()=>vi.waitFor(()=>expect(transport.get.mock.calls.length).toBeGreaterThan(before),{timeout:8000}))
+ await expect.element(page.getByText(/1 of 1 evidence outputs materialized · Quarantined/)).toBeVisible()
+})
+it('starts a distinct collection only after a new review while preserving uncertain request retries',async()=>{
+ await render(session,'artifact');await act(async()=>userEvent.click(page.getByRole('button',{name:'Run Now',exact:true})))
+ await expect.element(page.getByRole('button',{name:'Confirm collection'})).toBeEnabled()
+ await act(async()=>userEvent.click(page.getByRole('button',{name:'Confirm collection'})))
+ await expect.element(page.getByText(/Initial admission state: Queued/)).toBeVisible();const first=transport.post.mock.calls[0][1].idempotencyKey
+ await act(async()=>userEvent.click(page.getByRole('button',{name:'Close',exact:true})))
+ await expect.element(page.getByRole('dialog',{name:'Collect Artifact'})).not.toBeInTheDocument()
+ await act(async()=>userEvent.click(page.getByRole('button',{name:'Run Now',exact:true})))
+ await expect.element(page.getByRole('button',{name:'Confirm collection'})).toBeEnabled();expect(transport.post).toHaveBeenCalledTimes(1)
+ transport.post.mockRejectedValueOnce(new Error('Lost response'))
+ await act(async()=>userEvent.click(page.getByRole('button',{name:'Confirm collection'})))
+ await expect.element(page.getByRole('button',{name:'Retry original collection'})).toBeEnabled();const uncertain=transport.post.mock.calls[1][1].idempotencyKey;expect(uncertain).not.toBe(first)
+ await act(async()=>userEvent.click(page.getByRole('button',{name:'Close',exact:true})))
+ await expect.element(page.getByRole('dialog',{name:'Collect Artifact'})).not.toBeInTheDocument()
+ await act(async()=>userEvent.click(page.getByRole('button',{name:'Run Now',exact:true})))
+ await expect.element(page.getByRole('button',{name:'Retry original collection'})).toBeEnabled()
+ await act(async()=>userEvent.click(page.getByRole('button',{name:'Retry original collection'})))
+ await expect.element(page.getByText(/Initial admission state: Queued/)).toBeVisible();expect(transport.post.mock.calls[2][1].idempotencyKey).toBe(uncertain)
+})

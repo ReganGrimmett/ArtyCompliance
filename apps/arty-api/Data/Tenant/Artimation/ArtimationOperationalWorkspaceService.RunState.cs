@@ -8,7 +8,7 @@ namespace Arty.Api.Data.Tenant.Artimation;
 public sealed record ArtimationRunSourceSummary(Guid? OriginArtifactId,string? ArtifactName,Guid ArtifactDefinitionId,Guid ArtifactDefinitionVersionId,
     Guid RecipeId,Guid RecipeVersionId,string? RecipeName,int? RecipeVersionNumber,Guid? RunnerInstanceId,
     int NodeCount,int RunningNodeCount,int SettledNodeCount,string? EvidenceState,int? OutputCount,int? CompletedOutputCount);
-public sealed record ArtimationRunNodeObservation(Guid Id,string NodeId,string NodeType,string State,int ExecutionCount,int RetryCount,int IterationCount,Guid? LastAttemptId,string? FailureCode,DateTime UpdatedAtUtc);
+public sealed record ArtimationRunNodeObservation(Guid Id,string NodeId,string NodeType,string State,int ExecutionCount,int RetryCount,int IterationCount,Guid? LastAttemptId,string? FailureCode,DateTime UpdatedAtUtc,bool MicrosoftAuthenticationActive=false);
 public sealed record ArtimationRunAttemptObservation(Guid Id,int AttemptNumber,string State,Guid RunnerInstanceId,string ApplicationVersion,
     DateTime LeaseAcquiredAtUtc,DateTime LeaseExpiresAtUtc,DateTime? LastHeartbeatAtUtc,DateTime? StartedAtUtc,DateTime? CompletedAtUtc,bool Retryable,string? FailureCode);
 public sealed record ArtimationRunTransitionObservation(Guid Id,int SequenceNumber,string? FromState,string ToState,string ReasonCode,Guid? AttemptId,Guid? UserId,Guid? RunnerInstanceId,DateTime OccurredAtUtc);
@@ -59,7 +59,7 @@ public sealed partial class ArtimationOperationalWorkspaceService
         var nodes=db.ArtimationJobNodeStates.AsNoTracking().Where(x=>x.JobId==job.Id);
         var nodeCount=await nodes.CountAsync(ct);
         var nodeRows=await nodes.OrderByDescending(x=>x.State=="Running").ThenByDescending(x=>x.UpdatedAtUtc).ThenBy(x=>x.NodeId).Skip(nodeSkip).Take(100)
-            .Select(x=>new ArtimationRunNodeObservation(x.Id,x.NodeId,x.NodeType,x.State,x.ExecutionCount,x.RetryCount,x.IterationCount,x.LastAttemptId,x.FailureCode,x.UpdatedAtUtc)).ToArrayAsync(ct);
+            .Select(x=>new ArtimationRunNodeObservation(x.Id,x.NodeId,x.NodeType,x.State,x.ExecutionCount,x.RetryCount,x.IterationCount,x.LastAttemptId,x.FailureCode,x.UpdatedAtUtc,x.State=="Running" && x.LastAttemptId.HasValue && db.ArtimationActionInvocations.Any(i=>i.JobId==job.Id && i.AttemptId==x.LastAttemptId && i.NodeId==x.NodeId && i.State=="Running" && i.ActionType=="browser.authenticate-microsoft"))).ToArrayAsync(ct);
         var attempts=db.ArtimationJobAttempts.AsNoTracking().Where(x=>x.JobId==job.Id);var attemptCount=await attempts.CountAsync(ct);
         var attemptRows=await attempts.OrderByDescending(x=>x.AttemptNumber).ThenBy(x=>x.Id).Skip(attemptSkip).Take(25)
             .Select(x=>new ArtimationRunAttemptObservation(x.Id,x.AttemptNumber,x.State,x.RunnerInstanceId,x.RunnerApplicationVersion,x.LeaseAcquiredAtUtc,x.LeaseExpiresAtUtc,x.LastHeartbeatAtUtc,x.StartedAtUtc,x.CompletedAtUtc,x.Retryable,x.FailureCode)).ToArrayAsync(ct);

@@ -32,7 +32,9 @@ internal static class ArtimationConnectionRuntimeStateReader
                 targetOrganizationId, version.VersionNumber, version.Connection.ServiceType,
                 draft.CloudEnvironment, draft.AuthenticationMode, version.Fingerprint,
                 draft.ApprovedHosts, draft.ApprovedScopes, draft.ApprovedFileRoots, draft.ApprovedRegistryRoots);
-            return new(descriptor, draft, ArtimationConnectionSourceMetadata.Read(draft.MetadataJson));
+            var directory=ArtimationMicrosoftDirectoryMetadata.Read(draft.MetadataJson);
+            if(directory is not null){ArtimationMicrosoftDirectoryMetadata.RequireDraft(version.Connection.ServiceType,draft,directory);if(directory.TargetOrganizationId!=targetOrganizationId)throw Invalid();}
+            return new(descriptor, draft, ArtimationConnectionSourceMetadata.Read(draft.MetadataJson),directory);
         }
         catch (ArtimationValidationException) { throw Invalid(); }
         catch (JsonException) { throw Invalid(); }
@@ -55,7 +57,7 @@ public sealed class ArtimationConnectionExecutionAuthorityUnavailable : IArtimat
     {
         var state = await ArtimationConnectionRuntimeStateReader.LoadAsync(db, targetOrganizationId,
             connectionId, connectionVersionId, expectedFingerprint, cancellationToken);
-        if (state.SourceAdmission is not null) throw new ArtimationConnectionAuthorityUnavailableException();
+        if (state.SourceAdmission is not null || state.MicrosoftDirectory is not null) throw new ArtimationConnectionAuthorityUnavailableException();
         return state;
     }
 

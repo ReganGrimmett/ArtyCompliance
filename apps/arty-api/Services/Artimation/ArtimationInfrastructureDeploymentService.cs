@@ -1,3 +1,4 @@
+using Arty.Application.Artimation;
 using System.Diagnostics;
 using System.Security.AccessControl;
 using System.Security.Cryptography;
@@ -226,7 +227,8 @@ public sealed class ArtimationInfrastructureDeploymentService(ArtyDbContext cont
         if(!auth.Enabled || !auth.IsValid() || auth.Audience!=identity.ResourceApplicationId.ToString("D") || !auth.AllowsIssuer(provider.Issuer,identity.DirectoryTenantId))throw Failure(409,"authentication_unavailable");
         var state = Path.Combine(directory,"runner-state"); PrivateDirectory(state);
         var certificate = new ArtimationRunnerCertificateOptions(identity.RunnerApplicationId, identity.DirectoryTenantId,"login.microsoftonline.com", "api://"+identity.ResourceApplicationId.ToString("D"), identity.CertificateThumbprint, identity.CertificateSha256, "CurrentUser");
-        var host = new ArtimationRunnerHostOptions(Options.ApiBaseUri, identity.RunnerInstanceId, type, version, hash, new[] { target }, type == "Windows" ? identity.RunnerInstanceId : null);
+        var host = new ArtimationRunnerHostOptions(Options.ApiBaseUri, identity.RunnerInstanceId, type, version, hash, new[] { target }, type == "Windows" ? identity.RunnerInstanceId : null,
+            AllowInteractiveMicrosoftAuthentication:type==ArtimationRunnerTypes.Web && Options.EnableDevelopmentHost && Environment.UserInteractive);
         var configPath = Path.Combine(directory,"runner.json");
         var text = JsonSerializer.Serialize(new {host,certificate,polling=new ArtimationRunnerPollingOptions(state,10000)},Json);
         var previousConfiguration = File.Exists(configPath) ? File.ReadAllText(configPath) : null;

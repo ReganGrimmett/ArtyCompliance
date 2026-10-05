@@ -6,7 +6,7 @@ namespace Arty.Api.Data.Tenant.Artimation;
 
 public sealed partial class ArtimationConnectionTenantService
 {
-    private async Task<ArtimationConnectionSourceAuthorityLease?> AcquireActivationAuthorityAsync(
+    private async Task<IArtimationConnectionOperationLease?> AcquireActivationAuthorityAsync(
         ArtimationConnection connection, string requestedStatus, Guid expectedToken, CancellationToken cancellationToken)
     {
         if (requestedStatus != ArtimationConnectionStatuses.Active) return null;
@@ -15,6 +15,21 @@ public sealed partial class ArtimationConnectionTenantService
                 value.VersionNumber == connection.CurrentPublishedVersionNumber, cancellationToken)
             ?? throw new ArtimationNotFoundException("Current Connection version was not found.");
         var draft = ReadVerifiedDraft(connection, version);
+        var directory = ArtimationMicrosoftDirectoryMetadata.Read(draft.MetadataJson);
+        if(directory is not null)
+        {
+            if(_connectionAuthority is not IArtimationMicrosoftDirectoryAuthority directoryAuthority)
+                throw new ArtimationConnectionAuthorityUnavailableException();
+            var directoryLease=await directoryAuthority.AcquireDirectoryAsync(_db,connection.TargetOrganizationId,connection.Id,directory,cancellationToken);
+            try
+            {
+                await _db.Entry(connection).ReloadAsync(cancellationToken);
+                if(_db.Entry(connection).State==EntityState.Detached)throw new ArtimationNotFoundException("Connection was not found in this Target Organization.");
+                EnsureToken(connection.ConcurrencyToken,expectedToken);
+                return directoryLease;
+            }
+            catch{await directoryLease.DisposeAsync();throw;}
+        }
         var admission = ArtimationConnectionSourceMetadata.Read(draft.MetadataJson);
         if (admission is null) return null;
         if (connection.ServiceType != "microsoft.graph" || _db.ChangeTracker.HasChanges())

@@ -31,7 +31,7 @@ function Collect({ assessmentId, artifactId, onAdmitted }: { assessmentId: strin
   const result = await collectAssessmentArtifacts(target,assessmentId,request,signal)
   if (!signal.aborted) { setReceipt(result); setPending(null); setWatchArtifact(watchAfter ? result.items.find(x=>x.admission)?.artifactId ?? null : null); onAdmitted?.() }
  })
- return <><Button variant="outlined" onClick={()=>setOpen(true)}>{artifactId ? 'Collect with Artimation' : 'Collect Now'}</Button>
+ return <><Button variant="outlined" onClick={()=>{if(!pending){setReceipt(null);setWatchArtifact(null);setSelection(artifactId?[artifactId]:[])}setOpen(true)}}>{artifactId ? 'Collect with Artimation' : 'Collect Now'}</Button>
   <Dialog open={open} onClose={()=>{if(!mutation.busy)setOpen(false)}} fullWidth maxWidth="md"><DialogTitle>Collect Assessment Artifacts</DialogTitle><DialogContent><Stack spacing={2} sx={{pt:1}}>
    <Typography>Select the Artifacts to collect for this Assessment. ARTY uses their saved automation settings.</Typography>
    <AuthoringReadState {...read}/>

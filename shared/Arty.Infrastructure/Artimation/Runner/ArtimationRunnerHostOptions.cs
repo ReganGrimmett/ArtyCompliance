@@ -10,7 +10,7 @@ public sealed record ArtimationRunnerHostOptions(
     string BuildSha256, Guid[] TargetOrganizationIds, Guid? TargetMachineId = null,
     int RequestTimeoutSeconds = 10, int HeartbeatIntervalSeconds = 15,
     int MaximumResponseBytes = 2097152, int MaximumActionsPerBatch = 8,
-    int MaximumTransportAttempts = 3)
+    int MaximumTransportAttempts = 3, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool AllowInteractiveMicrosoftAuthentication = false)
 {
     public ArtimationRunnerHostOptions Validate()
     {
@@ -27,7 +27,8 @@ public sealed record ArtimationRunnerHostOptions(
             RunnerType == ArtimationRunnerTypes.Web && TargetMachineId.HasValue ||
             RequestTimeoutSeconds is < 1 or > 15 || HeartbeatIntervalSeconds is < 5 or > 30 ||
             MaximumResponseBytes is < 65536 or > 16777216 || MaximumActionsPerBatch is < 1 or > 8 ||
-            MaximumTransportAttempts is < 1 or > 3)
+            MaximumTransportAttempts is < 1 or > 3 ||
+            AllowInteractiveMicrosoftAuthentication && (RunnerType != ArtimationRunnerTypes.Web || TargetOrganizationIds.Length != 1))
             throw new ArtimationRunnerHostException("artimation.runner.host.configuration_invalid");
         return this;
     }

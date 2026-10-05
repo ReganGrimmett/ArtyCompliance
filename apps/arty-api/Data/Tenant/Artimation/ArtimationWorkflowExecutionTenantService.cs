@@ -346,7 +346,7 @@ public sealed partial class ArtimationWorkflowExecutionTenantService
             ArtimationScheduledAction scheduled,
             ArtimationInvocationReceipt receipt)
     {
-        return new ArtimationNativeActionRequest(
+        var native = new ArtimationNativeActionRequest(
             receipt.InvocationId,
             receipt.ConcurrencyToken,
             runtime.Job.ExecutionId,
@@ -374,6 +374,14 @@ public sealed partial class ArtimationWorkflowExecutionTenantService
                 .DeserializeStringArray(
                     runtime.ConnectionVersion
                         .ApprovedRegistryRootsJson));
+        var directory=ArtimationMicrosoftDirectoryMetadata.Read(runtime.ConnectionVersion.MetadataJson);
+        if(directory is not null)
+        {
+            if(!runtime.Attempt.StartedAtUtc.HasValue)throw Conflict("artimation.workflow.execution.authentication.deadline","Started attempt authority is required for browser authentication.");
+            native=ArtimationMicrosoftDirectoryMetadata.Bind(native,directory,runtime.Binding.ConnectionId,runtime.Binding.ConnectionVersionId,
+                runtime.Binding.ConnectionFingerprint,runtime.Attempt.StartedAtUtc.Value.AddSeconds(runtime.Job.TimeoutSeconds));
+        }
+        return native;
     }
 
     private async Task RequireConnectionAuthorityAsync(

@@ -27,9 +27,7 @@ internal static class PlaywrightMicrosoftAuthentication
         if (!Uri.TryCreate(page.Url, UriKind.Absolute, out var location) || location.Scheme != "https" ||
             !string.Equals(location.Host, WebMicrosoftAuthenticationRules.PortalHost, StringComparison.OrdinalIgnoreCase) ||
             !string.IsNullOrEmpty(location.UserInfo)) return false;
-        var passwords=page.Locator("input[type='password']");
-        for(var index=0;index<await passwords.CountAsync().WaitAsync(ct);index++)
-            if(await passwords.Nth(index).IsVisibleAsync().WaitAsync(ct))return false;
+        if (await HasAuthenticationScreenAsync(page, ct)) return false;
         // Verify a unique visible directory identity in its Tenant ID field, not a page-wide UUID or a URL claim.
         var field=page.GetByText("Tenant ID",new(){Exact=true});
         if(await field.CountAsync().WaitAsync(ct)!=1 || !await field.IsVisibleAsync().WaitAsync(ct))return false;
@@ -40,12 +38,21 @@ internal static class PlaywrightMicrosoftAuthentication
     }
     internal static async Task RequireNotAuthenticationScreenAsync(IPage page, CancellationToken ct)
     {
-        if(Uri.TryCreate(page.Url,UriKind.Absolute,out var location) &&
-            location.Host is "login.microsoftonline.com" or "login.microsoftonline.us" or "login.chinacloudapi.cn" or "login.live.com")
-            throw new WebRunnerOutputValidationException();
-        var passwords=page.Locator("input[type='password']");
-        for(var index=0;index<await passwords.CountAsync().WaitAsync(ct);index++)
-            if(await passwords.Nth(index).IsVisibleAsync().WaitAsync(ct))
-                throw new WebRunnerOutputValidationException();
+        if (await HasAuthenticationScreenAsync(page, ct)) throw new WebRunnerOutputValidationException();
+    }
+    private static async Task<bool> HasAuthenticationScreenAsync(IPage page, CancellationToken ct)
+    {
+        foreach (var candidate in page.Context.Pages.Where(value => !value.IsClosed))
+        foreach (var frame in candidate.Frames)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (Uri.TryCreate(frame.Url, UriKind.Absolute, out var location) &&
+                location.Host.ToLowerInvariant() is "login.microsoftonline.com" or "login.microsoftonline.us" or "login.chinacloudapi.cn" or "login.live.com")
+                return true;
+            var passwords = frame.Locator("input[type='password']");
+            for (var index = 0; index < await passwords.CountAsync().WaitAsync(ct); index++)
+                if (await passwords.Nth(index).IsVisibleAsync().WaitAsync(ct)) return true;
+        }
+        return false;
     }
 }

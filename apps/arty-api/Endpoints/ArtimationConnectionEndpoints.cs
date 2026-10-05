@@ -36,6 +36,10 @@ public static class ArtimationConnectionEndpoints
     public sealed record SourceRequest(Guid SourceId, Guid SourceVersionId);
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     public sealed record FromSourceRequest(Guid ExpectedConcurrencyToken, Guid SourceId, Guid SourceVersionId);
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    public sealed record MicrosoftBrowserRequest(Guid ExpectedConcurrencyToken,string ValidatedConfigurationFingerprint);
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    public sealed record MicrosoftBrowserValidationRequest;
     public static void MapArtimationConnectionEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/organizations/{organizationId:guid}/artimation/connections")
@@ -48,6 +52,7 @@ public static class ArtimationConnectionEndpoints
                     TargetOrganizationId = organizationId,
                     CloudEnvironments = Arty.Application.Technologies.TechnologyCloudEnvironments.All.Order().ToArray(),
                     PublicAuthenticationMode = ArtimationAuthenticationModes.None,
+                    MicrosoftBrowserProfileAvailable = true,
                     Statuses = new[] { ArtimationConnectionStatuses.Draft, ArtimationConnectionStatuses.Active,
                         ArtimationConnectionStatuses.Disabled, ArtimationConnectionStatuses.Retired }
                 }))).RequirePermission(P.Connection.View);
@@ -55,6 +60,8 @@ public static class ArtimationConnectionEndpoints
         group.MapPost("/{connectionId:guid}/validate-source", ValidateSourceAsync).RequirePermission(P.Connection.Validate);
         group.MapPost("/{connectionId:guid}/versions/from-source", PublishFromSourceAsync)
             .RequirePermission(P.Connection.Publish).RequirePermission(P.Connection.Activate);
+        group.MapPost("/{connectionId:guid}/validate-microsoft-browser",ValidateMicrosoftBrowserAsync).RequirePermission(P.Connection.Validate);
+        group.MapPost("/{connectionId:guid}/versions/microsoft-browser",PublishMicrosoftBrowserAsync).RequirePermission(P.Connection.Publish).RequirePermission(P.Connection.Activate);
         group.MapGet("/{connectionId:guid}", GetAsync).RequirePermission(P.Connection.View);
         group.MapGet("/{connectionId:guid}/versions", HistoryAsync).RequirePermission(P.Connection.View);
         group.MapGet("/{connectionId:guid}/versions/{versionId:guid}", GetVersionAsync).RequirePermission(P.Connection.View);
@@ -152,6 +159,13 @@ public static class ArtimationConnectionEndpoints
                 new(organizationId, connectionId, request.ExpectedConcurrencyToken, request.SourceId,
                     request.SourceVersionId, actor), cancellationToken));
 
+    private static Task<IResult> ValidateMicrosoftBrowserAsync(Guid organizationId,Guid connectionId,MicrosoftBrowserValidationRequest request,TenantDbContextResolver resolver,
+        ICurrentSecurityContext security,ArtimationMicrosoftBrowserConnectionService service,CancellationToken ct)=>
+        WithTenantAsync(organizationId,[P.Connection.Validate],resolver,security,ct,async(db,actor)=>await service.ValidateAsync(db,organizationId,connectionId,actor,ct));
+    private static Task<IResult> PublishMicrosoftBrowserAsync(Guid organizationId,Guid connectionId,MicrosoftBrowserRequest request,TenantDbContextResolver resolver,
+        ICurrentSecurityContext security,ArtimationMicrosoftBrowserConnectionService service,CancellationToken ct)=>
+        WithTenantAsync(organizationId,[P.Connection.Publish,P.Connection.Activate],resolver,security,ct,
+            async(db,actor)=>await service.PublishAsync(db,organizationId,connectionId,request.ExpectedConcurrencyToken,request.ValidatedConfigurationFingerprint,actor,ct));
     private static Task<IResult> WithServiceAsync(Guid organizationId, string[] permissions,
         TenantDbContextResolver resolver, ICurrentSecurityContext security,
         IArtimationConnectionTenantServiceFactory connections, CancellationToken cancellationToken,

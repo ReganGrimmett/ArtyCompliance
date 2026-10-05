@@ -164,8 +164,9 @@ public sealed class PlaywrightWorkflowSession
                     if(declared.RootElement.ValueKind!=JsonValueKind.Object || declared.RootElement.EnumerateObject().Any())
                         throw new WebRunnerValidationException("Human authentication has no workflow-supplied identity or credential inputs.");
                 }
+                if(_executionId.HasValue && _authenticationFingerprint is null)throw new WebRunnerValidationException("An existing noninteractive session cannot gain Microsoft authentication authority.");
                 if (_authenticationFingerprint is not null && _authenticationFingerprint != authentication.BindingFingerprint ||
-                    !_authenticated && request.ActionType != WebMicrosoftAuthenticationRules.ActionType)
+                    !_authenticated && request.ActionType != WebMicrosoftAuthenticationRules.ActionType && request.AuthoringTest is null)
                     throw new WebRunnerValidationException("Microsoft authentication must establish this exact session first.");
             }
             catch (Exception exception) when (exception is WebRunnerValidationException or JsonException)
@@ -260,6 +261,12 @@ public sealed class PlaywrightWorkflowSession
                 _authenticated=true;
                 return Success(request,"{}");
             }
+            if (request.MicrosoftAuthentication is { } testAuth && !_authenticated && request.AuthoringTest is not null)
+            {
+                _authenticationFingerprint = testAuth.BindingFingerprint;
+                await PlaywrightMicrosoftAuthentication.WaitAsync(_page!, testAuth, timeout.Token);
+                _authenticated = true;
+            }
             if(request.MicrosoftAuthentication is not null)
                 await PlaywrightMicrosoftAuthentication.RequireNotAuthenticationScreenAsync(_page!,timeout.Token);
             if (request.ActionType == "browser.download")
@@ -312,6 +319,8 @@ public sealed class PlaywrightWorkflowSession
                     inputs,
                     timeout.Token);
 
+            if (request.MicrosoftAuthentication is not null)
+                await PlaywrightMicrosoftAuthentication.RequireNotAuthenticationScreenAsync(_page!, timeout.Token);
             if (request.ActionType == "browser.extract-table")
             {
                 using var tableOutputs = JsonDocument.Parse(outputs);

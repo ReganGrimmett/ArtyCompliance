@@ -31,7 +31,7 @@ public sealed record ArtimationConnectionSourceAdmission(
 public sealed record ArtimationConnectionRuntimeState(
     ArtimationConnectionVersionDescriptor Descriptor,
     ArtimationConnectionVersionDraft Draft,
-    ArtimationConnectionSourceAdmission? SourceAdmission);
+    ArtimationConnectionSourceAdmission? SourceAdmission, ArtimationMicrosoftDirectoryAdmission? MicrosoftDirectory = null);
 
 public interface IArtimationConnectionExecutionAuthority
 {
@@ -135,7 +135,7 @@ public sealed class ArtimationConnectionAuthorityLease : IAsyncDisposable
     }
 }
 
-public sealed class ArtimationConnectionSourceAuthorityLease : IAsyncDisposable
+public sealed class ArtimationConnectionSourceAuthorityLease : IArtimationConnectionOperationLease
 {
     private readonly IArtimationConnectionAuthorityFence _fence;
     public ArtimationConnectionApprovedSourceState Source { get; }

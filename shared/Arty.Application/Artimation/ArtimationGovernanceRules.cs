@@ -161,7 +161,7 @@ public static class ArtimationGovernanceRules
             string.Equals(
                 authenticationMode,
                 ArtimationAuthenticationModes.None,
-                StringComparison.Ordinal))
+                StringComparison.Ordinal) || authenticationMode == ArtimationAuthenticationModes.Interactive && serviceType == "browser.microsoft-entra")
         {
             if (!string.IsNullOrWhiteSpace(
                     draft.CredentialReference))

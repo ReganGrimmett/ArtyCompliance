@@ -30,7 +30,7 @@ function Collect({artifactId,label,disabled,onAdmitted}:{artifactId:string;label
   const result=await collectConfiguredArtifact(target,artifactId,key,signal)
   if(!signal.aborted){setReceipt(result);setShowRun(watchAfter);setPending(null);onAdmitted?.()}
  })
- return <><Button variant="outlined" disabled={disabled} onClick={()=>setOpen(true)}>{label}</Button>
+ return <><Button variant="outlined" disabled={disabled} onClick={()=>{if(!pending){setReceipt(null);setShowRun(false)}setOpen(true)}}>{label}</Button>
   <Dialog open={open} onClose={()=>{if(!mutation.busy)setOpen(false)}} fullWidth maxWidth="md"><DialogTitle>Collect Artifact</DialogTitle><DialogContent><Stack spacing={2} sx={{pt:1}}>
    <Typography>Review the Artifact below. ARTY will collect it using its saved automation settings.</Typography>
    <AuthoringReadState {...read}/>

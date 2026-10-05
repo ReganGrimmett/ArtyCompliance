@@ -397,6 +397,8 @@ public static class ArtimationWorkflowActionCatalog
 
         // --------------------------------------------------------
         // These assertions inspect the active bound page without journaling its visible content.
+        actions.Add(ReadyBrowser("browser.authenticate-microsoft", "Sign in to Microsoft",
+            ArtimationWorkflowActionRiskClassifications.Interactive, [], []));
         actions.Add(ReadyBrowser("browser.assert-text", "Verify Visible Text",
             ArtimationWorkflowActionRiskClassifications.ReadOnly,
             Inputs(Text("selector", true, 2000), Text("text", true, 1024), Flag("exact", false)), NoOutputs()));

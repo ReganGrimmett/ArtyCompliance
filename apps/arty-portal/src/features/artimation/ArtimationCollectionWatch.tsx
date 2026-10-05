@@ -10,7 +10,7 @@ import { AuthoringReadState } from './ArtimationAuthoringShared'
 type Snapshot={run:ArtimationRun;observations:RunOperationalState;evidence:RunEvidence|null;evidenceVisible:boolean}
 const terminal=(state:string)=>['Succeeded','Failed','Cancelled','TimedOut'].includes(state)
 const refresh=(snapshot:Snapshot)=>!terminal(snapshot.run.state) || snapshot.run.state==='Succeeded' && snapshot.evidenceVisible &&
- (!snapshot.evidence || snapshot.evidence.completedOutputCount<snapshot.evidence.outputCount)
+ (!snapshot.evidence || snapshot.evidence.state!=='Quarantined' || snapshot.evidence.completedOutputCount<snapshot.evidence.outputCount)
 export default function ArtimationCollectionWatch({runId,artifactId,assessmentId=null,organizationId}:{runId:string;artifactId:string;assessmentId?:string|null;organizationId:string}) {
  const session=useArtySession();const stamp=artimationSessionStamp(session)
  if(!stamp || session.context?.targetOrganizationId!==organizationId || !session.context.permissions.includes(P.artimationRunsView))return null
@@ -34,6 +34,7 @@ function Watch({runId,artifactId,assessmentId}:{runId:string;artifactId:string;a
    {read.error ? <Alert severity="warning">Live updates are unavailable. Showing the last verified status.</Alert> : <Typography variant="body2" role="status">{refresh(data)?'Status updates automatically every 5 seconds.':'Collection execution has settled.'}{read.updatedAt && ` Last verified: ${new Date(read.updatedAt).toLocaleTimeString()}`}</Typography>}
    {!terminal(data.run.state) && !read.error && <LinearProgress aria-label="Collection is active"/>}
    <Typography>{data.run.state==='Queued'?'Waiting for an available runner.':data.run.state==='ReviewPending'?'Waiting for authorized review.':`${data.observations.summary.settledNodeCount} recorded steps settled · ${data.observations.summary.runningNodeCount} running`}</Typography>
+   {data.observations.nodes.items.some(node=>node.state==='Running' && node.microsoftAuthenticationActive) && <Alert severity="info">Microsoft sign-in checkpoint is active. If prompted, complete sign-in in the Browser runner window. Collection resumes automatically after the authorized directory is verified.</Alert>}
    {data.run.cancellationRequested && <Alert severity="info">Cancellation requested.</Alert>}
    {data.run.state==='Succeeded' && <Alert severity="info">Execution succeeded. {data.evidenceVisible ? data.evidence ? `${data.evidence.completedOutputCount} of ${data.evidence.outputCount} evidence outputs materialized · ${data.evidence.state}` : 'Evidence materialization is not yet confirmed.' : 'Evidence status requires evidence viewing permission.'}</Alert>}
    {['Failed','TimedOut'].includes(data.run.state) && <Alert severity="warning">Collection needs attention. Open run details to review the result and authorized retry options.</Alert>}

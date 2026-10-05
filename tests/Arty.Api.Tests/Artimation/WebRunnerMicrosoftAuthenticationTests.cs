@@ -24,17 +24,18 @@ public sealed class WebRunnerMicrosoftAuthenticationTests
     }
     [Theory]
     [InlineData("correct",true)][InlineData("wrong",false)][InlineData("ambiguous",false)][InlineData("hidden",false)]
-    [InlineData("password",false)][InlineData("unscoped",false)][InlineData("authentication-host",false)]
+    [InlineData("frame-password",false)][InlineData("popup-password",false)][InlineData("password",false)][InlineData("unscoped",false)][InlineData("authentication-host",false)]
     public async Task Readiness_requires_a_unique_visible_Tenant_ID_field_and_never_reads_credentials(string cause,bool expected)
     {
         using var playwright=await Playwright.CreateAsync();await using var browser=await playwright.Chromium.LaunchAsync(new(){Headless=true});
         await using var context=await browser.NewContextAsync();var page=await context.NewPageAsync();var request=Request();var binding=Binding(request);
         var proof=$"<section><span>Tenant ID</span><span>{binding.DirectoryTenantId:D}</span></section>";
         var html=cause switch {"wrong"=>"<section><span>Tenant ID</span><span>Wrong directory</span></section>","ambiguous"=>proof+proof,
-            "hidden"=>$"<section hidden><span>Tenant ID</span><span>{binding.DirectoryTenantId:D}</span></section>",
+            "frame-password"=>proof+"<iframe srcdoc=\"&lt;input type=&apos;password&apos;&gt;\"></iframe>", "hidden"=>$"<section hidden><span>Tenant ID</span><span>{binding.DirectoryTenantId:D}</span></section>",
             "password"=>proof+"<input type='password' value='test-only-private-do-not-read'>", "unscoped"=>$"<div>Tenant ID</div><aside>{binding.DirectoryTenantId:D}</aside>",_=>proof};
         await page.RouteAsync("**/*",route=>route.FulfillAsync(new(){ContentType="text/html",Body=html}));
         await page.GotoAsync(cause=="authentication-host"?"https://login.microsoftonline.com/test-only":WebMicrosoftAuthenticationRules.Overview(binding).AbsoluteUri);
+        if (cause == "popup-password") { var popup = await context.NewPageAsync(); await popup.SetContentAsync("<input type='password'>"); }
         Assert.Equal(expected,await PlaywrightMicrosoftAuthentication.IsReadyAsync(page,binding,CancellationToken.None));
     }
     [Fact]
@@ -77,13 +78,60 @@ public sealed class WebRunnerMicrosoftAuthenticationTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>work);Assert.True(page.IsClosed);
         await Assert.ThrowsAsync<ObjectDisposedException>(()=>session.ExecuteAsync(request));
     }
+    [Fact]
+    public async Task A_preexisting_noninteractive_session_cannot_gain_authentication_authority()
+    {
+        using var playwright=await Playwright.CreateAsync();await using var browser=await playwright.Chromium.LaunchAsync(new(){Headless=true});
+        await using var context=await browser.NewContextAsync();var page=await context.NewPageAsync();var request=Request();
+        await page.SetContentAsync("<p id='ready'>Ready</p>");
+        await using var session=new PlaywrightWorkflowSession(page,allowInteractiveAuthentication:true);
+        Assert.True((await session.ExecuteAsync(request with{ActionType="browser.assert-text",InputsJson="{\"selector\":\"#ready\",\"text\":\"Ready\"}"})).Succeeded);
+        var upgraded=await session.ExecuteAsync(request with{MicrosoftAuthentication=Binding(request)});
+        Assert.False(upgraded.Succeeded);Assert.Equal(ArtimationNativeActionFailureCodes.SessionMismatch,upgraded.FailureCode);
+        Assert.Equal("about:blank",page.Url);
+    }
+    [Fact]
+    public async Task Authoring_step_tests_authenticate_with_the_exact_admitted_connection_before_the_selected_step()
+    {
+        using var playwright=await Playwright.CreateAsync();await using var browser=await playwright.Chromium.LaunchAsync(new(){Headless=true});
+        await using var context=await browser.NewContextAsync();var page=await context.NewPageAsync();
+        var request=ArtimationNativePurposeTests.Authoring(Request());var binding=Binding(request);
+        request=request with{MicrosoftAuthentication=binding,ActionType="browser.assert-text",InputsJson="{\"selector\":\"section span:first-child\",\"text\":\"Tenant ID\"}"};
+        await page.RouteAsync("**/*",route=>route.FulfillAsync(new(){ContentType="text/html",Body=$"<section><span>Tenant ID</span><span>{binding.DirectoryTenantId:D}</span></section>"}));
+        await using var session=new PlaywrightWorkflowSession(page,allowInteractiveAuthentication:true);
+        var result=await session.ExecuteAsync(request);Assert.True(result.Succeeded,result.FailureMessage);Assert.Equal("{}",result.OutputsJson);
+        Assert.Equal(WebMicrosoftAuthenticationRules.Overview(binding).AbsoluteUri,page.Url);
+    }
+    [Fact]
+    public async Task Redirecting_to_authentication_cannot_return_url_outputs_or_capture_login_screens()
+    {
+        using var playwright=await Playwright.CreateAsync();await using var browser=await playwright.Chromium.LaunchAsync(new(){Headless=true});
+        await using var context=await browser.NewContextAsync();var page=await context.NewPageAsync();var request=Request();var binding=Binding(request);
+        request=request with{MicrosoftAuthentication=binding};
+        await page.RouteAsync("**/*",route=>route.FulfillAsync(new(){ContentType="text/html",Body=$"<section><span>Tenant ID</span><span>{binding.DirectoryTenantId:D}</span></section>"}));
+        await using var session=new PlaywrightWorkflowSession(page,allowInteractiveAuthentication:true);Assert.True((await session.ExecuteAsync(request)).Succeeded);
+        await page.GotoAsync("https://login.microsoftonline.com/test-only-private-auth-state");
+        var result=await session.ExecuteAsync(request with{ActionType="browser.screenshot",InputsJson="{}"});
+        Assert.False(result.Succeeded);Assert.Null(result.CapturedOutputs);Assert.DoesNotContain("test-only-private",JsonSerializer.Serialize(result));
+        await Assert.ThrowsAsync<WebRunnerOutputValidationException>(()=>PlaywrightMicrosoftAuthentication.RequireNotAuthenticationScreenAsync(page,CancellationToken.None));
+    }
+    [Fact]
+    public void Interactive_runner_opt_in_is_explicit_and_isolated_to_one_Web_target()
+    {
+        var options=new Arty.Infrastructure.Artimation.Runner.ArtimationRunnerHostOptions("https://api.example.test/",Guid.NewGuid(),"Web","1.0.0",new string('a',64),[Guid.NewGuid()]);
+        Assert.False(options.AllowInteractiveMicrosoftAuthentication);
+        Assert.DoesNotContain("allowInteractiveMicrosoftAuthentication",JsonSerializer.Serialize(options,new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+        Assert.True((options with{AllowInteractiveMicrosoftAuthentication=true}).Validate().AllowInteractiveMicrosoftAuthentication);
+        Assert.Throws<Arty.Infrastructure.Artimation.Runner.ArtimationRunnerHostException>(()=>(options with{AllowInteractiveMicrosoftAuthentication=true,TargetOrganizationIds=[Guid.NewGuid(),Guid.NewGuid()]}).Validate());
+        Assert.Throws<Arty.Infrastructure.Artimation.Runner.ArtimationRunnerHostException>(()=>(options with{AllowInteractiveMicrosoftAuthentication=true,RunnerType="Windows",TargetMachineId=Guid.NewGuid()}).Validate());
+    }
     private static ArtimationNativeActionRequest Request()=>new(Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),
         Guid.NewGuid(),Guid.NewGuid(),null,Guid.NewGuid(),Guid.NewGuid(),WebMicrosoftAuthenticationRules.ActionType,1,"{}",10,DateTime.UtcNow.AddSeconds(15),
         [WebMicrosoftAuthenticationRules.PortalHost,WebMicrosoftAuthenticationRules.AuthorityHost],[],[]);
     private static WebMicrosoftAuthenticationBinding Binding(ArtimationNativeActionRequest request)
     {
         var value=new WebMicrosoftAuthenticationBinding(request.ExecutionId,request.AttemptId,request.RunnerInstanceId,request.ActorOrganizationId,request.TargetOrganizationId,
-            request.AssessmentId,request.ArtimationDefinitionId,request.ArtimationVersionId,Guid.NewGuid(),Guid.NewGuid(),new string('a',64),Guid.NewGuid(),Guid.NewGuid(),"Commercial",request.NotAfterUtc,"");
+            request.AssessmentId,request.ArtimationDefinitionId,request.ArtimationVersionId,request.AuthoringTest?.ConnectionId??Guid.NewGuid(),request.AuthoringTest?.ConnectionVersionId??Guid.NewGuid(),request.AuthoringTest?.ConnectionFingerprint??new string('a',64),Guid.NewGuid(),Guid.NewGuid(),"Commercial",request.AuthoringTest?.AdmittedNotAfterUtc??request.NotAfterUtc,"");
         return value with{BindingFingerprint=WebMicrosoftAuthenticationRules.Fingerprint(value)};
     }
 }

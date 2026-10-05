@@ -3,7 +3,7 @@ import { Alert, Button, Card, CardContent, Dialog, DialogActions, DialogContent,
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useArtySession } from '../../auth/ArtySessionContext'
 import { artyPermissions as P } from '../../auth/permissions'
-import { changeConnectionStatus, createConnection, publishConnection, readConnection, readConnectionCapabilities, readConnections, readConnectionSources, readConnectionVersions, validateConnection, type Connection, type ConnectionCapabilities, type PublicConfiguration } from '../../services/api/artimationConnections'
+import { changeConnectionStatus, createConnection, publishMicrosoftBrowserConnection, validateMicrosoftBrowserConnection, publishConnection, readConnection, readConnectionCapabilities, readConnections, readConnectionSources, readConnectionVersions, validateConnection, type Connection, type ConnectionCapabilities, type PublicConfiguration } from '../../services/api/artimationConnections'
 import { artimationRoot, artimationSessionStamp } from './artimationWorkspaceModel'
 import { useArtimationRead } from './useArtimationRead'
 import { useAuthoringMutation } from './useAuthoringMutation'
@@ -55,9 +55,9 @@ function ConnectionBody({ connection, capabilities, reload, verified }: { connec
   const session = useArtySession(); const permissions = session.context!.permissions; const target = session.context!.targetOrganizationId; const id = connection.id
   const can = (permission: string) => verified && permissions.includes(permission)
   const [versionSkip, setVersionSkip] = useState(0); const [sourceSkip, setSourceSkip] = useState(0); const [source, setSource] = useState('')
-  const [mode, setMode] = useState<'source' | 'public'>('source'); const [cloud, setCloud] = useState(capabilities.cloudEnvironments[0] ?? '')
+  const [mode, setMode] = useState<'source' | 'public' | 'microsoftBrowser'>(connection.serviceType==='browser.microsoft-entra' && capabilities.microsoftBrowserProfileAvailable ? 'microsoftBrowser' : 'source'); const [cloud, setCloud] = useState(capabilities.cloudEnvironments[0] ?? '')
   const [hosts, setHosts] = useState(''); const [scopes, setScopes] = useState(''); const [files, setFiles] = useState(''); const [registry, setRegistry] = useState('')
-  const [validation, setValidation] = useState<{ identity: string; connectivity: string } | null>(null)
+  const [validation, setValidation] = useState<{ identity: string; connectivity: string; fingerprint: string } | null>(null)
   const [confirm, setConfirm] = useState<'activate' | 'disable' | 'retire' | 'publish' | null>(null)
   const mutation = useAuthoringMutation()
   const versionLoader = useCallback((owner: string, signal: AbortSignal) => readConnectionVersions(owner, id, signal, versionSkip), [id, versionSkip]); const history = useArtimationRead(versionLoader, true)
@@ -67,7 +67,7 @@ function ConnectionBody({ connection, capabilities, reload, verified }: { connec
   const configuration: PublicConfiguration | { sourceId: string; sourceVersionId: string } = mode === 'source'
     ? { sourceId: selected?.sourceId ?? '', sourceVersionId: selected?.sourceVersionId ?? '' }
     : { cloudEnvironment: cloud, authenticationMode: capabilities.publicAuthenticationMode, approvedHosts: lines(hosts), approvedScopes: lines(scopes), approvedFileRoots: lines(files), approvedRegistryRoots: lines(registry), metadataJson: '{}' }
-  const identity = JSON.stringify([connection.concurrencyToken, configuration]); const ready = mode === 'source' ? Boolean(selected) : Boolean(cloud)
+  const identity = JSON.stringify([mode, connection.concurrencyToken, configuration]); const ready = mode === 'microsoftBrowser' ? Boolean(capabilities.microsoftBrowserProfileAvailable && connection.serviceType==='browser.microsoft-entra') : mode === 'source' ? Boolean(selected) : Boolean(cloud)
   const mutable = connection.status !== 'Retired'; const publishing = can(P.artimationConnectionPublish) && can(P.artimationConnectionActivate)
   return <Stack spacing={3}>
     <Stack spacing={1}><Typography variant="h5">{connection.key}</Typography><Typography>{connection.serviceType} · {connection.status} · {connection.currentPublishedVersionNumber ? `Version ${connection.currentPublishedVersionNumber}` : 'No published version'}</Typography>
@@ -77,9 +77,10 @@ function ConnectionBody({ connection, capabilities, reload, verified }: { connec
         {mutable && can(P.artimationConnectionRetire) && <Button color="error" disabled={mutation.busy} onClick={() => setConfirm('retire')}>Retire Connection</Button>}</Stack></Stack>
     {mutation.message && <Alert severity="error">{mutation.message} Reload the server state to reconcile an uncertain result.</Alert>}
     {mutable && (can(P.artimationConnectionValidate) || publishing) && <Card variant="outlined"><CardContent><Stack spacing={2}><Typography variant="h6">New immutable configuration</Typography>
-      <TextField select label="Configuration origin" value={mode} disabled={mutation.busy} onChange={event => { setMode(event.target.value as 'source' | 'public'); setValidation(null) }}>
+      <TextField select label="Configuration origin" value={mode} disabled={mutation.busy} onChange={event => { setMode(event.target.value as 'source' | 'public' | 'microsoftBrowser'); setValidation(null) }}>
+        {connection.serviceType==='browser.microsoft-entra' && capabilities.microsoftBrowserProfileAvailable && <MenuItem value="microsoftBrowser">Microsoft browser sign-in</MenuItem>}
         <MenuItem value="source">Approved application source</MenuItem><MenuItem value="public">Public configuration without credentials</MenuItem></TextField>
-      {mode === 'source' ? <><AuthoringReadState {...sources} /><TextField select label="Approved application source version" value={selected ? source : ''} disabled={mutation.busy || !sources.data?.items.length} onChange={event => setSource(event.target.value)}>
+      {mode === 'microsoftBrowser' ? <Alert severity="info">Use this organization's existing approved Microsoft directory. ARTY supplies the destination and identity settings. When prompted, complete Microsoft sign-in in the local Browser runner. Credentials and authentication screens are never stored as evidence.</Alert> : mode === 'source' ? <><AuthoringReadState {...sources} /><TextField select label="Approved application source version" value={selected ? source : ''} disabled={mutation.busy || !sources.data?.items.length} onChange={event => setSource(event.target.value)}>
         <MenuItem value="" disabled>Select a governed source</MenuItem>{sources.data?.items.map(item => <MenuItem key={`${item.sourceId}:${item.sourceVersionId}`} value={`${item.sourceId}:${item.sourceVersionId}`}>{item.applicationName} · Version {item.sourceVersionNumber} · {item.cloudEnvironment}</MenuItem>)}</TextField>
         {sources.data?.totalCount === 0 && <Alert severity="info">No approved application sources are available. Configure the source through the established application onboarding workflow.</Alert>}
         {sources.data && <Stack direction="row" spacing={1}><Button disabled={mutation.busy || !sourceSkip} onClick={() => { setSourceSkip(Math.max(0, sourceSkip - 25)); setSource('') }}>Previous sources</Button><Button disabled={mutation.busy || sourceSkip + sources.data.items.length >= sources.data.totalCount} onClick={() => { setSourceSkip(sourceSkip + 25); setSource('') }}>Next sources</Button></Stack>}</>
@@ -87,7 +88,7 @@ function ConnectionBody({ connection, capabilities, reload, verified }: { connec
           <TextField select label="Cloud environment" value={cloud} disabled={mutation.busy} onChange={event => setCloud(event.target.value)}>{capabilities.cloudEnvironments.map(value => <MenuItem key={value} value={value}>{value}</MenuItem>)}</TextField>
           {([['Approved hosts', hosts, setHosts], ['Approved scopes', scopes, setScopes], ['Approved file roots', files, setFiles], ['Approved registry roots', registry, setRegistry]] as const).map(([label, value, set]) => <TextField key={label} label={label} value={value} disabled={mutation.busy} onChange={event => set(event.target.value)} multiline minRows={2} helperText="One approved value per line. Server policy validates every value." slotProps={{ htmlInput: { maxLength: 8192 } }} />)}</>}
       {validation?.identity === identity && <Alert severity="info">Configuration passed server validation. Connectivity: {validation.connectivity}. This does not establish successful provider access.</Alert>}
-      <Stack direction="row" spacing={2}>{can(P.artimationConnectionValidate) && <Button disabled={mutation.busy || !ready} onClick={() => void mutation.run(async signal => { const result = await validateConnection(target, id, configuration, signal); if (!signal.aborted) setValidation(result.configurationValid ? { identity, connectivity: result.connectivityStatus } : null) })}>Validate configuration</Button>}
+      <Stack direction="row" spacing={2}>{can(P.artimationConnectionValidate) && <Button disabled={mutation.busy || !ready} onClick={() => void mutation.run(async signal => { const result = mode==='microsoftBrowser' ? await validateMicrosoftBrowserConnection(target,id,signal) : await validateConnection(target, id, configuration, signal); if (!signal.aborted) setValidation(result.configurationValid ? { identity, connectivity: result.connectivityStatus, fingerprint: result.fingerprint } : null) })}>Validate configuration</Button>}
         {publishing && <Button variant="contained" disabled={mutation.busy || !ready || validation?.identity !== identity} onClick={() => setConfirm('publish')}>Publish and activate version</Button>}</Stack>
     </Stack></CardContent></Card>}
     <Stack spacing={2}><Typography variant="h6">Immutable version history</Typography><AuthoringReadState {...history} />
@@ -101,7 +102,12 @@ function ConnectionBody({ connection, capabilities, reload, verified }: { connec
       <DialogContent><Typography>{confirm === 'publish' ? 'The new version becomes active. New runs must use the current governed configuration.' : 'This changes execution availability for the current Target Organization. Historical versions and run provenance remain preserved.'}</Typography></DialogContent>
       <DialogActions><Button disabled={mutation.busy} onClick={() => setConfirm(null)}>Back</Button><Button disabled={mutation.busy || !verified} onClick={() => void mutation.run(async signal => {
         if (!confirm || !verified) return
-        if (confirm === 'publish') await publishConnection(target, id, connection.concurrencyToken, configuration, signal)
+        if (confirm === 'publish') {
+          if(mode==='microsoftBrowser') {
+            if(!validation || validation.identity!==identity)return
+            await publishMicrosoftBrowserConnection(target,id,connection.concurrencyToken,validation.fingerprint,signal)
+          } else await publishConnection(target, id, connection.concurrencyToken, configuration, signal)
+        }
         else await changeConnectionStatus(target, id, confirm, connection.concurrencyToken, signal)
         if (!signal.aborted) { setConfirm(null); reload(); history.reload() }
       })}>Confirm</Button></DialogActions></Dialog>

@@ -7,5 +7,5 @@ public static class WebRunnerProgram
 {
     public static Task<int> Main(string[] args) => ArtimationRunnerConfiguredConsoleHost.RunAsync(args,
         ArtimationRunnerTypes.Web, typeof(PlaywrightWorkflowSession).Assembly,
-        _ => new WebNativeAttemptExecutorFactory());
+        options => new WebNativeAttemptExecutorFactory(options.AllowInteractiveMicrosoftAuthentication));
 }

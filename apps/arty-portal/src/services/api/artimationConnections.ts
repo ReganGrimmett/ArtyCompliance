@@ -4,7 +4,7 @@ import type { TestConnectionVersion } from './artimationRecipeTests'
 export type Connection = { id: string; targetOrganizationId: string; key: string; serviceType: string; status: string; currentPublishedVersionNumber: number | null; concurrencyToken: string }
 export type ConnectionVersion = TestConnectionVersion & { authenticationMode: string; approvedHosts: string[]; approvedScopes: string[]; approvedFileRoots: string[]; approvedRegistryRoots: string[] }
 export type ConnectionSource = { sourceId: string; sourceVersionId: string; sourceVersionNumber: number; applicationName: string; directoryTenantId: string; cloudEnvironment: string }
-export type ConnectionCapabilities = { targetOrganizationId: string; cloudEnvironments: string[]; publicAuthenticationMode: string; statuses: string[] }
+export type ConnectionCapabilities = { targetOrganizationId: string; cloudEnvironments: string[]; publicAuthenticationMode: string; statuses: string[]; microsoftBrowserProfileAvailable?: boolean }
 export type PublicConfiguration = { cloudEnvironment: string; authenticationMode: string; approvedHosts: string[]; approvedScopes: string[]; approvedFileRoots: string[]; approvedRegistryRoots: string[]; metadataJson: string }
 export type ConnectionValidation = { connectionId: string; fingerprint: string; configurationValid: boolean; connectivityStatus: string; sourceId?: string; sourceVersionId?: string }
 const path = (target: string, suffix = '') => `/api/organizations/${encodeURIComponent(target)}/artimation/connections${suffix}`
@@ -47,4 +47,17 @@ export async function publishConnection(target: string, id: string, token: strin
   const body = source ? { expectedConcurrencyToken: token, ...configuration } : { expectedConcurrencyToken: token, draft: configuration }
   const { data } = await apiClient.post<ConnectionVersion>(path(target, itemPath(id, source ? '/versions/from-source' : '/versions')), body, { signal }); scoped(data, target)
   if (data.connectionId !== id || !data.connectionVersionId || !data.fingerprint) throw new Error('Unexpected Connection publication receipt.'); return data
+}
+export async function validateMicrosoftBrowserConnection(target: string, id: string, signal: AbortSignal) {
+  const { data } = await apiClient.post<ConnectionValidation & { targetOrganizationId: string }>(path(target,itemPath(id,'/validate-microsoft-browser')),{}, {signal})
+  scoped(data,target)
+  if(data.connectionId!==id || !data.fingerprint || typeof data.configurationValid!=='boolean')throw new Error('Unexpected Microsoft browser validation receipt.')
+  return data
+}
+export async function publishMicrosoftBrowserConnection(target: string,id: string,token: string,fingerprint: string,signal: AbortSignal) {
+  const { data } = await apiClient.post<ConnectionVersion>(path(target,itemPath(id,'/versions/microsoft-browser')),
+    {expectedConcurrencyToken:token,validatedConfigurationFingerprint:fingerprint},{signal})
+  scoped(data,target)
+  if(data.connectionId!==id || !data.connectionVersionId || !data.fingerprint || data.authenticationMode!=='Interactive')throw new Error('Unexpected Microsoft browser publication receipt.')
+  return data
 }

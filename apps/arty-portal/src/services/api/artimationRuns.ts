@@ -48,7 +48,7 @@ export async function readExecutionAutomation(target: string, id: string, versio
   if (data.artifactDefinitionId !== id || data.artifactDefinitionVersionId !== version || !data.recipeVersionId || !data.artifactFingerprint) throw new Error('Unexpected automation version.'); return data
 }
 export type RunSourceSummary = { originArtifactId: string | null; artifactName: string | null; artifactDefinitionId: string; artifactDefinitionVersionId: string; recipeId: string; recipeVersionId: string; recipeName: string | null; recipeVersionNumber: number | null; runnerInstanceId: string | null; nodeCount: number; runningNodeCount: number; settledNodeCount: number; evidenceState: string | null; outputCount: number | null; completedOutputCount: number | null }
-export type RunNodeObservation = { id: string; nodeId: string; nodeType: string; state: string; executionCount: number; retryCount: number; iterationCount: number; lastAttemptId: string | null; failureCode: string | null; updatedAtUtc: string }
+export type RunNodeObservation = { id: string; nodeId: string; nodeType: string; state: string; executionCount: number; retryCount: number; iterationCount: number; lastAttemptId: string | null; failureCode: string | null; updatedAtUtc: string; microsoftAuthenticationActive?: boolean }
 export type RunAttemptObservation = { id: string; attemptNumber: number; state: string; runnerInstanceId: string; applicationVersion: string; leaseAcquiredAtUtc: string; leaseExpiresAtUtc: string; lastHeartbeatAtUtc: string | null; startedAtUtc: string | null; completedAtUtc: string | null; retryable: boolean; failureCode: string | null }
 export type RunTransitionObservation = { id: string; sequenceNumber: number; fromState: string | null; toState: string; reasonCode: string; attemptId: string | null; userId: string | null; runnerInstanceId: string | null; occurredAtUtc: string }
 export type RunOperationalState = { targetOrganizationId: string; jobId: string; asOfUtc: string; state: string; summary: RunSourceSummary; nodes: ArtimationPage<RunNodeObservation>; attempts: ArtimationPage<RunAttemptObservation>; provenance: { actorOrganizationId: string; targetOrganizationId: string; requestedByUserId: string | null; accessPath: string; accessGrantId: string | null } | null; transitions: ArtimationPage<RunTransitionObservation> | null }
@@ -67,7 +67,7 @@ export async function readRunOperationalState(target: string, id: string, signal
     data.provenance && data.provenance.targetOrganizationId !== target ||
     [data.summary.nodeCount, data.summary.runningNodeCount, data.summary.settledNodeCount].some(value => !Number.isInteger(value) || value < 0) ||
     data.summary.runningNodeCount + data.summary.settledNodeCount > data.summary.nodeCount ||
-    data.nodes.items.some(item => !item.id || !item.nodeId || !['Pending', 'Ready', 'Running', 'WaitingRetry', 'WaitingJoin', 'Succeeded', 'Failed', 'Skipped', 'Cancelled'].includes(item.state)) ||
+    data.nodes.items.some(item => item.microsoftAuthenticationActive !== undefined && typeof item.microsoftAuthenticationActive !== 'boolean' || !item.id || !item.nodeId || !['Pending', 'Ready', 'Running', 'WaitingRetry', 'WaitingJoin', 'Succeeded', 'Failed', 'Skipped', 'Cancelled'].includes(item.state)) ||
     data.attempts.items.some(item => !item.id || !item.runnerInstanceId || !Number.isInteger(item.attemptNumber) || item.attemptNumber < 1)) throw new Error('Unexpected run operational observation.')
   return data
 }

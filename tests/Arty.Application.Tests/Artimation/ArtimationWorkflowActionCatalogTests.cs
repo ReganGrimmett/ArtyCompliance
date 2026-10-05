@@ -45,7 +45,7 @@ public sealed class ArtimationWorkflowActionCatalogTests
     public void Catalog_has_expected_canonical_cardinality()
     {
         Assert.Equal(
-            38,
+            39,
             ArtimationWorkflowActionCatalog.All.Count);
     }
 
@@ -93,6 +93,7 @@ public sealed class ArtimationWorkflowActionCatalogTests
             {
                 "browser.assert-checked",
                 "browser.assert-text",
+                "browser.authenticate-microsoft",
                 "browser.clear",
                 "browser.click",
                 "browser.double-click",

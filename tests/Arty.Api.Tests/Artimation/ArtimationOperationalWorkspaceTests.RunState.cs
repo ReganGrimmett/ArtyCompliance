@@ -53,4 +53,26 @@ public sealed partial class ArtimationOperationalWorkspaceTests
         var next=await service.RunStateAsync(target,job.Id,Context(target),100,25,25);Assert.Equal(10,next.Nodes.Items.Count);Assert.Equal(5,next.Attempts.Items.Count);Assert.Equal(5,next.Transitions!.Items.Count);
         await Assert.ThrowsAsync<ArtimationPolicyException>(()=>service.RunStateAsync(target,job.Id,Context(target),nodeSkip:-1));
     }
+    [Theory]
+    [InlineData("current",true)][InlineData("old-attempt",false)][InlineData("other-node",false)][InlineData("settled",false)][InlineData("other-job",false)]
+    public async Task Microsoft_checkpoint_status_requires_the_exact_running_node_and_attempt(string boundary,bool expected)
+    {
+        await using var db=Db();var target=Guid.NewGuid();var job=ObservedJob(target);
+        var attempt=new ArtimationJobAttempt{Job=job,JobId=job.Id,AttemptNumber=1,RunnerInstanceId=Guid.NewGuid()};
+        var node=new ArtimationJobNodeState{Job=job,JobId=job.Id,NodeId="authenticate",NodeType="Action",State="Running",LastAttemptId=attempt.Id};
+        var invocation=new ArtimationActionInvocation{Job=job,JobId=job.Id,Attempt=attempt,AttemptId=attempt.Id,NodeId=node.NodeId,ActionType="browser.authenticate-microsoft",State="Running",InputsJson="private-auth-input"};
+        if(boundary=="old-attempt"){var old=new ArtimationJobAttempt{Job=job,JobId=job.Id,AttemptNumber=2,RunnerInstanceId=Guid.NewGuid()};db.Add(old);invocation.Attempt=old;invocation.AttemptId=old.Id;}
+        if(boundary=="other-node")invocation.NodeId="other";
+
+        if(boundary=="other-job"){var other=ObservedJob(target);db.Add(other);invocation.Job=other;invocation.JobId=other.Id;}
+        db.AddRange(job,attempt,node,invocation,new ArtimationInvocationEvent{Invocation=invocation,InvocationId=invocation.Id,Attempt=invocation.Attempt,AttemptId=invocation.AttemptId,SequenceNumber=1,State="Running",OccurredAtUtc=DateTime.UtcNow});await db.SaveChangesAsync();
+        if(boundary=="settled")
+        {
+            invocation.State="Succeeded";invocation.CompletedAtUtc=DateTime.UtcNow;invocation.OutputsJson="private-auth-output";
+            db.Add(new ArtimationInvocationEvent{Invocation=invocation,InvocationId=invocation.Id,Attempt=invocation.Attempt,AttemptId=invocation.AttemptId,SequenceNumber=2,State="Succeeded",OccurredAtUtc=DateTime.UtcNow});await db.SaveChangesAsync();
+        }
+        var result=await new ArtimationOperationalWorkspaceService(db).RunStateAsync(target,job.Id,Context(target));
+        Assert.Equal(expected,Assert.Single(result.Nodes.Items).MicrosoftAuthenticationActive);
+        Assert.DoesNotContain("private-auth",JsonSerializer.Serialize(result));
+    }
 }

@@ -16,10 +16,10 @@ namespace Arty.Api.Services.Artimation;
 /// Consumes existing approved Step240 sources. No caller credential authority or new credential store.
 /// Safe singleton: all DbContexts and canonical tenant resolvers come from fresh per-operation scopes.
 /// </summary>
-public sealed class ArtimationConnectionExecutionAuthority(
+public sealed partial class ArtimationConnectionExecutionAuthority(
     IArtimationConnectionControlPlaneScopeFactory controlPlanes,
     IArtimationConnectionRuntimeTenantScopeFactory runtimeTenants)
-    : IArtimationConnectionExecutionAuthority, IArtimationConnectionSourceAdmissionAuthority
+    : IArtimationConnectionExecutionAuthority, IArtimationConnectionSourceAdmissionAuthority, IArtimationMicrosoftDirectoryAuthority
 {
     public async Task<ArtimationConnectionRuntimeState> RequireAsync(
         TenantDbContext db, Guid targetOrganizationId, Guid connectionId, Guid connectionVersionId,
@@ -29,6 +29,12 @@ public sealed class ArtimationConnectionExecutionAuthority(
         {
             var state = await ArtimationConnectionRuntimeStateReader.LoadAsync(db, targetOrganizationId,
                 connectionId, connectionVersionId, expectedFingerprint, cancellationToken);
+            if(state.MicrosoftDirectory is not null)
+            {
+                await RequireDirectoryAsync(state,cancellationToken);
+                var current=await ArtimationConnectionRuntimeStateReader.LoadAsync(db,targetOrganizationId,connectionId,connectionVersionId,expectedFingerprint,cancellationToken);
+                if(current.MicrosoftDirectory!=state.MicrosoftDirectory)throw Invalid();return current;
+            }
             if (state.SourceAdmission is null) return state;
             var source = await RequireSourceAsync(db, targetOrganizationId, state.SourceAdmission.SourceId,
                 state.SourceAdmission.SourceVersionId, connectionId, cancellationToken);
@@ -52,6 +58,17 @@ public sealed class ArtimationConnectionExecutionAuthority(
                 connectionId, connectionVersionId, expectedFingerprint, cancellationToken);
         }
         catch (DbException) { throw Unavailable(); }
+        if(state.MicrosoftDirectory is not null)
+        {
+            var directoryLease=await AcquireDirectoryAsync(db,targetOrganizationId,connectionId,state.MicrosoftDirectory,cancellationToken);
+            try
+            {
+                state=await ArtimationConnectionRuntimeStateReader.LoadAsync(db,targetOrganizationId,connectionId,connectionVersionId,expectedFingerprint,cancellationToken);
+                if(state.MicrosoftDirectory!=directoryLease.Admission)throw Invalid();
+                return new(state,new DirectoryLeaseFence(directoryLease));
+            }
+            catch {await directoryLease.DisposeAsync();throw;}
+        }
         if (state.SourceAdmission is null) return new(state, null);
 
         var sourceLease = await AcquireSourceAsync(db, targetOrganizationId,

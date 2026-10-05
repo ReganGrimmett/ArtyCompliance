@@ -21,6 +21,9 @@ public sealed partial class ArtimationRecipeTestRunnerService
             invocation.ActionType,invocation.ActionVersion,invocation.InputsJson,
             Math.Max(1,Math.Min(payload.TimeoutSeconds,(int)Math.Ceiling((invocation.NotAfterUtc-Now).TotalSeconds))),invocation.NotAfterUtc,
             connection.Descriptor.ApprovedHosts,connection.Descriptor.ApprovedFileRoots,connection.Descriptor.ApprovedRegistryRoots,AuthoringTest:purpose);
+        if(connection.MicrosoftDirectory is { } directory)
+            native=ArtimationMicrosoftDirectoryMetadata.Bind(native,directory,payload.Connection.ConnectionId,payload.Connection.ConnectionVersionId,
+                payload.Connection.Fingerprint,purpose.AdmittedNotAfterUtc);
         if(!ArtimationNativePurposeRules.IsValid(native))throw Denied();
         if(native.ActionType=="browser.download") {
             var declaration=WebRunnerDownloadRules.ParseInputs(native.InputsJson);var policy=WebRunnerDownloadRules.ParsePolicy(connection.Draft.MetadataJson);

@@ -799,6 +799,8 @@ builder.Services.AddSingleton<
     Arty.Api.Services.Artimation.IArtimationConnectionTenantServiceFactory,
     Arty.Api.Services.Artimation.ArtimationConnectionTenantServiceFactory>();
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationConnectionSourceAdmissionService>();
+builder.Services.AddSingleton<Arty.Api.Data.Tenant.Artimation.IArtimationMicrosoftDirectoryAuthority>(services => services.GetRequiredService<Arty.Api.Services.Artimation.ArtimationConnectionExecutionAuthority>());
+builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationMicrosoftBrowserConnectionService>();
 builder.Services.AddSingleton<
     Arty.Api.Data.Tenant.Artimation.IArtimationPublishedRecipeAdmissionResolver,
     Arty.Api.Services.Artimation.ArtimationPublishedRecipeAdmissionResolver>();
