@@ -77,6 +77,22 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After GUI acceptance passes, stop for explicit user confirmation before resuming M. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Artifact Operational Inventory Batch — 5 October 2026
+
+Step241K/J/L — canonical global Artifact automation summaries — VALIDATED AND PUSHED. J/K/L remain REOPENED; M remains held at the mandatory user GUI confirmation gate.
+
+Branch: feature/tenant-foundation
+Functional commit: c618144576f126c2238740dfaf60440f5bb2ba75 (exact origin identity verified).
+Working tree: prior M dependency/security/acceptance, breadcrumb and unrelated browser repairs remain preserved outside this batch.
+
+Global Automations shows actual Artifact and authorized Target, paired immutable published Recipe/version, current binding, configured/active Schedule counts and persisted next occurrence, authorized latest run/active state, and exact primary evidence version/freshness/quarantine. Bounded page aggregates use immutable Artifact origin, exact Target/binding/execution and evidence-version ownership; separate Run/Evidence permissions suppress protected summaries. Legacy schedule text never supplies runtime. Operational links return to the originating Artifact Automation tab or exact Run/Evidence version. Active inventory refreshes settled server reads without overlapping requests or timer-derived progress. No competing designer, model or migration change.
+
+Validation:65/65 related API tests (including seven new inventory cases);2/2 explicitly enabled actual PostgreSQL evidence/Schedule inventory acceptance with model-drift assertion;12/12 client contracts;19 distinct related Chromium cases, including all five new inventory cases after a narrow Recipe label grouping repair. Types, affected lint, production build and git diff --check passed. Schedule fixture repairs preserved production immutable publication, atomic audit and sealed microsecond cursor invariants. No full API/Application regression was started. Existing bundle/import advisories remain release observations.
+
+Actual signed-in API/PostgreSQL/Vite/Chromium inventory acceptance passed1366/1920/2560/1024/390 widths with internal table scrolling, no page overflow, zero detected WCAG violations and clean settled console/network results. Full reload's shell access reads were confirmed expected ERR_ABORTED cancellations. Actual published v1 and empty Schedule/run/evidence remain honest; no collection was queued. Screenshots: ignored .arty-work/step241K-global-inventory-<width>-live.png and step241K-global-inventory-comparison-live.png.
+
+Exact next objective: complete canonical global Overview operational summaries and remaining actual J/K/L lifecycle/execution/GUI acceptance. Scoped local Connection/Script lifecycle access still requires the user's pending authorization decision; no IAM change is assumed. Finish the real GUI gate, then stop for explicit user confirmation before M. Do not begin Step242.
+
 ## Latest Artifact Wizard Fidelity Batch — 5 October 2026
 
 Step241K/J — contextual Details, Builder/Inspector, Validation and Review fidelity — VALIDATED AND PUSHED. J/K/L remain REOPENED. Full six-state and protected real lifecycle/execution/evidence acceptance remain unfinished; M remains held at the mandatory user GUI confirmation gate.
