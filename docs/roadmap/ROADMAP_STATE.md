@@ -77,6 +77,18 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After GUI acceptance passes, stop for explicit user confirmation before resuming M. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Managed HTTPS Transfer and Recovery Batch — 5 October 2026
+
+Step241K/J/L — real managed HTTPS storage verification and approved native process recovery — VALIDATED AND PUSHED. J/K/L and the Conditional Access side quest remain open; M remains held.
+
+Branch: feature/tenant-foundation
+Functional commit: 3fafe4de2a2bbf463fafd6675b7edd596426e9c2 (exact origin identity verified).
+
+Configuration verification now exercises actual HTTPS PUT/GET capabilities, strict status/ETag/size and byte/hash checks, normal TLS validation, no redirects/cookies and exact canary cleanup. Six new HTTP pipeline negative cases deny missing, forged, duplicate, wrong-operation and insecure-transport capabilities without binary effects. Reusing an Active approved deployment can resume stopped owned native processes with original identity/configuration pins and durable selectors; it does not reset execution state or claim fresh health from a historical verification.
+
+Validation:53/53 affected deployment/storage checks (including six new HTTP cases) and affected API build passed. Actual signed-in portal recovery resumed the original Browser and Windows workload identities after the API validation restart; fresh authenticated heartbeat audits and real HTTPS canary verification passed. Settled portal console/network remained clean. No frontend, model or migration changes; prior trustworthy frontend/drift results remain applicable. Unrelated M work remains preserved.
+
+Exact next objective: simplify business-facing authoring inputs and add the governed interactive Microsoft authentication capability, then complete actual Artifact Recipe execution, capture/evidence and remaining GUI acceptance. No Conditional Access policy or Artifact Evidence Version has yet been collected. Do not resume M or begin Step242.
 ## Latest Target Infrastructure Deployment Batch — 5 October 2026
 
 Step241K/J/L — development infrastructure deployment GUI and canonical ARTY-managed storage — VALIDATED AND PUSHED. J/K/L remain REOPENED; M remains held behind full real GUI acceptance and user confirmation.
