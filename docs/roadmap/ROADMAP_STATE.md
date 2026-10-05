@@ -67,6 +67,20 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 5 October 2026
 
+Step241L — persisted Runs and contextual collection/continuation workspace — VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: dde54e31ec05c0594dc0ba53db196f39b8232fc5 (exact origin HEAD verified).
+Working tree: clean after functional push; this checkpoint records the batch.
+
+Run inventory/detail displays persisted state, attempts, timing, immutable execution/binding identities and scoped materialization counts. Granular confirmed retry/re-run/cancel actions use current server tokens. Unknown continuation/manual delivery retains the original request key and selectors without automatic new execution. Run Now, Collect Now, Collect with Artimation and Run Collection use exact published Artifact and selected Connection versions. Queued admission and requested cancellation are not reported as successful collection or terminal cancellation. Workspace changes abort pending continuations and suppress late receipts. The directly affected evidence read now enforces current Actor/Target authority and active Assessment scope; another Assessment in the same Target returns404 while Organization reads remain valid.
+
+Validation: affected API33/33 (including new same-Target foreign-Assessment denial), frontend unit/Artifact contracts23/23 and Chromium17/17 passed. Final Run workflows8/8 have a clean console after closing-dialog synchronization repair; unchanged shell/Automation9/9 retained. TypeScript, changed-surface lint and production build pass. Existing bundle/import advisories remain. No model change or migration; validated unchanged PostgreSQL/runtime admission and model-drift evidence retained. No full API/Application regression started.
+
+Exact next objective: Step241L Schedules and explicit Assessment-context collection GUI, then Runners/Settings and the affected operational completion gate. Step241L remains IN PROGRESS. Continue L-M; do not begin Step242.
+
+## Prior Validated Batch — 5 October 2026
+
 Step241L — governed Connection operational workspace — VALIDATED AND PUSHED.
 
 Branch: feature/tenant-foundation
