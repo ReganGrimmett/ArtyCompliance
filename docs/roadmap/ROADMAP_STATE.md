@@ -63,7 +63,21 @@ Exact next unfinished roadmap objective
 
 Keep updates concise and factual.
 
-## Latest Validated Batch — 4 October 2026
+## Latest Validated Batch — 5 October 2026
+
+Step241K — visual Recipe graph designer and private server autosave — VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: d1298cad35aa15487ca95eacfd28bec4246dfd20 (exact origin HEAD verified).
+Working tree: clean after functional push; this checkpoint records the batch.
+
+Server-authoritative action/control capabilities power physical drag/drop, graph connections, typed Step Inspector, advanced JSON and responsive visual canvas. Incomplete visible JSON inputs block validation/publication. Serialized private draft checkpoints preserve incomplete graph edits without creating published or execution authority; optimistic conflict, owner-loss cancellation and restart recovery are covered. Strict validation/publication still compile and prove immutable references.
+
+Validation: affected API authoring9/9 and related workspace22/22; actual migrated PostgreSQL checkpoint1/1; frontend unit15/15; affected authoring/autosave browser7/7 and final designer browser4/4 with clean console. Changed-surface lint, TypeScript and production build pass. Existing bundle-size/import advisories remain. No model change or migration. No full API/Application regression started.
+
+Exact next objective: Step241K recorder/reference-image GUI, governed graph-scoped Recipe test controls and remaining Artifact automation authoring UX. Step241K remains IN PROGRESS. Continue K-M; do not begin Step242.
+
+## Prior Validated Batch — 4 October 2026
 
 Step241K — owner Recipe and governed Script authoring GUI — VALIDATED AND PUSHED.
 
