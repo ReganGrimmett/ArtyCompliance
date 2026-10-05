@@ -65,6 +65,20 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 5 October 2026
 
+Step241K — saved-draft Recipe test scope planning — VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: df6919e6bcc4be1ee441b9e87eef64375251f283 (exact origin HEAD verified).
+Working tree: clean after functional push; this checkpoint records the batch.
+
+Server-derived Step/Branch/From/Through/Run planning reads the exact owner draft and concurrency token, compiles the authoritative graph and verifies immutable Script/reference-image references. Scope seals bind mode, node selection and source/scoped plan fingerprints. Step/Branch exclude unrelated siblings; range tests require a direct root sequence boundary rather than infer execution through conditions/loops. Invalid boundaries fail closed. Planning cannot accept caller draft/plan/success authority or create jobs, publication versions or evidence.
+
+Validation: new scope Application14/14 and affected Recipe API37/37, including endpoint permission/strict-body, stale token, foreign owner and no-runtime-mutation checks. Fixture repairs restored pinned action versions and the existing flat input schema; only the affected new suite was rerun. No model change or migration; no frontend change. No full API/Application regression started.
+
+Exact next objective: Step241K durable native authoring-test admission/runner execution and GUI test controls, plus live Playwright recording transport. Scope preparation is not claimed as a completed execution test. Step241K remains IN PROGRESS. Continue K-M; do not begin Step242.
+
+## Prior Validated Batch — 5 October 2026
+
 Step241K — recorder recovery and immutable reference-image authoring GUI — VALIDATED AND PUSHED.
 
 Branch: feature/tenant-foundation
