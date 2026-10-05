@@ -2485,6 +2485,7 @@ app.MapArtimationTargetWorkspaceEndpoints();
 app.MapArtimationAutomationWorkspaceEndpoints();
 app.MapArtimationOperationalWorkspaceEndpoints();
 app.MapArtimationRecorderEndpoints();
+app.MapArtimationRecipeTestRunEndpoints();
 app.MapArtimationReferenceImageEndpoints();
 app.MapArtimationConnectionEndpoints();
 app.MapArtimationRunScheduleEndpoints();
