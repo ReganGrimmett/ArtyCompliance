@@ -8,6 +8,20 @@ public static partial class ArtimationEvidenceRules
     public static ArtimationEvidencePayload FromWebRunnerDownload(
         WebRunnerDownloadCapture capture, ArtimationNativeActionRequest expected)
     {
+        if(expected.AuthoringTest is not null)throw DownloadEvidenceInvalid();
+        return VerifiedWebDownload(capture,expected);
+    }
+
+    /// <summary>Verified private test bytes; no Artifact or Assessment evidence authority is conferred.</summary>
+    public static ArtimationEvidencePayload FromAuthoringTestWebRunnerDownload(
+        WebRunnerDownloadCapture capture,ArtimationNativeActionRequest expected)
+    {
+        if(expected.AuthoringTest is null)throw DownloadEvidenceInvalid();
+        return VerifiedWebDownload(capture,expected);
+    }
+
+    private static ArtimationEvidencePayload VerifiedWebDownload(WebRunnerDownloadCapture capture,ArtimationNativeActionRequest expected)
+    {
         var binding = expected.WebDownload ?? throw DownloadEvidenceInvalid();
         WebRunnerDownloadRules.ValidateBinding(binding, expected);
         var file = capture.File;
@@ -23,7 +37,12 @@ public static partial class ArtimationEvidenceRules
         if (Hash(content) != file.Sha256Hex) throw DownloadEvidenceInvalid();
         var payload = Payload("web.download." + binding.InvocationId.ToString("N"),
             ArtimationEvidenceOutputKinds.CapturedFile, file.FileName, file.ContentType,
-            content, true, capture.ObservedAtUtc, new
+            content, true, capture.ObservedAtUtc, expected.AuthoringTest is { } test ? (object)new
+            {
+                Source="RecipeAuthoringTestDownload",test.TestRunId,test.SnapshotId,test.DraftFingerprint,test.ScopeFingerprint,
+                binding.InvocationId,binding.ExecutionId,binding.AttemptId,binding.RunnerInstanceId,binding.TargetOrganizationId,
+                binding.ConnectionId,binding.ConnectionVersionId,binding.ConnectionFingerprint,binding.PolicyFingerprint,binding.BindingFingerprint
+            } : new
             {
                 Source = "WebRunnerDownload", binding.InvocationId, binding.ExecutionId,
                 binding.AttemptId, binding.RunnerInstanceId, binding.ActorOrganizationId,

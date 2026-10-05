@@ -159,7 +159,8 @@ public sealed record WindowsPowerShellExecutionRequest(
         EnvironmentVariables,
     IReadOnlyList<string>
         AllowedHosts,
-    int TimeoutSeconds = 120) : IWindowsPowerShellRuntimeRequest;
+    int TimeoutSeconds = 120,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] Arty.Application.Artimation.Workflow.ArtimationRecipeAuthoringTestBinding? AuthoringTest = null) : IWindowsPowerShellRuntimeRequest;
 
 public sealed record WindowsPowerShellCapturedOutput(
     string Key,
@@ -263,7 +264,11 @@ public static class WindowsPowerShellRunnerRules
     {
         ArgumentNullException.ThrowIfNull(request);
         RequireGuid(request.ArtimationDefinitionId, nameof(request.ArtimationDefinitionId));
-        RequireGuid(request.ArtimationVersionId, nameof(request.ArtimationVersionId));
+        if(!Arty.Application.Artimation.Workflow.ArtimationNativePurposeRules.IsValid(request.ArtimationVersionId,
+            request.ActorOrganizationId,request.TargetOrganizationId,request.AssessmentId,request.ArtimationDefinitionId,
+            request.ExecutionId,request.RunnerInstanceId,request.AuthoringTest)||request.AuthoringTest is { } test&&
+            (test.ConnectionId!=request.ConnectionId||test.ConnectionVersionId!=request.ConnectionVersionId||test.ConnectionFingerprint!=request.ConnectionFingerprint))
+            throw new WindowsRunnerValidationException("Published or immutable authoring-test purpose is required.");
         RequireGuid(request.ScriptVersionId, nameof(request.ScriptVersionId));
         RequireHash(request.ScriptPublicationFingerprint, nameof(request.ScriptPublicationFingerprint));
         return ValidateRuntime(request);

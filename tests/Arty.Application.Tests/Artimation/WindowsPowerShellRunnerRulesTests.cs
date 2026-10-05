@@ -242,6 +242,18 @@ public sealed class WindowsPowerShellRunnerRulesTests
                         "application/json")));
     }
 
+    [Fact]
+    public void Published_script_can_execute_in_a_distinct_Recipe_authoring_test_without_a_fake_Recipe_version()
+    {
+        var request=Request();request=request with{ActorOrganizationId=request.TargetOrganizationId,AssessmentId=null,ArtimationVersionId=Guid.Empty};
+        var test=new Arty.Application.Artimation.Workflow.ArtimationRecipeAuthoringTestBinding(Guid.NewGuid(),Guid.NewGuid(),request.ArtimationDefinitionId,
+            request.ExecutionId,Guid.NewGuid(),request.RunnerInstanceId,request.TargetOrganizationId,Guid.NewGuid(),Hash('a'),Hash('b'),
+            request.ConnectionId,request.ConnectionVersionId,request.ConnectionFingerprint,DateTime.UtcNow.AddMinutes(15));
+        request=request with{AuthoringTest=test};Assert.NotEmpty(WindowsPowerShellRunnerRules.Validate(request));
+        Assert.Throws<WindowsRunnerValidationException>(()=>WindowsPowerShellRunnerRules.Validate(request with{ArtimationVersionId=Guid.NewGuid()}));
+        Assert.Throws<WindowsRunnerValidationException>(()=>WindowsPowerShellRunnerRules.Validate(request with{ScriptVersionId=Guid.Empty}));
+        Assert.Throws<WindowsRunnerValidationException>(()=>WindowsPowerShellRunnerRules.Validate(request with{ConnectionVersionId=Guid.NewGuid()}));
+    }
     private static WindowsPowerShellExecutionRequest
         Request()
     {

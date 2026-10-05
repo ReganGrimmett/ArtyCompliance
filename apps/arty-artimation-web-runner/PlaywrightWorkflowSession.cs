@@ -38,6 +38,7 @@ public sealed class PlaywrightWorkflowSession
     private Guid? _assessmentId;
     private Guid? _recipeDefinitionId;
     private Guid? _recipeVersionId;
+    private string? _authoringTestFingerprint;
 
     private IReadOnlySet<string>? _allowedHosts;
 
@@ -99,7 +100,7 @@ public sealed class PlaywrightWorkflowSession
                 Guid.Empty ||
             request.ActorOrganizationId == Guid.Empty ||
             request.ArtimationDefinitionId == Guid.Empty ||
-            request.ArtimationVersionId == Guid.Empty ||
+            !ArtimationNativePurposeRules.IsValid(request) ||
             request.ActionVersion !=
                 1 ||
             request.NotAfterUtc.Kind !=
@@ -226,7 +227,8 @@ public sealed class PlaywrightWorkflowSession
                 _downloadCapture ??= new PlaywrightDownloadCapture(_networkPolicy);
                 var capture = await _downloadCapture.CaptureAsync(_page!, request, timeout.Token);
                 timeout.Token.ThrowIfCancellationRequested();
-                var payload = ArtimationEvidenceRules.FromWebRunnerDownload(capture, request);
+                var payload = request.AuthoringTest is null ? ArtimationEvidenceRules.FromWebRunnerDownload(capture, request) :
+                    ArtimationEvidenceRules.FromAuthoringTestWebRunnerDownload(capture,request);
                 // Metadata may enter the durable invocation; verified bytes remain separate
                 // until the authenticated worker/evidence pipeline materializes quarantine.
                 var descriptor = payload.Descriptor;
@@ -379,6 +381,7 @@ public sealed class PlaywrightWorkflowSession
             _assessmentId = request.AssessmentId;
             _recipeDefinitionId = request.ArtimationDefinitionId;
             _recipeVersionId = request.ArtimationVersionId;
+            _authoringTestFingerprint = ArtimationNativePurposeRules.Fingerprint(request.AuthoringTest);
 
             _allowedHosts =
                 new HashSet<string>(
@@ -401,6 +404,7 @@ public sealed class PlaywrightWorkflowSession
             _assessmentId == request.AssessmentId &&
             _recipeDefinitionId == request.ArtimationDefinitionId &&
             _recipeVersionId == request.ArtimationVersionId &&
+            _authoringTestFingerprint == ArtimationNativePurposeRules.Fingerprint(request.AuthoringTest) &&
             _allowedHosts is not null &&
             _allowedHosts.SetEquals(
                 allowedHosts);

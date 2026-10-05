@@ -177,6 +177,17 @@ public sealed class WebRunnerInteractionRuntimeTests
         Assert.True(fixture.Page.IsClosed);
         await Assert.ThrowsAsync<ObjectDisposedException>(() => session.ExecuteAsync(request));
     }
+    [Fact]
+    public async Task Authoring_test_session_executes_real_actions_and_rejects_snapshot_or_purpose_switches()
+    {
+        await using var fixture=await BrowserFixture.CreateAsync();await using var session=new PlaywrightWorkflowSession(fixture.Page);
+        var request=ArtimationNativePurposeTests.Authoring(Request("browser.clear",new{selector="#field"}));
+        Assert.True((await session.ExecuteAsync(request)).Succeeded);Assert.Equal("",await fixture.Page.Locator("#field").InputValueAsync());
+        var changed=request with{InvocationId=Guid.NewGuid(),AuthoringTest=request.AuthoringTest! with{SnapshotId=Guid.NewGuid()}};
+        var rejected=await session.ExecuteAsync(changed);Assert.False(rejected.Succeeded);Assert.Equal(ArtimationNativeActionFailureCodes.SessionMismatch,rejected.FailureCode);
+        rejected=await session.ExecuteAsync(request with{InvocationId=Guid.NewGuid(),AuthoringTest=null,ArtimationVersionId=Guid.NewGuid()});
+        Assert.False(rejected.Succeeded);Assert.Equal(ArtimationNativeActionFailureCodes.SessionMismatch,rejected.FailureCode);
+    }
     private static ArtimationNativeActionRequest Request(string action, object inputs) => new(
         Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(),
         Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(),

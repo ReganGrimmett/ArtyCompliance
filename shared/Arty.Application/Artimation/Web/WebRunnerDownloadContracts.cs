@@ -24,7 +24,8 @@ public sealed record WebRunnerDownloadExecutionBinding(
     string PolicyFingerprint, string InputsFingerprint,
     WebRunnerDownloadDeclaration Declaration,
     IReadOnlyList<string> AllowedHosts,
-    string BindingFingerprint);
+    string BindingFingerprint,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] Arty.Application.Artimation.Workflow.ArtimationRecipeAuthoringTestBinding? AuthoringTest = null);
 
 /// <summary>Verified bytes remain separate from durable workflow JSON and confer no storage authority.</summary>
 public sealed record WebRunnerDownloadCapture(

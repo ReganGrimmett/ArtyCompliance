@@ -91,6 +91,18 @@ public sealed class ArtimationNativeActionAdapterTests
         Assert.Equal("{}", result.OutputsJson);
     }
 
+    [Fact]
+    public async Task Windows_authoring_purpose_reaches_hardened_runner_without_a_fabricated_publication()
+    {
+        var fake=new FakeRunner(Result(WindowsRunnerStepKind.SystemInfo,"{}"));
+        var request=ArtimationNativePurposeTests.Authoring(Request("windows.system-info","{}"));
+        var result=await new WindowsWorkflowActionAdapter(fake).ExecuteAsync(request,Guid.NewGuid());
+        Assert.True(result.Succeeded);Assert.Equal(Guid.Empty,fake.Last!.ArtimationVersionId);Assert.Equal(request.AuthoringTest,fake.Last.AuthoringTest);
+        WindowsRunnerRules.Validate(fake.Last);
+        fake=new FakeRunner(Result(WindowsRunnerStepKind.SystemInfo,"{}"));
+        result=await new WindowsWorkflowActionAdapter(fake).ExecuteAsync(request with{ActorOrganizationId=Guid.NewGuid()},Guid.NewGuid());
+        Assert.False(result.Succeeded);Assert.Null(fake.Last);
+    }
     private static ArtimationNativeActionRequest Request(string action, string inputs) =>
         new(
             Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(),

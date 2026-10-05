@@ -101,6 +101,7 @@ public static class WebRunnerDownloadRules
     public static void ValidateBinding(WebRunnerDownloadExecutionBinding binding, ArtimationNativeActionRequest request)
     {
         var declaration = ParseInputs(request.InputsJson);
+        var test=request.AuthoringTest;
         if (binding.AdmittedAtUtc.Kind != DateTimeKind.Utc || binding.AdmittedAtUtc > binding.NotAfterUtc ||
             binding.AdmittedAtUtc > DateTime.UtcNow.AddSeconds(5) ||
             binding.NotAfterUtc != request.NotAfterUtc || binding.TimeoutSeconds != request.TimeoutSeconds ||
@@ -116,8 +117,12 @@ public static class WebRunnerDownloadRules
             binding.ArtimationVersionId != request.ArtimationVersionId ||
             new[] { binding.InvocationId, binding.InvocationConcurrencyToken, binding.ExecutionId, binding.AttemptId,
                 binding.RunnerInstanceId, binding.ActorOrganizationId, binding.TargetOrganizationId,
-                binding.ArtimationDefinitionId, binding.ArtimationVersionId, binding.ArtifactDefinitionId,
-                binding.ArtifactDefinitionVersionId, binding.ConnectionId, binding.ConnectionVersionId }.Any(x => x == Guid.Empty) ||
+                binding.ArtimationDefinitionId, binding.ConnectionId, binding.ConnectionVersionId }.Any(x => x == Guid.Empty) ||
+            !ArtimationNativePurposeRules.IsValid(request) ||
+            ArtimationNativePurposeRules.Fingerprint(binding.AuthoringTest)!=ArtimationNativePurposeRules.Fingerprint(test) ||
+            (test is null && new[]{binding.ArtimationVersionId,binding.ArtifactDefinitionId,binding.ArtifactDefinitionVersionId}.Any(x=>x==Guid.Empty)) ||
+            (test is not null && (binding.ArtimationVersionId!=Guid.Empty||binding.ArtifactDefinitionId!=Guid.Empty||binding.ArtifactDefinitionVersionId!=Guid.Empty||
+                binding.ConnectionId!=test.ConnectionId||binding.ConnectionVersionId!=test.ConnectionVersionId||binding.ConnectionFingerprint!=test.ConnectionFingerprint)) ||
             !ArtimationGovernanceRules.IsSha256(binding.ConnectionFingerprint) ||
             !ArtimationGovernanceRules.IsSha256(binding.PolicyFingerprint) ||
             binding.InputsFingerprint != ArtimationFingerprint.ComputeObject(

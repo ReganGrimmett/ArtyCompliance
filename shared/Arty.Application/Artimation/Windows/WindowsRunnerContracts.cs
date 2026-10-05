@@ -34,7 +34,8 @@ public sealed record WindowsRunnerExecutionRequest(
     IReadOnlyList<string> AllowedFileRoots,
     IReadOnlyList<string> AllowedRegistryRoots,
     IReadOnlyList<WindowsRunnerStep> Steps,
-    int TimeoutSeconds = 120);
+    int TimeoutSeconds = 120,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] Arty.Application.Artimation.Workflow.ArtimationRecipeAuthoringTestBinding? AuthoringTest = null);
 
 public sealed record WindowsRunnerStepResult(
     string StepKey,

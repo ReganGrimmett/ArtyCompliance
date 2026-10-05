@@ -57,9 +57,10 @@ public static class WindowsRunnerRules
             request.ArtimationDefinitionId,
             nameof(request.ArtimationDefinitionId));
 
-        RequireGuid(
-            request.ArtimationVersionId,
-            nameof(request.ArtimationVersionId));
+        if(!Arty.Application.Artimation.Workflow.ArtimationNativePurposeRules.IsValid(request.ArtimationVersionId,
+            request.ActorOrganizationId,request.TargetOrganizationId,request.AssessmentId,request.ArtimationDefinitionId,
+            request.ExecutionId,request.RunnerInstanceId,request.AuthoringTest))
+            throw new WindowsRunnerValidationException("Published or immutable authoring-test purpose is required.");
 
         RequireGuid(
             request.RunnerInstanceId,

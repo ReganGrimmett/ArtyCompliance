@@ -29,7 +29,8 @@ public sealed record ArtimationNativeActionRequest(
     IReadOnlyList<string> AllowedFileRoots,
     IReadOnlyList<string> AllowedRegistryRoots,
     WindowsPowerShellExecutionBinding? PowerShell = null,
-    WebRunnerDownloadExecutionBinding? WebDownload = null);
+    WebRunnerDownloadExecutionBinding? WebDownload = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArtimationRecipeAuthoringTestBinding? AuthoringTest = null);
 
 public sealed record ArtimationNativeActionResult(
     Guid InvocationId,

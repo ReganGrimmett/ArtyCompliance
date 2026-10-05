@@ -15,6 +15,22 @@ public static partial class ArtimationEvidenceRules
         WindowsPowerShellExecutionResult result,
         WindowsPowerShellExecutionRequest expected)
     {
+        ArgumentNullException.ThrowIfNull(expected);
+        if(expected.AuthoringTest is not null)throw PowerShellEvidenceInvalid("authoring_purpose");
+        return VerifiedPowerShellOutputs(result,expected);
+    }
+
+    public static IReadOnlyList<ArtimationEvidencePayload> FromAuthoringTestPowerShellRunner(
+        WindowsPowerShellExecutionResult result,WindowsPowerShellExecutionRequest expected)
+    {
+        ArgumentNullException.ThrowIfNull(expected);
+        if(expected.AuthoringTest is null)throw PowerShellEvidenceInvalid("authoring_purpose");
+        return VerifiedPowerShellOutputs(result,expected);
+    }
+
+    private static IReadOnlyList<ArtimationEvidencePayload> VerifiedPowerShellOutputs(
+        WindowsPowerShellExecutionResult result,WindowsPowerShellExecutionRequest expected)
+    {
         ArgumentNullException.ThrowIfNull(result);
         ArgumentNullException.ThrowIfNull(expected);
         _ = WindowsPowerShellRunnerRules.Validate(expected);
@@ -96,7 +112,13 @@ public static partial class ArtimationEvidenceRules
                     : ArtimationEvidenceOutputKinds.Structured,
                 output.FileName, output.ContentType, content, declaration.IsPrimary,
                 result.CompletedAtUtc,
-                new
+                expected.AuthoringTest is { } test ? (object)new
+                {
+                    Source="RecipeAuthoringTestPowerShell",test.TestRunId,test.SnapshotId,test.DraftFingerprint,test.ScopeFingerprint,
+                    expected.ExecutionId,expected.TargetOrganizationId,expected.RunnerInstanceId,expected.TargetMachineId,
+                    expected.ConnectionId,expected.ConnectionVersionId,expected.ConnectionFingerprint,
+                    expected.ScriptDefinitionId,expected.ScriptVersionId,expected.ScriptPublicationFingerprint,expected.ScriptContentSha256
+                } : new
                 {
                     Source = "PowerShellRunner",
                     expected.ExecutionId,

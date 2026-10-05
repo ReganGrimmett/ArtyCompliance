@@ -206,6 +206,35 @@ public sealed class WebRunnerDownloadCaptureTests
         Assert.True(stream.Position <= limit + 1);
     }
 
+    [Fact]
+    public async Task Authoring_download_captures_private_bytes_with_snapshot_provenance_and_cannot_be_production_evidence()
+    {
+        await using var fixture=await Fixture.CreateAsync();var request=AuthoringDownload(fixture.Request);
+        var result=await fixture.Session.ExecuteAsync(request);Assert.True(result.Succeeded,result.FailureMessage);
+        var capture=Assert.IsType<WebRunnerDownloadCapture>(result.DownloadCapture);
+        Assert.Throws<ArtimationEvidenceValidationException>(()=>ArtimationEvidenceRules.FromWebRunnerDownload(capture,request));
+        var payload=ArtimationEvidenceRules.FromAuthoringTestWebRunnerDownload(capture,request);
+        Assert.Contains("RecipeAuthoringTestDownload",payload.Descriptor.SourceMetadataJson);
+        Assert.Contains(request.AuthoringTest!.SnapshotId.ToString(),payload.Descriptor.SourceMetadataJson);
+        Assert.Equal(capture.File.Content,payload.Content);Assert.Equal(Guid.Empty,capture.Binding.ArtifactDefinitionVersionId);
+    }
+    [Fact]
+    public async Task Authoring_download_rejects_fabricated_production_Artifact_identity_before_network_access()
+    {
+        await using var fixture=await Fixture.CreateAsync();var request=AuthoringDownload(fixture.Request);
+        var binding=request.WebDownload! with{ArtifactDefinitionVersionId=Guid.NewGuid()};
+        request=request with{WebDownload=binding with{BindingFingerprint=WebRunnerDownloadRules.ComputeBindingFingerprint(binding)}};
+        var result=await fixture.Session.ExecuteAsync(request);Assert.False(result.Succeeded);Assert.Null(result.DownloadCapture);Assert.Empty(fixture.Transport.Urls);
+    }
+    private static ArtimationNativeActionRequest AuthoringDownload(ArtimationNativeActionRequest original)
+    {
+        var request=ArtimationNativePurposeTests.Authoring(original);var source=original.WebDownload!;
+        var test=request.AuthoringTest! with{ConnectionId=source.ConnectionId,ConnectionVersionId=source.ConnectionVersionId,ConnectionFingerprint=source.ConnectionFingerprint};
+        var binding=source with{ActorOrganizationId=request.TargetOrganizationId,AssessmentId=null,ArtimationVersionId=Guid.Empty,
+            ArtifactDefinitionId=Guid.Empty,ArtifactDefinitionVersionId=Guid.Empty,AuthoringTest=test};
+        binding=binding with{BindingFingerprint=WebRunnerDownloadRules.ComputeBindingFingerprint(binding)};
+        return request with{AuthoringTest=test,WebDownload=binding};
+    }
     private sealed class Fixture : IAsyncDisposable
     {
         public required IPlaywright Playwright { get; init; }

@@ -158,6 +158,18 @@ public sealed class ArtimationPowerShellEvidenceTests
         Assert.DoesNotContain("untrusted-marker", error.Message);
     }
 
+    [Fact]
+    public void Recipe_authoring_outputs_keep_snapshot_provenance_and_are_rejected_by_production_conversion()
+    {
+        var request=Request();request=request with{ActorOrganizationId=request.TargetOrganizationId,AssessmentId=null,ArtimationVersionId=Guid.Empty};
+        var test=new Arty.Application.Artimation.Workflow.ArtimationRecipeAuthoringTestBinding(Guid.NewGuid(),Guid.NewGuid(),request.ArtimationDefinitionId,
+            request.ExecutionId,Guid.NewGuid(),request.RunnerInstanceId,request.TargetOrganizationId,Guid.NewGuid(),new('a',64),new('b',64),
+            request.ConnectionId,request.ConnectionVersionId,request.ConnectionFingerprint,DateTime.UtcNow.AddMinutes(15));
+        request=request with{AuthoringTest=test};var result=Result(request);
+        Assert.Throws<ArtimationEvidenceValidationException>(()=>ArtimationEvidenceRules.FromPowerShellRunner(result,request));
+        var payloads=ArtimationEvidenceRules.FromAuthoringTestPowerShellRunner(result,request);Assert.Equal(2,payloads.Count);
+        Assert.All(payloads,payload=>{Assert.Contains("RecipeAuthoringTestPowerShell",payload.Descriptor.SourceMetadataJson);Assert.Contains(test.SnapshotId.ToString(),payload.Descriptor.SourceMetadataJson);});
+    }
     private static WindowsPowerShellExecutionRequest Request()
     {
         var source = Encoding.UTF8.GetBytes("param()");

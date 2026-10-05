@@ -46,6 +46,7 @@ public sealed class WindowsWorkflowActionAdapter
                 Guid.Empty ||
             targetMachineId ==
                 Guid.Empty ||
+            !ArtimationNativePurposeRules.IsValid(request) ||
             request.ActionVersion !=
                 1)
         {
@@ -137,7 +138,7 @@ public sealed class WindowsWorkflowActionAdapter
                     {
                         step
                     },
-                    timeout),
+                    timeout, request.AuthoringTest),
                 cancellationToken);
 
         if (!result.Succeeded)
@@ -238,7 +239,7 @@ public sealed class WindowsWorkflowActionAdapter
                     binding.RequiredRunnerCapabilities,
                     binding.EnvironmentVariables,
                     request.AllowedHosts,
-                    timeout);
+                    timeout, request.AuthoringTest);
         var result = await _runner.ExecutePowerShellAsync(powerShellRequest, cancellationToken);
 
         if (!result.Succeeded)
@@ -303,7 +304,8 @@ public sealed class WindowsWorkflowActionAdapter
 
         try
         {
-            var captured = ArtimationEvidenceRules.FromPowerShellRunner(result, powerShellRequest);
+            var captured = request.AuthoringTest is null ? ArtimationEvidenceRules.FromPowerShellRunner(result, powerShellRequest) :
+                ArtimationEvidenceRules.FromAuthoringTestPowerShellRunner(result,powerShellRequest);
             using var manifest =
                 JsonDocument.Parse(
                     result.OutputManifestJson);
