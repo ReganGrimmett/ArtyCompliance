@@ -77,6 +77,22 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After the complete Conditional Access MFA / Assessment Collection side-quest acceptance passes, checkpoint and resume the exact unfinished Step 241 objective without a separate confirmation stop. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Reviewed Idle Runner Release Batch — 5 October 2026
+
+Step241K/F/L side quest — reviewed native release update and real deployment verification — VALIDATED AND PUSHED. Genuine MFA collection, evidence/Assessment acceptance and the complete side quest remain open; J/K/L and M are not complete.
+
+Branch: feature/tenant-foundation. Functional commit: 249ee8c6e8178586cc264eef69d7d034462924d8, verified identical to origin.
+
+The existing infrastructure GUI now checks a server-installed release, requires explicit review/confirmation and updates only a stopped, idle deployed runner. Full package fingerprints and fresh Target/Entra/workload identity authority are enforced. The central registration lock excludes competing production, authoring and recording capacity claims; every unreleased lease, including expired work, blocks installation. Exclusive local selectors preserve revision/history and refuse unresolved work. A durable old/new release journal reconciles interrupted filesystem/database writes against the persisted registration, never guessed completion. Original packages, identities, certificates and historical receipts remain intact. No IAM or identity-provider mutation occurs. This bounded update profile is explicitly enabled for the Windows development host; production profiles retain their approved deployment procedure.
+
+Validation: 67 release/deployment checks, 141 related selector/recovery/enrollment/capacity checks and three granular endpoint checks passed. Four actual isolated PostgreSQL cases proved commit/rollback claim fencing and expired-unreleased/history behavior. Eight API-client and eight Chromium GUI cases passed; portal types, affected lint, production bundle and both native release publishes passed. Existing warnings remain. No model or migration changed. Narrow compiler and responsive-transition audit repairs were verified without restarting broad regressions.
+
+The actual signed-in API/Vite portal proved that the interrupted Web pending selector blocked update. Its original authenticated runner then completed a one-cycle recovery without resetting state. Both existing Web and Windows runners were updated through the reviewed GUI. Fresh authenticated heartbeats and actual managed-storage upload/download verification passed and persisted after reload. The release UI passed five responsive widths, zero scoped accessibility violations and clean settled console/network. Installation alone does not report verified health; the server's verification-required receipt survives reload until the real gate passes.
+
+Unrelated interrupted M source/test/dependency changes remain preserved and uncommitted. Live progress, private operational receipts, bundles and acceptance outputs remain ignored. Protected safety tags are unchanged.
+
+Exact next unfinished objective: configure/publish the existing Conditional Access Artifact's governed Require MFA Recipe, complete bounded human Microsoft authentication in the native window, and prove genuine bounded screenshot evidence and exact Assessment propagation. Complete the remaining builder and single/bulk/all collection acceptance, then resume the exact unfinished Step241 mission through M. No Step242.
+
 ## Latest Governed Microsoft Browser Integration — 5 October 2026
 
 Step241K/F/J/L side quest — directory admission, native authentication binding and honest collection status — VALIDATED AND PUSHED. J/K/L real execution acceptance and the full side quest remain open; M is not complete.
