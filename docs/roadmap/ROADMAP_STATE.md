@@ -77,6 +77,20 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After the complete Conditional Access MFA / Assessment Collection side-quest acceptance passes, checkpoint and resume the exact unfinished Step 241 objective without a separate confirmation stop. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Assessment Collection Selection Batch — 5 October 2026
+
+Step241K/J/L side quest — selection-only Assessment collection and governed default Connection — VALIDATED AND PUSHED. The full side quest and J/K/L real acceptance remain open; M is not complete.
+
+Branch: feature/tenant-foundation. Functional commit: dc00a618312ea2a4c2a7de02f8cdc92f441394bb, verified identical to origin.
+
+Assessment Collect Now and per-Artifact Collect with Artimation now accept explicit Artifact selections and an idempotency key only. The server resolves the current published Artifact/Recipe/Connection pins, rechecks applicability and immutable Objective mappings, and materializes the first Assessment collection requirement inside canonical admission's owned transaction. Historical requirement pins are never repointed. Independent selected Artifacts retain independent durable receipts; uncertain retries recover original jobs even after defaults change. Multi-selection requires Bulk Collect permission. Existing Artifact configuration stores the governed Connection default with source-authority, service compatibility, concurrency and attributed audit checks. No new model or migration is required.
+
+Validation: 147 affected API checks passed, including 21 new selection/authority/body-contract checks and 2 actual PostgreSQL commit/restart/rollback checks; the final 23 selection checks were rerun after original-receipt recovery changed and the 124 unchanged related results reused. 27 distinct affected Chromium checks passed. Type compilation, changed frontend lint and production build passed. The actual signed-in API/Vite portal shows three applicable Artifacts, honest configuration blockers, no automatic selection and no technical runtime fields. The collection dialog passed real responsive checks at 1366/1920/2560/1024/390 and scoped accessibility with zero violations; governed existing Connection choices are visibly accessible and console/network checks were clean. No genuine MFA execution or evidence acceptance is claimed by this batch.
+
+Working tree: unrelated interrupted M package/client/security-test/release files remain preserved and uncommitted. Live progress remains ignored and uncommitted.
+
+Exact next unfinished objective: replace the Artifact Run Now technical configuration form with server-resolved saved defaults; finish the real Require MFA browser authentication/capture, evidence and Assessment/bulk acceptance, plus remaining builder drag/drop and governed Script usability. Then checkpoint the complete side quest and resume the exact unfinished Step241 objective through M; no Step242.
+
 ## Latest Assessment Scope and Artifact Applicability Batch — 5 October 2026
 
 Step241K/J/L side quest — shared catalog scope and canonical Assessment associations — VALIDATED AND PUSHED. J/K/L and the complete Conditional Access side quest remain open; M is not complete.
