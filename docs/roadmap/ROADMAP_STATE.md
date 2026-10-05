@@ -65,6 +65,20 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 5 October 2026
 
+Step241K — governed live Playwright Visual Recorder — VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: 69f35c38dc9b40ec0e3c054b13eef6c6f0477233 (exact origin HEAD verified).
+Working tree: clean after functional push; this checkpoint records the batch.
+
+Live recording uses a separate immutable authenticated claim and single-admission command journal, one original owner/Target/draft/Connection, fresh isolated Chromium and the original bounded deadline. Current workload/source/owner/action permissions fence private delivery and in-flight execution. Lost admission is never replayed as a native effect. Queue admission rotates the session nonce to fence concurrent cancellation. Temporary nonsecret fill values and masked preview frames are protected, purpose-bound and purged; only confirmed native success enters recording history. Live authoring creates no production jobs or compliance evidence. The server-backed GUI distinguishes pending, unknown, failed and confirmed observations and clears private state on authority loss.
+
+Validation: affected backend169/169 retained; final affected tenant/signed/PostgreSQL27/27 and added action-permission revocation1/1 passed. Actual PostgreSQL3/3 includes claim/journal replay, cancellation races and guarded migration down/up. Native Chromium6/6 passed within the affected backend run. Portal unit9/9, recorder browser8/8 and retained related authoring13/13 passed with a clean final console. TypeScript, changed-surface lint and production build pass; existing bundle/import advisories remain. Tenant model drift is clean. Migration adds only the opt-in flag and live claim/command tables; populated history blocks rollback. No full API/Application regression started. Deployed identity/storage acceptance remains M.
+
+Exact next objective: Step241K affected completion acceptance gate across the completed authoring GUI, retaining trustworthy unchanged backend/security/PostgreSQL evidence. Step241K remains IN PROGRESS. Continue K-M; do not begin Step242.
+
+## Prior Validated Batch — 5 October 2026
+
 Step241K — saved Recipe test controls and Connection selection GUI — VALIDATED AND PUSHED.
 
 Branch: feature/tenant-foundation
