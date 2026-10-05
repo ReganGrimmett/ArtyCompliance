@@ -77,6 +77,18 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After the complete Conditional Access MFA / Assessment Collection side-quest acceptance passes, checkpoint and resume the exact unfinished Step 241 objective without a separate confirmation stop. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Bounded Browser Evidence Batch — 5 October 2026
+
+Step241K/F side quest — exact browser assertions and bounded evidence capture — VALIDATED AND PUSHED. J/K/L and the complete side quest remain open; M is not complete.
+
+Branch: feature/tenant-foundation. Functional commit: 547d42d22214dd68b1aca9720e45361b01214bb3, verified identical to origin.
+
+Typed Verify Visible Text and Verify Checked Control actions fail closed on missing, ambiguous, hidden, wrong-policy or unchecked controls. They journal only empty success receipts, never inspected page content. Screenshot accepts a unique visible element selector and returns only that region's private PNG bytes through the existing authenticated evidence adapter. Conflicting full-page/region capture is rejected. Microsoft authentication hosts and visible password screens are excluded from evidence capture; Playwright DOM diagnostics are sanitized. Existing full-page/viewport behavior remains for authorized nonauthentication pages. The catalog contains 38 canonical actions; no model or migration changed.
+
+Validation: 25 affected Application catalog/compiler checks and 63 actual native Chromium screenshot/assertion/interaction/table checks passed. New tests verify PNG dimensions/hash/private-byte serialization and wrong/ambiguous policy, unchecked MFA, authentication and hidden-region negative paths. This establishes the native capability, not genuine Require MFA execution or evidence acceptance in the target organization.
+
+Exact next unfinished objective: complete the user's simplified Collect/review/confirm flow with optional live watching in its dialog; finish the governed interactive Microsoft authentication checkpoint and real policy/evidence/Assessment acceptance. Unrelated M work and the unvalidated collection-watch frontend batch remain preserved. Continue through the exact unfinished Step241M position after complete side-quest acceptance; no Step242.
+
 ## Latest Artifact Collection Default Batch — 5 October 2026
 
 Step241K/J/L side quest — Artifact Run Now with saved governed defaults — VALIDATED AND PUSHED. The side quest and J/K/L real acceptance remain open; M is not complete.
