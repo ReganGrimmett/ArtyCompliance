@@ -77,6 +77,18 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After the complete Conditional Access MFA / Assessment Collection side-quest acceptance passes, checkpoint and resume the exact unfinished Step 241 objective without a separate confirmation stop. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Native Microsoft Authentication Foundation — 5 October 2026
+
+Step241K/F side quest — bounded human authentication engine foundation — VALIDATED AND PUSHED; not yet available for production workflow publication or dispatch.
+
+Branch: feature/tenant-foundation. Functional commit: e97ffefe4a73d6bccce579fbb6563f2846171643, verified identical to origin.
+
+The native Browser session accepts a secret-free server authentication envelope tied to immutable execution, attempt, runner, Actor/Target, Assessment, Recipe, Connection version and directory authority. Human authentication accepts no workflow credential, identity or URL fields. An explicitly enabled local session opens headed Chromium and waits within the existing deadline for a unique visible Tenant ID field matching the admitted directory. Credentials, cookies, tokens, storage state and authentication screenshots never enter its empty success receipt. Wrong, hidden, ambiguous, unscoped or password-screen proof fails closed; cancellation closes the context. Later operations retain the same admission and exclude authentication screens.
+
+Validation: 26 new authority/readiness/wait/cancellation cases and 132 directly related native browser, purpose and authenticated wire cases passed. API/native projects compiled successfully with existing warnings. No frontend, model or migration changes; preceding frontend acceptance remains applicable. This proves the controlled native engine, not actual Microsoft portal selector acceptance, server issuance/revocation, published authentication capability, or a real MFA evidence run. Existing runner factories keep interactive authentication disabled and the public action catalog is unchanged until the complete governed path passes validation.
+
+Exact next unfinished objective: server-derived interactive directory Connection publication and live IdP/Connection fences, native work-item/test binding, explicit supported development-host opt-in and honest GUI waiting state. Then verify real Microsoft sign-in, configure the Require MFA workflow and complete actual evidence/Assessment acceptance. Unrelated M changes remain preserved; no Step242.
+
 ## Latest Simplified Collection Watch Batch — 5 October 2026
 
 Step241K/J/L side quest — Collect, review and confirm with optional live watching — VALIDATED AND PUSHED. The complete side quest and J/K/L execution acceptance remain open; M is not complete.
