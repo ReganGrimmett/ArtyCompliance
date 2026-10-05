@@ -61,6 +61,22 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step241I — persisted Target workspace projections and legacy placeholder closure — VALIDATED AND PUSHED.
+
+Branch:feature/tenant-foundation
+Functional commit:30b141007a152267e51b5db8782e84af98a8dcaf (exact origin HEAD verified)
+Working tree:clean after functional push; this checkpoint records the batch.
+
+- Bounded paged/filterable published Artifact Automation inventory resolves exact immutable Recipe/version bindings. Assessment inventory uses required historical definition versions, preserving Actor/Target and source ownership boundaries.
+- Overview uses actual persisted counts and hides unauthorized capability counts. Target coverage and freshness honor active Assessment associations and explicit evidence version pins; sensitive classifications fail closed. Quarantine remains distinct from freshness, and missing collections do not inflate evidence counts.
+- Canonical Target/granular permission checks precede tenant resolution. Retire three placeholder controller surfaces and unregister their fake/empty service facades. Legacy unpersisted automation creation returns 410; governed Artifact Definition mutations remain authoritative.
+
+Validation:affected compilation passes; new workspace/service/authority/route cases11/11 pass across initial and narrowly repaired assertions; directly related endpoint contracts8/8 pass; Application legacy closure6/6 passes; explicit actual PostgreSQL inventory/overview and genuine independent quarantined capture/coverage/freshness acceptance2/2 passes. No failures/skips in final cohorts. No model change or migration; migrated PostgreSQL model remains aligned. Review/diff checks and functional push verification pass. No full regression was started.
+
+Exact next objective:Step241I — finish governed Artifact Automation draft/mutation integration and installed Target Recipe selection, then remaining operational inventories, settings and sanitized aggregate audit. Published reads are complete; draft/mutation integration is not yet complete. Step241I and Step241 remain IN PROGRESS; continue I-M and do not begin Step242.
+
+## Prior Validated Batch — 4 October 2026
+
 Step241I — canonical owner Recipe workspace APIs — VALIDATED AND PUSHED.
 
 Branch:feature/tenant-foundation
