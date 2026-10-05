@@ -61,6 +61,22 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step241I — canonical owner Recipe workspace APIs — VALIDATED AND PUSHED.
+
+Branch:feature/tenant-foundation
+Functional commit:6de16b43dc710a439f9ff323c7873f5e50779d0d (exact origin HEAD verified)
+Working tree:clean after functional push; this checkpoint records the batch.
+
+- Add persisted bounded/paged/filtered Recipe inventories, detail/draft and exact immutable version/history reads in the direct source owner's workspace. Historical reads remain available after retirement without authorizing new execution.
+- Expose existing Create/Save/Publish/Retire governance plus read-only draft validation, including exact governed Script and reference-image validation. Optimistic concurrency remains mandatory; caller authority fields are rejected.
+- Every route uses the canonical Target boundary and granular permissions. Direct owner/Actor/Target, grant shape and effective permission prerequisites are checked before tenant resolution. Cross-Target published consumption stays on the established admission path.
+
+Validation:affected build passes;22 new workspace/service/authority/route checks pass;62 directly related Recipe/Script governance checks pass, including two new exact Script-reference validation cases; actual PostgreSQL query/translation/restart/history acceptance1/1 passes. Final cohorts have zero failures/skips. No model change or migration; the actual migrated PostgreSQL model remains aligned. Working/staged diff review and exact functional push verification pass. No full regression was started for this batch.
+
+Exact next objective:Step241I — replace legacy empty/fake workspace responses with canonical Artifact Automation inventory, authorized Target Recipe selection and persisted overview/coverage/freshness projections; then finish operational inventories, settings and aggregate audit. Reuse existing Artifact Definition/version bindings and G/H governance. Step241I and Step241 remain IN PROGRESS; continue I-M and do not begin Step242.
+
+## Prior Validated Batch — 4 October 2026
+
 Step 241H — browser receipt integration and original invocation deadlines — COMPLETE, VALIDATED AND PUSHED.
 
 Branch: feature/tenant-foundation
