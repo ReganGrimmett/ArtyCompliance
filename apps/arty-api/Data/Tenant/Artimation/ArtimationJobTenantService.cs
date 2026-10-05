@@ -67,6 +67,9 @@ public sealed class ArtimationJobTenantService
                 "Artimation execution binding was not found.");
         }
 
+        if (command.AssessmentScopeId.HasValue && binding.AssessmentId != command.AssessmentScopeId)
+            throw new ArtimationJobTenantException(StatusCodes.Status404NotFound,
+                "artimation.job.binding.not_found", "Artimation execution binding was not found in the active Assessment.");
         ValidateBindingActor(
             binding,
             command.Actor,
@@ -349,7 +352,8 @@ public sealed class ArtimationJobTenantService
             Guid targetOrganizationId,
             ArtimationActorContext actor,
             int take,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            Guid? assessmentScopeId = null)
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(actor);
@@ -372,7 +376,7 @@ public sealed class ArtimationJobTenantService
             .Where(
                 value =>
                     value.TargetOrganizationId ==
-                        targetOrganizationId)
+                        targetOrganizationId && (!assessmentScopeId.HasValue || value.AssessmentId == assessmentScopeId))
             .OrderByDescending(
                 value => value.CreatedAtUtc)
             .Take(boundedTake)
@@ -411,7 +415,8 @@ public sealed class ArtimationJobTenantService
             Guid targetOrganizationId,
             Guid jobId,
             ArtimationActorContext actor,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            Guid? assessmentScopeId = null)
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(actor);
@@ -428,7 +433,7 @@ public sealed class ArtimationJobTenantService
                     value =>
                         value.Id == jobId &&
                         value.TargetOrganizationId ==
-                            targetOrganizationId,
+                            targetOrganizationId && (!assessmentScopeId.HasValue || value.AssessmentId == assessmentScopeId),
                     cancellationToken);
 
         return
@@ -461,7 +466,7 @@ public sealed class ArtimationJobTenantService
                     value =>
                         value.Id == command.JobId &&
                         value.TargetOrganizationId ==
-                            targetOrganizationId,
+                            targetOrganizationId && (!command.AssessmentScopeId.HasValue || value.AssessmentId == command.AssessmentScopeId),
                     cancellationToken);
 
         if (job is null)

@@ -119,11 +119,8 @@ public static class ArtimationJobEndpoints
                     await ExecuteAsync(
                         async () =>
                         {
-                            var actor =
-                                await RequireActorAsync(
-                                    securityContext,
-                                    organizationId,
-                                    cancellationToken);
+                            var current = await RequireCurrentAsync(securityContext, organizationId, cancellationToken);
+                            var actor = ArtimationRequestActorResolver.Require(current, organizationId);
 
                             await using var db =
                                 await resolver.CreateAsync(
@@ -136,7 +133,7 @@ public static class ArtimationJobEndpoints
                                     organizationId,
                                     actor,
                                     take,
-                                    cancellationToken));
+                                    cancellationToken, current.AssessmentId));
                         }))
             .RequirePermission(
                 ArtyPermissions.Artimation.Runs.View);
@@ -154,11 +151,8 @@ public static class ArtimationJobEndpoints
                     await ExecuteAsync(
                         async () =>
                         {
-                            var actor =
-                                await RequireActorAsync(
-                                    securityContext,
-                                    organizationId,
-                                    cancellationToken);
+                            var current = await RequireCurrentAsync(securityContext, organizationId, cancellationToken);
+                            var actor = ArtimationRequestActorResolver.Require(current, organizationId);
 
                             await using var db =
                                 await resolver.CreateAsync(
@@ -171,7 +165,7 @@ public static class ArtimationJobEndpoints
                                     organizationId,
                                     jobId,
                                     actor,
-                                    cancellationToken));
+                                    cancellationToken, current.AssessmentId));
                         }))
             .RequirePermission(
                 ArtyPermissions.Artimation.Runs.View);
@@ -213,7 +207,7 @@ public static class ArtimationJobEndpoints
                                         request.MaxAttempts,
                                         request.RetryBaseDelaySeconds,
                                         request.TimeoutSeconds,
-                                        actor),
+                                        actor) { AssessmentScopeId = current.AssessmentId },
                                     cancellationToken);
 
                             await auditWriter.WriteAsync(
@@ -287,7 +281,7 @@ public static class ArtimationJobEndpoints
                                         jobId,
                                         request
                                             .ExpectedConcurrencyToken,
-                                        actor),
+                                        actor) { AssessmentScopeId = current.AssessmentId },
                                     cancellationToken);
 
                             await auditWriter.WriteAsync(
@@ -374,6 +368,9 @@ public static class ArtimationJobEndpoints
             throw new UnauthorizedAccessException(
                 "Access to the requested organization is forbidden.");
         }
+
+        if (current.AssessmentId == Guid.Empty || (current.AssessmentId.HasValue && !current.HasPermission(ArtyPermissions.Assessment.View)))
+            throw new UnauthorizedAccessException("The active Assessment is not authorized.");
 
         return current;
     }

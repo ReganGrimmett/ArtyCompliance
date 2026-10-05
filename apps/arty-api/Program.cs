@@ -2483,6 +2483,7 @@ Arty.Api.Endpoints.ArtimationScriptEndpoints
 app.MapArtimationRecipeEndpoints();
 app.MapArtimationTargetWorkspaceEndpoints();
 app.MapArtimationAutomationWorkspaceEndpoints();
+app.MapArtimationOperationalWorkspaceEndpoints();
 app.MapArtimationRecorderEndpoints();
 app.MapArtimationReferenceImageEndpoints();
 app.MapArtimationConnectionEndpoints();

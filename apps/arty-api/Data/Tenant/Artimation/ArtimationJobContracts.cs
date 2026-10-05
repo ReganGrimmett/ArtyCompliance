@@ -11,6 +11,8 @@ public sealed record CreateArtimationJobCommand(
     int? TimeoutSeconds,
     ArtimationActorContext Actor)
 {
+    internal Guid? AssessmentScopeId { get; init; }
+
     public string InitialVariablesJson { get; init; } =
         "{}";
 
@@ -24,7 +26,10 @@ public sealed record CreateArtimationJobCommand(
 public sealed record CancelArtimationJobCommand(
     Guid JobId,
     Guid ExpectedConcurrencyToken,
-    ArtimationActorContext Actor);
+    ArtimationActorContext Actor)
+{
+    internal Guid? AssessmentScopeId { get; init; }
+}
 
 public sealed record ArtimationJobState(
     Guid Id,

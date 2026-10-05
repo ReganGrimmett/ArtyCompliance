@@ -12,6 +12,28 @@ namespace Arty.Api.Tests.Artimation;
 public sealed class ArtimationJobTenantServiceTests
 {
     [Fact]
+    public async Task Assessment_scoped_legacy_reads_and_cancellation_cannot_access_another_scope()
+    {
+        await using var f=await CreateFixtureAsync();var service=new ArtimationJobTenantService();
+        var job=await service.CreateAsync(f.Db,f.TargetOrganizationId,f.CreateCommand());var other=Guid.NewGuid();
+        Assert.Empty(await service.ListAsync(f.Db,f.TargetOrganizationId,f.Actor,25,assessmentScopeId:other));
+        Assert.Single(await service.ListAsync(f.Db,f.TargetOrganizationId,f.Actor,25));
+        var read=await Assert.ThrowsAsync<ArtimationJobTenantException>(()=>service.GetAsync(f.Db,f.TargetOrganizationId,job.Id,f.Actor,assessmentScopeId:other));
+        Assert.Equal(404,read.StatusCode);
+        var cancel=await Assert.ThrowsAsync<ArtimationJobTenantException>(()=>service.CancelAsync(f.Db,f.TargetOrganizationId,
+            new(job.Id,job.ConcurrencyToken,f.Actor){AssessmentScopeId=other}));Assert.Equal(404,cancel.StatusCode);
+        Assert.Equal(job.ConcurrencyToken,(await service.GetAsync(f.Db,f.TargetOrganizationId,job.Id,f.Actor)).ConcurrencyToken);
+        Assert.False(f.Db.ChangeTracker.HasChanges());
+    }
+    [Fact]
+    public async Task Assessment_scoped_raw_binding_creation_fails_before_new_job_persistence()
+    {
+        await using var f=await CreateFixtureAsync();var service=new ArtimationJobTenantService();
+        var error=await Assert.ThrowsAsync<ArtimationJobTenantException>(()=>service.CreateAsync(f.Db,f.TargetOrganizationId,
+            f.CreateCommand() with{AssessmentScopeId=Guid.NewGuid()}));Assert.Equal(404,error.StatusCode);
+        Assert.Empty(await f.Db.ArtimationJobs.ToArrayAsync());Assert.False(f.Db.ChangeTracker.HasChanges());
+    }
+    [Fact]
     public async Task Job_is_created_queued()
     {
         await using var fixture =
