@@ -163,6 +163,15 @@ internal sealed class ArtifactStorageQuotaTenantService
         Transition(scope, row, ArtifactStorageQuotaReservationStates.Materialized, version.Id, proof.ObservationFingerprint, occurredAtUtc);
     }
 
+    internal void Consume(ArtifactStorageAdmissionScope scope, ArtifactStorageAdmissionReservation row,
+        ArtifactVersion version, ArtifactStorageVerifiedConsumption proof, DateTime occurredAtUtc)
+    {
+        RequireTracked(scope, row, ArtifactStorageQuotaReservationStates.Reserved);
+        if (row.OwnerKind != ArtifactStorageQuotaOwnerKinds.InvocationStage || proof.Identity.ReservationId != row.Id ||
+            version.Id == Guid.Empty || scope.Db.Entry(version).State != EntityState.Added) throw ArtifactStorageAdmissionScope.InvalidScope();
+        scope.AuthorizeConsumption(proof);
+        Transition(scope, row, ArtifactStorageQuotaReservationStates.Materialized, version.Id, proof.ObservationFingerprint, occurredAtUtc);
+    }
     internal void Release(ArtifactStorageAdmissionScope scope, ArtifactStorageAdmissionReservation row,
         ArtifactStorageVerifiedCleanup proof, DateTime occurredAtUtc)
     {

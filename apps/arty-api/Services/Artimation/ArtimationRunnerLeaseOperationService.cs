@@ -6,7 +6,7 @@ namespace Arty.Api.Services.Artimation;
 
 public sealed class ArtimationRunnerLeaseOperationService(ArtimationRunnerLeaseOperationAuthority authority,
     ArtimationDispatcherTenantService dispatcher, ArtimationWorkflowExecutionTenantService workflow,
-    IArtimationConnectionExecutionAuthority connections)
+    IArtimationConnectionExecutionAuthority connections, ArtimationInvocationEvidenceMaterializationService? evidence = null)
 {
     public async Task<ArtimationDispatchControl> StartAsync(HttpContext request, Guid target, Guid job, Guid attempt,
         ArtimationRunnerLeaseRequest envelope, CancellationToken cancellationToken = default)
@@ -83,12 +83,23 @@ public sealed class ArtimationRunnerLeaseOperationService(ArtimationRunnerLeaseO
     public async Task<ArtimationJobState> CompleteAsync(HttpContext request, Guid target, Guid job, Guid attempt,
         ArtimationRunnerLeaseRequest envelope, CancellationToken cancellationToken = default)
     {
-        await using var scope = await authority.OpenAsync(request, target, job, attempt, envelope, false, cancellationToken);
-        if (scope.Job.State is not (ArtimationJobStates.Succeeded or ArtimationJobStates.Failed)) await scope.RequireCurrentAsync(true, false, cancellationToken);
-        var completion = await dispatcher.CompleteWorkflowAsync(scope.Db, scope.Lease, workflow,
-            token => scope.RequireCurrentAsync(scope.Job.State is not (ArtimationJobStates.Succeeded or ArtimationJobStates.Failed), false, token), cancellationToken,
-            token => scope.RequireCurrentAsync(false, false, token));
-        await scope.RequireCurrentAsync(false, false, cancellationToken);
+        ArtimationJobState completion;
+        await using (var scope = await authority.OpenAsync(request, target, job, attempt, envelope, false, cancellationToken))
+        {
+            if (scope.Job.State is not (ArtimationJobStates.Succeeded or ArtimationJobStates.Failed)) await scope.RequireCurrentAsync(true, false, cancellationToken);
+            completion = await dispatcher.CompleteWorkflowAsync(scope.Db, scope.Lease, workflow,
+                token => scope.RequireCurrentAsync(scope.Job.State is not (ArtimationJobStates.Succeeded or ArtimationJobStates.Failed), false, token), cancellationToken,
+                token => scope.RequireCurrentAsync(false, false, token));
+            await scope.RequireCurrentAsync(false, false, cancellationToken);
+        }
+        // Dispose original runner/source fences before fresh consumer authority is opened.
+        // A failed association leaves durable successful capture history for the bounded sweep.
+        if (completion.State == ArtimationJobStates.Succeeded && evidence is not null)
+        {
+            try { await evidence.MaterializeAsync(target, job, cancellationToken); }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+            catch (Exception) { /* Completion remains durable; evidence is visibly pending and recoverable. */ }
+        }
         return completion;
     }
 

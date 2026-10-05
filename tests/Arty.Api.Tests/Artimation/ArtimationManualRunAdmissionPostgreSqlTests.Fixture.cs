@@ -43,6 +43,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         public Guid UserId { get; } = Guid.NewGuid();
         public Guid ArtifactId { get; private set; }
         public Guid ArtifactVersionId { get; private set; }
+        internal Guid? EvidenceAssessmentId { get; set; }
         public Guid RecipeId { get; private set; }
         public Guid RecipeVersionId { get; private set; }
         public Guid LegacyId { get; private set; }
@@ -60,7 +61,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         public ActiveSecurityContext Current => new(UserId, Target, ActorOrganizationId, null, AccessPath.ProviderDelegated,
             AccessDesignation.Consultant, AccessGrantId, new HashSet<string>
             { ArtyPermissions.Artimation.Collection.Collect, ArtyPermissions.Artimation.Automation.View,
-                ArtyPermissions.Artimation.Connection.View, ArtyPermissions.Artifact.View }.Concat(LiveScript is null ? Array.Empty<string>() : new[] { ArtyPermissions.Artimation.Script.View, ArtyPermissions.Artimation.Script.Execute }).ToHashSet());
+                ArtyPermissions.Artimation.Connection.View, ArtyPermissions.Artifact.View }.Concat(LiveScript is null ? Array.Empty<string>() : new[] { ArtyPermissions.Artimation.Script.View, ArtyPermissions.Artimation.Script.Execute }).Concat(EvidenceAssessmentId.HasValue ? new[] { ArtyPermissions.Assessment.View } : Array.Empty<string>()).ToHashSet());
         public ControlPlaneFactory ControlPlanes { get; }
         public RuntimeTenantFactory RuntimeTenants { get; }
         public ArtimationConnectionExecutionAuthority Authority { get; }
@@ -99,7 +100,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
             new ArtimationPublishedRecipeAdmissionResolver(ControlPlanes, RuntimeTenants), new ArtimationJobTenantService(Authority));
         public AdmitManualArtimationRunCommand Command(string key, bool legacy = false) => new(
             ArtifactId, ArtifactVersionId, legacy ? LegacyId : RuntimeId, legacy ? LegacyVersionId : RuntimeVersionId,
-            null, key, MaxAttempts: 2, RetryBaseDelaySeconds: 5, TimeoutSeconds: 120);
+            EvidenceAssessmentId, key, MaxAttempts: 2, RetryBaseDelaySeconds: 5, TimeoutSeconds: 120);
         public Task<ArtimationConnectionAuthorityLease> AcquireAsync(TenantDbContext db, CancellationToken ct) =>
             Authority.AcquireAsync(db, Target, RuntimeId, RuntimeVersionId, RuntimeFingerprint, ct);
         public Task<NpgsqlConnection> OpenConnectionAsync(bool tenant, CancellationToken ct) =>

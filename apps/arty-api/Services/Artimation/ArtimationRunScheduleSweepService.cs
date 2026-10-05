@@ -7,7 +7,7 @@ namespace Arty.Api.Services.Artimation;
 internal sealed class ArtimationRunScheduleSweepService(
     IArtimationRunScheduleWorkerDirectory directory,IArtimationConnectionRuntimeTenantScopeFactory tenants,
     ArtimationRunScheduleDispatchService dispatch,IArtimationScheduledOccurrenceExecutor executor,
-    ArtimationRunScheduleWorkerOptions options,TimeProvider clock)
+    ArtimationRunScheduleWorkerOptions options,TimeProvider clock,ArtimationInvocationEvidenceMaterializationService? evidence=null)
 {
     internal async Task<ArtimationRunScheduleSweepResult> SweepAsync(CancellationToken cancellationToken)
     {
@@ -62,6 +62,12 @@ internal sealed class ArtimationRunScheduleSweepService(
                     catch(OperationCanceledException)when(token.IsCancellationRequested){throw;}
                     catch(Exception){unavailable++;}
                 }
+            }
+            if(evidence is not null)
+            {
+                try { unavailable+=await evidence.SweepTargetAsync(target,Math.Min(options.SchedulesPerTarget,share),options.CandidateTimeoutSeconds,token); }
+                catch(OperationCanceledException)when(token.IsCancellationRequested){throw;}
+                catch(Exception){unavailable++;}
             }
         }
         return new(targets,schedules,committed,acknowledged,blocked,unavailable,superseded,false);

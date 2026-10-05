@@ -43,12 +43,13 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         public Task<string> ResolveAsync(string reference, CancellationToken ct=default)
         { Assert.Equal("secretref:keyvault:synthetic-approval",reference); ct.ThrowIfCancellationRequested(); return Task.FromResult("synthetic-live-output-credential"); }
     }
-    private static async Task RunLiveOutputAsync(Func<StorageQuotaSetup, ArtimationAdmittedAction, ArtimationInvocationOutputService, CancellationToken, Task> test, Microsoft.EntityFrameworkCore.Diagnostics.IInterceptor? gate=null, bool multiple=false)
+    private static async Task RunLiveOutputAsync(Func<StorageQuotaSetup, ArtimationAdmittedAction, ArtimationInvocationOutputService, CancellationToken, Task> test, Microsoft.EntityFrameworkCore.Diagnostics.IInterceptor? gate=null, bool multiple=false, bool assessment=false)
     {
         if (!Required) return;
         using var setupDeadline = new CancellationTokenSource(TimeSpan.FromMinutes(4));
         await using var source = await Fixture.CreateAsync(setupDeadline.Token);
         await source.PublishLiveOutputRecipeAsync(setupDeadline.Token,multiple);
+        if (assessment) await SeedCaptureAssessmentAsync(source, setupDeadline.Token);
         await using var setup = await StorageQuotaSetup.CreateAsync(source, setupDeadline.Token);
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(90));
         var ct = deadline.Token;

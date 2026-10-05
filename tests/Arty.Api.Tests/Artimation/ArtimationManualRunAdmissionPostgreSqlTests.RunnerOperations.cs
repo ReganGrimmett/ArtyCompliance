@@ -196,6 +196,10 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
             }
             catch { await run.DisposeAsync(); throw; }
         }
+        internal ArtimationRunnerLeaseOperationService WithEvidence(ArtimationInvocationEvidenceMaterializationService evidence) => new(
+            new(new(_central.Db,new(_central.Db)),_fixture.ControlPlanes,RuntimeScopes),
+            new(new(_central.Db),new(_central.Db),_fixture.Authority),
+            new(new(_fixture.Authority),TimeProvider.System,null,null,_fixture.Authority),_fixture.Authority,evidence);
         internal async Task<ArtimationAdmittedAction> ObserveSuccessfulWorkflowAsync(CancellationToken ct)
         {
             var started = await Service.StartAsync(Request, _fixture.Target, Lease.JobId, Lease.AttemptId, Envelope, ct);

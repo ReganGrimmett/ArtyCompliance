@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Data.Tenant.Artimation;
 
-public sealed class
+public sealed partial class
     ArtimationEvidenceMaterializationTenantService
 {
     private readonly TenantDbContext _db;
@@ -37,9 +37,14 @@ public sealed class
         _uploads?.Create(_db) ?? throw new ArtifactObjectStorageUnavailableException("Atomic pinned Artifact upload admission is unavailable.");
     public async Task<
         ArtimationEvidenceMaterializationState>
-        PrepareAsync(
-            PrepareArtimationEvidenceCommand command,
-            CancellationToken cancellationToken = default)
+        PrepareAsync(PrepareArtimationEvidenceCommand command, CancellationToken cancellationToken = default) =>
+        await PrepareCoreAsync(command, false, cancellationToken);
+
+    internal Task<ArtimationEvidenceMaterializationState> PrepareStagedAsync(PrepareArtimationEvidenceCommand command, CancellationToken ct) =>
+        PrepareCoreAsync(command, true, ct);
+
+    private async Task<ArtimationEvidenceMaterializationState> PrepareCoreAsync(
+        PrepareArtimationEvidenceCommand command, bool staged, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
 
@@ -165,7 +170,7 @@ public sealed class
                     "The Artimation job already has a different evidence materialization contract.");
             }
 
-            await EnsureUploadSessionsAsync(
+            if (!staged) await EnsureUploadSessionsAsync(
                 existing,
                 command.Actor,
                 cancellationToken);
@@ -475,7 +480,7 @@ public sealed class
                         Name =
                             BuildArtifactName(
                                 requirement.Name,
-                                descriptor),
+                                staged ? descriptor with { OutputKey = descriptor.FileName } : descriptor),
 
                         Description =
                             "Artimation-generated evidence.",
@@ -496,6 +501,16 @@ public sealed class
                             Guid.NewGuid()
                     };
 
+                if (staged)
+                {
+                    artifact.OwnerOrganizationId = binding.TargetOrganizationId;
+                    artifact.OwnershipKind = "Organization";
+                    artifact.ArtifactDefinitionId = binding.ArtifactDefinitionId;
+                    artifact.ArtifactDefinitionVersionId = binding.ArtifactDefinitionVersionId;
+                    artifact.ArtifactType = definitionVersion.ArtifactType;
+                    artifact.CollectionMethod = ArtifactCollectionMethods.Automatic;
+                    artifact.SourceType = "Artimation";
+                }
                 _db.Artifacts.Add(artifact);
 
                 artifactId =
@@ -562,7 +577,7 @@ public sealed class
 
         await SaveAsync(cancellationToken);
 
-        await EnsureUploadSessionsAsync(
+        if (!staged) await EnsureUploadSessionsAsync(
             materialization,
             command.Actor,
             cancellationToken);
@@ -743,6 +758,12 @@ public sealed class
                 "Materialized Artifact version does not match the exact Artimation evidence output contract.");
         }
 
+        return await AssociateVersionAsync(materialization, output, version, cancellationToken);
+    }
+
+    private async Task<ArtimationEvidenceMaterializationState> AssociateVersionAsync(ArtimationEvidenceMaterialization materialization,
+        ArtimationEvidenceOutput output, ArtifactVersion version, CancellationToken cancellationToken)
+    {
         version.EvidenceObservedAtUtc =
             output.ObservedAtUtc;
 

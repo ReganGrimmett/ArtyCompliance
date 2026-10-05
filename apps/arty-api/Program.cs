@@ -801,6 +801,12 @@ builder.Services.AddSingleton<
 builder.Services.AddScoped<Arty.Api.Data.Tenant.Artimation.IArtimationStoredActorAuthority, Arty.Api.Services.Artimation.ArtimationStoredActorAuthority>();
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunAdmissionService>();
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationStoredActorAuthority>();
+builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationInvocationEvidenceMaterializationService>(sp => new(
+    sp.GetRequiredService<Arty.Api.Data.Tenant.Artimation.IArtimationConnectionRuntimeTenantScopeFactory>(),
+    sp.GetRequiredService<Arty.Api.Services.Artimation.ArtimationStoredActorAuthority>(),
+    sp.GetRequiredService<Arty.Api.Data.Tenant.Artifacts.IArtifactStorageAdmissionScopeFactory>(),
+    sp.GetRequiredService<Arty.Api.Data.Tenant.Artifacts.ArtifactStorageQuotaTenantService>(),
+    sp.GetRequiredService<Arty.Application.Artifacts.IArtifactObjectStorage>()));
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunBatchService>();
 // Bounded hosted scheduling reuses canonical scopes and rechecks original Actor authority per admission.
 builder.Services.AddSingleton(sp =>
@@ -819,7 +825,8 @@ builder.Services.AddScoped(sp => new Arty.Api.Services.Artimation.ArtimationRunS
     sp.GetRequiredService<Arty.Api.Data.Tenant.Artimation.IArtimationConnectionRuntimeTenantScopeFactory>(),
     sp.GetRequiredService<Arty.Api.Services.Artimation.ArtimationRunScheduleDispatchService>(),
     sp.GetRequiredService<Arty.Api.Services.Artimation.IArtimationScheduledOccurrenceExecutor>(),
-    sp.GetRequiredService<Arty.Api.Data.Tenant.Artimation.ArtimationRunScheduleWorkerOptions>(),sp.GetRequiredService<TimeProvider>()));
+    sp.GetRequiredService<Arty.Api.Data.Tenant.Artimation.ArtimationRunScheduleWorkerOptions>(),sp.GetRequiredService<TimeProvider>(),
+    sp.GetRequiredService<Arty.Api.Services.Artimation.ArtimationInvocationEvidenceMaterializationService>()));
 builder.Services.AddHostedService(sp => new Arty.Api.Services.Artimation.ArtimationRunScheduleWorker(
     sp.GetRequiredService<IServiceScopeFactory>(),sp.GetRequiredService<Arty.Api.Data.Tenant.Artimation.ArtimationRunScheduleWorkerOptions>(),
     sp.GetRequiredService<ILogger<Arty.Api.Services.Artimation.ArtimationRunScheduleWorker>>()));

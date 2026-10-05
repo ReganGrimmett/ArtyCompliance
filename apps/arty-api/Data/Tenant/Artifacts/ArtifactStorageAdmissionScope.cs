@@ -11,6 +11,7 @@ internal interface IArtifactStorageAdmissionScopeFactory
 {
     Task<ArtifactStorageAdmissionScope> OpenOrdinaryAsync(TenantDbContext db, Guid targetOrganizationId, CancellationToken cancellationToken);
     Task<ArtifactStorageAdmissionScope> OpenInvocationAsync(ArtimationRunnerLeaseOperationScope operation, CancellationToken cancellationToken);
+    Task<ArtifactStorageAdmissionScope> OpenEvidenceAsync(ArtimationSucceededEvidenceAuthority authority, CancellationToken cancellationToken) => throw ArtifactStorageAdmissionScope.InvalidScope();
 }
 
 internal interface IArtifactStorageAdmissionOwnedFence : IAsyncDisposable
@@ -18,6 +19,7 @@ internal interface IArtifactStorageAdmissionOwnedFence : IAsyncDisposable
     TenantDbContext Db { get; }
     Guid Target { get; }
     string AdmissionOwnerKind { get; }
+    ArtimationSucceededEvidenceAuthority? ConsumerAuthority => null;
     void RequireOwner(ArtifactStorageQuotaAdmission admission);
     bool IsHeld { get; }
     Task CommitAsync(CancellationToken cancellationToken);
@@ -92,6 +94,12 @@ internal sealed class ArtifactStorageAdmissionScope : IAsyncDisposable
         RequireHeld();
         if (proof.Identity.Target != Target || !_terminalProofs.TryAdd(proof.Identity.ReservationId, proof)) throw InvalidScope();
     }
+    internal void AuthorizeConsumption(ArtifactStorageVerifiedConsumption proof)
+    {
+        RequireOwnerKind(ArtifactStorageQuotaOwnerKinds.InvocationStage);
+        if (!ReferenceEquals(_owned.ConsumerAuthority, proof.Authority) || !ReferenceEquals(proof.Authority.Db, Db) ||
+            proof.Identity.Target != Target || !_terminalProofs.TryAdd(proof.Identity.ReservationId, proof)) throw InvalidScope();
+    }
     internal void AuthorizeStageCompletion(ArtifactStorageVerifiedCompletion proof)
     {
         RequireOwnerKind(ArtifactStorageQuotaOwnerKinds.InvocationStage);
@@ -124,6 +132,10 @@ internal sealed class ArtifactStorageAdmissionScope : IAsyncDisposable
         {
             case ArtifactStorageVerifiedCompletion complete when reservation.State == ArtifactStorageQuotaReservationStates.Materialized:
                 identity = complete.Identity; observationFingerprint = complete.ObservationFingerprint; break;
+            case ArtifactStorageVerifiedConsumption consumption when reservation.State == ArtifactStorageQuotaReservationStates.Materialized:
+                if (!ReferenceEquals(_owned.ConsumerAuthority, consumption.Authority)) throw InvalidScope();
+                consumption.RequireVersion(Db, reservation);
+                identity = consumption.Identity; observationFingerprint = consumption.ObservationFingerprint; break;
             case ArtifactStorageVerifiedCleanup cleanup when reservation.State == ArtifactStorageQuotaReservationStates.Released:
                 identity = cleanup.Identity; observationFingerprint = cleanup.ObservationFingerprint; break;
             default: throw InvalidScope();
@@ -155,7 +167,8 @@ internal sealed class ArtifactStorageAdmissionScope : IAsyncDisposable
         {
             // Staged bytes cannot create an early Artifact version. The later successful
             // Step176 materialization coordinator must add its own exact consumer proof.
-            if (reservation.State == ArtifactStorageQuotaReservationStates.Materialized) throw InvalidScope();
+            if (reservation.State == ArtifactStorageQuotaReservationStates.Materialized)
+            { if (proof is not ArtifactStorageVerifiedConsumption) throw InvalidScope(); return; }
             var stage = Db.ArtimationInvocationOutputStages.Local.SingleOrDefault(value => value.Id == reservation.OwnerId) ?? throw InvalidScope();
             if (stage.State != Arty.Application.Artimation.Evidence.ArtimationInvocationOutputStageStates.Aborted ||
                 ArtifactPinnedStorageTransferIdentity.FromStage(stage, reservation) != identity) throw InvalidScope();
@@ -261,6 +274,40 @@ internal sealed class ArtifactStorageAdmissionScopeFactory(IArtimationConnection
         }
     }
 
+    public async Task<ArtifactStorageAdmissionScope> OpenEvidenceAsync(ArtimationSucceededEvidenceAuthority authority, CancellationToken ct)
+    {
+        var db = authority.Db; var target = authority.Target;
+        RequireCleanPostgres(db, target); await authority.RequireForCommitAsync(ct);
+        var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+        try { return new(db, target, new EvidenceOwnedFence(db, transaction, authority), authority.RequireForCommitAsync); }
+        catch { await transaction.DisposeAsync(); throw; }
+    }
+    private sealed class EvidenceOwnedFence(TenantDbContext db, IDbContextTransaction transaction,
+        ArtimationSucceededEvidenceAuthority authority) : IArtifactStorageAdmissionOwnedFence
+    {
+        private bool _committed, _disposed;
+        public TenantDbContext Db => db;
+        public Guid Target => authority.Target;
+        public string AdmissionOwnerKind => ArtifactStorageQuotaOwnerKinds.InvocationStage;
+        public ArtimationSucceededEvidenceAuthority? ConsumerAuthority => authority;
+        public bool IsHeld => !_committed && !_disposed && ReferenceEquals(db.Database.CurrentTransaction, transaction);
+        public void RequireOwner(ArtifactStorageQuotaAdmission value)
+        {
+            if (!IsHeld || value.TargetOrganizationId != Target || value.OwnerKind != AdmissionOwnerKind || value.BatchId.HasValue) throw ArtifactStorageAdmissionScope.InvalidScope();
+            var stage = db.ArtimationInvocationOutputStages.Local.SingleOrDefault(x => x.Id == value.OwnerId) ??
+                db.ArtimationInvocationOutputStages.AsNoTracking().SingleOrDefault(x => x.Id == value.OwnerId) ?? throw ArtifactStorageAdmissionScope.InvalidScope();
+            var admission = ArtimationInvocationOutputStageReader.ReadStage(stage);
+            if (admission.TargetOrganizationId != Target || admission.JobId != authority.Job.Id || admission.AttemptId != authority.Job.Attempts.Single().Id ||
+                admission.ExecutionBindingId != authority.Job.ExecutionBindingId || admission.ExecutionId != authority.Job.ExecutionId ||
+                value.OwnerResourceId != admission.InvocationId || value.OperationId != admission.UploadOperationId || value.OwnerFingerprint != stage.AdmissionFingerprint ||
+                value.ExpectedBytes != admission.Output.FileSizeBytes || value.ExpectedSha256 != admission.Output.Sha256Hex ||
+                value.StorageBindingId != admission.StorageBindingId || value.StorageBindingFingerprint != admission.StorageBindingFingerprint ||
+                value.AdmittedAtUtc != admission.AdmittedAtUtc) throw ArtifactStorageAdmissionScope.InvalidScope();
+        }
+        public async Task CommitAsync(CancellationToken ct)
+        { if (!IsHeld) throw ArtifactStorageAdmissionScope.InvalidScope(); await transaction.CommitAsync(ct); _committed = true; }
+        public async ValueTask DisposeAsync() { if (!_disposed) { _disposed = true; await transaction.DisposeAsync(); } }
+    }
     private static ArtifactObjectStorageUnavailableException Unavailable() => new("Atomic Artifact storage admission is unavailable.");
 
     private static void RequireCleanPostgres(TenantDbContext db, Guid target)
