@@ -16,8 +16,9 @@ public sealed partial class ArtimationRecipeTestRunnerService
         }
         if(rows.Length>0)run.ConcurrencyToken=Guid.NewGuid();return rows.Length>0;
     }
-    private static ArtimationRecipeTestCompletion Completion(ArtimationRecipeTestRun run)=>new(run.Id,run.TargetOrganizationId,run.ExecutionId,run.State,
-        run.CancellationRequested,run.CompletedAtUtc,run.CompletionFingerprint);
+    private static ArtimationRecipeTestCompletion Completion(ArtimationRecipeTestRun run,ArtimationRecipeTestClaim claim,ArtimationRecipeTestSnapshotPayload payload)=>new(run.Id,run.TargetOrganizationId,run.ExecutionId,run.State,
+        run.CancellationRequested,run.CompletedAtUtc,run.CompletionFingerprint,claim.RequestId,run.SnapshotId,claim.AttemptId,claim.RunnerInstanceId,claim.TargetMachineId,
+        ArtimationRecipeTestLeaseRules.Fingerprint(Lease(run,payload,claim.ProtocolVersion,false,claim.RequestId)));
     private static void RequireClaimSelector(ArtimationRecipeTestClaim claim,ArtimationRunnerWorkloadClaimPin pin,ArtimationRunnerLeaseRequest envelope,Guid attempt)
     {
         if(claim.Fingerprint!=ArtimationRecipeTestClaimRules.Compute(claim)||claim.WorkloadBindingId!=pin.BindingId||claim.WorkloadIdentityFingerprint!=pin.IdentityFingerprint||
@@ -35,7 +36,9 @@ public sealed partial class ArtimationRecipeTestRunnerService
         var run=await tenant.Db.Set<ArtimationRecipeTestRun>().AsNoTracking().SingleAsync(x=>x.Id==testRunId&&x.TargetOrganizationId==target,ct);
         if(run.AttemptId!=claim.AttemptId||run.RunnerInstanceId!=claim.RunnerInstanceId||run.LeaseToken!=claim.LeaseToken||run.TargetMachineId!=claim.TargetMachineId)throw Denied();
         await pin.RequireCurrentAsync(pin.Registration,ct);await runnerAuthority.RequireTargetScopeAsync(pin.Registration,target,ct);
-        return run.State=="Running"?null:Completion(run);
+        if(run.State=="Running")return null;
+        await capacity.ReleaseAsync(claim.RunnerInstanceId,target,run.Id,claim.AttemptId,claim.LeaseToken,"RecipeTestCompleted",ct);
+        return Completion(run,claim,await SnapshotAsync(tenant.Db,run,ct));
     }
     // Recovery records only metadata. It never admits, retries, delivers or asserts success for a native action.
     // Source/user revocation does not prevent settling the original runner's expired request as unknown.
@@ -71,6 +74,6 @@ public sealed partial class ArtimationRecipeTestRunnerService
         }
         await pin.RequireCurrentAsync(pin.Registration,ct);await runnerAuthority.RequireTargetScopeAsync(pin.Registration,target,ct);
         await capacity.ReleaseAsync(claim.RunnerInstanceId,target,run.Id,claim.AttemptId,claim.LeaseToken,"RecipeTestSettled",ct);
-        return Completion(run);
+        return Completion(run,claim,await SnapshotAsync(db,run,ct));
     }
 }

@@ -89,8 +89,8 @@ cleanup before another attempt can begin. Cleanup failure prevents reuse.
 ## Evidence and validation boundaries
 
 Scalar approved actions use the existing Windows/Playwright isolation adapters.
-File, Screenshot, Table and PowerShell captured-output actions remain closed
-until authenticated output staging and Step 241H evidence integration pass.
+Production File, Screenshot, Table and PowerShell outputs use authenticated
+Target-owned output-stage receipts and the validated Step 241H evidence pipeline.
 No metadata receipt alone proves storage IO or evidence materialization.
 
 Local acceptance covers transport bounds, immutable pins, negative authority,
@@ -127,3 +127,24 @@ certificate assertion tests intercept public and government identity endpoints
 and verify signature, audience and resource scope. Unsupported cloud/capability
 combinations fail closed. These local results do not establish deployed cloud
 connectivity or authorize provisioning identities, credentials or services.
+
+## Isolated Recipe authoring tests
+
+After an explicit production claim returns 204, the same authenticated host polls
+its separate Recipe authoring-test queue. Test leases pin the saved draft snapshot,
+original request, execution, attempt, runner, machine and original deadline. They
+do not create a published Recipe version, production job or evidence binding.
+
+The private local selector records the test purpose and snapshot IDs before any
+native admission or execution. An interrupted admission is not retried. Exact
+observation and completion delivery may retry; native effects do not. A restarted
+host reads only the original authenticated settlement proof until the selector is
+acknowledged. Expiry and cancellation cannot infer successful execution.
+
+Each test uses a fresh native browser or Windows executor and the existing governed
+action contracts. Captured outputs carry separate private test seals tied to their
+snapshot and invocation. They cannot substitute for production storage-stage
+receipts, and production receipts cannot substitute for test captures. Binary bytes
+are verified locally and cleared after delivery; the test journal retains bounded
+capture metadata, without materializing compliance evidence. Local wire tests do
+not establish deployed Entra, browser or storage acceptance.

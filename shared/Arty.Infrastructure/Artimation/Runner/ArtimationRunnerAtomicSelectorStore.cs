@@ -25,7 +25,10 @@ public sealed record ArtimationRunnerPollingOptions(string StateDirectory, int M
 // Selector IDs are operational metadata only. Raw lease/bearer tokens and all action/result/source/credential payloads are absent.
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record ArtimationRunnerTargetSelector(Guid TargetOrganizationId, string Phase, Guid? RequestId = null,
-    Guid? JobId = null, Guid? AttemptId = null, Guid? ExecutionId = null, string? LeaseFingerprint = null);
+    Guid? JobId = null, Guid? AttemptId = null, Guid? ExecutionId = null, string? LeaseFingerprint = null,
+    [property: JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] string? NativePurpose=null,
+    [property: JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] Guid? TestRunId=null,
+    [property: JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] Guid? SnapshotId=null);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record ArtimationRunnerSelectorSnapshot(int SchemaVersion, long Revision, string ConfigurationFingerprint,
     ArtimationRunnerTargetSelector[] Targets);
@@ -50,21 +53,25 @@ public static class ArtimationRunnerSelectorRules
             !state.Targets.Select(value => value.TargetOrganizationId).SequenceEqual(targets)) throw Error();
         foreach (var target in state.Targets)
         {
+            if(target.NativePurpose is not null and not "RecipeAuthoringTest")throw Error();
             if (target.Phase == Idle)
             {
                 if (target.RequestId.HasValue || target.JobId.HasValue || target.AttemptId.HasValue || target.ExecutionId.HasValue ||
-                    target.LeaseFingerprint is not null) throw Error();
+                    target.LeaseFingerprint is not null || target.NativePurpose is not null || target.TestRunId.HasValue || target.SnapshotId.HasValue) throw Error();
             }
             else if (target.Phase == PendingClaim)
             {
                 if (!NonEmpty(target.RequestId) || target.JobId.HasValue || target.AttemptId.HasValue || target.ExecutionId.HasValue ||
-                    target.LeaseFingerprint is not null) throw Error();
+                    target.LeaseFingerprint is not null || target.TestRunId.HasValue || target.SnapshotId.HasValue) throw Error();
             }
             else if (target.Phase == NativeMayHaveBegun)
             {
-                if (!NonEmpty(target.RequestId) || !NonEmpty(target.JobId) || !NonEmpty(target.AttemptId) ||
+                if (!NonEmpty(target.RequestId) || !NonEmpty(target.AttemptId) ||
                     !NonEmpty(target.ExecutionId) || target.LeaseFingerprint is null || target.LeaseFingerprint.Length != 64 ||
                     !target.LeaseFingerprint.All(Uri.IsHexDigit) || target.LeaseFingerprint != target.LeaseFingerprint.ToLowerInvariant()) throw Error();
+                if(target.NativePurpose=="RecipeAuthoringTest") {
+                    if(target.JobId.HasValue||!NonEmpty(target.TestRunId)||!NonEmpty(target.SnapshotId))throw Error();
+                } else if(!NonEmpty(target.JobId)||target.TestRunId.HasValue||target.SnapshotId.HasValue)throw Error();
             }
             else throw Error();
         }
@@ -77,7 +84,7 @@ public static class ArtimationRunnerSelectorRules
 }
 
 /// <summary>Exclusive local process lock plus atomic replace. An invalid/unwritable state is never reset or rotated.</summary>
-public sealed class ArtimationRunnerAtomicSelectorStore : IAsyncDisposable
+public sealed partial class ArtimationRunnerAtomicSelectorStore : IAsyncDisposable
 {
     private const int MaximumStateBytes = 131072;
     private static readonly byte[] InitializationMarker = Encoding.ASCII.GetBytes("ARTY_NATIVE_RUNNER_STATE_V1\n");
@@ -182,7 +189,7 @@ public sealed class ArtimationRunnerAtomicSelectorStore : IAsyncDisposable
     }, ct);
     internal Task PersistNativeMayHaveBegunAsync(ArtimationRunnerClaimControl lease, CancellationToken ct) => ChangeAsync(lease.TargetOrganizationId, current =>
     {
-        if (current.Phase != ArtimationRunnerSelectorRules.PendingClaim || current.RequestId != lease.RequestId)
+        if (current.NativePurpose is not null || current.Phase != ArtimationRunnerSelectorRules.PendingClaim || current.RequestId != lease.RequestId)
             throw ArtimationRunnerPollingOptions.Error("state_transition_invalid");
         return new(lease.TargetOrganizationId, ArtimationRunnerSelectorRules.NativeMayHaveBegun, lease.RequestId,
             lease.JobId, lease.AttemptId, lease.ExecutionId, ArtimationRunnerSelectorRules.LeaseFingerprint(lease));

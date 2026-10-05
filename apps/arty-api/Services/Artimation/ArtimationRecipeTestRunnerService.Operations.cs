@@ -17,7 +17,7 @@ public sealed partial class ArtimationRecipeTestRunnerService
             .OrderBy(x=>x.StartedAtUtc).ThenBy(x=>x.Id).ToArrayAsync(ct);
         var observations=rows.Select(x=>new ArtimationScheduleObservation(x.FramePath,x.NodeId,x.ActionType,x.ActionVersion,x.InputFingerprint,
             x.State,x.OutputsJson,x.OutcomeFingerprint,x.FailureCode,null,x.StartedAtUtc,x.CompletedAtUtc)).ToArray();
-        return ArtimationWorkflowScheduler.PlanNext(restored.Model,context.InitialVariablesJson,observations,operation.Run.StartedAtUtc!.Value,Now);
+        return ArtimationWorkflowScheduler.PlanNext(restored.Model,context.InitialVariablesJson,observations,operation.Run.StartedAtUtc!.Value,Now,Purpose(operation));
     }
     internal async Task<ArtimationRecipeTestLease> HeartbeatAsync(HttpContext request,Guid target,Guid testRunId,Guid attempt,
         ArtimationRunnerLeaseRequest envelope,CancellationToken ct)
@@ -26,7 +26,7 @@ public sealed partial class ArtimationRecipeTestRunnerService
         var expiry=new[]{Now.AddSeconds(90),run.AdmittedNotAfterUtc}.Min();
         if(!await capacity.RenewAsync(run.RunnerInstanceId!.Value,target,run.Id,attempt,run.LeaseToken!.Value,expiry,ct))throw Denied();
         run.LeaseExpiresAtUtc=expiry;run.ConcurrencyToken=Guid.NewGuid();await operation.CommitAsync(ct);
-        return Lease(run,operation.Payload,envelope.ProtocolVersion,false);
+        return Lease(run,operation.Payload,envelope.ProtocolVersion,false,operation.Claim.RequestId);
     }
     internal async Task<ArtimationRecipeTestAdmission> AdmitNextAsync(HttpContext request,Guid target,Guid testRunId,Guid attempt,
         ArtimationRunnerLeaseRequest envelope,CancellationToken ct)
@@ -59,6 +59,7 @@ public sealed partial class ArtimationRecipeTestRunnerService
         await using var operation=await OpenAsync(request,target,testRunId,attempt,envelope,ct);
         var row=await operation.Db.Set<ArtimationRecipeTestInvocation>().SingleOrDefaultAsync(x=>x.Id==result.InvocationId&&x.TestRunId==testRunId&&x.AttemptId==attempt,ct)??throw Denied();
         var outputs=ArtimationInvocationRules.CanonicalObject(result.OutputsJson,65536);
+        if(result.Succeeded)await RequireCapturedObservationAsync(operation,row,outputs,ct);
         var failure=result.Succeeded?null:ArtimationInvocationRules.NormalizeFailureCode(result.FailureCode);
         var fingerprint=ArtimationInvocationRules.OutcomeFingerprint(result.Succeeded,outputs,failure,null);
         if(row.AdmissionToken!=result.ExpectedConcurrencyToken)throw Conflict();
@@ -74,7 +75,7 @@ public sealed partial class ArtimationRecipeTestRunnerService
         var context=operation.Payload.Runtime;var restored=ArtimationRuntimeContextRules.Restore(operation.Payload.Plan,context.SchedulingContractVersion,
             context.SchedulingLimitsJson,context.InitialVariablesJson,context.ExecutionContractFingerprint,context.RuntimeContextFingerprint);
         var observations=rows.Append(row).Select(x=>new ArtimationScheduleObservation(x.FramePath,x.NodeId,x.ActionType,x.ActionVersion,x.InputFingerprint,x.State,x.OutputsJson,x.OutcomeFingerprint,x.FailureCode,null,x.StartedAtUtc,x.CompletedAtUtc)).ToArray();
-        var decision=ArtimationWorkflowScheduler.PlanNext(restored.Model,context.InitialVariablesJson,observations,operation.Run.StartedAtUtc!.Value,Now);
+        var decision=ArtimationWorkflowScheduler.PlanNext(restored.Model,context.InitialVariablesJson,observations,operation.Run.StartedAtUtc!.Value,Now,Purpose(operation));
         await operation.CommitAsync(ct);return decision;
     }
     internal async Task<ArtimationRecipeTestCompletion> CompleteAsync(HttpContext request,Guid target,Guid testRunId,Guid attempt,
@@ -94,6 +95,6 @@ public sealed partial class ArtimationRecipeTestRunnerService
             MetadataJson=JsonSerializer.Serialize(new{run.Id,run.SnapshotId,run.State,run.CompletionFingerprint},Json)});
         await operation.CommitAsync(ct,true);
         await capacity.ReleaseAsync(run.RunnerInstanceId!.Value,target,run.Id,attempt,run.LeaseToken!.Value,"RecipeTestCompleted",ct);
-        return new(run.Id,target,run.ExecutionId,run.State,run.CancellationRequested,run.CompletedAtUtc,run.CompletionFingerprint);
+        return Completion(run,operation.Claim,operation.Payload);
     }
 }

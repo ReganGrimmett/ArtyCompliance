@@ -110,6 +110,7 @@ public sealed partial class ArtimationRecipeTestRunnerService(
         internal ArtimationRecipeTestRun Run=>run;
         internal ArtimationConnectionRuntimeState Connection=>connection.State;
         internal ArtimationRecipeTestSnapshotPayload Payload=>payload;
+        internal ArtimationRecipeTestClaim Claim=>claim;
         internal async Task RequireCurrentAsync(CancellationToken ct,bool completing=false) {
             if((!completing&&run.State!="Running")||run.LeaseExpiresAtUtc<=Now||run.AdmittedNotAfterUtc<=Now)throw Denied();
             RequireEnvelope(pin,envelope);

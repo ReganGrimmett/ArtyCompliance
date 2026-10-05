@@ -131,7 +131,7 @@ public sealed partial class ArtimationRunnerHttpTransport : IArtimationRunnerTra
         try
         {
             byte[]? bytes = body is null ? null : JsonSerializer.SerializeToUtf8Bytes(body, Json);
-            var maximum = body is ArtimationRunnerInvocationOutcomeRequest ? MaximumOutcomeEnvelopeBytes : MaximumRequestBytes;
+            var maximum = body is ArtimationRunnerInvocationOutcomeRequest or ArtimationRecipeTestOutcomeRequest ? MaximumOutcomeEnvelopeBytes : MaximumRequestBytes;
             if (bytes?.Length > maximum)
                 throw new ArtimationRunnerHostException("artimation.runner.host.request_limit");
             var token = await _tokens.GetAsync(deadline.Token);

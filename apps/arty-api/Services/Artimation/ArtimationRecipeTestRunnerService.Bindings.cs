@@ -15,9 +15,7 @@ public sealed partial class ArtimationRecipeTestRunnerService
         Arty.Api.Data.Tenant.Entities.ArtimationRecipeTestInvocation invocation,CancellationToken ct)
     {
         var run=operation.Run;var payload=operation.Payload;var connection=operation.Connection;
-        var purpose=new ArtimationRecipeAuthoringTestBinding(run.Id,run.SnapshotId,run.RecipeDefinitionId,run.ExecutionId,
-            run.AttemptId!.Value,run.RunnerInstanceId!.Value,run.TargetOrganizationId,run.RequestedByUserId,payload.DraftFingerprint,
-            payload.Scope.Fingerprint,payload.Connection.ConnectionId,payload.Connection.ConnectionVersionId,payload.Connection.Fingerprint,run.AdmittedNotAfterUtc);
+        var purpose=Purpose(operation);
         var native=new ArtimationNativeActionRequest(invocation.Id,invocation.ConcurrencyToken,run.ExecutionId,run.AttemptId.Value,
             run.RunnerInstanceId.Value,run.TargetOrganizationId,run.TargetOrganizationId,null,run.RecipeDefinitionId,Guid.Empty,
             invocation.ActionType,invocation.ActionVersion,invocation.InputsJson,
@@ -65,5 +63,11 @@ public sealed partial class ArtimationRecipeTestRunnerService
                 source.Version.RequiredModules,source.Version.RequiredRunnerCapabilities,environment)};
         }
         await operation.RequireCurrentAsync(ct);if(!ArtimationNativePurposeRules.IsValid(native))throw Denied();return native;
+    }
+    private static ArtimationRecipeAuthoringTestBinding Purpose(Operation operation) {
+        var run=operation.Run;var payload=operation.Payload;
+        return new ArtimationRecipeAuthoringTestBinding(run.Id,run.SnapshotId,run.RecipeDefinitionId,run.ExecutionId,
+            run.AttemptId!.Value,run.RunnerInstanceId!.Value,run.TargetOrganizationId,run.RequestedByUserId,payload.DraftFingerprint,
+            payload.Scope.Fingerprint,payload.Connection.ConnectionId,payload.Connection.ConnectionVersionId,payload.Connection.Fingerprint,run.AdmittedNotAfterUtc);
     }
 }

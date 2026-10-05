@@ -36,7 +36,7 @@ public static class ArtimationRecipeTestRunnerEndpoints
         attempt.MapPost("/invocations/{invocationId:guid}/outcome",async(HttpContext context,Guid targetOrganizationId,Guid testRunId,Guid attemptId,Guid invocationId,
             OutcomeRequest body,ArtimationRecipeTestRunnerService service,CancellationToken ct)=>await Execute(context,async()=>Results.Ok(
                 await service.ObserveAsync(context,targetOrganizationId,testRunId,attemptId,body.Envelope(),
-                    new ArtimationNativeActionResult(invocationId,body.ExpectedConcurrencyToken,body.Succeeded,body.OutputsJson,body.FailureCode,null),ct))));
+                    new ArtimationNativeActionResult(invocationId,body.ExpectedConcurrencyToken,body.Succeeded,body.OutputsJson,body.FailureCode,null),ct)))).WithMetadata(new ArtimationRunnerLeaseRequestBodyLimit(131072,IncludeJournalOutputEnvelope:true));
         attempt.MapPost("/complete",async(HttpContext context,Guid targetOrganizationId,Guid testRunId,Guid attemptId,
             ArtimationRunnerLeaseOperationEndpoints.LeaseRequest body,ArtimationRecipeTestRunnerService service,CancellationToken ct)=>
                 await Execute(context,async()=>Results.Ok(await service.CompleteAsync(context,targetOrganizationId,testRunId,attemptId,body.ToEnvelope(),ct))));

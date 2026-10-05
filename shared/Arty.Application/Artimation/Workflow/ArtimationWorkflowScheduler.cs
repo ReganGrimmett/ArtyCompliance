@@ -15,14 +15,14 @@ public static class ArtimationWorkflowScheduler
         string initialVariablesJson,
         IReadOnlyList<ArtimationScheduleObservation> observations,
         DateTime executionStartedAtUtc,
-        DateTime nowUtc) =>
+        DateTime nowUtc, ArtimationRecipeAuthoringTestBinding? authoringTest=null) =>
         PlanNext(
             model,
             initialVariablesJson,
             observations,
             Array.Empty<ArtimationScheduleReviewContinuation>(),
             executionStartedAtUtc,
-            nowUtc);
+            nowUtc,authoringTest);
 
     public static ArtimationScheduleDecision PlanNext(
         ArtimationSchedulingModel model,
@@ -30,7 +30,7 @@ public static class ArtimationWorkflowScheduler
         IReadOnlyList<ArtimationScheduleObservation> observations,
         IReadOnlyList<ArtimationScheduleReviewContinuation> reviewContinuations,
         DateTime executionStartedAtUtc,
-        DateTime nowUtc)
+        DateTime nowUtc, ArtimationRecipeAuthoringTestBinding? authoringTest=null)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(observations);
@@ -44,13 +44,14 @@ public static class ArtimationWorkflowScheduler
             throw Error("review.history.limit", "Human-review history exceeds the graph-specific replay budget.");
 
         var context = new Evaluation(
-            model, observations, reviewContinuations, executionStartedAtUtc, nowUtc);
+            model, observations, reviewContinuations, executionStartedAtUtc, nowUtc,authoringTest);
         return context.Evaluate(initialVariablesJson);
     }
 
     private sealed class Evaluation
     {
         private readonly ArtimationSchedulingModel _model;
+        private readonly ArtimationRecipeAuthoringTestBinding? _authoringTest;
         private readonly Dictionary<string, ArtimationScheduleObservation> _observations;
         private readonly HashSet<string> _used = new(StringComparer.Ordinal);
         private readonly List<ArtimationScheduledNode> _nodes = new();
@@ -68,9 +69,9 @@ public static class ArtimationWorkflowScheduler
             IReadOnlyList<ArtimationScheduleObservation> observations,
             IReadOnlyList<ArtimationScheduleReviewContinuation> reviewContinuations,
             DateTime started,
-            DateTime now)
+            DateTime now,ArtimationRecipeAuthoringTestBinding? authoringTest)
         {
-            _model = model; _started = started; _now = now;
+            _model = model; _started = started; _now = now; _authoringTest=authoringTest;
             _indices = model.Plan.Nodes.Select((node, index) => (node.Id, index))
                 .ToDictionary(value => value.Id, value => value.index, StringComparer.Ordinal);
             _observations = new Dictionary<string, ArtimationScheduleObservation>(StringComparer.Ordinal);
@@ -171,7 +172,7 @@ public static class ArtimationWorkflowScheduler
                         source = "outputs." + source;
                     var value = scope.Resolve(source);
                     if (!ArtimationSchedulingValues.MatchesType(value, output.Type) &&
-                        !ArtimationSchedulingValues.MatchesEvidenceReceipt(value, output.Type))
+                        !(_authoringTest is null?ArtimationSchedulingValues.MatchesEvidenceReceipt(value, output.Type):ArtimationRecipeTestCaptureRules.Matches(value,output.Type,_authoringTest)))
                         throw Error("output.type", "Final output does not match its pinned workflow declaration.");
                     outputs.Add(output.Name, value);
                 }
@@ -355,7 +356,7 @@ public static class ArtimationWorkflowScheduler
                 }
                 else if (!ArtimationSchedulingValues.MatchesType(value, output.ValueType) &&
                     !(ArtimationWorkflowActionCatalog.HasCanonicalEvidenceManifestAdapter(descriptor.ActionType, descriptor.Version) &&
-                      ArtimationSchedulingValues.MatchesEvidenceReceipt(value, output.ValueType, inputs)))
+                      (_authoringTest is null?ArtimationSchedulingValues.MatchesEvidenceReceipt(value, output.ValueType, inputs):ArtimationRecipeTestCaptureRules.Matches(value,output.ValueType,_authoringTest,inputs))))
                     throw Error("history.output", "Recorded output violates its action schema.");
             }
             scope.Set("outputs." + id, outputs);

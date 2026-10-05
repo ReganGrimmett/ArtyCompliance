@@ -81,7 +81,7 @@ public sealed partial class ArtimationRecipeTestRunnerService
         // Reopen fresh authority for exact post-commit handoff; denial never erases the committed original request.
         await using var operation=await OpenAsync(request,target,claimedRun.Value,claimedAttempt!.Value,transport with{LeaseToken=claimedLease!.Value},ct);
         if(operation.Run.CancellationRequested)throw Conflict();await operation.RequireCurrentAsync(ct);
-        return Lease(operation.Run,operation.Payload,envelope.ProtocolVersion,replay);
+        return Lease(operation.Run,operation.Payload,envelope.ProtocolVersion,replay,operation.Claim.RequestId);
     }
     private static void RequireReplay(ArtimationRecipeTestClaim prior,ArtimationRunnerWorkloadClaimPin pin,
         ArtimationRecipeTestClaimRequest envelope,string fingerprint)
@@ -90,7 +90,7 @@ public sealed partial class ArtimationRecipeTestRunnerService
             prior.WorkloadIdentityFingerprint!=pin.IdentityFingerprint||prior.RunnerInstanceId!=pin.Registration.RunnerInstanceId||
             prior.TargetMachineId!=envelope.TargetMachineId||prior.ProtocolVersion!=envelope.ProtocolVersion||prior.ApplicationVersion!=envelope.ApplicationVersion||prior.BuildSha256!=envelope.BuildSha256)throw Denied();
     }
-    private static ArtimationRecipeTestLease Lease(ArtimationRecipeTestRun run,ArtimationRecipeTestSnapshotPayload payload,int protocol,bool replay)=>new(
+    private static ArtimationRecipeTestLease Lease(ArtimationRecipeTestRun run,ArtimationRecipeTestSnapshotPayload payload,int protocol,bool replay,Guid requestId)=>new(
         run.Id,run.SnapshotId,run.TargetOrganizationId,run.ExecutionId,run.AttemptId!.Value,run.RunnerInstanceId!.Value,run.TargetMachineId!.Value,
-        run.LeaseToken!.Value,run.LeaseExpiresAtUtc!.Value,protocol,run.RunnerApplicationVersion!,run.RunnerBuildSha256!,payload.TimeoutSeconds,run.AdmittedNotAfterUtc,replay,run.CancellationRequested);
+        run.LeaseToken!.Value,run.LeaseExpiresAtUtc!.Value,protocol,run.RunnerApplicationVersion!,run.RunnerBuildSha256!,payload.TimeoutSeconds,run.AdmittedNotAfterUtc,replay,run.CancellationRequested,requestId);
 }

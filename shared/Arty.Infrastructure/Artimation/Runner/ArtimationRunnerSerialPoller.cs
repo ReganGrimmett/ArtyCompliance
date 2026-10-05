@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 namespace Arty.Infrastructure.Artimation.Runner;
 
 /// <summary>Independent per-Target selectors, sequential attempts, bounded cycles. Recovery acknowledges only separately proven original request settlement.</summary>
-public sealed class ArtimationRunnerSerialPoller
+public sealed partial class ArtimationRunnerSerialPoller
 {
     private readonly ArtimationRunnerHostOptions _host;
     private readonly ArtimationRunnerPollingOptions _polling;
@@ -15,11 +15,15 @@ public sealed class ArtimationRunnerSerialPoller
     private readonly Func<ArtimationRunnerClaimControl, CancellationToken, Task<ArtimationRunnerAttemptExit>> _run;
     private readonly Func<TimeSpan, CancellationToken, Task> _delay;
     private readonly TimeProvider _clock;
+    private readonly Func<ArtimationRecipeTestLease,CancellationToken,Task<ArtimationRecipeTestCompletion?>>? _testRun;
     public ArtimationRunnerSerialPoller(ArtimationRunnerHostOptions host, ArtimationRunnerPollingOptions polling,
         IArtimationRunnerTransport transport, ArtimationRunnerAtomicSelectorStore store,
         IArtimationNativeAttemptExecutorFactory executors)
         : this(host, polling, transport, store, new ArtimationRunnerLeaseLifecycle(transport, executors, host).RunAsync,
-            (interval, ct) => Task.Delay(interval, ct), TimeProvider.System) { }
+            (interval, ct) => Task.Delay(interval, ct), TimeProvider.System) {
+        if(transport is IArtimationRecipeTestRunnerTransport tests&&executors is IArtimationRecipeTestExecutorFactory testExecutors)
+            _testRun=new ArtimationRecipeTestLeaseLifecycle(transport,tests,testExecutors,host).RunAsync;
+    }
     internal ArtimationRunnerSerialPoller(ArtimationRunnerHostOptions host, ArtimationRunnerPollingOptions polling,
         IArtimationRunnerTransport transport, ArtimationRunnerAtomicSelectorStore store,
         Func<ArtimationRunnerClaimControl, CancellationToken, Task<ArtimationRunnerAttemptExit>> run,
@@ -33,6 +37,7 @@ public sealed class ArtimationRunnerSerialPoller
             {
                 ct.ThrowIfCancellationRequested();
                 var selector = _store.Snapshot.Targets.Single(value => value.TargetOrganizationId == target);
+                if(selector.NativePurpose=="RecipeAuthoringTest") {await ProcessTestAsync(target,ct);continue;}
                 // Irreversible on restart and in this process. Do not retrieve a new lease, next action or result.
                 if (selector.Phase == ArtimationRunnerSelectorRules.NativeMayHaveBegun)
                 {
@@ -83,6 +88,7 @@ public sealed class ArtimationRunnerSerialPoller
                 if (lease is null)
                 {
                     await _store.AcknowledgeNoWorkAsync(target, selector.RequestId!.Value, ct);
+                    if(_testRun is not null)await ProcessTestAsync(target,ct);
                     continue;
                 }
                 // Conservative before Start, delivery and every private/native await. A crash here may strand work,

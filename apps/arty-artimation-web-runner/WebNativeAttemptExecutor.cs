@@ -3,12 +3,16 @@ using Arty.Infrastructure.Artimation.Runner;
 
 namespace Arty.Artimation.WebRunner;
 
-public sealed class WebNativeAttemptExecutorFactory : IArtimationNativeAttemptExecutorFactory
+public sealed class WebNativeAttemptExecutorFactory : IArtimationNativeAttemptExecutorFactory,IArtimationRecipeTestExecutorFactory
 {
     public Task<IArtimationNativeAttemptExecutor> CreateAsync(ArtimationRunnerClaimControl lease, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         return Task.FromResult<IArtimationNativeAttemptExecutor>(new Executor(new PlaywrightWorkflowSession()));
+    }
+    public Task<IArtimationNativeAttemptExecutor> CreateTestAsync(ArtimationRecipeTestLease lease,CancellationToken ct=default)
+    {
+        ct.ThrowIfCancellationRequested();return Task.FromResult<IArtimationNativeAttemptExecutor>(new Executor(new PlaywrightWorkflowSession()));
     }
     private sealed class Executor(PlaywrightWorkflowSession session) : IArtimationNativeAttemptExecutor
     {
