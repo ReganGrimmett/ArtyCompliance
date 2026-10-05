@@ -38,11 +38,11 @@ Step 241H — evidence materialization and Artifact/Assessment integration — C
 
 Step 241I — server-backed Artimation workspace APIs — COMPLETE; full GUI and final release acceptance remain J-M.
 
-Step 241J — Compliance Operations navigation, Artimation shell and persisted Overview — COMPLETE.
+Step 241J — REOPENED for actual running-portal navigation, state and responsive acceptance.
 
-Step 241K — Artifact Automation and Full Recipe Designer GUI — COMPLETE; deployed release acceptance remains M.
+Step 241K — REOPENED for actual running-portal designer and authoring acceptance.
 
-Step 241L — operational workspaces and contextual execution GUI — COMPLETE.
+Step 241L — REOPENED for live Run Detail repair and actual operational GUI acceptance.
 
 ## Autonomous Continuation Rule
 
@@ -50,7 +50,7 @@ Continue from the latest validated checkpoint and exact next objective below.
 E and F backend batches are complete; do not restart their discovery or repeat
 validated implementation without evidence of an actual regression.
 
-Step 241L is complete. Proceed through Step 241M. Production acceptance deferred
+Reconcile and repair J/K/L against the real API and Vite portal before returning to M completion. Production acceptance deferred
 from E/F remains in the appropriate G/H/K/M gates. Do not begin Step 242.
 
 ## State Update Requirement
@@ -67,6 +67,31 @@ Exact next unfinished roadmap objective
 
 Keep updates concise and factual.
 
+## Current Reconciliation — 5 October 2026
+
+J/K/L completion claims are reopened at the user's request for real running-portal acceptance. M is NOT COMPLETE. Artifact-first foundation 1cef316 is validated and pushed on feature/tenant-foundation; prior M and live Run Detail changes remain preserved in the working tree.
+
+Real authenticated Chromium initially denied Artimation because the local central database stopped at Step240. The reviewed additive central migrations and both stable localhost canonical tenant upgrades now pass. The actual canonical workspace, authorized navigation, Overview and server-backed empty inventories are visible. Connection and Script lifecycle permissions require explicit test-access configuration. No frontend authority bypass is introduced.
+
+Run Detail lacked automatic active-state updates; the L repair and all12 affected component Chromium cases are established after narrow contrast repairs. The real Artimation breadcrumb was incorrect and is repaired. Detailed live classifications and remaining acceptance are in docs/artimation/STEP_241_JKL_GUI_RECONCILIATION.md. These repairs are not yet a completed real-portal gate or a validated commit.
+
+Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After GUI acceptance passes, stop for explicit user confirmation before resuming M. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
+
+## Latest Artifact-first Validated Batch — 5 October 2026
+
+Step241K — existing-Artifact authoring foundation — VALIDATED AND PUSHED; J/K/L remain REOPENED.
+
+Branch: feature/tenant-foundation
+Functional commit: 1cef316b00f0592a26e8ea08a14fbc70c7c00631 (exact origin identity verified).
+Working tree: prior M security, dependency, broad acceptance and live Run Detail repairs remain preserved outside this batch.
+
+The canonical Artifact Automation tab now contains setup and four-stage Recipe authoring, grouped drag/drop actions, Step Inspector and contextual Test Step, Advanced Editor disclosure, inline Visual Recorder/reference images, reusable governed Script version selection, and existing schedule/test controls. Server presentation checkpoints preserve runtime configuration, enforce Artifact and owner/Target authority, and create the Recipe atomically only after an existing Artifact. Global creation rejects orphan automation; legacy authoring routes resolve the authorized Artifact and global configured inventory links back to it. Global Audit Log displays actual persisted events. The duplicate identity metadata is removed and workspace navigation matches the compact visual hierarchy. This is a foundation checkpoint, not GUI completion.
+
+Validation: affected backend33/33, explicitly enabled actual PostgreSQL2/2, Artifact chrome contracts16/16, contextual/designer/saved-test Chromium16/16, TypeScript, changed-surface lint, production build and git diff --check passed. Browser fixtures retain two React TouchRipple act warnings; they are not evidence of a clean real-portal console gate. Actual signed-in portal confirms Artifact-required creation, server autosave, exact Screenshot drag, recovery after reload, global canonical link and actual Audit events. No schema migration was required. Production main bundle is 2,446.61kB; its size advisory remains release-hardening scope.
+
+Next unfinished objective: exact Artifact-bound publication/activation and canonical collection/evidence attribution, active dashboard and per-Artifact history, mockup validation/schedule/inspector fidelity, authorized Connection/Script/runtime acceptance and the dedicated real GUI gate. Current evidence materialization still requires an Assessment-bound requirement; do not claim Organization Artifact output attribution until that boundary is reconciled and tested. Preserve immutable historical references and existing assessment behavior.
+
+After complete automated real GUI acceptance, stop for the user's explicit GUI confirmation before resuming M. Do not begin Step242.
 ## Latest Validated Batch — 5 October 2026
 
 Step241L — Connections, Schedules, Runs, Runners, Settings and contextual execution GUI — COMPLETE.
