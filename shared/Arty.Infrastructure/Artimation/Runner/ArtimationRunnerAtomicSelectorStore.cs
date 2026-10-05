@@ -90,7 +90,8 @@ public sealed partial class ArtimationRunnerAtomicSelectorStore : IAsyncDisposab
     private static readonly byte[] InitializationMarker = Encoding.ASCII.GetBytes("ARTY_NATIVE_RUNNER_STATE_V1\n");
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { MaxDepth = 16 };
     private readonly FileStream _processLock;
-    private readonly string _directory, _path, _configuration;
+    private readonly string _directory, _path;
+    private string _configuration;
     private readonly Guid[] _targets;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private ArtimationRunnerSelectorSnapshot _state;

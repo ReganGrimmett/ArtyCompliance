@@ -17,7 +17,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 namespace Arty.Api.Tests.Artimation;
-public sealed class ArtimationInfrastructureDeploymentTests
+public sealed partial class ArtimationInfrastructureDeploymentTests
 {
     [Theory]
     [InlineData("missing")][InlineData("target")][InlineData("actor")][InlineData("grant")][InlineData("assessment")][InlineData("delegated")][InlineData("runner")][InlineData("view")]

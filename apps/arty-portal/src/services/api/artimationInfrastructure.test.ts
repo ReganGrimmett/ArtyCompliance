@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 const transport=vi.hoisted(()=>({get:vi.fn(),post:vi.fn()}))
 vi.mock('./client',()=>({apiClient:transport}))
-import { planInfrastructure,deployInfrastructure,latestInfrastructure,testInfrastructure } from './artimationInfrastructure'
+import { planInfrastructure,deployInfrastructure,latestInfrastructure,testInfrastructure,planRunnerRelease,updateRunnerRelease } from './artimationInfrastructure'
 const intent={browser:true,powerShell:false,evidenceStorage:true};const signal=new AbortController().signal
 const receipt={targetOrganizationId:'target',deploymentId:'id',state:'Initializing',failureCode:null,updatedAtUtc:'2026-10-05T12:00:00Z'}
 beforeEach(()=>vi.resetAllMocks())
@@ -30,4 +30,17 @@ it('requires the same deployment identity for configuration-test receipts',async
 })
 it('does not accept a success invented outside the persisted lifecycle',async()=>{
  transport.post.mockResolvedValue({data:{...receipt,state:'Ready'}});await expect(deployInfrastructure('target',intent,signal)).rejects.toThrow('scope')
+})
+const release={targetOrganizationId:'target',deploymentId:'id',runnerType:'Web' as const,currentVersion:'1.0',releaseVersion:'2.0',canUpdate:true,reviewFingerprint:'a'.repeat(64),requirements:[]}
+it('sends only reviewed server release receipt and exact deployment to update',async()=>{
+ transport.post.mockResolvedValueOnce({data:release});expect(await planRunnerRelease('target','id','Web',signal)).toEqual(release)
+ transport.post.mockResolvedValueOnce({data:{...receipt,state:'Active',requiresConfigurationVerification:true}})
+ expect((await updateRunnerRelease('target',release,signal)).requiresConfigurationVerification).toBe(true)
+ expect(transport.post).toHaveBeenLastCalledWith('/api/organizations/target/artimation/infrastructure/deployments/id/runner-release',{runnerType:'Web',reviewFingerprint:'a'.repeat(64)},{signal,timeout:60000})
+})
+it('denies foreign deployment, changed runner and invented release fingerprint',async()=>{
+ for(const changed of [{targetOrganizationId:'foreign'},{deploymentId:'other'},{runnerType:'Windows'},{reviewFingerprint:'invented'}]){
+  transport.post.mockResolvedValueOnce({data:{...release,...changed}});await expect(planRunnerRelease('target','id','Web',signal)).rejects.toThrow('scope')
+ }
+ transport.post.mockClear();await expect(updateRunnerRelease('target',{...release,canUpdate:false},signal)).rejects.toThrow('unavailable');expect(transport.post).not.toHaveBeenCalled()
 })

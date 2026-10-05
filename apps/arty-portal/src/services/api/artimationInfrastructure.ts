@@ -1,7 +1,7 @@
 import { apiClient } from './client'
 export type InfrastructureIntent = { browser: boolean; powerShell: boolean; evidenceStorage: boolean }
 export type InfrastructurePlan = { targetOrganizationId: string; profile: string; canDeploy: boolean; requirements: { name: string; state: 'READY' | 'BLOCKED' | 'ACTION REQUIRED'; detail: string }[] }
-export type InfrastructureDeployment = { targetOrganizationId: string; deploymentId: string; state: 'Requested' | 'Validating' | 'Provisioning' | 'Initializing' | 'Active' | 'Failed' | 'Cancelled'; failureCode: string | null; updatedAtUtc: string }
+export type InfrastructureDeployment = { targetOrganizationId: string; deploymentId: string; state: 'Requested' | 'Validating' | 'Provisioning' | 'Initializing' | 'Active' | 'Failed' | 'Cancelled'; failureCode: string | null; updatedAtUtc: string; requiresConfigurationVerification?: boolean }
 const root = (target: string) => `/api/organizations/${encodeURIComponent(target)}/artimation/infrastructure`
 function verifyDeployment(data: InfrastructureDeployment, target: string) {
   if (data.targetOrganizationId !== target || !data.deploymentId || !['Requested', 'Validating', 'Provisioning', 'Initializing', 'Active', 'Failed', 'Cancelled'].includes(data.state)) throw new Error('Unexpected infrastructure deployment scope.')
@@ -24,5 +24,18 @@ export async function testInfrastructure(target: string, id: string, signal: Abo
   const { data } = await apiClient.post<InfrastructureDeployment>(`${root(target)}/deployments/${encodeURIComponent(id)}/test`, {}, { signal, timeout: 60000 })
   const result = verifyDeployment(data, target)
   if (result.deploymentId !== id) throw new Error('Unexpected infrastructure test receipt.')
+  return result
+}
+export type RunnerReleasePlan = { targetOrganizationId: string; deploymentId: string; runnerType: 'Web' | 'Windows'; currentVersion: string; releaseVersion: string; canUpdate: boolean; reviewFingerprint: string; requirements: InfrastructurePlan['requirements'] }
+export async function planRunnerRelease(target: string, id: string, type: RunnerReleasePlan['runnerType'], signal: AbortSignal) {
+  const { data } = await apiClient.post<RunnerReleasePlan>(`${root(target)}/deployments/${encodeURIComponent(id)}/runner-release/plan`, { runnerType: type }, { signal })
+  if (data.targetOrganizationId !== target || data.deploymentId !== id || data.runnerType !== type || typeof data.canUpdate !== 'boolean' || !/^[a-f0-9]{64}$/.test(data.reviewFingerprint) || !data.currentVersion || !data.releaseVersion || !Array.isArray(data.requirements) || data.requirements.some(item => !item.name || !item.detail || !['READY', 'BLOCKED', 'ACTION REQUIRED'].includes(item.state))) throw new Error('Unexpected runner release scope.')
+  return data
+}
+export async function updateRunnerRelease(target: string, plan: RunnerReleasePlan, signal: AbortSignal) {
+  if (plan.targetOrganizationId !== target || !plan.canUpdate) throw new Error('Runner release review is unavailable.')
+  const { data } = await apiClient.post<InfrastructureDeployment>(`${root(target)}/deployments/${encodeURIComponent(plan.deploymentId)}/runner-release`, { runnerType: plan.runnerType, reviewFingerprint: plan.reviewFingerprint }, { signal, timeout: 60000 })
+  const result = verifyDeployment(data, target)
+  if (result.deploymentId !== plan.deploymentId) throw new Error('Unexpected runner release receipt.')
   return result
 }
