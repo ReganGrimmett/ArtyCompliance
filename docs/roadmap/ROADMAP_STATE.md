@@ -77,6 +77,21 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After GUI acceptance passes, stop for explicit user confirmation before resuming M. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Live Execution Observation Batch — 5 October 2026
+
+Step241J/K/L — bounded persisted Run Detail observations and immutable operational links — VALIDATED AND PUSHED. J/K/L remain REOPENED; M remains held behind complete real GUI acceptance and explicit user confirmation.
+
+Branch: feature/tenant-foundation
+Functional commit: 5e3ca7b21cf8b1b7ceb551840b132bdf97b656f9 (exact origin identity verified).
+Working tree: unrelated prior M dependency/security, routing/breadcrumb and browser/reference-image work remains preserved.
+
+Run Detail reads bounded persisted workflow node states, attempts, recorded lease/heartbeat timestamps and Audit-view-only immutable Actor/Target provenance and transitions. Observations exclude private variables/plans/checkpoints/failure messages, lease tokens and workload credentials. Reads require exact job Target, binding Target/execution identity and Assessment scope. Artifact/Recipe names and evidence summaries require their granular permissions. Live observations poll nonoverlapping reads, preserve verified background snapshots on outages and stop after settlement. Workflow tables are keyboard-scrollable. Global Runs adds immutable source, actual runner/node/evidence summaries and Artifact links; Schedules supplies authorized immutable origin and current persisted initialized next occurrence. No new model, migration or runtime authority.
+
+Validation:58/58 related API, including seven new scope/redaction/provenance/paging cases;3/3 explicitly enabled actual PostgreSQL queued observations, completed materialized run and Schedule cursor/pause acceptance with model-drift assertion;29/29 affected client contracts;30 distinct affected Chromium cases established. One table keyboard-focus defect and two test-expectation errors were repaired; failed cases and related observation tests passed their narrow reruns. Types, affected lint, production build and git diff --check passed. No full API/Application regressions.
+
+Actual signed-in API/PostgreSQL/Vite/Chromium Runs and Schedules passed1366/1920/2560/1024/390 widths, zero overflow/WCAG violations and clean settled console/network. Actual empty inventories do not establish active/settled Run Detail or protected lifecycle acceptance. Screenshots: ignored .arty-work/step241K-global-<runs|schedules>-<width>-live.png and corresponding comparison-live.png files.
+
+Exact next objective: finish real Artifact-context drag/drop, editor, recovery and remaining independent GUI acceptance. Protected Connection/Script lifecycle access awaits explicit local authorization; real runner execution/evidence requires an existing authorized nonproduction enrolled runner. Finish the complete real GUI gate, then stop for explicit GUI confirmation before M. Do not begin Step242.
 ## Latest Global Operational Overview Batch — 5 October 2026
 
 Step241J/K/L — persisted global operational Overview — VALIDATED AND PUSHED. J/K/L remain REOPENED. M remains held behind real GUI acceptance and explicit user GUI confirmation.

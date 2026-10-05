@@ -6,7 +6,7 @@ Authority: STEP_241_ARTIMATION.md, current source and the verified checkpoints b
 
 ## Current verified reconciliation — 5 October 2026
 
-This section supersedes the historical initial classifications below. Artifact-first GUI contract governs scope. Current verified functional checkpoint: f01197dbd6028dd8281b5b9c7f3b5874c1f6fcbd, pushed on feature/tenant-foundation. J/K/L remain REOPENED; no complete real execution or GUI completion claim.
+This section supersedes the historical initial classifications below. Artifact-first GUI contract governs scope. Current verified functional checkpoint: 5e3ca7b21cf8b1b7ceb551840b132bdf97b656f9, pushed on feature/tenant-foundation. J/K/L remain REOPENED; no complete real execution or GUI completion claim.
 
 | Requirement | Current classification | Actual production GUI evidence / remaining acceptance |
 |---|---|---|
@@ -24,8 +24,8 @@ This section supersedes the historical initial classifications below. Artifact-f
 | Validate / Publish / activation review | PARTIAL | Actual focused immutable binding dialog, current saved draft, published v1 and honest validation state inspected; complete real lifecycle gate still open |
 | Automation Active / Run Now / evidence-version result | PARTIAL | Persisted dashboard/status/evidence and immutable-origin APIs validated; actual Target has no runs/Schedules/runners, so active collection/evidence cannot be claimed |
 | Connections | IMPLEMENTED BUT NOT WIRED/ACCESSIBLE | Real identity lacks Connection viewing/lifecycle permissions; permission guard is observed; explicit local test-access decision pending |
-| Schedules | PARTIAL | Actual authorized empty inventory and contextual scoped controls; PostgreSQL current cursor/pause accepted; real lifecycle requires Connection/runner prerequisites |
-| Runs / live Run Detail / retry / re-run / cancel | PARTIAL | Actual empty Runs and automatic live detail implementation/affected acceptance; actual active/settled execution gate still open |
+| Schedules | PARTIAL | Actual authorized empty inventory at five widths/WCAG and contextual controls; global immutable Artifact links and PostgreSQL initialized cursor/pause accepted; real lifecycle requires Connection/runner prerequisites |
+| Runs / live Run Detail / retry / re-run / cancel | PARTIAL | Actual Runs/Schedules empty inventories accepted at five widths/WCAG; persisted nodes, attempts, lease timestamps and Audit-only immutable provenance validated by actual PostgreSQL/affected Chromium; actual populated execution gate still open |
 | Audit Log | PARTIAL | Canonical global operational read implementation retained; final real configuration/publication/execution provenance acceptance still open |
 | Runners | PARTIAL | Actual empty enrolled inventory and observations accessible; enrolled workload/heartbeat/capacity and execution gate need authorized nonproduction runner |
 | Settings | IMPLEMENTED AND VISIBLY ACCESSIBLE | Actual operational policies/catalog visible; existing granular guards retained |
@@ -36,7 +36,7 @@ This section supersedes the historical initial classifications below. Artifact-f
 
 Confirmed local acceptance prerequisites: current signed-in identity lacks Connection viewing/lifecycle and Script lifecycle permissions, and the actual Target has zero enrolled runners. Do not assign IAM or create credentials without required explicit authorization. No external runner execution, tenant evidence, protected mutation or fake success is substituted.
 
-Ignored actual screenshots: .arty-work/step241K-wizard-<details|builder|validation|review>-<width>-live.png; step241K-wizard-activation-dialog-live.png; step241K-global-inventory-<width>-live.png; step241K-global-overview-<width>-live.png and corresponding comparison-live.png files. Full GUI acceptance and mandatory user GUI confirmation have not passed.
+Ignored actual screenshots: .arty-work/step241K-wizard-<details|builder|validation|review>-<width>-live.png; step241K-wizard-activation-dialog-live.png; step241K-global-inventory-<width>-live.png; step241K-global-overview-<width>-live.png and corresponding comparison-live.png files. Operational screenshots: .arty-work/step241K-global-<runs|schedules>-<width>-live.png and corresponding comparison-live.png files. Full GUI acceptance and mandatory user GUI confirmation have not passed.
 
 ## Findings and repairs
 
