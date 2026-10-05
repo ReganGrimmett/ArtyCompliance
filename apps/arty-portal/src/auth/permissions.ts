@@ -284,6 +284,8 @@ export const artyPermissions = {
   artimationAuditExport:
     'artimation.audit.export',
 
+  artimationConnectionView: 'artimation.connection.view',
+
   artimationRunnerAdmin:
     'artimation.runner.admin',
 } as const

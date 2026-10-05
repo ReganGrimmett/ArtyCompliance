@@ -1,3 +1,4 @@
+import ArtimationTestConnectionPicker, { type ConnectionSelection } from './ArtimationTestConnectionPicker'
 import { parseScriptContract, serializeScriptContract } from './artimationScriptContract'
 import { useCallback, useState } from 'react'
 import { Alert, Button, Card, CardContent, MenuItem, Stack, TextField, Typography } from '@mui/material'
@@ -27,7 +28,7 @@ function Editor({ detail, reload }: { detail: ScriptDetail; reload: () => void }
     runtimeEngine: 'PowerShell7', content: '', parameters: [], outputs: [], requiredModules: [], requiredRunnerCapabilities: [] })
   const [contract, setContract] = useState(serializeScriptContract(draft))
   const [validation, setValidation] = useState<ScriptValidation | null>(null)
-  const [connection, setConnection] = useState(''); const [connectionVersion, setConnectionVersion] = useState(''); const [parameters, setParameters] = useState('{}')
+  const [connection, setConnection] = useState<ConnectionSelection>({ connectionId: '', connectionVersionId: '' }); const [parameters, setParameters] = useState('{}')
   const [source, setSource] = useState<{ version: number; content: string } | null>(null)
   const mutation = useAuthoringMutation()
   const versionsLoader = useCallback((target: string, signal: AbortSignal) => readScriptVersions(target, state.id, signal), [state.id])
@@ -67,11 +68,12 @@ function Editor({ detail, reload }: { detail: ScriptDetail; reload: () => void }
       {writable && canAuthorArtimation(session.context, P.artimationScriptRetire) && <Button color="warning" disabled={mutation.busy} onClick={() => write('retire', { expectedConcurrencyToken: state.concurrencyToken })}>Retire Script</Button>}
     </Stack>
     {writable && canAuthorArtimation(session.context, P.artimationScriptTest) && <Card variant="outlined"><CardContent><Stack spacing={2}>
-      <Typography variant="h6">Governed Script test</Typography><TextField label="Connection ID" value={connection} onChange={event => setConnection(event.target.value)} />
-      <TextField label="Exact Connection version ID" value={connectionVersion} onChange={event => setConnectionVersion(event.target.value)} /><TextField label="Test parameter values" multiline minRows={3} value={parameters} onChange={event => setParameters(event.target.value)} />
-      <Button disabled={mutation.busy || !validation?.succeeded || !saved || !connection || !connectionVersion} onClick={() => void mutation.run(async signal => {
+      <Typography variant="h6">Governed Script test</Typography>
+      {canAuthorArtimation(session.context, P.artimationConnectionView) ? <ArtimationTestConnectionPicker value={connection} onChange={setConnection} disabled={mutation.busy} /> : <Alert severity="info">Connection view permission is required to select an approved test Connection.</Alert>}
+      <TextField label="Test parameter values" multiline minRows={3} value={parameters} onChange={event => setParameters(event.target.value)} />
+      <Button disabled={mutation.busy || !validation?.succeeded || !saved || !canAuthorArtimation(session.context, P.artimationConnectionView) || !connection.connectionId || !connection.connectionVersionId} onClick={() => void mutation.run(async signal => {
         await authoringWrite(session.context!.targetOrganizationId, 'scripts', state.id, 'test-runs', { expectedConcurrencyToken: state.concurrencyToken, validationSnapshotId: validation!.id,
-          connectionId: connection, connectionVersionId: connectionVersion, parameters: JSON.parse(parameters), timeoutSeconds: null }, signal)
+          connectionId: connection.connectionId, connectionVersionId: connection.connectionVersionId, parameters: JSON.parse(parameters), timeoutSeconds: null }, signal)
         if (!signal.aborted) runs.reload()
       })}>Queue governed test</Button>
     </Stack></CardContent></Card>}

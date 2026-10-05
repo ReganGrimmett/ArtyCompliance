@@ -1,3 +1,4 @@
+import ArtimationRecipeTestControls from './ArtimationRecipeTestControls'
 import { useRecipeAutosave } from './useRecipeAutosave'
 import ArtimationWorkflowDesigner from './ArtimationWorkflowDesigner'
 import { useCallback, useState } from 'react'
@@ -64,6 +65,7 @@ function Editor({ detail, reload }: { detail: RecipeDetail; reload: () => void }
       {canAuthorArtimation(session.context, P.artimationAutomationDeactivate) && state.status !== 'Retired' && <Button color="warning" disabled={mutation.busy || autosave.saving} onClick={() => write('retire', { expectedConcurrencyToken: autosave.token })}>Retire Recipe</Button>}
     </Stack>
     {canAuthorArtimation(session.context, P.artimationValidationTest) && draft.runnerType === 'Web' && <Button component={Link} disabled={!autosave.saved || autosave.saving} to={`${artimationRoot}/recipes/${state.id}/recording`}>Open recording and reference images</Button>}
+    <ArtimationRecipeTestControls recipeId={state.id} token={autosave.token} recipeJson={draft.recipeJson} serviceType={draft.serviceType} ready={autosave.saved && !autosave.saving && graphInputsValid} retired={state.status === 'Retired'} />
     <Typography variant="h6">Immutable version history</Typography><AuthoringReadState {...history} />
     {history.data?.totalCount === 0 && <Alert severity="info">This Recipe has no published versions.</Alert>}
     {history.data?.items.map(version => <Card variant="outlined" key={version.version.artimationVersionId}><CardContent>
