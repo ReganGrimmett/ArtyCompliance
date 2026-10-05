@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { ArtySessionContext } from '../../../../auth/ArtySessionContext'
+import { canEnterArtimation, artimationRoot } from '../../../artimation/artimationWorkspaceModel'
+import { useState, useContext } from 'react'
 import {
   Box, Collapse, List, ListItemButton, ListItemIcon, ListItemText, Menu, MenuItem, Tooltip, Typography,
 } from '@mui/material'
@@ -17,7 +19,9 @@ export default function ComplianceOperationsSidebarNavigation({
   const runtime = useComplianceWorkspace()
   const location = useLocation()
   const navigate = useNavigate()
-  const entries = complianceWorkspaceNavigation(runtime.access, runtime.scope)
+  const session = useContext(ArtySessionContext)
+  const entries = [...complianceWorkspaceNavigation(runtime.access, runtime.scope)]
+  if (session && !session.busy && !session.initializing && canEnterArtimation(session.context?.permissions)) entries.push({ key: 'artimation', label: 'Artimation', path: artimationRoot, enabled: true })
   const selected = isComplianceOperationsLocation(location.pathname)
   const [expanded, setExpanded] = useState(true)
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)

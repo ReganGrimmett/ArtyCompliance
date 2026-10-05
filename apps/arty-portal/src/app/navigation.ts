@@ -1,3 +1,4 @@
+import { canEnterArtimation } from '../features/artimation/artimationWorkspaceModel'
 import {
   artyPermissions,
   hasPermission,
@@ -196,6 +197,7 @@ export function navigationForPermissions(
     item => {
 
       const hasPermissionAccess =
+        (item.path === '/compliance' && canEnterArtimation(permissions)) ||
         item.permission === null ||
         hasPermission(
           permissions,

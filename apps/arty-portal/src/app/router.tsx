@@ -32,6 +32,7 @@ import ProviderOperationsWorkspacePage from '../features/providerOperations/Prov
 import NotificationCenterPage from '../features/notifications/NotificationCenterPage'
 import AutomationWorkspacePage from '../features/automation/AutomationWorkspacePage'
 import CalendarWorkspacePage from '../features/calendar/CalendarWorkspacePage'
+import ArtimationShell, { LegacyArtimationRedirect } from '../features/artimation/ArtimationShell'
 import ArtimationWorkspacePage from '../features/artimation/ArtimationWorkspacePage'
 import ArtimationAutomationWorkspacePage from '../features/artimation/ArtimationAutomationWorkspacePage'
 import EvidenceWorkspacePage from '../features/evidence/components/workspace/EvidenceWorkspacePage'
@@ -587,16 +588,14 @@ export const router =
         },
 
         {
-          path: 'artimation',
-          element:
-            <ArtimationWorkspacePage />,
+          path: 'compliance/artimation',
+          element: <ArtimationShell />,
+          children: [
+            { index: true, element: <ArtimationWorkspacePage /> },
+            { path: 'automations', element: <ArtimationAutomationWorkspacePage /> },
+          ],
         },
-
-        {
-          path: 'artimation/automations',
-          element:
-            <ArtimationAutomationWorkspacePage />,
-        },
+        { path: 'artimation/*', element: <LegacyArtimationRedirect /> },
 
         {
           path: 'admin/users',

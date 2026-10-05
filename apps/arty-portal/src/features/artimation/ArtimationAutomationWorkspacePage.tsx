@@ -1,179 +1,32 @@
-import EnterpriseWorkspaceHeader from '../shared/enterprise/components/standard/EnterpriseWorkspaceHeader'
-
-import {
-useEffect,
-useState,
-} from "react"
-
-
-import {
-Alert,
-Box,
-Card,
-CardContent,
-Stack,
-Typography,
-} from "@mui/material"
-
-
-
-import {
-getArtimationAutomations,
-type ArtimationAutomationDefinitionReadModel,
-} from "../../services/api/artimationAutomation"
-
-
-
-import {
-useArtySession,
-} from "../../auth/ArtySessionContext"
-
-
-
-export default function ArtimationAutomationWorkspacePage(){
-
-const {
-context,
-}=useArtySession()
-
-
-
-const [
-automations,
-setAutomations,
-]=useState<ArtimationAutomationDefinitionReadModel[]>([])
-
-
-
-const [
-error,
-setError,
-]=useState<string|null>(null)
-
-
-
-useEffect(()=>{
-
-const organizationId =
-context?.targetOrganizationId
-
-
-if(!organizationId){
-
-return
-
-}
-
-
-getArtimationAutomations(
-organizationId
-)
-.then(
-setAutomations
-)
-.catch(()=>{
-
-setError(
-"Unable to load Artimation automations."
-)
-
-})
-
-
-},[
-context?.targetOrganizationId,
-])
-
-
-
-if(error){
-
-return (
-<Alert severity="error">
-{error}
-</Alert>
-)
-
-}
-
-
-
-return (
-
-<Stack spacing={2.5}>
-
-
-<Box>
-
-<EnterpriseWorkspaceHeader
-title="Artimation Automations"
-description="Configure governed automation definitions."
-/>
-
-</Box>
-
-
-
-{
-automations.length === 0
-?
-(
-<Alert severity="info">
-No Artimation automations configured.
-</Alert>
-)
-:
-automations.map(
-automation=>(
-
-<Card
-key={
-automation.automationId
-}
-variant="outlined"
->
-
-<CardContent>
-
-<Typography variant="subtitle1">
-{automation.name}
-</Typography>
-
-
-<Typography>
-Trigger: {automation.triggerType}
-</Typography>
-
-
-<Typography>
-Runner: {automation.runnerType}
-</Typography>
-
-
-<Typography variant="caption">
-{
-automation.enabled
-?
-"Enabled"
-:
-"Disabled"
-}
-</Typography>
-
-</CardContent>
-
-</Card>
-
-)
-
-)
-
-}
-
-
-
-</Stack>
-
-)
-
+import { useCallback, useState } from 'react'
+import { Alert, Button, Card, CardContent, CircularProgress, Stack, Typography } from '@mui/material'
+import { useArtySession } from '../../auth/ArtySessionContext'
+import { readArtimationAutomations } from '../../services/api/artimationWorkspace'
+import { canReadArtimationOverview, artimationSessionStamp } from './artimationWorkspaceModel'
+import { useArtimationRead } from './useArtimationRead'
+
+export default function ArtimationAutomationWorkspacePage() {
+  const session = useArtySession()
+  const stamp = artimationSessionStamp(session)
+  const [page, setPage] = useState<{ stamp: string | null; skip: number }>({ stamp: null, skip: 0 })
+  const skip = page.stamp === stamp ? page.skip : 0
+  const loader = useCallback((target: string, signal: AbortSignal) => readArtimationAutomations(target, signal, skip), [skip])
+  const read = useArtimationRead(loader, canReadArtimationOverview(session.context?.permissions), skip)
+  if (session.busy || session.initializing || read.loading) return <Stack role="status" direction="row" sx={{ gap: 2 }}><CircularProgress size={24} />Loading Artifact automations</Stack>
+  if (read.error) return <Alert severity="error" action={<Button onClick={read.reload}>Retry</Button>}>Artifact automations could not be verified.</Alert>
+  if (!read.data) return null
+  return <Stack spacing={2}>
+    <Typography variant="h6">Artifact automations</Typography>
+    {read.data.totalCount === 0 && <Alert severity="info">No published Artifact automations are available in this workspace.</Alert>}
+    {read.data.items.map(item => <Card key={item.artifactDefinitionVersionId} variant="outlined"><CardContent>
+      <Typography variant="h6">{item.name}</Typography>
+      <Typography color="text.secondary">{item.key} · {item.sourceType} · {item.status} · Version {item.versionNumber}</Typography>
+      <Typography variant="body2" sx={{ mt: 1, overflowWrap: 'anywhere' }}>Recipe version: {item.recipeVersionId}</Typography>
+    </CardContent></Card>)}
+    <Stack direction="row" sx={{ gap: 2, alignItems: 'center' }}>
+      <Button disabled={skip === 0} onClick={() => setPage({ stamp, skip: Math.max(0, skip - 25) })}>Previous</Button>
+      <Typography>{read.data.totalCount} automations</Typography>
+      <Button disabled={skip + read.data.items.length >= read.data.totalCount} onClick={() => setPage({ stamp, skip: skip + 25 })}>Next</Button>
+    </Stack>
+  </Stack>
 }
