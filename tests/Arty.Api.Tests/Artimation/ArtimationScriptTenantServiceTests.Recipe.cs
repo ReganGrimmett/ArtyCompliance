@@ -12,6 +12,30 @@ namespace Arty.Api.Tests.Artimation;
 public sealed partial class ArtimationScriptTenantServiceTests
 {
     [Theory]
+    [InlineData(ArtimationRecipeSourceTypes.Provider)]
+    [InlineData(ArtimationRecipeSourceTypes.Organization)]
+    public async Task Workspace_validation_checks_exact_governed_script_authority_without_persisting_a_draft(string sourceType)
+    {
+        await using var db = CreateDb();
+        var (setup, script) = await PublishRecipeScriptAsync(db, sourceType);
+        var service = new ArtimationRecipeTenantService(db, new DeterministicProtector());
+        var owner = setup.Actor.ActorOrganizationId;
+        var root = await service.CreateAsync(new("workspace.validation", sourceType, owner, owner, setup.Actor));
+        var draft = ScriptRecipe(owner, script.ScriptDefinitionId, script.ScriptVersionId,
+            new Dictionary<string, object> { ["TenantId"] = "tenant-value" });
+        var audits = await db.ArtimationAuditEvents.CountAsync();
+        Assert.True((await service.ValidateWorkspaceDraftAsync(owner, root.Id, root.ConcurrencyToken, draft, setup.Actor)).Valid);
+        Assert.Null((await service.GetWorkspaceAsync(owner, root.Id, setup.Actor)).Draft);
+        var foreign = ScriptRecipe(Guid.NewGuid(), script.ScriptDefinitionId, script.ScriptVersionId,
+            new Dictionary<string, object> { ["TenantId"] = "tenant-value" });
+        var denied = await Assert.ThrowsAsync<ArtimationPolicyException>(() =>
+            service.ValidateWorkspaceDraftAsync(owner, root.Id, root.ConcurrencyToken, foreign, setup.Actor));
+        Assert.Equal("artimation.recipe.script.owner_mismatch", denied.Code);
+        Assert.Equal(audits, await db.ArtimationAuditEvents.CountAsync());
+        Assert.False(db.ChangeTracker.HasChanges());
+    }
+
+    [Theory]
     [InlineData(ArtimationRecipeSourceTypes.Provider, "literal")]
     [InlineData(ArtimationRecipeSourceTypes.Provider, "typed")]
     [InlineData(ArtimationRecipeSourceTypes.Provider, "template")]

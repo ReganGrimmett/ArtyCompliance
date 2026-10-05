@@ -2496,6 +2496,7 @@ Arty.Api.Endpoints.ArtimationHumanReviewEndpoints
     .MapArtimationHumanReviewEndpoints(app);
 Arty.Api.Endpoints.ArtimationScriptEndpoints
     .MapArtimationScriptEndpoints(app);
+app.MapArtimationRecipeEndpoints();
 app.MapArtimationRecorderEndpoints();
 app.MapArtimationReferenceImageEndpoints();
 app.MapArtimationConnectionEndpoints();
