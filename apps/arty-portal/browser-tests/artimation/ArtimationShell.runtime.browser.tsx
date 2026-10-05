@@ -87,6 +87,18 @@ describe('Artimation canonical shell acceptance', () => {
     expect(document.body.textContent).not.toContain('999')
     expect(document.body.textContent).not.toContain('Target Alpha')
   })
+  it('exposes Settings to its granular editors and Runners only to direct administrators', async () => {
+    await render(session(target, [P.artimationAutomationEdit, P.frameworkManage]))
+    await expect.element(page.getByRole('tab', { name: 'Settings', exact: true })).toBeVisible()
+    expect(document.body.textContent).not.toContain('Runners')
+    await render(session(target, [P.artimationRunnerAdmin]))
+    await expect.element(page.getByRole('tab', { name: 'Runners', exact: true })).toBeVisible()
+    expect(document.body.textContent).not.toContain('Settings')
+    const delegated = session(target, [P.artimationRunnerAdmin])
+    delegated.context = { ...delegated.context!, actorOrganizationId: 'provider', accessPath: 'ProviderDelegated', accessGrantId: 'grant' }
+    await render(delegated)
+    expect(document.querySelector('[role="tab"]')).toBeNull()
+  })
   it('shows a recoverable error and meaningful empty state', async () => {
     transport.overview.mockRejectedValueOnce(new Error('test transport failure'))
     await render(session())

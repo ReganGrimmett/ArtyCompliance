@@ -1,0 +1,14 @@
+import { apiClient } from './client'
+import type { ArtimationPage } from './artimationWorkspace'
+export type WorkspaceRunner = { runnerInstanceId: string; runnerType: string; scopeType: string; isEnabled: boolean; workloadEnrolled: boolean; applicationVersion: string; protocolVersion: number; maxConcurrentJobs: number; lastHeartbeatAtUtc: string; concurrencyToken: string }
+export type OperationalSettings = { targetOrganizationId: string; protocolVersion: number; scheduleSweepIntervalSeconds: number; scheduleCandidateTimeoutSeconds: number; hasConfiguredApplicabilityPolicy: boolean; requireTechnologyAssociations: boolean | null; requireServiceAgreementAssociations: boolean | null; applicabilityConcurrencyToken: string | null; actions: { actionType: string; version: number; label: string; category: string; requiredPermission: string | null; supportedRunnerTypes: string[]; riskClassification: string; enabledForPublication: boolean; availabilityReason: string | null }[] }
+export async function readWorkspaceRunners(target: string, signal: AbortSignal, skip = 0, runnerType = '', enabled?: boolean) {
+  const { data } = await apiClient.get<ArtimationPage<WorkspaceRunner>>(`/api/organizations/${encodeURIComponent(target)}/artimation/runners`, { signal, params: { skip, take: 25, runnerType: runnerType || undefined, enabled } })
+  if (!Array.isArray(data.items) || data.items.some(item => !item.runnerInstanceId || !item.concurrencyToken || !['Organization', 'Provider'].includes(item.scopeType))) throw new Error('Unexpected Runner inventory.')
+  return data
+}
+export async function readOperationalSettings(target: string, signal: AbortSignal) {
+  const { data } = await apiClient.get<OperationalSettings>(`/api/organizations/${encodeURIComponent(target)}/artimation/settings`, { signal })
+  if (data.targetOrganizationId !== target || !Array.isArray(data.actions)) throw new Error('Unexpected operational Settings scope.')
+  return data
+}
