@@ -77,6 +77,23 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After GUI acceptance passes, stop for explicit user confirmation before resuming M. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Independent Artifact GUI Acceptance Batch — 5 October 2026
+
+Step241K/J/L — contextual test-state stability, explicit dialog closure and global navigation — VALIDATED AND PUSHED. J/K/L remain REOPENED; complete GUI acceptance and user confirmation have not passed. M remains held.
+
+Branch: feature/tenant-foundation
+Functional commit: 4cb6ee730ad282c518905116f98be4d1004c5ea2 (exact origin identity verified).
+Working tree: prior M dependencies/security and reference-image PostgreSQL repair remain preserved outside this batch.
+
+Recipe-test reads now use settled nonoverlapping polling, retain verified background snapshots through outages, stop after terminal receipts and abort on owner/Target changes. Selected-step tests have an explicit close control returning to the inspector. Wizard help links retain contrast after dialog closure. The global Artimation breadcrumb is corrected; deferred operational routing, permission guards, dark-mode responsiveness and existing recorder/operation accessibility are validated.
+
+Validation:36 distinct affected Chromium cases established across Recipe tests8, wizard11, routing3, recorder8 and operations6; types, affected lint, production build and git diff --check passed. Narrow test-placement and hover-contrast failures reran failed/directly affected checks. No backend/model/migration change; no full API/Application regressions or redundant backend checks.
+
+Actual signed-in API/PostgreSQL/Vite/Chromium acceptance confirms native physical drag of the exact browser.scroll action in the Artifact Builder, typed Step Inspector Save Step, exact graph recovery after full reload, and five actual server-prepared Step/Branch/From/Through/Run scopes. Queueing stays disabled without Connection viewing authority; no execution receipt is claimed. Recorder and selected-step dialogs pass1366/1920/2560/1024/390 widths with zero overflow/WCAG and clean settled console/network. A selected-step screenshot timed out; its bounded capture retry passed. Advanced Editor is visibly editable and recovered the typed action after authorized workspace restoration. Opening the real workspace chooser removes the previous Artifact state; this identity has only one authorized workspace, so a real second-Target switch is not established.
+
+Screenshots/results remain ignored in .arty-work/step241K-context-<recorder|selected-step>-<width>-live.png, corresponding comparison-live.png files and context acceptance logs. The initial automated drag produced the wrong test-created action; only that action was removed. Verified native drag-start identity and exact saved addition establish the successful retry; failed attempts do not count as acceptance.
+
+Exact next objective: obtain explicit localhost Connection/Script acceptance access or an existing authorized development identity, existing nonproduction enrolled runner/profile configuration references, and an existing second authorized development workspace. Complete actual protected lifecycle, live execution/evidence, recording/reference-image and second-Target acceptance before the GUI confirmation gate. AGENTS stop conditions7–8 apply; no IAM/credential change is assumed. Do not resume M or begin Step242.
 ## Latest Live Execution Observation Batch — 5 October 2026
 
 Step241J/K/L — bounded persisted Run Detail observations and immutable operational links — VALIDATED AND PUSHED. J/K/L remain REOPENED; M remains held behind complete real GUI acceptance and explicit user confirmation.

@@ -6,7 +6,7 @@ Authority: STEP_241_ARTIMATION.md, current source and the verified checkpoints b
 
 ## Current verified reconciliation — 5 October 2026
 
-This section supersedes the historical initial classifications below. Artifact-first GUI contract governs scope. Current verified functional checkpoint: 5e3ca7b21cf8b1b7ceb551840b132bdf97b656f9, pushed on feature/tenant-foundation. J/K/L remain REOPENED; no complete real execution or GUI completion claim.
+This section supersedes the historical initial classifications below. Artifact-first GUI contract governs scope. Current verified functional checkpoint: 4cb6ee730ad282c518905116f98be4d1004c5ea2, pushed on feature/tenant-foundation. J/K/L remain REOPENED; no complete real execution or GUI completion claim.
 
 | Requirement | Current classification | Actual production GUI evidence / remaining acceptance |
 |---|---|---|
@@ -15,12 +15,12 @@ This section supersedes the historical initial classifications below. Artifact-f
 | Global Automations inventory | IMPLEMENTED AND VISIBLY ACCESSIBLE | Actual immutable published Recipe v1, Artifact/Target, honest empty Schedule/run/evidence and canonical Artifact link; five widths/WCAG clean |
 | Artifact Automation primary context | IMPLEMENTED AND VISIBLY ACCESSIBLE | Existing Artifact Automation tab contains contextual dashboard, canonical configuration and four-step wizard; no competing global designer |
 | Details, Builder, Validation, Review | IMPLEMENTED AND VISIBLY ACCESSIBLE | All four actual signed-in states and selected Step Inspector inspected at five widths; persisted Recipe and scoped receipts |
-| Drag/drop Recipe Designer / Advanced Editor | PARTIAL | Production contextual canvas/editor and affected graph cases established; full final signed-in interaction/keyboard gate still open |
+| Drag/drop Recipe Designer / Advanced Editor | IMPLEMENTED AND VISIBLY ACCESSIBLE | Actual native exact browser.scroll drag, typed inspector save and visible editor recovered after reload/workspace restoration; final connector/keyboard gate remains open |
 | Step Inspector / Save Step | IMPLEMENTED AND VISIBLY ACCESSIBLE | Actual selected persisted action, compact settings/advanced disclosure, canonical Save Step, negative incomplete JSON guard and five widths |
-| Visual Recorder / reference images | PARTIAL | Contextual implementation and affected recording/storage tests retained; final actual authorized capture/image workflow still open |
-| Autosave/recovery | PARTIAL | Canonical server checkpoint and recovery validation retained; complete dedicated final Artifact lifecycle gate still open |
+| Visual Recorder / reference images | PARTIAL | Actual contextual Recorder/reference-image dialog passes five widths/WCAG and correctly denies session start without Connection access; real recording/image workflow still open |
+| Autosave/recovery | IMPLEMENTED AND VISIBLY ACCESSIBLE | Actual typed action Save Step, full reload exact graph recovery and workspace restoration passed; final protected lifecycle/isolation gate remains open |
 | Governed Script Library / Script selection | PARTIAL | Real library inventory accessible and governed picker implemented; real lifecycle/selection gate needs explicit local Script permissions |
-| Test Step / Test Branch / Run From Here / Run Through Here / Test Run | PARTIAL | Canonical contextual test modes retained and targeted Chromium validated; real receipt/execution outcomes require Connection access and authorized runner |
+| Test Step / Test Branch / Run From Here / Run Through Here / Test Run | PARTIAL | All five modes prepared by actual API against saved Artifact graph; queue is correctly disabled; real receipt/execution outcomes require Connection access and authorized runner |
 | Validate / Publish / activation review | PARTIAL | Actual focused immutable binding dialog, current saved draft, published v1 and honest validation state inspected; complete real lifecycle gate still open |
 | Automation Active / Run Now / evidence-version result | PARTIAL | Persisted dashboard/status/evidence and immutable-origin APIs validated; actual Target has no runs/Schedules/runners, so active collection/evidence cannot be claimed |
 | Connections | IMPLEMENTED BUT NOT WIRED/ACCESSIBLE | Real identity lacks Connection viewing/lifecycle permissions; permission guard is observed; explicit local test-access decision pending |
@@ -30,13 +30,13 @@ This section supersedes the historical initial classifications below. Artifact-f
 | Runners | PARTIAL | Actual empty enrolled inventory and observations accessible; enrolled workload/heartbeat/capacity and execution gate need authorized nonproduction runner |
 | Settings | IMPLEMENTED AND VISIBLY ACCESSIBLE | Actual operational policies/catalog visible; existing granular guards retained |
 | Permission-aware behavior | PARTIAL | Real denied Connection/Script actions, direct runner-admin guard, negative API/Chromium cases; full authorized protected workflow gate open |
-| Organization-switch stale-state protection | PARTIAL | Abort/suppression tested across inventory and shell; dedicated real two-workspace final gate open |
+| Organization-switch stale-state protection | PARTIAL | Abort/suppression and slow polling pass affected Chromium; actual chooser removes old Artifact and restores saved graph, but only one authorized workspace exists; real second-Target gate open |
 | Responsive layout / accessibility | PARTIAL | Artifact dashboard/wizard and global inventory/Overview five widths and focused WCAG accepted; complete remaining operational final gate open |
 | Loading/error/empty states | PARTIAL | Actual empty/missing states and recoverable component outages accepted; final full real portal gate open |
 
 Confirmed local acceptance prerequisites: current signed-in identity lacks Connection viewing/lifecycle and Script lifecycle permissions, and the actual Target has zero enrolled runners. Do not assign IAM or create credentials without required explicit authorization. No external runner execution, tenant evidence, protected mutation or fake success is substituted.
 
-Ignored actual screenshots: .arty-work/step241K-wizard-<details|builder|validation|review>-<width>-live.png; step241K-wizard-activation-dialog-live.png; step241K-global-inventory-<width>-live.png; step241K-global-overview-<width>-live.png and corresponding comparison-live.png files. Operational screenshots: .arty-work/step241K-global-<runs|schedules>-<width>-live.png and corresponding comparison-live.png files. Full GUI acceptance and mandatory user GUI confirmation have not passed.
+Ignored actual screenshots: .arty-work/step241K-wizard-<details|builder|validation|review>-<width>-live.png; step241K-wizard-activation-dialog-live.png; step241K-global-inventory-<width>-live.png; step241K-global-overview-<width>-live.png and corresponding comparison-live.png files. Operational screenshots: .arty-work/step241K-global-<runs|schedules>-<width>-live.png and corresponding comparison-live.png files. Actual contextual dialog screenshots: .arty-work/step241K-context-<recorder|selected-step>-<width>-live.png and comparison-live.png. Full GUI acceptance and mandatory user GUI confirmation have not passed.
 
 ## Findings and repairs
 
