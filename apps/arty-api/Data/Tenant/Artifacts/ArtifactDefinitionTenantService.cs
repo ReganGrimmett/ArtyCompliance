@@ -239,7 +239,7 @@ public sealed class ArtifactDefinitionTenantService
         IDbContextTransaction? transaction =
             null;
 
-        if (_db.Database.IsRelational())
+        if (_db.Database.IsRelational() && _db.Database.CurrentTransaction is null)
         {
             transaction =
                 await _db.Database

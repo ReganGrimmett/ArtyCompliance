@@ -23,32 +23,32 @@ function Detail({ id }: { id: string }) {
   return <Stack spacing={2}><Button component={Link} to={`${artimationRoot}/recipes`} sx={{ alignSelf: 'flex-start' }}>Back to Recipes</Button>
     <AuthoringReadState {...read} />{read.data && <ArtimationRecipeEditor key={read.data.recipe.state.concurrencyToken} detail={read.data} reload={read.reload} />}</Stack>
 }
-export function ArtimationRecipeEditor({ detail, reload, artifactContext }: { detail: RecipeDetail; reload: () => void; artifactContext?: ArtifactRecipeContext }) {
+export function ArtimationRecipeEditor({ detail, reload, artifactContext, publishedBase }: { detail: RecipeDetail; reload: () => void; artifactContext?: ArtifactRecipeContext; publishedBase?: RecipeDraft }) {
   const session = useArtySession(); const state = detail.recipe.state
-  const [draft, setDraft] = useState<RecipeDraft>(detail.draft ?? { name: artifactContext?.detail.artifact.name ?? detail.recipe.name, description: null, schemaVersion: 2,
+  const [draft, setDraft] = useState<RecipeDraft>(detail.draft ?? publishedBase ?? { name: artifactContext?.detail.artifact.name ?? detail.recipe.name, description: null, schemaVersion: 2,
     runnerType: 'Web', serviceType: '', recipeJson: '', supportedCloudEnvironments: [], destinationHosts: [] })
   const [graphInputsValid, setGraphInputsValid] = useState(true)
-  const [valid, setValid] = useState(false); const [notice, setNotice] = useState<string | null>(null)
+  const [valid, setValid] = useState(Boolean(publishedBase && !detail.draft)); const [notice, setNotice] = useState<string | null>(null)
   const [historySkip, setHistorySkip] = useState(0)
   const mutation = useAuthoringMutation()
   const historyLoader = useCallback((target: string, signal: AbortSignal) => readRecipeVersions(target, state.id, signal, historySkip), [state.id, historySkip])
   const history = useArtimationRead(historyLoader, !artifactContext, JSON.stringify([state.id, historySkip]))
-  const editable = state.status !== 'Retired' && canAuthorArtimation(session.context, P.artimationAutomationEdit)
-  const autosave = useRecipeAutosave(session.context!.targetOrganizationId, state.id, state.concurrencyToken, detail.draft, draft, editable && !mutation.busy)
+  const editable = artifactContext?.editable !== false && state.status !== 'Retired' && canAuthorArtimation(session.context, P.artimationAutomationEdit)
+  const autosave = useRecipeAutosave(session.context!.targetOrganizationId, state.id, state.concurrencyToken, detail.draft ?? publishedBase ?? null, draft, editable && !mutation.busy, Boolean(publishedBase && !detail.draft))
   const change = <K extends keyof RecipeDraft>(field: K, value: RecipeDraft[K]) => { setDraft(current => ({ ...current, [field]: value })); setValid(false); setNotice(null) }
   const write = (action: string, body: unknown, method: 'post' | 'put' = 'post') => void mutation.run(async signal => {
     await authoringWrite(session.context!.targetOrganizationId, 'recipes', state.id, action, body, signal, method)
     if (!signal.aborted) reload()
   })
   const validate = () => void mutation.run(async signal => {
-    if (!autosave.saved || autosave.saving || !graphInputsValid || !canAuthorArtimation(session.context, P.artimationValidationManage)) return
+    if (!autosave.hasDraft || !autosave.saved || autosave.saving || !graphInputsValid || !canAuthorArtimation(session.context, P.artimationValidationManage)) return
     const result = await authoringWrite<{ valid: boolean }>(session.context!.targetOrganizationId, 'recipes', state.id, 'validate', { expectedConcurrencyToken: autosave.token, draft }, signal)
     if (!signal.aborted) { setValid(result.valid); setNotice(result.valid ? 'The current draft passed server validation.' : 'The current draft did not pass server validation.') }
   })
   if (artifactContext) return <ArtifactRecipeWizard context={artifactContext} detail={detail} draft={draft} editable={editable} busy={mutation.busy}
-    change={change} setGraphInputsValid={setGraphInputsValid} token={autosave.token} saved={autosave.saved} saving={autosave.saving} valid={valid} graphValid={graphInputsValid}
+    change={change} setGraphInputsValid={setGraphInputsValid} token={autosave.token} saved={autosave.saved} saving={autosave.saving} valid={valid} publishedBaseline={!autosave.hasDraft && Boolean(publishedBase)} graphValid={graphInputsValid}
     error={autosave.error ?? mutation.message} notice={notice} save={autosave.flush} validate={validate} reload={reload}
-    publish={() => { if (valid && autosave.saved && !autosave.saving && graphInputsValid && canAuthorArtimation(session.context, P.artimationAutomationPublish)) write('publish', { expectedConcurrencyToken: autosave.token }) }} />
+    publish={() => { if (autosave.hasDraft && valid && autosave.saved && !autosave.saving && graphInputsValid && canAuthorArtimation(session.context, P.artimationAutomationPublish)) write('publish', { expectedConcurrencyToken: autosave.token }) }} />
   return <Stack spacing={3}>
     <Stack><Typography variant="h6">{detail.recipe.name}</Typography><Typography color="text.secondary">{state.key} · {state.status}</Typography></Stack>
     <Stack spacing={2}><TextField label="Recipe name" value={draft.name} disabled={!editable || mutation.busy} onChange={event => change('name', event.target.value)} />
@@ -62,8 +62,8 @@ export function ArtimationRecipeEditor({ detail, reload, artifactContext }: { de
     </Stack>
     <ArtimationWorkflowDesigner text={draft.recipeJson} onChange={value => change('recipeJson', value)} runnerType={draft.runnerType} serviceType={draft.serviceType} editable={editable && !mutation.busy} onValidityChange={setGraphInputsValid} />
     <Typography variant="body2" role="status" color="text.secondary">{autosave.saving ? 'Saving server checkpoint' : autosave.saved ? 'Server checkpoint saved' : 'Unsaved authoring changes'}</Typography>
-    {autosave.error && <Alert severity="warning" action={<Button onClick={reload}>Reload server version</Button>}>{autosave.error}</Alert>}
-    {mutation.message && <Alert severity="error" action={<Button onClick={reload}>Reload server version</Button>}>{mutation.message}</Alert>}
+    {autosave.error && <Alert severity="warning" action={<Button color="inherit" onClick={reload}>Reload server version</Button>}>{autosave.error}</Alert>}
+    {mutation.message && <Alert severity="error" action={<Button color="inherit" onClick={reload}>Reload server version</Button>}>{mutation.message}</Alert>}
     {notice && <Alert severity="success">{notice}</Alert>}
     <Stack direction="row" sx={{ gap: 2, flexWrap: 'wrap' }}>
       {editable && <Button variant="contained" disabled={mutation.busy || autosave.saving} onClick={() => void autosave.flush()}>Save draft</Button>}

@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using P = Arty.Application.Security.ArtyPermissions.Artimation;
 
 namespace Arty.Api.Tests.Artimation;
-public sealed class ArtifactAutomationExperienceTests
+public sealed partial class ArtifactAutomationExperienceTests
 {
     [Fact]
     public async Task Checkpoint_preserves_runtime_binding_and_configuration_and_recovers_after_new_service()

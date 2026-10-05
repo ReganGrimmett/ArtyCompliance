@@ -1,3 +1,4 @@
+import { assertArtimationAccessibility } from './accessibility'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -47,7 +48,7 @@ beforeEach(() => {
     draft: { name: 'Governed Script', description: null, runtimeEngine: 'PowerShell7', content: 'Write-Output "safe"', parameters: [], outputs: [], requiredModules: [], requiredRunnerCapabilities: [] } } })
   transport.versions.mockResolvedValue([]); transport.runs.mockResolvedValue([])
 })
-afterEach(async () => { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks() })
+afterEach(async () => { try { if (host) await assertArtimationAccessibility(host) } finally { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks() } })
 it('uses persisted inventory and blocks delegated private authoring reads', async () => {
   await render('/recipes', session(Object.values(P), 'other-actor'))
   await expect.element(page.getByText('Recipe authoring is available in the direct source owner workspace.')).toBeVisible()

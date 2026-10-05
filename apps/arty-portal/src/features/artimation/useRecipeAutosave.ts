@@ -2,17 +2,17 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import axios from 'axios'
 import { authoringWrite, type DefinitionState, type RecipeDraft } from '../../services/api/artimationAuthoring'
 export function useRecipeAutosave(target: string, id: string, initialToken: string, initialDraft: RecipeDraft | null,
-  draft: RecipeDraft, enabled: boolean) {
+  draft: RecipeDraft, enabled: boolean, publishedBaseline = false) {
   const [state, setState] = useState({ token: initialToken, saved: initialDraft ? JSON.stringify(initialDraft) : '',
-    saving: false, error: null as string | null })
-  const token = useRef(initialToken); const saved = useRef(state.saved); const latest = useRef(draft)
+    saving: false, hasDraft: Boolean(initialDraft) && !publishedBaseline, error: null as string | null })
+  const hasDraft = useRef(state.hasDraft); const token = useRef(initialToken); const saved = useRef(state.saved); const latest = useRef(draft)
   const initialInput = useRef(JSON.stringify(draft)); const pending = useRef<AbortController | null>(null)
   const alive = useRef(true); const paused = useRef(false); const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => { alive.current = true; return () => { alive.current = false; pending.current?.abort(); if (timer.current) clearTimeout(timer.current) } }, [])
   const persist = useCallback(async function saveLatest(): Promise<boolean> {
     if (!enabled || !alive.current || pending.current || paused.current) return false
     const snapshot = latest.current; const json = JSON.stringify(snapshot)
-    if (json === saved.current) return true
+    if (json === saved.current && hasDraft.current) return true
     const controller = new AbortController(); pending.current = controller
     setState(value => ({ ...value, saving: true, error: null }))
     let succeeded = false
@@ -20,8 +20,8 @@ export function useRecipeAutosave(target: string, id: string, initialToken: stri
       const result = await authoringWrite<DefinitionState>(target, 'recipes', id, 'draft/checkpoint',
         { expectedConcurrencyToken: token.current, draft: snapshot }, controller.signal, 'put')
       if (!controller.signal.aborted && alive.current) {
-        token.current = result.concurrencyToken; saved.current = json; succeeded = true
-        setState({ token: result.concurrencyToken, saved: json, saving: false, error: null })
+        token.current = result.concurrencyToken; saved.current = json; hasDraft.current = true; succeeded = true
+        setState({ token: result.concurrencyToken, saved: json, saving: false, hasDraft: true, error: null })
       }
     } catch (error) {
       if (!controller.signal.aborted && alive.current) {
@@ -43,6 +43,6 @@ export function useRecipeAutosave(target: string, id: string, initialToken: stri
     timer.current = setTimeout(() => void persist(), 900)
     return () => { if (timer.current) clearTimeout(timer.current) }
   }, [draft, enabled, persist])
-  return { token: state.token, saved: JSON.stringify(draft) === state.saved, saving: state.saving,
+  return { hasDraft: state.hasDraft, token: state.token, saved: JSON.stringify(draft) === state.saved, saving: state.saving,
     error: state.error, flush: persist, savedJson: state.saved }
 }

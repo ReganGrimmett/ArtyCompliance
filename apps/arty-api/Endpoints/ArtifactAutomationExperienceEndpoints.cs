@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Arty.Api.Authorization;
 using Arty.Api.Data.Tenant.Artimation;
+using Arty.Api.Data.Tenant.Artifacts;
+using Arty.Application.Artifacts;
 using Arty.Api.Services;
 using Arty.Application.Artimation;
 using Arty.Application.Security;
@@ -16,6 +18,8 @@ public static class ArtifactAutomationExperienceEndpoints
     public sealed record CheckpointRequest(Guid ExpectedArtifactConcurrencyToken, Guid? ExpectedConcurrencyToken, ArtifactAutomationUiDraft Draft);
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     public sealed record CreateRecipeRequest(Guid ExpectedArtifactConcurrencyToken, Guid? ExpectedConcurrencyToken);
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    public sealed record PublishBindingRequest(Guid ExpectedArtifactConcurrencyToken, Guid ExpectedConcurrencyToken, Guid RecipeVersionId);
     public static void MapArtifactAutomationExperienceEndpoints(this WebApplication app)
     {
         var workspace = app.MapGroup("/api/organizations/{organizationId:guid}/artimation").EnforceTargetOrganizationBoundary();
@@ -53,6 +57,9 @@ public static class ArtifactAutomationExperienceEndpoints
         }).RequirePermission(P.Automation.View).RequirePermission(ArtyPermissions.Artifact.View);
         var group = app.MapGroup("/api/organizations/{organizationId:guid}/artifacts/library/{artifactId:guid}/automation-ui")
             .EnforceTargetOrganizationBoundary();
+        group.MapPost("/publish", PublishBindingAsync).RequirePermission(P.Automation.Edit).RequirePermission(P.Automation.Publish)
+            .RequirePermission(ArtyPermissions.Artifact.Upload).RequirePermission(ArtyPermissions.Artifact.View)
+            .RequirePermission(ArtifactDefinitionPermissions.Manage).RequirePermission(ArtifactDefinitionPermissions.Publish);
         group.MapGet("", ReadAsync).RequirePermission(P.Automation.View).RequirePermission(ArtyPermissions.Artifact.View);
         group.MapPost("/recipe", CreateRecipeAsync).RequirePermission(P.Automation.Edit).RequirePermission(ArtyPermissions.Artifact.Upload).RequirePermission(ArtyPermissions.Artifact.View);
         group.MapPut("", SaveAsync).RequirePermission(P.Automation.Edit).RequirePermission(ArtyPermissions.Artifact.Upload)
@@ -69,8 +76,12 @@ public static class ArtifactAutomationExperienceEndpoints
         ICurrentSecurityContext security, CancellationToken ct) => WithAsync(organizationId, resolver, security, ct,
             (service, current) => service.SaveAsync(organizationId, artifactId, request.ExpectedArtifactConcurrencyToken,
                 request.ExpectedConcurrencyToken, request.Draft, current, ct));
-    private static async Task<IResult> WithAsync(Guid target, TenantDbContextResolver resolver, ICurrentSecurityContext security,
-        CancellationToken ct, Func<ArtifactAutomationExperienceTenantService, ActiveSecurityContext, Task<ArtifactAutomationExperience>> operation)
+    private static Task<IResult> PublishBindingAsync(Guid organizationId, Guid artifactId, PublishBindingRequest request,
+        TenantDbContextResolver resolver, ICurrentSecurityContext security, CancellationToken ct) =>
+        WithAsync(organizationId, resolver, security, ct, (service, current) => service.PublishBindingAsync(organizationId, artifactId,
+            request.ExpectedArtifactConcurrencyToken, request.ExpectedConcurrencyToken, request.RecipeVersionId, current, ct));
+    private static async Task<IResult> WithAsync<T>(Guid target, TenantDbContextResolver resolver, ICurrentSecurityContext security,
+        CancellationToken ct, Func<ArtifactAutomationExperienceTenantService, ActiveSecurityContext, Task<T>> operation)
     {
         try
         {
@@ -81,6 +92,8 @@ public static class ArtifactAutomationExperienceEndpoints
         }
         catch (UnauthorizedAccessException) { return Results.Problem(statusCode: 403, title: "artimation.artifact_ui.forbidden"); }
         catch (ArtimationNotFoundException) { return Results.Problem(statusCode: 404, title: "artimation.artifact_ui.not_found"); }
+        catch (ArtifactDefinitionConcurrencyException) { return Results.Problem(statusCode: 409, title: "artimation.artifact_binding.conflict"); }
+        catch (ArtifactDefinitionOperationValidationException error) { return Results.BadRequest(new { code = "artimation.artifact_binding.invalid", errors = error.Errors }); }
         catch (DbUpdateException error) when (error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation }) { return Results.Problem(statusCode: 409, title: "artimation.artifact_ui.conflict"); }
         catch (ArtimationPolicyException error) { return Results.Problem(statusCode: 409, title: error.Code); }
         catch (JsonException) { return Results.Problem(statusCode: 409, title: "artimation.artifact_ui.invalid"); }

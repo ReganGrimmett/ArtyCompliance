@@ -31,3 +31,14 @@ export async function readArtifactAuthoringContexts(target: string, reference: s
   if (!Array.isArray(data) || data.some(item => item.targetOrganizationId !== target || !item.artifactId)) throw new Error('Unexpected Artifact authoring context.')
   return data
 }
+export type ArtifactAutomationPublicationReceipt = { checkpoint: ArtifactAutomationExperience; artifactConcurrencyToken: string;
+  artifactDefinitionId: string; artifactDefinitionVersionId: string; recipeId: string; recipeVersionId: string }
+export async function publishArtifactAutomationBinding(target: string, artifact: string, artifactToken: string,
+  token: string, recipeId: string, recipeVersionId: string, signal: AbortSignal) {
+  const { data } = await apiClient.post<ArtifactAutomationPublicationReceipt>(`${path(target, artifact)}/publish`,
+    { expectedArtifactConcurrencyToken: artifactToken, expectedConcurrencyToken: token, recipeVersionId }, { signal })
+  scoped(data.checkpoint, target, artifact)
+  if (data.recipeId !== recipeId || data.recipeVersionId !== recipeVersionId || data.checkpoint.draft.recipeId !== recipeId ||
+    !data.artifactConcurrencyToken || !data.artifactDefinitionId || !data.artifactDefinitionVersionId) throw new Error('Unexpected Artifact automation publication receipt.')
+  return data
+}

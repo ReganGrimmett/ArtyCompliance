@@ -78,3 +78,38 @@ it('global oversight links to the originating Artifact and exposes no competing 
   await expect.element(page.getByRole('button', { name: 'Create Recipe' })).not.toBeInTheDocument()
   expect(transport.post).not.toHaveBeenCalled()
 })
+it('locks Artifact automation edits while its published version is pending review', async () => {
+  await render(session, <ArtifactAutomationExperience detail={detail} pendingReview />)
+  await expect.element(page.getByRole('heading', { name: 'Automation Setup', exact: true })).toBeVisible()
+  await expect.element(page.getByRole('button', { name: 'Configure Automation', exact: true })).not.toBeInTheDocument()
+  await expect.element(page.getByText('The Artifact is pending approval. Complete its review before editing automation configuration.')).toBeVisible()
+  expect(transport.put).not.toHaveBeenCalled(); expect(transport.post).not.toHaveBeenCalled()
+})
+it('read-only configured Artifact inspection navigates locally without submitting a checkpoint mutation', async () => {
+  checkpoint = { targetOrganizationId: target, artifactId, concurrencyToken: 'config-token', draft: { recipeId, wizardStep: 0 } }
+  const readOnly = { ...session, context: { ...session.context!, permissions: [P.artifactView, P.artimationAutomationView] } }
+  await render(readOnly)
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Configure Last Test Run' })))
+  await expect.element(page.getByRole('heading', { name: 'Validation Settings', exact: true })).toBeVisible()
+  await act(async () => userEvent.click(page.getByText('Details', { exact: true })))
+  await expect.element(page.getByRole('heading', { name: 'Automation Details', exact: true })).toBeVisible()
+  await expect.element(page.getByRole('textbox', { name: 'Automation Name' })).toBeDisabled()
+  expect(transport.put).not.toHaveBeenCalled(); expect(transport.post).not.toHaveBeenCalled()
+})
+it('recovers an exact published Recipe in the Artifact review without replacing it with an empty draft', async () => {
+  checkpoint = { targetOrganizationId: target, artifactId, concurrencyToken: 'config-token', draft: { recipeId, wizardStep: 3 } }
+  const previous = transport.get.getMockImplementation()!
+  transport.get.mockImplementation(async (url: string) => {
+    if (url.endsWith(`/recipes/${recipeId}`)) return { data: { recipe: { name: 'Published Recipe', state: { id: recipeId, key: 'owned', ownerOrganizationId: target, sourceType: 'Organization', status: 'Published', currentPublishedVersionNumber: 1, concurrencyToken: 'published-token' } }, draft: null } }
+    if (url.endsWith('/versions')) return { data: { items: [{ version: { artimationDefinitionId: recipeId, artimationVersionId: 'published-version', versionNumber: 1 }, recipe: { name: 'Preserved published workflow', description: 'Published collection goal', runnerType: 'Web', serviceType: 'browser.test', schemaVersion: 2, recipeJson: '{"graphVersion":2,"entryNodeId":"root","nodes":[{"id":"root","type":"sequence","children":[]}]}', supportedCloudEnvironments: ['Commercial'], destinationHosts: ['example.com'] } }], totalCount: 1, skip: 0, take: 25 } }
+    return previous(url)
+  })
+  await render(); await act(async () => userEvent.click(page.getByRole('button', { name: 'Configure Automation', exact: true })))
+  await expect.element(page.getByText('Automation: Preserved published workflow', { exact: true })).toBeVisible()
+  await expect.element(page.getByRole('button', { name: 'Create Working Draft', exact: true })).toBeVisible()
+  await expect.element(page.getByRole('button', { name: 'Publish saved Recipe', exact: true })).toBeDisabled()
+  await expect.element(page.getByRole('combobox', { name: 'Published Recipe version' })).toBeEnabled()
+  await act(async () => userEvent.click(page.getByText('Details', { exact: true })))
+  await expect.element(page.getByRole('textbox', { name: 'Automation Name' })).toHaveValue('Preserved published workflow')
+  expect(transport.post).not.toHaveBeenCalled(); expect(transport.put.mock.calls.every(call => call[0].endsWith('/automation-ui'))).toBe(true)
+})

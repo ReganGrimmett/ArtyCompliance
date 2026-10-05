@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Arty.Api.Data.Tenant.Entities;
+using Arty.Api.Data.Tenant.Artifacts;
 using Arty.Api.Services.Artimation;
 using Arty.Application.Artimation;
 using Arty.Application.Security;
@@ -15,7 +16,7 @@ public sealed record ArtifactAutomationUiDraft(Guid? RecipeId, int WizardStep);
 public sealed record ArtifactAutomationExperience(Guid TargetOrganizationId, Guid ArtifactId,
     Guid? ConcurrencyToken, ArtifactAutomationUiDraft Draft);
 public sealed record ArtifactAutomationInventoryItem(Guid ArtifactId, string ArtifactName, Guid TargetOrganizationId, Guid? RecipeId, Guid? RecipeVersionId, string State, string? ScheduleExpression);
-public sealed class ArtifactAutomationExperienceTenantService(TenantDbContext db)
+public sealed partial class ArtifactAutomationExperienceTenantService(TenantDbContext db)
 {
     private const string CheckpointKey = "artifactAutomationUi";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -84,7 +85,7 @@ public sealed class ArtifactAutomationExperienceTenantService(TenantDbContext db
     {
         Require(current, target, true);
         var artifact = await ArtifactAsync(target, id, ct);
-        if (artifact.IsArchived || artifact.IsDeleted || artifact.ConcurrencyToken != artifactToken) throw Conflict();
+        if (artifact.IsArchived || artifact.IsDeleted || artifact.PublicationState == OrganizationArtifactPublicationStates.PendingApproval || artifact.ConcurrencyToken != artifactToken) throw Conflict();
         if (draft is null || draft.WizardStep is < 0 or > 3 || draft.RecipeId == Guid.Empty) throw Invalid();
         if (draft.RecipeId.HasValue && !await db.ArtimationDefinitions.AsNoTracking().AnyAsync(x =>
             x.Id == draft.RecipeId && x.OwnerOrganizationId == target && x.SourceType == "Organization" && x.Status != "Retired", ct))
@@ -114,7 +115,7 @@ public sealed class ArtifactAutomationExperienceTenantService(TenantDbContext db
     {
         Require(current, target, true);
         var artifact = await ArtifactAsync(target, id, ct);
-        if (artifact.IsArchived || artifact.ConcurrencyToken != artifactToken) throw Conflict();
+        if (artifact.IsArchived || artifact.PublicationState == OrganizationArtifactPublicationStates.PendingApproval || artifact.ConcurrencyToken != artifactToken) throw Conflict();
         var key = "artifact." + id.ToString("N");
         var existing = await db.ArtimationDefinitions.AsNoTracking().SingleOrDefaultAsync(x => x.Key == key && x.OwnerOrganizationId == target, ct);
         if (existing is not null)

@@ -1361,7 +1361,7 @@ const [
             )}
 
             {activeTab === 'automation' && artifact.collectionMethod === 'Automatic' && (
-              <Suspense fallback={<Stack role="status" direction="row" spacing={2}><CircularProgress size={24} />Loading Artifact Automation</Stack>}><ArtifactAutomationExperience detail={detail} /></Suspense>
+              <Suspense fallback={<Stack role="status" direction="row" spacing={2}><CircularProgress size={24} />Loading Artifact Automation</Stack>}><ArtifactAutomationExperience detail={detail} pendingReview={publication?.state === 'Pending Approval'} onReload={() => void refresh()} /></Suspense>
             )}
             {activeTab ===
               'history' && (
