@@ -59,9 +59,9 @@ function ScheduleBody({ current, capabilities, reload }: { current?: Schedule; c
     {!current && <Button onClick={() => navigate(`${artimationRoot}/schedules`)}>Return to Schedule inventory</Button>}
   </Stack>
 }
-function ScheduleForm({ current, capabilities, saved }: { current?: Schedule; capabilities: ScheduleCapabilities; saved: () => void }) {
+function ScheduleForm({ current, capabilities, saved, fixedSelection }: { current?: Schedule; capabilities: ScheduleCapabilities; saved: () => void; fixedSelection?: { artifactDefinitionId: string; artifactDefinitionVersionId: string } }) {
   const session = useArtySession(); const navigate = useNavigate(); const [key, setKey] = useState(''); const [name, setName] = useState(current?.version.name ?? '')
-  const [selection, setSelection] = useState({ artifactDefinitionId: current?.version.artifactDefinitionId ?? '', artifactDefinitionVersionId: current?.version.artifactDefinitionVersionId ?? '' })
+  const [selection, setSelection] = useState({ artifactDefinitionId: fixedSelection?.artifactDefinitionId ?? current?.version.artifactDefinitionId ?? '', artifactDefinitionVersionId: fixedSelection?.artifactDefinitionVersionId ?? current?.version.artifactDefinitionVersionId ?? '' })
   const [connection, setConnection] = useState({ connectionId: current?.version.connectionId ?? '', connectionVersionId: current?.version.connectionVersionId ?? '' }); const [assessment, setAssessment] = useState<string | null>(current?.version.assessmentId ?? null); const [variables, setVariables] = useState('{}')
   const [initial] = useState(() => current?.version.recurrence ?? { ...capabilities.defaults, anchorUtc: new Date(Date.now() + 3600000).toISOString() })
   const [anchor, setAnchor] = useState(initial.anchorUtc.replace(/Z$/, '')); const [ends, setEnds] = useState(initial.endsAtUtc?.replace(/Z$/, '') ?? ''); const [zone, setZone] = useState(initial.timeZoneId); const [rule, setRule] = useState(initial.recurrenceRule ?? '')
@@ -78,7 +78,7 @@ function ScheduleForm({ current, capabilities, saved }: { current?: Schedule; ca
     {current && <Alert severity="info">Private runtime variables are not read back from historical versions. Enter the variables required by this new version.</Alert>}
     {!current && <TextField label="Schedule key" value={key} disabled={mutation.busy} onChange={event => setKey(event.target.value)} slotProps={{ htmlInput: { maxLength: 128 } }} />}
     <TextField label="Schedule name" value={name} disabled={mutation.busy} onChange={event => setName(event.target.value)} slotProps={{ htmlInput: { maxLength: 256 } }} />
-    <ArtimationAutomationPicker value={selection} disabled={mutation.busy} onChange={value => { setSelection(value); setConnection({ connectionId: '', connectionVersionId: '' }) }} />
+    <ArtimationAutomationPicker value={selection} disabled={mutation.busy || Boolean(fixedSelection)} onChange={value => { setSelection(value); setConnection({ connectionId: '', connectionVersionId: '' }) }} />
     <ArtimationTestConnectionPicker labelPrefix="Schedule" value={connection} disabled={mutation.busy} onChange={setConnection} />
     {session.context!.permissions.includes(P.assessmentView) && <ArtimationAssessmentPicker value={assessment} onChange={setAssessment} disabled={mutation.busy} />}
     <TextField label="Schedule runtime variables (JSON)" multiline minRows={3} value={variables} disabled={mutation.busy} onChange={event => setVariables(event.target.value)} slotProps={{ htmlInput: { maxLength: 65536 } }} helperText="Nonsecret variables only. Provider authentication is governed by the Connection." />
@@ -95,4 +95,13 @@ function ScheduleForm({ current, capabilities, saved }: { current?: Schedule; ca
     <Stack direction="row" spacing={2}><Button disabled={mutation.busy || !ready} onClick={() => void mutation.run(async signal => { const receipt = await previewSchedule(session.context!.targetOrganizationId, draft, signal); if (!signal.aborted) setPreview({ identity, receipt }) })}>Preview Schedule</Button><Button variant="contained" disabled={mutation.busy || !ready || preview?.identity !== identity} onClick={() => setConfirm(true)}>{current ? 'Publish Schedule version' : 'Create validated Schedule'}</Button></Stack>
     <Dialog open={confirm} onClose={() => !mutation.busy && setConfirm(false)} fullWidth maxWidth="sm"><DialogTitle>{current ? 'Publish immutable Schedule version?' : 'Create governed Schedule?'}</DialogTitle><DialogContent><Typography>The server revalidates the exact published source, Connection and Assessment. Recurrence preview does not establish successful collection.</Typography></DialogContent><DialogActions><Button disabled={mutation.busy} onClick={() => setConfirm(false)}>Back</Button><Button disabled={mutation.busy || preview?.identity !== identity} onClick={() => void mutation.run(async signal => { const result = await saveSchedule(session.context!.targetOrganizationId, draft, signal, key.trim(), current); if (!signal.aborted) { setConfirm(false); if (current) saved(); else navigate(`${artimationRoot}/schedules/${result.id}`) } })}>Confirm</Button></DialogActions></Dialog>
   </Stack></CardContent></Card>
+}
+export function ArtifactScheduleConfiguration({ definitionId, versionId }: { definitionId: string; versionId: string }) {
+  const session = useArtySession()
+  const allowed = Boolean(definitionId && versionId && session.context?.permissions.includes(P.artimationScheduleManage) && canCollectArtimation(session.context?.permissions))
+  const loader = useCallback((target: string, signal: AbortSignal) => readScheduleCapabilities(target, signal), [])
+  const capabilities = useArtimationRead(loader, allowed, `${definitionId}:${versionId}`)
+  if (!definitionId || !versionId) return <Alert severity="info">Publish and bind the Artifact automation before configuring a Schedule. Recipe publication alone does not activate collection.</Alert>
+  if (!allowed) return <Alert severity="info">Schedule management and collection permissions with an approved Connection are required.</Alert>
+  return <><AuthoringReadState {...capabilities} />{capabilities.data && <ScheduleForm key={`${artimationSessionStamp(session)}:${definitionId}:${versionId}`} capabilities={capabilities.data} fixedSelection={{ artifactDefinitionId: definitionId, artifactDefinitionVersionId: versionId }} saved={capabilities.reload} />}</>
 }

@@ -1,3 +1,4 @@
+import { assertArtimationAccessibility } from './accessibility'
 import { act, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -36,7 +37,7 @@ async function render(initial: WorkflowGraph, editable = true) {
 }
 function graph(): WorkflowGraph { return JSON.parse(document.querySelector('[aria-label="Authored graph"]')!.textContent!) as WorkflowGraph }
 beforeEach(() => transport.get.mockResolvedValue({ data: capabilities }))
-afterEach(async () => { await act(async () => root?.unmount()); host?.remove(); root = null; host = null; vi.resetAllMocks() })
+afterEach(async () => { try { if (host) await assertArtimationAccessibility(host) } finally { await act(async () => root?.unmount()); host?.remove(); root = null; host = null; vi.resetAllMocks() } })
 it('physically drags a pinned server action into the canvas and edits its typed input', async () => {
   await render({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'sequence', children: [] }] })
   await act(async () => userEvent.dragAndDrop(page.getByRole('button', { name: 'Wait for element' }), page.getByRole('region', { name: 'Workflow canvas' })))
@@ -84,4 +85,13 @@ it('blocks validation while a visible JSON input has an incomplete edit', async 
   await expect.element(page.getByRole('button', { name: 'Validate visible draft' })).toBeEnabled()
   expect(graph().nodes[0].payload).toEqual({ key: 'value' })
   await act(async () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+})
+
+it('physically drags the exact requested action when several palette actions are visible', async () => {
+  transport.get.mockResolvedValue({ data: { ...capabilities, actions: [capabilities.actions[0], { ...capabilities.actions[0], actionType: 'browser.click', label: 'Click element' }] } })
+  await render({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'sequence', children: [] }] })
+  await act(async () => userEvent.dragAndDrop(page.getByRole('button', { name: 'Wait for element', exact: true }), page.getByRole('region', { name: 'Workflow canvas' })))
+  await expect.poll(() => graph().nodes.length).toBe(2)
+  expect(graph().nodes.find(node => node.type === 'action')?.actionType).toBe('browser.wait')
+  expect(graph().nodes.some(node => node.actionType === 'browser.click')).toBe(false)
 })

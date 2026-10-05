@@ -1,0 +1,33 @@
+import { apiClient } from './client'
+export type ArtifactAutomationUiDraft = { recipeId: string | null; wizardStep: number }
+export type ArtifactAutomationExperience = { targetOrganizationId: string; artifactId: string; concurrencyToken: string | null; draft: ArtifactAutomationUiDraft }
+const path = (target: string, artifact: string) => `/api/organizations/${encodeURIComponent(target)}/artifacts/library/${encodeURIComponent(artifact)}/automation-ui`
+function scoped(data: ArtifactAutomationExperience, target: string, artifact: string) {
+  if (!data || data.targetOrganizationId !== target || data.artifactId !== artifact || !data.draft ||
+    !Number.isInteger(data.draft.wizardStep) || data.draft.wizardStep < 0 || data.draft.wizardStep > 3) throw new Error('Unexpected Artifact automation checkpoint.')
+  return data
+}
+export async function readArtifactAutomationExperience(target: string, artifact: string, signal: AbortSignal) {
+  return scoped((await apiClient.get<ArtifactAutomationExperience>(path(target, artifact), { signal })).data, target, artifact)
+}
+export async function saveArtifactAutomationExperience(target: string, artifact: string, artifactToken: string,
+  token: string | null, draft: ArtifactAutomationUiDraft, signal: AbortSignal) {
+  return scoped((await apiClient.put<ArtifactAutomationExperience>(path(target, artifact),
+    { expectedArtifactConcurrencyToken: artifactToken, expectedConcurrencyToken: token, draft }, { signal })).data, target, artifact)
+}
+export async function createArtifactRecipe(target: string, artifact: string, artifactToken: string, token: string | null, signal: AbortSignal) {
+  return scoped((await apiClient.post<ArtifactAutomationExperience>(`${path(target, artifact)}/recipe`,
+    { expectedArtifactConcurrencyToken: artifactToken, expectedConcurrencyToken: token }, { signal })).data, target, artifact)
+}
+export type ArtifactAutomationInventoryItem = { artifactId: string; artifactName: string; targetOrganizationId: string; recipeId: string | null; recipeVersionId: string | null; state: string; scheduleExpression: string | null }
+export async function readArtifactAutomationInventory(target: string, signal: AbortSignal, skip = 0, query = '') {
+  const { data } = await apiClient.get<{ items: ArtifactAutomationInventoryItem[]; totalCount: number; skip: number; take: number }>(
+    `/api/organizations/${encodeURIComponent(target)}/artimation/artifact-automations`, { signal, params: { skip, take: 25, query } })
+  if (!Array.isArray(data.items) || data.items.some(item => item.targetOrganizationId !== target || !item.artifactId) || !Number.isInteger(data.totalCount)) throw new Error('Unexpected Artifact automation inventory.')
+  return data
+}
+export async function readArtifactAuthoringContexts(target: string, reference: string, kind: 'recipe' | 'automation', signal: AbortSignal) {
+  const { data } = await apiClient.get<ArtifactAutomationInventoryItem[]>(`/api/organizations/${encodeURIComponent(target)}/artimation/artifact-context/${kind}/${encodeURIComponent(reference)}`, { signal })
+  if (!Array.isArray(data) || data.some(item => item.targetOrganizationId !== target || !item.artifactId)) throw new Error('Unexpected Artifact authoring context.')
+  return data
+}

@@ -1,15 +1,6 @@
-import ArtimationRunnersPage, { ArtimationSettingsPage } from '../features/artimation/ArtimationOperationsPage'
-import ArtimationSchedulesPage, { ArtimationScheduleDetailPage } from '../features/artimation/ArtimationSchedulesPage'
-import ArtimationRunsPage, { ArtimationRunDetailPage } from '../features/artimation/ArtimationRunsPage'
-import ArtimationConnectionsPage, { ArtimationConnectionDetailPage } from '../features/artimation/ArtimationConnectionsPage'
-import ArtimationRecorderPage from '../features/artimation/ArtimationRecorderPage'
-import ArtimationAutomationDrafts from '../features/artimation/ArtimationAutomationDrafts'
-import ArtimationAutomationDraftDetail from '../features/artimation/ArtimationAutomationDraftDetail'
-import ArtimationRecipeInventory from '../features/artimation/ArtimationRecipeInventory'
-import ArtimationRecipeDetailPage from '../features/artimation/ArtimationRecipeDetail'
-import ArtimationScriptLibrary from '../features/artimation/ArtimationScriptLibrary'
-import ArtimationScriptDetailPage from '../features/artimation/ArtimationScriptDetail'
-import ArtimationAutomationDetail from '../features/artimation/ArtimationAutomationDetail'
+import { artimationRoutes } from '../features/artimation/artimationRoutes'
+import ComplianceOperationsSettingsWorkspacePage from './DeferredComplianceOperationsSettings'
+import { Alert } from '@mui/material'
 import ComplianceOperationsVulnerabilityWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsVulnerabilityWorkspacePage'
 import ApplicationUsersPage from '../features/admin/users/ApplicationUsersPage'
 import { SettingsHubRoute, RegisteredWorkspaceSettingsPage } from '../features/settings/WorkspaceSettingsNavigation'
@@ -45,8 +36,6 @@ import NotificationCenterPage from '../features/notifications/NotificationCenter
 import AutomationWorkspacePage from '../features/automation/AutomationWorkspacePage'
 import CalendarWorkspacePage from '../features/calendar/CalendarWorkspacePage'
 import ArtimationShell, { LegacyArtimationRedirect } from '../features/artimation/ArtimationShell'
-import ArtimationWorkspacePage from '../features/artimation/ArtimationWorkspacePage'
-import ArtimationAutomationWorkspacePage from '../features/artimation/ArtimationAutomationWorkspacePage'
 import EvidenceWorkspacePage from '../features/evidence/components/workspace/EvidenceWorkspacePage'
 import FindingDetailWorkspacePage from '../features/findings/FindingDetailWorkspacePage'
 import ComplianceOperationsWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsWorkspacePage'
@@ -56,7 +45,7 @@ import ComplianceOperationsChangeReviewWorkspacePage from '../features/complianc
 import ComplianceOperationsChangeReviewDetailWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsChangeReviewDetailWorkspacePage'
 import ComplianceOperationsScheduledReviewWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsScheduledReviewWorkspacePage'
 import ComplianceOperationsScheduledReviewDetailWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsScheduledReviewDetailWorkspacePage'
-import ComplianceOperationsSettingsWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsSettingsWorkspacePage'
+
 import TasksWorkspaceExperience from '../features/tasks/components/workspace/TasksWorkspaceExperience'
 import TaskWorkspaceExperience from '../features/tasks/components/workspace/TaskWorkspaceExperience'
 import LegacyTaskWorkspaceRedirect from '../features/tasks/components/workspace/LegacyTaskWorkspaceRedirect'
@@ -69,6 +58,8 @@ import LoginPage from '../features/auth/LoginPage'
 import AuthTestPage from '../features/auth/AuthTestPage'
 import AccessDeniedPage from '../features/errors/AccessDeniedPage'
 import NotFoundPage from '../features/errors/NotFoundPage'
+
+
 
 export const router =
   createBrowserRouter([
@@ -601,29 +592,8 @@ export const router =
 
         {
           path: 'compliance/artimation',
-          element: <ArtimationShell />,
-          children: [
-            { index: true, element: <ArtimationWorkspacePage /> },
-            { path: 'automations', element: <ArtimationAutomationWorkspacePage /> },
-            { path: 'automations/drafts', element: <ArtimationAutomationDrafts /> },
-            { path: 'automations/drafts/new', element: <ArtimationAutomationDraftDetail /> },
-            { path: 'automations/drafts/:definitionId', element: <ArtimationAutomationDraftDetail /> },
-            { path: 'automations/:definitionId/versions/:versionId', element: <ArtimationAutomationDetail /> },
-            { path: 'recipes', element: <ArtimationRecipeInventory /> },
-            { path: 'recipes/:recipeId', element: <ArtimationRecipeDetailPage /> },
-            { path: 'recipes/:recipeId/recording', element: <ArtimationRecorderPage /> },
-            { path: 'runners', element: <ArtimationRunnersPage /> },
-            { path: 'settings', element: <ArtimationSettingsPage /> },
-            { path: 'schedules', element: <ArtimationSchedulesPage /> },
-            { path: 'schedules/new', element: <ArtimationScheduleDetailPage /> },
-            { path: 'schedules/:scheduleId', element: <ArtimationScheduleDetailPage /> },
-            { path: 'runs', element: <ArtimationRunsPage /> },
-            { path: 'runs/:runId', element: <ArtimationRunDetailPage /> },
-            { path: 'connections', element: <ArtimationConnectionsPage /> },
-            { path: 'connections/:connectionId', element: <ArtimationConnectionDetailPage /> },
-            { path: 'scripts', element: <ArtimationScriptLibrary /> },
-            { path: 'scripts/:scriptId', element: <ArtimationScriptDetailPage /> },
-          ],
+          element: <ArtimationShell />, HydrateFallback: () => <Alert severity="info" role="status">Loading Artimation workspace</Alert>,
+          children: artimationRoutes,
         },
         { path: 'artimation/*', element: <LegacyArtimationRedirect /> },
 

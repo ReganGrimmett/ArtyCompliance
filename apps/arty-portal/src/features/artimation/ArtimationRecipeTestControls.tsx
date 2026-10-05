@@ -10,13 +10,13 @@ import { useAuthoringMutation } from './useAuthoringMutation'
 import { AuthoringReadState } from './ArtimationAuthoringShared'
 const modes: { value: TestMode; label: string }[] = [{ value: 'Step', label: 'Test Step' }, { value: 'Branch', label: 'Test Branch' },
   { value: 'From', label: 'Run From Here' }, { value: 'Through', label: 'Run Through Here' }, { value: 'Run', label: 'Test Run' }]
-export default function ArtimationRecipeTestControls({ recipeId, token, recipeJson, serviceType, ready, retired }: {
-  recipeId: string; token: string; recipeJson: string; serviceType: string; ready: boolean; retired: boolean
+export default function ArtimationRecipeTestControls({ recipeId, token, recipeJson, serviceType, ready, retired, initialMode = 'Run', initialNodeId = '' }: {
+  recipeId: string; token: string; recipeJson: string; serviceType: string; ready: boolean; retired: boolean; initialMode?: TestMode; initialNodeId?: string
 }) {
   const session = useArtySession(); const target = session.context!.targetOrganizationId
   const canTest = !retired && canAuthorArtimation(session.context, P.artimationValidationTest)
   const canConnect = canAuthorArtimation(session.context, P.artimationConnectionView)
-  const [mode, setMode] = useState<TestMode>('Run'); const [nodeId, setNodeId] = useState('')
+  const [mode, setMode] = useState<TestMode>(initialMode); const [nodeId, setNodeId] = useState(initialNodeId)
   const [selection, setSelection] = useState<{ service: string; value: ConnectionSelection }>({ service: serviceType, value: { connectionId: '', connectionVersionId: '' } })
   const connection = selection.service === serviceType ? selection.value : { connectionId: '', connectionVersionId: '' }
   const [variables, setVariables] = useState('{}'); const [timeout, setTimeout] = useState('120')

@@ -17,7 +17,7 @@ export default function ArtimationRecorderPage() {
   if (!recipeId || !canAuthorArtimation(session.context, P.artimationAutomationView)) return <Alert severity="info">Recording requires the direct Recipe owner workspace.</Alert>
   return <Recorder key={`${artimationSessionStamp(session)}:${recipeId}`} recipe={recipeId} />
 }
-function Recorder({ recipe }: { recipe: string }) {
+function Recorder({ recipe, onBack }: { recipe: string; onBack?: () => void }) {
   const session = useArtySession(); const target = session.context!.targetOrganizationId; const [search, setSearch] = useSearchParams()
   const sessionId = search.get('recording'); const requestId = useRef(crypto.randomUUID())
   const [recording, setRecording] = useState<RecordingState | null>(null); const [connection, setConnection] = useState<ConnectionSelection>({ connectionId: '', connectionVersionId: '' })
@@ -40,14 +40,14 @@ function Recorder({ recipe }: { recipe: string }) {
     const next = await writeRecording(target, recipe, active!.sessionId, name, body, signal)
     if (!signal.aborted) setRecording(next)
   })
-  return <Stack spacing={2}><Button component={Link} to={`${artimationRoot}/recipes/${recipe}`} sx={{ alignSelf: 'flex-start' }}>Back to Recipe</Button>
+  return <Stack spacing={2}>{onBack ? <Button onClick={onBack} sx={{ alignSelf: 'flex-start' }}>Back to Artifact Designer</Button> : <Button component={Link} to={`${artimationRoot}/recipes/${recipe}`} sx={{ alignSelf: 'flex-start' }}>Back to Recipe</Button>}
     <Typography variant="h6">Recording and reference images</Typography><AuthoringReadState {...read} /><AuthoringReadState {...resumed} />
     <Alert severity="info">Sessions bind one source owner, saved Recipe draft and approved Connection version. Recorded fill values use named variables; credentials and literal form values are never recorded.</Alert>
     {read.data && !active && <Stack spacing={2}>{canAuthorArtimation(session.context, P.artimationConnectionView) ? <ArtimationTestConnectionPicker labelPrefix="Recording" value={connection} onChange={setConnection} disabled={!canRecord || mutation.busy} serviceType={read.data.detail.draft?.serviceType} />
       : <Alert severity="info">Connection View permission is required to select a recording Connection.</Alert>}
       {canRecord && <Button variant="contained" disabled={mutation.busy || !connection.connectionId || !connection.connectionVersionId || read.data.detail.draft?.runnerType !== 'Web'} onClick={() => void mutation.run(async signal => {
         const next = await writeRecording(target, recipe, null, '', { requestId: requestId.current, expectedRecipeConcurrencyToken: read.data!.detail.recipe.state.concurrencyToken, connectionId: connection.connectionId, connectionVersionId: connection.connectionVersionId }, signal)
-        if (!signal.aborted) { setRecording(next); setSearch({ recording: next.sessionId }) }
+        if (!signal.aborted) { setRecording(next); setSearch(previous => { const nextSearch = new URLSearchParams(previous); nextSearch.set('recording', next.sessionId); return nextSearch }) }
       })}>Start recording session</Button>}
       <Typography variant="body2" color="text.secondary">To recover an existing session, open its saved recording URL.</Typography></Stack>}
     {active && <><Card variant="outlined"><CardContent><Stack spacing={1}><Typography variant="h6">{active.state} · {active.actionCount} recorded actions</Typography>
@@ -116,4 +116,10 @@ function ReferenceCard({ target, recipe, image, reload, editable }: { target: st
       if (!signal.aborted) reload()
     })}>Abort image upload</Button>}{mutation.message && <Alert severity="error">{mutation.message}</Alert>}
   </Stack></CardContent></Card>
+}
+
+export function ArtifactRecorder({ recipeId, onBack }: { recipeId: string; onBack: () => void }) {
+  const session = useArtySession()
+  if (!canAuthorArtimation(session.context, P.artimationAutomationView)) return <Alert severity="info">Recording requires authorized Recipe owner access.</Alert>
+  return <Recorder key={`${artimationSessionStamp(session)}:${recipeId}`} recipe={recipeId} onBack={onBack} />
 }

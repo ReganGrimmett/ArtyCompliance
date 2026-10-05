@@ -2485,6 +2485,7 @@ Arty.Api.Endpoints.ArtimationScriptEndpoints
 app.MapArtimationRecipeEndpoints();
 app.MapArtimationTargetWorkspaceEndpoints();
 app.MapArtimationAutomationWorkspaceEndpoints();
+app.MapArtifactAutomationExperienceEndpoints();
 app.MapArtimationOperationalWorkspaceEndpoints();
 app.MapArtimationRecorderEndpoints();
 app.MapArtimationRecipeTestRunEndpoints();

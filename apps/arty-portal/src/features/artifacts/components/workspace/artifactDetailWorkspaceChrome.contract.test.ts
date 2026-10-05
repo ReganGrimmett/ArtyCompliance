@@ -4,7 +4,8 @@ import {
   it,
 } from 'vitest'
 
-import headerSource from './ArtifactDetailWorkspaceHeaderPanel.tsx?raw'
+import panelSource from './ArtifactDetailWorkspaceHeaderPanel.tsx?raw'
+import headerSource from './ArtifactWorkspaceHeader.tsx?raw'
 import navigationSource from './ArtifactDetailWorkspaceNavigation.tsx?raw'
 import pageSource from './ArtifactDetailWorkspacePage.tsx?raw'
 
@@ -38,13 +39,13 @@ describe(
       'preserves the established ArtifactWorkspaceHeader as the identity authority',
       () => {
         expect(
-          headerSource,
+          panelSource,
         ).toContain(
           'ArtifactWorkspaceHeader',
         )
 
         expect(
-          headerSource,
+          panelSource,
         ).toContain(
           'artifact={',
         )
@@ -83,7 +84,7 @@ describe(
         for (
           const marker
           of [
-            'Lifecycle',
+            'Artifact lifecycle:',
             'Type',
             'Collection',
             'Framework',

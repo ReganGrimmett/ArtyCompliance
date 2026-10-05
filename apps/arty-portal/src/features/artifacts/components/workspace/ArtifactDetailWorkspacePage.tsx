@@ -1,5 +1,7 @@
 import ArtimationCollectAction from '../../../artimation/ArtimationCollectAction'
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useState,
@@ -93,6 +95,8 @@ import OrganizationArtifactLifecycleDialog from './OrganizationArtifactLifecycle
 import type {
   OrganizationArtifactLifecycleDialogAction,
 } from './OrganizationArtifactLifecycleDialog'
+
+const ArtifactAutomationExperience = lazy(() => import('./ArtifactAutomationExperience'))
 
 function mutationMessage(
   caught: unknown,
@@ -804,21 +808,13 @@ const [
       sx={{
         width:
           '100%',
-        maxWidth:
-          1600,
+        maxWidth: 1800,
         mx:
           'auto',
-        px: {
-          xs:
-            2,
-          md:
-            3,
-        },
-        py:
-          3,
+        px: 0, py: 0,
       }}
     >
-      <Stack spacing={2.5}>
+      <Stack spacing={1.5}>
         <Stack
           direction={{
             xs:
@@ -838,7 +834,7 @@ const [
               'space-between',
           }}
         >
-          <Breadcrumbs>
+          <Breadcrumbs sx={{ flexShrink: 0, maxWidth: { md: 250 }, fontSize: '.875rem', '& .MuiTypography-root': { fontSize: '.875rem' } }}>
             <Link
               component="button"
               underline="hover"
@@ -869,6 +865,8 @@ const [
             sx={{
               flexWrap:
                 'wrap',
+              gap: .75,
+              '& .MuiButton-root': { px: 1.25, minHeight: 36, whiteSpace: 'nowrap', fontSize: '.8125rem' },
             }}
           >
             {artifact &&
@@ -1124,6 +1122,7 @@ const [
         {artifact && detail && (
           <>
             <ArtifactDetailWorkspaceHeaderPanel
+              onNavigateTab={selectTab}
               artifact={
                 artifact
               }
@@ -1361,86 +1360,9 @@ const [
               </Stack>
             )}
 
-            {activeTab ===
-              'automation' &&
-              artifact.collectionMethod ===
-                'Automatic' && (
-              <Card variant="outlined">
-                <CardContent>
-                  <Stack spacing={2}>
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        fontWeight:
-                          800,
-                      }}
-                    >
-                      Automation
-                    </Typography>
-
-                    <Typography
-                      variant="body2"
-                      color="text.secondary"
-                    >
-                      Automation configuration for this Organization Artifact. Collection execution remains outside the generic Artifact workspace.
-                    </Typography>
-
-                    <Box
-                      sx={{
-                        display:
-                          'grid',
-                        gridTemplateColumns: {
-                          xs:
-                            '1fr',
-                          md:
-                            'repeat(3,minmax(0,1fr))',
-                        },
-                        gap:
-                          2,
-                      }}
-                    >
-                      <MetadataItem
-                        label="Recipe Binding"
-                        value={
-                          detail.configuration
-                            ?.artimationVersionId
-                            ? 'Configured'
-                            : 'Not configured'
-                        }
-                      />
-
-                      <MetadataItem
-                        label="Integration Connection"
-                        value={
-                          detail.configuration
-                            ?.integrationConnectionId
-                            ? 'Configured'
-                            : 'Not configured'
-                        }
-                      />
-
-                      <MetadataItem
-                        label="Schedule"
-                        value={
-                          detail.configuration
-                            ?.scheduleExpression
-                            ? 'Configured'
-                            : 'Not configured'
-                        }
-                      />
-                    </Box>
-
-                    <Alert
-                      severity="info"
-                      variant="outlined"
-                    >
-                      Connector credentials, immutable recipe/version selection, ordered collection steps, processing, validation, retry policy, and execution behavior remain governed by the dedicated Automation configuration workflow.
-                    </Alert>
-                  </Stack>
-                </CardContent>
-              </Card>
+            {activeTab === 'automation' && artifact.collectionMethod === 'Automatic' && (
+              <Suspense fallback={<Stack role="status" direction="row" spacing={2}><CircularProgress size={24} />Loading Artifact Automation</Stack>}><ArtifactAutomationExperience detail={detail} /></Suspense>
             )}
-
             {activeTab ===
               'history' && (
               <ArtifactHumanReadableHistoryWorkspace

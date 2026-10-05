@@ -1,3 +1,4 @@
+import { assertArtimationAccessibility } from './accessibility'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -40,7 +41,7 @@ beforeEach(() => {
   api.plan.mockImplementation(async (_target, recipeId, token, mode, nodeId) => ({ recipeId, draftConcurrencyToken: token, draftFingerprint: 'draft', scope: { mode, nodeId, nodeIds: nodeId ? [nodeId] : ['root', 'a', 'b'], fingerprint: 'scope' } }))
   api.runs.mockResolvedValue([]); api.queue.mockResolvedValue({ id: 'run', state: 'Queued' }); api.cancel.mockResolvedValue({})
 })
-afterEach(async () => { await act(async () => root?.unmount()); host?.remove(); root = null; host = null; vi.resetAllMocks() })
+afterEach(async () => { try { if (host) await assertArtimationAccessibility(host) } finally { await act(async () => root?.unmount()); host?.remove(); root = null; host = null; vi.resetAllMocks() } })
 it('prepares all five saved scope modes and submits only exact selected Connection and saved token', async () => {
   await render(); await selectConnection()
   for (const [mode, label] of [['Step', 'Test Step'], ['Branch', 'Test Branch'], ['From', 'Run From Here'], ['Through', 'Run Through Here'], ['Run', 'Test Run']]) {

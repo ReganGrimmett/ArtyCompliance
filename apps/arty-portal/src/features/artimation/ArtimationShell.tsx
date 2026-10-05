@@ -20,11 +20,10 @@ export default function ArtimationShell() {
   if (!canEnterArtimation(context.permissions)) return <Navigate replace to="/access-denied" />
   const overview = canReadArtimationOverview(context.permissions)
   const entries = [
-    ...(overview ? [{ label: 'Overview', path: artimationRoot }, { label: 'Artifact automations', path: `${artimationRoot}/automations` }] : []),
-    ...(canEditAutomation(context) ? [{ label: 'Automation drafts', path: `${artimationRoot}/automations/drafts` }] : []),
-    ...(canAuthorArtimation(context, P.artimationAutomationView) ? [{ label: 'Recipes', path: `${artimationRoot}/recipes` }] : []),
+    ...(overview ? [{ label: 'Overview', path: artimationRoot }, { label: 'Automations', path: `${artimationRoot}/automations` }] : []),
     ...(canAuthorArtimation(context, P.artimationScriptView) ? [{ label: 'Script Library', path: `${artimationRoot}/scripts` }] : []),
     ...(context.permissions.includes(P.artimationConnectionView) ? [{ label: 'Connections', path: `${artimationRoot}/connections` }] : []),
+    ...(context.permissions.includes(P.artimationAuditView) ? [{ label: 'Audit Log', path: `${artimationRoot}/audit` }] : []),
     ...(context.permissions.includes(P.artimationRunsView) ? [{ label: 'Runs', path: `${artimationRoot}/runs` }] : []),
     ...(context.permissions.includes(P.artimationAutomationView) ? [{ label: 'Schedules', path: `${artimationRoot}/schedules` }] : []),
     ...(canAuthorArtimation(context, P.artimationRunnerAdmin) ? [{ label: 'Runners', path: `${artimationRoot}/runners` }] : []),

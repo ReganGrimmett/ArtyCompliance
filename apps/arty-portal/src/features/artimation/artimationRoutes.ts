@@ -1,0 +1,25 @@
+import type { RouteObject } from 'react-router-dom'
+
+export const artimationRoutes: RouteObject[] = [
+  { index: true, lazy: async () => ({ Component: (await import('./ArtimationWorkspacePage')).default }) },
+  { path: 'automations', lazy: async () => ({ Component: (await import('./ArtimationAutomationWorkspacePage')).default }) },
+  { path: 'automations/drafts', lazy: async () => ({ Component: (await import('./ArtifactAuthoringRedirect')).default }) },
+  { path: 'automations/drafts/new', lazy: async () => ({ Component: (await import('./ArtifactAuthoringRedirect')).default }) },
+  { path: 'automations/drafts/:definitionId', lazy: async () => ({ Component: (await import('./ArtifactAuthoringRedirect')).default }) },
+  { path: 'automations/:definitionId/versions/:versionId', lazy: async () => ({ Component: (await import('./ArtimationAutomationDetail')).default }) },
+  { path: 'recipes', lazy: async () => ({ Component: (await import('./ArtifactAuthoringRedirect')).default }) },
+  { path: 'recipes/:recipeId', lazy: async () => ({ Component: (await import('./ArtifactAuthoringRedirect')).default }) },
+  { path: 'recipes/:recipeId/recording', lazy: async () => ({ Component: (await import('./ArtifactAuthoringRedirect')).default }) },
+  { path: 'runners', lazy: async () => ({ Component: (await import('./ArtimationOperationsPage')).default }) },
+  { path: 'settings', lazy: async () => ({ Component: (await import('./ArtimationOperationsPage')).ArtimationSettingsPage }) },
+  { path: 'schedules', lazy: async () => ({ Component: (await import('./ArtimationSchedulesPage')).default }) },
+  { path: 'schedules/new', lazy: async () => ({ Component: (await import('./ArtimationSchedulesPage')).ArtimationScheduleDetailPage }) },
+  { path: 'schedules/:scheduleId', lazy: async () => ({ Component: (await import('./ArtimationSchedulesPage')).ArtimationScheduleDetailPage }) },
+  { path: 'audit', lazy: async () => ({ Component: (await import('./ArtimationAuditPage')).default }) },
+  { path: 'runs', lazy: async () => ({ Component: (await import('./ArtimationRunsPage')).default }) },
+  { path: 'runs/:runId', lazy: async () => ({ Component: (await import('./ArtimationRunsPage')).ArtimationRunDetailPage }) },
+  { path: 'connections', lazy: async () => ({ Component: (await import('./ArtimationConnectionsPage')).default }) },
+  { path: 'connections/:connectionId', lazy: async () => ({ Component: (await import('./ArtimationConnectionsPage')).ArtimationConnectionDetailPage }) },
+  { path: 'scripts', lazy: async () => ({ Component: (await import('./ArtimationScriptLibrary')).default }) },
+  { path: 'scripts/:scriptId', lazy: async () => ({ Component: (await import('./ArtimationScriptDetail')).default }) },
+]

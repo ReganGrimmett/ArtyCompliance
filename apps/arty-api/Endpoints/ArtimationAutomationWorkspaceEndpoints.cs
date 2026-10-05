@@ -27,7 +27,7 @@ public static class ArtimationAutomationWorkspaceEndpoints
         group.MapGet("/drafts",DraftsAsync).RequirePermission(P.Automation.Edit).RequirePermission(ArtifactDefinitionPermissions.Manage);
         group.MapGet("/{definitionId:guid}/draft",GetDraftAsync).RequirePermission(P.Automation.Edit).RequirePermission(ArtifactDefinitionPermissions.Manage);
         // Separate from the retired legacy Name/Trigger/Runner creation contract.
-        group.MapPost("/drafts",CreateAsync).RequirePermission(P.Automation.Edit).RequirePermission(ArtifactDefinitionPermissions.Manage);
+        group.MapPost("/drafts", () => Results.Problem(statusCode:409, title:"artimation.automation.artifact_context_required", detail:"Create an Artifact automation from an existing Artifact Automation tab.")).RequirePermission(P.Automation.Edit).RequirePermission(ArtifactDefinitionPermissions.Manage);
         group.MapPut("/{definitionId:guid}/draft",SaveAsync).RequirePermission(P.Automation.Edit).RequirePermission(ArtifactDefinitionPermissions.Manage);
         group.MapPost("/{definitionId:guid}/publish",PublishAsync).RequirePermission(P.Automation.Publish)
             .RequirePermission(ArtifactDefinitionPermissions.Manage).RequirePermission(ArtifactDefinitionPermissions.Publish);

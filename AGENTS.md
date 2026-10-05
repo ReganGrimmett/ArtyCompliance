@@ -655,3 +655,15 @@ roadmap batches
 Continue through Step 241M.
 
 Do not begin Step 242.
+
+## Authoritative Artifact Automation GUI and user confirmation gate
+
+Follow docs/artimation/ARTIFACT_AUTOMATION_GUI_CONTRACT.md for the current J/K/L reconciliation. The existing Artifact Workspace Automation tab is the primary authoring context. An existing authorized Artifact is required before creating or associating its automation. Preserve the canonical Artimation lifecycle, immutable versions and Actor/Target boundaries; do not create a second automation model or competing global Recipe Designer. Governed Scripts remain independently reusable.
+
+Compliance Operations Artimation is the global operational/admin view. Its Artifact automation inventories and edit actions must return to the originating Artifact Automation tab. Include authorized Overview, Automations, Schedules, Runs/live Run Detail, Audit Log, Runners, Settings and Script Library surfaces.
+
+The six approved Artifact Automation mockups are the visual acceptance contract. Match their hierarchy, panels, workflow, control placement, tables, spacing and responsive behavior as closely as technically possible. All statuses, counts, schedules, runs and evidence results must be server backed. A presentation checkpoint never supplies runtime or tenant authority.
+
+After completing the GUI implementation, perform dedicated real API/PostgreSQL/Vite/Playwright acceptance, including Artifact context, persistence, authorized execution and evidence, global operational links, permission/stale-context boundaries, console/network, accessibility, responsive layouts and screenshot comparison with the approved mockups. Component tests alone do not satisfy this gate.
+
+After implementation and automated real GUI acceptance pass, STOP and report results, relevant routes, screenshots, discrepancies and Git commit/push state. State exactly: GUI ACCEPTANCE READY FOR USER CONFIRMATION. Wait for explicit user confirmation that the GUI looks correct before resuming Step 241M or other remaining roadmap work. This user-directed confirmation gate overrides automatic continuation at that boundary. Do not begin Step 242.

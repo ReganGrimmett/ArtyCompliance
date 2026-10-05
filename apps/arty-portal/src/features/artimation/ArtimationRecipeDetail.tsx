@@ -1,3 +1,4 @@
+import ArtifactRecipeWizard, { type ArtifactRecipeContext } from './ArtifactRecipeWizard'
 import ArtimationRecipeTestControls from './ArtimationRecipeTestControls'
 import { useRecipeAutosave } from './useRecipeAutosave'
 import ArtimationWorkflowDesigner from './ArtimationWorkflowDesigner'
@@ -20,18 +21,18 @@ function Detail({ id }: { id: string }) {
   const loader = useCallback((target: string, signal: AbortSignal) => readRecipeDetail(target, id, signal), [id])
   const read = useArtimationRead(loader, true, id)
   return <Stack spacing={2}><Button component={Link} to={`${artimationRoot}/recipes`} sx={{ alignSelf: 'flex-start' }}>Back to Recipes</Button>
-    <AuthoringReadState {...read} />{read.data && <Editor key={read.data.recipe.state.concurrencyToken} detail={read.data} reload={read.reload} />}</Stack>
+    <AuthoringReadState {...read} />{read.data && <ArtimationRecipeEditor key={read.data.recipe.state.concurrencyToken} detail={read.data} reload={read.reload} />}</Stack>
 }
-function Editor({ detail, reload }: { detail: RecipeDetail; reload: () => void }) {
+export function ArtimationRecipeEditor({ detail, reload, artifactContext }: { detail: RecipeDetail; reload: () => void; artifactContext?: ArtifactRecipeContext }) {
   const session = useArtySession(); const state = detail.recipe.state
-  const [draft, setDraft] = useState<RecipeDraft>(detail.draft ?? { name: detail.recipe.name, description: null, schemaVersion: 2,
+  const [draft, setDraft] = useState<RecipeDraft>(detail.draft ?? { name: artifactContext?.detail.artifact.name ?? detail.recipe.name, description: null, schemaVersion: 2,
     runnerType: 'Web', serviceType: '', recipeJson: '', supportedCloudEnvironments: [], destinationHosts: [] })
   const [graphInputsValid, setGraphInputsValid] = useState(true)
   const [valid, setValid] = useState(false); const [notice, setNotice] = useState<string | null>(null)
   const [historySkip, setHistorySkip] = useState(0)
   const mutation = useAuthoringMutation()
   const historyLoader = useCallback((target: string, signal: AbortSignal) => readRecipeVersions(target, state.id, signal, historySkip), [state.id, historySkip])
-  const history = useArtimationRead(historyLoader, true, JSON.stringify([state.id, historySkip]))
+  const history = useArtimationRead(historyLoader, !artifactContext, JSON.stringify([state.id, historySkip]))
   const editable = state.status !== 'Retired' && canAuthorArtimation(session.context, P.artimationAutomationEdit)
   const autosave = useRecipeAutosave(session.context!.targetOrganizationId, state.id, state.concurrencyToken, detail.draft, draft, editable && !mutation.busy)
   const change = <K extends keyof RecipeDraft>(field: K, value: RecipeDraft[K]) => { setDraft(current => ({ ...current, [field]: value })); setValid(false); setNotice(null) }
@@ -39,6 +40,15 @@ function Editor({ detail, reload }: { detail: RecipeDetail; reload: () => void }
     await authoringWrite(session.context!.targetOrganizationId, 'recipes', state.id, action, body, signal, method)
     if (!signal.aborted) reload()
   })
+  const validate = () => void mutation.run(async signal => {
+    if (!autosave.saved || autosave.saving || !graphInputsValid || !canAuthorArtimation(session.context, P.artimationValidationManage)) return
+    const result = await authoringWrite<{ valid: boolean }>(session.context!.targetOrganizationId, 'recipes', state.id, 'validate', { expectedConcurrencyToken: autosave.token, draft }, signal)
+    if (!signal.aborted) { setValid(result.valid); setNotice(result.valid ? 'The current draft passed server validation.' : 'The current draft did not pass server validation.') }
+  })
+  if (artifactContext) return <ArtifactRecipeWizard context={artifactContext} detail={detail} draft={draft} editable={editable} busy={mutation.busy}
+    change={change} setGraphInputsValid={setGraphInputsValid} token={autosave.token} saved={autosave.saved} saving={autosave.saving} valid={valid} graphValid={graphInputsValid}
+    error={autosave.error ?? mutation.message} notice={notice} save={autosave.flush} validate={validate} reload={reload}
+    publish={() => { if (valid && autosave.saved && !autosave.saving && graphInputsValid && canAuthorArtimation(session.context, P.artimationAutomationPublish)) write('publish', { expectedConcurrencyToken: autosave.token }) }} />
   return <Stack spacing={3}>
     <Stack><Typography variant="h6">{detail.recipe.name}</Typography><Typography color="text.secondary">{state.key} · {state.status}</Typography></Stack>
     <Stack spacing={2}><TextField label="Recipe name" value={draft.name} disabled={!editable || mutation.busy} onChange={event => change('name', event.target.value)} />

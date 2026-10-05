@@ -12,3 +12,10 @@ export async function readOperationalSettings(target: string, signal: AbortSigna
   if (data.targetOrganizationId !== target || !Array.isArray(data.actions)) throw new Error('Unexpected operational Settings scope.')
   return data
 }
+export type WorkspaceAudit = { id: string; kind: string; eventType: string; objectId: string | null; versionId: string | null; assessmentId: string | null; userId: string | null; actorOrganizationId: string | null; occurredAtUtc: string }
+export async function readWorkspaceAudit(target: string, signal: AbortSignal, skip = 0, kind = '') {
+  const { data } = await apiClient.get<ArtimationPage<WorkspaceAudit>>(`/api/organizations/${encodeURIComponent(target)}/artimation/audit`,
+    { signal, params: { skip, take: 25, kind: kind || undefined } })
+  if (!Array.isArray(data.items) || !Number.isInteger(data.totalCount) || data.items.some(item => !item.id || !item.eventType)) throw new Error('Unexpected Audit inventory.')
+  return data
+}
