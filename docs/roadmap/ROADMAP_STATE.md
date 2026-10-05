@@ -77,6 +77,21 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After GUI acceptance passes, stop for explicit user confirmation before resuming M. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Artifact Wizard Fidelity Batch — 5 October 2026
+
+Step241K/J — contextual Details, Builder/Inspector, Validation and Review fidelity — VALIDATED AND PUSHED. J/K/L remain REOPENED. Full six-state and protected real lifecycle/execution/evidence acceptance remain unfinished; M remains held at the mandatory user GUI confirmation gate.
+
+Branch: feature/tenant-foundation
+Functional commit: fa79d0388c1650f2c713347e1ed145656f920ff0 (exact origin identity verified).
+Working tree: prior M dependency/security/acceptance, breadcrumb and unrelated browser repairs remain preserved outside this batch.
+
+The Artifact workspace and wizard use denser, responsive approved panel hierarchy, a compact action palette, disclosed advanced graph/test inputs and explicit canonical Save Step. Save Step checkpoints the latest typed graph through the existing server save path and denies incomplete JSON/read-only edits. Review lists actual workflow steps, server-scoped immutable-origin Schedules and persisted Recipe test receipts; legacy Artifact schedule text no longer supplies its runtime summary. Organization changes suppress old receipts. An unvalidated Validation step never receives a completed checkmark. Canonical immutable binding publication opens in a focused activation review dialog; publishing a binding does not imply active collection or accepted evidence. No backend/model/migration change.
+
+Validation:12/12 affected client contracts;34 distinct Chromium cases established across wizard10, Artifact context8, graph designer5, Recipe test6 and publication5; final types, affected lint, production portal build and git diff --check passed. Narrow disabled/selected contrast, render-state and test-only menu-transition repairs reran failed/directly affected checks. No full API/Application regression was started. Existing main bundle2,454.09kB and shared Run Detail import advisories remain release observations.
+
+Actual signed-in API/PostgreSQL/Vite/Chromium acceptance covers Details, selected Builder inspector, Validation and Review at1366/1920/2560/1024/390 widths: no horizontal overflow, WCAG violations or settled console/network failures. The changed compact Review was rechecked at all five widths; its immutable binding dialog also has zero detected WCAG violations. Actual empty test/Schedule states remain honest and the current identity cannot queue a test without Connection viewing permission. Screenshots: local ignored .arty-work/step241K-wizard-<details|builder|validation|review>-<width>-live.png, corresponding comparison-live.png files and step241K-wizard-activation-dialog-live.png. These inspected states do not establish authorized execution or live Active/evidence acceptance.
+
+Exact next objective: reconcile global operational Overview/inventory summaries and canonical Artifact deep links, then complete real protected lifecycle/execution/evidence and six-state GUI acceptance. Explicit localhost Connection/Script acceptance-access authorization remains pending; no IAM or identity-provider mutation was made. After all automated real GUI acceptance passes, STOP for explicit user confirmation before M. Do not begin Step242.
 ## Latest Authoritative Artifact Dashboard Batch — 5 October 2026
 
 Step241K/L — approved published/active dashboard hierarchy and exact scoped runtime summaries — VALIDATED AND PUSHED. J/K/L remain REOPENED; six-state visual and privileged real execution/evidence acceptance remain unfinished. M is held at the mandatory user GUI confirmation gate.
