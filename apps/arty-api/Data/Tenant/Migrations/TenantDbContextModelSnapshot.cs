@@ -9600,6 +9600,90 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.ToTable("artimation_recipe_reference_image_bindings", (string)null);
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRecipeTestClaim", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ApplicationVersion")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("AttemptId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BuildSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("LeaseToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("OriginalLeaseExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ProtocolVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RunnerInstanceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetMachineId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TestRunId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("WorkloadBindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("WorkloadIdentityFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TestRunId")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("TestRunId", "TargetOrganizationId");
+
+                    b.ToTable("artimation_recipe_test_claims", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_recipe_test_claim_deadline", "\"OriginalLeaseExpiresAtUtc\" > \"CreatedAtUtc\" AND \"OriginalLeaseExpiresAtUtc\" <= \"CreatedAtUtc\" + interval '90 seconds'");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRecipeTestInvocation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -9613,6 +9697,9 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.Property<int>("ActionVersion")
                         .HasColumnType("integer");
+
+                    b.Property<Guid?>("AdmissionToken")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid>("AttemptId")
                         .HasColumnType("uuid");
@@ -19841,6 +19928,16 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationVersion", null)
                         .WithMany()
                         .HasForeignKey("RecipeVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRecipeTestClaim", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationRecipeTestRun", null)
+                        .WithMany()
+                        .HasForeignKey("TestRunId", "TargetOrganizationId")
+                        .HasPrincipalKey("Id", "TargetOrganizationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

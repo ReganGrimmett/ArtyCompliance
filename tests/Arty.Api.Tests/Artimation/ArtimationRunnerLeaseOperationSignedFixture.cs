@@ -38,7 +38,7 @@ public sealed class ArtimationRunnerSignedProgramCollection
 /// <summary>Real Program/JWT/policy/middleware/identity/source/dispatcher/journal/workflow.
 /// Local adapters are static signed OIDC, fresh central/tenant InMemory scopes and trusted sealed historical binding setup.
 /// Job creation and original workload claim are production; no fake human current-security context or fake source liveness.</summary>
-internal sealed class ArtimationRunnerLeaseOperationSignedFixture : IAsyncDisposable
+internal sealed partial class ArtimationRunnerLeaseOperationSignedFixture : IAsyncDisposable
 {
     internal ArtimationRunnerSignedAuthenticationFactory Authentication { get; } = new();
     internal WebApplicationFactory<Program> App { get; }

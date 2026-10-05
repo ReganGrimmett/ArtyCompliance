@@ -20,6 +20,7 @@ internal static class ArtimationRecipeTestModelConfiguration
                 table.HasCheckConstraint("CK_recipe_test_deadline","\"AdmittedNotAfterUtc\" > \"CreatedAtUtc\" AND \"AdmittedNotAfterUtc\" <= \"CreatedAtUtc\" + interval '15 minutes'");
                 table.HasCheckConstraint("CK_recipe_test_state","\"State\" IN ('Queued','Running','Succeeded','Failed','Cancelled','TimedOut','InDoubt')");
             });entity.HasKey(x=>x.Id);
+            entity.HasAlternateKey(x=>new{x.Id,x.TargetOrganizationId});
             entity.HasIndex(x=>new{x.TargetOrganizationId,x.RequestId}).IsUnique();entity.HasIndex(x=>x.ExecutionId).IsUnique();
             entity.HasIndex(x=>new{x.TargetOrganizationId,x.State,x.CreatedAtUtc});
             entity.HasOne<ArtimationRecipeTestSnapshot>().WithMany().HasForeignKey(x=>new{x.SnapshotId,x.TargetOrganizationId,x.RecipeDefinitionId})
@@ -40,8 +41,18 @@ internal static class ArtimationRecipeTestModelConfiguration
             entity.Property(x=>x.InputFingerprint).HasMaxLength(64).IsFixedLength().IsRequired();entity.Property(x=>x.State).HasMaxLength(20).IsRequired();
             entity.Property(x=>x.OutputsJson).HasColumnType("jsonb");entity.Property(x=>x.OutcomeFingerprint).HasMaxLength(64).IsFixedLength();
             entity.Property(x=>x.FailureCode).HasMaxLength(128);entity.Property(x=>x.ConcurrencyToken).IsConcurrencyToken();
-            foreach(var name in new[]{"TestRunId","AttemptId","FramePath","NodeId","ActionType","ActionVersion","InputsJson","InputFingerprint","StartedAtUtc","NotAfterUtc"})
+            foreach(var name in new[]{"TestRunId","AdmissionToken","AttemptId","FramePath","NodeId","ActionType","ActionVersion","InputsJson","InputFingerprint","StartedAtUtc","NotAfterUtc"})
                 entity.Property(name).Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
+        });
+        model.Entity<ArtimationRecipeTestClaim>(entity=>{
+            entity.ToTable("artimation_recipe_test_claims",table=>table.HasCheckConstraint("CK_recipe_test_claim_deadline","\"OriginalLeaseExpiresAtUtc\" > \"CreatedAtUtc\" AND \"OriginalLeaseExpiresAtUtc\" <= \"CreatedAtUtc\" + interval '90 seconds'"));
+            entity.HasKey(x=>x.Id);entity.HasIndex(x=>new{x.TargetOrganizationId,x.RequestId}).IsUnique();
+            entity.HasIndex(x=>x.TestRunId).IsUnique();
+            entity.HasOne<ArtimationRecipeTestRun>().WithMany().HasForeignKey(x=>new{x.TestRunId,x.TargetOrganizationId})
+                .HasPrincipalKey(x=>new{x.Id,x.TargetOrganizationId}).OnDelete(DeleteBehavior.Restrict);
+            entity.Property(x=>x.ApplicationVersion).HasMaxLength(100).IsRequired();
+            foreach(var name in new[]{"RequestFingerprint","WorkloadIdentityFingerprint","BuildSha256","Fingerprint"})entity.Property(name).HasMaxLength(64).IsFixedLength().IsRequired();
+            foreach(var property in entity.Metadata.GetProperties())property.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
         });
     }
 }

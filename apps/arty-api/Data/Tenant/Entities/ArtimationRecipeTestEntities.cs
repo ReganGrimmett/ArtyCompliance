@@ -42,6 +42,7 @@ public sealed class ArtimationRecipeTestInvocation
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid TestRunId { get; set; }
+    public Guid? AdmissionToken { get; set; }
     public Guid AttemptId { get; set; }
     public string FramePath { get; set; } = string.Empty;
     public string NodeId { get; set; } = string.Empty;

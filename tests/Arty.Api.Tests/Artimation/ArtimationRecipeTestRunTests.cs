@@ -126,7 +126,8 @@ public sealed class ArtimationRecipeTestRunTests
     {
         await using var f=await ArtimationRecorderTenantServiceTests.Fixture.CreateAsync();var request=await Request(f);
         var state=await Service(f).QueueAsync(f.Actor.TargetOrganizationId,f.Definition.Id,request,Context(f));
-        f.Db.Add(new ArtimationRecipeTestInvocation{TestRunId=state.Id,AttemptId=Guid.NewGuid(),FramePath="root/a",NodeId="a",ActionType="browser.wait",ActionVersion=1,InputsJson="{}",InputFingerprint=ArtimationInvocationRules.Hash("{}"),StartedAtUtc=f.Clock.Now,NotAfterUtc=f.Clock.Now.AddSeconds(60)});
+        var invocation=new ArtimationRecipeTestInvocation{TestRunId=state.Id,AttemptId=Guid.NewGuid(),FramePath="root/a",NodeId="a",ActionType="browser.wait",ActionVersion=1,InputsJson="{}",InputFingerprint=ArtimationInvocationRules.Hash("{}"),StartedAtUtc=f.Clock.Now,NotAfterUtc=f.Clock.Now.AddSeconds(60)};
+        invocation.AdmissionToken=invocation.ConcurrencyToken;f.Db.Add(invocation);
         await Assert.ThrowsAsync<InvalidOperationException>(()=>f.Db.SaveChangesAsync());
         await using var restart=f.Open();Assert.Empty(await restart.Set<ArtimationRecipeTestInvocation>().ToArrayAsync());
     }
