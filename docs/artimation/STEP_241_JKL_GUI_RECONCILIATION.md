@@ -2,7 +2,41 @@
 
 Status: IN PROGRESS. J/K/L completion claims are reopened pending authenticated production GUI acceptance. Step 241M completion is held behind this gate.
 
-Authority: STEP_241_ARTIMATION.md, current source and HEAD 080d294, real API at localhost:5128, real Vite at localhost:5173, and installed Playwright Chromium. No transport, session, or workspace data mocks are used in the live inspection.
+Authority: STEP_241_ARTIMATION.md, current source and the verified checkpoints below (initial inspection HEAD 080d294), real API at localhost:5128, real Vite at localhost:5173, and installed Playwright Chromium. No transport, session, or workspace data mocks are used in the live inspection.
+
+## Current verified reconciliation — 5 October 2026
+
+This section supersedes the historical initial classifications below. Artifact-first GUI contract governs scope. Current verified functional checkpoint: f01197dbd6028dd8281b5b9c7f3b5874c1f6fcbd, pushed on feature/tenant-foundation. J/K/L remain REOPENED; no complete real execution or GUI completion claim.
+
+| Requirement | Current classification | Actual production GUI evidence / remaining acceptance |
+|---|---|---|
+| Canonical workspace/internal navigation | IMPLEMENTED AND VISIBLY ACCESSIBLE | Real signed-in Compliance Operations Artimation and authorized global tabs |
+| Global Overview | IMPLEMENTED AND VISIBLY ACCESSIBLE | Actual counts, run-health summaries, persisted upcoming collection, freshness and runner observations; five widths/WCAG clean |
+| Global Automations inventory | IMPLEMENTED AND VISIBLY ACCESSIBLE | Actual immutable published Recipe v1, Artifact/Target, honest empty Schedule/run/evidence and canonical Artifact link; five widths/WCAG clean |
+| Artifact Automation primary context | IMPLEMENTED AND VISIBLY ACCESSIBLE | Existing Artifact Automation tab contains contextual dashboard, canonical configuration and four-step wizard; no competing global designer |
+| Details, Builder, Validation, Review | IMPLEMENTED AND VISIBLY ACCESSIBLE | All four actual signed-in states and selected Step Inspector inspected at five widths; persisted Recipe and scoped receipts |
+| Drag/drop Recipe Designer / Advanced Editor | PARTIAL | Production contextual canvas/editor and affected graph cases established; full final signed-in interaction/keyboard gate still open |
+| Step Inspector / Save Step | IMPLEMENTED AND VISIBLY ACCESSIBLE | Actual selected persisted action, compact settings/advanced disclosure, canonical Save Step, negative incomplete JSON guard and five widths |
+| Visual Recorder / reference images | PARTIAL | Contextual implementation and affected recording/storage tests retained; final actual authorized capture/image workflow still open |
+| Autosave/recovery | PARTIAL | Canonical server checkpoint and recovery validation retained; complete dedicated final Artifact lifecycle gate still open |
+| Governed Script Library / Script selection | PARTIAL | Real library inventory accessible and governed picker implemented; real lifecycle/selection gate needs explicit local Script permissions |
+| Test Step / Test Branch / Run From Here / Run Through Here / Test Run | PARTIAL | Canonical contextual test modes retained and targeted Chromium validated; real receipt/execution outcomes require Connection access and authorized runner |
+| Validate / Publish / activation review | PARTIAL | Actual focused immutable binding dialog, current saved draft, published v1 and honest validation state inspected; complete real lifecycle gate still open |
+| Automation Active / Run Now / evidence-version result | PARTIAL | Persisted dashboard/status/evidence and immutable-origin APIs validated; actual Target has no runs/Schedules/runners, so active collection/evidence cannot be claimed |
+| Connections | IMPLEMENTED BUT NOT WIRED/ACCESSIBLE | Real identity lacks Connection viewing/lifecycle permissions; permission guard is observed; explicit local test-access decision pending |
+| Schedules | PARTIAL | Actual authorized empty inventory and contextual scoped controls; PostgreSQL current cursor/pause accepted; real lifecycle requires Connection/runner prerequisites |
+| Runs / live Run Detail / retry / re-run / cancel | PARTIAL | Actual empty Runs and automatic live detail implementation/affected acceptance; actual active/settled execution gate still open |
+| Audit Log | PARTIAL | Canonical global operational read implementation retained; final real configuration/publication/execution provenance acceptance still open |
+| Runners | PARTIAL | Actual empty enrolled inventory and observations accessible; enrolled workload/heartbeat/capacity and execution gate need authorized nonproduction runner |
+| Settings | IMPLEMENTED AND VISIBLY ACCESSIBLE | Actual operational policies/catalog visible; existing granular guards retained |
+| Permission-aware behavior | PARTIAL | Real denied Connection/Script actions, direct runner-admin guard, negative API/Chromium cases; full authorized protected workflow gate open |
+| Organization-switch stale-state protection | PARTIAL | Abort/suppression tested across inventory and shell; dedicated real two-workspace final gate open |
+| Responsive layout / accessibility | PARTIAL | Artifact dashboard/wizard and global inventory/Overview five widths and focused WCAG accepted; complete remaining operational final gate open |
+| Loading/error/empty states | PARTIAL | Actual empty/missing states and recoverable component outages accepted; final full real portal gate open |
+
+Confirmed local acceptance prerequisites: current signed-in identity lacks Connection viewing/lifecycle and Script lifecycle permissions, and the actual Target has zero enrolled runners. Do not assign IAM or create credentials without required explicit authorization. No external runner execution, tenant evidence, protected mutation or fake success is substituted.
+
+Ignored actual screenshots: .arty-work/step241K-wizard-<details|builder|validation|review>-<width>-live.png; step241K-wizard-activation-dialog-live.png; step241K-global-inventory-<width>-live.png; step241K-global-overview-<width>-live.png and corresponding comparison-live.png files. Full GUI acceptance and mandatory user GUI confirmation have not passed.
 
 ## Findings and repairs
 

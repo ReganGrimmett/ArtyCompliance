@@ -77,6 +77,22 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After GUI acceptance passes, stop for explicit user confirmation before resuming M. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Global Operational Overview Batch — 5 October 2026
+
+Step241J/K/L — persisted global operational Overview — VALIDATED AND PUSHED. J/K/L remain REOPENED. M remains held behind real GUI acceptance and explicit user GUI confirmation.
+
+Branch: feature/tenant-foundation
+Functional commit: f01197dbd6028dd8281b5b9c7f3b5874c1f6fcbd (exact origin identity verified).
+Working tree: unrelated prior M dependencies/security, routing/breadcrumb and browser/reference-image repairs remain preserved.
+
+Overview includes permission-filtered failed/timed-out and genuinely active retry counts, current active Schedule count and earliest persisted initialized cursor, bounded exact authorized evidence freshness/storage preview, and direct administrator-only runner enrollment/heartbeat/build/protocol/capacity observations. Job aggregates require exact Target, binding Target and execution identity; Assessment counts retain Assessment scope. Active summaries refresh nonoverlapping actual server reads. Independent preview outages retain verified Overview and offer recovery. Canonical Artifact/evidence/Schedule/global links preserve authoring context. Empty metrics never claim successful, healthy, active or accepted collection. No model/migration change.
+
+Validation:79/79 related API (three new Overview security cases);3/3 explicitly enabled actual PostgreSQL Overview/Schedule/freshness acceptance and drift assertion;14/14 affected client;16 distinct Chromium Overview/shell/inventory cases established after two narrow request-spy assertion repairs. Types, affected lint, production build and git diff --check passed. Prior shell accessibility work is now included in this validated shell batch. No full API/Application regression. Existing main bundle2,447.12kB and shared Run Detail import advisory remain release observations.
+
+Actual signed-in API/PostgreSQL/Vite/Chromium Overview passed1366/1920/2560/1024/390 widths, zero page overflow/WCAG violations and clean settled console/network. Reload shell access cancellations were verified ERR_ABORTED. Actual Target has one published binding, zero runs/Schedules/enrolled runners and one missing-evidence Artifact; no fake runtime or collection was introduced. Screenshots: ignored .arty-work/step241K-global-overview-<width>-live.png and step241K-global-overview-comparison-live.png.
+
+Exact next objective: finish remaining Artifact designer/operational real acceptance and reconcile all contract classifications. Protected Connection/Script lifecycle needs pending explicit local test-access authorization; actual runner execution requires an authorized nonproduction enrolled runner. Real live execution/evidence and protected mutations remain unproven. Stop for explicit GUI confirmation only after complete real GUI acceptance; do not resume M or begin Step242.
+
 ## Latest Artifact Operational Inventory Batch — 5 October 2026
 
 Step241K/J/L — canonical global Artifact automation summaries — VALIDATED AND PUSHED. J/K/L remain REOPENED; M remains held at the mandatory user GUI confirmation gate.
