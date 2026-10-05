@@ -65,6 +65,20 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 5 October 2026
 
+Step241K — saved Recipe test controls and Connection selection GUI — VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: 1da59a5d757dc5687edfd22f2111a9f3bcc90f7f (exact origin HEAD verified).
+Working tree: clean after functional push; this checkpoint records the batch.
+
+Saved Step/Branch/From/Through/Run planning and immutable queued tests use exact server draft tokens and selected Connection versions. Recent persisted states, cancellation, failure codes and completion receipts are displayed without treating queued admission as success. Unknown queue delivery reuses the original request ID. Draft changes invalidate prepared scope; owner changes abort pending work and suppress late receipts. Shared searchable/paged active Connection and immutable version selection replaces manual Script test IDs and requires granular Connection view permission. Server authority remains decisive.
+
+Validation: portal unit12/12 and affected Recipe/Script authoring Chromium13/13 passed. The single closing-menu test failure was repaired and rerun first; final affected browser run has a clean console. TypeScript, changed-surface lint and production build pass; existing bundle/import advisories remain. No backend/model changes or migrations; trusted authenticated native host, authority and PostgreSQL results retained. No full API/Application regression started.
+
+Exact next objective: Step241K live Playwright Visual Recorder transport and its owner/session boundaries, followed by the affected K completion gate. Step241K remains IN PROGRESS. Continue K-M; do not begin Step242.
+
+## Prior Validated Batch — 5 October 2026
+
 Step241K — native Recipe authoring-test execution and restart settlement — VALIDATED AND PUSHED.
 
 Branch: feature/tenant-foundation
