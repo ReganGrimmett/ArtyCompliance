@@ -77,6 +77,22 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After the complete Conditional Access MFA / Assessment Collection side-quest acceptance passes, checkpoint and resume the exact unfinished Step 241 objective without a separate confirmation stop. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Governed Microsoft Browser Integration — 5 October 2026
+
+Step241K/F/J/L side quest — directory admission, native authentication binding and honest collection status — VALIDATED AND PUSHED. J/K/L real execution acceptance and the full side quest remain open; M is not complete.
+
+Branch: feature/tenant-foundation. Functional commit: ad1219b607558632b8a55bc060912608a6805bff, verified identical to origin.
+
+Microsoft browser Connection validation/publication derives an immutable secret-free Commercial directory profile from the Target's existing enabled Entra IdP. Callers supply no directory, issuer, credentials or host authority. Owned central/tenant fences protect publication, activation and runtime admission; revoked or changed provider/Connection authority fails closed while history remains intact. Authenticated native production and scoped authoring work retain exact execution/attempt/runner/Actor/Target/Assessment/Recipe/Connection pins and parent deadlines. Interactive authentication requires explicit single-target Web host opt-in; existing profiles remain disabled by default. Frames, popups and post-navigation authentication screens cannot enter evidence/results. No IAM or IdP mutation occurs.
+
+Collection watch now identifies the exact recorded running Microsoft checkpoint, continues materialization polling through quarantine, and permits a new explicitly confirmed collection after closing a verified receipt. Uncertain requests retain their original idempotency identity. Normal Collect still requires only Artifact selection/review/confirmation; no Connection picker or runtime JSON.
+
+Validation: 74 new/affected API/native/observation checks and 311 directly related API checks passed. Six actual isolated PostgreSQL checks passed for revocation fences, owned rollback, caller-transaction preservation and operational SQL/target boundaries. Application catalog/compiler 25/25 and affected Chromium 21/21 passed; portal types, lint and production build passed. Narrow compilation, fixture and dialog-transition repairs were verified without restarting broad suites. Existing warnings remain. No model or migration changed.
+
+The real signed-in API/Vite portal created, validated and published the governed Microsoft browser Connection, retained version 1 after reload and passed five responsive widths, zero scoped accessibility violations and clean settled console/network. This is profile acceptance, not genuine Microsoft sign-in, Require MFA capture, accepted evidence or complete Assessment propagation. The approved deployed native package remains older and needs a controlled idle release update; it must not be silently overwritten or have durable selectors discarded.
+
+Exact next unfinished objective: implement and validate controlled idle native runner release update through the existing deployment GUI, preserving workload identities, authority, pending selectors and capacity safety. Then configure the exact Require MFA Recipe, complete human Microsoft authentication in the native window, and prove genuine managed evidence and Assessment/bulk acceptance. Unrelated interrupted M changes remain preserved and uncommitted. Continue the exact unfinished Step241 mission after complete side-quest acceptance; no Step242.
+
 ## Latest Native Microsoft Authentication Foundation — 5 October 2026
 
 Step241K/F side quest — bounded human authentication engine foundation — VALIDATED AND PUSHED; not yet available for production workflow publication or dispatch.
