@@ -151,7 +151,7 @@ public sealed class ArtimationRecipeWorkspaceTests
         var expected = new[] {("GET","/capabilities",P.Automation.View),("PUT","/{recipeId:guid}/draft/checkpoint",P.Automation.Edit),("GET","",P.Automation.View),("GET","/{recipeId:guid}",P.Automation.View),
             ("GET","/{recipeId:guid}/draft",P.Automation.View),("GET","/{recipeId:guid}/versions",P.Automation.View),
             ("GET","/{recipeId:guid}/versions/{versionId:guid}",P.Automation.View),("POST","",P.Automation.Edit),
-            ("PUT","/{recipeId:guid}/draft",P.Automation.Edit),("POST","/{recipeId:guid}/validate",P.Validation.Manage),
+            ("PUT","/{recipeId:guid}/draft",P.Automation.Edit),("POST","/{recipeId:guid}/validate",P.Validation.Manage),("POST","/{recipeId:guid}/test-plans",P.Validation.Test),
             ("POST","/{recipeId:guid}/publish",P.Automation.Publish),("POST","/{recipeId:guid}/retire",P.Automation.Deactivate)};
         foreach(var (method,suffix,permission) in expected)
         {

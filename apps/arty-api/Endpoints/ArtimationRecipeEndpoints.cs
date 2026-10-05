@@ -18,6 +18,8 @@ public static class ArtimationRecipeEndpoints
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     public sealed record ConcurrencyRequest(Guid ExpectedConcurrencyToken);
 
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    public sealed record TestPlanRequest(Guid ExpectedConcurrencyToken, string Mode, string? NodeId);
     public static void MapArtimationRecipeEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/organizations/{organizationId:guid}/artimation/recipes")
@@ -36,6 +38,7 @@ public static class ArtimationRecipeEndpoints
         group.MapPut("/{recipeId:guid}/draft", SaveAsync).RequirePermission(P.Automation.Edit);
         group.MapPut("/{recipeId:guid}/draft/checkpoint", CheckpointAsync).RequirePermission(P.Automation.Edit);
         group.MapPost("/{recipeId:guid}/validate", ValidateAsync).RequirePermission(P.Validation.Manage);
+        group.MapPost("/{recipeId:guid}/test-plans", TestPlanAsync).RequirePermission(P.Validation.Test);
         group.MapPost("/{recipeId:guid}/publish", PublishAsync).RequirePermission(P.Automation.Publish);
         group.MapPost("/{recipeId:guid}/retire", RetireAsync).RequirePermission(P.Automation.Deactivate);
     }
@@ -73,6 +76,11 @@ public static class ArtimationRecipeEndpoints
         CancellationToken ct) => WithServiceAsync(organizationId, P.Automation.Edit, resolver, security, protector, ct,
             (service, actor) => service.SaveAuthoringCheckpointAsync(organizationId, recipeId,
                 request.ExpectedConcurrencyToken, request.Draft, actor, ct));
+    private static Task<IResult> TestPlanAsync(Guid organizationId, Guid recipeId, TestPlanRequest request,
+        TenantDbContextResolver resolver, ICurrentSecurityContext security, IArtimationScriptContentProtector protector,
+        CancellationToken ct) => WithServiceAsync(organizationId, P.Validation.Test, resolver, security, protector, ct,
+            (service, actor) => service.PrepareWorkspaceTestPlanAsync(organizationId, recipeId,
+                request.ExpectedConcurrencyToken, request.Mode, request.NodeId, actor, ct));
     private static Task<IResult> ValidateAsync(Guid organizationId, Guid recipeId, DraftRequest request, TenantDbContextResolver resolver,
         ICurrentSecurityContext security, IArtimationScriptContentProtector protector, CancellationToken ct) =>
         WithServiceAsync(organizationId, P.Validation.Manage, resolver, security, protector, ct,
