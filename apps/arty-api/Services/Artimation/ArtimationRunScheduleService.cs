@@ -186,6 +186,8 @@ public sealed partial class ArtimationRunScheduleService(IArtimationConnectionEx
         ArtimationRunScheduleAuthority.Require(current, schedule.TargetOrganizationId, draft.Selection.AssessmentId,
             operation, ArtimationRunAdmissionService.PlanRequiresGovernedScript(plan));
         await ArtimationRunAdmissionService.RequireScheduleAssessmentAsync(db, draft.Selection.AssessmentId, artifact, recipe, cancellationToken);
+        await ArtifactArtimationOriginAuthority.RequireAsync(db, schedule.TargetOrganizationId, artifact.ArtifactDefinitionId,
+            draft.Selection.AssessmentId, cancellationToken, fence: db.Database.IsRelational());
         ArtimationJobPolicy policy;
         try { policy = ArtimationOrchestrationRules.NormalizePolicy(recipe.RunnerType, draft.Selection.MaxAttempts,
             draft.Selection.RetryBaseDelaySeconds, draft.Selection.TimeoutSeconds); }

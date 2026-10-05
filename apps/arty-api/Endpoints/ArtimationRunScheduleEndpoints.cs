@@ -49,32 +49,35 @@ public static class ArtimationRunScheduleEndpoints
                     MaximumCatchUpOccurrences = 100, MaximumConcurrentRuns = 8, MaximumMisfireGraceSeconds = 86400
                 });
             })).RequirePermission(ArtyPermissions.Artimation.Automation.View);
-        group.MapGet("", async (Guid organizationId, int? skip, int? take, string? query, string? status,
+        group.MapGet("", async (Guid organizationId, int? skip, int? take, string? query, string? status, Guid? artifactId,
             TenantDbContextResolver resolver, ICurrentSecurityContext contexts, ArtimationRunScheduleService service, CancellationToken token) =>
             await ExecuteAsync(async () =>
             {
                 var current = await RequireCurrentAsync(contexts, organizationId, token);
                 ArtimationRunScheduleAuthority.Require(current, organizationId, current.AssessmentId, "Read");
+                if (artifactId.HasValue && !current.HasPermission(ArtyPermissions.Artifact.View)) return Results.Forbid();
                 await using var db = await resolver.CreateAsync(organizationId, token);
-                return Results.Ok(await service.ListAsync(db, organizationId, current, skip ?? 0, take ?? 25, query, status, token));
+                return Results.Ok(await service.ListAsync(db, organizationId, current, skip ?? 0, take ?? 25, query, status, token, artifactId));
             })).RequirePermission(ArtyPermissions.Artimation.Automation.View);
-        group.MapGet("/{scheduleId:guid}", async (Guid organizationId, Guid scheduleId, TenantDbContextResolver resolver,
+        group.MapGet("/{scheduleId:guid}", async (Guid organizationId, Guid scheduleId, Guid? artifactId, TenantDbContextResolver resolver,
             ICurrentSecurityContext contexts, ArtimationRunScheduleService service, CancellationToken token) =>
             await ExecuteAsync(async () =>
             {
                 var current = await RequireCurrentAsync(contexts, organizationId, token);
                 ArtimationRunScheduleAuthority.Require(current, organizationId, current.AssessmentId, "Read");
+                if (artifactId.HasValue && !current.HasPermission(ArtyPermissions.Artifact.View)) return Results.Forbid();
                 await using var db = await resolver.CreateAsync(organizationId, token);
-                return Results.Ok(await service.GetAsync(db, organizationId, scheduleId, current, token));
+                return Results.Ok(await service.GetAsync(db, organizationId, scheduleId, current, token, artifactId));
             })).RequirePermission(ArtyPermissions.Artimation.Automation.View);
-        group.MapGet("/{scheduleId:guid}/versions", async (Guid organizationId, Guid scheduleId, int? skip, int? take,
+        group.MapGet("/{scheduleId:guid}/versions", async (Guid organizationId, Guid scheduleId, int? skip, int? take, Guid? artifactId,
             TenantDbContextResolver resolver, ICurrentSecurityContext contexts, ArtimationRunScheduleService service, CancellationToken token) =>
             await ExecuteAsync(async () =>
             {
                 var current = await RequireCurrentAsync(contexts, organizationId, token);
                 ArtimationRunScheduleAuthority.Require(current, organizationId, current.AssessmentId, "Read");
+                if (artifactId.HasValue && !current.HasPermission(ArtyPermissions.Artifact.View)) return Results.Forbid();
                 await using var db = await resolver.CreateAsync(organizationId, token);
-                return Results.Ok(await service.HistoryAsync(db, organizationId, scheduleId, current, skip ?? 0, take ?? 25, token));
+                return Results.Ok(await service.HistoryAsync(db, organizationId, scheduleId, current, skip ?? 0, take ?? 25, token, artifactId));
             })).RequirePermission(ArtyPermissions.Artimation.Automation.View);
         group.MapGet("/{scheduleId:guid}/versions/{versionId:guid}", async (Guid organizationId, Guid scheduleId, Guid versionId,
             TenantDbContextResolver resolver, ICurrentSecurityContext contexts, ArtimationRunScheduleService service, CancellationToken token) =>

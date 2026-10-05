@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Alert, Box, Button, Card, CardContent, Chip, CircularProgress, Divider, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Card, CardContent, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Divider, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded'
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
 import LinkRoundedIcon from '@mui/icons-material/LinkRounded'
@@ -13,6 +13,7 @@ import { Link } from 'react-router-dom'
 import { useArtySession } from '../../../../auth/ArtySessionContext'
 import { artyPermissions as P } from '../../../../auth/permissions'
 import type { OrganizationArtifactDetail } from '../../../../services/api/organizationArtifacts'
+import { readSchedules } from '../../../../services/api/artimationSchedules'
 import { readRecipeDetail, readRecipeList, readRecipeVersions } from '../../../../services/api/artimationAuthoring'
 import { createArtifactRecipe, readArtifactAutomationExperience, saveArtifactAutomationExperience, type ArtifactAutomationPublicationReceipt, type ArtifactAutomationExperience as Checkpoint } from '../../../../services/api/artifactAutomationExperience'
 import { artimationRoot, artimationSessionStamp, canAuthorArtimation } from '../../../artimation/artimationWorkspaceModel'
@@ -20,6 +21,9 @@ import { useArtimationRead } from '../../../artimation/useArtimationRead'
 import { useAuthoringMutation } from '../../../artimation/useAuthoringMutation'
 import { AuthoringReadState } from '../../../artimation/ArtimationAuthoringShared'
 import { ArtimationRecipeEditor } from '../../../artimation/ArtimationRecipeDetail'
+import { ArtifactConnectionConfiguration } from '../../../artimation/ArtimationConnectionsPage'
+import { ArtifactScheduleConfiguration } from '../../../artimation/ArtimationSchedulesPage'
+import ArtimationCollectAction from '../../../artimation/ArtimationCollectAction'
 import ArtifactAutomationRunHistory from '../../../artimation/ArtifactAutomationRunHistory'
 const artifactAutomationSteps = ['Details', 'Builder', 'Validation and Schedule', 'Review and Activate'] as const
 const panel = { borderRadius: '12px', boxShadow: 'none', minWidth: 0 }
@@ -40,7 +44,10 @@ function Experience({ detail, pendingReview = false, onReload }: { detail: Organ
   const session = useArtySession(); const artifact = detail.artifact; const target = session.context!.targetOrganizationId
   const loader = useCallback((owner: string, signal: AbortSignal) => readArtifactAutomationExperience(owner, artifact.artifactId, signal), [artifact.artifactId])
   const read = useArtimationRead(loader, true, artifact.artifactId)
+  const scheduleLoader = useCallback((owner: string, signal: AbortSignal) => readSchedules(owner, signal, 0, '', '', artifact.artifactId), [artifact.artifactId])
+  const schedules = useArtimationRead(scheduleLoader, true, artifact.artifactId)
   const [checkpoint, setCheckpoint] = useState<Checkpoint | null>(null); const [configure, setConfigure] = useState(false)
+  const [operationPanel, setOperationPanel] = useState<'connections' | 'schedules' | null>(null)
   const [guidance, setGuidance] = useState(false); const [readOnlyStep, setReadOnlyStep] = useState<number | null>(null); const mutation = useAuthoringMutation()
   const current = checkpoint ?? read.data
   const editable = !pendingReview && !artifact.isArchived && !artifact.isDeleted && canAuthorArtimation(session.context, P.artimationAutomationEdit) && session.context!.permissions.includes(P.artifactUpload)
@@ -61,8 +68,8 @@ function Experience({ detail, pendingReview = false, onReload }: { detail: Organ
         <Stack direction="row" spacing={2}><Box sx={{ bgcolor: 'action.hover', p: 1.5, color: 'primary.main', borderRadius: '8px', display: 'flex', alignItems: 'center' }}><SettingsRoundedIcon fontSize="large" /></Box><Box><Typography variant="h5" sx={{ fontWeight: 800 }}>Automation Setup</Typography><Typography color="text.secondary" variant="body2">Configure and manage automated collection for this Organization Artifact. These settings define how Artimation collects, validates, and processes its evidence.</Typography></Box></Stack>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, gap: 1.5 }}>
           <SetupCard icon={<DescriptionOutlinedIcon fontSize="large" />} title="Recipe Binding" value={detail.configuration?.artimationVersionId ? 'Configured' : 'Not configured'} description={detail.configuration?.artimationVersionId ? 'An immutable published Recipe version is bound' : current.draft.recipeId ? 'A saved Recipe draft is selected' : 'No automation recipe selected'} onClick={editable ? () => setConfigure(true) : undefined} />
-          <SetupCard icon={<LinkRoundedIcon fontSize="large" />} title="Integration Connection" value={detail.configuration?.integrationConnectionId ? 'Configured' : 'Not configured'} description={detail.configuration?.integrationConnectionId ? 'View governed Connection configuration' : 'No connector credentials configured'} onClick={editable ? () => { setConfigure(true); void persist(current.draft.recipeId, 0) } : undefined} />
-          <SetupCard icon={<CalendarMonthRoundedIcon fontSize="large" />} title="Schedule" value={detail.configuration?.scheduleExpression ? 'Configured' : 'Not configured'} description={detail.configuration?.scheduleExpression ?? 'No collection schedule defined'} onClick={editable ? () => { setConfigure(true); void persist(current.draft.recipeId, 2) } : undefined} />
+          <SetupCard icon={<LinkRoundedIcon fontSize="large" />} title="Integration Connection" value={schedules.data?.items.length ? 'Schedule binding configured' : 'Select for test or run'} description={schedules.data?.items[0] ? `Immutable Connection version ${schedules.data.items[0].version.connectionVersionId}` : 'Choose a governed Connection for tests, Schedules or collection'} onClick={session.context!.permissions.includes(P.artimationConnectionView) ? () => setOperationPanel('connections') : undefined} />
+          <SetupCard icon={<CalendarMonthRoundedIcon fontSize="large" />} title="Schedule" value={schedules.error ? 'Unable to verify' : schedules.loading ? 'Verifying' : schedules.data?.totalCount ? `${schedules.data.totalCount} governed Schedule(s)` : 'Not configured'} description={schedules.data?.items[0] ? `${schedules.data.items[0].version.name} · ${schedules.data.items[0].status}` : 'No collection schedule defined'} onClick={() => setOperationPanel('schedules')} />
           <SetupCard icon={<ShieldOutlinedIcon fontSize="large" />} title="Validation Policy" value="Recipe governed" description="Validation is defined by the saved Recipe and server policy" onClick={editable ? () => { setConfigure(true); void persist(current.draft.recipeId, 2) } : undefined} />
         </Box>
         <SetupCard icon={<PlayCircleOutlineRoundedIcon fontSize="large" />} title="Last Test Run" value={current.draft.recipeId ? 'View saved Recipe tests' : 'Not run yet'} description={current.draft.recipeId ? 'Open configuration to inspect verified test receipts' : 'No selected Recipe test history is available'} onClick={current.draft.recipeId ? () => { setConfigure(true); void persist(current.draft.recipeId, 2) } : undefined} />
@@ -80,7 +87,9 @@ function Experience({ detail, pendingReview = false, onReload }: { detail: Organ
         <Divider /><Box sx={{ bgcolor: 'action.hover', borderRadius: '8px', p: 2.5 }}><Stack direction="row" spacing={2}><HelpOutlineRoundedIcon color="primary" fontSize="large" /><Box><Typography color="primary" sx={{ fontWeight: 800 }}>Need Help?</Typography><Typography color="text.secondary" variant="body2" sx={{ my: 1 }}>View configuration guidance or contact your administrator for approved Connection and runner access.</Typography><Button endIcon={<ArrowForwardRoundedIcon />} onClick={() => setGuidance(value => !value)}>Open Documentation</Button></Box></Stack></Box>
       </Stack></CardContent></Card>
     </Box>}
+    {current && !configure && artifact.artifactDefinitionId && artifact.artifactDefinitionVersionId && <ArtimationCollectAction artifactId={artifact.artifactId} definitionId={artifact.artifactDefinitionId} versionId={artifact.artifactDefinitionVersionId} expectedTargetOrganizationId={artifact.ownerOrganizationId} label="Run Now" />}
     {current && !configure && <ArtifactAutomationRunHistory artifactId={artifact.artifactId} />}
+    <Dialog open={operationPanel !== null} onClose={() => { setOperationPanel(null); schedules.reload() }} fullWidth maxWidth="lg"><DialogTitle>{operationPanel === 'connections' ? 'Artifact Connections' : 'Artifact Schedules'}</DialogTitle><DialogContent>{operationPanel === 'connections' ? <ArtifactConnectionConfiguration /> : operationPanel === 'schedules' ? <ArtifactScheduleConfiguration artifactId={artifact.artifactId} definitionId={artifact.artifactDefinitionId ?? ''} versionId={artifact.artifactDefinitionVersionId ?? ''} /> : null}</DialogContent><DialogActions><Button onClick={() => { setOperationPanel(null); schedules.reload() }}>Close Artifact settings</Button></DialogActions></Dialog>
     {guidance && <Alert severity="info">Choose an owned Recipe, configure only server-approved actions, save and validate its checkpoint, and test against an approved Connection. Publishing creates an immutable Recipe version. Activation additionally requires an exact published Artifact automation binding and an authorized schedule or manual collection request.</Alert>}
     {current && configure && <RecipeConfiguration detail={detail} checkpoint={!editable && readOnlyStep !== null ? { ...current, draft: { ...current.draft, wizardStep: readOnlyStep } } : current} editable={editable} busy={mutation.busy} persist={persist} onCreated={setCheckpoint} exit={() => setConfigure(false)} onPublished={receipt => { setCheckpoint(receipt.checkpoint); setConfigure(false); onReload?.() }} />}
   </Stack>

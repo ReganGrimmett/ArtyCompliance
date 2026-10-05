@@ -22,10 +22,10 @@ public sealed record ArtimationRunScheduleVersionDescriptor(Guid Id, Guid Schedu
     string? RuntimeContextFingerprint, ArtimationRunRecurrence Recurrence, DateTime CreatedAtUtc);
 public sealed record ArtimationRunScheduleState(Guid Id, Guid TargetOrganizationId, string Key, string Status,
     int CurrentVersionNumber, Guid ConcurrencyToken, DateTime CreatedAtUtc, DateTime UpdatedAtUtc,
-    ArtimationRunScheduleVersionDescriptor Version);
-public sealed record ArtimationRunScheduleListResult(int Skip, int Take, int TotalCount, IReadOnlyList<ArtimationRunScheduleState> Items);
+    ArtimationRunScheduleVersionDescriptor Version) { public Guid? OriginArtifactId { get; init; } }
+public sealed record ArtimationRunScheduleListResult(int Skip, int Take, int TotalCount, IReadOnlyList<ArtimationRunScheduleState> Items) { public Guid? ArtifactId { get; init; } }
 public sealed record ArtimationRunScheduleVersionListResult(Guid ScheduleId, int Skip, int Take, int TotalCount,
-    IReadOnlyList<ArtimationRunScheduleVersionDescriptor> Items);
+    IReadOnlyList<ArtimationRunScheduleVersionDescriptor> Items) { public Guid? ArtifactId { get; init; } }
 public sealed record ArtimationRunScheduleAuditDescriptor(Guid Id, string EventType, Guid ScheduleVersionId,
     Guid UserId, Guid ActorOrganizationId, Guid TargetOrganizationId, string AccessPath, string? Designation,
     Guid? AccessGrantId, DateTime OccurredAtUtc, string Fingerprint);

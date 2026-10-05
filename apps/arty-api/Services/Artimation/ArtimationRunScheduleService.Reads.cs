@@ -14,12 +14,20 @@ namespace Arty.Api.Services.Artimation;
 public sealed partial class ArtimationRunScheduleService
 {
     public async Task<ArtimationRunScheduleListResult> ListAsync(TenantDbContext db, Guid target, ActiveSecurityContext current,
-        int skip = 0, int take = 25, string? query = null, string? status = null, CancellationToken cancellationToken = default)
+        int skip = 0, int take = 25, string? query = null, string? status = null, CancellationToken cancellationToken = default, Guid? artifactId = null)
     {
         ArtimationRunScheduleAuthority.Require(current, target, current.AssessmentId, "Read"); RequirePage(skip, take);
         query = query?.Trim().ToLowerInvariant(); status = string.IsNullOrWhiteSpace(status) ? null : status.Trim();
         if (query is { Length: > 256 } || status is not (null or "Active" or "Paused" or "Retired")) throw InvalidRequest();
         var roots = db.ArtimationRunSchedules.AsNoTracking().Where(value => value.TargetOrganizationId == target);
+        if (artifactId.HasValue)
+        {
+            await RequireArtifactScopeAsync(db, target, artifactId.Value, current, cancellationToken);
+            roots = roots.Where(value => db.ArtimationRunScheduleVersions.Any(version => version.ScheduleId == value.Id &&
+                version.TargetOrganizationId == target && version.VersionNumber == value.CurrentVersionNumber &&
+                db.Set<ArtifactArtimationOrigin>().Any(origin => origin.TargetOrganizationId == target && origin.ArtifactId == artifactId &&
+                    origin.ArtifactDefinitionId == version.ArtifactDefinitionId)));
+        }
         if (status is not null) roots = roots.Where(value => value.Status == status);
         if (!string.IsNullOrEmpty(query)) roots = roots.Where(value => value.Key.Contains(query) || db.ArtimationRunScheduleVersions.Any(version =>
             version.ScheduleId == value.Id && version.TargetOrganizationId == target && version.VersionNumber == value.CurrentVersionNumber && version.Name.ToLower().Contains(query)));
@@ -28,15 +36,25 @@ public sealed partial class ArtimationRunScheduleService
         var count = await roots.CountAsync(cancellationToken);
         var selected = await roots.OrderBy(value => value.Key).ThenBy(value => value.Id).Skip(skip).Take(take).ToListAsync(cancellationToken);
         var states = new List<ArtimationRunScheduleState>(selected.Count);
-        foreach (var root in selected) states.Add(State(root, await ReadCurrentVersionAsync(db, root, current, "Read", cancellationToken)));
-        return new(skip, take, count, states);
+        foreach (var root in selected) states.Add(State(root, await ReadCurrentVersionAsync(db, root, current, "Read", cancellationToken)) with { OriginArtifactId = artifactId });
+        return new(skip, take, count, states) { ArtifactId = artifactId };
     }
     public async Task<ArtimationRunScheduleState> GetAsync(TenantDbContext db, Guid target, Guid scheduleId,
-        ActiveSecurityContext current, CancellationToken cancellationToken = default)
+        ActiveSecurityContext current, CancellationToken cancellationToken = default, Guid? artifactId = null)
     {
         ArtimationRunScheduleAuthority.Require(current, target, current.AssessmentId, "Read");
+        if (artifactId.HasValue) await RequireArtifactScopeAsync(db, target, artifactId.Value, current, cancellationToken);
         var root = await ReadRootAsync(db, target, scheduleId, cancellationToken);
-        return State(root, await ReadCurrentVersionAsync(db, root, current, "Read", cancellationToken));
+        var version = await ReadCurrentVersionAsync(db, root, current, "Read", cancellationToken);
+        if (artifactId.HasValue && !await db.Set<ArtifactArtimationOrigin>().AsNoTracking().AnyAsync(origin =>
+            origin.TargetOrganizationId == target && origin.ArtifactId == artifactId && origin.ArtifactDefinitionId == version.ArtifactDefinitionId, cancellationToken)) throw NotFound();
+        return State(root, version) with { OriginArtifactId = artifactId };
+    }
+    private static async Task RequireArtifactScopeAsync(TenantDbContext db, Guid target, Guid artifact, ActiveSecurityContext current, CancellationToken token)
+    {
+        if (!current.HasPermission(ArtyPermissions.Artifact.View)) throw new UnauthorizedAccessException();
+        if (artifact == Guid.Empty || !await db.Artifacts.AsNoTracking().AnyAsync(value => value.Id == artifact &&
+            value.OwnerOrganizationId == target && value.OwnershipKind == "Organization" && !value.IsDeleted && value.CollectionMethod == "Automatic", token)) throw NotFound();
     }
     public async Task<ArtimationRunScheduleVersionDescriptor> GetVersionAsync(TenantDbContext db, Guid target, Guid scheduleId,
         Guid versionId, ActiveSecurityContext current, CancellationToken cancellationToken = default)
@@ -50,17 +68,23 @@ public sealed partial class ArtimationRunScheduleService
         return Descriptor(version);
     }
     public async Task<ArtimationRunScheduleVersionListResult> HistoryAsync(TenantDbContext db, Guid target, Guid scheduleId,
-        ActiveSecurityContext current, int skip = 0, int take = 25, CancellationToken cancellationToken = default)
+        ActiveSecurityContext current, int skip = 0, int take = 25, CancellationToken cancellationToken = default, Guid? artifactId = null)
     {
         ArtimationRunScheduleAuthority.Require(current, target, current.AssessmentId, "Read"); RequirePage(skip, take);
         var root = await ReadRootAsync(db, target, scheduleId, cancellationToken);
         await ReadCurrentVersionAsync(db, root, current, "Read", cancellationToken);
         var versions = db.ArtimationRunScheduleVersions.AsNoTracking().Where(value => value.TargetOrganizationId == target && value.ScheduleId == scheduleId);
+        if (artifactId.HasValue)
+        {
+            await GetAsync(db, target, scheduleId, current, cancellationToken, artifactId);
+            versions = versions.Where(version => db.Set<ArtifactArtimationOrigin>().Any(origin => origin.TargetOrganizationId == target &&
+                origin.ArtifactId == artifactId && origin.ArtifactDefinitionId == version.ArtifactDefinitionId));
+        }
         if (current.AssessmentId.HasValue) versions = versions.Where(value => value.AssessmentId == current.AssessmentId);
         var count = await versions.CountAsync(cancellationToken);
         var items = await versions.OrderByDescending(value => value.VersionNumber).ThenBy(value => value.Id).Skip(skip).Take(take).ToListAsync(cancellationToken);
         foreach (var item in items) RequireVersion(item, root);
-        return new(scheduleId, skip, take, count, items.Select(Descriptor).ToArray());
+        return new(scheduleId, skip, take, count, items.Select(Descriptor).ToArray()) { ArtifactId = artifactId };
     }
     public async Task<ArtimationRunScheduleAuditListResult> AuditAsync(TenantDbContext db, Guid target, Guid scheduleId,
         ActiveSecurityContext current, int skip = 0, int take = 25, CancellationToken cancellationToken = default)

@@ -1,3 +1,4 @@
+import { assertArtimationAccessibility } from './accessibility'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -38,7 +39,7 @@ beforeEach(() => {
   })
   transport.post.mockImplementation(async (url: string, body: { draft?: { recurrence: typeof recurrence } }) => ({ data: url.endsWith('/preview') ? { fingerprint: 'preview-seal', recurrence: body.draft!.recurrence, connectivityStatus: 'ConnectivityNotTested', occurrencesUtc: ['2026-10-06T00:00:00Z'] } : schedule }))
 })
-afterEach(async () => { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks() })
+afterEach(async () => { try { if (host) await assertArtimationAccessibility(host) } finally { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks() } })
 async function selectOption(label: string, option: RegExp) {
   await act(async () => userEvent.click(page.getByRole('combobox', { name: label, exact: true })))
   await act(async () => userEvent.click(page.getByRole('option', { name: option })))

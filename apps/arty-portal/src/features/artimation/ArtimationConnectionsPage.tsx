@@ -14,7 +14,7 @@ export default function ArtimationConnectionsPage() {
   if (!authorized(session)) return <Alert severity="info">Connection viewing permission is required in the active Organization workspace.</Alert>
   return <Connections key={artimationSessionStamp(session)} />
 }
-function Connections() {
+function Connections({ onOpen }: { onOpen?: (id: string) => void }) {
   const session = useArtySession(); const navigate = useNavigate(); const target = session.context!.targetOrganizationId
   const [query, setQuery] = useState(''); const [filter, setFilter] = useState(''); const [status, setStatus] = useState(''); const [skip, setSkip] = useState(0)
   const [open, setOpen] = useState(false); const [key, setKey] = useState(''); const [service, setService] = useState('')
@@ -29,7 +29,7 @@ function Connections() {
         {capabilities.data?.statuses.map(value => <MenuItem key={value} value={value}>{value}</MenuItem>)}</TextField><Button type="submit">Search</Button><Button onClick={read.reload}>Refresh</Button></Stack>
     <AuthoringReadState {...read} /><AuthoringReadState {...capabilities} />
     {read.data?.totalCount === 0 && <Alert severity="info">No Connections match the current workspace search.</Alert>}
-    {read.data?.items.map(item => <Card key={item.id} variant="outlined"><CardContent><Typography variant="h6" component={Link} to={`${artimationRoot}/connections/${item.id}`}>{item.key}</Typography>
+    {read.data?.items.map(item => <Card key={item.id} variant="outlined"><CardContent>{onOpen ? <Button onClick={() => onOpen(item.id)}>{item.key}</Button> : <Typography variant="h6" component={Link} to={`${artimationRoot}/connections/${item.id}`}>{item.key}</Typography>}
       <Typography>{item.serviceType} · {item.status}</Typography><Typography color="text.secondary">{item.currentPublishedVersionNumber ? `Current version ${item.currentPublishedVersionNumber}` : 'No published version'}</Typography></CardContent></Card>)}
     {read.data && <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}><Button disabled={!skip} onClick={() => setSkip(Math.max(0, skip - 25))}>Previous</Button><Typography>{read.data.totalCount} Connections</Typography>
       <Button disabled={skip + read.data.items.length >= read.data.totalCount} onClick={() => setSkip(skip + 25)}>Next</Button></Stack>}
@@ -37,7 +37,7 @@ function Connections() {
       <TextField label="Connection key" value={key} onChange={event => setKey(event.target.value)} slotProps={{ htmlInput: { maxLength: 128 } }} />
       <TextField label="Service type" value={service} onChange={event => setService(event.target.value)} helperText="Use the stable service key required by the published Recipe." slotProps={{ htmlInput: { maxLength: 128 } }} />
       {mutation.message && <Alert severity="error">{mutation.message}</Alert>}</Stack></DialogContent><DialogActions><Button disabled={mutation.busy} onClick={() => setOpen(false)}>Cancel</Button>
-      <Button disabled={mutation.busy || !key.trim() || !service.trim()} onClick={() => void mutation.run(async signal => { const created = await createConnection(target, { key: key.trim(), serviceType: service.trim() }, signal); if (!signal.aborted) navigate(`${artimationRoot}/connections/${created.id}`) })}>Create</Button></DialogActions></Dialog>
+      <Button disabled={mutation.busy || !key.trim() || !service.trim()} onClick={() => void mutation.run(async signal => { const created = await createConnection(target, { key: key.trim(), serviceType: service.trim() }, signal); if (!signal.aborted) { setOpen(false); if (onOpen) onOpen(created.id); else navigate(`${artimationRoot}/connections/${created.id}`) } })}>Create</Button></DialogActions></Dialog>
   </Stack>
 }
 export function ArtimationConnectionDetailPage() {
@@ -45,15 +45,15 @@ export function ArtimationConnectionDetailPage() {
   if (!authorized(session)) return <Alert severity="info">Connection viewing permission is required in the active Organization workspace.</Alert>
   return <ConnectionDetail key={`${artimationSessionStamp(session)}:${connectionId}`} id={connectionId} />
 }
-function ConnectionDetail({ id }: { id: string }) {
+function ConnectionDetail({ id, embedded = false }: { id: string; embedded?: boolean }) {
   const loader = useCallback((target: string, signal: AbortSignal) => readConnection(target, id, signal), [id])
   const read = useArtimationRead(loader, true); const capabilities = useArtimationRead(readConnectionCapabilities, true)
-  return <Stack spacing={2}><Button component={Link} to={`${artimationRoot}/connections`}>Back to Connections</Button><AuthoringReadState {...read} /><AuthoringReadState {...capabilities} />
-    {read.data && capabilities.data && <ConnectionBody key={read.data.concurrencyToken} connection={read.data} capabilities={capabilities.data} reload={read.reload} />}</Stack>
+  return <Stack spacing={2}>{!embedded && <Button component={Link} to={`${artimationRoot}/connections`}>Back to Connections</Button>}<AuthoringReadState {...read} /><AuthoringReadState {...capabilities} />
+    {read.data && capabilities.data && <ConnectionBody key={read.data.concurrencyToken} connection={read.data} capabilities={capabilities.data} reload={read.reload} verified={!read.error && !capabilities.error} />}</Stack>
 }
-function ConnectionBody({ connection, capabilities, reload }: { connection: Connection; capabilities: ConnectionCapabilities; reload: () => void }) {
+function ConnectionBody({ connection, capabilities, reload, verified }: { connection: Connection; capabilities: ConnectionCapabilities; reload: () => void; verified: boolean }) {
   const session = useArtySession(); const permissions = session.context!.permissions; const target = session.context!.targetOrganizationId; const id = connection.id
-  const can = (permission: string) => permissions.includes(permission)
+  const can = (permission: string) => verified && permissions.includes(permission)
   const [versionSkip, setVersionSkip] = useState(0); const [sourceSkip, setSourceSkip] = useState(0); const [source, setSource] = useState('')
   const [mode, setMode] = useState<'source' | 'public'>('source'); const [cloud, setCloud] = useState(capabilities.cloudEnvironments[0] ?? '')
   const [hosts, setHosts] = useState(''); const [scopes, setScopes] = useState(''); const [files, setFiles] = useState(''); const [registry, setRegistry] = useState('')
@@ -74,7 +74,7 @@ function ConnectionBody({ connection, capabilities, reload }: { connection: Conn
       <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 1 }}><Button disabled={mutation.busy} onClick={reload}>Reload server version</Button>
         {mutable && connection.status !== 'Active' && connection.currentPublishedVersionNumber && can(P.artimationConnectionActivate) ? <Button disabled={mutation.busy} onClick={() => setConfirm('activate')}>Activate Connection</Button> : null}
         {mutable && connection.status !== 'Disabled' && can(P.artimationConnectionDisable) && <Button disabled={mutation.busy} onClick={() => setConfirm('disable')}>Disable Connection</Button>}
-        {mutable && can(P.artimationConnectionRetire) && <Button color="warning" disabled={mutation.busy} onClick={() => setConfirm('retire')}>Retire Connection</Button>}</Stack></Stack>
+        {mutable && can(P.artimationConnectionRetire) && <Button color="error" disabled={mutation.busy} onClick={() => setConfirm('retire')}>Retire Connection</Button>}</Stack></Stack>
     {mutation.message && <Alert severity="error">{mutation.message} Reload the server state to reconcile an uncertain result.</Alert>}
     {mutable && (can(P.artimationConnectionValidate) || publishing) && <Card variant="outlined"><CardContent><Stack spacing={2}><Typography variant="h6">New immutable configuration</Typography>
       <TextField select label="Configuration origin" value={mode} disabled={mutation.busy} onChange={event => { setMode(event.target.value as 'source' | 'public'); setValidation(null) }}>
@@ -99,11 +99,22 @@ function ConnectionBody({ connection, capabilities, reload }: { connection: Conn
     </Stack>
     <Dialog open={confirm !== null} onClose={() => !mutation.busy && setConfirm(null)} fullWidth maxWidth="sm"><DialogTitle>{confirm === 'publish' ? 'Publish and activate immutable version?' : `${confirm ? confirm[0].toUpperCase() + confirm.slice(1) : ''} Connection?`}</DialogTitle>
       <DialogContent><Typography>{confirm === 'publish' ? 'The new version becomes active. New runs must use the current governed configuration.' : 'This changes execution availability for the current Target Organization. Historical versions and run provenance remain preserved.'}</Typography></DialogContent>
-      <DialogActions><Button disabled={mutation.busy} onClick={() => setConfirm(null)}>Back</Button><Button disabled={mutation.busy} onClick={() => void mutation.run(async signal => {
-        if (!confirm) return
+      <DialogActions><Button disabled={mutation.busy} onClick={() => setConfirm(null)}>Back</Button><Button disabled={mutation.busy || !verified} onClick={() => void mutation.run(async signal => {
+        if (!confirm || !verified) return
         if (confirm === 'publish') await publishConnection(target, id, connection.concurrencyToken, configuration, signal)
         else await changeConnectionStatus(target, id, confirm, connection.concurrencyToken, signal)
         if (!signal.aborted) { setConfirm(null); reload(); history.reload() }
       })}>Confirm</Button></DialogActions></Dialog>
+  </Stack>
+}
+export function ArtifactConnectionConfiguration() {
+  const session = useArtySession()
+  if (!authorized(session)) return <Alert severity="info">Connection viewing permission is required in the current Artifact workspace.</Alert>
+  return <ArtifactConnections key={artimationSessionStamp(session)} />
+}
+function ArtifactConnections() {
+  const [selected, setSelected] = useState<string | null>(null)
+  return <Stack spacing={2}><Alert severity="info">Connections are reusable governed assets. Select an exact approved version when configuring this Artifact’s tests, Schedule or collection.</Alert>
+    {selected ? <><Button onClick={() => setSelected(null)}>Back to Artifact Connections</Button><ConnectionDetail key={selected} id={selected} embedded /></> : <Connections onOpen={setSelected} />}
   </Stack>
 }

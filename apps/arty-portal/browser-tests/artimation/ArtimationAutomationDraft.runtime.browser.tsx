@@ -1,3 +1,4 @@
+import { assertArtimationAccessibility } from './accessibility'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -32,7 +33,7 @@ async function render(path: string, value = session()) {
   </ArtySessionContext.Provider></ThemeProvider>))
 }
 beforeEach(() => { transport.get.mockResolvedValue({ data: item }) })
-afterEach(async () => { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks() })
+afterEach(async () => { try { if (host) await assertArtimationAccessibility(host) } finally { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks() } })
 it('preserves exact Recipe and framework bindings on a conflict and keeps edits visible', async () => {
   await render('/drafts/draft-id')
   await expect.element(page.getByRole('button', { name: 'Publish saved automation' })).toBeEnabled()

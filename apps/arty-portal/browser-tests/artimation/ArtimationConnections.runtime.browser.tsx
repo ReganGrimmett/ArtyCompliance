@@ -1,3 +1,4 @@
+import { assertArtimationAccessibility } from './accessibility'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -33,7 +34,7 @@ beforeEach(() => {
   })
   transport.post.mockImplementation(async (url: string) => ({ data: url.endsWith('/validate-source') ? { connectionId: connection.id, sourceId: 'source-id', sourceVersionId: 'source-version', configurationValid: true, connectivityStatus: 'NotTested', fingerprint: 'source-seal' } : { ...connection, status: 'Disabled', concurrencyToken: 'new-token' } }))
 })
-afterEach(async () => { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks() })
+afterEach(async () => { try { if (host) await assertArtimationAccessibility(host) } finally { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks() } })
 it('shows persisted Connection inventory and hides mutations without granular permission', async () => {
   await render('/connections', session([P.artimationConnectionView]))
   await expect.element(page.getByRole('link', { name: 'governed.portal' })).toBeVisible()
