@@ -77,6 +77,25 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After GUI acceptance passes, stop for explicit user confirmation before resuming M. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Immutable Artifact Execution Origin Batch — 5 October 2026
+
+Step241K/L — canonical Artifact execution provenance, scoped history and active Run Detail repair — VALIDATED AND PUSHED. J/K/L remain REOPENED; the dedicated real GUI confirmation gate has not passed and M is NOT COMPLETE.
+
+Branch: feature/tenant-foundation
+Functional commit: fb432bb57ffb3adb1d776d91f3e76362999e24a6 (exact origin identity verified).
+Working tree: remaining prior M dependency/security/acceptance, breadcrumb and unrelated browser repairs are preserved outside this logical batch.
+
+Artifact binding publication now atomically registers an immutable originating-Artifact relationship for its dedicated canonical Definition. Existing execution bindings already pin that Definition; historical fingerprints and shared-template/Assessment behavior are retained. A fresh new admission validates the exact Target, originating resource lifecycle, Definition ownership/key and Assessment Artifact compatibility, holding the Artifact row through its tenant admission commit. An archived or foreign origin cannot create a new execution. Replay retains its original historical receipt.
+
+The Artifact Automation tab reads a server-scoped Recent Runs table through the immutable origin, never through mutable configuration or client-filtered global pages. Counts, active states, timing and evidence materialization telemetry are actual persisted data; dedicated Evidence viewing permission gates its telemetry. A technical success is distinct from accepted evidence, and a published binding starts neither execution nor schedule. Shared live reads do not overlap, abort on context change, retain the last verified snapshot on outage, and stop at terminal settlement. Global Run Detail now uses these reads and disables actions against unverified state; exact continuation recovery remains preserved.
+
+Validation established 156 affected API cases (57 contextual/provenance and99 related admission/security), explicitly enabled actual PostgreSQL4/4 (publication/rollback, admission/history and migration down/up backfill), Chromium26/26 (Artifact runtime6, authoring context8, live detail3 and exact run actions9), affected TypeScript/lint, production portal build, tenant model-drift and git diff --check. Narrow fixture assertion and cleanup repairs reran only failed/directly affected checks. No full API/Application regression was started. Main bundle2,446.68kB retains its existing release advisory.
+
+Tenant migration20261005134212_Step241KArtifactExecutionOrigin adds one origin table with restrictive Artifact/Definition foreign keys, nonempty identity/owner checks and scoped indexes. Historical backfill requires exact publication audit, immutable Definition/Recipe version and Target-owned Artifact proof; malformed/unassociated audit rows are ignored. No central model change. The additive migration was applied only to the existing authorized Artifact's uniquely resolved stable Hosted loopback development database. No production database or identity/IAM configuration was changed.
+
+Real signed-in API/PostgreSQL/Vite/Chromium refresh confirms the published Artifact Setup and scoped no-executions state, without a fake active banner, horizontal overflow or settled-operation console/network failures. Local ignored screenshot: .arty-work/step241K-artifact-origin-runtime-live.png. The six-state final visual/runtime acceptance gate remains unfinished.
+
+Exact next objective: extend the canonical successful-output/evidence path to return Organization-only collection to its immutable originating Artifact while preserving Assessment behavior, quarantined storage, current Actor/Target authority and immutable version history. Then complete contextual Connection/schedule/run controls, active dashboard, mockup fidelity and dedicated actual GUI acceptance. Explicit local test access is still needed for Connection/Script lifecycle acceptance. After the complete automated real GUI gate, stop for explicit user GUI confirmation before M. Do not begin Step242.
 ## Latest Canonical Artifact Publication Batch — 5 October 2026
 
 Step241K — immutable Artifact automation binding publication and published Recipe recovery — VALIDATED AND PUSHED. J/K/L remain REOPENED; GUI confirmation gate has not passed and M is NOT COMPLETE.
