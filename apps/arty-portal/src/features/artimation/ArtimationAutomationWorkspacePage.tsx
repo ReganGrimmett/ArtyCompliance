@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+import { artimationRoot } from './artimationWorkspaceModel'
 import { useCallback, useState } from 'react'
 import { Alert, Button, Card, CardContent, CircularProgress, Stack, Typography } from '@mui/material'
 import { useArtySession } from '../../auth/ArtySessionContext'
@@ -19,7 +21,7 @@ export default function ArtimationAutomationWorkspacePage() {
     <Typography variant="h6">Artifact automations</Typography>
     {read.data.totalCount === 0 && <Alert severity="info">No published Artifact automations are available in this workspace.</Alert>}
     {read.data.items.map(item => <Card key={item.artifactDefinitionVersionId} variant="outlined"><CardContent>
-      <Typography variant="h6">{item.name}</Typography>
+      <Typography variant="h6" component={Link} to={`${artimationRoot}/automations/${item.artifactDefinitionId}/versions/${item.artifactDefinitionVersionId}`}>{item.name}</Typography>
       <Typography color="text.secondary">{item.key} · {item.sourceType} · {item.status} · Version {item.versionNumber}</Typography>
       <Typography variant="body2" sx={{ mt: 1, overflowWrap: 'anywhere' }}>Recipe version: {item.recipeVersionId}</Typography>
     </CardContent></Card>)}

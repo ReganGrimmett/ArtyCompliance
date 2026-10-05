@@ -225,6 +225,11 @@ export const artyPermissions = {
   artimationScriptView:
     'artimation.script.view',
 
+  artimationScriptCreate: 'artimation.script.create',
+  artimationScriptValidate: 'artimation.script.validate',
+  artimationScriptTest: 'artimation.script.test',
+  artimationScriptPublish: 'artimation.script.publish',
+  artimationScriptRetire: 'artimation.script.retire',
   artimationScriptEdit:
     'artimation.script.edit',
 

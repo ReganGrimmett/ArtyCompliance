@@ -1,5 +1,5 @@
 import { artyPermissions as P, hasAllPermissions, hasAnyPermission } from '../../auth/permissions'
-import type { ArtySessionValue } from '../../auth/ArtySessionContext'
+import type { ArtySessionValue, ArtySecurityContext } from '../../auth/ArtySessionContext'
 
 export const artimationRoot = '/compliance/artimation'
 export const artimationReadPermissions = [P.artimationAutomationView, P.artimationScriptView,
@@ -21,4 +21,11 @@ export function artimationSessionStamp(session: ArtySessionValue) {
 export function legacyArtimationDestination(path: string, search = '', hash = '') {
   const suffix = path === '/artimation' ? '' : path.slice('/artimation'.length)
   return `${artimationRoot}${suffix}${search}${hash}`
+}
+export function isArtimationDirectOwner(context: ArtySecurityContext | null) {
+  return Boolean(context && context.actorOrganizationId === context.targetOrganizationId &&
+    context.accessPath === 'DirectMember' && !context.accessGrantId)
+}
+export function canAuthorArtimation(context: ArtySecurityContext | null, permission: string) {
+  return isArtimationDirectOwner(context) && Boolean(context?.permissions.includes(permission))
 }

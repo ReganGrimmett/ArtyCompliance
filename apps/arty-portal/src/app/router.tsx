@@ -1,3 +1,8 @@
+import ArtimationRecipeInventory from '../features/artimation/ArtimationRecipeInventory'
+import ArtimationRecipeDetailPage from '../features/artimation/ArtimationRecipeDetail'
+import ArtimationScriptLibrary from '../features/artimation/ArtimationScriptLibrary'
+import ArtimationScriptDetailPage from '../features/artimation/ArtimationScriptDetail'
+import ArtimationAutomationDetail from '../features/artimation/ArtimationAutomationDetail'
 import ComplianceOperationsVulnerabilityWorkspacePage from '../features/compliance/components/workspace/ComplianceOperationsVulnerabilityWorkspacePage'
 import ApplicationUsersPage from '../features/admin/users/ApplicationUsersPage'
 import { SettingsHubRoute, RegisteredWorkspaceSettingsPage } from '../features/settings/WorkspaceSettingsNavigation'
@@ -593,6 +598,11 @@ export const router =
           children: [
             { index: true, element: <ArtimationWorkspacePage /> },
             { path: 'automations', element: <ArtimationAutomationWorkspacePage /> },
+            { path: 'automations/:definitionId/versions/:versionId', element: <ArtimationAutomationDetail /> },
+            { path: 'recipes', element: <ArtimationRecipeInventory /> },
+            { path: 'recipes/:recipeId', element: <ArtimationRecipeDetailPage /> },
+            { path: 'scripts', element: <ArtimationScriptLibrary /> },
+            { path: 'scripts/:scriptId', element: <ArtimationScriptDetailPage /> },
           ],
         },
         { path: 'artimation/*', element: <LegacyArtimationRedirect /> },

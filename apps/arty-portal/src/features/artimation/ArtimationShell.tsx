@@ -1,8 +1,9 @@
+import { artyPermissions as P } from '../../auth/permissions'
 import { Alert, Box, Chip, Stack, Tab, Tabs } from '@mui/material'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useArtySession } from '../../auth/ArtySessionContext'
 import EnterpriseWorkspaceHeader from '../shared/enterprise/components/standard/EnterpriseWorkspaceHeader'
-import { artimationRoot, canEnterArtimation, canReadArtimationOverview, legacyArtimationDestination } from './artimationWorkspaceModel'
+import { artimationRoot, canEnterArtimation, canReadArtimationOverview, canAuthorArtimation, legacyArtimationDestination } from './artimationWorkspaceModel'
 import { Link } from 'react-router-dom'
 
 export function LegacyArtimationRedirect() {
@@ -17,7 +18,13 @@ export default function ArtimationShell() {
   if (!context) return <Navigate replace to="/login" />
   if (!canEnterArtimation(context.permissions)) return <Navigate replace to="/access-denied" />
   const overview = canReadArtimationOverview(context.permissions)
-  const selected = location.pathname.includes('/automations') ? `${artimationRoot}/automations` : artimationRoot
+  const entries = [
+    ...(overview ? [{ label: 'Overview', path: artimationRoot }, { label: 'Artifact automations', path: `${artimationRoot}/automations` }] : []),
+    ...(canAuthorArtimation(context, P.artimationAutomationView) ? [{ label: 'Recipes', path: `${artimationRoot}/recipes` }] : []),
+    ...(canAuthorArtimation(context, P.artimationScriptView) ? [{ label: 'Script Library', path: `${artimationRoot}/scripts` }] : []),
+  ]
+  const selected = entries.find(entry => entry.path === artimationRoot
+    ? location.pathname === entry.path : location.pathname === entry.path || location.pathname.startsWith(`${entry.path}/`))?.path ?? false
   return <Stack spacing={3} sx={{ width: '100%', minWidth: 0 }}>
     <EnterpriseWorkspaceHeader title="Artimation" description="Governed automation and evidence collection for the active workspace." />
     <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 1 }}>
@@ -25,12 +32,11 @@ export default function ArtimationShell() {
       {context.actorOrganizationId !== context.targetOrganizationId &&
         <Chip variant="outlined" label={`Actor: ${context.actorOrganizationName ?? 'External actor'}`} />}
     </Stack>
-    {overview && <Tabs value={selected} variant="scrollable" scrollButtons="auto" aria-label="Artimation sections">
-      <Tab label="Overview" value={artimationRoot} component={Link} to={artimationRoot} />
-      <Tab label="Artifact automations" value={`${artimationRoot}/automations`} component={Link} to={`${artimationRoot}/automations`} />
+    {entries.length > 0 && <Tabs value={selected} variant="scrollable" scrollButtons="auto" aria-label="Artimation sections">
+      {entries.map(entry => <Tab key={entry.path} label={entry.label} value={entry.path} component={Link} to={entry.path} />)}
     </Tabs>}
     <Box sx={{ minWidth: 0 }}>
-      {overview ? <Outlet /> : <Alert severity="info">Overview requires automation and Artifact viewing permissions. Your authorized Artimation capabilities remain governed by workspace permissions.</Alert>}
+      {location.pathname === artimationRoot && !overview ? <Alert severity="info">Overview requires automation and Artifact viewing permissions. Choose an authorized section above.</Alert> : <Outlet />}
     </Box>
   </Stack>
 }
