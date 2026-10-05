@@ -77,6 +77,25 @@ Run Detail lacked automatic active-state updates; the L repair and all12 affecte
 
 Exact next objective: implement the authoritative Artifact-first Automation GUI contract and the six supplied visual states; reconcile global oversight/deep links and real acceptance. After GUI acceptance passes, stop for explicit user confirmation before resuming M. The broad M PostgreSQL run was cancelled cleanly to prioritize this reconciliation and remains incomplete. Do not begin Step242.
 
+## Latest Artifact-origin Evidence and Contextual Results Batch — 5 October 2026
+
+Step241K/L — successful collection evidence returns to its immutable originating Artifact — VALIDATED AND PUSHED. J/K/L remain REOPENED; the complete real GUI acceptance/user confirmation gate is unfinished and M is NOT COMPLETE.
+
+Branch: feature/tenant-foundation
+Functional commit: 31a5c2143db54f1f17d1f65211ca712f73a504d5 (exact origin identity verified).
+Working tree: prior M dependency/security/acceptance, breadcrumb and unrelated browser repairs remain preserved outside this logical batch.
+
+Verified successful invocation receipts now materialize Organization-only and Assessment-scoped collections into the exact immutable originating Organization Artifact. Primary outputs create new quarantined Evidence Versions there; secondary outputs retain independent version streams and idempotent refresh. Historical versions, hashes, immutable provenance, storage receipts, quotas and fresh stored Actor/Target/resource authority remain enforced. Organization collection creates no synthetic Assessment/objective association; explicit Assessment requirements and historically correct mappings remain intact. Public unverified upload preparation cannot manufacture Artifact-origin evidence.
+
+The Artifact Recent Runs table opens canonical Run Detail in its own context, verifies the server-returned origin, preserves permitted retry/re-run/cancel and continuation recovery, and reads actual evidence materialization. Known executions with no materialization return verified JSON null and poll until actual conversion completes. Exact output-version links open the originating Artifact Versions tab; foreign or unavailable versions fail closed without substituting the latest version. Technical success and quarantined materialization never imply accepted evidence.
+
+Validation: 192 distinct affected API cases established (93 final evidence/Artifact/read cases and99 unchanged related admission/security cases); explicitly enabled actual PostgreSQL13/13 (9 new origin/security/recovery/migration cases and4 legacy Assessment compatibility cases); client7/7; Chromium29/29 (origin evidence11, Artifact runtime6, governed run actions9 and live runs3), including five widths and accessibility; affected TypeScript/lint, portal production build, tenant model-drift and git diff --check passed. A fixture-only count repair reran its four failed refresh cases and directly related migration/legacy checks. No full API/Application regression was started. Main portal bundle2,448.23kB retains its release-hardening advisory.
+
+Tenant migration20261005141054_Step241KArtifactEvidenceScope is limited to the existing evidence materialization table: two optional Assessment fields, immutable OriginArtifactId, unique origin/collection index, scope check and restrictive Artifact FK. Unused-history down/up passes; used origin history blocks destructive rollback. No central model change. Applied only to the existing Artifact's uniquely resolved stable Hosted loopback development database under current authority locks; no production or IAM mutation.
+
+Real signed-in API/PostgreSQL/Vite/Chromium confirms published Setup and scoped no-execution history with no overflow or failures. The Versions tab reports an unavailable requested evidence version honestly; its settled refresh has no console/network failures. Navigation cancelled one superseded access request, with no failed settled operation. No development collection has run, so actual executed evidence acceptance remains open. Local ignored screenshots: .arty-work/step241K-artifact-evidence-setup-live.png and .arty-work/step241K-artifact-evidence-version-unavailable-live.png.
+
+Exact next objective: complete contextual Connection/schedule/runtime integration, actual active dashboard and run controls, six-state mockup fidelity and dedicated real GUI acceptance. Explicit local test access remains pending for Connection/Script lifecycle acceptance. After all automated real GUI acceptance passes, STOP for explicit user GUI confirmation before M. Do not begin Step242.
 ## Latest Immutable Artifact Execution Origin Batch — 5 October 2026
 
 Step241K/L — canonical Artifact execution provenance, scoped history and active Run Detail repair — VALIDATED AND PUSHED. J/K/L remain REOPENED; the dedicated real GUI confirmation gate has not passed and M is NOT COMPLETE.
