@@ -59,6 +59,32 @@ Keep updates concise and factual.
 
 ## Latest Validated Batch — 4 October 2026
 
+Step 241H — successful receipt consumption into quarantined evidence — VALIDATED AND PUSHED.
+
+Branch: feature/tenant-foundation
+Functional commit: f5040dd532a7f746a98fdb877c34dbe79526dba9 (exact origin HEAD verified)
+Working tree: clean after functional commit; this checkpoint records the batch.
+
+Implemented:
+- The existing Step 176 materializer consumes exact successful invocation receipts into independent quarantined draft Artifact Evidence Versions, canonical files, malware-scan requests and Assessment/objective associations.
+- A private successful-history authority reconstructs the original Actor/Target and exact grant under control-plane fences. It checks authority before and after tenant Save without renewing runner leases, resolving execution secrets or performing provider I/O.
+- Owned quota transactions convert each original reservation into its exact canonical file charge. Current Artifact pointers advance; prior committed outputs survive later-output failure and retries create no extra versions or provider completion.
+- Preparation and consumption retain original execution, mapping and storage provenance. Existing explicit workspace version selections and inactive relationships remain intact.
+- Runner success disposes execution fences before fresh evidence consumption. A bounded per-target worker sweep recovers durable incomplete materializations; unavailable evidence leaves job success intact.
+
+Validation:
+- Six actual PostgreSQL consumer cases passed: independent versions and replay, past-runner-lease consumption, revoked original grant/wrong Target rejection, post-Save grant-expiry rollback, pre-success rejection and interrupted second-output recovery.
+- Final integration and related regression passed 188/188 with no skips: automatic runner completion, bounded sweep recovery, existing Step 176 materialization, quota admission, scheduler worker and signed runner-operation paths.
+- Repairs addressed a genuine framework-source FK in the fixture, canonical PostgreSQL JSON outcome verification and overlapping preparation proof scopes. The final integration helper was compiled normally after its signature repair.
+- No model change or migration; previous migration/drift evidence remains unchanged. Working and staged diff checks and review passed; functional push verified.
+
+Limits and exact next objective:
+- PostgreSQL acceptance uses isolated actual-byte registered storage fixtures, not deployed providers or deployed runners.
+- Next: validate automatic refresh/new evidence versions, immutable prior collection/package references and original historical storage binding access for Hosted/BYOS.
+- Complete remaining browser/evidence integration and the full Step 241H completion gate, then continue I–M. Step 241H remains IN PROGRESS; do not begin Step 242.
+
+## Prior Validated Batch — 4 October 2026
+
 Step 241H — native captured-byte handoff and authenticated journal receipt settlement — VALIDATED AND PUSHED.
 
 Branch: feature/tenant-foundation
