@@ -133,6 +133,45 @@ Validation: eight focused scanner/provider-boundary tests, thirteen quarantine t
 
 Exact next unfinished objective: finish the hosted Azure Blob managed-evidence provider/deployment binding, Defender enablement and least-privilege IAM, then prove authentic harmless-clean and approved EICAR quarantine outcomes plus recovery and tenant/object mismatch denial. Continue the preserved dependency/client hardening and release-inventory batch, then complete the comprehensive Step241M release gate. Do not begin Step242.
 
+## Latest Step 241M Local Release Hardening Batch — 6 October 2026
+
+Step241M — dependency, client-authentication, PostgreSQL historical migration,
+responsive Artifact header and release-inventory hardening — VALIDATED AND PUSHED.
+Functional commit: 7a145fb48191aae6cbb338f50b4b562853e239a1, verified identical
+to origin/feature/tenant-foundation. Step241M remains open.
+
+Axios is pinned to 1.20.0, brace-expansion to 5.0.12 and source-map-js to
+1.2.2. A fresh npm audit reports zero vulnerabilities. The shared Axios client
+now updates and removes Authorization case-insensitively, preventing a stale
+lowercase header after token replacement or sign-out. The Artifact summary
+header uses one column at mobile, two at small widths and the approved six-cell
+layout at laptop widths. Endpoint-cutover validation now requires both endpoint
+permission and service authority. Historical reference-image migration testing
+projects only columns that existed at that migration boundary and then validates
+the current service after upgrading.
+
+Validation: Axios installed-runtime tests 10/10, granular endpoint authority
+3/3, real PostgreSQL reference-image history/down/up 5/5 and the directly
+related responsive contract 8/8 passed. The complete portal unit run passed
+2,608/2,609 before the sole responsive assertion was repaired; no other case
+failed. Full portal lint and the Vite production build then passed under the
+supported Node 24.20.0 runtime. The repaired responsive contract was rerun
+narrowly per policy. A fresh CycloneDX 1.6 repository SBOM contains 458
+components and the remediated source-map-js 1.2.2. No entity/model or migration
+changed in this batch.
+
+The prior full API final-gate attempt remains incomplete: 6,421/6,422 passed and
+its sole stale granular assertion is now repaired and passes its focused class.
+The prior full Application gate passed 421/421. Final Step241M still requires the
+explicit comprehensive PostgreSQL gate, both EF model-drift checks, final full
+API rerun after remaining changes, browser/accessibility/stale-state acceptance,
+performance disposition, authentic Azure managed-storage/Defender clean and
+approved EICAR outcomes, BYOS/network/sovereign checks, backup/recovery and audit
+reconstruction. Local evidence does not claim production deployment readiness.
+
+Exact next unfinished objective: run the remaining Step241M PostgreSQL and model
+validation, finish browser/performance and deployment acceptance preparation,
+then execute the comprehensive final release gate. Do not begin Step242.
 ## Latest Bounded Native Evidence Capture Batch — 5 October 2026
 
 Step241K/F side quest — visible context anchors for bounded native evidence — VALIDATED AND PUSHED. Functional commit: 409ae83e643ecc0ee9a715436059278d4a25fd37, verified identical to origin/feature/tenant-foundation. Genuine Conditional Access MFA evidence, exact Assessment propagation and remaining side-quest acceptance remain open. J/K/L and M are not complete.
