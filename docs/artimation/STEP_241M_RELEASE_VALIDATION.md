@@ -1,0 +1,51 @@
+# Step 241M release validation
+
+Status: IN PROGRESS. Step 241 is not complete and production release is not approved.
+Branch: feature/tenant-foundation. Latest pushed roadmap checkpoint: `6bd6921fa722cb0b7cce05ea795dbb0c02b9a520`.
+
+## Local gate evidence
+
+| Surface | Current result |
+| --- | --- |
+| Solution/API/runner/Application compilation | Passed: 0 errors; existing warnings remain |
+| Full API regression | Initial Step 241M run: 6,421 passed and one stale granular Evidence permission-count assertion failed. The assertion now checks both endpoint and service authorization; its full contract class passes 3/3. A final full rerun remains required after remaining M work |
+| Full Application regression | Passed: 421/421 |
+| Explicit real PostgreSQL Artimation acceptance | Repaired historical reference-image migration/restart cohort passes 5/5. Comprehensive explicit PostgreSQL final gate remains pending |
+| Both EF model drift checks | Pending final gate; Defender scanner and dependency batches made no model or migration change |
+| Portal TypeScript/unit/lint/production build | Full unit run reached 2,608/2,609 with one extracted-header responsive contract failure. Narrow repair passes 8/8; all other cases were green. Full lint and production build pass on Node 24.20.0 |
+| Full Artimation browser acceptance | Pending final browser/accessibility/responsive/stale-state gate |
+| NuGet known-vulnerability scan | Completed after the Defender packages: no vulnerable packages reported |
+| npm known-vulnerability scan | Completed after Axios, brace-expansion, and source-map-js repairs: 0 vulnerabilities |
+| Repository dependency SBOM | CycloneDX 1.6 generator produced and structurally parsed 458 components. Regenerate from the clean final release commit for release evidence |
+
+## Scoped hardening
+
+Axios 1.19.0 was replaced with pinned 1.20.0. This matches the maintained security release at <https://github.com/axios/axios/releases/tag/v1.20.0>. The installed runtime exposed a lowercase stale Authorization header surviving sign-out. The API client now uses case-insensitive header set/delete operations and preserves configured-token precedence. Ten tests cover header casing, token rotation, queued sign-out, cancellation and JSON transport.
+
+Transitive development dependency brace-expansion 5.0.9 was updated within its existing dependency range to 5.0.12 for <https://github.com/advisories/GHSA-q2hr-2g5m-vwhr>. A fresh audit then identified `source-map-js` below 1.2.2 through PostCSS/Vite; the compatible transitive version is now 1.2.2 for <https://github.com/advisories/GHSA-68fv-2mgg-jv7q>. The current audit reports zero known vulnerabilities. These results are observations from 6 October 2026, not a guarantee against unknown vulnerabilities.
+
+The Artifact header summary now uses one column at narrow mobile widths, two at small widths, four at medium widths and the approved four-summary/two-metric layout at large widths. The responsive source contract follows the extracted implementation instead of its wrapper.
+
+The previous portal main bundle was 3,123.80 kB (821.67 kB gzip). The current production build is 2,489.94 kB (645.86 kB gzip). Vite still reports a large main chunk and an ineffective dynamic import for `ArtimationRunsPage`; performance and final navigation acceptance remain open M work.
+
+Generate the repository dependency inventory after restore/install with `tools/Get-ArtimationReleaseInventory.ps1`. It inventories resolved production .NET assets and the portal lock, including development dependencies. It does not attest container/OS packages, browser binaries, identity credentials, external services or complete licenses. Inventory artifacts belong to the ignored local work directory and must be regenerated from the final clean release commit and included in release evidence separately.
+
+## Runtime support
+
+Official review on 5 October 2026: the [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy) lists .NET 9 in maintenance through 10 November 2026. Local SDK 9.0.318 resolves installed .NET/ASP.NET/WindowsDesktop 9.0.20 runtimes. The repository declares 9.0.18 framework NuGet packages, whose scan reports no known vulnerabilities. Actual deployed runtime patch and the short support horizon must still be verified before release. No target-framework migration or SDK provisioning is inferred from a passing build.
+
+The repository requires Node `>=24.20.0 <25`. Node 24.20.0 is now installed and was used for full lint and production build validation. Node 24 support runs through April 2028 under the existing engine policy.
+
+## Evidence malware scanning
+
+Commit `c55a2648e4987085625febc56b07418b2b0552d6` implements the production Defender for Storage result adapter and bounded quarantine progression. Defender scans the exact evidence object in Azure Blob Storage; the tenant evidence database records immutable identity, scan attempts, disposition and release/rejection state. Clean release requires the configured storage resource and Blob URI, Defender ETag, byte count and recomputed SHA-256 to match the quarantined Evidence Version. Missing, malformed, stale, unsupported, mismatched or unavailable results stay quarantined or become recoverable errors. The affected Defender/quarantine surface passes 33/33 and API startup passes with scanning disabled by default.
+
+Authentic cloud acceptance is still required: bind ARTY-managed evidence to the configured production Blob container, enable Defender on-upload scanning and authenticated Log Analytics results, grant least-privilege managed-identity access, then prove harmless-clean release, approved EICAR rejection, recovery, and tenant/object mismatch denial. BYOS must provide equivalent authenticated scanning and exact-object proof or remain fail closed.
+
+## Deployed acceptance boundary
+
+The deployment runbook and native runner host documentation retain authentic Entra, network-level egress, real hosted storage/BYOS and live provider collection as release gates. Local intercepted identity endpoints, synthetic executors and storage test adapters cannot satisfy those gates.
+
+Required external evidence includes an authorized nonproduction Actor/Target/Assessment matrix; enrolled runner and accessible workload certificate; actual API/cloud identity and storage profiles; egress enforcement; hosted/BYOS destinations; supported sovereign-cloud fixtures; live Entra Users CSV collection; matching metadata/object backup and restore; deployment dependency/SBOM scan; and pinned browser/runtime evidence. Use secure references and never place credential values in this report, roadmap state or the live dashboard.
+
+Step 241M remains incomplete until the comprehensive local and deployed gates pass. Do not begin Step 242.

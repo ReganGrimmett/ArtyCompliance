@@ -25,7 +25,7 @@ export default function ArtifactWorkspaceHeader({ artifact, onNavigateTab }: Pro
       </Stack><Typography variant="body2" color="text.secondary" sx={{ mt: .5 }}>Organization Artifact</Typography></Box>
       <Stack direction="row" spacing={.75}><Chip size="small" variant="outlined" sx={{ borderRadius: '6px' }} label={artifact.artifactType || 'Artifact'} /><Chip size="small" variant="outlined" sx={{ borderRadius: '6px' }} label={artifact.collectionMethod || 'Not specified'} /></Stack>
     </Stack>
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,minmax(0,1fr))', md: 'repeat(4,minmax(0,1fr))', lg: 'repeat(4,minmax(0,1fr)) minmax(175px,1.1fr) minmax(175px,1.1fr)' }, gap: 1.5, pt: 1.25, borderTop: 1, borderColor: 'divider', alignItems: 'center' }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))', md: 'repeat(4,minmax(0,1fr))', lg: 'repeat(4,minmax(0,1fr)) minmax(175px,1.1fr) minmax(175px,1.1fr)' }, gap: 1.5, pt: 1.25, borderTop: 1, borderColor: 'divider', alignItems: 'center' }}>
       <SummaryItem label="Type" value={artifact.artifactType || 'Artifact'} />
       <SummaryItem label="Framework" value={artifact.frameworkName ?? 'Not mapped'} />
       <SummaryItem label="Collection Type" value={artifact.collectionMethod || 'Not specified'} />

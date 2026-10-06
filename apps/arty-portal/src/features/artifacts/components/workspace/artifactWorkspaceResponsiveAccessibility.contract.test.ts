@@ -7,7 +7,7 @@ import {
 import cardSource from './ArtifactInventoryCard.tsx?raw'
 import cardGridSource from './ArtifactInventoryCardGrid.tsx?raw'
 import detailPageSource from './ArtifactDetailWorkspacePage.tsx?raw'
-import headerSource from './ArtifactDetailWorkspaceHeaderPanel.tsx?raw'
+import headerSource from './ArtifactWorkspaceHeader.tsx?raw'
 import inventorySource from './ArtifactDefinitionInventory.tsx?raw'
 import landingSource from './ArtifactInventoryLandingSummary.tsx?raw'
 import lifecycleChipSource from './ArtifactInventoryLifecycleChip.tsx?raw'
@@ -119,7 +119,7 @@ describe(
         expect(
           headerSource,
         ).toMatch(
-          /gridTemplateColumns:\s*\{\s*xs:\s*'1fr',\s*sm:\s*'repeat\(2,minmax\(0,1fr\)\)',\s*md:\s*'repeat\(3,minmax\(0,1fr\)\)',\s*xl:\s*'repeat\(6,minmax\(0,1fr\)\)'/,
+          /gridTemplateColumns:\s*\{\s*xs:\s*'1fr',\s*sm:\s*'repeat\(2,minmax\(0,1fr\)\)',\s*md:\s*'repeat\(4,minmax\(0,1fr\)\)',\s*lg:\s*'repeat\(4,minmax\(0,1fr\)\) minmax\(175px,1\.1fr\) minmax\(175px,1\.1fr\)'/,
         )
       },
     )

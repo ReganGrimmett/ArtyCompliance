@@ -17,15 +17,16 @@ export const apiClient = axios.create({
 apiClient.interceptors.request.use(
   config => {
     if (activeApiSecurityToken) {
-      config.headers.Authorization =
-        `Bearer ${activeApiSecurityToken}`
+      config.headers.set(
+        'Authorization',
+        `Bearer ${activeApiSecurityToken}`,
+        true,
+      )
 
       return config
     }
 
-    delete config
-      .headers
-      .Authorization
+    config.headers.delete('Authorization')
 
     return config
   },

@@ -54,11 +54,14 @@ public sealed class ArtimationGranularEndpointCutoverTests
                     "ArtyPermissions.Artimation.Runs.Cancel"))
                 .Count);
 
-        Assert.Single(
-            Regex.Matches(
-                evidence,
-                Regex.Escape(
-                    "ArtyPermissions.Artimation.Evidence.View")));
+        Assert.Contains(
+            ".RequirePermission(ArtyPermissions.Artimation.Evidence.View)",
+            evidence,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "ArtimationWorkspaceAuthority.Require(current,organizationId,ArtyPermissions.Artimation.Evidence.View)",
+            evidence,
+            StringComparison.Ordinal);
 
         foreach (var legacy in new[]
         {

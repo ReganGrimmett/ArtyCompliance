@@ -206,11 +206,19 @@ public sealed class ArtimationReferenceImagePostgreSqlTests
         Assert.True(referenceIndex > 0);
         await author.GetService<IMigrator>().MigrateAsync(migrations[referenceIndex - 1]);
         author.ChangeTracker.Clear();
-        var historyWithoutImages = await new ArtimationRecorderTenantService(author, fixture.Recorder.Clock)
-            .GetAsync(completed.SessionId, fixture.Recorder.Actor);
+        // Query only columns present at this historical checkpoint. Today's recorder model also
+        // contains live-recorder columns introduced later; exercise the current service after Up.
+        var historyWithoutImages = await author.ArtimationRecordingSessions
+            .Where(row => row.Id == completed.SessionId)
+            .Select(row => new { row.State, row.CompiledRecipeJson, row.SnapshotJson })
+            .SingleAsync();
         Assert.Equal("Completed", historyWithoutImages.State);
-        Assert.Equal(completed.CompiledRecipeJson, historyWithoutImages.CompiledRecipeJson);
-        Assert.Equal(completed.Snapshot.CompiledRecipeFingerprint, historyWithoutImages.Snapshot.CompiledRecipeFingerprint);
+        Assert.NotNull(historyWithoutImages.CompiledRecipeJson);
+        Assert.Equal(completed.CompiledRecipeJson,
+            ArtimationFingerprint.CanonicalizeJson(historyWithoutImages.CompiledRecipeJson));
+        var historicalSnapshot = JsonSerializer.Deserialize<ArtimationRecordingSnapshot>(historyWithoutImages.SnapshotJson);
+        Assert.NotNull(historicalSnapshot);
+        Assert.Equal(completed.Snapshot.CompiledRecipeFingerprint, historicalSnapshot.CompiledRecipeFingerprint);
         Assert.Equal(publishedJson, (await author.ArtimationVersions.SingleAsync()).RecipeJson);
         Assert.Equal(publication.ArtimationVersionId, (await author.ArtimationVersions.SingleAsync()).Id);
         Assert.Equal(draftJson, (await author.ArtimationDefinitions.SingleAsync()).DraftRecipeJson);
@@ -223,6 +231,7 @@ public sealed class ArtimationReferenceImagePostgreSqlTests
         Assert.Empty(await author.ArtimationRecipeReferenceImageBindings.ToArrayAsync());
         var recoveredHistory = await new ArtimationRecorderTenantService(author, fixture.Recorder.Clock)
             .GetAsync(completed.SessionId, fixture.Recorder.Actor);
+        Assert.False(recoveredHistory.LiveRequested);
         Assert.Equal(completed.CompiledRecipeJson, recoveredHistory.CompiledRecipeJson);
         Assert.Equal(completed.Snapshot.CompiledRecipeFingerprint, recoveredHistory.Snapshot.CompiledRecipeFingerprint);
         Assert.Equal(publishedJson, (await author.ArtimationVersions.SingleAsync()).RecipeJson);
