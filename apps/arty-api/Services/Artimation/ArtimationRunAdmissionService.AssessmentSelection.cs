@@ -51,7 +51,6 @@ public sealed class AssessmentArtimationCollectionResolver(TenantDbContext db)
         var config = await db.OrganizationArtifactConfigurations.AsNoTracking().SingleOrDefaultAsync(x => x.ArtifactId == artifactId && x.TargetOrganizationId == target, ct);
         if (config is null || !config.ArtimationVersionId.HasValue || !artifact.ArtifactDefinitionId.HasValue || !artifact.ArtifactDefinitionVersionId.HasValue)
             throw Denied("Publish this Artifact's automation before collecting.");
-        if (!config.IntegrationConnectionId.HasValue) throw Denied("Choose a collection Connection in this Artifact's Automation settings.");
         var publication = await db.ArtifactDefinitionVersions.AsNoTracking().Include(x => x.Definition).SingleOrDefaultAsync(x =>
             x.Id == artifact.ArtifactDefinitionVersionId && x.ArtifactDefinitionId == artifact.ArtifactDefinitionId &&
             x.ArtimationDefinitionId == config.ArtimationDefinitionId && x.ArtimationVersionId == config.ArtimationVersionId &&
@@ -66,25 +65,26 @@ public sealed class AssessmentArtimationCollectionResolver(TenantDbContext db)
         var origin = await db.Set<ArtifactArtimationOrigin>().AsNoTracking().SingleOrDefaultAsync(x =>
             x.ArtifactDefinitionId == publication.ArtifactDefinitionId && x.ArtifactId == artifactId && x.TargetOrganizationId == target, ct);
         if (origin is null) throw Denied("The immutable originating Artifact binding is unavailable.");
-        var connection = await db.ArtimationConnections.AsNoTracking().SingleOrDefaultAsync(x => x.Id == config.IntegrationConnectionId &&
-            x.TargetOrganizationId == target && x.Status == "Active" && x.CurrentPublishedVersionNumber.HasValue, ct);
-        if (connection is null) throw Denied("The configured collection Connection is unavailable.");
-        var version = await db.ArtimationConnectionVersions.AsNoTracking().SingleOrDefaultAsync(x => x.ArtimationConnectionId == connection.Id &&
-            x.VersionNumber == connection.CurrentPublishedVersionNumber, ct);
-        if (version is null) throw Denied("The collection Connection has no published version.");
+        try { if(await ArtifactArtimationOriginAuthority.RequireAsync(db,target,publication.ArtifactDefinitionId,assessment,ct)!=artifactId)
+            throw Denied("The immutable originating Artifact binding is unavailable."); }
+        catch(ArtimationPolicyException) { throw Denied("The Artifact's saved Assessment scope or originating automation binding is unavailable. Review its settings before collecting."); }
         var recipe = await db.ArtimationVersions.AsNoTracking().SingleOrDefaultAsync(x => x.Id == publication.ArtimationVersionId &&
-            x.ArtimationDefinitionId == publication.ArtimationDefinitionId, ct);
-        if (recipe is null || recipe.ServiceType != connection.ServiceType) throw Denied("The collection Connection does not support this Recipe's service.");
+            x.ArtimationDefinitionId == publication.ArtimationDefinitionId, ct) ?? throw Denied("The published Recipe is unavailable.");
+        (Guid ConnectionId, Guid VersionId) selected;
+        try { selected = await ArtifactExecutionConnectionResolver.ResolveAsync(db, target, config.IntegrationConnectionId,
+            recipe.ServiceType, ArtimationGovernanceRules.DeserializeStringArray(recipe.SupportedCloudEnvironmentsJson),
+            ArtimationGovernanceRules.DeserializeStringArray(recipe.DestinationHostsJson), ct, exactHosts: false); }
+        catch (ArtimationPolicyException e) { throw Denied(e.Message); }
         // Source provenance, hosts, cloud, secret references, runner and storage authority are rechecked by canonical admission/runtime.
-        return new(publication.ArtifactDefinitionId, publication.Id, connection.Id, version.Id, assessment, key)
+        return new(publication.ArtifactDefinitionId, publication.Id, selected.ConnectionId, selected.VersionId, assessment, key)
         { SelectionArtifactId = artifactId, SelectionConfigurationToken = config.ConcurrencyToken };
     }
     public async Task<AssessmentCollectionChoice> ReadArtifactAsync(Guid target, Guid artifactId, ActiveSecurityContext current, CancellationToken ct = default)
     {
-        ArtimationRunAdmissionAuthority.Require(current, target, null);
         var artifact = await db.Artifacts.AsNoTracking().SingleOrDefaultAsync(x => x.Id == artifactId && x.OwnerOrganizationId == target &&
             x.OwnershipKind == "Organization" && !x.IsDeleted, ct) ?? throw new ArtimationNotFoundException("Artifact not found.");
         string? reason = null;
+        ArtimationRunAdmissionAuthority.Require(current,target,null);
         try { await ResolveAsync(target, null, artifactId, "preview", current, ct); }
         catch (ArtimationRunAdmissionException error) { reason = error.Message; }
         return new(artifact.Id, artifact.Name, artifact.CollectionMethod, reason is null, reason);
@@ -130,9 +130,13 @@ public sealed partial class ArtimationRunAdmissionService
             await db.Database.ExecuteSqlRawAsync("SELECT 1 FROM organization_artifact_configurations WHERE \"ArtifactId\" = {0} FOR SHARE", [artifactId], ct);
         }
         var config = await db.OrganizationArtifactConfigurations.AsNoTracking().SingleOrDefaultAsync(x => x.ArtifactId == artifactId && x.TargetOrganizationId == target, ct);
-        if (config is null || config.ConcurrencyToken != command.SelectionConfigurationToken || config.IntegrationConnectionId != command.ConnectionId ||
+        if (config is null || config.ConcurrencyToken != command.SelectionConfigurationToken || (config.IntegrationConnectionId.HasValue && config.IntegrationConnectionId != command.ConnectionId) ||
             config.ArtimationDefinitionId != recipe.ArtimationDefinitionId || config.ArtimationVersionId != recipe.ArtimationVersionId)
             throw AssessmentArtimationCollectionResolver.Denied("Artifact configuration changed. Reload collection choices.");
+        var resolved = await ArtifactExecutionConnectionResolver.ResolveAsync(db, target, config.IntegrationConnectionId, recipe.ServiceType,
+            recipe.SupportedCloudEnvironments, recipe.DestinationHosts, ct, exactHosts: false);
+        if (resolved.ConnectionId != command.ConnectionId || resolved.VersionId != command.ConnectionVersionId)
+            throw AssessmentArtimationCollectionResolver.Denied("Approved collection configuration changed. Retry collection.");
         var origin = await ArtifactArtimationOriginAuthority.RequireAsync(db, target, publication.ArtifactDefinitionId, assessmentId, ct, true);
         if (origin != artifactId) throw AssessmentMismatch();
         var artifact = await db.Artifacts.AsNoTracking().SingleAsync(x => x.Id == artifactId, ct);

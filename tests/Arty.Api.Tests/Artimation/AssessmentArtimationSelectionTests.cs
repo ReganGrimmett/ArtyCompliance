@@ -32,9 +32,19 @@ public sealed class AssessmentArtimationSelectionTests
         Assert.Single(await f.Db.ArtimationJobs.ToArrayAsync()); Assert.Empty(await f.Db.ArtifactVersions.ToArrayAsync());
         Assert.Null((await f.Db.Artifacts.SingleAsync(x=>x.Id==s.Artifact.Id)).CurrentVersionId);
     }
-    [Theory]
+    [Fact]
+    public async Task Ambiguous_approved_Connections_require_saved_default_and_never_auto_select()
+    {
+        await using var f = await ArtimationManualAdmissionFixture.CreateAsync(); var s = await Seed(f);
+        var config = await f.Db.OrganizationArtifactConfigurations.SingleAsync(x => x.ArtifactId == s.Artifact.Id);
+        config.IntegrationConnectionId = null; await f.Db.SaveChangesAsync(); f.Db.ChangeTracker.Clear();
+        var preview = await new AssessmentArtimationCollectionResolver(f.Db).ReadArtifactAsync(f.Target, s.Artifact.Id, f.Current);
+        Assert.False(preview.Available); Assert.Contains("one approved Connection",preview.UnavailableReason);
+        await Assert.ThrowsAsync<ArtimationRunAdmissionException>(() => f.Service.AdmitConfiguredArtifactAsync(f.Db, f.Target, null, s.Artifact.Id, "ambiguous-default", f.Current));
+        Assert.Empty(await f.Db.ArtimationJobs.ToArrayAsync()); Assert.Empty(await f.Db.ArtifactVersions.ToArrayAsync());
+    }    [Theory]
     [InlineData("manual")][InlineData("archived")][InlineData("deleted")][InlineData("finalized")]
-    [InlineData("no-connection")][InlineData("foreign-connection")][InlineData("disabled-connection")]
+    [InlineData("foreign-connection")][InlineData("disabled-connection")]
     [InlineData("no-binding")][InlineData("mapping-removed")][InlineData("pending-approval")][InlineData("unpublished-objective")]
     public async Task Invalid_selection_does_not_create_requirements_jobs_or_evidence(string cause)
     {
@@ -146,6 +156,39 @@ public sealed class AssessmentArtimationSelectionTests
     {
         var json = JsonSerializer.Serialize(new Dictionary<string,object>{{"idempotencyKey","artifact-contract"},{field,"forbidden"}});
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Arty.Api.Endpoints.AssessmentArtimationCollectionEndpoints.ArtifactRequest>(json, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+    }
+    [Fact]
+    public async Task Organization_Artifact_collection_ignores_legacy_Assessment_anchor_without_propagation()
+    {
+        await using var f=await ArtimationManualAdmissionFixture.CreateAsync();var s=await Seed(f);
+        var artifact=await f.Db.Artifacts.SingleAsync(x=>x.Id==s.Artifact.Id);artifact.AssessmentId=Guid.NewGuid();
+        await f.Db.SaveChangesAsync();f.Db.ChangeTracker.Clear();
+        var current=f.Current with {Permissions=f.Current.Permissions.Where(x=>x!=ArtyPermissions.Assessment.View).ToHashSet()};
+        var preview=await new AssessmentArtimationCollectionResolver(f.Db).ReadArtifactAsync(f.Target,s.Artifact.Id,current);
+        Assert.True(preview.Available);
+        var first=await f.Service.AdmitConfiguredArtifactAsync(f.Db,f.Target,null,s.Artifact.Id,"legacy-anchor",current);
+        var replay=await f.Service.AdmitConfiguredArtifactAsync(f.Db,f.Target,null,s.Artifact.Id,"legacy-anchor",current);
+        Assert.Null(first.Job.AssessmentId);Assert.Equal(first.Job.Id,replay.Job.Id);Assert.True(replay.WasReplay);
+        Assert.Single(await f.Db.ArtimationJobs.ToArrayAsync());Assert.Empty(await f.Db.AssessmentArtifactRequirements.ToArrayAsync());
+        Assert.Empty(await f.Db.AssessmentRevisions.ToArrayAsync());Assert.Empty(await f.Db.ArtifactVersions.ToArrayAsync());
+        Assert.Equal(artifact.AssessmentId,(await f.Db.Artifacts.SingleAsync(x=>x.Id==s.Artifact.Id)).AssessmentId);
+    }
+    [Theory]
+    [InlineData("no-assessment-view")][InlineData("wrong-assessment-grant")][InlineData("finalized")][InlineData("different-assessment")]
+    public async Task Explicit_Assessment_collection_never_bypasses_authority_or_legacy_origin(string cause)
+    {
+        await using var f=await ArtimationManualAdmissionFixture.CreateAsync();var s=await Seed(f,cause=="finalized");
+        var artifact=await f.Db.Artifacts.SingleAsync(x=>x.Id==s.Artifact.Id);
+        artifact.AssessmentId=cause=="different-assessment"?Guid.NewGuid():s.Assessment.Id;
+        await f.Db.SaveChangesAsync();f.Db.ChangeTracker.Clear();
+        var current=cause switch {
+            "no-assessment-view"=>f.Current with {Permissions=f.Current.Permissions.Where(x=>x!=ArtyPermissions.Assessment.View).ToHashSet()},
+            "wrong-assessment-grant"=>f.Current with {AssessmentId=Guid.NewGuid()},_=>f.Current};
+        if(cause is "no-assessment-view" or "wrong-assessment-grant")
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>f.Service.AdmitAssessmentArtifactAsync(f.Db,f.Target,s.Assessment.Id,s.Artifact.Id,"scope-denied",current));
+        else
+            await Assert.ThrowsAsync<ArtimationRunAdmissionException>(()=>f.Service.AdmitAssessmentArtifactAsync(f.Db,f.Target,s.Assessment.Id,s.Artifact.Id,"scope-denied",current));
+        Assert.Empty(await f.Db.ArtimationJobs.ToArrayAsync());Assert.Empty(await f.Db.AssessmentArtifactRequirements.ToArrayAsync());Assert.Empty(await f.Db.ArtifactVersions.ToArrayAsync());
     }
     private sealed record State(Assessment Assessment,Artifact Artifact,OrganizationArtifactConfiguration Config);
     private static async Task<State> Seed(ArtimationManualAdmissionFixture f, bool finalized = false)

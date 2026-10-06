@@ -120,7 +120,7 @@ export function ArtifactConnectionConfiguration() {
 }
 function ArtifactConnections() {
   const [selected, setSelected] = useState<string | null>(null)
-  return <Stack spacing={2}><Alert severity="info">Connections are reusable governed assets. Select an exact approved version when configuring this Artifact’s tests, Schedule or collection.</Alert>
+  return <Stack spacing={2}><Alert severity="info">Connections are reusable governed assets managed here by administrators. Normal Artifact tests and collection use saved approved settings automatically; Schedules retain their configured immutable versions.</Alert>
     {selected ? <><Button onClick={() => setSelected(null)}>Back to Artifact Connections</Button><ConnectionDetail key={selected} id={selected} embedded /></> : <Connections onOpen={setSelected} />}
   </Stack>
 }

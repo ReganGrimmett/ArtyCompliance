@@ -16,6 +16,9 @@ public interface IArtimationRecipeTestRunnerTransport
     Task<ArtimationRecipeTestAdmission> AdmitTestAsync(ArtimationRecipeTestLease lease,CancellationToken ct=default);
     Task<Arty.Application.Artimation.Workflow.ArtimationScheduleDecision> ObserveTestAsync(ArtimationRecipeTestLease lease,
         Arty.Application.Artimation.Workflow.ArtimationNativeActionResult result,CancellationToken ct=default);
+    Task<Arty.Application.Artimation.Workflow.ArtimationNativeActionResult> StageTestOutputsAsync(ArtimationRecipeTestLease lease,
+        Arty.Application.Artimation.Workflow.ArtimationNativeActionRequest request,Arty.Application.Artimation.Workflow.ArtimationNativeActionResult result,
+        CancellationToken ct=default) => throw ArtimationRunnerPollingOptions.Error("test_output_staging_required");
     Task<ArtimationRecipeTestCompletion> CompleteTestAsync(ArtimationRecipeTestLease lease,CancellationToken ct=default);
     Task<ArtimationRecipeTestCompletion?> ReadTestSettlementAsync(Guid target,Guid requestId,CancellationToken ct=default);
 }

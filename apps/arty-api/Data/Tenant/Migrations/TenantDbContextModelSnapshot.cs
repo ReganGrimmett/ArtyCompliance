@@ -9956,6 +9956,128 @@ namespace Arty.Api.Data.Tenant.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRecipeTestOutput", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AdmissionFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("AttemptId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ClaimFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("ExpectedBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("InputFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("InvocationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ObjectVersion")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("OutputJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("OutputKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("PartsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ProviderSessionId")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("ReceiptFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("RetainUntilUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("SnapshotId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("StorageBindingFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("StorageBindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("StorageObjectKey")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TestRunId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UploadNotAfterUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvocationId", "OutputKey")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "TestRunId");
+
+                    b.HasIndex("TestRunId", "TargetOrganizationId");
+
+                    b.HasIndex("InvocationId", "TestRunId", "AttemptId");
+
+                    b.ToTable("artimation_recipe_test_outputs", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_recipe_test_output_bounds", "\"ExpectedBytes\" BETWEEN 1 AND 104857600 AND \"UploadNotAfterUtc\" > \"CreatedAtUtc\" AND \"RetainUntilUtc\" = \"CreatedAtUtc\" + interval '7 days'");
+
+                            t.HasCheckConstraint("CK_recipe_test_output_state", "\"State\" IN ('Created','Uploading','Completing','Quarantined')");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRecipeTestRun", b =>
                 {
                     b.Property<Guid>("Id")
@@ -20219,6 +20341,23 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationRecipeTestRun", null)
                         .WithMany()
                         .HasForeignKey("TestRunId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationRecipeTestOutput", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationRecipeTestRun", null)
+                        .WithMany()
+                        .HasForeignKey("TestRunId", "TargetOrganizationId")
+                        .HasPrincipalKey("Id", "TargetOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationRecipeTestInvocation", null)
+                        .WithMany()
+                        .HasForeignKey("InvocationId", "TestRunId", "AttemptId")
+                        .HasPrincipalKey("Id", "TestRunId", "AttemptId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

@@ -11,7 +11,9 @@ internal static class PlaywrightMicrosoftAuthentication
         try
         {
             await page.GotoAsync(WebMicrosoftAuthenticationRules.Overview(authority).AbsoluteUri,
-                new() { WaitUntil = WaitUntilState.DOMContentLoaded }).WaitAsync(ct);
+                // Human MFA can legitimately outlast Playwright's page navigation default.
+                // The admitted action deadline remains the sole bounded timeout.
+                new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 0 }).WaitAsync(ct);
             while (true)
             {
                 ct.ThrowIfCancellationRequested();
@@ -64,14 +66,27 @@ internal static class PlaywrightMicrosoftAuthentication
         foreach (var frame in candidate.Frames)
         {
             ct.ThrowIfCancellationRequested();
-            var actualOrigin = await frame.EvaluateAsync<string>("()=>location.origin").WaitAsync(ct);
-            if (Uri.TryCreate(actualOrigin, UriKind.Absolute, out var location) &&
-                location.Host.ToLowerInvariant() is "login.microsoftonline.com" or "login.microsoftonline.us" or "login.chinacloudapi.cn" or "login.live.com" or "account.live.com" or "login.partner.microsoftonline.cn")
+            try
+            {
+                if (IsAuthenticationHost(frame.Url)) return true;
+                var actualOrigin = await frame.EvaluateAsync<string>("()=>location.origin").WaitAsync(ct);
+                if (IsAuthenticationHost(actualOrigin)) return true;
+                var passwords = frame.Locator("input[type='password']");
+                for (var index = 0; index < await passwords.CountAsync().WaitAsync(ct); index++)
+                    if (await passwords.Nth(index).IsVisibleAsync().WaitAsync(ct)) return true;
+            }
+            catch (PlaywrightException)
+            {
+                // Microsoft frequently replaces sign-in popups and frames while redirecting.
+                // A transient frame is still authentication activity and cannot establish readiness.
                 return true;
-            var passwords = frame.Locator("input[type='password']");
-            for (var index = 0; index < await passwords.CountAsync().WaitAsync(ct); index++)
-                if (await passwords.Nth(index).IsVisibleAsync().WaitAsync(ct)) return true;
+            }
         }
         return false;
     }
+    private static bool IsAuthenticationHost(string? value) =>
+        Uri.TryCreate(value, UriKind.Absolute, out var location) &&
+        location.Host.ToLowerInvariant() is "login.microsoftonline.com" or "login.microsoftonline.us" or
+            "login.chinacloudapi.cn" or "login.live.com" or "account.live.com" or
+            "login.partner.microsoftonline.cn";
 }

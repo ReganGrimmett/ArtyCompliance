@@ -35,11 +35,11 @@ function Collect({artifactId,label,disabled,onAdmitted}:{artifactId:string;label
    <Typography>Review the Artifact below. ARTY will collect it using its saved automation settings.</Typography>
    <AuthoringReadState {...read}/>
    {read.data && <Typography variant="h6">{read.data.name}</Typography>}
-   {read.data && !read.data.available && !receipt && <Alert severity="warning">Collection is not ready yet. Finish this Artifact's Automation configuration before collecting.<Button color="inherit" component={Link} to={`/artifacts/${encodeURIComponent(artifactId)}?tab=automation`}>Configure Automation</Button></Alert>}
+   {read.data && !read.data.available && !receipt && <Alert severity="warning">{read.data.unavailableReason ?? 'Collection is not ready yet. Finish this Artifact’s Automation configuration before collecting.'}<Button color="inherit" component={Link} to={`/artifacts/${encodeURIComponent(artifactId)}?tab=automation`}>Configure Automation</Button></Alert>}
    {!receipt && <Typography>Collection starts only after confirmation. Assessment collection and Objective propagation use the Assessment's Collect Now action.</Typography>}
    {!receipt && session.context!.permissions.includes(P.artimationRunsView) && <FormControlLabel control={<Checkbox checked={watchAfter} disabled={mutation.busy} onChange={(_,checked)=>setWatchAfter(checked)}/>} label="Watch collection after starting"/>}
    {pending && !mutation.busy && <Alert severity="warning">The outcome is unverified. Retry the original collection to recover its durable receipt.</Alert>}
-   {mutation.message && <Alert severity="warning">Collection could not be verified. The original request is retained.</Alert>}
+   {mutation.message && <Alert severity="warning">{mutation.message} The original request is retained.</Alert>}
    {receipt && <Alert severity="info">Initial admission state: {receipt.job.state}. Evidence acceptance is verified separately.
     {session.context!.permissions.includes(P.artimationRunsView) && <Button color="inherit" onClick={()=>setShowRun(value=>!value)}>{showRun ? 'Hide progress' : 'Watch collection'}</Button>}
    </Alert>}

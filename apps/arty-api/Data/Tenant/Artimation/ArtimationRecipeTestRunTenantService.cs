@@ -15,8 +15,11 @@ public sealed partial class ArtimationRecipeTestRunTenantService(TenantDbContext
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private DateTime Now { get { var instant=(clock ?? TimeProvider.System).GetUtcNow().UtcDateTime;return new(instant.Ticks-instant.Ticks%10,DateTimeKind.Utc); } }
-    public async Task<ArtimationRecipeTestRunState> QueueAsync(Guid owner, Guid recipe, QueueArtimationRecipeTestRequest request,
-        ActiveSecurityContext current, CancellationToken ct = default)
+    public Task<ArtimationRecipeTestRunState> QueueAsync(Guid owner, Guid recipe, QueueArtimationRecipeTestRequest request,
+        ActiveSecurityContext current, CancellationToken ct = default) => QueueCoreAsync(owner,recipe,request,current,null,ct);
+    private sealed record ArtifactTestAdmission(Guid ArtifactId, Guid ConfigurationToken);
+    private async Task<ArtimationRecipeTestRunState> QueueCoreAsync(Guid owner, Guid recipe, QueueArtimationRecipeTestRequest request,
+        ActiveSecurityContext current, ArtifactTestAdmission? artifact, CancellationToken ct)
     {
         var actor=ArtimationRecipeWorkspaceAuthority.RequireOwner(current,owner,P.Validation.Test);
         if(request.RequestId==Guid.Empty||request.ConnectionId==Guid.Empty||request.ConnectionVersionId==Guid.Empty||request.TimeoutSeconds is <1 or >600)throw Invalid();
@@ -30,7 +33,8 @@ public sealed partial class ArtimationRecipeTestRunTenantService(TenantDbContext
         var recipes=new ArtimationRecipeTenantService(db,protector);
         var detail=await recipes.GetWorkspaceAsync(owner,recipe,actor,ct);
         if(detail.Recipe.State.ConcurrencyToken!=request.ExpectedConcurrencyToken)throw new ArtimationConcurrencyException("Saved Recipe draft changed.");
-        var draft=detail.Draft??throw Invalid();
+        var sourceRoot=await db.ArtimationDefinitions.AsNoTracking().SingleAsync(x=>x.Id==recipe&&x.OwnerOrganizationId==owner,ct);
+        var draft=await ArtimationRecipeTenantService.ReadTestSourceAsync(db,sourceRoot,ct);
         _=await recipes.PrepareWorkspaceTestPlanAsync(owner,recipe,request.ExpectedConcurrencyToken,request.Mode,request.NodeId,actor,ct);
         var scoped=ArtimationRecipeTestScopeRules.Build(draft,request.Mode,request.NodeId);
         foreach(var node in scoped.Compiled.Plan.Nodes.Where(x=>x.Type==ArtimationWorkflowNodeTypes.Action)) {
@@ -56,6 +60,7 @@ public sealed partial class ArtimationRecipeTestRunTenantService(TenantDbContext
             var normalized=ArtimationGovernanceRules.NormalizeRecipeDraft(draft);var connection=verifiedConnection.Descriptor;
             if(connection.TargetOrganizationId!=owner||connection.ServiceType!=normalized.ServiceType||!normalized.SupportedCloudEnvironments.Contains(connection.CloudEnvironment,StringComparer.Ordinal)||
                 !Arty.Application.Artimation.Web.WebRunnerRules.NormalizeAllowedHosts(normalized.DestinationHosts).SetEquals(Arty.Application.Artimation.Web.WebRunnerRules.NormalizeAllowedHosts(connection.ApprovedHosts)))throw Invalid();
+            if(artifact is not null) await VerifyArtifactTestAdmissionAsync(owner,recipe,artifact,request,normalized,current,ct);
             var snapshotId=Guid.NewGuid();var now=Now;var deadline=now.AddMinutes(15);
             var payload=new ArtimationRecipeTestSnapshotPayload(snapshotId,owner,recipe,current.UserId,request.ExpectedConcurrencyToken,normalized,ArtimationFingerprint.ComputeRecipe(normalized),scoped.Scope,scoped.Compiled.Plan,connection,runtime,request.TimeoutSeconds,now,deadline);
             var json=ArtimationFingerprint.CanonicalizeJson(JsonSerializer.Serialize(payload,Json));if(Encoding.UTF8.GetByteCount(json)>1024*1024)throw Invalid();
@@ -64,7 +69,7 @@ public sealed partial class ArtimationRecipeTestRunTenantService(TenantDbContext
             db.Add(snapshot);db.Add(run);db.Entry(root).Property<Guid>("RecordingFenceToken").CurrentValue=Guid.NewGuid();
             Audit(run,actor,"artimation.recipe.test_queued",new{run.Id,snapshotId,mode=request.Mode,scopeFingerprint=scoped.Scope.Fingerprint});
             await db.SaveChangesAsync(ct);if(transaction is not null)await transaction.CommitAsync(ct);else if(authority.OwnsTenantTransaction)await authority.CommitAsync(ct);
-            return Summary(run,payload);
+            return await StateAsync(run,ct);
         } catch(DbUpdateConcurrencyException){throw new ArtimationConcurrencyException("Recipe test authority changed.");}
         catch(DbUpdateException error) when(error.InnerException is Npgsql.PostgresException {SqlState: Npgsql.PostgresErrorCodes.UniqueViolation}) {throw new ArtimationConcurrencyException("Recipe test request already exists or changed.");}
         finally { if(transaction is not null)await transaction.DisposeAsync(); }
@@ -102,9 +107,24 @@ public sealed partial class ArtimationRecipeTestRunTenantService(TenantDbContext
         var canonical=ArtimationFingerprint.CanonicalizeJson(snapshot.PayloadJson);if(ArtimationInvocationRules.Hash(canonical)!=snapshot.Fingerprint)throw Invalid();
         var payload=JsonSerializer.Deserialize<ArtimationRecipeTestSnapshotPayload>(canonical,Json)??throw Invalid();
         if(payload.SnapshotId!=run.SnapshotId||payload.TargetOrganizationId!=run.TargetOrganizationId||payload.RecipeId!=run.RecipeDefinitionId||payload.RequestedByUserId!=run.RequestedByUserId)throw Invalid();
-        return Summary(run,payload);
+        var failure=await db.Set<ArtimationRecipeTestInvocation>().AsNoTracking()
+            .Where(x=>x.TestRunId==run.Id&&(x.State=="Failed"||x.State=="InDoubt"))
+            .OrderByDescending(x=>x.CompletedAtUtc).ThenByDescending(x=>x.StartedAtUtc)
+            .Select(x=>new ArtimationRecipeTestFailure(x.NodeId,x.ActionType,x.ActionVersion,x.FailureCode))
+            .FirstOrDefaultAsync(ct);
+        var invocations=db.Set<ArtimationRecipeTestInvocation>().AsNoTracking().Where(x=>x.TestRunId==run.Id&&x.AttemptId==run.AttemptId);
+        var admitted=await invocations.CountAsync(ct);
+        var completed=await invocations.CountAsync(x=>x.State=="Succeeded"||x.State=="Failed"||x.State=="InDoubt",ct);
+        var active=await invocations.Where(x=>x.State=="Running").OrderBy(x=>x.StartedAtUtc).ThenBy(x=>x.Id)
+            .Take(128).Select(x=>new ArtimationRecipeTestActiveStep(x.NodeId,x.ActionType,x.ActionVersion,x.StartedAtUtc)).ToArrayAsync(ct);
+        return Summary(run,payload,failure) with {Outputs=await TestOutputsAsync(run,ct),Progress=new(admitted,completed,active)};
     }
-    private static ArtimationRecipeTestRunState Summary(ArtimationRecipeTestRun run,ArtimationRecipeTestSnapshotPayload payload)=>new(run.Id,run.RecipeDefinitionId,run.TargetOrganizationId,run.SnapshotId,run.ExecutionId,payload.Scope.Mode,payload.Scope.NodeId,payload.DraftFingerprint,payload.Scope.Fingerprint,run.State,run.CreatedAtUtc,run.AdmittedNotAfterUtc,run.StartedAtUtc,run.CompletedAtUtc,run.CancellationRequested,run.FailureCode,run.CompletionFingerprint,run.ConcurrencyToken);
+    private sealed record ArtimationRecipeTestFailure(string NodeId,string ActionType,int ActionVersion,string? FailureCode);
+    private static ArtimationRecipeTestRunState Summary(ArtimationRecipeTestRun run,ArtimationRecipeTestSnapshotPayload payload,ArtimationRecipeTestFailure? failure)=>
+        new(run.Id,run.RecipeDefinitionId,run.TargetOrganizationId,run.SnapshotId,run.ExecutionId,payload.Scope.Mode,payload.Scope.NodeId,
+            payload.DraftFingerprint,payload.Scope.Fingerprint,run.State,run.CreatedAtUtc,run.AdmittedNotAfterUtc,run.StartedAtUtc,
+            run.CompletedAtUtc,run.CancellationRequested,run.FailureCode,failure?.NodeId,failure?.ActionType,failure?.ActionVersion,
+            failure?.FailureCode,run.CompletionFingerprint,run.ConcurrencyToken,Array.Empty<ArtimationRecipeTestOutputState>());
     private void Audit(ArtimationRecipeTestRun run,ArtimationActorContext actor,string type,object metadata)=>db.ArtimationAuditEvents.Add(new(){EventType=type,ArtimationDefinitionId=run.RecipeDefinitionId,UserId=actor.UserId,ActorOrganizationId=actor.ActorOrganizationId,TargetOrganizationId=actor.TargetOrganizationId,AccessPath=actor.AccessPath,MetadataJson=JsonSerializer.Serialize(metadata,Json),OccurredAtUtc=Now});
     private static ArtimationPolicyException Invalid()=>new("artimation.recipe.test.invalid","Recipe test context, scope or stored snapshot is invalid.");
 }

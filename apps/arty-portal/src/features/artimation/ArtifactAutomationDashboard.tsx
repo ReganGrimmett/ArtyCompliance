@@ -14,6 +14,7 @@ import type { OrganizationArtifactDetail } from '../../services/api/organization
 import type { Schedule } from '../../services/api/artimationSchedules'
 import type { ArtifactRuntimeRead } from './ArtifactAutomationRunHistory'
 import ArtimationCollectAction from './ArtimationCollectAction'
+import ArtifactTestRunAction from './ArtifactTestRunAction'
 const time = (value: string | null | undefined) => value ? new Date(value).toLocaleString() : 'Not recorded'
 function StatusCard({ icon, title, value, children, onClick }: { icon: React.ReactNode; title: string; value: string; children: React.ReactNode; onClick?: () => void }) {
   return <Card variant="outlined" sx={{ minWidth: 0, borderRadius: '10px', boxShadow: 'none' }}><CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}><Stack direction="row" spacing={1.5}>
@@ -40,7 +41,7 @@ export default function ArtifactAutomationDashboard({ detail, runtime, schedules
     </Alert>
     <Box sx={{ display: 'grid', gap: 1.25, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))', lg: 'repeat(4,minmax(0,1fr))' } }}>
       <StatusCard icon={<DescriptionOutlinedIcon />} title="Recipe Binding" value="Configured" onClick={() => configure(3)}><Typography variant="body2" color="text.secondary">Immutable published version</Typography><Typography variant="caption" color="text.secondary">{detail.configuration?.artimationVersionId}</Typography></StatusCard>
-      <StatusCard icon={<LinkRoundedIcon />} title="Integration Connection" value={detail.configuration?.integrationConnectionId ? 'Configured' : 'Not configured'} onClick={permissions.includes(P.artimationConnectionView) ? connections : undefined}><Typography variant="body2" color="text.secondary">A saved governed Connection supplies collection defaults. Tests and Schedules retain their exact approved versions.</Typography></StatusCard>
+      <StatusCard icon={<LinkRoundedIcon />} title="Integration Connection" value={detail.configuration?.integrationConnectionId ? 'Saved default' : 'Automatic resolution'} onClick={permissions.includes(P.artimationConnectionView) ? connections : undefined}><Typography variant="body2" color="text.secondary">ARTY resolves an approved Connection when running. Administrators can save a default if multiple Connections match.</Typography></StatusCard>
       <StatusCard icon={<CalendarMonthRoundedIcon />} title="Schedule" value={scheduleValue} onClick={scheduleSettings}><Typography variant="body2" color="text.secondary">{data?.activeScheduleCount === undefined ? 'Current activation state not verified' : `${data.activeScheduleCount} active Schedule(s)`}</Typography></StatusCard>
       <StatusCard icon={<ShieldOutlinedIcon />} title="Validation Policy" value="Recipe governed" onClick={() => configure(2)}><Typography variant="body2" color="text.secondary">Published Recipe validation and authoritative evidence policy</Typography></StatusCard>
     </Box>
@@ -52,8 +53,8 @@ export default function ArtifactAutomationDashboard({ detail, runtime, schedules
       </StatusCard>
     </Box>
     <Stack direction={{ xs: 'column', sm: 'row' }} useFlexGap sx={{ flexWrap: 'wrap', gap: 1, '& > *': { flex: { sm: '1 1 150px' } } }}>
-      {artifact.artifactDefinitionId && artifact.artifactDefinitionVersionId && <ArtimationCollectAction artifactId={artifact.artifactId} definitionId={artifact.artifactDefinitionId} versionId={artifact.artifactDefinitionVersionId} expectedTargetOrganizationId={artifact.ownerOrganizationId} label="Run Now" disabled={!verified || artifact.isArchived} onAdmitted={runtime.reload} />}
-      <Button variant="outlined" onClick={() => configure(2)}>Test Run</Button>
+      {artifact.artifactDefinitionId && artifact.artifactDefinitionVersionId && <ArtimationCollectAction artifactId={artifact.artifactId} definitionId={artifact.artifactDefinitionId} versionId={artifact.artifactDefinitionVersionId} expectedTargetOrganizationId={artifact.ownerOrganizationId} label="Run Now" disabled={artifact.isArchived || artifact.isDeleted} onAdmitted={runtime.reload} />}
+      <ArtifactTestRunAction artifactId={artifact.artifactId} target={artifact.ownerOrganizationId} disabled={artifact.isArchived || artifact.isDeleted} onQueued={() => configure(2)} />
       <Button variant="outlined" startIcon={<EditOutlinedIcon />} onClick={() => configure(0)}>{editable ? 'Edit Configuration' : 'View Configuration'}</Button>
       <Button variant="outlined" onClick={scheduleSettings}>Manage Schedule</Button>
       <Button variant="outlined" onClick={() => document.getElementById('artifact-automation-run-history')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>View Run History</Button>

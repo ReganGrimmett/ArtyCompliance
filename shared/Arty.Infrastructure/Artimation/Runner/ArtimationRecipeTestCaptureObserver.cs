@@ -35,7 +35,7 @@ internal static class ArtimationRecipeTestCaptureObserver
             } else if(output["bytes"]?.GetValue<long>()!=capture.Content.LongLength||output["sha256"]?.GetValue<string>()!=capture.Sha256Hex)throw Invalid();
             ArtimationRecipeTestCaptureRules.Attach(output,purpose,request.InvocationId,capture.OutputKey,capture.Content.LongLength,capture.Sha256Hex,capture.ObservedAtUtc);
         }
-        return result with{OutputsJson=ArtimationInvocationRules.CanonicalObject(outputs.ToJsonString(),65536),CapturedOutputs=null,DownloadCapture=null,FailureMessage=null};
+        return result with{OutputsJson=ArtimationInvocationRules.CanonicalObject(outputs.ToJsonString(),65536),DownloadCapture=null,FailureMessage=null};
     }
     private static ArtimationRunnerHostException Invalid()=>ArtimationRunnerPollingOptions.Error("test_capture_invalid");
 }

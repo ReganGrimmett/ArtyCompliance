@@ -10,4 +10,12 @@ public sealed record ArtimationRecipeTestSnapshotPayload(Guid SnapshotId, Guid T
 public sealed record ArtimationRecipeTestRunState(Guid Id, Guid RecipeId, Guid TargetOrganizationId, Guid SnapshotId,
     Guid ExecutionId, string Mode, string? NodeId, string DraftFingerprint, string ScopeFingerprint, string State,
     DateTime CreatedAtUtc, DateTime AdmittedNotAfterUtc, DateTime? StartedAtUtc, DateTime? CompletedAtUtc,
-    bool CancellationRequested, string? FailureCode, string? CompletionFingerprint, Guid ConcurrencyToken);
+    bool CancellationRequested, string? FailureCode, string? FailedNodeId, string? FailedActionType,
+    int? FailedActionVersion, string? FailedActionCode, string? CompletionFingerprint, Guid ConcurrencyToken,
+    IReadOnlyList<ArtimationRecipeTestOutputState>? Outputs = null, ArtimationRecipeTestProgress? Progress = null);
+public sealed record ArtimationRecipeTestProgress(int AdmittedActions,int CompletedActions,
+    IReadOnlyList<ArtimationRecipeTestActiveStep> ActiveSteps);
+public sealed record ArtimationRecipeTestActiveStep(string NodeId,string ActionType,int ActionVersion,DateTime StartedAtUtc);
+public sealed record ArtimationRecipeTestOutputState(Guid Id,Guid TestRunId,Guid TargetOrganizationId,Guid RecipeId,
+    Guid InvocationId,string NodeId,string OutputKey,string FileName,string ContentType,long Bytes,string Sha256,
+    DateTime CapturedAtUtc,DateTime RetainUntilUtc);

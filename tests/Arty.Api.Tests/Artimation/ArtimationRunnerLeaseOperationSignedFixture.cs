@@ -46,6 +46,7 @@ internal sealed partial class ArtimationRunnerLeaseOperationSignedFixture : IAsy
     internal TrackingTenants Tenants { get; }
     internal TrackingControlPlanes ControlPlanes { get; } = new();
     internal SyntheticSecrets Secrets { get; } = new();
+    internal ArtimationRecipeTestOutputStorage TestOutputStorage {get;private set;}=null!;
     internal ArtimationScriptPublishedVersionState? Script { get; private set; }
     internal const string ScriptText = "param([string]$TenantId)\n'Governed synthetic workload export'\n";
     internal Guid Target => Authentication.OrganizationId;
@@ -66,11 +67,14 @@ internal sealed partial class ArtimationRunnerLeaseOperationSignedFixture : IAsy
     private ArtimationRunnerLeaseOperationSignedFixture()
     {
         Tenants = new(Target, _tenantOptions);
+        TestOutputStorage=new(Target);
         App = Authentication.WithWebHostBuilder(builder => builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
             new Dictionary<string, string?> { ["Artimation:Scripts:ContentProtection:CurrentKeyId"] = "local-operation-key",
                 ["Artimation:Scripts:ContentProtection:Keys:local-operation-key"] = SyntheticSecrets.KeyReference }))
             .ConfigureServices(services =>
         {
+            services.RemoveAll<Arty.Api.Services.Storage.IArtifactObjectStorageBindingSessionFactory>();
+            services.AddSingleton<Arty.Api.Services.Storage.IArtifactObjectStorageBindingSessionFactory>(TestOutputStorage);
             services.RemoveAll<ISecretReferenceResolver>();
             services.AddSingleton<ISecretReferenceResolver>(Secrets);
             services.RemoveAll<IArtimationConnectionRuntimeTenantScopeFactory>();

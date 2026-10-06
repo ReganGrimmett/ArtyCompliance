@@ -20,6 +20,7 @@ export default function ArtimationRunOperationalStatePanel({ id, artifactId, hid
   const data = read.data; const source = data?.summary
   return <Stack spacing={2}><Stack direction="row" useFlexGap sx={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}><Typography variant="h6">Execution observations</Typography><Button onClick={read.reload}>Refresh execution observations</Button></Stack><AuthoringReadState {...read} />
     {read.error && data && <Alert severity="warning">Live observations unavailable. These are the last verified node and attempt records.</Alert>}
+    <Alert severity="info">Watch shows live server-backed execution status. Chromium executes on the runner computer; its window is not streamed into the portal. Unattended collection may run with a hidden browser.</Alert>
     {data && source && <><Card variant="outlined"><CardContent><Stack spacing={1}><Typography variant="body2">Server state: {data.state} · Verified {date(data.asOfUtc)}</Typography>
       <Typography sx={{ overflowWrap: 'anywhere' }}>Artifact: {canArtifact && source.artifactName ? source.artifactName : source.artifactDefinitionId} · Definition version: {source.artifactDefinitionVersionId}</Typography>
       <Typography sx={{ overflowWrap: 'anywhere' }}>Recipe: {canRecipes && source.recipeName ? source.recipeName : source.recipeId} · {canRecipes && source.recipeVersionNumber ? `v${source.recipeVersionNumber}` : 'Immutable version'} · {source.recipeVersionId}</Typography>

@@ -10,7 +10,7 @@ public sealed partial class ArtimationRecipeTenantService
     {
         var root = await ReadWorkspaceRootAsync(owner, id, actor, ct);
         EnsureWritable(root); EnsureToken(root.ConcurrencyToken, expectedToken);
-        var draft = ReadWorkspaceDraft(root) ?? throw WorkspaceInvalid();
+        var draft = await ReadTestSourceAsync(_db, root, ct);
         var normalized = ArtimationGovernanceRules.NormalizeRecipeDraft(draft);
         var source = ArtimationWorkflowCompiler.CompileForPublication(normalized.SchemaVersion, normalized.RecipeJson, normalized.RunnerType, normalized.ServiceType);
         await ValidateScriptReferencesAsync(root, source, ct);
@@ -18,5 +18,15 @@ public sealed partial class ArtimationRecipeTenantService
         var selected = ArtimationRecipeTestScopeRules.Build(normalized, mode, nodeId);
         // This is a saved-draft planning read. No job, publication, test-success or evidence authority is created.
         return new(root.Id, root.ConcurrencyToken, ArtimationFingerprint.ComputeRecipe(normalized), normalized.RunnerType, normalized.ServiceType, selected.Scope);
+    }
+    internal static async Task<ArtimationRecipeDraft> ReadTestSourceAsync(TenantDbContext db,
+        Arty.Api.Data.Tenant.Entities.ArtimationDefinition root, CancellationToken ct)
+    {
+        if (ReadWorkspaceDraft(root) is { } draft) return draft;
+        if (root.Status == "Retired" || !root.CurrentPublishedVersionNumber.HasValue) throw WorkspaceInvalid();
+        var version = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.SingleOrDefaultAsync(
+            db.ArtimationVersions.Where(x => x.ArtimationDefinitionId == root.Id && x.VersionNumber == root.CurrentPublishedVersionNumber), ct)
+            ?? throw WorkspaceInvalid();
+        return WorkspaceVersion(root, version).Recipe;
     }
 }

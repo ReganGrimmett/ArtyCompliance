@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Arty.Application.Artifacts;
 using Arty.Application.Artimation;
 using Arty.Application.Artimation.Evidence;
@@ -67,6 +69,29 @@ public sealed class ArtimationNativeOutputCapabilityTests
         Assert.Equal("artimation.runner.host.output_receipt_invalid", denied.Code);
         Assert.Equal(1, f.Storage.Calls); Assert.Equal(1, f.Api.RecordCalls); Assert.Equal(0, f.Api.CompleteCalls);
     }
+    [Fact]
+    public async Task Test_capture_uploads_actual_bytes_and_returns_only_private_test_receipt()
+    {
+        using var f=new Fixture("none",test:true);
+        var result=await f.RunAsync();
+        Assert.Equal(1,f.Storage.Calls);Assert.Equal(1,f.Api.CompleteCalls);Assert.Null(result.CapturedOutputs);
+        using var json=JsonDocument.Parse(result.OutputsJson);
+        var file=json.RootElement.GetProperty("file");
+        var capture=ArtimationRecipeTestCaptureRules.Require(file,f.Request.AuthoringTest!,f.Request.InvocationId);
+        Assert.Equal(f.Api.StageId,capture.TestOutputId);Assert.NotNull(capture.TestOutputReceipt);
+        Assert.Equal("server-screenshot.png",file.GetProperty("fileName").GetString());
+        Assert.True(ArtimationRecipeTestCaptureRules.Matches(file,"screenshot",f.Request.AuthoringTest!));
+        Assert.False(file.TryGetProperty("stageId",out _));Assert.False(file.TryGetProperty("receiptFingerprint",out _));
+        Assert.Equal(new byte[]{1,2,3},f.Bytes);
+    }
+    [Theory]
+    [InlineData("Authorization")][InlineData("redirect")][InlineData("state-hash")][InlineData("rebound-stage")]
+    public async Task Test_transfer_retains_the_same_capability_and_integrity_boundary(string change)
+    {
+        using var f=new Fixture(change,test:true);
+        await Assert.ThrowsAsync<ArtimationRunnerHostException>(()=>f.RunAsync());
+        Assert.Equal(0,f.Api.CompleteCalls);
+    }
     private sealed class Fixture : IDisposable
     {
         public byte[] Bytes = [1, 2, 3];
@@ -74,9 +99,10 @@ public sealed class ArtimationNativeOutputCapabilityTests
         public StorageHandler Storage;
         public ArtimationRunnerHttpTransport Transport;
         public ArtimationRunnerClaimControl Lease;
+        public ArtimationRecipeTestLease? TestLease;
         public ArtimationNativeActionRequest Request;
         public ArtimationNativeActionResult Result;
-        public Fixture(string change, int version = 1)
+        public Fixture(string change, int version = 1,bool test=false)
         {
             var target = Guid.NewGuid(); var runner = Guid.NewGuid(); var now = DateTime.UtcNow;
             var options = new ArtimationRunnerHostOptions("https://api.synthetic.invalid/", runner, "Web", "1.0.0", new string('a', 64), [target]);
@@ -87,12 +113,21 @@ public sealed class ArtimationNativeOutputCapabilityTests
             var hash = Convert.ToHexString(SHA256.HashData(Bytes)).ToLowerInvariant();
             Result = new(Request.InvocationId, Request.InvocationConcurrencyToken, true, "{\"file\":{\"fileName\":\"caller-name.exe\"}}", null, null,
                 CapturedOutputs: [new("file", Bytes, hash, now)]);
+            if(test)
+            {
+                TestLease=new(Guid.NewGuid(),Guid.NewGuid(),target,Lease.ExecutionId,Lease.AttemptId,runner,runner,Lease.LeaseToken,
+                    Lease.LeaseExpiresAtUtc,Lease.ProtocolVersion,Lease.ApplicationVersion,Lease.BuildSha256,120,now.AddMinutes(2),false,false,Guid.NewGuid());
+                Request=Request with{AuthoringTest=ArtimationNativePurposeTests.Binding(Request) with{TestRunId=TestLease.TestRunId,SnapshotId=TestLease.SnapshotId,AdmittedNotAfterUtc=TestLease.AdmittedNotAfterUtc}};
+                var file=new JsonObject{["bytes"]=3,["sha256"]=hash};
+                ArtimationRecipeTestCaptureRules.Attach(file,Request.AuthoringTest!,Request.InvocationId,"file",3,hash,now);
+                Result=Result with{OutputsJson=new JsonObject{["file"]=file}.ToJsonString()};
+            }
             Api = new(change, Request, hash); Storage = new(change, Bytes);
             var outputClient = new HttpClient(Storage);
             if (change == "default-auth") outputClient.DefaultRequestHeaders.Authorization = new("Bearer", "forbidden");
             Transport = new(options, new Tokens(), new HttpClient(Api), TimeProvider.System, outputClient);
         }
-        public Task<ArtimationNativeActionResult> RunAsync() => Transport.StageOutputsAsync(Lease, Request, Result, CancellationToken.None);
+        public Task<ArtimationNativeActionResult> RunAsync() => TestLease is null?Transport.StageOutputsAsync(Lease, Request, Result, CancellationToken.None):Transport.StageTestOutputsAsync(TestLease,Request,Result,CancellationToken.None);
         public void Dispose() => Transport.Dispose();
     }
     private sealed class Tokens : IArtimationRunnerAccessTokenProvider

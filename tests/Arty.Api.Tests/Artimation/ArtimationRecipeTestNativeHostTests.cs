@@ -130,6 +130,11 @@ public sealed class ArtimationRecipeTestNativeHostTests
             Admissions++;if(Fault=="lost_admission")throw new ArtimationRunnerHostException("artimation.runner.host.transport_unavailable");
             var action=ActionValue??=Action(lease);if(Fault=="foreign_batch")action=action with{TargetOrganizationId=Guid.NewGuid()};
             return Task.FromResult(Admissions>1?new ArtimationRecipeTestAdmission(Decision("Succeeded"),[]):new(Decision(Fault=="terminal_actions"?"Succeeded":"Ready"),Fault=="duplicate_action"?[action,action]:[action]));}
+        public Task<ArtimationNativeActionResult> StageTestOutputsAsync(ArtimationRecipeTestLease lease,ArtimationNativeActionRequest request,ArtimationNativeActionResult result,CancellationToken ct=default)
+        {
+            Assert.NotEmpty(result.CapturedOutputs!);
+            return Task.FromResult(result with{CapturedOutputs=null,DownloadCapture=null});
+        }
         public Task<ArtimationScheduleDecision> ObserveTestAsync(ArtimationRecipeTestLease lease,ArtimationNativeActionResult result,CancellationToken ct=default){Results.Add(result);Observations++;if(Fault=="lost_observation"&&Observations==1)throw new ArtimationRunnerHostException("artimation.runner.host.transport_unavailable");return Task.FromResult(Decision("Succeeded"));}
         public Task<ArtimationRecipeTestCompletion> CompleteTestAsync(ArtimationRecipeTestLease lease,CancellationToken ct=default){Completions++;return Task.FromResult(Fault=="cancel"?Receipt(lease) with{State="Cancelled",CancellationRequested=true}:Receipt(lease));}
         public Task<ArtimationRecipeTestCompletion?> ReadTestSettlementAsync(Guid target,Guid request,CancellationToken ct=default){Settlements++;SettlementRequest=request;return Task.FromResult(Settlement);}

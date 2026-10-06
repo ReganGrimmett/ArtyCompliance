@@ -17,7 +17,9 @@ public sealed class ArtimationRecipeTestNativeWireTests
         await using var f=await ArtimationRunnerLeaseOperationSignedFixture.CreateAsync(script:true,unclaimed:true);await f.QueueRecipeTestAsync(true);var lease=await f.ClaimRecipeAsync();var action=await f.AdmitRecipeAsync();
         var hash=new string('a',64);var file=new JsonObject{["key"]="users",["kind"]="file",["fileName"]="Users.csv",["contentType"]="text/csv",["bytes"]=12,["sha256"]=hash};
         var purpose=variant=="wrong_snapshot"?action.AuthoringTest! with{SnapshotId=Guid.NewGuid()}:action.AuthoringTest!;
-        ArtimationRecipeTestCaptureRules.Attach(file,purpose,variant=="wrong_invocation"?Guid.NewGuid():action.InvocationId,"users",12,hash,DateTime.UtcNow);
+        var observed=DateTime.UtcNow;
+        var stored=await f.StageRecipeOutputAsync(action,"users",12,hash,observed);
+        ArtimationRecipeTestCaptureRules.Attach(file,purpose,variant=="wrong_invocation"?Guid.NewGuid():action.InvocationId,"users",12,hash,observed,stored.StageId,stored.Receipt!.ReceiptFingerprint);
         if(variant=="tamper")file["bytes"]=13;if(variant=="malformed")file["testCapture"]="invalid";if(variant=="production_stage")file["stageId"]=Guid.NewGuid();
         var outputs=new JsonObject{["manifest"]=new JsonObject(),["script"]=new JsonObject(),["connection"]=new JsonObject(),["runner"]=new JsonObject(),["outputs"]=new JsonArray(file)}.ToJsonString();
         using var response=await f.PostRecipeAsync(f.RecipeAttempt($"invocations/{action.InvocationId:D}/outcome"),f.RecipeOutcome(action,outputs));

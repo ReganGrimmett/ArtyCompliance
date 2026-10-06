@@ -56,6 +56,16 @@ public sealed class WebRunnerMicrosoftAuthenticationTests
         Assert.False((await session.ExecuteAsync(next with{MicrosoftAuthentication=changed})).Succeeded);
         Assert.False((await session.ExecuteAsync(next with{MicrosoftAuthentication=null})).Succeeded);
     }
+    [Fact]
+    public async Task Human_checkpoint_uses_the_admitted_action_deadline_instead_of_the_page_navigation_default()
+    {
+        using var playwright=await Playwright.CreateAsync();await using var browser=await playwright.Chromium.LaunchAsync(new(){Headless=true});
+        await using var context=await browser.NewContextAsync();var page=await context.NewPageAsync();page.SetDefaultNavigationTimeout(25);
+        var request=Request();var binding=Binding(request);request=request with{MicrosoftAuthentication=binding};
+        await page.RouteAsync("**/*",async route=>{await Task.Delay(100);await route.FulfillAsync(new(){ContentType="text/html",Body=$"<section><span>Tenant ID</span><span>{binding.DirectoryTenantId:D}</span></section>"});});
+        await using var session=new PlaywrightWorkflowSession(page,allowInteractiveAuthentication:true);
+        var result=await session.ExecuteAsync(request);Assert.True(result.Succeeded,result.FailureMessage);Assert.Equal("{}",result.OutputsJson);
+    }
     [Theory]
     [InlineData("missing")][InlineData("disabled")][InlineData("identity-input")][InlineData("action-before-auth")]
     public async Task Missing_admission_opt_in_or_untrusted_inputs_cannot_open_or_use_an_authenticated_browser(string cause)

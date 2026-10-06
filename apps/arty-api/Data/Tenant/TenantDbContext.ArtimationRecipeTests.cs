@@ -9,6 +9,7 @@ public partial class TenantDbContext
 {
     private void EnforceArtimationRecipeTestHistory()
     {
+        EnforceArtimationRecipeTestOutputHistory();
         foreach(var entry in ChangeTracker.Entries<ArtimationRecipeTestSnapshot>()) {
             if(entry.State is EntityState.Modified or EntityState.Deleted)throw RecipeTestHistoryInvalid();
             if(entry.State!=EntityState.Added)continue;

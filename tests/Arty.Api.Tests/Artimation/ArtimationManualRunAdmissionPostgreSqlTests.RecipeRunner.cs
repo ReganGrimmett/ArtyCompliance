@@ -19,15 +19,15 @@ using P=Arty.Application.Security.ArtyPermissions.Artimation;
 namespace Arty.Api.Tests.Artimation;
 public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
 {
-    private static ArtimationRecipeTestRunnerService RecipeRunner(Fixture f,ArtyDbContext central)
+    private static ArtimationRecipeTestRunnerService RecipeRunner(Fixture f,ArtyDbContext central,ArtimationRecipeTestOutputStorage? storage=null)
     {
         var registry=new ArtimationRunnerRegistryService(central);var identity=new ArtimationRunnerWorkloadIdentityResolver(central,registry);
         return new(identity,f.ControlPlanes,f.RuntimeTenants,new(identity,f.ControlPlanes,f.RuntimeTenants),f.Authority,
-            new(f.ControlPlanes,TimeProvider.System),registry,new(central),f.OutputProtector,new LiveOutputSyntheticSecrets());
+            new(f.ControlPlanes,TimeProvider.System),registry,new(central),f.OutputProtector,new LiveOutputSyntheticSecrets(),storage??new ArtimationRecipeTestOutputStorage(f.Target));
     }
     [Theory]
-    [InlineData(false)][InlineData(true)]
-    public Task PostgreSql_recipe_runner_claim_replay_scheduler_receipts_and_guarded_migration(bool script)=>RunAsync(async(f,ct)=>
+    [InlineData(false,false)][InlineData(true,false)][InlineData(true,true)]
+    public Task PostgreSql_recipe_runner_claim_replay_scheduler_receipts_and_guarded_migration(bool script,bool capture)=>RunAsync(async(f,ct)=>
     {
         await using(var empty=f.OpenTenant()) {
             var migrations=empty.Database.GetMigrations().ToArray();var id=Assert.Single(migrations,x=>x.EndsWith("_Step241KAuthenticatedRecipeTestRunner"));var index=Array.IndexOf(migrations,id);
@@ -51,9 +51,18 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
             var source=await f.Authority.RequireAsync(db,f.Target,f.RuntimeId,f.RuntimeVersionId,f.RuntimeFingerprint,ct);
             var graph=script?JsonSerializer.Serialize(new{graphVersion=2,entryNodeId="root",nodes=new[]{new{id="root",type="action",actionType="script.powershell",actionVersion=1,scriptOwnerOrganizationId=f.Target,scriptDefinitionId=f.LiveScript!.ScriptDefinitionId,scriptVersionId=f.LiveScript.ScriptVersionId,parameters=new{},timeoutSeconds=120}}}):"""{"graphVersion":2,"entryNodeId":"root","nodes":[{"id":"root","type":"action","actionType":"windows.system-info","actionVersion":1}]}""";
             var saved=await recipes.SaveAuthoringCheckpointAsync(f.Target,recipe,created.ConcurrencyToken,new("Recipe runner PG",null,2,"Windows","microsoft.graph",graph,["Commercial"],source.Descriptor.ApprovedHosts),actor,ct);
-            var state=await new ArtimationRecipeTestRunTenantService(db,f.Authority,f.OutputProtector).QueueAsync(f.Target,recipe,
-                new(Guid.NewGuid(),saved.ConcurrencyToken,"Run",null,f.RuntimeId,f.RuntimeVersionId,"{}",120),ArtimationRecipeTestRunTests.Context(f.UserId,f.Target) with{Permissions=f.Current.Permissions.Concat(new[]{P.Validation.Test}).ToHashSet()},ct);runId=state.Id;
-        }
+            if (!script) { await recipes.PublishAsync(new(recipe,saved.ConcurrencyToken,actor),ct); saved=(await recipes.GetWorkspaceAsync(f.Target,recipe,actor,ct)).Recipe.State; }
+            var artifact = new Artifact { OwnerOrganizationId=f.Target, CollectionMethod="Automatic", Name="Recipe test admission" };
+            db.AddRange(artifact,new OrganizationArtifactConfiguration { ArtifactId=artifact.Id,TargetOrganizationId=f.Target,IntegrationConnectionId=f.RuntimeId,
+                AutomationConfigurationJson=JsonSerializer.Serialize(new { artifactAutomationUi=new { recipeId=recipe,wizardStep=2 } }) });
+            await db.SaveChangesAsync(ct);
+            var current=ArtimationRecipeTestRunTests.Context(f.UserId,f.Target) with { Permissions=f.Current.Permissions.Concat(new[]{P.Validation.Test,Arty.Application.Security.ArtyPermissions.Artifact.View}).ToHashSet() };
+            var request=new QueueConfiguredArtifactTestRequest(Guid.NewGuid(),saved.ConcurrencyToken,TimeoutSeconds:120);
+            var queue=new ArtimationRecipeTestRunTenantService(db,f.Authority,f.OutputProtector);
+            var state=await queue.QueueConfiguredArtifactAsync(f.Target,artifact.Id,request,current,ct); runId=state.Id;
+            var replay=await queue.QueueConfiguredArtifactAsync(f.Target,artifact.Id,request,current,ct);
+            Assert.Equal(state with{Progress=replay.Progress},replay);Assert.Equal(0,replay.Progress!.AdmittedActions);
+            Assert.Equal(f.RuntimeId,(await db.OrganizationArtifactConfigurations.SingleAsync(x=>x.ArtifactId==artifact.Id,ct)).IntegrationConnectionId);        }
         var claim=new ArtimationRecipeTestClaimRequest(Guid.NewGuid(),enrolled.Registration.ProtocolVersion,enrolled.Registration.ApplicationVersion,enrolled.Registration.BuildSha256,Guid.NewGuid());
         HttpContext Context(){var context=new DefaultHttpContext();ArtimationRunnerPrincipalValidator.BindRequest(context,enrolled.Principal);return context;}
         async Task<ArtimationRecipeTestLease?> Claim() {
@@ -63,11 +72,29 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         Assert.All(leases,x=>Assert.NotNull(x));Assert.Single(leases,x=>!x!.WasReplay);Assert.Single(leases,x=>x!.WasReplay);
         Assert.Equal(leases[0] with{WasReplay=false},leases[1] with{WasReplay=false});var lease=leases[0]!;Assert.Equal(runId,lease.TestRunId);
         var body=new Arty.Api.Services.Artimation.ArtimationRunnerLeaseRequest(lease.LeaseToken,lease.ProtocolVersion,lease.ApplicationVersion,lease.BuildSha256);
-        await using var control=await f.ControlPlanes.OpenAsync(ct);var service=RecipeRunner(f,control.Db);
+        await using var control=await f.ControlPlanes.OpenAsync(ct);var testStorage=new ArtimationRecipeTestOutputStorage(f.Target);var service=RecipeRunner(f,control.Db,testStorage);
         var admitted=await service.AdmitNextAsync(Context(),f.Target,runId,lease.AttemptId,body,ct);var action=Assert.Single(admitted.Actions);
         Assert.Empty((await service.AdmitNextAsync(Context(),f.Target,runId,lease.AttemptId,body,ct)).Actions);
         ArtimationRecipeTestCompletion terminal;
-        if(script) {
+        if(capture) {
+            var instant=DateTime.UtcNow;var time=new DateTime(instant.Ticks-instant.Ticks%10+1,DateTimeKind.Utc);var hash=new string('a',64);var key=f.LiveScript!.Outputs[0].Key;
+            var output=await service.BeginOutputAsync(Context(),f.Target,runId,lease.AttemptId,body,action.InvocationId,new(key,12,hash,time),ct);
+            output=await service.RecordOutputPartAsync(Context(),f.Target,runId,lease.AttemptId,body,action.InvocationId,output.StageId,new(1,12,hash,"synthetic-etag"),ct);
+            output=await service.CompleteOutputAsync(Context(),f.Target,runId,lease.AttemptId,body,action.InvocationId,output.StageId,output.ConcurrencyToken,ct);
+            var file=new System.Text.Json.Nodes.JsonObject{["key"]=key,["kind"]="file",["fileName"]=output.Output!.FileName,["contentType"]=output.Output.ContentType,["bytes"]=12,["sha256"]=hash};
+            ArtimationRecipeTestCaptureRules.Attach(file,action.AuthoringTest!,action.InvocationId,key,12,hash,time,output.StageId,output.Receipt!.ReceiptFingerprint);
+            var payload=new System.Text.Json.Nodes.JsonObject{["manifest"]=new System.Text.Json.Nodes.JsonObject(),["script"]=new System.Text.Json.Nodes.JsonObject(),["connection"]=new System.Text.Json.Nodes.JsonObject(),["runner"]=new System.Text.Json.Nodes.JsonObject(),["outputs"]=new System.Text.Json.Nodes.JsonArray(file)}.ToJsonString();
+            var outcome=new ArtimationNativeActionResult(action.InvocationId,action.InvocationConcurrencyToken,true,payload,null,null);
+            Assert.Equal("Succeeded",(await service.ObserveAsync(Context(),f.Target,runId,lease.AttemptId,body,outcome,ct)).State);
+            terminal=await service.CompleteAsync(Context(),f.Target,runId,lease.AttemptId,body,ct);
+            await using var verify=f.OpenTenant();
+            var reader=new ArtimationRecipeTestRunTenantService(verify,f.Authority,f.OutputProtector);
+            var current=ArtimationRecipeTestRunTests.Context(f.UserId,f.Target);
+            var state=await reader.GetAsync(f.Target,recipe,runId,current,ct);
+            var stored=Assert.Single(state.Outputs!);Assert.Equal(output.StageId,stored.Id);
+            Assert.NotNull(await reader.DownloadTestOutputAsync(f.Target,recipe,runId,stored.Id,current,testStorage,ct));
+            Assert.Empty(await verify.ArtifactFiles.ToArrayAsync(ct));Assert.Empty(await verify.ArtifactVersions.ToArrayAsync(ct));
+        } else if(script) {
             Assert.NotNull(action.PowerShell);Assert.Equal(f.LiveScript!.ScriptVersionId,action.PowerShell!.ScriptVersionId);
             await using(var db=f.OpenTenant()) {
                 var run=await db.Set<ArtimationRecipeTestRun>().SingleAsync(ct);run.LeaseExpiresAtUtc=DateTime.UtcNow.AddSeconds(-1);run.ConcurrencyToken=Guid.NewGuid();await db.SaveChangesAsync(ct);
@@ -83,7 +110,7 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         Assert.Equal(terminal,await service.ReadSettlementAsync(Context(),f.Target,claim,ct));
         await using(var final=f.OpenTenant()) {
             Assert.Single(await final.Set<ArtimationRecipeTestClaim>().ToArrayAsync(ct));Assert.Single(await final.Set<ArtimationRecipeTestInvocation>().ToArrayAsync(ct));
-            Assert.False(await final.ArtimationVersions.AnyAsync(x=>x.ArtimationDefinitionId==recipe,ct));Assert.Empty(await final.ArtimationActionInvocations.ToArrayAsync(ct));
+            Assert.Equal(!script,await final.ArtimationVersions.AnyAsync(x=>x.ArtimationDefinitionId==recipe,ct));Assert.Empty(await final.ArtimationActionInvocations.ToArrayAsync(ct));
             var foreign=Guid.NewGuid();await Assert.ThrowsAsync<PostgresException>(()=>final.Database.ExecuteSqlInterpolatedAsync($"UPDATE artimation_recipe_test_claims SET \"TargetOrganizationId\"={foreign} WHERE \"TestRunId\"={runId}",ct));
             var migrations=final.Database.GetMigrations().ToArray();var index=Array.FindIndex(migrations,x=>x.EndsWith("_Step241KAuthenticatedRecipeTestRunner"));
             var blocked=await Assert.ThrowsAsync<PostgresException>(()=>final.GetService<IMigrator>().MigrateAsync(migrations[index-1],ct));Assert.Equal(PostgresErrorCodes.RaiseException,blocked.SqlState);

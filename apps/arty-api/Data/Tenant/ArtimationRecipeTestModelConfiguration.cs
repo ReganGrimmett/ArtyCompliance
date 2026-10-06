@@ -44,6 +44,31 @@ internal static class ArtimationRecipeTestModelConfiguration
             foreach(var name in new[]{"TestRunId","AdmissionToken","AttemptId","FramePath","NodeId","ActionType","ActionVersion","InputsJson","InputFingerprint","StartedAtUtc","NotAfterUtc"})
                 entity.Property(name).Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
         });
+        model.Entity<ArtimationRecipeTestOutput>(entity=>{
+            entity.ToTable("artimation_recipe_test_outputs",table=>{
+                table.HasCheckConstraint("CK_recipe_test_output_state","\"State\" IN ('Created','Uploading','Completing','Quarantined')");
+                table.HasCheckConstraint("CK_recipe_test_output_bounds","\"ExpectedBytes\" BETWEEN 1 AND 104857600 AND \"UploadNotAfterUtc\" > \"CreatedAtUtc\" AND \"RetainUntilUtc\" = \"CreatedAtUtc\" + interval '7 days'");
+            });
+            entity.HasKey(x=>x.Id);
+            entity.HasIndex(x=>new{x.InvocationId,x.OutputKey}).IsUnique();
+            entity.HasIndex(x=>new{x.TargetOrganizationId,x.TestRunId});
+            entity.HasOne<ArtimationRecipeTestRun>().WithMany().HasForeignKey(x=>new{x.TestRunId,x.TargetOrganizationId})
+                .HasPrincipalKey(x=>new{x.Id,x.TargetOrganizationId}).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<ArtimationRecipeTestInvocation>().WithMany().HasForeignKey(x=>new{x.InvocationId,x.TestRunId,x.AttemptId})
+                .HasPrincipalKey(x=>new{x.Id,x.TestRunId,x.AttemptId}).OnDelete(DeleteBehavior.Restrict);
+            entity.Property(x=>x.OutputJson).HasColumnType("jsonb").IsRequired();
+            entity.Property(x=>x.PartsJson).HasColumnType("jsonb").IsRequired();
+            entity.Property(x=>x.ConcurrencyToken).IsConcurrencyToken();
+            entity.Property(x=>x.OutputKey).HasMaxLength(128).IsRequired();
+            entity.Property(x=>x.StorageObjectKey).HasMaxLength(512).IsRequired();
+            entity.Property(x=>x.State).HasMaxLength(20).IsRequired();
+            entity.Property(x=>x.ProviderSessionId).HasMaxLength(512);
+            entity.Property(x=>x.ObjectVersion).HasMaxLength(512);
+            foreach(var name in new[]{"ClaimFingerprint","InputFingerprint","StorageBindingFingerprint","AdmissionFingerprint","ReceiptFingerprint"})
+                entity.Property(name).HasMaxLength(64).IsFixedLength();
+            foreach(var property in entity.Metadata.GetProperties().Where(x=>x.Name is not ("State" or "PartsJson" or "ProviderSessionId" or "ObjectVersion" or "ReceiptFingerprint" or "CompletedAtUtc" or "ConcurrencyToken")))
+                property.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
+        });
         model.Entity<ArtimationRecipeTestClaim>(entity=>{
             entity.ToTable("artimation_recipe_test_claims",table=>table.HasCheckConstraint("CK_recipe_test_claim_deadline","\"OriginalLeaseExpiresAtUtc\" > \"CreatedAtUtc\" AND \"OriginalLeaseExpiresAtUtc\" <= \"CreatedAtUtc\" + interval '90 seconds'"));
             entity.HasKey(x=>x.Id);entity.HasIndex(x=>new{x.TargetOrganizationId,x.RequestId}).IsUnique();

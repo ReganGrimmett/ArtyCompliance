@@ -82,7 +82,9 @@ internal sealed class ArtifactStorageQuotaTenantService
                 .SumAsync(version => (long?)version.FileSizeBytes, cancellationToken) ?? 0;
             if (canonicalFiles < 0 || legacyVersions < 0 || canonicalFiles > long.MaxValue - legacyVersions)
                 throw ArtifactStorageQuotaRules.Invalid("artifact.upload.tenant_quota_exceeded");
-            var stored = canonicalFiles + legacyVersions;
+            var testOutputs = await scope.Db.Set<ArtimationRecipeTestOutput>().Where(x=>x.TargetOrganizationId==scope.Target)
+                .SumAsync(x=>(long?)x.ExpectedBytes,cancellationToken) ?? 0;
+            var stored = checked(canonicalFiles + legacyVersions + testOutputs);
             var reserved = await Charged(scope).SumAsync(row => (long?)row.ExpectedBytes, cancellationToken) ?? 0;
             var legacy = await LegacyUnsettled(scope).SumAsync(session => (long?)session.ExpectedBytes, cancellationToken) ?? 0;
             var pending = PendingCharge(scope, null, _limits.TenantQuotaBytes);

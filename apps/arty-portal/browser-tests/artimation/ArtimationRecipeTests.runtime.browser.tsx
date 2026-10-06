@@ -9,9 +9,9 @@ import { ArtySessionContext, type ArtySessionValue } from '../../src/auth/ArtySe
 import { artyPermissions as P } from '../../src/auth/permissions'
 import ArtimationRecipeTestControls from '../../src/features/artimation/ArtimationRecipeTestControls'
 import { artimationSessionStamp } from '../../src/features/artimation/artimationWorkspaceModel'
-const api = vi.hoisted(() => ({ connections: vi.fn(), versions: vi.fn(), plan: vi.fn(), runs: vi.fn(), queue: vi.fn(), cancel: vi.fn() }))
+const api = vi.hoisted(() => ({ connections: vi.fn(), versions: vi.fn(), plan: vi.fn(), runs: vi.fn(), queue: vi.fn(), artifactQueue: vi.fn(), cancel: vi.fn(), download: vi.fn() }))
 vi.mock('../../src/services/api/artimationRecipeTests', () => ({ readTestConnections: api.connections, readTestConnectionVersions: api.versions,
-  prepareRecipeTest: api.plan, readRecipeTests: api.runs, queueRecipeTest: api.queue, cancelRecipeTest: api.cancel }))
+  prepareRecipeTest: api.plan, readRecipeTests: api.runs, queueRecipeTest: api.queue, queueArtifactRecipeTest: api.artifactQueue, cancelRecipeTest: api.cancel, downloadRecipeTestOutput: api.download }))
 const target = '10000000-0000-0000-0000-000000000001'
 let root: Root | null = null; let host: HTMLDivElement | null = null
 function session(owner = target, permissions: string[] = Object.values(P)): ArtySessionValue {
@@ -20,11 +20,11 @@ function session(owner = target, permissions: string[] = Object.values(P)): Arty
     workspaceSessionKey: `session-${owner}`, preferredWorkspaceKey: null, workspaces: [], initializing: false, busy: false, error: null,
     signIn: async () => {}, selectWorkspace: async () => {}, chooseWorkspace: () => {}, signOut: async () => {}, clearError: () => {} }
 }
-async function render(value = session(), ready = true, token = 'saved-token') {
+async function render(value = session(), ready = true, token = 'saved-token', artifactId?: string) {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
   if (!host) { host = document.createElement('div'); document.body.append(host); root = createRoot(host) }
   await act(async () => root!.render(<ThemeProvider theme={createArtyTheme('light')}><CssBaseline /><ArtySessionContext.Provider value={value}>
-    <ArtimationRecipeTestControls key={artimationSessionStamp(value)} recipeId="recipe" token={token} serviceType="browser.service" ready={ready} retired={false}
+    <ArtimationRecipeTestControls key={artimationSessionStamp(value)} artifactId={artifactId} recipeId="recipe" token={token} serviceType="browser.service" ready={ready} retired={false}
       recipeJson={JSON.stringify({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'sequence' }, { id: 'a', type: 'action' }, { id: 'b', type: 'action' }] })} />
   </ArtySessionContext.Provider></ThemeProvider>))
 }
@@ -84,6 +84,15 @@ it('shows persisted receipts and cancels only the original server run token', as
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Refresh Recipe tests' })))
   await expect.element(page.getByText('Completion receipt: verified-receipt')).toBeVisible(); expect(document.body.textContent).not.toContain('Cancel Recipe test')
 })
+it('shows the exact failed step and governed failure code without rendering inputs', async () => {
+  const failed = { id: 'run', state: 'Failed', mode: 'Run', nodeId: null, createdAtUtc: '2026-10-05T00:00:00Z',
+    concurrencyToken: 'server-run-token', cancellationRequested: false, failureCode: 'action.failed',
+    failedNodeId: 'capture-mfa-evidence', failedActionType: 'browser.screenshot', failedActionVersion: 3,
+    failedActionCode: 'browser.output_validation_failed' }
+  api.runs.mockResolvedValue([failed]); await render()
+  await expect.element(page.getByText('Failed step: capture-mfa-evidence · browser.screenshot@3 · browser.output_validation_failed', { exact: true })).toBeVisible()
+  expect(document.body.textContent).not.toContain('contextSelectors'); expect(document.body.textContent).not.toContain('InputsJson')
+})
 it('aborts queued responses and removes old test state on organization change', async () => {
   let finish!: (value: unknown) => void; api.queue.mockImplementation(() => new Promise(resolve => { finish = resolve }))
   await render(); await selectConnection(); await act(async () => userEvent.click(page.getByRole('button', { name: 'Prepare saved test scope' })))
@@ -117,3 +126,61 @@ it('does not overlap slow Recipe test reads and suppresses their old-target resp
   await act(async () => finish([{ ...running, state: 'Succeeded', completionFingerprint: 'old-target-receipt' }]))
   expect(document.body.textContent).not.toContain('old-target-receipt'); expect(document.body.textContent).not.toContain('Test Step · Running')
 }, 20000)
+
+it('previews retained test capture and provides a Downloads action without an Artifact collection mutation', async () => {
+  api.runs.mockResolvedValue([{ id: 'run', state: 'Succeeded', mode: 'Run', createdAtUtc: '2026-10-05T00:00:00Z',
+    concurrencyToken: 'token', outputs: [{ id: 'output', fileName: 'test-capture.png', nodeId: 'capture', bytes: 3,
+      contentType: 'image/png', capturedAtUtc: '2026-10-05T00:00:00Z' }] }])
+  api.download.mockResolvedValue(new Blob([Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='), c => c.charCodeAt(0))], { type: 'image/png' }))
+  await render()
+  await expect.element(page.getByRole('button', { name: 'Download test output', exact: true })).toBeVisible()
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Preview test output', exact: true })))
+  await expect.element(page.getByRole('dialog')).toBeVisible()
+  await expect.element(page.getByRole('img', { name: 'Test capture: test-capture.png' })).toBeVisible()
+  expect(api.download.mock.calls[0].slice(0,3)).toEqual([target, 'recipe', 'run'])
+  expect(api.queue).not.toHaveBeenCalled()
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Close preview' })))
+})
+it('aborts an in-flight test-output transfer on organization switch and suppresses old preview bytes', async () => {
+  let finish!: (value: Blob) => void
+  api.runs.mockResolvedValue([{ id: 'run', state: 'Succeeded', mode: 'Run', createdAtUtc: '2026-10-05T00:00:00Z',
+    concurrencyToken: 'token', outputs: [{ id: 'output', fileName: 'old-target.png', nodeId: 'capture', bytes: 3,
+      contentType: 'image/png', capturedAtUtc: '2026-10-05T00:00:00Z' }] }])
+  api.download.mockImplementation(() => new Promise(resolve => { finish = resolve }))
+  await render()
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Preview test output', exact: true })))
+  const pending = api.download.mock.lastCall![4] as AbortSignal
+  api.runs.mockResolvedValue([])
+  await render(session('other-target'))
+  expect(pending.aborted).toBe(true)
+  await act(async () => finish(new Blob([new Uint8Array([1,2,3])], { type: 'image/png' })))
+  expect(document.body.textContent).not.toContain('old-target.png')
+  expect(document.querySelector('[role="dialog"]')).toBeNull()
+})
+it('starts Artifact tests immediately without preparation, Connection selectors or Connection view permission', async () => {
+  api.artifactQueue.mockResolvedValue({ id: 'run', state: 'Queued' })
+  await render(session(target, [P.artimationAutomationView, P.artimationValidationTest, P.artifactView]), true, 'saved-token', 'artifact')
+  await expect.element(page.getByRole('button', { name: 'Test Run', exact: true })).toBeEnabled()
+  expect(document.body.textContent).not.toContain('Prepare saved test scope')
+  expect(document.body.textContent).not.toContain('Test Connection')
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Test Run', exact: true })))
+  expect(api.artifactQueue.mock.lastCall!.slice(0, 2)).toEqual([target, 'artifact'])
+  expect(api.artifactQueue.mock.lastCall![2]).toMatchObject({ expectedConcurrencyToken: 'saved-token', mode: 'Run', timeoutSeconds: 600 })
+  expect(api.artifactQueue.mock.lastCall![2]).not.toHaveProperty('connectionId')
+  expect(api.connections).not.toHaveBeenCalled(); expect(api.plan).not.toHaveBeenCalled()
+  await expect.element(page.getByText('Test request accepted: Queued.')).toBeVisible()
+})
+it('shows queued waits and persisted active action progress without pretending to stream Chromium', async () => {
+  api.runs.mockResolvedValue([
+    { id: 'queued', state: 'Queued', createdAtUtc: new Date().toISOString(), mode: 'Run' },
+    { id: 'active', state: 'Running', createdAtUtc: new Date().toISOString(), mode: 'Run', startedAtUtc: new Date().toISOString(),
+      progress: { admittedActions: 4, completedActions: 3, activeSteps: [{ nodeId: 'microsoft-sign-in', actionType: 'browser.authenticate-microsoft', actionVersion: 1, startedAtUtc: new Date().toISOString() }] } },
+    { id: 'uncertain', state: 'InDoubt', createdAtUtc: new Date().toISOString(), mode: 'Run', failedNodeId: 'capture-evidence' },
+  ])
+  await render()
+  await expect.element(page.getByText(/Waiting for an available authorized runner/)).toBeVisible()
+  await expect.element(page.getByText('3 completed / 4 admitted actions')).toBeVisible()
+  await expect.element(page.getByText(/Current step: microsoft-sign-in/)).toBeVisible()
+  await expect.element(page.getByText(/Chromium runs on the runner computer/)).toBeVisible()
+  await expect.element(page.getByText(/Unverified captures are withheld/)).toBeVisible()
+})

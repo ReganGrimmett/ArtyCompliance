@@ -7,12 +7,18 @@ namespace Arty.Application.Artimation.Workflow;
 public static class ArtimationRecipeTestCaptureRules
 {
     public sealed record Capture(Guid TestRunId,Guid SnapshotId,Guid InvocationId,string OutputKey,string ContextFingerprint,
-        long Bytes,string Sha256,DateTime ObservedAtUtc,string Fingerprint);
+        long Bytes,string Sha256,DateTime ObservedAtUtc,string Fingerprint)
+    {
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public Guid? TestOutputId {get;init;}
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string? TestOutputReceipt {get;init;}
+    }
     private static readonly JsonSerializerOptions Json=new(JsonSerializerDefaults.Web);
-    public static JsonObject Attach(JsonObject output,ArtimationRecipeAuthoringTestBinding purpose,Guid invocation,string key,long bytes,string hash,DateTime observed)
+    public static JsonObject Attach(JsonObject output,ArtimationRecipeAuthoringTestBinding purpose,Guid invocation,string key,long bytes,string hash,DateTime observed,Guid? testOutputId=null,string? testOutputReceipt=null)
     {
         if(output.ContainsKey("stageId")||output.ContainsKey("receiptFingerprint")||output.ContainsKey("testCapture"))throw Invalid();
-        var seal=new Capture(purpose.TestRunId,purpose.SnapshotId,invocation,key,ArtimationNativePurposeRules.Fingerprint(purpose)!,bytes,hash,observed,"");
+        var seal=new Capture(purpose.TestRunId,purpose.SnapshotId,invocation,key,ArtimationNativePurposeRules.Fingerprint(purpose)!,bytes,hash,observed,""){TestOutputId=testOutputId,TestOutputReceipt=testOutputReceipt};
         seal=seal with{Fingerprint=Compute(output,seal)};output["testCapture"]=JsonSerializer.SerializeToNode(seal,Json);return output;
     }
     public static Capture Require(JsonElement value,ArtimationRecipeAuthoringTestBinding purpose,Guid? invocation=null)
@@ -23,6 +29,8 @@ public static class ArtimationRecipeTestCaptureRules
             capture.ContextFingerprint!=ArtimationNativePurposeRules.Fingerprint(purpose)||string.IsNullOrWhiteSpace(capture.OutputKey)||capture.OutputKey.Length>128||
             capture.Bytes is <1 or >104857600||!ArtimationInvocationOutputRules.IsCanonicalHash(capture.Sha256)||capture.ObservedAtUtc.Kind!=DateTimeKind.Utc||
             capture.ObservedAtUtc>purpose.AdmittedNotAfterUtc||!ArtimationInvocationOutputRules.IsCanonicalHash(capture.Fingerprint))throw Invalid();
+        if(capture.TestOutputId.HasValue&&(capture.TestOutputId==Guid.Empty||!ArtimationInvocationOutputRules.IsCanonicalHash(capture.TestOutputReceipt))||
+            !capture.TestOutputId.HasValue&&capture.TestOutputReceipt is not null)throw Invalid();
         var output=JsonNode.Parse(value.GetRawText())!.AsObject();output.Remove("testCapture");if(Compute(output,capture with{Fingerprint=""})!=capture.Fingerprint)throw Invalid();
         return capture;
     }
@@ -40,8 +48,10 @@ public static class ArtimationRecipeTestCaptureRules
             return type!="screenshot"||content.GetString()=="image/png"&&name.GetString()!.EndsWith(".png",StringComparison.Ordinal);
         } catch(Exception error) when(error is ArtimationValidationException or JsonException or InvalidOperationException or WebRunnerValidationException or WebRunnerOutputValidationException){return false;}
     }
-    private static string Compute(JsonObject output,Capture capture)=>ArtimationFingerprint.ComputeObject(new{
+    private static string Compute(JsonObject output,Capture capture)=>capture.TestOutputId is null ? ArtimationFingerprint.ComputeObject(new{
         Purpose="RecipeAuthoringTestCapture",capture.TestRunId,capture.SnapshotId,capture.InvocationId,capture.OutputKey,capture.ContextFingerprint,capture.Bytes,capture.Sha256,
-        capture.ObservedAtUtc,Payload=JsonSerializer.Deserialize<JsonElement>(output.ToJsonString())});
+        capture.ObservedAtUtc,Payload=JsonSerializer.Deserialize<JsonElement>(output.ToJsonString())}) : ArtimationFingerprint.ComputeObject(new{
+        Purpose="RecipeAuthoringTestCapture",capture.TestRunId,capture.SnapshotId,capture.InvocationId,capture.OutputKey,capture.ContextFingerprint,capture.Bytes,capture.Sha256,
+        capture.ObservedAtUtc,capture.TestOutputId,capture.TestOutputReceipt,Payload=JsonSerializer.Deserialize<JsonElement>(output.ToJsonString())});
     private static ArtimationValidationException Invalid()=>new("artimation.recipe.test.capture.invalid","Private Recipe test capture is unavailable for this exact saved scope.");
 }

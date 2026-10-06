@@ -17,7 +17,8 @@ public sealed partial class ArtimationRecipeTestRunnerService(
     IArtimationConnectionRuntimeTenantScopeFactory runtimeTenants,ArtimationRunnerLeaseOperationAuthority runnerAuthority,
     IArtimationConnectionExecutionAuthority connections,ArtimationStoredActorAuthority owners,
     ArtimationRunnerRegistryService registry,ArtimationRunnerCapacityLeaseService capacity,
-    IArtimationScriptContentProtector protector,Arty.Api.Services.Secrets.ISecretReferenceResolver secrets)
+    IArtimationScriptContentProtector protector,Arty.Api.Services.Secrets.ISecretReferenceResolver secrets,
+    Arty.Api.Services.Storage.IArtifactObjectStorageBindingSessionFactory storage)
 {
     private IArtimationConnectionExecutionAuthority Connections=>connections;
     private ArtimationRunnerCapacityLeaseService Capacity=>capacity;
@@ -63,8 +64,8 @@ public sealed partial class ArtimationRecipeTestRunnerService(
     {
         if(db.Database.IsNpgsql())await db.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM artimation_definitions WHERE \"Id\"={run.RecipeDefinitionId} FOR SHARE",ct);
         var root=await db.ArtimationDefinitions.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==run.RecipeDefinitionId&&x.OwnerOrganizationId==run.TargetOrganizationId,ct)??throw Denied();
-        if(root.SourceType is not ("Organization" or "Provider")||root.Status=="Retired"||root.ConcurrencyToken!=payload.RecipeConcurrencyToken||root.DraftRecipeJson is null)throw Conflict();
-        var draft=JsonSerializer.Deserialize<ArtimationRecipeDraft>(root.DraftRecipeJson,Json)??throw Denied();
+        if(root.SourceType is not ("Organization" or "Provider")||root.Status=="Retired"||root.ConcurrencyToken!=payload.RecipeConcurrencyToken)throw Conflict();
+        var draft=await ArtimationRecipeTenantService.ReadTestSourceAsync(db,root,ct);
         if(ArtimationFingerprint.ComputeRecipe(draft)!=payload.DraftFingerprint)throw Conflict();
     }
     private async Task<Operation> OpenAsync(HttpContext request,Guid target,Guid testRunId,Guid attempt,

@@ -41,6 +41,8 @@ public sealed class ArtimationRecipeTestLeaseLifecycle(IArtimationRunnerTranspor
                         observed=await executor.ExecuteAsync(request,action.Token);
                         if(observed.InvocationId!=request.InvocationId||observed.ExpectedConcurrencyToken!=request.InvocationConcurrencyToken||observed.Succeeded&&(observed.FailureCode is not null||observed.FailureMessage is not null))throw Error();
                         var result=ArtimationRecipeTestCaptureObserver.Prepare(request,observed,DateTime.UtcNow);
+                        if(result.CapturedOutputs is {Count:>0})
+                            result=await transport.StageTestOutputsAsync(current,request,result,action.Token);
                         var decision=await Controlled(token=>RetryExact(t=>transport.ObserveTestAsync(current,result,t),token));RequireDecision(decision);
                         if(decision.ExecutionContractFingerprint!=contract)throw Error();
                     } finally {if(observed?.CapturedOutputs is { } captures)foreach(var capture in captures)Array.Clear(capture.Content);}

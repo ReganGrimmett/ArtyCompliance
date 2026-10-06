@@ -27,7 +27,12 @@ public sealed partial class ArtimationRunnerHttpTransport : IArtimationRunnerOut
             result.CapturedOutputs is not { Count: > 0 and <= 64 }) throw OutputError();
         if(result.CapturedOutputs.Any(value=>value is null || value.Content is null || value.Content.Length is < 1 or > 104857600) ||
             result.CapturedOutputs.Sum(value=>(long)value.Content.Length)>104857600) throw OutputError();
-        var captures = result.CapturedOutputs.Select(value => value with { Content = value.Content.ToArray() }).ToArray();
+        return await StageCapturedOutputsAsync(request,result,Path(lease,$"invocations/{request.InvocationId:D}/outputs"),Envelope(lease),false,ct);
+    }
+    private async Task<ArtimationNativeActionResult> StageCapturedOutputsAsync(ArtimationNativeActionRequest request,
+        ArtimationNativeActionResult result,string path,object envelope,bool test,CancellationToken ct)
+    {
+        var captures = result.CapturedOutputs!.Select(value => value with { Content = value.Content.ToArray() }).ToArray();
         try
         {
             if (captures.Select(value=>value.OutputKey).Distinct(StringComparer.Ordinal).Count()!=captures.Length ||
@@ -40,10 +45,10 @@ public sealed partial class ArtimationRunnerHttpTransport : IArtimationRunnerOut
                 if(string.IsNullOrWhiteSpace(capture.OutputKey) || capture.Content.Length==0 || capture.ObservedAtUtc.Kind!=DateTimeKind.Utc ||
                     capture.ObservedAtUtc>_clock.GetUtcNow().UtcDateTime || !ArtimationInvocationOutputRules.IsCanonicalHash(capture.Sha256Hex) ||
                     Hash(capture.Content)!=capture.Sha256Hex) throw OutputError();
-                var path=Path(lease,$"invocations/{request.InvocationId:D}/outputs");
-                var envelope=Envelope(lease);
-                var body=new {envelope.LeaseToken,envelope.ProtocolVersion,envelope.ApplicationVersion,envelope.BuildSha256,
-                    capture.OutputKey,FileSizeBytes=capture.Content.LongLength,capture.Sha256Hex,capture.ObservedAtUtc};
+                var fields=System.Text.Json.JsonSerializer.SerializeToNode(envelope,new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!.AsObject();
+                fields["outputKey"]=capture.OutputKey;fields["fileSizeBytes"]=capture.Content.LongLength;
+                fields["sha256Hex"]=capture.Sha256Hex;fields["observedAtUtc"]=capture.ObservedAtUtc;
+                var body=fields;
                 var state=await RetryOutputAsync(()=>SendRequiredAsync<ArtimationInvocationOutputTransferState>(HttpMethod.Post,path+"/begin",body,deadline.Token),deadline.Token);
                 ValidateOutputState(state,capture,request);
                 var admittedState=state;
@@ -62,8 +67,8 @@ public sealed partial class ArtimationRunnerHttpTransport : IArtimationRunnerOut
                             var destination=await SendRequiredAsync<ArtifactObjectStoragePartDestination>(HttpMethod.Post,$"{path}/{state.StageId:D}/parts/{ordinal}/authorize",envelope,deadline.Token);
                             return await PutOutputPartAsync(destination,bytes,state.ExpiresAtUtc,deadline.Token);
                         },deadline.Token);
-                        var record=new {envelope.LeaseToken,envelope.ProtocolVersion,envelope.ApplicationVersion,envelope.BuildSha256,
-                            FileSizeBytes=(long)count,Sha256Hex=hash,ProviderETag=etag};
+                        var record=System.Text.Json.JsonSerializer.SerializeToNode(envelope,new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!.AsObject();
+                        record["fileSizeBytes"]=(long)count;record["sha256Hex"]=hash;record["providerETag"]=etag;
                         state=await RetryOutputAsync(()=>SendRequiredAsync<ArtimationInvocationOutputTransferState>(HttpMethod.Post,$"{path}/{state.StageId:D}/parts/{ordinal}/record",record,deadline.Token),deadline.Token);
                         ValidateOutputState(state,capture,request,admittedState);
                     }
@@ -71,8 +76,8 @@ public sealed partial class ArtimationRunnerHttpTransport : IArtimationRunnerOut
                 for(var attempt=1;state.Receipt is null;attempt++)
                 {
                     if(state.State is not (ArtimationInvocationOutputStageStates.Uploading or ArtimationInvocationOutputStageStates.Completing)) throw OutputError();
-                    var complete=new {envelope.LeaseToken,envelope.ProtocolVersion,envelope.ApplicationVersion,envelope.BuildSha256,
-                        ExpectedConcurrencyToken=state.ConcurrencyToken};
+                    var complete=System.Text.Json.JsonSerializer.SerializeToNode(envelope,new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!.AsObject();
+                    complete["expectedConcurrencyToken"]=state.ConcurrencyToken;
                     try {state=await SendRequiredAsync<ArtimationInvocationOutputTransferState>(HttpMethod.Post,$"{path}/{state.StageId:D}/complete",complete,deadline.Token);}
                     catch(ArtimationRunnerHostException error) when(error.IsTransient && attempt<_options.MaximumTransportAttempts)
                     {
@@ -84,7 +89,7 @@ public sealed partial class ArtimationRunnerHttpTransport : IArtimationRunnerOut
                 }
                 states.Add(capture.OutputKey,state);
             }
-            return AttachOutputReceipts(request,result,states);
+            return test?AttachTestOutputReceipts(request,result,states):AttachOutputReceipts(request,result,states);
         }
         finally {foreach(var capture in captures) Array.Clear(capture.Content);}
     }

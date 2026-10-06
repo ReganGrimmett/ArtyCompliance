@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Arty.Api.Data;
 using Arty.Api.Data.Tenant.Artimation;
 using Arty.Api.Data.Tenant.Entities;
+using Arty.Api.Endpoints;
 using Arty.Application.Artimation;
 using Arty.Application.Artimation.Workflow;
 using Arty.Infrastructure.Artimation.Runner;
@@ -13,6 +14,23 @@ namespace Arty.Api.Tests.Artimation;
 [Collection(ArtimationRunnerSignedProgramCollection.Name)]
 public sealed class ArtimationRecipeTestRunnerTransportTests
 {
+    [Fact]
+    public async Task Failed_native_action_read_model_identifies_exact_step_without_inputs_or_message()
+    {
+        await using var f=await ArtimationRunnerLeaseOperationSignedFixture.CreateAsync(unclaimed:true);await f.QueueRecipeTestAsync();
+        await f.ClaimRecipeAsync();var action=await f.AdmitRecipeAsync();
+        var body=new ArtimationRecipeTestRunnerEndpoints.OutcomeRequest(f.RecipeLease!.LeaseToken,f.Body.ProtocolVersion,
+            f.Body.ApplicationVersion,f.Body.BuildSha256,action.InvocationConcurrencyToken,false,"{}","browser.selector.not_found");
+        using(var response=await f.PostRecipeAsync(f.RecipeAttempt($"invocations/{action.InvocationId:D}/outcome"),body))
+            Assert.Equal(HttpStatusCode.OK,response.StatusCode);
+        await using var db=f.OpenTenant();
+        var state=await new ArtimationRecipeTestRunTenantService(db,ArtimationConnectionExecutionAuthorityUnavailable.Instance)
+            .GetAsync(f.Target,f.RecipeId,f.RecipeTestId,ArtimationRecipeTestRunTests.Context(f.Actor.UserId!.Value,f.Target));
+        Assert.Equal("root",state.FailedNodeId);Assert.Equal("windows.system-info",state.FailedActionType);
+        Assert.Equal(1,state.FailedActionVersion);Assert.Equal("browser.selector.not_found",state.FailedActionCode);
+        var json=System.Text.Json.JsonSerializer.Serialize(state);
+        Assert.DoesNotContain("InputsJson",json);Assert.DoesNotContain("private",json,StringComparison.OrdinalIgnoreCase);
+    }
     [Fact]
     public async Task Exact_authenticated_claim_scheduler_journal_and_completion_are_isolated_and_idempotent()
     {
