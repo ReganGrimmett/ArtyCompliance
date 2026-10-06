@@ -1,10 +1,12 @@
 export type GraphNode = { id: string; type: string; [field: string]: unknown }
 export type WorkflowGraph = { graphVersion: number; entryNodeId: string; nodes: GraphNode[]; variables?: unknown[]; outputs?: unknown[]; [field: string]: unknown }
 export type GraphPort = { name: string; kind: 'single' | 'list' | 'map' }
-export type ActionInput = { name: string; valueType: string; required: boolean; maximumLength: number | null; minimumInteger: number | null; maximumInteger: number | null }
+export type ActionInput = { name: string; valueType: string; required: boolean; maximumLength: number | null; minimumInteger: number | null; maximumInteger: number | null
+  displayLabel?: string | null; helpText?: string | null; options?: string[] | null; defaultValue?: string | null }
 export type AuthoringAction = { actionType: string; version: number; label: string; category: string; requiredPermission: string | null
   supportedRunnerTypes: string[]; serviceTypePrefixes: string[]; riskClassification: string; isAuthorable: boolean
-  enabledForPublication: boolean; availabilityReason: string | null; maximumTimeoutSeconds: number; inputs: ActionInput[]; outputs: { name: string; valueType: string; required: boolean }[] }
+  enabledForPublication: boolean; availabilityReason: string | null; maximumTimeoutSeconds: number; inputs: ActionInput[]; outputs: { name: string; valueType: string; required: boolean }[]
+  isPrimaryAuthoring?: boolean }
 export type AuthoringCapabilities = { schemaVersion: number; maximumNodes: number; runnerTypes: string[]; valueTypes: string[]; failureBehaviors: string[]
   nodes: { type: string; ports: GraphPort[]; inputs?: ActionInput[] }[]; actions: AuthoringAction[] }
 export function parseWorkflowGraph(text: string): WorkflowGraph {
@@ -49,6 +51,11 @@ export function addGraphAction(graph: WorkflowGraph, action: AuthoringAction, id
   if (graph.nodes.length >= capabilities.maximumNodes || graph.nodes.some(node => node.id === id)) throw new Error('The graph node limit or identity conflicts.')
   if (!action.isAuthorable || !action.enabledForPublication) throw new Error('This action is unavailable for authoring.')
   const node: GraphNode = { id, type: 'action', actionType: action.actionType, actionVersion: action.version }
+  for (const input of action.inputs ?? []) {
+    if (input.defaultValue === null || input.defaultValue === undefined) continue
+    node[input.name] = input.valueType === 'boolean' ? input.defaultValue === 'true'
+      : input.valueType === 'integer' ? Number(input.defaultValue) : input.defaultValue
+  }
   const root = graph.nodes.find(item => item.id === graph.entryNodeId)
   return { ...graph, nodes: [...graph.nodes.map(item => item === root && item.type === 'sequence'
     ? { ...item, children: [...(Array.isArray(item.children) ? item.children : []), id] } : item), node] }

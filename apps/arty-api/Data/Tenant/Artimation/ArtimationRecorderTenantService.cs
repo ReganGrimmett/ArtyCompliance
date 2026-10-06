@@ -13,7 +13,7 @@ public sealed record ArtimationRecordingState(
 
 public sealed record StartArtimationRecordingCommand(
     Guid RequestId, Guid RecipeDefinitionId, Guid ExpectedRecipeConcurrencyToken,
-    Guid ConnectionId, Guid ConnectionVersionId, ArtimationActorContext Actor);
+    Guid? ConnectionId, Guid? ConnectionVersionId, ArtimationActorContext Actor);
 
 public sealed partial class ArtimationRecorderTenantService
 {
@@ -39,10 +39,23 @@ public sealed partial class ArtimationRecorderTenantService
         if (command.RequestId == Guid.Empty || command.ExpectedRecipeConcurrencyToken == Guid.Empty) throw Invalid();
         var definition = await RequireOwnerAsync(command.RecipeDefinitionId, command.Actor, true, cancellationToken);
         if (definition.ConcurrencyToken != command.ExpectedRecipeConcurrencyToken) throw Concurrency();
-        var version = await RequireConnectionAsync(command.ConnectionId, command.ConnectionVersionId,
-            command.Actor.TargetOrganizationId, cancellationToken);
         var draft = string.IsNullOrWhiteSpace(definition.DraftRecipeJson) ? null :
             JsonSerializer.Deserialize<ArtimationRecipeDraft>(definition.DraftRecipeJson, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        Guid connectionId;
+        Guid connectionVersionId;
+        if (!command.ConnectionId.HasValue && !command.ConnectionVersionId.HasValue)
+        {
+            if (draft is null || draft.RunnerType != ArtimationRunnerTypes.Web) throw Invalid();
+            (connectionId, connectionVersionId) = await ArtifactExecutionConnectionResolver.ResolveAsync(_db,
+                command.Actor.TargetOrganizationId, configured: null, draft.ServiceType,
+                draft.SupportedCloudEnvironments, draft.DestinationHosts, cancellationToken);
+        }
+        else if (command.ConnectionId is { } requestedConnectionId && requestedConnectionId != Guid.Empty &&
+                 command.ConnectionVersionId is { } requestedVersionId && requestedVersionId != Guid.Empty)
+            (connectionId, connectionVersionId) = (requestedConnectionId, requestedVersionId);
+        else throw Invalid();
+        var version = await RequireConnectionAsync(connectionId, connectionVersionId,
+            command.Actor.TargetOrganizationId, cancellationToken);
         if (draft is not null && (draft.RunnerType != ArtimationRunnerTypes.Web ||
             draft.ServiceType != version.Connection.ServiceType ||
             !draft.SupportedCloudEnvironments.Contains(version.CloudEnvironment, StringComparer.Ordinal) ||

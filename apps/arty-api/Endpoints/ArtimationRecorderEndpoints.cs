@@ -11,7 +11,7 @@ namespace Arty.Api.Endpoints;
 public static class ArtimationRecorderEndpoints
 {
     public sealed record StartRequest(Guid RequestId, Guid ExpectedRecipeConcurrencyToken,
-        Guid ConnectionId, Guid ConnectionVersionId);
+        Guid? ConnectionId = null, Guid? ConnectionVersionId = null);
     public sealed record AppendRequest(Guid ExpectedConcurrencyToken, ArtimationRecordedAction Action);
     public sealed record ConcurrencyRequest(Guid ExpectedConcurrencyToken);
 
@@ -126,7 +126,7 @@ public static class ArtimationRecorderEndpoints
         catch (ArtimationPolicyException exception)
         {
             return Results.Problem(statusCode: StatusCodes.Status409Conflict,
-                title: exception.Code, detail: "Recording is unavailable under the current authoring policy.");
+                title: exception.Code, detail: exception.Message);
         }
     }
 }

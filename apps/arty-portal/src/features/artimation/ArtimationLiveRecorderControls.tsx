@@ -30,10 +30,10 @@ export default function ArtimationLiveRecorderControls({ target, recipe, recordi
   }, [target, recipe, recording.sessionId, stopped, onChange])
   const send = () => void mutation.run(async signal => {
     if (!request.current) {
-      const values = Object.fromEntries(selected!.inputs.filter(input => inputs[input.name]).map(input => [input.name,
-        type === 'browser.fill' && input.name === 'value' ? { $ref: `variables.${inputs.value.trim()}` } : inputs[input.name]]))
+      const values = Object.fromEntries(selected!.inputs.filter(input => inputs[input.name] ?? input.defaultValue).map(input => [input.name,
+        type === 'browser.fill' && input.name === 'value' ? { $ref: `variables.${inputs.value.trim()}` } : inputs[input.name] ?? input.defaultValue]))
       request.current = { expectedConcurrencyToken: recording.concurrencyToken,
-        action: { clientEventId: crypto.randomUUID(), sequence: recording.actionCount + 1, actionType: type, inputsJson: JSON.stringify(values) },
+        action: { clientEventId: crypto.randomUUID(), sequence: recording.actionCount + 1, actionType: type, actionVersion: selected!.version, inputsJson: JSON.stringify(values) },
         variablesJson: type === 'browser.fill' ? JSON.stringify({ [inputs.value.trim()]: value }) : '{}' }
     }
     setPendingDelivery(true)
@@ -48,12 +48,12 @@ export default function ArtimationLiveRecorderControls({ target, recipe, recordi
     {command?.state === 'Failed' && <Alert severity="error">The browser action failed. Cancel this session and start a fresh recording; uncertain actions are never replayed.</Alert>}
     {!stopped && editable && command?.state !== 'Failed' && <>
       <TextField select label="Live browser action" value={type} disabled={waiting || mutation.busy || pendingDelivery} onChange={event => { setType(event.target.value); setInputs({}); setValue('') }}>
-        <MenuItem value="" disabled>Select an action</MenuItem>{actions.map(action => <MenuItem key={action.actionType} value={action.actionType}>{action.label}</MenuItem>)}
+        <MenuItem value="" disabled>Select an action</MenuItem>{actions.map(action => <MenuItem key={`${action.actionType}:${action.version}`} value={action.actionType}>{action.label}</MenuItem>)}
       </TextField>
-      {selected?.inputs.map(input => <TextField key={input.name} label={`Live ${input.name}`} value={inputs[input.name] ?? ''} required={input.required} disabled={waiting || mutation.busy || pendingDelivery}
-        helperText={type === 'browser.fill' && input.name === 'value' ? 'Enter the named variable, not the form value.' : null} onChange={event => setInputs(current => ({ ...current, [input.name]: event.target.value }))} />)}
+      {selected?.inputs.map(input => <TextField key={input.name} select={Boolean(input.options?.length)} label={type === 'browser.fill' && input.name === 'value' ? 'Saved value name' : input.displayLabel ?? input.name} value={inputs[input.name] ?? input.defaultValue ?? ''} required={input.required} disabled={waiting || mutation.busy || pendingDelivery}
+        helperText={type === 'browser.fill' && input.name === 'value' ? 'Enter a reusable name such as policyName. The temporary value is never saved.' : input.helpText} onChange={event => setInputs(current => ({ ...current, [input.name]: event.target.value }))}>{input.options?.map(option => <MenuItem key={option} value={option}>{option}</MenuItem>)}</TextField>)}
       {type === 'browser.fill' && <TextField label="Temporary non-secret form value" value={value} disabled={waiting || mutation.busy || pendingDelivery} onChange={event => setValue(event.target.value)} helperText="Used only in this browser session. It is not saved in the Recipe or action history." />}
-      <Button variant="contained" disabled={waiting || mutation.busy || !!error || (!pendingDelivery && (!selected || selected.inputs.some(input => input.required && !inputs[input.name]?.trim())))} onClick={send}>
+      <Button variant="contained" disabled={waiting || mutation.busy || !!error || (!pendingDelivery && (!selected || selected.inputs.some(input => input.required && !(inputs[input.name] ?? input.defaultValue ?? '').trim())))} onClick={send}>
         {pendingDelivery ? 'Retry original command delivery' : 'Execute and record action'}
       </Button>
     </>}

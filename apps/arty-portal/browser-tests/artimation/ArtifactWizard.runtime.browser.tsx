@@ -19,9 +19,9 @@ const artifactId = '20000000-0000-0000-0000-000000000001'
 const recipeId = '30000000-0000-0000-0000-000000000001'
 const session = { context: { organizationId: target, organizationName: 'Target', targetOrganizationId: target, targetOrganizationName: 'Target', actorOrganizationId: target, actorOrganizationName: 'Target', role: 'Owner', accessPath: 'DirectMember', accessGrantId: null, designation: null, token: 'test-only', permissions: Object.values(P) }, account: null, workspaces: [], workspaceSessionKey: 'wizard', preferredWorkspaceKey: null, initializing: false, busy: false, error: null, signIn: async () => {}, selectWorkspace: async () => {}, chooseWorkspace: () => {}, signOut: async () => {}, clearError: () => {} } as ArtySessionValue
 const detail = { artifact: { artifactId, ownerOrganizationId: target, name: 'Existing Artifact', artifactType: 'Windows', collectionMethod: 'Automatic', isArchived: false, isDeleted: false, concurrencyToken: 'artifact-token', objectiveMappingCount: 2, assessmentUseCount: 1 }, configuration: { scheduleExpression: 'LEGACY TEXT MUST NOT BE SHOWN', expectedFileExtensions: [] }, applicability: [], objectiveMappings: [] } as unknown as OrganizationArtifactDetail
-const draft: RecipeDraft = { name: 'Owned Recipe', description: 'Collection goal', runnerType: 'Web', serviceType: 'browser.test', schemaVersion: 2, recipeJson: JSON.stringify({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'sequence', children: ['wait'] }, { id: 'wait', type: 'action', actionType: 'browser.wait', actionVersion: 1, selector: 'body', failureBehavior: 'Stop' }] }), supportedCloudEnvironments: ['Commercial'], destinationHosts: ['example.com'] }
+const draft: RecipeDraft = { name: 'Owned Recipe', description: 'Collection goal', runnerType: 'Web', serviceType: 'browser.test', schemaVersion: 2, recipeJson: JSON.stringify({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'sequence', children: ['wait'] }, { id: 'wait', type: 'action', actionType: 'browser.wait', actionVersion: 3, target: 'Require multifactor authentication', failureBehavior: 'Stop' }] }), supportedCloudEnvironments: ['Commercial'], destinationHosts: ['example.com'] }
 const recipe = { recipe: { name: draft.name, state: { id: recipeId, key: 'owned', ownerOrganizationId: target, sourceType: 'Organization', status: 'Draft', concurrencyToken: 'recipe-token' } }, draft } as RecipeDetail
-const capabilities = { schemaVersion: 2, maximumNodes: 10, failureBehaviors: ['Stop'], nodes: [{ type: 'sequence', ports: [{ name: 'children', kind: 'list' }] }, { type: 'action', ports: [] }], actions: [{ actionType: 'browser.wait', version: 1, label: 'Wait for element', category: 'Browser', requiredPermission: null, supportedRunnerTypes: ['Web'], serviceTypePrefixes: ['browser.'], isAuthorable: true, enabledForPublication: true, inputs: [{ name: 'selector', valueType: 'string', required: true }], outputs: [] }] }
+const capabilities = { schemaVersion: 2, maximumNodes: 10, failureBehaviors: ['Stop'], nodes: [{ type: 'sequence', ports: [{ name: 'children', kind: 'list' }] }, { type: 'action', ports: [] }], actions: [{ actionType: 'browser.wait', version: 3, label: 'Wait For', category: 'Browser', requiredPermission: null, supportedRunnerTypes: ['Web'], serviceTypePrefixes: ['browser.'], isAuthorable: true, isPrimaryAuthoring: true, enabledForPublication: true, inputs: [{ name: 'target', valueType: 'string', required: true, displayLabel: 'What should ARTY wait for?', helpText: 'Enter visible words or a control name.' }], outputs: [] }] }
 const testRun = { id: 'test-one', recipeId, targetOrganizationId: target, snapshotId: 'snapshot-one', concurrencyToken: 'test-token', mode: 'Run', state: 'Running', createdAtUtc: '2026-10-05T12:00:00Z', completedAtUtc: null, failureCode: null, cancellationRequested: false }
 const save = vi.fn<(value: RecipeDraft) => Promise<boolean>>().mockResolvedValue(true)
 export function Wizard({ initialStep = 3, editable = true }: { initialStep?: number; editable?: boolean }) {
@@ -50,7 +50,7 @@ it('review reads canonical Artifact Schedules and persisted test receipts instea
   })
   await render(); await expect.element(page.getByText('Daily collection · Paused')).toBeVisible(); await expect.element(page.getByText('Run test · Running')).toBeVisible()
   expect(document.body.textContent).not.toContain('LEGACY TEXT'); expect(document.body.textContent).not.toContain('Succeeded'); expect(document.body.textContent).not.toContain('Automation Active')
-  await expect.element(page.getByText('1. browser.wait')).toBeVisible()
+  await expect.element(page.getByText('1. Wait For')).toBeVisible()
 })
 it('empty receipts remain explicit and do not claim successful execution or configured recurrence', async () => {
   await render(); await expect.element(page.getByText('Not scheduled (manual execution only)')).toBeVisible(); await expect.element(page.getByText('Not run yet', { exact: true })).toBeVisible(); expect(document.body.textContent).not.toContain('LEGACY TEXT')
@@ -72,18 +72,18 @@ it('suppresses old Target receipts immediately when the active organization chan
   await act(async () => root!.render(tree({ ...session, workspaceSessionKey: 'other', context: { ...session.context!, targetOrganizationId: 'other-target' } }, content)))
   await expect.element(page.getByText('Run test · Running')).not.toBeInTheDocument()
 })
-it('compact inspector keeps advanced JSON behind a disclosure and Save Step checkpoints the latest typed input', async () => {
-  await render(<Wizard initialStep={1} />); await expect.element(page.getByRole('region', { name: 'Workflow canvas' })).toBeVisible(); await act(async () => userEvent.click(page.getByRole('button', { name: 'wait', exact: true })))
+it('compact inspector exposes human-readable intent and Save Step checkpoints it without technical fields', async () => {
+  await render(<Wizard initialStep={1} />); await expect.element(page.getByRole('region', { name: 'Workflow canvas' })).toBeVisible(); await act(async () => userEvent.click(page.getByRole('button', { name: 'Edit Wait For', exact: true })))
   await expect.element(page.getByRole('textbox', { name: 'Advanced step configuration' })).not.toBeInTheDocument()
   await expect.element(page.getByRole('button', { name: 'Test Step', exact: true })).toBeVisible()
-  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'selector (required)' }), '#policy'))
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'What should ARTY wait for? (required)' }), 'Grant controls'))
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Save Step', exact: true })))
-  expect(save).toHaveBeenCalledTimes(1); expect(JSON.parse(save.mock.calls[0][0].recipeJson).nodes[1].selector).toBe('#policy')
-  await act(async () => userEvent.click(page.getByRole('button', { name: 'Advanced Settings', exact: true }))); await expect.element(page.getByRole('textbox', { name: 'Advanced step configuration' })).toBeVisible()
+  expect(save).toHaveBeenCalledTimes(1); expect(JSON.parse(save.mock.calls[0][0].recipeJson).nodes[1].target).toBe('Grant controls')
+  expect(document.body.textContent).not.toContain('selector'); expect(document.body.textContent).not.toContain('node ID')
 })
 it('read-only inspector exposes inspection and test entry but prevents graph edits and checkpoint writes', async () => {
-  await render(<Wizard initialStep={1} editable={false} />); await act(async () => userEvent.click(page.getByRole('button', { name: 'wait', exact: true })))
-  await expect.element(page.getByRole('textbox', { name: 'selector (required)' })).toBeDisabled(); await expect.element(page.getByRole('button', { name: 'Save Step', exact: true })).toBeDisabled(); expect(save).not.toHaveBeenCalled()
+  await render(<Wizard initialStep={1} editable={false} />); await act(async () => userEvent.click(page.getByRole('button', { name: 'Edit Wait For', exact: true })))
+  await expect.element(page.getByRole('textbox', { name: 'What should ARTY wait for? (required)' })).toBeDisabled(); await expect.element(page.getByRole('button', { name: 'Save Step', exact: true })).toBeDisabled(); expect(save).not.toHaveBeenCalled()
 })
 it('Details and Builder keep their panel hierarchy without overflow at all representative widths', async () => {
   await render(<Wizard initialStep={0} />); await assertArtimationAccessibility(host!)
@@ -93,7 +93,7 @@ it('Details and Builder keep their panel hierarchy without overflow at all repre
 })
 it('blocks Save Step while the selected typed JSON input is incomplete', async () => {
   transport.get.mockImplementation(async () => ({ data: { ...capabilities, actions: [{ ...capabilities.actions[0], inputs: [{ name: 'payload', valueType: 'json', required: true }] }] } }))
-  await render(<Wizard initialStep={1} />); await act(async () => userEvent.click(page.getByRole('button', { name: 'wait', exact: true })))
+  await render(<Wizard initialStep={1} />); await act(async () => userEvent.click(page.getByRole('button', { name: 'Edit Wait For', exact: true })))
   await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'payload (required)' }), '{'))
   await expect.element(page.getByRole('button', { name: 'Save Step', exact: true })).toBeDisabled(); expect(save).not.toHaveBeenCalled()
   await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'payload (required)' }), '{}'))
@@ -110,13 +110,13 @@ it('compact validation keeps all scoped test modes and reveals governed test inp
   await act(async () => new Promise<void>(resolve => window.setTimeout(resolve, 300)))
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Advanced test inputs', exact: true })))
   await expect.element(page.getByRole('textbox', { name: 'Test variable values' })).toHaveValue('{}')
-  await expect.element(page.getByRole('button', { name: 'Queue Test Run', exact: true })).toBeDisabled()
+  await expect.element(page.getByRole('button', { name: 'Test Run', exact: true })).toBeEnabled()
   await expect.element(page.getByText('No tests have been requested for this Recipe.')).toBeVisible()
 })
 it('closes the contextual selected-step test dialog and returns to its saved inspector', async () => {
   await render(<Wizard initialStep={1} />, { ...session, context: { ...session.context!, permissions: session.context!.permissions.filter(permission => permission !== P.artimationConnectionView) } })
   await expect.element(page.getByRole('region', { name: 'Workflow canvas' })).toBeVisible()
-  await act(async () => userEvent.click(page.getByRole('button', { name: 'wait', exact: true })))
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Edit Wait For', exact: true })))
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Test Step', exact: true })))
   await expect.element(page.getByRole('dialog', { name: 'Test selected Artifact workflow step' })).toBeVisible()
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Close step test', exact: true })))

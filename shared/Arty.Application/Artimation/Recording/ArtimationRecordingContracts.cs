@@ -9,7 +9,7 @@ public sealed record ArtimationRecordingContext(
     IReadOnlyList<string> AllowedHosts, DateTime CreatedAtUtc, DateTime ExpiresAtUtc);
 
 public sealed record ArtimationRecordedAction(
-    Guid ClientEventId, int Sequence, string ActionType, string InputsJson);
+    Guid ClientEventId, int Sequence, string ActionType, string InputsJson, int ActionVersion = 1);
 
 public sealed record ArtimationRecordingReceipt(
     Guid ClientEventId, int Sequence, string NodeId, Guid ConcurrencyToken, string EventFingerprint);

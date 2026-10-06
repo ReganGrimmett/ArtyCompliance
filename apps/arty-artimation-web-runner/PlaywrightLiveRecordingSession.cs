@@ -2,6 +2,7 @@ using System.Text.Json;
 using Arty.Application.Artimation;
 using Arty.Application.Artimation.Recording;
 using Arty.Application.Artimation.Web;
+using Arty.Application.Artimation.Workflow;
 using Arty.Infrastructure.Artimation.Runner;
 using Microsoft.Playwright;
 namespace Arty.Artimation.WebRunner;
@@ -51,16 +52,24 @@ public sealed class PlaywrightLiveRecordingSession:IArtimationLiveRecordingExecu
             using var cancel=deadline.Token.Register(()=>{_=page.CloseAsync();});
             using var inputs=JsonDocument.Parse(normalized);
             string Text(string name)=>inputs.RootElement.GetProperty(name).GetString()!;
-            var interaction=WebRunnerInteractionRules.FromWorkflowInputs(command.Action.ActionType,inputs.RootElement);
+            string? Optional(string name)=>inputs.RootElement.TryGetProperty(name,out var property)&&property.ValueKind==JsonValueKind.String&&!string.IsNullOrWhiteSpace(property.GetString())?property.GetString():null;
+            var semantic=ArtimationWorkflowActionCatalog.IsSemanticBrowserAction(command.Action.ActionType,command.Action.ActionVersion);
+            var interaction=semantic?null:WebRunnerInteractionRules.FromWorkflowInputs(command.Action.ActionType,inputs.RootElement);
             if(interaction is not null)await PlaywrightWebInteractions.TryExecuteAsync(page,interaction,deadline.Token);
             else switch(command.Action.ActionType) {
-                case "browser.navigate":if(!await _policy.IsHttpRequestAllowedAsync(Text("url"),WebRunnerRules.NormalizeAllowedHosts(_recording.AllowedHosts),deadline.Token))throw ArtimationLiveRecordingRules.Invalid();
-                    await page.GotoAsync(Text("url"),new(){WaitUntil=WaitUntilState.DOMContentLoaded}).WaitAsync(deadline.Token);break;
+                case "browser.navigate":
+                    var destination=command.Action.ActionVersion==2?Destination(Text("destination")):Text("url");
+                    if(!await _policy.IsHttpRequestAllowedAsync(destination,WebRunnerRules.NormalizeAllowedHosts(_recording.AllowedHosts),deadline.Token))throw ArtimationLiveRecordingRules.Invalid();
+                    await page.GotoAsync(destination,new(){WaitUntil=WaitUntilState.DOMContentLoaded}).WaitAsync(deadline.Token);break;
+                case "browser.click" when semantic:await (await PlaywrightSemanticLocator.ResolveAsync(page.MainFrame,Text("target"),Optional("area"),deadline.Token)).ClickAsync().WaitAsync(deadline.Token);break;
                 case "browser.click":await page.Locator(Text("selector")).ClickAsync().WaitAsync(deadline.Token);break;
+                case "browser.wait" when semantic:
+                case "browser.find":_=await PlaywrightSemanticLocator.ResolveAsync(page.MainFrame,Text("target"),Optional("area"),deadline.Token);break;
                 case "browser.wait":await page.Locator(Text("selector")).WaitForAsync(new(){State=WaitForSelectorState.Visible}).WaitAsync(deadline.Token);break;
+                case "browser.select-option" when semantic:await (await PlaywrightSemanticLocator.ResolveFieldAsync(page.MainFrame,Text("field"),Optional("area"),deadline.Token)).SelectOptionAsync(new SelectOptionValue{Label=Text("option")}).WaitAsync(deadline.Token);break;
                 case "browser.select-option":await page.Locator(Text("selector")).SelectOptionAsync(Text("value")).WaitAsync(deadline.Token);break;
                 case "browser.fill":
-                    var locator=page.Locator(Text("selector"));
+                    var locator=semantic?await PlaywrightSemanticLocator.ResolveFieldAsync(page.MainFrame,Text("field"),Optional("area"),deadline.Token):page.Locator(Text("selector"));
                     var type=await locator.GetAttributeAsync("type").WaitAsync(deadline.Token);
                     if(string.Equals(type,"password",StringComparison.OrdinalIgnoreCase)||await locator.Locator("xpath=ancestor-or-self::*[@data-arty-sensitive]").CountAsync().WaitAsync(deadline.Token)>0)
                         throw ArtimationLiveRecordingRules.Invalid();
@@ -77,6 +86,7 @@ public sealed class PlaywrightLiveRecordingSession:IArtimationLiveRecordingExecu
         }catch(OperationCanceledException){if(_page is not null)await _page.CloseAsync();throw;}
         finally{_gate.Release();}
     }
+    private static string Destination(string value)=>string.Equals(value,"Microsoft Entra",StringComparison.OrdinalIgnoreCase)?"https://entra.microsoft.com/":value;
     public async ValueTask DisposeAsync() {
         try{if(_context is not null)await _context.CloseAsync();}finally{try{if(_browser is not null)await _browser.CloseAsync();}finally{_playwright?.Dispose();_gate.Dispose();}}
     }

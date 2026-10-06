@@ -12,11 +12,12 @@ public static class ArtimationRecordingRules
     private static readonly Regex VariableName = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.CultureInvariant);
     private static readonly HashSet<string> SupportedActions = new(StringComparer.Ordinal)
     {
-        "browser.navigate", "browser.click", "browser.fill", "browser.wait", "browser.wait-state",
+        "browser.navigate", "browser.click", "browser.fill", "browser.wait", "browser.find", "browser.wait-state",
         "browser.wait-load", "browser.scroll", "browser.clear", "browser.keyboard",
         "browser.hover", "browser.double-click", "browser.select-option"
     };
-    public static IReadOnlyList<ArtimationWorkflowActionDescriptor> ActionDescriptors { get; } = ArtimationWorkflowActionCatalog.All.Where(value => SupportedActions.Contains(value.ActionType)).ToArray();
+    public static IReadOnlyList<ArtimationWorkflowActionDescriptor> ActionDescriptors { get; } = ArtimationWorkflowActionCatalog.All
+        .Where(value => SupportedActions.Contains(value.ActionType) && value.IsPrimaryAuthoring).ToArray();
     private static readonly HashSet<string> SensitiveQueryKeys = new(StringComparer.OrdinalIgnoreCase)
     {
         "access_token", "id_token", "refresh_token", "client_secret", "password", "token", "code"
@@ -45,8 +46,8 @@ public static class ArtimationRecordingRules
     public static string NormalizeInputs(ArtimationRecordingContext context, ArtimationRecordedAction action)
     {
         if (action is null || action.ClientEventId == Guid.Empty || action.Sequence is < 1 or > MaximumActions ||
-            !SupportedActions.Contains(action.ActionType) ||
-            !ArtimationWorkflowActionCatalog.TryGet(action.ActionType, 1, out var descriptor) || descriptor is null)
+            !SupportedActions.Contains(action.ActionType) || action.ActionVersion < 1 ||
+            !ArtimationWorkflowActionCatalog.TryGet(action.ActionType, action.ActionVersion, out var descriptor) || descriptor is null)
             throw Invalid();
         var json = ArtimationInvocationRules.CanonicalObject(action.InputsJson, 8192);
         json = ArtimationGovernanceRules.NormalizeGovernedJsonObject(json, "artimation.recording.secret_invalid");
@@ -76,7 +77,10 @@ public static class ArtimationRecordingRules
         }
         if (action.ActionType == "browser.navigate")
         {
-            if (!Uri.TryCreate(root.GetProperty("url").GetString(), UriKind.Absolute, out var uri) ||
+            var destination = action.ActionVersion == 2 ? root.GetProperty("destination").GetString() : root.GetProperty("url").GetString();
+            if (string.Equals(destination, "Microsoft Entra", StringComparison.OrdinalIgnoreCase))
+                destination = "https://entra.microsoft.com/";
+            if (!Uri.TryCreate(destination, UriKind.Absolute, out var uri) ||
                 uri.Scheme != Uri.UriSchemeHttps || uri.Port != 443 || uri.UserInfo.Length != 0 ||
                 !WebRunnerRules.HostIsAllowed(uri.DnsSafeHost, WebRunnerRules.NormalizeAllowedHosts(context.AllowedHosts)))
                 throw Invalid();
@@ -84,7 +88,9 @@ public static class ArtimationRecordingRules
                 if (SensitiveQueryKeys.Contains(Uri.UnescapeDataString(pair.Split('=')[0])))
                     throw Invalid();
         }
-        WebRunnerInteractionRules.ValidatePublicationChoices(action.ActionType, root);
+        ArtimationSemanticBrowserRules.ValidateBoundInputs(descriptor, root);
+        if (!ArtimationWorkflowActionCatalog.IsSemanticBrowserAction(action.ActionType, action.ActionVersion))
+            WebRunnerInteractionRules.ValidatePublicationChoices(action.ActionType, root);
         return json;
     }
 
@@ -226,7 +232,7 @@ public sealed class ArtimationVisualRecordingSession
                 var node = new Dictionary<string, object>
                 {
                     ["id"] = receipt.NodeId, ["type"] = "action",
-                    ["actionType"] = action.ActionType, ["actionVersion"] = 1
+                    ["actionType"] = action.ActionType, ["actionVersion"] = action.ActionVersion
                 };
                 foreach (var property in inputs.RootElement.EnumerateObject())
                 {

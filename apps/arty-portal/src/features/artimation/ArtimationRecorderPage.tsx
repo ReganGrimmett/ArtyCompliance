@@ -11,7 +11,6 @@ import { useArtimationRead } from './useArtimationRead'
 import { useAuthoringMutation } from './useAuthoringMutation'
 import { AuthoringReadState } from './ArtimationAuthoringShared'
 import ArtimationLiveRecorderControls from './ArtimationLiveRecorderControls'
-import ArtimationTestConnectionPicker, { type ConnectionSelection } from './ArtimationTestConnectionPicker'
 export default function ArtimationRecorderPage() {
   const session = useArtySession(); const { recipeId } = useParams()
   if (!recipeId || !canAuthorArtimation(session.context, P.artimationAutomationView)) return <Alert severity="info">Recording requires the direct Recipe owner workspace.</Alert>
@@ -20,7 +19,7 @@ export default function ArtimationRecorderPage() {
 function Recorder({ recipe, onBack }: { recipe: string; onBack?: () => void }) {
   const session = useArtySession(); const target = session.context!.targetOrganizationId; const [search, setSearch] = useSearchParams()
   const sessionId = search.get('recording'); const requestId = useRef(crypto.randomUUID())
-  const [recording, setRecording] = useState<RecordingState | null>(null); const [connection, setConnection] = useState<ConnectionSelection>({ connectionId: '', connectionVersionId: '' })
+  const [recording, setRecording] = useState<RecordingState | null>(null)
   const [actionType, setActionType] = useState(''); const [values, setValues] = useState<Record<string, string>>({}); const [notice, setNotice] = useState<string | null>(null)
   const mutation = useAuthoringMutation()
   const loader = useCallback(async (owner: string, signal: AbortSignal) => {
@@ -42,28 +41,27 @@ function Recorder({ recipe, onBack }: { recipe: string; onBack?: () => void }) {
   })
   return <Stack spacing={2}>{onBack ? <Button onClick={onBack} sx={{ alignSelf: 'flex-start' }}>Back to Artifact Designer</Button> : <Button component={Link} to={`${artimationRoot}/recipes/${recipe}`} sx={{ alignSelf: 'flex-start' }}>Back to Recipe</Button>}
     <Typography variant="h6">Recording and reference images</Typography><AuthoringReadState {...read} /><AuthoringReadState {...resumed} />
-    <Alert severity="info">Sessions bind one source owner, saved Recipe draft and approved Connection version. Recorded fill values use named variables; credentials and literal form values are never recorded.</Alert>
-    {read.data && !active && <Stack spacing={2}>{canAuthorArtimation(session.context, P.artimationConnectionView) ? <ArtimationTestConnectionPicker labelPrefix="Recording" value={connection} onChange={setConnection} disabled={!canRecord || mutation.busy} serviceType={read.data.detail.draft?.serviceType} />
-      : <Alert severity="info">Connection View permission is required to select a recording Connection.</Alert>}
-      {canRecord && <Button variant="contained" disabled={mutation.busy || !connection.connectionId || !connection.connectionVersionId || read.data.detail.draft?.runnerType !== 'Web'} onClick={() => void mutation.run(async signal => {
-        const next = await writeRecording(target, recipe, null, '', { requestId: requestId.current, expectedRecipeConcurrencyToken: read.data!.detail.recipe.state.concurrencyToken, connectionId: connection.connectionId, connectionVersionId: connection.connectionVersionId }, signal)
+    <Alert severity="info">ARTY uses this Recipe's saved browser settings and the one compatible approved Connection. Recorded fill values use saved names; credentials and literal form values are never recorded.</Alert>
+    {read.data && !active && <Stack spacing={2}>
+      {canRecord && <Button variant="contained" disabled={mutation.busy || read.data.detail.draft?.runnerType !== 'Web'} onClick={() => void mutation.run(async signal => {
+        const next = await writeRecording(target, recipe, null, '', { requestId: requestId.current, expectedRecipeConcurrencyToken: read.data!.detail.recipe.state.concurrencyToken }, signal)
         if (!signal.aborted) { setRecording(next); setSearch(previous => { const nextSearch = new URLSearchParams(previous); nextSearch.set('recording', next.sessionId); return nextSearch }) }
       })}>Start recording session</Button>}
       <Typography variant="body2" color="text.secondary">To recover an existing session, open its saved recording URL.</Typography></Stack>}
     {active && <><Card variant="outlined"><CardContent><Stack spacing={1}><Typography variant="h6">{active.state} · {active.actionCount} recorded actions</Typography>
-      <Typography sx={{ overflowWrap: 'anywhere' }}>Session: {active.sessionId}</Typography><Typography>{active.context.serviceType} · {active.context.cloudEnvironment} · Expires {new Date(active.context.expiresAtUtc).toLocaleString()}</Typography>
-      <Typography sx={{ overflowWrap: 'anywhere' }}>Approved hosts: {active.context.allowedHosts.join(', ')}</Typography>
+      <Typography>Browser recording · {active.context.cloudEnvironment} · Expires {new Date(active.context.expiresAtUtc).toLocaleString()}</Typography>
       <Button onClick={() => { setRecording(null); resumed.reload() }}>Refresh session</Button></Stack></CardContent></Card>
       {active.snapshot.entries.map(entry => <Card key={entry.action.clientEventId} variant="outlined"><CardContent><Typography variant="subtitle1">{entry.action.sequence}. {actions.find(value => value.actionType === entry.action.actionType)?.label ?? entry.action.actionType}</Typography>
-        <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{entry.receipt.nodeId} · {entry.receipt.eventFingerprint}</Typography></CardContent></Card>)}
+        <Typography variant="body2" color="text.secondary">{recordedActionSummary(entry.action.inputsJson)}</Typography></CardContent></Card>)}
       {active.liveRequested && isRecording && <ArtimationLiveRecorderControls target={target} recipe={recipe} recording={active} actions={actions} onChange={setRecording} editable={canRecord} />}
       {isRecording && canRecord && !active.liveRequested && <Card variant="outlined"><CardContent><Stack spacing={2}><Typography variant="h6">Record an authoring action</Typography>
         {!active.actionCount && <Button variant="contained" disabled={mutation.busy} onClick={() => operate("live", { expectedConcurrencyToken: active.concurrencyToken })}>Open live Web recorder</Button>}
-        <TextField select label="Recorded action" value={actionType} disabled={mutation.busy} onChange={event => { setActionType(event.target.value); setValues({}) }}>{actions.map(value => <MenuItem key={value.actionType} value={value.actionType}>{value.label}</MenuItem>)}</TextField>
-        {selected?.inputs.map(input => <TextField key={input.name} label={`Recorded ${input.name}`} value={values[input.name] ?? ''} required={input.required} disabled={mutation.busy} helperText={actionType === 'browser.fill' && input.name === 'value' ? 'Named variable only, for example accountName. Never enter credentials or literal form values.' : null} onChange={event => setValues(current => ({ ...current, [input.name]: event.target.value }))} />)}
-        <Button disabled={mutation.busy || !selected || active.actionCount >= (read.data?.capabilities.maximumRecordingActions ?? 0) || selected.inputs.some(input => input.required && !values[input.name]?.trim())} onClick={() => {
-          const inputs = Object.fromEntries(selected!.inputs.filter(input => values[input.name]).map(input => [input.name, actionType === 'browser.fill' && input.name === 'value' ? { $ref: `variables.${values[input.name].trim()}` } : values[input.name]]))
-          operate('actions', { expectedConcurrencyToken: active.concurrencyToken, action: { clientEventId: crypto.randomUUID(), sequence: active.actionCount + 1, actionType, inputsJson: JSON.stringify(inputs) } })
+        <TextField select label="Recorded action" value={actionType} disabled={mutation.busy} onChange={event => { setActionType(event.target.value); setValues({}) }}>{actions.map(value => <MenuItem key={`${value.actionType}:${value.version}`} value={value.actionType}>{value.label}</MenuItem>)}</TextField>
+        {selected?.inputs.map(input => <TextField key={input.name} select={Boolean(input.options?.length)} label={actionType === 'browser.fill' && input.name === 'value' ? 'Saved value name' : input.displayLabel ?? input.name} value={values[input.name] ?? input.defaultValue ?? ''} required={input.required} disabled={mutation.busy} helperText={actionType === 'browser.fill' && input.name === 'value' ? 'Enter a reusable name such as policyName. The temporary value is never saved.' : input.helpText}
+          onChange={event => setValues(current => ({ ...current, [input.name]: event.target.value }))}>{input.options?.map(option => <MenuItem key={option} value={option}>{option}</MenuItem>)}</TextField>)}
+        <Button disabled={mutation.busy || !selected || active.actionCount >= (read.data?.capabilities.maximumRecordingActions ?? 0) || selected.inputs.some(input => input.required && !(values[input.name] ?? input.defaultValue ?? '').trim())} onClick={() => {
+          const inputs = Object.fromEntries(selected!.inputs.filter(input => values[input.name] ?? input.defaultValue).map(input => [input.name, actionType === 'browser.fill' && input.name === 'value' ? { $ref: `variables.${values[input.name].trim()}` } : values[input.name] ?? input.defaultValue]))
+          operate('actions', { expectedConcurrencyToken: active.concurrencyToken, action: { clientEventId: crypto.randomUUID(), sequence: active.actionCount + 1, actionType, actionVersion: selected!.version, inputsJson: JSON.stringify(inputs) } })
         }}>Record action</Button></Stack></CardContent></Card>}
       <Stack direction="row" sx={{ gap: 2, flexWrap: 'wrap' }}>{isRecording && canRecord && <Button disabled={mutation.busy || !active.actionCount} onClick={() => operate('complete', { expectedConcurrencyToken: active.concurrencyToken })}>Complete recording</Button>}
         {isRecording && editable && <Button color="warning" disabled={mutation.busy} onClick={() => operate('cancel', { expectedConcurrencyToken: active.concurrencyToken })}>Cancel recording</Button>}
@@ -84,7 +82,7 @@ function ReferenceGallery({ target, recipe, recording, maximumBytes, editable }:
   const read = useArtimationRead(loader, true, `${recipe}:${skip}`); const mutation = useAuthoringMutation()
   return <Stack spacing={2}><Typography variant="h6">Immutable reference images</Typography><AuthoringReadState {...read} />
     {read.data?.length === 0 && <Alert severity="info">No reference images are stored for this Recipe.</Alert>}
-    {editable && recording && <Stack spacing={2}><TextField select label="Reference image recorded node" value={node} onChange={event => setNode(event.target.value)} disabled={mutation.busy}>{recording.snapshot.entries.map(entry => <MenuItem key={entry.receipt.nodeId} value={entry.receipt.nodeId}>{entry.receipt.nodeId}</MenuItem>)}</TextField>
+    {editable && recording && <Stack spacing={2}><TextField select label="Reference image step" value={node} onChange={event => setNode(event.target.value)} disabled={mutation.busy}>{recording.snapshot.entries.map(entry => <MenuItem key={entry.receipt.nodeId} value={entry.receipt.nodeId}>Step {entry.action.sequence}</MenuItem>)}</TextField>
       <Button component="label" disabled={mutation.busy}>Choose redacted PNG reference<input hidden type="file" accept="image/png" onChange={event => { setFile(event.target.files?.[0] ?? null); event.target.value = '' }} /></Button>
       {file && <Typography variant="body2">{file.name} · {file.size} bytes</Typography>}
       <Button disabled={mutation.busy || !file || !node || file.size > maximumBytes} onClick={() => void mutation.run(async signal => {
@@ -104,8 +102,7 @@ function ReferenceGallery({ target, recipe, recording, maximumBytes, editable }:
 function ReferenceCard({ target, recipe, image, reload, editable }: { target: string; recipe: string; image: ReferenceImage; reload: () => void; editable: boolean }) {
   const [preview, setPreview] = useState<string | null>(null); const url = useRef<string | null>(null); const mutation = useAuthoringMutation()
   useEffect(() => () => { if (url.current) URL.revokeObjectURL(url.current) }, [])
-  return <Card variant="outlined"><CardContent><Stack spacing={1}><Typography>{image.version.nodeId} · {image.state} · {image.version.width} × {image.version.height}</Typography>
-    <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>Version: {image.imageVersionId}</Typography>
+  return <Card variant="outlined"><CardContent><Stack spacing={1}><Typography>Reference image · {image.state} · {image.version.width} × {image.version.height}</Typography>
     {image.state === 'Ready' && <Button disabled={mutation.busy} onClick={() => void mutation.run(async signal => {
       const blob = await downloadReferenceImage(target, recipe, image, signal)
       if (!signal.aborted) { if (url.current) URL.revokeObjectURL(url.current); url.current = URL.createObjectURL(blob); setPreview(url.current) }
@@ -122,4 +119,12 @@ export function ArtifactRecorder({ recipeId, onBack }: { recipeId: string; onBac
   const session = useArtySession()
   if (!canAuthorArtimation(session.context, P.artimationAutomationView)) return <Alert severity="info">Recording requires authorized Recipe owner access.</Alert>
   return <Recorder key={`${artimationSessionStamp(session)}:${recipeId}`} recipe={recipeId} onBack={onBack} />
+}
+
+function recordedActionSummary(inputsJson: string) {
+  try {
+    const inputs = JSON.parse(inputsJson) as Record<string, unknown>
+    const value = ['destination', 'target', 'field', 'option'].map(name => inputs[name]).find(item => typeof item === 'string' && item.trim())
+    return typeof value === 'string' ? value : 'Configured by ARTY'
+  } catch { return 'Configured by ARTY' }
 }

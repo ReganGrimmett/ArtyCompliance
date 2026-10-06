@@ -27,3 +27,10 @@ it('adds pinned server actions and fails closed for disabled capabilities or cap
   expect(() => addGraphAction(graph(), { ...action, enabledForPublication: false }, 'new', catalog)).toThrow()
   expect(() => addGraphAction(graph(), action, 'new', { ...catalog, maximumNodes: 4 })).toThrow()
 })
+it('applies server-owned semantic defaults without exposing runtime locators', () => {
+  const action = { actionType: 'browser.screenshot', version: 4, isAuthorable: true, enabledForPublication: true,
+    inputs: [{ name: 'captureMode', valueType: 'string', required: true, defaultValue: 'Visible page' }] } as AuthoringAction
+  const node = addGraphAction(graph(), action, 'capture', catalog).nodes.at(-1)
+  expect(node).toMatchObject({ actionVersion: 4, actionType: 'browser.screenshot', captureMode: 'Visible page' })
+  expect(node).not.toHaveProperty('selector')
+})

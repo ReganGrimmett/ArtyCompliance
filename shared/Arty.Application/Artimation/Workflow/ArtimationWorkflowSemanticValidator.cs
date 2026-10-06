@@ -200,6 +200,7 @@ public static class ArtimationWorkflowSemanticValidator
 
         WebRunnerFrameRules.ValidatePublication(descriptor, node);
         WebRunnerBoundedCaptureRules.ValidatePublication(descriptor, node);
+        ArtimationSemanticBrowserRules.ValidatePublication(descriptor, node);
         WebRunnerInteractionRules.ValidatePublicationChoices(actionType, node);
         WebRunnerDownloadRules.ValidatePublicationChoices(actionType, node);
         if (actionType == "script.powershell")
@@ -447,6 +448,15 @@ public static class ArtimationWorkflowSemanticValidator
                     throw Validation(
                         "artimation.workflow.action.input.limit",
                         $"Action node '{nodeId}' input '{input.Name}' exceeds its maximum length.");
+                }
+
+                if (
+                    input.Options is { Count: > 0 } &&
+                    !input.Options.Contains(text, StringComparer.Ordinal))
+                {
+                    throw Validation(
+                        "artimation.workflow.action.input.option",
+                        $"Action node '{nodeId}' input '{input.Name}' is not an allowed choice.");
                 }
 
                 break;

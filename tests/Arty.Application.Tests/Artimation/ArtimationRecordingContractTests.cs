@@ -33,6 +33,32 @@ public sealed class ArtimationRecordingContractTests
             session.Append(context, session.ConcurrencyToken, Action(4, "browser.click", """{"selector":"#other"}""")));
     }
 
+    [Fact]
+    public void Semantic_recording_round_trips_human_intent_without_persisting_locators()
+    {
+        var context = Context();
+        var session = new ArtimationVisualRecordingSession(context);
+        session.Append(context, session.ConcurrencyToken,
+            Action(1, "browser.navigate", """{"destination":"https://portal.example.test/report"}""", 2));
+        session.Append(context, session.ConcurrencyToken,
+            Action(2, "browser.click", """{"target":"Conditional Access"}""", 3));
+        session.Append(context, session.ConcurrencyToken,
+            Action(3, "browser.fill", """{"field":"Policy name","value":{"$ref":"variables.policyName"}}""", 3));
+        session.Append(context, session.ConcurrencyToken,
+            Action(4, "browser.wait", """{"target":"Require multifactor authentication"}""", 3));
+
+        var graph = session.StopAndCompile(context, session.ConcurrencyToken);
+        using var document = JsonDocument.Parse(graph);
+        var actions = document.RootElement.GetProperty("nodes").EnumerateArray()
+            .Where(node => node.GetProperty("type").GetString() == "action").ToArray();
+
+        Assert.Equal([2, 3, 3, 3], actions.Select(node => node.GetProperty("actionVersion").GetInt32()).ToArray());
+        Assert.Equal("Conditional Access", actions[1].GetProperty("target").GetString());
+        Assert.Equal("Policy name", actions[2].GetProperty("field").GetString());
+        Assert.DoesNotContain(actions.SelectMany(node => node.EnumerateObject()), property =>
+            property.Name is "selector" or "frameSelector" or "contextSelectors" or "xpath" or "locator");
+    }
+
     [Theory]
     [InlineData("target")]
     [InlineData("actor")]
@@ -154,8 +180,8 @@ public sealed class ArtimationRecordingContractTests
                 Action(1, "browser.navigate", """{"url":"https://denied.example.test/report"}""")));
     }
 
-    private static ArtimationRecordedAction Action(int sequence, string type, string inputs) =>
-        new(Guid.NewGuid(), sequence, type, inputs);
+    private static ArtimationRecordedAction Action(int sequence, string type, string inputs, int version = 1) =>
+        new(Guid.NewGuid(), sequence, type, inputs, version);
     private static ArtimationRecordingContext Context()
     {
         var owner = Guid.NewGuid();

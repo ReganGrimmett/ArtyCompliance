@@ -15,14 +15,27 @@ public sealed class PlaywrightLiveRecordingTests
         internal static async Task<Fixture> CreateAsync() {
             var playwright=await Microsoft.Playwright.Playwright.CreateAsync();var browser=await playwright.Chromium.LaunchAsync(new(){Headless=true});
             var context=await browser.NewContextAsync(new(){AcceptDownloads=false,ServiceWorkers=ServiceWorkerPolicy.Block,ViewportSize=new(){Width=800,Height=600}});
-            var page=await context.NewPageAsync();await page.RouteAsync("**/*",route=>route.FulfillAsync(new(){ContentType="text/html",Body="<input id='name'><input id='password' type='password'><div data-arty-sensitive><input id='sensitive'></div><button id='click' onclick='this.dataset.clicked=\"yes\"'>Click</button>"}));
+            var page=await context.NewPageAsync();await page.RouteAsync("**/*",route=>route.FulfillAsync(new(){ContentType="text/html",Body="<label for='name'>Policy name</label><input id='name'><input id='password' type='password'><div data-arty-sensitive><input id='sensitive'></div><section aria-label='Conditional Access'><button id='click' onclick='this.dataset.clicked=\"yes\"'>Policies</button><label for='grant'>Grant control</label><select id='grant'><option>Block access</option><option>Require multifactor authentication</option></select><p>Require MFA</p></section>"}));
             await page.GotoAsync("https://portal.example.test/");var owner=Guid.NewGuid();var now=DateTime.UtcNow;
             return new(){Playwright=playwright,Browser=browser,Page=page,Context=new(Guid.NewGuid(),Guid.NewGuid(),owner,owner,owner,Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),new('a',64),"portal","Commercial",["portal.example.test"],now,now.AddMinutes(15))};
         }
         public async ValueTask DisposeAsync(){await Browser.DisposeAsync();Playwright.Dispose();}
     }
-    private static ArtimationLiveRecordingCommand Command(string type,object inputs,string variables="{}",int sequence=1) {
-        var id=Guid.NewGuid();return new(id,Guid.NewGuid(),new(id,sequence,type,JsonSerializer.Serialize(inputs)),variables);
+    private static ArtimationLiveRecordingCommand Command(string type,object inputs,string variables="{}",int sequence=1,int version=1) {
+        var id=Guid.NewGuid();return new(id,Guid.NewGuid(),new(id,sequence,type,JsonSerializer.Serialize(inputs),version),variables);
+    }
+    [Fact]
+    public async Task Semantic_recording_executes_visible_intent_without_authored_locators() {
+        await using var f=await Fixture.CreateAsync();await using var recorder=new PlaywrightLiveRecordingSession(f.Context,f.Page,new(new Dns()));
+        var fill=Command("browser.fill",new{field="Policy name",value=new Dictionary<string,string>{{"$ref","variables.policyName"}}},"{\"policyName\":\"Require MFA\"}",version:3);
+        Assert.NotNull(await recorder.ExecuteRecordingAsync(fill,default));
+        Assert.Equal("Require MFA",await f.Page.GetByLabel("Policy name").InputValueAsync());
+        Assert.NotNull(await recorder.ExecuteRecordingAsync(Command("browser.click",new{target="Policies",area="Conditional Access"},sequence:2,version:3),default));
+        Assert.Equal("yes",await f.Page.GetByRole(AriaRole.Button,new(){Name="Policies",Exact=true}).GetAttributeAsync("data-clicked"));
+        Assert.NotNull(await recorder.ExecuteRecordingAsync(Command("browser.select-option",new{field="Grant control",option="Require multifactor authentication",area="Conditional Access"},sequence:3,version:3),default));
+        Assert.Equal("Require multifactor authentication",await f.Page.GetByLabel("Grant control").InputValueAsync());
+        Assert.NotNull(await recorder.ExecuteRecordingAsync(Command("browser.find",new{target="Require MFA",area="Conditional Access"},sequence:4),default));
+        Assert.DoesNotContain("selector",fill.Action.InputsJson,StringComparison.OrdinalIgnoreCase);
     }
     [Fact]
     public async Task Real_manual_browser_fills_named_variable_and_returns_masked_PNG_without_replaying_action() {

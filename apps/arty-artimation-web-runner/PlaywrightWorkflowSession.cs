@@ -106,9 +106,9 @@ public sealed class PlaywrightWorkflowSession
             request.ActorOrganizationId == Guid.Empty ||
             request.ArtimationDefinitionId == Guid.Empty ||
             !ArtimationNativePurposeRules.IsValid(request) ||
-            (request.ActionVersion != 1 && !(request.ActionVersion is 2 or 3 &&
-                ArtimationWorkflowActionCatalog.TryGet(request.ActionType, request.ActionVersion, out var frameAction) &&
-                frameAction!.Inputs.Any(input => input.Name == "frameSelector"))) ||
+            !ArtimationWorkflowActionCatalog.TryGet(request.ActionType, request.ActionVersion, out var requestedAction) ||
+            requestedAction is null ||
+            !requestedAction.SupportedRunnerTypes.Contains(ArtimationRunnerTypes.Web, StringComparer.Ordinal) ||
             request.NotAfterUtc.Kind !=
                 DateTimeKind.Utc)
         {
@@ -326,6 +326,7 @@ public sealed class PlaywrightWorkflowSession
             var outputs =
                 await ExecuteActionAsync(
                     request.ActionType,
+                    request.ActionVersion,
                     inputs,
                     timeout.Token);
 
@@ -369,6 +370,11 @@ public sealed class PlaywrightWorkflowSession
         {
             return Failure(request, WebRunnerFailureCodes.OutputValidationFailed,
                 "Browser evidence or assertion failed its governed visible-state, unique-selector or capture contract.");
+        }
+        catch (PlaywrightSemanticTargetException exception)
+        {
+            return Failure(request, ArtimationNativeActionFailureCodes.ExecutionFailed,
+                LimitErrorMessage(exception.Message));
         }
         catch (WebRunnerValidationException)
         {
@@ -591,6 +597,7 @@ public sealed class PlaywrightWorkflowSession
 
     private async Task<string> ExecuteActionAsync(
         string actionType,
+        int actionVersion,
         JsonElement inputs,
         CancellationToken cancellationToken)
     {
@@ -600,7 +607,8 @@ public sealed class PlaywrightWorkflowSession
                 "Browser workflow session is not initialized.");
 
         var frame = await PlaywrightFrameScope.ResolveAsync(page, inputs, _allowedHosts!, cancellationToken);
-        var interaction = WebRunnerInteractionRules.FromWorkflowInputs(actionType, inputs);
+        var semantic = ArtimationWorkflowActionCatalog.IsSemanticBrowserAction(actionType, actionVersion);
+        var interaction = semantic ? null : WebRunnerInteractionRules.FromWorkflowInputs(actionType, inputs);
         if (interaction is not null)
         {
             await PlaywrightWebInteractions.TryExecuteAsync(page, interaction, cancellationToken, frame);
@@ -610,8 +618,9 @@ public sealed class PlaywrightWorkflowSession
         switch (actionType)
         {
             case "browser.navigate":
+                var destination = actionVersion == 2 ? SemanticDestination(inputs) : Text(inputs, "url");
                 await page.GotoAsync(
-                        Text(inputs, "url"),
+                        destination,
                         new PageGotoOptions
                         {
                             WaitUntil =
@@ -623,6 +632,12 @@ public sealed class PlaywrightWorkflowSession
                 return "{}";
 
             case "browser.click":
+                if (semantic)
+                {
+                    await (await PlaywrightSemanticLocator.ResolveAsync(frame, Text(inputs, "target"), OptionalText(inputs, "area"), cancellationToken))
+                        .ClickAsync().WaitAsync(cancellationToken);
+                    return "{}";
+                }
                 await frame.Locator(
                         Text(
                             inputs,
@@ -633,6 +648,12 @@ public sealed class PlaywrightWorkflowSession
                 return "{}";
 
             case "browser.fill":
+                if (semantic)
+                {
+                    await (await PlaywrightSemanticLocator.ResolveFieldAsync(frame, Text(inputs, "field"), OptionalText(inputs, "area"), cancellationToken))
+                        .FillAsync(Text(inputs, "value")).WaitAsync(cancellationToken);
+                    return "{}";
+                }
                 await frame.Locator(
                         Text(
                             inputs,
@@ -645,6 +666,9 @@ public sealed class PlaywrightWorkflowSession
                         cancellationToken);
                 return "{}";
 
+            case "browser.assert-text" when semantic:
+                _ = await PlaywrightSemanticLocator.ResolveAsync(frame, Text(inputs, "text"), OptionalText(inputs, "area"), cancellationToken);
+                return "{}";
             case "browser.assert-text":
             case "browser.assert-checked":
                 await PlaywrightEvidenceCapture.AssertAsync(page, actionType, inputs, cancellationToken, frame);
@@ -704,6 +728,12 @@ public sealed class PlaywrightWorkflowSession
             }
 
             case "browser.select-option":
+                if (semantic)
+                {
+                    await (await PlaywrightSemanticLocator.ResolveFieldAsync(frame, Text(inputs, "field"), OptionalText(inputs, "area"), cancellationToken))
+                        .SelectOptionAsync(new SelectOptionValue { Label = Text(inputs, "option") }).WaitAsync(cancellationToken);
+                    return "{}";
+                }
                 await frame.Locator(
                         Text(
                             inputs,
@@ -714,6 +744,11 @@ public sealed class PlaywrightWorkflowSession
                             "value"))
                     .WaitAsync(
                         cancellationToken);
+                return "{}";
+
+            case "browser.wait" when semantic:
+            case "browser.find":
+                _ = await PlaywrightSemanticLocator.ResolveAsync(frame, Text(inputs, "target"), OptionalText(inputs, "area"), cancellationToken);
                 return "{}";
 
             case "browser.screenshot":
@@ -746,6 +781,22 @@ public sealed class PlaywrightWorkflowSession
         }
 
         return value.GetString()!;
+    }
+
+    private static string? OptionalText(JsonElement inputs, string name) =>
+        inputs.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String &&
+        !string.IsNullOrWhiteSpace(value.GetString()) ? value.GetString()!.Trim() : null;
+
+    private static string SemanticDestination(JsonElement inputs)
+    {
+        var value = Text(inputs, "destination").Trim();
+        if (string.Equals(value, "Microsoft Entra", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(value, "Microsoft Entra admin center", StringComparison.OrdinalIgnoreCase))
+            return "https://entra.microsoft.com/";
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
+            !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Fragment))
+            throw new PlaywrightSemanticTargetException("Enter an approved HTTPS address or choose Microsoft Entra.");
+        return uri.AbsoluteUri;
     }
 
     private static string Canonical(

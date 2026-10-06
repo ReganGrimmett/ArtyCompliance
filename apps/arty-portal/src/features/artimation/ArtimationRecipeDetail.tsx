@@ -58,7 +58,6 @@ export function ArtimationRecipeEditor({ detail, reload, artifactContext, publis
         <TextField fullWidth label="Service type" value={draft.serviceType} disabled={!editable || mutation.busy} onChange={event => change('serviceType', event.target.value)} /></Stack>
       <TextField label="Supported cloud environments" helperText="Separate environment keys with commas." value={draft.supportedCloudEnvironments.join(', ')} disabled={!editable || mutation.busy} onChange={event => change('supportedCloudEnvironments', event.target.value.split(',').map(value => value.trim()).filter(Boolean))} />
       <TextField label="Destination hosts" helperText="Allowed destination hostnames, separated with commas." value={draft.destinationHosts.join(', ')} disabled={!editable || mutation.busy} onChange={event => change('destinationHosts', event.target.value.split(',').map(value => value.trim()).filter(Boolean))} />
-      <TextField multiline minRows={12} label="Advanced Recipe JSON" value={draft.recipeJson} disabled={!editable || mutation.busy} onChange={event => change('recipeJson', event.target.value)} slotProps={{ input: { sx: { fontFamily: 'monospace', fontSize: '0.95rem' } } }} />
     </Stack>
     <ArtimationWorkflowDesigner text={draft.recipeJson} onChange={value => change('recipeJson', value)} runnerType={draft.runnerType} serviceType={draft.serviceType} editable={editable && !mutation.busy} onValidityChange={setGraphInputsValid} />
     <Typography variant="body2" role="status" color="text.secondary">{autosave.saving ? 'Saving server checkpoint' : autosave.saved ? 'Server checkpoint saved' : 'Unsaved authoring changes'}</Typography>
@@ -81,7 +80,7 @@ export function ArtimationRecipeEditor({ detail, reload, artifactContext, publis
     {history.data?.items.map(version => <Card variant="outlined" key={version.version.artimationVersionId}><CardContent>
       <Typography>Version {version.version.versionNumber} · {new Date(version.publishedAtUtc).toLocaleString()}</Typography>
       <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>Fingerprint: {version.version.fingerprint}</Typography>
-      <TextField fullWidth multiline minRows={3} label={`Version ${version.version.versionNumber} Recipe`} value={version.recipe.recipeJson} slotProps={{ input: { readOnly: true } }} sx={{ mt: 2 }} />
+      <Typography variant="body2" color="text.secondary">This immutable version remains available for audit and execution without exposing internal workflow configuration.</Typography>
     </CardContent></Card>)}
     {history.data && <Stack direction="row" sx={{ gap: 2 }}><Button disabled={!historySkip} onClick={() => setHistorySkip(Math.max(0, historySkip - 25))}>Previous versions</Button>
       <Button disabled={historySkip + history.data.items.length >= history.data.totalCount} onClick={() => setHistorySkip(historySkip + 25)}>Next versions</Button></Stack>}

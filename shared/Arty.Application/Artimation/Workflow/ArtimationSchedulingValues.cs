@@ -201,6 +201,9 @@ internal sealed class ArtimationSchedulingValues
                 ((input.Required && string.IsNullOrWhiteSpace(value.GetString())) ||
                  (input.MaximumLength.HasValue && value.GetString()!.Length > input.MaximumLength.Value)))
                 throw ArtimationSchedulingErrors.Invalid("input.limit", "Bound text input is empty or exceeds its limit.");
+            if (value.ValueKind == JsonValueKind.String && input.Options is { Count: > 0 } &&
+                !input.Options.Contains(value.GetString()!, StringComparer.Ordinal))
+                throw ArtimationSchedulingErrors.Invalid("input.option", "A bound action input is not an allowed choice.");
             if (input.ValueType == "integer")
             {
                 var number = value.GetInt64();
@@ -212,6 +215,8 @@ internal sealed class ArtimationSchedulingValues
         }
         var json = ArtimationInvocationRules.CanonicalObject(JsonSerializer.Serialize(inputs), maximumBytes);
         if (descriptor.ActionType == "browser.download") _ = WebRunnerDownloadRules.ParseInputs(json);
+        using (var bound = JsonDocument.Parse(json))
+            ArtimationSemanticBrowserRules.ValidateBoundInputs(descriptor, bound.RootElement);
         return json;
     }
 }

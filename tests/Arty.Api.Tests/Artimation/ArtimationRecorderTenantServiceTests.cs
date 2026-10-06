@@ -61,6 +61,62 @@ public sealed class ArtimationRecorderTenantServiceTests
         Assert.Single(await fixture.Db.ArtimationAuditEvents.ToArrayAsync());
     }
 
+    [Fact]
+    public async Task Normal_recorder_start_resolves_the_single_compatible_saved_Connection()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        fixture.Definition.DraftRecipeJson = JsonSerializer.Serialize(new ArtimationRecipeDraft(
+            "Recorded", null, ArtimationWorkflowSchemaVersions.Graph, ArtimationRunnerTypes.Web,
+            "portal", "{}", ["Commercial"], ["portal.example.test"]),
+            new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        await fixture.Db.SaveChangesAsync();
+
+        var state = await fixture.Service.StartAsync(fixture.Command with
+        {
+            ConnectionId = null,
+            ConnectionVersionId = null
+        });
+
+        Assert.Equal(fixture.Connection.Id, state.Context.ConnectionId);
+        Assert.Equal(fixture.Version.Id, state.Context.ConnectionVersionId);
+    }
+
+    [Fact]
+    public async Task Normal_recorder_start_fails_closed_when_more_than_one_Connection_is_compatible()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        fixture.Definition.DraftRecipeJson = JsonSerializer.Serialize(new ArtimationRecipeDraft(
+            "Recorded", null, ArtimationWorkflowSchemaVersions.Graph, ArtimationRunnerTypes.Web,
+            "portal", "{}", ["Commercial"], ["portal.example.test"]),
+            new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        var second = new ArtimationConnection
+        {
+            TargetOrganizationId = fixture.Actor.TargetOrganizationId,
+            Key = "second-compatible-connection",
+            ServiceType = "portal",
+            Status = ArtimationConnectionStatuses.Active,
+            CurrentPublishedVersionNumber = 1
+        };
+        var secondVersion = new ArtimationConnectionVersion
+        {
+            ArtimationConnectionId = second.Id,
+            Connection = second,
+            VersionNumber = 1,
+            CloudEnvironment = fixture.Version.CloudEnvironment,
+            AuthenticationMode = fixture.Version.AuthenticationMode,
+            ApprovedHostsJson = fixture.Version.ApprovedHostsJson,
+            MetadataJson = fixture.Version.MetadataJson,
+            Fingerprint = fixture.Version.Fingerprint
+        };
+        fixture.Db.AddRange(second, secondVersion);
+        await fixture.Db.SaveChangesAsync();
+
+        var error = await Assert.ThrowsAsync<ArtimationPolicyException>(() => fixture.Service.StartAsync(
+            fixture.Command with { ConnectionId = null, ConnectionVersionId = null }));
+        Assert.Equal("artimation.artifact.connection_unavailable", error.Code);
+        Assert.Empty(await fixture.Db.ArtimationRecordingSessions.ToArrayAsync());
+    }
+
     [Theory]
     [InlineData("owner")]
     [InlineData("user")]

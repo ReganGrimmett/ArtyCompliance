@@ -56,8 +56,7 @@ it('keeps owned Recipe selection and the four-step authoring workflow within the
   expect(transport.put.mock.calls[0][1]).toMatchObject({ expectedArtifactConcurrencyToken: 'artifact-token', expectedConcurrencyToken: null, draft: { recipeId, wizardStep: 0 } })
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Continue to Builder' })))
   await expect.element(page.getByRole('heading', { name: 'Available Steps' })).toBeVisible()
-  await act(async () => userEvent.click(page.getByRole('button', { name: 'Advanced Editor' })))
-  await expect.element(page.getByRole('textbox', { name: 'Advanced Recipe JSON' })).toBeVisible()
+  await expect.element(page.getByRole('textbox', { name: 'Advanced Recipe JSON' })).not.toBeInTheDocument()
   expect(checkpoint.draft.wizardStep).toBe(1)
 })
 it('hides editing without server-granted authoring permissions and suppresses old Target data immediately', async () => {

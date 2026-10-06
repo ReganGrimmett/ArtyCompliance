@@ -63,7 +63,11 @@ public sealed record ArtimationWorkflowActionInputDescriptor(
     bool Required,
     int? MaximumLength = null,
     int? MinimumInteger = null,
-    int? MaximumInteger = null);
+    int? MaximumInteger = null,
+    string? DisplayLabel = null,
+    string? HelpText = null,
+    IReadOnlyList<string>? Options = null,
+    string? DefaultValue = null);
 
 public sealed record ArtimationWorkflowActionOutputDescriptor(
     string Name,
@@ -84,7 +88,8 @@ public sealed record ArtimationWorkflowActionDescriptor(
     string? AvailabilityReason,
     int MaximumTimeoutSeconds,
     IReadOnlyList<ArtimationWorkflowActionInputDescriptor> Inputs,
-    IReadOnlyList<ArtimationWorkflowActionOutputDescriptor> Outputs);
+    IReadOnlyList<ArtimationWorkflowActionOutputDescriptor> Outputs,
+    bool IsPrimaryAuthoring = true);
 
 public static class ArtimationWorkflowActionCatalog
 {
@@ -94,7 +99,18 @@ public static class ArtimationWorkflowActionCatalog
     public static bool HasCanonicalEvidenceManifestAdapter(string actionType, int version) =>
         version == 1 && actionType is "script.powershell" or "browser.screenshot" or "browser.download" or "browser.extract-table" ||
         version == 2 && actionType is "browser.screenshot" or "browser.extract-table" ||
-        version == 3 && actionType == "browser.screenshot";
+        version is 3 or 4 && actionType == "browser.screenshot";
+
+    public static bool IsSemanticBrowserAction(string actionType, int version) =>
+        actionType switch
+        {
+            "browser.navigate" => version == 2,
+            "browser.click" or "browser.fill" or "browser.wait" or
+                "browser.select-option" or "browser.assert-text" => version == 3,
+            "browser.screenshot" => version == 4,
+            "browser.find" => version == 1,
+            _ => false
+        };
     public const int CatalogContractVersion = 1;
 
     private static readonly IReadOnlyList<
@@ -771,6 +787,66 @@ public static class ArtimationWorkflowActionCatalog
         actions.Add(capture with { Version = 3, Label = "Capture Bounded Evidence Region",
             Inputs = capture.Inputs.Where(input => input.Name != "selector").Concat([
                 Text("selector", true, 2000), Text("contextSelectors", true, 8192)]).ToArray() });
+
+        // Semantic versions preserve human intent in the immutable Recipe while the
+        // runner owns locator selection. Selector-based versions remain executable for
+        // historical publications but are not offered in the normal authoring palette.
+        actions.Add(ReadySemanticBrowser("browser.navigate", 2, "Open Destination",
+            ArtimationWorkflowActionRiskClassifications.ReadOnly,
+            Inputs(SemanticText("destination", "Go to", true, 4096,
+                "Enter a familiar destination such as Microsoft Entra, or an approved web address.")), NoOutputs()));
+        actions.Add(ReadySemanticBrowser("browser.click", 3, "Click",
+            ArtimationWorkflowActionRiskClassifications.Interactive,
+            Inputs(SemanticText("target", "What should ARTY click?", true, 512,
+                    "Enter the words shown on the button, menu, link, or control."),
+                SemanticText("area", "Area", false, 512,
+                    "Optionally name the visible area containing the control when the same words appear more than once.")), NoOutputs()));
+        actions.Add(ReadySemanticBrowser("browser.fill", 3, "Enter Text",
+            ArtimationWorkflowActionRiskClassifications.Interactive,
+            Inputs(SemanticText("field", "Field", true, 512,
+                    "Enter the label shown beside the field."),
+                SemanticText("value", "Value", true, 16000,
+                    "Enter the value ARTY should place in the field."),
+                SemanticText("area", "Area", false, 512,
+                    "Optionally name the visible form or panel containing the field.")), NoOutputs()));
+        actions.Add(ReadySemanticBrowser("browser.wait", 3, "Wait For",
+            ArtimationWorkflowActionRiskClassifications.ReadOnly,
+            Inputs(SemanticText("target", "What should ARTY wait for?", true, 512,
+                    "Enter visible words or the name of a control that must appear before ARTY continues."),
+                SemanticText("area", "Area", false, 512,
+                    "Optionally name the visible area where ARTY should wait.")), NoOutputs()));
+        actions.Add(ReadySemanticBrowser("browser.find", 1, "Find",
+            ArtimationWorkflowActionRiskClassifications.ReadOnly,
+            Inputs(SemanticText("target", "What should ARTY find?", true, 512,
+                    "Enter the visible name of the item ARTY must find."),
+                SemanticText("area", "Area", false, 512,
+                    "Optionally name the visible area containing the item.")), NoOutputs()));
+        actions.Add(ReadySemanticBrowser("browser.select-option", 3, "Select",
+            ArtimationWorkflowActionRiskClassifications.Interactive,
+            Inputs(SemanticText("field", "Field", true, 512,
+                    "Enter the visible label of the list or dropdown."),
+                SemanticText("option", "Option", true, 1024,
+                    "Enter the visible option ARTY should choose."),
+                SemanticText("area", "Area", false, 512,
+                    "Optionally name the visible form or panel containing the list.")), NoOutputs()));
+        actions.Add(ReadySemanticBrowser("browser.assert-text", 3, "Verify",
+            ArtimationWorkflowActionRiskClassifications.ReadOnly,
+            Inputs(SemanticText("text", "What should ARTY confirm?", true, 1024,
+                    "Enter the words that must be visible before this step succeeds."),
+                SemanticText("area", "Area", false, 512,
+                    "Optionally name the visible area where the words must appear."),
+                SemanticFlag("exact", "Exact wording", false,
+                    "Choose Yes only when the visible wording must match exactly.", "false")), NoOutputs()));
+        actions.Add(ReadySemanticBrowser("browser.screenshot", 4, "Screenshot",
+            ArtimationWorkflowActionRiskClassifications.ReadOnly,
+            Inputs(SemanticText("capture", "Evidence name", true, 260,
+                    "Give the screenshot a clear name, such as Policy details."),
+                SemanticText("captureMode", "What should ARTY capture?", true, 32,
+                    "Capture the visible page, the full page, or one named visible area.",
+                    ["Visible page", "Full page", "Named area"], "Visible page"),
+                SemanticText("area", "Named area", false, 512,
+                    "When Named area is selected, enter the visible heading or name of that area.")),
+            Outputs(Output("file", ArtimationWorkflowActionValueTypes.Screenshot, required: true))));
         return actions;
     }
 
@@ -807,8 +883,34 @@ public static class ArtimationWorkflowActionCatalog
             Inputs:
                 inputs,
             Outputs:
-                outputs);
+                outputs,
+            IsPrimaryAuthoring:
+                actionType == "browser.authenticate-microsoft");
     }
+
+    private static ArtimationWorkflowActionDescriptor ReadySemanticBrowser(
+        string actionType,
+        int version,
+        string label,
+        string risk,
+        IReadOnlyList<ArtimationWorkflowActionInputDescriptor> inputs,
+        IReadOnlyList<ArtimationWorkflowActionOutputDescriptor> outputs) =>
+        new(
+            actionType,
+            version,
+            label,
+            ArtimationWorkflowActionCategories.Browser,
+            ArtyPermissions.Artimation.Collection.Collect,
+            [ArtimationRunnerTypes.Web],
+            Array.Empty<string>(),
+            risk,
+            IsAuthorable: true,
+            EnabledForPublication: true,
+            AvailabilityReason: null,
+            MaximumTimeoutSeconds: 600,
+            Inputs: inputs,
+            Outputs: outputs,
+            IsPrimaryAuthoring: true);
 
     private static ArtimationWorkflowActionDescriptor
         ReadyWindows(
@@ -921,6 +1023,38 @@ public static class ArtimationWorkflowActionCatalog
             ArtimationWorkflowActionValueTypes.Boolean,
             required);
     }
+
+    private static ArtimationWorkflowActionInputDescriptor SemanticText(
+        string name,
+        string displayLabel,
+        bool required,
+        int maximumLength,
+        string helpText,
+        IReadOnlyList<string>? options = null,
+        string? defaultValue = null) =>
+        new(
+            name,
+            ArtimationWorkflowActionValueTypes.String,
+            required,
+            MaximumLength: maximumLength,
+            DisplayLabel: displayLabel,
+            HelpText: helpText,
+            Options: options,
+            DefaultValue: defaultValue);
+
+    private static ArtimationWorkflowActionInputDescriptor SemanticFlag(
+        string name,
+        string displayLabel,
+        bool required,
+        string helpText,
+        string? defaultValue = null) =>
+        new(
+            name,
+            ArtimationWorkflowActionValueTypes.Boolean,
+            required,
+            DisplayLabel: displayLabel,
+            HelpText: helpText,
+            DefaultValue: defaultValue);
 
     private static ArtimationWorkflowActionOutputDescriptor
         Output(

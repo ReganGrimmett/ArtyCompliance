@@ -20,7 +20,7 @@ function session(actor = 'owner'): ArtySessionValue {
 const draft = { name: 'Web evidence', runnerType: 'Web', serviceType: 'CustomWeb', description: null, schemaVersion: 2, recipeJson: '{}', destinationHosts: ['example.test'], supportedCloudEnvironments: ['Commercial'] }
 const recording = { sessionId: 'session', state: 'Recording', concurrencyToken: 'record-token', actionCount: 1, compiledRecipeJson: null,
   context: { sessionId: 'session', actorOrganizationId: 'owner', targetOrganizationId: 'owner', recipeOwnerOrganizationId: 'owner', recipeDefinitionId: 'recipe', draftConcurrencyToken: 'draft-token', connectionId: 'connection', connectionVersionId: 'version', serviceType: 'CustomWeb', cloudEnvironment: 'Commercial', allowedHosts: ['example.test'], expiresAtUtc: '2099-01-01' },
-  snapshot: { entries: [{ action: { clientEventId: 'event', sequence: 1, actionType: 'browser.navigate', inputsJson: '{"url":"https://example.test"}' }, receipt: { nodeId: 'recorded-0001', eventFingerprint: 'fingerprint' } }] } }
+  snapshot: { entries: [{ action: { clientEventId: 'event', sequence: 1, actionType: 'browser.navigate', actionVersion: 2, inputsJson: '{"destination":"Microsoft Entra"}' }, receipt: { nodeId: 'recorded-0001', eventFingerprint: 'fingerprint' } }] } }
 async function render(path: string, value = session()) {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
   if (!host) { host = document.createElement('div'); document.body.append(host); root = createRoot(host) }
@@ -28,19 +28,8 @@ async function render(path: string, value = session()) {
     <MemoryRouter initialEntries={[path]}><Routes><Route path="/recipes/:recipeId/recording" element={<ArtimationRecorderPage />} /></Routes></MemoryRouter>
   </ArtySessionContext.Provider></ThemeProvider>))
 }
-async function chooseRecordingConnection() {
-  await expect.element(page.getByRole('combobox', { name: 'Recording Connection', exact: true })).toBeVisible()
-  await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Recording Connection', exact: true })))
-  await act(async () => userEvent.click(page.getByRole('option', { name: 'Approved Web · CustomWeb' })))
-  await act(async () => new Promise(resolve => setTimeout(resolve, 400)))
-  await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Recording Connection version' })))
-  await act(async () => userEvent.click(page.getByRole('option', { name: 'Version 1 · Commercial' })))
-  await act(async () => new Promise(resolve => setTimeout(resolve, 400)))
-}
 beforeEach(() => {
-  transport.get.mockImplementation(async (path: string) => ({ data: path.endsWith('/connections') ? { items: [{ id: 'connection', targetOrganizationId: 'owner', key: 'Approved Web', serviceType: 'CustomWeb', status: 'Active', currentPublishedVersionNumber: 1 }], totalCount: 1 }
-    : path.endsWith('/connections/connection/versions') ? { connectionId: 'connection', items: [{ connectionId: 'connection', connectionVersionId: 'version', targetOrganizationId: 'owner', versionNumber: 1, cloudEnvironment: 'Commercial' }], totalCount: 1 }
-    : path.endsWith('/capabilities') ? { recordingActions: [{ actionType: 'browser.fill', label: 'Fill field', requiredPermission: null, inputs: [{ name: 'selector', required: true }, { name: 'value', required: true }] }], maximumRecordingActions: 200, maximumReferenceImageBytes: 4194304 }
+  transport.get.mockImplementation(async (path: string) => ({ data: path.endsWith('/capabilities') ? { recordingActions: [{ actionType: 'browser.fill', version: 3, label: 'Enter Text', requiredPermission: null, inputs: [{ name: 'field', displayLabel: 'Field', required: true }, { name: 'value', displayLabel: 'Value', required: true }] }], maximumRecordingActions: 200, maximumReferenceImageBytes: 4194304 }
     : path.endsWith('/reference-images') ? [] : path.includes('/recordings/') ? recording : { recipe: { state: { id: 'recipe', ownerOrganizationId: 'owner', concurrencyToken: 'draft-token', status: 'Draft' } }, draft } }))
 })
 afterEach(async () => { try { if (host) await assertArtimationAccessibility(host) } finally { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks() } })
@@ -49,23 +38,26 @@ it('recovers the server timeline and appends only variable references for fill a
   await expect.element(page.getByText('Recording · 1 recorded actions')).toBeVisible()
   transport.post.mockResolvedValue({ data: { ...recording, actionCount: 2, concurrencyToken: 'next-token' } })
   await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Recorded action' })))
-  await act(async () => userEvent.click(page.getByRole('option', { name: 'Fill field' })))
+  await act(async () => userEvent.click(page.getByRole('option', { name: 'Enter Text' })))
   await act(async () => new Promise(resolve => setTimeout(resolve, 400)))
-  await act(async () => { await userEvent.fill(page.getByRole('textbox', { name: 'Recorded selector' }), '#account'); await userEvent.fill(page.getByRole('textbox', { name: 'Recorded value' }), 'accountName') })
+  await act(async () => { await userEvent.fill(page.getByRole('textbox', { name: 'Field' }), 'Account name'); await userEvent.fill(page.getByRole('textbox', { name: 'Saved value name' }), 'accountName') })
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Record action', exact: true })))
   await expect.element(page.getByText('Recording · 2 recorded actions')).toBeVisible()
   const body = transport.post.mock.calls[0][1]
   expect(body.expectedConcurrencyToken).toBe('record-token'); expect(body.action.sequence).toBe(2)
-  expect(JSON.parse(body.action.inputsJson)).toEqual({ selector: '#account', value: { $ref: 'variables.accountName' } })
+  expect(body.action.actionVersion).toBe(3)
+  expect(JSON.parse(body.action.inputsJson)).toEqual({ field: 'Account name', value: { $ref: 'variables.accountName' } })
   expect(body).not.toHaveProperty('targetOrganizationId')
 })
-it('starts from the exact saved Recipe token and approved Connection version', async () => {
+it('starts from the exact saved Recipe token while ARTY resolves the approved Connection', async () => {
   transport.post.mockResolvedValue({ data: recording })
   await render('/recipes/recipe/recording')
-  await chooseRecordingConnection()
+  await expect.element(page.getByRole('combobox', { name: /Connection/ })).not.toBeInTheDocument()
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Start recording session' })))
   await expect.element(page.getByText('Recording · 1 recorded actions')).toBeVisible()
-  expect(transport.post.mock.calls[0][1]).toMatchObject({ expectedRecipeConcurrencyToken: 'draft-token', connectionId: 'connection', connectionVersionId: 'version' })
+  expect(transport.post.mock.calls[0][1]).toMatchObject({ expectedRecipeConcurrencyToken: 'draft-token' })
+  expect(transport.post.mock.calls[0][1]).not.toHaveProperty('connectionId')
+  expect(transport.post.mock.calls[0][1]).not.toHaveProperty('connectionVersionId')
 })
 it('applies only a completed server graph while preserving saved Recipe metadata', async () => {
   const get = transport.get.getMockImplementation()!
@@ -82,7 +74,6 @@ it('blocks delegated private recording reads and aborts owner work on context lo
   await expect.element(page.getByText('Recording requires the direct Recipe owner workspace.')).toBeVisible()
   expect(transport.get).not.toHaveBeenCalled()
   await render('/recipes/recipe/recording')
-  await chooseRecordingConnection()
   transport.post.mockImplementation(() => new Promise(() => {}))
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Start recording session' })))
   const signal = transport.post.mock.calls[0][2].signal as AbortSignal
@@ -124,14 +115,15 @@ it('queues a live fill as a named variable and waits for actual runner success',
   await render('/recipes/recipe/recording?recording=session')
   await expect.element(page.getByRole('heading', { name: 'Live Visual Recorder' })).toBeVisible()
   await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Live browser action' })))
-  await act(async () => userEvent.click(page.getByRole('option', { name: 'Fill field' })))
+  await act(async () => userEvent.click(page.getByRole('option', { name: 'Enter Text' })))
   await act(async () => new Promise(resolve => setTimeout(resolve, 400)))
-  await act(async () => { await userEvent.fill(page.getByRole('textbox', { name: 'Live selector' }), '#name'); await userEvent.fill(page.getByRole('textbox', { name: 'Live value', exact: true }), 'accountName'); await userEvent.fill(page.getByRole('textbox', { name: 'Temporary non-secret form value' }), 'synthetic input') })
+  await act(async () => { await userEvent.fill(page.getByRole('textbox', { name: 'Field' }), 'Account name'); await userEvent.fill(page.getByRole('textbox', { name: 'Saved value name' }), 'accountName'); await userEvent.fill(page.getByRole('textbox', { name: 'Temporary non-secret form value' }), 'synthetic input') })
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Execute and record action' })))
   await expect.element(page.getByText('Browser action: Queued')).toBeVisible()
   await expect.element(page.getByText('Recording · 0 recorded actions')).toBeVisible()
   const body = transport.post.mock.calls[0][1]
-  expect(JSON.parse(body.action.inputsJson)).toEqual({ selector: '#name', value: { $ref: 'variables.accountName' } })
+  expect(body.action.actionVersion).toBe(3)
+  expect(JSON.parse(body.action.inputsJson)).toEqual({ field: 'Account name', value: { $ref: 'variables.accountName' } })
   expect(JSON.parse(body.variablesJson)).toEqual({ accountName: 'synthetic input' }); expect(body).not.toHaveProperty('runnerInstanceId')
   command = { ...command!, state: 'Succeeded', recordingConcurrencyToken: 'runner-token' }
   state = { ...state, actionCount: 1, concurrencyToken: 'runner-token', snapshot: { entries: [{ action: body.action, receipt: { nodeId: 'recorded-0001', eventFingerprint: 'recorded-fingerprint' } }] } }

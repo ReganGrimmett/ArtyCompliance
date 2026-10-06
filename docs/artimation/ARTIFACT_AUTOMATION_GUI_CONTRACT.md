@@ -279,3 +279,27 @@ Report verified implementation, routes, targeted tests, actual console/network, 
 After the complete side quest is implemented, validated, committed and pushed, checkpoint the roadmap and immediately resume the exact unfinished Step 241 position through Step 241M.
 No separate user-confirmation stop gate applies. Pause only for established human-decision conditions, including interactive Microsoft authentication when required.
 Do not begin Step 242.
+## Test output validation
+
+Saved Recipe tests keep captures separate from organization Artifact evidence.
+A test never creates Artifact files, versions, evidence materialization, or
+assessment evidence links. Only authenticated runner captures with exact test,
+snapshot, invocation, storage and integrity receipts become visible in Recent
+test runs. Successful capture steps remain inspectable if a later step fails.
+
+Offer Preview for captured images and Download test output for every retained
+file. Downloads use the browser's Downloads destination and verify the immutable
+byte count and SHA-256 before exposing the file. Preview/download must stop and
+remove old output state when the organization or Recipe changes. Transfer storage
+is target scoped, quota bounded, and download access expires after seven days;
+it grants no compliance evidence authority. Ordinary collection remains the
+separate published execution and evidence lifecycle.
+### Simple end-user execution
+
+Artifact Test Run starts the saved authorized Recipe directly. The server resolves its saved approved Connection or a unique compatible published Connection and pins the exact version. The user does not select a test Connection/version or prepare a test scope separately. A saved published Recipe can be tested without creating a working draft. Advanced scoped testing and inputs remain optional. Run Now/Collect opens scope confirmation and uses the same governed saved defaults; lack of Run History permission must not disable an otherwise authorized collection. Ambiguous or missing configuration fails closed with actionable administrator guidance. These rules implement the ARTY-wide simple-action policy in AGENTS.md.
+
+## Semantic Recipe authoring
+
+The normal Artifact Recipe Designer captures human intent and never asks for selectors, locators, DOM paths, node identifiers or backend bindings. Browser steps use visible concepts: destination, target, labeled field, option, visible text, named area and evidence name. ARTY's server validates and pins the semantic action version; the runner resolves the current page through accessible roles/names, labels, visible text and bounded internal fallbacks. Selector-based historical versions remain executable and immutable but stay outside the primary palette.
+
+The Step Inspector uses plain labels and accessible help. Canvas cards show the step and its visible business target, while ARTY privately owns graph identities and connections. Errors name the missing or ambiguous visible item and the area needed to disambiguate it. Raw Recipe JSON is not part of the normal Artifact workflow.

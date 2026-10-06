@@ -3,7 +3,7 @@ import { apiClient } from './client'
 import { queueLiveRecording, readLiveRecording } from './artimationRecorder'
 afterEach(() => vi.restoreAllMocks())
 const signal = new AbortController().signal
-const body = { expectedConcurrencyToken: 'recording-token', action: { clientEventId: 'event', sequence: 1, actionType: 'browser.navigate', inputsJson: '{"url":"https://portal.example.test"}' }, variablesJson: '{}' }
+const body = { expectedConcurrencyToken: 'recording-token', action: { clientEventId: 'event', sequence: 1, actionType: 'browser.navigate', actionVersion: 2, inputsJson: '{"destination":"Microsoft Entra"}' }, variablesJson: '{}' }
 const receipt = { commandId: 'event', sessionId: 'session', state: 'Queued', action: body.action, recordingConcurrencyToken: 'recording-token', frameBase64: null }
 it('queues exact original command identity without frontend runner or success authority', async () => {
   const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: receipt })

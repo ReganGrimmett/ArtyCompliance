@@ -14,6 +14,19 @@ internal static class PlaywrightEvidenceCapture
     private static async Task<byte[]> ScreenshotCoreAsync(IPage page, JsonElement inputs, CancellationToken ct, IFrame? frame)
     {
         await RequireEvidencePageAsync(page, ct);
+        if (inputs.TryGetProperty("captureMode", out var semanticMode))
+        {
+            if (semanticMode.ValueKind != JsonValueKind.String) throw new WebRunnerOutputValidationException();
+            return semanticMode.GetString() switch
+            {
+                "Visible page" => await page.ScreenshotAsync(new() { Type = ScreenshotType.Png, FullPage = false }).WaitAsync(ct),
+                "Full page" => await page.ScreenshotAsync(new() { Type = ScreenshotType.Png, FullPage = true }).WaitAsync(ct),
+                "Named area" => await (await PlaywrightSemanticLocator.ResolveAreaAsync(
+                        frame ?? page.MainFrame, RequiredText(inputs, "area", 512), ct))
+                    .ScreenshotAsync(new() { Type = ScreenshotType.Png }).WaitAsync(ct),
+                _ => throw new WebRunnerOutputValidationException()
+            };
+        }
         var fullPage = Flag(inputs, "fullPage", false);
         var selector = inputs.TryGetProperty("selector", out var value) ? Text(value, 2000) : null;
         if (frame is not null && frame != page.MainFrame && selector is null || selector is not null && fullPage) throw new WebRunnerOutputValidationException();
@@ -85,5 +98,10 @@ internal static class PlaywrightEvidenceCapture
     {
         if (value.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(value.GetString()) || value.GetString()!.Length > limit) throw new WebRunnerOutputValidationException();
         return value.GetString()!;
+    }
+    private static string RequiredText(JsonElement inputs, string name, int limit)
+    {
+        if (!inputs.TryGetProperty(name, out var value)) throw new WebRunnerOutputValidationException();
+        return Text(value, limit);
     }
 }
