@@ -65,7 +65,12 @@ internal sealed class ArtimationRunScheduleSweepService(
             }
             if(evidence is not null)
             {
-                try { unavailable+=await evidence.SweepTargetAsync(target,Math.Min(options.SchedulesPerTarget,share),options.CandidateTimeoutSeconds,token); }
+                try
+                {
+                    var bounded = Math.Min(options.SchedulesPerTarget,share);
+                    unavailable += await evidence.SweepTargetAsync(target,bounded,options.CandidateTimeoutSeconds,token);
+                    unavailable += await evidence.SweepScansTargetAsync(target,bounded,token);
+                }
                 catch(OperationCanceledException)when(token.IsCancellationRequested){throw;}
                 catch(Exception){unavailable++;}
             }

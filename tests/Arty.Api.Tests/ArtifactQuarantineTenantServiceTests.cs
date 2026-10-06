@@ -412,6 +412,124 @@ public sealed class ArtifactQuarantineTenantServiceTests
             scan.Status);
     }
 
+    [Fact]
+    public async Task BoundedProgressSweep_StartsPendingThenRefreshesAndReleasesCleanEvidence()
+    {
+        await using var db = CreateDb();
+        var setup = await SeedAsync(db);
+        var actor = Actor();
+        db.ArtifactMalwareScans.Add(new ArtifactMalwareScan
+        {
+            OrganizationId = setup.OrganizationId,
+            AssessmentId = setup.Assessment.Id,
+            ArtifactId = setup.Artifact.Id,
+            ArtifactVersionId = setup.Version.Id,
+            AttemptNumber = 1,
+            Status = ArtifactMalwareScanStates.Pending,
+            RequestedByUserId = actor.UserId,
+            ActorOrganizationId = actor.ActorOrganizationId,
+            AccessPath = actor.AccessPath,
+            Designation = actor.Designation,
+            AccessGrantId = actor.AccessGrantId
+        });
+        await db.SaveChangesAsync();
+        var scanner = new FakeScanner();
+        var progress = new ArtifactMalwareScanProgressTenantService(db, scanner);
+
+        var started = await progress.SweepAsync(setup.OrganizationId, 10);
+        Assert.Equal(1, started.Started);
+        Assert.Equal(0, started.Unavailable);
+        Assert.Equal(ArtifactMalwareScanStates.Running,
+            (await db.ArtifactMalwareScans.SingleAsync()).Status);
+
+        scanner.ResultStatus = ArtifactMalwareScanStates.Clean;
+        var refreshed = await progress.SweepAsync(setup.OrganizationId, 10);
+        Assert.Equal(1, refreshed.Refreshed);
+        Assert.Equal(1, refreshed.Completed);
+        Assert.Equal(0, refreshed.Unavailable);
+        Assert.Equal(ArtifactStorageStates.Released,
+            (await db.ArtifactVersions.SingleAsync()).StorageState);
+    }
+
+    [Fact]
+    public async Task BoundedProgressSweep_FailsClosedWhenScannerIsUnavailable()
+    {
+        await using var db = CreateDb();
+        var setup = await SeedAsync(db);
+        var actor = Actor();
+        db.ArtifactMalwareScans.Add(new ArtifactMalwareScan
+        {
+            OrganizationId = setup.OrganizationId,
+            AssessmentId = setup.Assessment.Id,
+            ArtifactId = setup.Artifact.Id,
+            ArtifactVersionId = setup.Version.Id,
+            AttemptNumber = 1,
+            Status = ArtifactMalwareScanStates.Pending,
+            RequestedByUserId = actor.UserId,
+            ActorOrganizationId = actor.ActorOrganizationId,
+            AccessPath = actor.AccessPath
+        });
+        await db.SaveChangesAsync();
+
+        var result = await new ArtifactMalwareScanProgressTenantService(
+            db, new DisabledArtifactMalwareScanner()).SweepAsync(setup.OrganizationId, 10);
+
+        Assert.Equal(1, result.Unavailable);
+        Assert.Equal(ArtifactMalwareScanStates.Pending,
+            (await db.ArtifactMalwareScans.SingleAsync()).Status);
+        Assert.Equal(ArtifactStorageStates.Quarantined,
+            (await db.ArtifactVersions.SingleAsync()).StorageState);
+    }
+    [Fact]
+    public async Task BoundedProgressSweep_ProcessesOnlyLatestAttemptPerEvidenceVersion()
+    {
+        await using var db = CreateDb();
+        var setup = await SeedAsync(db);
+        var actor = Actor();
+        db.ArtifactMalwareScans.AddRange(
+            new ArtifactMalwareScan
+            {
+                OrganizationId = setup.OrganizationId,
+                AssessmentId = setup.Assessment.Id,
+                ArtifactId = setup.Artifact.Id,
+                ArtifactVersionId = setup.Version.Id,
+                AttemptNumber = 1,
+                Status = ArtifactMalwareScanStates.Error,
+                RequestedByUserId = actor.UserId,
+                ActorOrganizationId = actor.ActorOrganizationId,
+                AccessPath = actor.AccessPath,
+                RequestedAtUtc = DateTime.UtcNow.AddMinutes(-2),
+                ConcurrencyToken = Guid.NewGuid()
+            },
+            new ArtifactMalwareScan
+            {
+                OrganizationId = setup.OrganizationId,
+                AssessmentId = setup.Assessment.Id,
+                ArtifactId = setup.Artifact.Id,
+                ArtifactVersionId = setup.Version.Id,
+                AttemptNumber = 2,
+                Status = ArtifactMalwareScanStates.Running,
+                ProviderScanId = "current-scan",
+                RequestedByUserId = actor.UserId,
+                ActorOrganizationId = actor.ActorOrganizationId,
+                AccessPath = actor.AccessPath,
+                RequestedAtUtc = DateTime.UtcNow.AddMinutes(-1),
+                StartedAtUtc = DateTime.UtcNow.AddMinutes(-1),
+                ConcurrencyToken = Guid.NewGuid()
+            });
+        await db.SaveChangesAsync();
+        var scanner = new FakeScanner();
+
+        var result = await new ArtifactMalwareScanProgressTenantService(db, scanner)
+            .SweepAsync(setup.OrganizationId, 10);
+
+        Assert.Equal(0, result.Started);
+        Assert.Equal(1, result.Refreshed);
+        Assert.Equal(0, result.Unavailable);
+        Assert.Equal(0, scanner.StartCalls);
+        Assert.Equal(1, scanner.ResultCalls);
+        Assert.Equal(2, await db.ArtifactMalwareScans.CountAsync());
+    }
     private static async Task<Setup> SeedAsync(
         TenantDbContext db)
     {
@@ -527,6 +645,10 @@ public sealed class ArtifactQuarantineTenantServiceTests
     private sealed class FakeScanner
         : IArtifactMalwareScanner
     {
+        public int StartCalls { get; private set; }
+
+        public int ResultCalls { get; private set; }
+
         public string ResultStatus { get; set; } =
             ArtifactMalwareScanStates.Running;
 
@@ -538,6 +660,7 @@ public sealed class ArtifactQuarantineTenantServiceTests
             ArtifactMalwareScanRequest request,
             CancellationToken cancellationToken = default)
         {
+            StartCalls++;
             return Task.FromResult(
                 new ArtifactMalwareScanJob(
                     $"scan-{request.ScanId:N}"));
@@ -549,6 +672,7 @@ public sealed class ArtifactQuarantineTenantServiceTests
                 string providerScanId,
                 CancellationToken cancellationToken = default)
         {
+            ResultCalls++;
             return Task.FromResult(
                 new ArtifactMalwareScanProviderResult(
                     ResultStatus,

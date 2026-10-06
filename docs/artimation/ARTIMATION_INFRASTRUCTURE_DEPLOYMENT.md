@@ -15,6 +15,7 @@ Production client deployment requires a separately approved host adapter and inf
 - **Browser Runner:** installs the approved Playwright Chromium dependency, creates a nonexportable certificate identity and starts the approved native Web Runner.
 - **PowerShell Runner:** creates a separate certificate identity and starts the approved Windows Runner for governed Scripts. Enrollment does not establish readiness for every destination machine or Script.
 - **ARTY-managed evidence storage:** installs the canonical hosted provider only on an unused validated Disabled registration. An operating provider, historical admission or upload reference requires the established storage transition procedure. Binary objects remain outside the database and the web root.
+- **Production malware scanning:** the hosted production profile enables Defender for Storage on the managed Azure Blob evidence account and configures the API's managed identity for exact Log Analytics result and Blob ETag/hash verification. Development filesystem storage remains quarantined because it has no approved scanner. BYOS requires an equivalent approved adapter capability.
 
 The dedicated development workload API emits v2 app-only tokens with `idtyp=app` and exposes only the `Artimation.Runner` application role. This operation does not alter existing Microsoft collector applications or grant Microsoft data-collection permissions. Collector Connections retain their independent credential references and consent requirements.
 

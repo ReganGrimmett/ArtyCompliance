@@ -21,11 +21,13 @@ public sealed class ArtimationInvocationEvidenceMaterializationService
     private readonly ArtifactStorageQuotaTenantService _quota;
     private readonly IArtifactObjectStorage _storage;
     private readonly ILogger<ArtimationInvocationEvidenceMaterializationService>? _logger;
+    private readonly IArtifactMalwareScanner? _scanner;
     internal ArtimationInvocationEvidenceMaterializationService(IArtimationConnectionRuntimeTenantScopeFactory tenants,
         ArtimationStoredActorAuthority actors, IArtifactStorageAdmissionScopeFactory scopes,
         ArtifactStorageQuotaTenantService quota, IArtifactObjectStorage storage,
-        ILogger<ArtimationInvocationEvidenceMaterializationService>? logger = null)
-    { _tenants = tenants; _actors = actors; _scopes = scopes; _quota = quota; _storage = storage; _logger = logger; }
+        ILogger<ArtimationInvocationEvidenceMaterializationService>? logger = null,
+        IArtifactMalwareScanner? scanner = null)
+    { _tenants = tenants; _actors = actors; _scopes = scopes; _quota = quota; _storage = storage; _logger = logger; _scanner = scanner; }
 
     internal async Task<ArtimationEvidenceMaterializationState?> MaterializeAsync(Guid target, Guid jobId, CancellationToken ct)
     {
@@ -71,7 +73,18 @@ public sealed class ArtimationInvocationEvidenceMaterializationService
             prepared = await materializer.ConsumeStagedOutputAsync(authority, scope, _quota, prepared.MaterializationId, output.OutputId, ct);
             await scope.SaveAndCommitAsync(ct);
         }
+        if (_scanner is not null && _scanner is not DisabledArtifactMalwareScanner)
+            _ = await SweepScansTargetAsync(target, Math.Clamp(prepared.Outputs.Count, 1, 100), ct);
         return prepared;
+    }
+
+    internal async Task<int> SweepScansTargetAsync(Guid target, int limit, CancellationToken token)
+    {
+        if (_scanner is null || _scanner is DisabledArtifactMalwareScanner) return 0;
+        await using var tenant = await _tenants.OpenAsync(target, token);
+        var result = await new ArtifactMalwareScanProgressTenantService(tenant.Db, _scanner)
+            .SweepAsync(target, limit, token);
+        return result.Unavailable;
     }
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, int> SweepOffsets = new();

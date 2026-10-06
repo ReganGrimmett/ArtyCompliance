@@ -43,6 +43,15 @@ The current report does not provide resource group names, subscription/environme
 
 Do not apply a global database update to every tenant. Do not create placeholder GUIDs to fill unknown legacy Assessment context. Do not call the development compose stack a production isolation or network-security deployment.
 
+## Production evidence malware scanning
+
+ARTY-hosted evidence uses Microsoft Defender for Storage on-upload malware scanning against the Azure Blob container that holds quarantined evidence. Defender scans object storage; it does not scan the evidence database. The tenant database records the immutable object identity, quarantine state, scan attempts, provider disposition and release/rejection transition.
+
+Enable `Artifacts:MalwareScanning:DefenderForStorage` only in a deployment whose managed evidence binding resolves to the configured Azure Blob container. Required configuration is the Log Analytics workspace ID, exact storage-account resource ID, exact HTTPS container URI, an explicit allowed Blob host and, when used, the user-assigned managed-identity client ID. Values are deployment configuration, not user-selectable collection inputs. The API managed identity requires least-privilege Log Analytics query access and read access to the evidence container. No storage key, connection string or bearer token belongs in configuration or reports.
+
+Defender for Storage must be enabled on the storage account with on-upload malware scanning and Log Analytics results for the configured workspace. The bounded ARTY worker starts and refreshes durable scan attempts. It authenticates to Log Analytics with managed identity, matches the exact storage resource and Blob URI, then conditionally reopens the Blob using the Defender result ETag. A clean disposition releases evidence only when the current byte count and recomputed SHA-256 match the quarantined database identity. A malicious disposition rejects it. Missing, late, unsupported, mismatched or unavailable results remain quarantined or enter a recoverable error attempt. Editable Blob index tags are never the sole release authority.
+
+Organization-controlled BYOS remains fail closed unless its approved adapter provides an equivalent authenticated scan result and exact-object identity proof. A successful storage upload/download canary alone does not prove malware-scanning readiness. Production deployment acceptance must upload a harmless clean fixture and an approved EICAR test fixture, prove clean release and malicious rejection, verify cross-tenant/object mismatch denial, and verify recovery after temporary Log Analytics or Blob unavailability.
 ## Rollback, disable and recovery obligations
 
 New activations and dispatch must be gateable by implemented capability controls; exact control names/commands will be recorded after their source and deployment wiring are verified. Do not invent an environment flag at baseline.

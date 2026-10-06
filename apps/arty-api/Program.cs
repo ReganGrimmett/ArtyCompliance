@@ -690,9 +690,40 @@ builder.Services.AddScoped<
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
 
 
-builder.Services.AddSingleton<
-    Arty.Application.Artifacts.IArtifactMalwareScanner,
-    Arty.Api.Data.Tenant.Artifacts.DisabledArtifactMalwareScanner>();
+builder.Services
+    .AddOptions<Arty.Api.Data.Tenant.Artifacts.DefenderForStorageMalwareScannerOptions>()
+    .Bind(builder.Configuration.GetSection(
+        Arty.Api.Data.Tenant.Artifacts.DefenderForStorageMalwareScannerOptions.Section))
+    .Validate(value => value.IsValid(),
+        "Microsoft Defender for Storage malware-scanning configuration is invalid.")
+    .ValidateOnStart();
+var defenderForStorageOptions = builder.Configuration
+    .GetSection(Arty.Api.Data.Tenant.Artifacts.DefenderForStorageMalwareScannerOptions.Section)
+    .Get<Arty.Api.Data.Tenant.Artifacts.DefenderForStorageMalwareScannerOptions>() ?? new();
+if (defenderForStorageOptions.Enabled)
+{
+    builder.Services.AddSingleton<Azure.Core.TokenCredential>(_ =>
+        new Azure.Identity.ManagedIdentityCredential(
+            string.IsNullOrWhiteSpace(defenderForStorageOptions.ManagedIdentityClientId)
+                ? Azure.Identity.ManagedIdentityId.SystemAssigned
+                : Azure.Identity.ManagedIdentityId.FromUserAssignedClientId(
+                    defenderForStorageOptions.ManagedIdentityClientId)));
+    builder.Services.AddHttpClient(
+        Arty.Api.Data.Tenant.Artifacts.DefenderForStorageArtifactMalwareScanner.HttpClientName,
+        client => client.Timeout = TimeSpan.FromSeconds(30));
+    builder.Services.AddSingleton<
+        Arty.Api.Data.Tenant.Artifacts.IDefenderForStorageObjectVerifier,
+        Arty.Api.Data.Tenant.Artifacts.DefenderForStorageObjectVerifier>();
+    builder.Services.AddSingleton<
+        Arty.Application.Artifacts.IArtifactMalwareScanner,
+        Arty.Api.Data.Tenant.Artifacts.DefenderForStorageArtifactMalwareScanner>();
+}
+else
+{
+    builder.Services.AddSingleton<
+        Arty.Application.Artifacts.IArtifactMalwareScanner,
+        Arty.Api.Data.Tenant.Artifacts.DisabledArtifactMalwareScanner>();
+}
 builder.Services.AddScoped<
     Arty.Application.Organizations.IOrganizationWorkspaceReadService,
     Arty.Application.Organizations.OrganizationWorkspaceReadService>();
@@ -815,7 +846,8 @@ builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationInvocationEvid
     sp.GetRequiredService<Arty.Api.Data.Tenant.Artifacts.IArtifactStorageAdmissionScopeFactory>(),
     sp.GetRequiredService<Arty.Api.Data.Tenant.Artifacts.ArtifactStorageQuotaTenantService>(),
     sp.GetRequiredService<Arty.Application.Artifacts.IArtifactObjectStorage>(),
-    sp.GetRequiredService<ILogger<Arty.Api.Services.Artimation.ArtimationInvocationEvidenceMaterializationService>>()));
+    sp.GetRequiredService<ILogger<Arty.Api.Services.Artimation.ArtimationInvocationEvidenceMaterializationService>>(),
+    sp.GetRequiredService<Arty.Application.Artifacts.IArtifactMalwareScanner>()));
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunBatchService>();
 // Bounded hosted scheduling reuses canonical scopes and rechecks original Actor authority per admission.
 builder.Services.AddSingleton(sp =>
