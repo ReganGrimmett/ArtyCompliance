@@ -109,6 +109,19 @@ The additive tenant migration 20261006013054_Step241KRecipeTestOutputPreview add
 
 Exact next unfinished objective: execute the saved Recipe as an official confirmed Artifact collection, watch its real runner/materialization state, prove a new immutable bounded Artifact evidence version and exact ARTY CMMC L2 Updated Assessment/objective propagation, then complete remaining single/bulk/all and K browser acceptance before resuming M. Do not begin Step242.
 
+## Latest Official Artifact Collection and Evidence Recovery Batch — 6 October 2026
+
+Step241K/H side quest — bounded official Artifact collection, durable evidence materialization and visible portal evidence history — VALIDATED AND PUSHED. Functional commit: 306f5970e389e59ce6d7d8a1d271aa70d72c4830, verified identical to origin/feature/tenant-foundation. Step241M release hardening remains open.
+
+The saved Conditional Access Require MFA Recipe completed an official organization-level collection through the authenticated native runner. Job 0aaf9e0e-fc43-4d3f-8e4e-e1c43f3bfbc8 reached Succeeded, materialization e77dc99d-f766-41a6-b589-77ec6ad11066 persisted one exact PNG output, and Artifact d5fd2568-9753-4853-b45a-0e023c18625f now exposes immutable version 1 in the real signed-in portal. The 22,385-byte output remains Quarantined as required. Existing Assessment associations were preserved; because this was an organization-level collection with no AssessmentId, ARTY did not fabricate Assessment propagation.
+
+The repair aligns Web execution and action deadlines with the bounded ten-minute server timeout, preserves authenticated runner work across a lost heartbeat response without repeating the native action, requires a server-issued Microsoft authentication binding, aligns output ApplicationVersion limits, and recovers valid Assessment-anchored Artifact origins only when the referenced Assessment actually exists. Evidence materialization preserves the exact anchored primary output while allowing legitimate organization-level sibling outputs and fails closed across tenant and provenance boundaries.
+
+Validation: the focused output/lifecycle surface passed 135/135, the evidence suite passed 27/27, and the new real PostgreSQL anchored-origin regression passed 1/1. The real collection completed successfully and its quarantined evidence row passed authenticated Vite/Chromium acceptance with no console or failed-network errors. No model or migration changed in this batch.
+
+Production malware release remains a Step241M requirement. ARTY currently registers DisabledArtifactMalwareScanner only. Hosted deployment must enable an approved Defender for Storage integration for the managed evidence object store and accept a clean result only when storage key, byte count and SHA-256 match the quarantined version. BYOS must prove equivalent scanning capability or use an explicitly approved fail-closed fallback. The evidence database records quarantine and immutable scan results; Defender scans stored evidence objects, not the database.
+
+Exact next unfinished objective: complete Step241M production hardening and release validation, beginning with production malware-scanner deployment/result integration and the preserved release-inventory batch. Do not begin Step242.
 ## Latest Bounded Native Evidence Capture Batch — 5 October 2026
 
 Step241K/F side quest — visible context anchors for bounded native evidence — VALIDATED AND PUSHED. Functional commit: 409ae83e643ecc0ee9a715436059278d4a25fd37, verified identical to origin/feature/tenant-foundation. Genuine Conditional Access MFA evidence, exact Assessment propagation and remaining side-quest acceptance remain open. J/K/L and M are not complete.
