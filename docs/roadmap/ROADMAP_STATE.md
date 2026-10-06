@@ -97,6 +97,18 @@ Validation: 63 semantic catalog/normalization checks, seven real semantic Chromi
 
 Exact next unfinished objective: use the semantic authoring surface to configure, validate, publish and activate the existing Conditional Access Require MFA Recipe, then execute it through the saved server-controlled configuration and prove genuine bounded test output, official Artifact evidence and exact ARTY CMMC L2 Updated Assessment propagation. Complete remaining single/bulk/all collection and GUI acceptance before continuing through M. Do not begin Step242.
 
+## Latest One-Click Artifact Test and Isolated Output Batch — 6 October 2026
+
+Step241K/H side quest — saved server-controlled Artifact Test Run and isolated output preview/download — VALIDATED AND PUSHED. Functional commit: 795991e50ea8444028bb23ea8bdd81801b062efd, verified identical to origin/feature/tenant-foundation. Official Artifact evidence, exact Assessment propagation and remaining K completion acceptance remain open; M is not complete.
+
+Normal Artifact Test Run now starts the saved authorized Recipe directly. The server resolves and immutably pins the single compatible active Connection/version; ordinary users do not select Connections, runner registrations, storage objects or execution identifiers. Missing or ambiguous administrator configuration fails closed with user-readable guidance. Live status reports real server-backed action progress. Test screenshots use target-scoped managed storage, bounded signed runner handoff, immutable provenance, integrity-checked preview/download and seven-day test-output access without creating an Artifact evidence version or Assessment result.
+
+Validation: 55 directly affected API/output/admission checks, 19 portal API/integrity checks and 22 focused Chromium component cases passed. The Vite production build passed with existing advisories. Six previously completed real PostgreSQL Recipe-runner/output/migration cases remain trustworthy because the final repair changed only the initial response projection; the current shell lacked the private PostgreSQL setting and therefore made no replacement database claim. Two fresh real one-click native Browser tests completed all 15 actions, each produced one isolated screenshot, and the actual signed-in portal previewed and downloaded the verified Require MFA image to the user Downloads folder. The output visibly contains the exact Conditional Access policy heading and selected Require multifactor authentication control. No organization Artifact evidence or Assessment result was created by either test.
+
+The additive tenant migration 20261006013054_Step241KRecipeTestOutputPreview adds isolated Recipe-test output metadata and restrictive provenance relationships. Migration Down refuses to discard output history. Unrelated Step241M dependency, client, endpoint-cutover, reference-image PostgreSQL, inventory-document and inventory-tool changes remain preserved and uncommitted.
+
+Exact next unfinished objective: execute the saved Recipe as an official confirmed Artifact collection, watch its real runner/materialization state, prove a new immutable bounded Artifact evidence version and exact ARTY CMMC L2 Updated Assessment/objective propagation, then complete remaining single/bulk/all and K browser acceptance before resuming M. Do not begin Step242.
+
 ## Latest Bounded Native Evidence Capture Batch — 5 October 2026
 
 Step241K/F side quest — visible context anchors for bounded native evidence — VALIDATED AND PUSHED. Functional commit: 409ae83e643ecc0ee9a715436059278d4a25fd37, verified identical to origin/feature/tenant-foundation. Genuine Conditional Access MFA evidence, exact Assessment propagation and remaining side-quest acceptance remain open. J/K/L and M are not complete.
