@@ -104,6 +104,10 @@ public sealed partial class ArtimationRunnerSerialPoller
                 var receipt = await _run(lease, ct);
                 if (receipt.TerminalAcknowledged)
                     await _store.AcknowledgeTerminalAsync(lease, receipt, ct);
+                else
+                    // Only a bounded stable code is emitted. Native output, credentials and protected
+                    // request details remain absent while operators can distinguish recovery causes.
+                    Console.Error.WriteLine(receipt.ReasonCode);
             }
             if (cycle + 1 < _polling.MaximumCycles) await _delay(TimeSpan.FromSeconds(_polling.IdleDelaySeconds), ct);
         }

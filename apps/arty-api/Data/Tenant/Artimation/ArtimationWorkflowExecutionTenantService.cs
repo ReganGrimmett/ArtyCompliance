@@ -156,6 +156,14 @@ public sealed partial class ArtimationWorkflowExecutionTenantService
             var scheduled =
                 current.Actions[0];
 
+            // The scheduler's execution limit can be broader than this claimed job attempt.
+            // Persist and deliver only the authority that the attempt actually owns so a
+            // browser or script action can never outlive the job's fail-safe timeout.
+            var attemptNotAfterUtc = runtime.Attempt.StartedAtUtc!.Value
+                .AddSeconds(runtime.Job.TimeoutSeconds);
+            if (scheduled.NotAfterUtc > attemptNotAfterUtc)
+                scheduled = scheduled with { NotAfterUtc = attemptNotAfterUtc };
+
             var receipt = requireWorkload is null
                 ? await _journal.StartScheduledAsync(db, targetOrganizationId, lease, scheduled,
                     current.ExecutionContractFingerprint, cancellationToken)

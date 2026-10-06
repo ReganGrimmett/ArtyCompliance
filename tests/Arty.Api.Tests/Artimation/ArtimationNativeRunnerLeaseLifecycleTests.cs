@@ -1,5 +1,6 @@
 using Arty.Application.Artimation;
 using Arty.Application.Artimation.Orchestration;
+using Arty.Application.Artimation.Web;
 using Arty.Application.Artimation.Workflow;
 using Arty.Infrastructure.Artimation.Runner;
 
@@ -64,6 +65,37 @@ public sealed class ArtimationNativeRunnerLeaseLifecycleTests
         var result = await f.RunAsync();
         Assert.Equal("artimation.runner.host.output_staging_required", result.ReasonCode);
         Assert.Equal(0, f.Executor.Calls); Assert.Equal(0, f.Transport.ObserveCalls); Assert.Equal(0, f.Transport.CompleteCalls);
+    }
+
+    [Fact]
+    public async Task Microsoft_authentication_action_requires_a_bound_server_authority_before_native_execution()
+    {
+        await using var f = new Fixture("Web");
+        f.Action = f.WithType(WebMicrosoftAuthenticationRules.ActionType);
+        f.Admissions.Enqueue(new(f.Decision(ArtimationScheduleStates.Waiting), [f.Action]));
+        var result = await f.RunAsync();
+        Assert.Equal("artimation.runner.host.microsoft_authentication_binding_required", result.ReasonCode);
+        Assert.Equal(0, f.Executor.Calls); Assert.Equal(0, f.Transport.ObserveCalls); Assert.Equal(0, f.Transport.CompleteCalls);
+    }
+
+    [Fact]
+    public async Task Valid_server_bound_Microsoft_authentication_action_reaches_native_execution()
+    {
+        await using var f = new Fixture("Web");
+        var action = f.WithType(WebMicrosoftAuthenticationRules.ActionType);
+        var request = action.Request with
+        {
+            AllowedHosts = [WebMicrosoftAuthenticationRules.PortalHost, WebMicrosoftAuthenticationRules.AuthorityHost]
+        };
+        var binding = new WebMicrosoftAuthenticationBinding(request.ExecutionId, request.AttemptId, request.RunnerInstanceId,
+            request.ActorOrganizationId, request.TargetOrganizationId, request.AssessmentId, request.ArtimationDefinitionId,
+            request.ArtimationVersionId, Guid.NewGuid(), Guid.NewGuid(), new string('a', 64), Guid.NewGuid(), Guid.NewGuid(),
+            "Commercial", request.NotAfterUtc, "");
+        binding = binding with { BindingFingerprint = WebMicrosoftAuthenticationRules.Fingerprint(binding) };
+        f.Action = action with { Request = request with { MicrosoftAuthentication = binding } };
+        f.QueueActionAndSuccess();
+        var result = await f.RunAsync();
+        Assert.True(result.TerminalAcknowledged); Assert.Equal(1, f.Executor.Calls);
     }
 
     [Fact]
@@ -224,6 +256,39 @@ public sealed class ArtimationNativeRunnerLeaseLifecycleTests
         var result = await running.WaitAsync(TimeSpan.FromSeconds(5)); Assert.False(result.TerminalAcknowledged);
         Assert.Equal(1, f.Executor.Cancellations); Assert.Equal(1, f.Executor.Disposals);
         Assert.Equal(0, f.Transport.ObserveCalls); Assert.Equal(0, f.Transport.CompleteCalls);
+    }
+
+    [Fact]
+    public async Task Lost_registry_heartbeat_response_refreshes_current_registration_before_exact_lease_renewal()
+    {
+        await using var f = new Fixture(); f.QueueActionAndSuccess();
+        f.Executor.Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        f.Transport.LoseFirstRegistryHeartbeat = true;
+        var running = f.RunAsync(); await f.Executor.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        f.HeartbeatTicks.Release();
+        await f.Transport.HeartbeatObserved.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.False(running.IsCompleted); Assert.Equal(2, f.Transport.SelfCalls);
+        Assert.Equal(1, f.Transport.RegistryHeartbeatCalls); Assert.Equal(1, f.Transport.HeartbeatCalls);
+        f.Executor.Release.TrySetResult();
+        var result = await running.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.True(result.TerminalAcknowledged); Assert.Equal("artimation.runner.host.succeeded", result.ReasonCode);
+        Assert.Equal(0, f.Executor.Cancellations); Assert.Equal(1, f.Executor.Calls);
+    }
+
+    [Fact]
+    public async Task Transient_exact_lease_heartbeat_is_retried_without_repeating_native_work()
+    {
+        await using var f = new Fixture(); f.QueueActionAndSuccess();
+        f.Executor.Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        f.Transport.LoseFirstHeartbeat = true;
+        var running = f.RunAsync(); await f.Executor.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        f.HeartbeatTicks.Release();
+        await f.Transport.HeartbeatObserved.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.False(running.IsCompleted); Assert.Equal(2, f.Transport.HeartbeatCalls);
+        f.Executor.Release.TrySetResult();
+        var result = await running.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.True(result.TerminalAcknowledged); Assert.Equal("artimation.runner.host.succeeded", result.ReasonCode);
+        Assert.Equal(0, f.Executor.Cancellations); Assert.Equal(1, f.Executor.Calls);
     }
 
     [Fact]
@@ -401,6 +466,7 @@ public sealed class ArtimationNativeRunnerLeaseLifecycleTests
     {
         public int Calls, Disposals, Cancellations;
         public bool BlockUntilCancellation, FailResult;
+        public TaskCompletionSource? Release;
         public string? AlterResult;
         public IReadOnlyList<ArtimationNativeOutputCapture>? CapturedOutputs;
         public Action? AfterFirst;
@@ -413,6 +479,7 @@ public sealed class ArtimationNativeRunnerLeaseLifecycleTests
                 try { await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken); }
                 catch (OperationCanceledException) { Cancellations++; throw; }
             }
+            if (Release is not null) await Release.Task.WaitAsync(cancellationToken);
             if (Calls == 1) AfterFirst?.Invoke();
             return new(AlterResult == "invocation" ? Guid.NewGuid() : request.InvocationId,
                 AlterResult == "token" ? Guid.NewGuid() : request.InvocationConcurrencyToken, !FailResult, "{\"result\":{}}", FailResult ? "collection.failed" : null, FailResult ? "Native action did not succeed." : null, CapturedOutputs: CapturedOutputs);
@@ -442,15 +509,23 @@ public sealed class ArtimationNativeRunnerLeaseLifecycleTests
     }
     private class FakeTransport(Fixture f) : IArtimationRunnerTransport
     {
-        public int StartCalls, AdmissionCalls, ObserveCalls, CompleteCalls;
-        public bool LoseAdmission, LoseFirstOutcome, LoseFirstStart, LoseFirstFinish, AlterAcknowledgment, CancelOnHeartbeat, DenyHeartbeat, CancelAtStart;
+        public int SelfCalls, RegistryHeartbeatCalls, HeartbeatCalls, StartCalls, AdmissionCalls, ObserveCalls, CompleteCalls;
+        public bool LoseAdmission, LoseFirstOutcome, LoseFirstStart, LoseFirstFinish, LoseFirstRegistryHeartbeat,
+            LoseFirstHeartbeat, AlterAcknowledgment, CancelOnHeartbeat, DenyHeartbeat, CancelAtStart;
         public string? FinishState, AlterFinish; public string ObservationState = "Waiting"; public int DenyFinish;
+        public TaskCompletionSource HeartbeatObserved = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public List<ArtimationNativeActionResult> Results = new();
         public Dictionary<Guid, ArtimationRunnerAdmittedAction> Delivered = new();
         public List<ArtimationRunnerClaimControl> ReceivedLeases = new();
-        public Task<ArtimationRunnerDescriptor> SelfAsync(CancellationToken cancellationToken = default) => Task.FromResult(Registration());
-        public Task<ArtimationRunnerDescriptor> RegistryHeartbeatAsync(ArtimationRunnerDescriptor current, CancellationToken cancellationToken = default) =>
-            Task.FromResult(Registration());
+        public Task<ArtimationRunnerDescriptor> SelfAsync(CancellationToken cancellationToken = default)
+        { SelfCalls++; return Task.FromResult(Registration()); }
+        public Task<ArtimationRunnerDescriptor> RegistryHeartbeatAsync(ArtimationRunnerDescriptor current, CancellationToken cancellationToken = default)
+        {
+            RegistryHeartbeatCalls++;
+            if (LoseFirstRegistryHeartbeat && RegistryHeartbeatCalls == 1)
+                throw new ArtimationRunnerHostException("artimation.runner.host.transport_unavailable");
+            return Task.FromResult(Registration());
+        }
         public Task<ArtimationRunnerClaimControl?> ClaimAsync(Guid target, Guid requestId, CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("The accepted-lease worker must not mint another claim.");
         public Task<ArtimationDispatchControl> StartAsync(ArtimationRunnerClaimControl lease, CancellationToken cancellationToken = default)
@@ -461,7 +536,11 @@ public sealed class ArtimationNativeRunnerLeaseLifecycleTests
         }
         public virtual Task<ArtimationDispatchControl> HeartbeatAsync(ArtimationRunnerClaimControl lease, CancellationToken cancellationToken = default)
         {
+            HeartbeatCalls++;
             if (DenyHeartbeat) throw new ArtimationRunnerHostException("artimation.runner.operation.denied", 403);
+            if (LoseFirstHeartbeat && HeartbeatCalls == 1)
+                throw new ArtimationRunnerHostException("artimation.runner.host.transport_unavailable");
+            HeartbeatObserved.TrySetResult();
             return Task.FromResult(Control() with { CancellationRequested = CancelOnHeartbeat });
         }
         public Task<ArtimationRunnerAdmission> AdmitNextAsync(ArtimationRunnerClaimControl lease, CancellationToken cancellationToken = default)

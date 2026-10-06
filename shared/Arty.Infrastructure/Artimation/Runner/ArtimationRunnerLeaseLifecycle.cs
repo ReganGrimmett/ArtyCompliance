@@ -1,5 +1,6 @@
 using Arty.Application.Artimation;
 using Arty.Application.Artimation.Orchestration;
+using Arty.Application.Artimation.Web;
 using Arty.Application.Artimation.Workflow;
 
 namespace Arty.Infrastructure.Artimation.Runner;
@@ -181,9 +182,23 @@ public sealed class ArtimationRunnerLeaseLifecycle
                         await controls.WaitAsync(supervisorStop.Token);
                         try
                         {
-                            registration = await _transport.RegistryHeartbeatAsync(registration, supervisorStop.Token);
+                            try
+                            {
+                                registration = await _transport.RegistryHeartbeatAsync(registration, supervisorStop.Token);
+                            }
+                            catch (ArtimationRunnerHostException exception) when (exception.IsTransient)
+                            {
+                                // A registry heartbeat may commit even when its response is lost. Refreshing the
+                                // authenticated descriptor recovers its new concurrency token without replaying
+                                // that non-idempotent update. Exact immutable runner fields are checked below.
+                                registration = await RetryExactAsync(
+                                    token => _transport.SelfAsync(token), supervisorStop.Token);
+                            }
                             _options.RequireRegistration(registration);
-                            var current = await _transport.HeartbeatAsync(lease, supervisorStop.Token);
+                            // Attempt lease renewal is idempotent for this exact signed lease and can be retried
+                            // without admitting, observing or repeating any native action.
+                            var current = await RetryExactAsync(
+                                token => _transport.HeartbeatAsync(lease, token), supervisorStop.Token);
                             RequireControl(current, lease);
                             if (current.JobState != "Running" || current.AttemptState != "Running") throw Error("control_invalid");
                             Interlocked.Exchange(ref knownExpiryTicks, current.LeaseExpiresAtUtc.Ticks);
@@ -254,30 +269,39 @@ public sealed class ArtimationRunnerLeaseLifecycle
 
     private ImmutableActionPin RequireAction(ArtimationRunnerAdmittedAction action, ArtimationRunnerClaimControl lease, HashSet<Guid> executed)
     {
-        if (action is null || action.Request is null || action.Receipt is null) throw Error("action_invalid");
+        if (action is null || action.Request is null || action.Receipt is null) throw Error("action_envelope_invalid");
         var request = action.Request; var receipt = action.Receipt;
         if (request.InvocationId == Guid.Empty || request.InvocationConcurrencyToken == Guid.Empty || executed.Contains(request.InvocationId) ||
             request.ExecutionId != lease.ExecutionId || request.AttemptId != lease.AttemptId ||
             request.RunnerInstanceId != lease.RunnerInstanceId || request.TargetOrganizationId != lease.TargetOrganizationId ||
             request.ActorOrganizationId == Guid.Empty || request.ArtimationDefinitionId == Guid.Empty || request.ArtimationVersionId == Guid.Empty ||
             request.ActionVersion < 1 || request.TimeoutSeconds is < 1 or > 600 || request.NotAfterUtc.Kind != DateTimeKind.Utc ||
-            request.NotAfterUtc <= Now || request.AllowedHosts is null || request.AllowedFileRoots is null || request.AllowedRegistryRoots is null ||
-            receipt.Disposition != ArtimationInvocationDispositions.Execute || receipt.State != ArtimationInvocationStates.Running ||
+            request.NotAfterUtc <= Now || request.AllowedHosts is null || request.AllowedFileRoots is null || request.AllowedRegistryRoots is null)
+            throw Error("action_authority_invalid");
+        if (receipt.Disposition != ArtimationInvocationDispositions.Execute || receipt.State != ArtimationInvocationStates.Running ||
             receipt.InvocationId != request.InvocationId || receipt.ConcurrencyToken != request.InvocationConcurrencyToken ||
             receipt.ActionType != request.ActionType || receipt.ActionVersion != request.ActionVersion || receipt.InputsJson != request.InputsJson ||
             string.IsNullOrEmpty(receipt.NodeId) || string.IsNullOrEmpty(receipt.FramePath) ||
-            !ArtimationGovernanceRules.IsSha256(receipt.InputFingerprint) ||
-            !ArtimationWorkflowActionCatalog.TryGet(request.ActionType, request.ActionVersion, out var descriptor) || descriptor is null ||
-            !descriptor.SupportedRunnerTypes.Contains(_options.RunnerType)) throw Error("action_invalid");
+            !ArtimationGovernanceRules.IsSha256(receipt.InputFingerprint)) throw Error("action_receipt_invalid");
+        if (!ArtimationWorkflowActionCatalog.TryGet(request.ActionType, request.ActionVersion, out var descriptor) || descriptor is null ||
+            !descriptor.SupportedRunnerTypes.Contains(_options.RunnerType)) throw Error("action_descriptor_invalid");
         var canonical = ArtimationInvocationRules.CanonicalObject(request.InputsJson, 65536);
         if (canonical != request.InputsJson || receipt.InputFingerprint != ArtimationInvocationRules.Hash(canonical) ||
-            request.TimeoutSeconds > descriptor.MaximumTimeoutSeconds) throw Error("action_invalid");
+            request.TimeoutSeconds > descriptor.MaximumTimeoutSeconds) throw Error("action_inputs_invalid");
         var stagedAction = request.ActionType is "script.powershell" or "browser.screenshot" or "browser.download" or "browser.extract-table";
         if (descriptor.Outputs.Any(value => value.ValueType is ArtimationWorkflowActionValueTypes.File or
             ArtimationWorkflowActionValueTypes.Screenshot or ArtimationWorkflowActionValueTypes.Table) && !stagedAction ||
             stagedAction && _transport is not IArtimationRunnerOutputTransport) throw Error("output_staging_required");
         if (request.ActionType == "script.powershell" && request.PowerShell is null || request.PowerShell is not null && request.ActionType != "script.powershell" ||
-            request.ActionType == "browser.download" && request.WebDownload is null || request.WebDownload is not null && request.ActionType != "browser.download") throw Error("action_invalid");
+            request.ActionType == "browser.download" && request.WebDownload is null || request.WebDownload is not null && request.ActionType != "browser.download")
+            throw Error("action_binding_invalid");
+        if (request.MicrosoftAuthentication is not null)
+        {
+            try { WebMicrosoftAuthenticationRules.Require(request.MicrosoftAuthentication, request); }
+            catch (WebRunnerValidationException) { throw Error("microsoft_authentication_binding_invalid"); }
+        }
+        else if (request.ActionType == WebMicrosoftAuthenticationRules.ActionType)
+            throw Error("microsoft_authentication_binding_required");
         return new(request.ActorOrganizationId, request.AssessmentId, request.ArtimationDefinitionId, request.ArtimationVersionId,
             System.Text.Json.JsonSerializer.Serialize(request.AllowedHosts.Order(StringComparer.Ordinal)),
             System.Text.Json.JsonSerializer.Serialize(request.AllowedFileRoots.Order(StringComparer.Ordinal)),

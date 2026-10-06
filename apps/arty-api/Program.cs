@@ -814,7 +814,8 @@ builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationInvocationEvid
     sp.GetRequiredService<Arty.Api.Services.Artimation.ArtimationStoredActorAuthority>(),
     sp.GetRequiredService<Arty.Api.Data.Tenant.Artifacts.IArtifactStorageAdmissionScopeFactory>(),
     sp.GetRequiredService<Arty.Api.Data.Tenant.Artifacts.ArtifactStorageQuotaTenantService>(),
-    sp.GetRequiredService<Arty.Application.Artifacts.IArtifactObjectStorage>()));
+    sp.GetRequiredService<Arty.Application.Artifacts.IArtifactObjectStorage>(),
+    sp.GetRequiredService<ILogger<Arty.Api.Services.Artimation.ArtimationInvocationEvidenceMaterializationService>>()));
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationRunBatchService>();
 // Bounded hosted scheduling reuses canonical scopes and rechecks original Actor authority per admission.
 builder.Services.AddSingleton(sp =>

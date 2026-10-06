@@ -32,8 +32,8 @@ public sealed partial class ArtimationEvidenceMaterializationTenantService
             await _db.Database.ExecuteSqlRawAsync("SELECT 1 FROM artifacts WHERE \"Id\" = {0} FOR UPDATE", [output.ArtifactId], ct);
         var artifact = await _db.Artifacts.SingleAsync(x => x.Id == output.ArtifactId && !x.IsDeleted && !x.IsArchived, ct);
         if (artifact.OwnerOrganizationId != authority.Target || artifact.OwnershipKind != "Organization" ||
-            (output.IsPrimary && bindingOrigin.HasValue ? artifact.Id != bindingOrigin || artifact.AssessmentId.HasValue && artifact.AssessmentId != materialization.AssessmentId :
-                artifact.AssessmentId != materialization.AssessmentId)) throw ArtimationSucceededEvidenceAuthority.Invalid();
+            !IsArtifactScopeValid(artifact, output.IsPrimary, bindingOrigin, materialization.AssessmentId))
+            throw ArtimationSucceededEvidenceAuthority.Invalid();
         var latest = await _db.ArtifactVersions.Where(x => x.ArtifactId == artifact.Id).MaxAsync(x => (int?)x.VersionNumber, ct) ?? 0;
         var now = ArtimationInvocationOutputRules.Microseconds(DateTime.UtcNow);
         var version = new ArtifactVersion { ArtifactId = artifact.Id, VersionNumber = checked(latest + 1),
@@ -72,7 +72,9 @@ public sealed partial class ArtimationEvidenceMaterializationTenantService
             (artifact.Id != materialization.OriginArtifactId && artifact.AssessmentId != materialization.AssessmentId)) throw ArtimationSucceededEvidenceAuthority.Invalid();
         if (!materialization.AssessmentId.HasValue)
         {
-            if (!materialization.OriginArtifactId.HasValue || artifact.AssessmentId.HasValue) throw ArtimationSucceededEvidenceAuthority.Invalid();
+            if (!materialization.OriginArtifactId.HasValue ||
+                artifact.Id != materialization.OriginArtifactId && artifact.AssessmentId.HasValue)
+                throw ArtimationSucceededEvidenceAuthority.Invalid();
             return; // Organization evidence never manufactures Assessment/objective associations.
         }
         var assessmentId = materialization.AssessmentId.Value;
@@ -109,5 +111,13 @@ public sealed partial class ArtimationEvidenceMaterializationTenantService
                 CreatedByUserId = binding.RequestedByUserId!.Value, ActorOrganizationId = binding.ActorOrganizationId,
                 AccessPath = binding.AccessPath, Designation = binding.Designation, AccessGrantId = binding.AccessGrantId, CreatedAtUtc = now });
         }
+    }
+
+    internal static bool IsArtifactScopeValid(Artifact artifact, bool isPrimary, Guid? bindingOrigin, Guid? materializationAssessment)
+    {
+        if (isPrimary && bindingOrigin.HasValue)
+            return artifact.Id == bindingOrigin && (!materializationAssessment.HasValue ||
+                !artifact.AssessmentId.HasValue || artifact.AssessmentId == materializationAssessment);
+        return artifact.AssessmentId == materializationAssessment;
     }
 }

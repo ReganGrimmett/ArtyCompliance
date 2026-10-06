@@ -3,6 +3,7 @@ using Arty.Api.Data.Tenant;
 using Arty.Api.Data.Tenant.Artimation;
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Application.Artimation.Evidence;
+using Arty.Application.Artimation.Orchestration;
 using Arty.Application.Artimation.Workflow;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,6 +11,23 @@ namespace Arty.Api.Tests.Artimation;
 
 public sealed class ArtimationInvocationOutputStageFoundationTests
 {
+    [Fact]
+    public async Task Output_stage_accepts_the_same_bounded_runner_version_as_runner_registration()
+    {
+        await using var f = await ArtimationInvocationOutputStageFixture.CreateAsync();
+        var maximum = new string('v', ArtimationProtocol.MaximumApplicationVersionLength);
+
+        Assert.Equal(maximum, ArtimationInvocationOutputRules.Normalize(
+            f.Admission with { RunnerApplicationVersion = maximum }).RunnerApplicationVersion);
+
+        var error = Assert.Throws<ArtimationInvocationOutputValidationException>(() =>
+            ArtimationInvocationOutputRules.Normalize(f.Admission with
+            {
+                RunnerApplicationVersion = maximum + "v"
+            }));
+        Assert.Equal("artimation.output_stage.runner.invalid", error.Code);
+    }
+
     [Theory]
     [InlineData(5)]
     [InlineData(7)]

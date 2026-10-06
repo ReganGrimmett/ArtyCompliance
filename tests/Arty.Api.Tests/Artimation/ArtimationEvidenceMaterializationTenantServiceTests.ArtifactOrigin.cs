@@ -32,6 +32,28 @@ public sealed partial class ArtimationEvidenceMaterializationTenantServiceTests
         Assert.Empty(await f.Db.ArtimationEvidenceMaterializations.ToArrayAsync());
         Assert.Equal(0, f.Storage.BeginCount);
     }
+
+    [Fact]
+    public async Task Organization_origin_with_existing_Assessment_anchor_remains_the_exact_origin_without_Assessment_propagation()
+    {
+        await using var f = await CreateFixtureAsync(artifactOrigin: true, organizationOnly: true);
+        var artifact = await f.Db.Artifacts.SingleAsync();
+        artifact.AssessmentId = f.Assessment.Id;
+        await f.Db.SaveChangesAsync();
+
+        var prepared = await f.CreateService().PrepareStagedAsync(f.PrepareCommand(), default);
+        var output = Assert.Single(prepared.Outputs);
+
+        Assert.Equal(artifact.Id, prepared.OriginArtifactId);
+        Assert.Equal(artifact.Id, output.ArtifactId);
+        Assert.Null(prepared.AssessmentId);
+        Assert.Empty(prepared.Mappings);
+        Assert.True(ArtimationEvidenceMaterializationTenantService.IsArtifactScopeValid(
+            artifact, output.IsPrimary, prepared.OriginArtifactId, prepared.AssessmentId));
+        Assert.False(ArtimationEvidenceMaterializationTenantService.IsArtifactScopeValid(
+            artifact, false, prepared.OriginArtifactId, prepared.AssessmentId));
+    }
+
     [Theory]
     [InlineData("foreign")]
     [InlineData("archived")]

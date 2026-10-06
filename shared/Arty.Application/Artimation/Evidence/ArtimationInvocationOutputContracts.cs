@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Arty.Application.Artifacts;
+using Arty.Application.Artimation.Orchestration;
 using Arty.Application.Artimation.Workflow;
 
 namespace Arty.Application.Artimation.Evidence;
@@ -105,7 +106,8 @@ public static class ArtimationInvocationOutputRules
         foreach (var hash in new[] { value.WorkloadIdentityFingerprint, value.LeaseFingerprint, value.InvocationKey,
             value.BindingFingerprint, value.PlanFingerprint, value.InputFingerprint, value.StorageBindingFingerprint, value.RunnerBuildSha256 })
             if (!IsCanonicalHash(hash)) throw Invalid("fingerprint.invalid");
-        if (string.IsNullOrWhiteSpace(value.RunnerApplicationVersion) || value.RunnerApplicationVersion.Length > 80 ||
+        if (string.IsNullOrWhiteSpace(value.RunnerApplicationVersion) ||
+            value.RunnerApplicationVersion.Length > ArtimationProtocol.MaximumApplicationVersionLength ||
             value.RunnerApplicationVersion.Any(char.IsControl)) throw Invalid("runner.invalid");
         if (string.IsNullOrEmpty(value.NodeId) || value.NodeId.Length > 128 ||
             value.NodeId.Any(char.IsControl) || string.IsNullOrEmpty(value.ActionType) ||

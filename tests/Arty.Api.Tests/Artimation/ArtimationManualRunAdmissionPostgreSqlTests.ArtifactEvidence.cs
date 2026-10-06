@@ -90,6 +90,37 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
             Assert.Equal(4, f.Provider.CompleteCalls); Assert.Equal(0, f.Provider.DeleteCalls + f.Provider.AbortCalls);
         }, multiple: true, assessment: assessment, byos: byos, artifactOrigin: true, operationTimeoutSeconds: 210, tenantQuotaBytes: 128);
 
+    [Fact]
+    public Task Artifact_origin_PostgreSQL_organization_collection_preserves_existing_Assessment_anchor_without_propagation() =>
+        RunLiveOutputAsync(async (f, action, staging, ct) =>
+        {
+            await using (var db = f.Open())
+            {
+                var artifact = await db.Artifacts.SingleAsync(x => x.Id == f.Source.OutputOriginArtifactId, ct);
+                artifact.AssessmentId = f.Source.EvidenceAssessmentId;
+                await db.SaveChangesAsync(ct);
+            }
+
+            await CompleteCapturedJobAsync(f, action, staging, ct);
+            await using var provider = f.Open();
+            var registered = await f.Bindings(provider).OpenRegisteredAsync(f.Source.Target, f.StorageId, f.StorageHash, ct);
+            var consumer = new ArtimationInvocationEvidenceMaterializationService(f.Source.RuntimeTenants,
+                new ArtimationStoredActorAuthority(f.Source.ControlPlanes, TimeProvider.System), f.Scopes(), f.Quota(), registered.Storage);
+
+            var materialized = (await consumer.MaterializeAsync(f.Source.Target, f.Runner.Lease.JobId, ct))!;
+            Assert.Null(materialized.AssessmentId);
+            Assert.Equal(f.Source.OutputOriginArtifactId, materialized.OriginArtifactId);
+            Assert.Equal(2, materialized.CompletedOutputCount);
+            Assert.Equal(ArtimationEvidenceMaterializationStates.Quarantined, materialized.State);
+
+            await using var history = f.Open();
+            var origin = await history.Artifacts.SingleAsync(x => x.Id == f.Source.OutputOriginArtifactId, ct);
+            Assert.Equal(f.Source.EvidenceAssessmentId, origin.AssessmentId);
+            Assert.Equal(materialized.Outputs.Single(x => x.IsPrimary).ArtifactVersionId, origin.CurrentVersionId);
+            Assert.Empty(await history.AssessmentArtifactAssociations.ToArrayAsync(ct));
+            Assert.Empty(await history.AssessmentObjectiveArtifactAssociations.ToArrayAsync(ct));
+        }, multiple: true, artifactOrigin: true, operationTimeoutSeconds: 210, tenantQuotaBytes: 128);
+
     [Theory]
     [InlineData("archived")]
     [InlineData("foreign")]

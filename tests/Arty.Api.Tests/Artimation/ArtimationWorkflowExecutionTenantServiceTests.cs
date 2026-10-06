@@ -35,6 +35,16 @@ public sealed class ArtimationWorkflowExecutionTenantServiceTests
     }
 
     [Fact]
+    public async Task Admission_caps_action_and_persisted_deadline_to_the_job_attempt_authority()
+    {
+        await using var f = await Fixture.CreateAsync(jobTimeoutSeconds: 120);
+        var admitted = Assert.Single((await f.Service.AdmitNextAsync(f.Db, f.Target, f.Lease)).Actions);
+        var expected = f.Attempt.StartedAtUtc!.Value.AddSeconds(f.Job.TimeoutSeconds);
+        Assert.Equal(expected, admitted.Request.NotAfterUtc);
+        Assert.Equal(expected, (await f.Db.ArtimationActionInvocations.AsNoTracking().SingleAsync()).AdmittedNotAfterUtc);
+    }
+
+    [Fact]
     public async Task Admission_binds_typed_variable_into_immutable_inputs()
     {
         await using var f = await Fixture.CreateAsync();
@@ -244,7 +254,8 @@ public sealed class ArtimationWorkflowExecutionTenantServiceTests
 
         public static async Task<Fixture> CreateAsync(
             bool pinRuntime = true,
-            bool tamperRuntime = false)
+            bool tamperRuntime = false,
+            int jobTimeoutSeconds = 600)
         {
             var clock = new TestClock();
             var target = Guid.NewGuid();
@@ -375,7 +386,7 @@ public sealed class ArtimationWorkflowExecutionTenantServiceTests
                 MaxAttempts = 3,
                 AttemptCount = 1,
                 RetryBaseDelaySeconds = 5,
-                TimeoutSeconds = 600,
+                TimeoutSeconds = jobTimeoutSeconds,
                 CreatedAtUtc = clock.Now.UtcDateTime,
                 QueuedAtUtc = clock.Now.UtcDateTime,
                 StartedAtUtc = clock.Now.UtcDateTime

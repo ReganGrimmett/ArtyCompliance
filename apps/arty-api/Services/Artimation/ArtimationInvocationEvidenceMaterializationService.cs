@@ -20,12 +20,27 @@ public sealed class ArtimationInvocationEvidenceMaterializationService
     private readonly IArtifactStorageAdmissionScopeFactory _scopes;
     private readonly ArtifactStorageQuotaTenantService _quota;
     private readonly IArtifactObjectStorage _storage;
+    private readonly ILogger<ArtimationInvocationEvidenceMaterializationService>? _logger;
     internal ArtimationInvocationEvidenceMaterializationService(IArtimationConnectionRuntimeTenantScopeFactory tenants,
         ArtimationStoredActorAuthority actors, IArtifactStorageAdmissionScopeFactory scopes,
-        ArtifactStorageQuotaTenantService quota, IArtifactObjectStorage storage)
-    { _tenants = tenants; _actors = actors; _scopes = scopes; _quota = quota; _storage = storage; }
+        ArtifactStorageQuotaTenantService quota, IArtifactObjectStorage storage,
+        ILogger<ArtimationInvocationEvidenceMaterializationService>? logger = null)
+    { _tenants = tenants; _actors = actors; _scopes = scopes; _quota = quota; _storage = storage; _logger = logger; }
 
     internal async Task<ArtimationEvidenceMaterializationState?> MaterializeAsync(Guid target, Guid jobId, CancellationToken ct)
+    {
+        try { return await MaterializeCoreAsync(target, jobId, ct); }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception error)
+        {
+            _logger?.LogWarning(error,
+                "Artimation evidence materialization is pending recovery for job {JobId} in target {TargetOrganizationId}.",
+                jobId, target);
+            throw;
+        }
+    }
+
+    private async Task<ArtimationEvidenceMaterializationState?> MaterializeCoreAsync(Guid target, Guid jobId, CancellationToken ct)
     {
         await using var tenant = await _tenants.OpenAsync(target, ct);
         var db = tenant.Db;

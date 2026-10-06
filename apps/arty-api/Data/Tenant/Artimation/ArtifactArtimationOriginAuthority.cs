@@ -21,7 +21,9 @@ internal static class ArtifactArtimationOriginAuthority
         // Organization-only collection has no Assessment propagation; explicit Assessment executions retain their scope fence.
         if (origin.TargetOrganizationId != target || !await db.Artifacts.AsNoTracking().AnyAsync(x => x.Id == origin.ArtifactId &&
             x.OwnerOrganizationId == target && x.OwnershipKind == "Organization" && !x.IsDeleted && !x.IsArchived &&
-            x.CollectionMethod == "Automatic" && (!assessment.HasValue || !x.AssessmentId.HasValue || x.AssessmentId == assessment), ct)) throw Invalid();
+            x.CollectionMethod == "Automatic" && (assessment.HasValue
+                ? !x.AssessmentId.HasValue || x.AssessmentId == assessment
+                : !x.AssessmentId.HasValue || db.Assessments.Any(a => a.Id == x.AssessmentId)), ct)) throw Invalid();
         if (!await db.ArtifactDefinitions.AsNoTracking().AnyAsync(x => x.Id == definition && x.SourceType == "Customer" &&
             x.SourceOrganizationId == target && x.Key == "artifact." + origin.ArtifactId.ToString("N") + ".automation", ct)) throw Invalid();
         if (assessment.HasValue && await db.AssessmentArtifactRequirements.AsNoTracking().AnyAsync(x => x.AssessmentId == assessment &&

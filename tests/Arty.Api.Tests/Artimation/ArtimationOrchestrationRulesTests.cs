@@ -29,6 +29,15 @@ public sealed class ArtimationOrchestrationRulesTests
     }
 
     [Fact]
+    public void Default_timeout_allows_interactive_Web_collection_but_keeps_Windows_work_bounded()
+    {
+        Assert.Equal(600, ArtimationOrchestrationRules.NormalizePolicy(
+            ArtimationRunnerTypes.Web, null, null, null).TimeoutSeconds);
+        Assert.Equal(120, ArtimationOrchestrationRules.NormalizePolicy(
+            ArtimationRunnerTypes.Windows, null, null, null).TimeoutSeconds);
+    }
+
+    [Fact]
     public void Invalid_idempotency_key_is_denied()
     {
         Assert.Throws<ArgumentException>(

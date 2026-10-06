@@ -77,6 +77,7 @@ public static class ArtimationRunnerScopes
 public static class ArtimationProtocol
 {
     public const int CurrentVersion = 1;
+    public const int MaximumApplicationVersionLength = 128;
 }
 
 public sealed record ArtimationJobPolicy(
@@ -264,7 +265,7 @@ public static class ArtimationOrchestrationRules
         }
 
         var timeout =
-            timeoutSeconds ?? 120;
+            timeoutSeconds ?? (runnerType == ArtimationRunnerTypes.Web ? 600 : 120);
 
         if (
             timeout < 5 ||
@@ -412,7 +413,7 @@ public static class ArtimationOrchestrationRules
         if (
             string.IsNullOrWhiteSpace(
                 draft.ApplicationVersion) ||
-            draft.ApplicationVersion.Length > 128)
+            draft.ApplicationVersion.Length > ArtimationProtocol.MaximumApplicationVersionLength)
         {
             throw new ArgumentException(
                 "Runner application version is required and cannot exceed 128 characters.",
