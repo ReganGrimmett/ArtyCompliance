@@ -24,6 +24,10 @@ public static class
                     .IsRequired();
 
                 entity.Property(
+                        x => x.HoldArtimationEvidenceForSecurityClearance)
+                    .IsRequired();
+
+                entity.Property(
                         x => x.ConcurrencyToken)
                     .IsConcurrencyToken()
                     .IsRequired();

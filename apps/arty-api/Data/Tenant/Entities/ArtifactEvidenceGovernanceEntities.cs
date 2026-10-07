@@ -19,6 +19,15 @@ public sealed class ArtifactEvidenceGovernanceSettings
         true;
 
     /*
+     * Applies only to new official Artimation collections.
+     * true preserves the fail-closed quarantine boundary;
+     * false releases collected evidence immediately while
+     * malware scanning continues in the background.
+     */
+    public bool HoldArtimationEvidenceForSecurityClearance { get; set; } =
+        true;
+
+    /*
      * null means new evidence is retained
      * indefinitely unless a version-specific
      * retention deadline is established.

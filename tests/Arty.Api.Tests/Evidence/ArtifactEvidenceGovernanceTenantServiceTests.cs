@@ -28,6 +28,9 @@ public sealed class
         Assert.True(
             result.RequireArtifactQaApproval);
 
+        Assert.True(
+            result.HoldArtimationEvidenceForSecurityClearance);
+
         Assert.Null(
             result.DefaultRetentionDays);
 
@@ -76,6 +79,8 @@ public sealed class
                     targetOrganizationId,
                     RequireArtifactQaApproval:
                         false,
+                    HoldArtimationEvidenceForSecurityClearance:
+                        false,
                     DefaultRetentionDays:
                         365,
                     ExpectedConcurrencyToken:
@@ -84,6 +89,9 @@ public sealed class
 
         Assert.False(
             result.RequireArtifactQaApproval);
+
+        Assert.False(
+            result.HoldArtimationEvidenceForSecurityClearance);
 
         Assert.Equal(
             365,

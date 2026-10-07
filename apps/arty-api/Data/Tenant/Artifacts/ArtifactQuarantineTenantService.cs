@@ -89,16 +89,6 @@ public sealed class ArtifactQuarantineTenantService
                 command.ArtifactVersionId,
                 cancellationToken);
 
-        if (!string.Equals(
-                version.StorageState,
-                ArtifactStorageStates.Quarantined,
-                StringComparison.Ordinal))
-        {
-            throw Validation(
-                "artifact.quarantine.scan_requires_quarantine",
-                "Only quarantined Artifact versions can be scanned.");
-        }
-
         var latest =
             await _db.ArtifactMalwareScans
                 .Where(
@@ -115,6 +105,27 @@ public sealed class ArtifactQuarantineTenantService
                     x => x.AttemptNumber)
                 .FirstOrDefaultAsync(
                     cancellationToken);
+
+        var canScanReleasedEvidence =
+            string.Equals(
+                version.StorageState,
+                ArtifactStorageStates.Released,
+                StringComparison.Ordinal) &&
+            latest is not null &&
+            !latest.ReleaseGateRequired;
+
+        if (
+            !string.Equals(
+                version.StorageState,
+                ArtifactStorageStates.Quarantined,
+                StringComparison.Ordinal) &&
+            !canScanReleasedEvidence
+        )
+        {
+            throw Validation(
+                "artifact.quarantine.scan_requires_admitted_evidence",
+                "Only quarantined evidence or administrator-released evidence awaiting its background scan can be scanned.");
+        }
 
         if (
             latest is not null &&
@@ -173,6 +184,10 @@ public sealed class ArtifactQuarantineTenantService
 
                     Status =
                         ArtifactMalwareScanStates.Pending,
+
+                    ReleaseGateRequired =
+                        latest?.ReleaseGateRequired ??
+                        true,
 
                     RequestedByUserId =
                         command.Actor.UserId,

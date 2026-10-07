@@ -842,8 +842,8 @@ public static class ArtimationWorkflowActionCatalog
             Inputs(SemanticText("capture", "Evidence name", true, 260,
                     "Give the screenshot a clear name, such as Policy details."),
                 SemanticText("captureMode", "What should ARTY capture?", true, 32,
-                    "Capture the visible page, the full page, or one named visible area.",
-                    ["Visible page", "Full page", "Named area"], "Visible page"),
+                    "Capture the visible area, the full Microsoft portal content window, or one named area.",
+                    ["Visible page", "Full Microsoft window", "Named area"], "Visible page"),
                 SemanticText("area", "Named area", false, 512,
                     "When Named area is selected, enter the visible heading or name of that area.")),
             Outputs(Output("file", ArtimationWorkflowActionValueTypes.Screenshot, required: true))));

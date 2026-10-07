@@ -707,6 +707,105 @@ public sealed partial class
                             completion.ArtifactVersionId,
                     cancellationToken);
 
+        var releaseSettings =
+            await _db.Set<ArtifactEvidenceGovernanceSettings>()
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    x => x.Id == ArtifactEvidenceGovernanceSettings.SingletonId,
+                    cancellationToken);
+
+        var immediateReleaseApplied = false;
+        if (
+            releaseSettings is not null &&
+            !releaseSettings.HoldArtimationEvidenceForSecurityClearance &&
+            string.Equals(
+                version.StorageState,
+                ArtifactStorageStates.Quarantined,
+                StringComparison.Ordinal)
+        )
+        {
+            if (
+                releaseSettings.DefaultRetentionDays.HasValue &&
+                (releaseSettings.DefaultRetentionDays.Value <= 0 ||
+                 releaseSettings.DefaultRetentionDays.Value > 36500)
+            )
+            {
+                throw Conflict(
+                    "artimation.evidence.release_policy_invalid",
+                    "The saved evidence release policy is invalid.");
+            }
+
+            var releasedAtUtc = DateTime.UtcNow;
+            var scan = await _db.ArtifactMalwareScans.SingleAsync(
+                x => x.ArtifactVersionId == version.Id && x.AttemptNumber == 1,
+                cancellationToken);
+            var files = await _db.ArtifactFiles
+                .Where(x => x.ArtifactVersionId == version.Id)
+                .ToArrayAsync(cancellationToken);
+            version.StorageState = ArtifactStorageStates.Released;
+            foreach (var file in files)
+                file.StorageState = ArtifactStorageStates.Released;
+            scan.ReleaseGateRequired = false;
+            scan.ConcurrencyToken = Guid.NewGuid();
+            immediateReleaseApplied = true;
+            _db.ArtifactStorageStateTransitions.Add(new ArtifactStorageStateTransition
+            {
+                OrganizationId = command.TargetOrganizationId,
+                AssessmentId = materialization.AssessmentId,
+                ArtifactId = version.ArtifactId,
+                ArtifactVersionId = version.Id,
+                ArtifactMalwareScanId = scan.Id,
+                FromState = ArtifactStorageStates.Quarantined,
+                ToState = ArtifactStorageStates.Released,
+                ReasonCode = "artimation_admin_immediate_release",
+                UserId = command.Actor.UserId,
+                ActorOrganizationId = command.Actor.ActorOrganizationId,
+                AccessPath = command.Actor.AccessPath,
+                Designation = command.Actor.Designation,
+                AccessGrantId = command.Actor.AccessGrantId,
+                MetadataJson = System.Text.Json.JsonSerializer.Serialize(new { SecurityClearanceRequired = false }),
+                OccurredAtUtc = releasedAtUtc
+            });
+            _db.Set<ArtifactEvidenceRetentionPolicy>().Add(new ArtifactEvidenceRetentionPolicy
+            {
+                AssessmentId = materialization.AssessmentId,
+                ArtifactId = version.ArtifactId,
+                ArtifactVersionId = version.Id,
+                RetainUntilUtc = releaseSettings.DefaultRetentionDays.HasValue
+                    ? releasedAtUtc.AddDays(releaseSettings.DefaultRetentionDays.Value)
+                    : null,
+                LegalHold = false,
+                UpdatedByUserId = command.Actor.UserId,
+                UpdatedAtUtc = releasedAtUtc,
+                ConcurrencyToken = Guid.NewGuid()
+            });
+            _db.ArtifactLifecycleEvents.Add(new ArtifactLifecycleEvent
+            {
+                AssessmentId = materialization.AssessmentId,
+                ArtifactId = version.ArtifactId,
+                ArtifactVersionId = version.Id,
+                EventType = "artifact.artimation.released",
+                NewState = ArtifactStorageStates.Released,
+                UserId = command.Actor.UserId,
+                ActorOrganizationId = command.Actor.ActorOrganizationId,
+                AccessPath = command.Actor.AccessPath,
+                Designation = command.Actor.Designation,
+                AccessGrantId = command.Actor.AccessGrantId,
+                MetadataJson = System.Text.Json.JsonSerializer.Serialize(new { SecurityClearanceRequired = false }),
+                OccurredAtUtc = releasedAtUtc
+            });
+        }
+
+        var latestScan = await _db.ArtifactMalwareScans
+            .AsNoTracking()
+            .Where(x => x.ArtifactVersionId == version.Id)
+            .OrderByDescending(x => x.AttemptNumber)
+            .FirstOrDefaultAsync(cancellationToken);
+        var storageStateAccepted =
+            string.Equals(version.StorageState, ArtifactStorageStates.Quarantined, StringComparison.Ordinal) ||
+            string.Equals(version.StorageState, ArtifactStorageStates.Released, StringComparison.Ordinal) &&
+                (immediateReleaseApplied || latestScan is not null && !latestScan.ReleaseGateRequired);
+
         if (
             version.ArtifactId !=
                 output.ArtifactId ||
@@ -716,10 +815,7 @@ public sealed partial class
                 version.Sha256Hash,
                 output.ExpectedSha256,
                 StringComparison.OrdinalIgnoreCase) ||
-            !string.Equals(
-                version.StorageState,
-                ArtifactStorageStates.Quarantined,
-                StringComparison.Ordinal))
+            !storageStateAccepted)
         {
             throw Conflict(
                 "artimation.evidence.completed_version_invalid",

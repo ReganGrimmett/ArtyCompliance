@@ -35,9 +35,17 @@ public sealed partial class ArtimationEvidenceMaterializationTenantService
             !IsArtifactScopeValid(artifact, output.IsPrimary, bindingOrigin, materialization.AssessmentId))
             throw ArtimationSucceededEvidenceAuthority.Invalid();
         var latest = await _db.ArtifactVersions.Where(x => x.ArtifactId == artifact.Id).MaxAsync(x => (int?)x.VersionNumber, ct) ?? 0;
+        var settings = await _db.Set<ArtifactEvidenceGovernanceSettings>().AsNoTracking().SingleOrDefaultAsync(x =>
+            x.Id == ArtifactEvidenceGovernanceSettings.SingletonId, ct);
+        var releaseGateRequired = settings?.HoldArtimationEvidenceForSecurityClearance ?? true;
+        var defaultRetentionDays = settings?.DefaultRetentionDays;
+        if (!releaseGateRequired && defaultRetentionDays.HasValue &&
+            (defaultRetentionDays.Value <= 0 || defaultRetentionDays.Value > 36500))
+            throw ArtimationSucceededEvidenceAuthority.Invalid();
+        var storageState = releaseGateRequired ? ArtifactStorageStates.Quarantined : ArtifactStorageStates.Released;
         var now = ArtimationInvocationOutputRules.Microseconds(DateTime.UtcNow);
         var version = new ArtifactVersion { ArtifactId = artifact.Id, VersionNumber = checked(latest + 1),
-            LifecycleState = ArtifactVersionLifecycleStates.Draft, StorageState = ArtifactStorageStates.Quarantined,
+            LifecycleState = ArtifactVersionLifecycleStates.Draft, StorageState = storageState,
             FileName = output.FileName, ContentType = output.ContentType, FileSizeBytes = output.ExpectedBytes, Sha256Hash = output.ExpectedSha256,
             EvidenceObservedAtUtc = output.ObservedAtUtc, CreatedBy = authority.Job.ExecutionBinding.RequestedByUserId?.ToString(), CreatedAtUtc = now };
         var proof = await ArtifactStorageVerifiedConsumption.CreateAsync(authority, reservation, output, version.Id, ct);
@@ -50,16 +58,33 @@ public sealed partial class ArtimationEvidenceMaterializationTenantService
             FileSizeBytes = version.FileSizeBytes, Sha256Hash = version.Sha256Hash, StorageState = version.StorageState, CreatedAtUtc = now });
         artifact.CurrentVersionId = version.Id; artifact.Status = ArtifactLifecycleStates.Pending; artifact.UpdatedAtUtc = now; artifact.ConcurrencyToken = Guid.NewGuid();
         var binding = authority.Job.ExecutionBinding;
-        _db.ArtifactMalwareScans.Add(new() { OrganizationId = authority.Target, AssessmentId = materialization.AssessmentId,
+        var scan = new ArtifactMalwareScan { OrganizationId = authority.Target, AssessmentId = materialization.AssessmentId,
             ArtifactId = artifact.Id, ArtifactVersionId = version.Id, AttemptNumber = 1, Status = ArtifactMalwareScanStates.Pending,
-            RequestedByUserId = binding.RequestedByUserId, ActorOrganizationId = binding.ActorOrganizationId,
-            AccessPath = binding.AccessPath, Designation = binding.Designation, AccessGrantId = binding.AccessGrantId,
-            RequestedAtUtc = now, ConcurrencyToken = Guid.NewGuid() });
-        _db.ArtifactLifecycleEvents.Add(new() { AssessmentId = materialization.AssessmentId, ArtifactId = artifact.Id, ArtifactVersionId = version.Id,
-            EventType = "artifact.artimation.quarantined", NewState = version.StorageState, UserId = binding.RequestedByUserId,
+            ReleaseGateRequired = releaseGateRequired, RequestedByUserId = binding.RequestedByUserId,
             ActorOrganizationId = binding.ActorOrganizationId, AccessPath = binding.AccessPath, Designation = binding.Designation,
-            AccessGrantId = binding.AccessGrantId, MetadataJson = System.Text.Json.JsonSerializer.Serialize(new { materialization.Id, output.OutputKey, StageId = stageId,
-                version.VersionNumber, version.FileSizeBytes, version.Sha256Hash }), OccurredAtUtc = now });
+            AccessGrantId = binding.AccessGrantId, RequestedAtUtc = now, ConcurrencyToken = Guid.NewGuid() };
+        _db.ArtifactMalwareScans.Add(scan);
+        if (!releaseGateRequired)
+        {
+            _db.ArtifactStorageStateTransitions.Add(new() { OrganizationId = authority.Target,
+                AssessmentId = materialization.AssessmentId, ArtifactId = artifact.Id, ArtifactVersionId = version.Id,
+                ArtifactMalwareScanId = scan.Id, FromState = ArtifactStorageStates.Quarantined,
+                ToState = ArtifactStorageStates.Released, ReasonCode = "artimation_admin_immediate_release",
+                UserId = binding.RequestedByUserId, ActorOrganizationId = binding.ActorOrganizationId,
+                AccessPath = binding.AccessPath, Designation = binding.Designation, AccessGrantId = binding.AccessGrantId,
+                MetadataJson = System.Text.Json.JsonSerializer.Serialize(new { SecurityClearanceRequired = false }), OccurredAtUtc = now });
+            _db.Set<ArtifactEvidenceRetentionPolicy>().Add(new() { AssessmentId = materialization.AssessmentId,
+                ArtifactId = artifact.Id, ArtifactVersionId = version.Id,
+                RetainUntilUtc = defaultRetentionDays.HasValue ? now.AddDays(defaultRetentionDays.Value) : null,
+                LegalHold = false, UpdatedByUserId = binding.RequestedByUserId, UpdatedAtUtc = now,
+                ConcurrencyToken = Guid.NewGuid() });
+        }
+        _db.ArtifactLifecycleEvents.Add(new() { AssessmentId = materialization.AssessmentId, ArtifactId = artifact.Id, ArtifactVersionId = version.Id,
+            EventType = releaseGateRequired ? "artifact.artimation.quarantined" : "artifact.artimation.released", NewState = version.StorageState,
+            UserId = binding.RequestedByUserId, ActorOrganizationId = binding.ActorOrganizationId, AccessPath = binding.AccessPath,
+            Designation = binding.Designation, AccessGrantId = binding.AccessGrantId,
+            MetadataJson = System.Text.Json.JsonSerializer.Serialize(new { materialization.Id, output.OutputKey, StageId = stageId,
+                version.VersionNumber, version.FileSizeBytes, version.Sha256Hash, SecurityClearanceRequired = releaseGateRequired }), OccurredAtUtc = now });
         await AssociateCanonicalWorkspaceAsync(authority, materialization, artifact, now, ct);
         quota.Consume(scope, reservation, version, proof, now);
         using var active = _db.UseArtifactStorageAdmissionScope(scope);

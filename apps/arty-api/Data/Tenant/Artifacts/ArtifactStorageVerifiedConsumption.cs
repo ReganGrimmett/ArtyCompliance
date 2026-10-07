@@ -64,6 +64,30 @@ internal sealed class ArtifactStorageVerifiedConsumption
         var materialization = db.ArtimationEvidenceMaterializations.Local.SingleOrDefault(x => x.Id == _materializationId) ?? throw Invalid();
         var version = db.ArtifactVersions.Local.SingleOrDefault(x => x.Id == _versionId) ?? throw Invalid();
         var file = db.ArtifactFiles.Local.SingleOrDefault(x => x.ArtifactVersionId == version.Id) ?? throw Invalid();
+        var immediateReleaseScans = db.ArtifactMalwareScans.Local
+            .Where(x => x.ArtifactVersionId == version.Id)
+            .ToArray();
+        var immediateReleaseTransitions = db.ArtifactStorageStateTransitions.Local
+            .Where(x => x.ArtifactVersionId == version.Id)
+            .ToArray();
+        var immediateRelease =
+            immediateReleaseScans.Length == 1 &&
+            db.Entry(immediateReleaseScans[0]).State == EntityState.Added &&
+            immediateReleaseScans[0].OrganizationId == Identity.Target &&
+            immediateReleaseScans[0].ArtifactId == _artifactId &&
+            immediateReleaseScans[0].AttemptNumber == 1 &&
+            immediateReleaseScans[0].Status == ArtifactMalwareScanStates.Pending &&
+            !immediateReleaseScans[0].ReleaseGateRequired &&
+            immediateReleaseTransitions.Length == 1 &&
+            db.Entry(immediateReleaseTransitions[0]).State == EntityState.Added &&
+            immediateReleaseTransitions[0].OrganizationId == Identity.Target &&
+            immediateReleaseTransitions[0].ArtifactId == _artifactId &&
+            immediateReleaseTransitions[0].ArtifactMalwareScanId == immediateReleaseScans[0].Id &&
+            immediateReleaseTransitions[0].FromState == ArtifactStorageStates.Quarantined &&
+            immediateReleaseTransitions[0].ToState == ArtifactStorageStates.Released &&
+            immediateReleaseTransitions[0].ReasonCode == "artimation_admin_immediate_release";
+        var storageStateValid = version.StorageState == ArtifactStorageStates.Quarantined ||
+            version.StorageState == ArtifactStorageStates.Released && immediateRelease;
         if (!ReferenceEquals(db, Authority.Db) || reservation.Id != Identity.ReservationId || reservation.ArtifactVersionId != _versionId ||
             materialization.JobId != Authority.Job.Id || materialization.AttemptId != Authority.Job.Attempts.Single().Id ||
             materialization.TargetOrganizationId != Identity.Target || materialization.ExecutionBindingId != Authority.Job.ExecutionBindingId ||
@@ -73,7 +97,7 @@ internal sealed class ArtifactStorageVerifiedConsumption
             version.ArtifactId != _artifactId || version.FileName != output.FileName || version.ContentType != output.ContentType ||
             version.StorageObjectKey != Identity.ObjectKey || version.ObjectVersion != Receipt.Object.ObjectVersionId ||
             version.FileSizeBytes != Identity.Bytes || version.Sha256Hash != Identity.Sha256 || version.EvidenceObservedAtUtc != output.ObservedAtUtc ||
-            version.StorageState != ArtifactStorageStates.Quarantined || db.Entry(file).State != EntityState.Added || file.Ordinal != 1 ||
+            !storageStateValid || db.Entry(file).State != EntityState.Added || file.Ordinal != 1 ||
             file.FileName != version.FileName || file.ContentType != version.ContentType || file.StorageObjectKey != version.StorageObjectKey ||
             file.ObjectVersion != version.ObjectVersion || file.FileSizeBytes != version.FileSizeBytes || file.Sha256Hash != version.Sha256Hash ||
             file.StorageState != version.StorageState) throw Invalid();

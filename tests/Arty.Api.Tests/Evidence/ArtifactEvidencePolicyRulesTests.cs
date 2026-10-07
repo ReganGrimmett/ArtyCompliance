@@ -79,6 +79,21 @@ public sealed class ArtifactEvidencePolicyRulesTests
     }
 
     [Fact]
+    public void Download_AllowsAdministratorReleasedEvidenceWhileBackgroundScanIsPending()
+    {
+        var decision =
+            ArtifactEvidenceAccessRules
+                .EvaluateDownload(
+                    Snapshot(
+                        malwareScanClean: false,
+                        malwareClearanceRequired: false),
+                    requireQaApproval: false,
+                    Now);
+
+        Assert.True(decision.Allowed);
+    }
+
+    [Fact]
     public void Download_RequiresQaWhenPolicyEnabled()
     {
         var decision =
@@ -261,6 +276,7 @@ public sealed class ArtifactEvidencePolicyRulesTests
                 ArtifactLifecycleStates.Finalized,
             bool storageReleased = true,
             bool malwareScanClean = true,
+            bool malwareClearanceRequired = true,
             bool isDeleted = false,
             DateTime? expiresAtUtc = null,
             string? sha256Hash = null)
@@ -280,6 +296,8 @@ public sealed class ArtifactEvidencePolicyRulesTests
                 storageReleased,
             MalwareScanClean:
                 malwareScanClean,
+            MalwareClearanceRequired:
+                malwareClearanceRequired,
             IsDeleted:
                 isDeleted,
             ExpiresAtUtc:

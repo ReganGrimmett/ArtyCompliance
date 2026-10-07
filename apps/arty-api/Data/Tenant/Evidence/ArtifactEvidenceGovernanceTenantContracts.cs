@@ -32,6 +32,7 @@ public sealed record
     UpdateArtifactEvidenceGovernanceSettingsCommand(
         Guid TargetOrganizationId,
         bool RequireArtifactQaApproval,
+        bool HoldArtimationEvidenceForSecurityClearance,
         int? DefaultRetentionDays,
         Guid? ExpectedConcurrencyToken,
         DefinitionActorContext Actor);
@@ -51,6 +52,7 @@ public sealed record
 public sealed record
     ArtifactEvidenceGovernanceSettingsResult(
         bool RequireArtifactQaApproval,
+        bool HoldArtimationEvidenceForSecurityClearance,
         int? DefaultRetentionDays,
         bool IsPersisted,
         Guid? ConcurrencyToken,

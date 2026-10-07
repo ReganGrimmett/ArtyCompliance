@@ -64,6 +64,7 @@ public sealed record ArtifactEvidenceAccessSnapshot(
     string LifecycleState,
     bool StorageReleased,
     bool MalwareScanClean,
+    bool MalwareClearanceRequired,
     bool IsDeleted,
     DateTime? ExpiresAtUtc,
     string Sha256Hash);
@@ -142,12 +143,15 @@ public static class ArtifactEvidenceAccessRules
                 "Evidence must be released from quarantine before download.");
         }
 
-        if (!snapshot.MalwareScanClean)
+        if (
+            snapshot.MalwareClearanceRequired &&
+            !snapshot.MalwareScanClean
+        )
         {
             return Deny(
                 ArtifactEvidenceDecisionCodes
                     .MalwareNotClean,
-                "Evidence must have a clean malware-verification result before download.");
+                "Evidence is waiting for a clean malware-verification result before download.");
         }
 
         if (IsExpired(

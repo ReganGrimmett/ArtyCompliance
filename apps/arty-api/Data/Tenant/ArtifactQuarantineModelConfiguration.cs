@@ -20,6 +20,9 @@ internal static class ArtifactQuarantineModelConfiguration
                     .HasMaxLength(30)
                     .IsRequired();
 
+                entity.Property(x => x.ReleaseGateRequired)
+                    .IsRequired();
+
                 entity.Property(x => x.ProviderScanId)
                     .HasMaxLength(1000);
 

@@ -52,6 +52,8 @@ public sealed class
             return new(
                 RequireArtifactQaApproval:
                     true,
+                HoldArtimationEvidenceForSecurityClearance:
+                    true,
                 DefaultRetentionDays:
                     null,
                 IsPersisted:
@@ -132,6 +134,10 @@ public sealed class
                         command
                             .RequireArtifactQaApproval,
 
+                    HoldArtimationEvidenceForSecurityClearance =
+                        command
+                            .HoldArtimationEvidenceForSecurityClearance,
+
                     DefaultRetentionDays =
                         command.DefaultRetentionDays,
 
@@ -167,6 +173,9 @@ public sealed class
             settings.RequireArtifactQaApproval =
                 command.RequireArtifactQaApproval;
 
+            settings.HoldArtimationEvidenceForSecurityClearance =
+                command.HoldArtimationEvidenceForSecurityClearance;
+
             settings.DefaultRetentionDays =
                 command.DefaultRetentionDays;
 
@@ -191,6 +200,7 @@ public sealed class
             new
             {
                 settings.RequireArtifactQaApproval,
+                settings.HoldArtimationEvidenceForSecurityClearance,
                 settings.DefaultRetentionDays
             },
             now);
@@ -1030,6 +1040,10 @@ var hasReuseReferences =
             directScanClean ||
             reusedScanClean;
 
+        var malwareClearanceRequired =
+            scan?.ReleaseGateRequired ??
+            sourceScan?.ReleaseGateRequired ??
+            true;
 
         var effectiveStorageState =
             await ArtifactEvidenceStorageStateResolver
@@ -1055,6 +1069,8 @@ var hasReuseReferences =
                         StringComparison.Ordinal),
             MalwareScanClean:
                 malwareScanClean,
+            MalwareClearanceRequired:
+                malwareClearanceRequired,
             IsDeleted:
                 evidence.IsDeleted,
             ExpiresAtUtc:
@@ -1230,6 +1246,7 @@ var hasReuseReferences =
     {
         return new(
             settings.RequireArtifactQaApproval,
+            settings.HoldArtimationEvidenceForSecurityClearance,
             settings.DefaultRetentionDays,
             IsPersisted:
                 true,

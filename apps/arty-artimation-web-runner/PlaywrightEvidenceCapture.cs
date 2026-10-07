@@ -20,7 +20,7 @@ internal static class PlaywrightEvidenceCapture
             return semanticMode.GetString() switch
             {
                 "Visible page" => await page.ScreenshotAsync(new() { Type = ScreenshotType.Png, FullPage = false }).WaitAsync(ct),
-                "Full page" => await page.ScreenshotAsync(new() { Type = ScreenshotType.Png, FullPage = true }).WaitAsync(ct),
+                "Full Microsoft window" or "Full page" => await page.ScreenshotAsync(new() { Type = ScreenshotType.Png, FullPage = true }).WaitAsync(ct),
                 "Named area" => await (await PlaywrightSemanticLocator.ResolveAreaAsync(
                         frame ?? page.MainFrame, RequiredText(inputs, "area", 512), ct))
                     .ScreenshotAsync(new() { Type = ScreenshotType.Png }).WaitAsync(ct),

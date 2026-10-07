@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react'
 import ArtimationInfrastructurePanel from './ArtimationInfrastructurePanel'
-import { Alert, Button, Card, CardContent, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Button, Card, CardContent, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from '@mui/material'
 import { useArtySession } from '../../auth/ArtySessionContext'
 import { artyPermissions as P } from '../../auth/permissions'
 import { canEditAutomation } from '../../services/api/artimationAutomationAuthoring'
-import { readOperationalSettings, readWorkspaceRunners } from '../../services/api/artimationOperations'
+import { readEvidenceGovernanceSettings, readOperationalSettings, readWorkspaceRunners, updateEvidenceGovernanceSettings } from '../../services/api/artimationOperations'
+import type { EvidenceGovernanceSettings } from '../../services/api/artimationOperations'
 import { artimationSessionStamp, canAuthorArtimation } from './artimationWorkspaceModel'
 import { useArtimationRead } from './useArtimationRead'
 import { AuthoringReadState } from './ArtimationAuthoringShared'
@@ -31,8 +32,47 @@ export function ArtimationSettingsPage() {
 function Settings() {
   const read = useArtimationRead(readOperationalSettings, true); const policy = (value: boolean | null) => value === null ? 'Not configured' : value ? 'Required' : 'Not required'
   return <Stack spacing={2}><Stack direction="row" sx={{ justifyContent: 'space-between' }}><Typography variant="h6">Artimation Settings</Typography><Button onClick={read.reload}>Refresh Settings</Button></Stack><AuthoringReadState {...read} />
+    <EvidenceReleaseSettings />
     {read.data && <><Card variant="outlined"><CardContent><Stack spacing={1}><Typography variant="h6">Effective runtime configuration</Typography><Typography>Protocol version: {read.data.protocolVersion}</Typography><Typography>Schedule sweep interval: {read.data.scheduleSweepIntervalSeconds} seconds</Typography><Typography>Schedule candidate timeout: {read.data.scheduleCandidateTimeoutSeconds} seconds</Typography></Stack></CardContent></Card>
       <Card variant="outlined"><CardContent><Stack spacing={1}><Typography variant="h6">Target applicability policy</Typography><Typography>{read.data.hasConfiguredApplicabilityPolicy ? 'Persisted policy configured' : 'No persisted applicability policy'}</Typography><Typography>Technology associations: {policy(read.data.requireTechnologyAssociations)}</Typography><Typography>Service agreement associations: {policy(read.data.requireServiceAgreementAssociations)}</Typography></Stack></CardContent></Card>
       <Typography variant="h6">Governed action catalog</Typography>{read.data.actions.map(action => <Card key={`${action.actionType}:${action.version}`} variant="outlined"><CardContent><Stack spacing={1}><Typography variant="subtitle1">{action.label} · Version {action.version}</Typography><Typography>{action.category} · {action.riskClassification} · {action.supportedRunnerTypes.join(', ')}</Typography><Typography>Publication: {action.enabledForPublication ? 'Enabled' : 'Unavailable'}{action.availabilityReason ? ` · ${action.availabilityReason}` : ''}</Typography>{action.requiredPermission && <Typography sx={{ overflowWrap: 'anywhere' }}>Required permission: {action.requiredPermission}</Typography>}</Stack></CardContent></Card>)}</>}
   </Stack>
+}
+function EvidenceReleaseSettings() {
+  const session = useArtySession(); const target = session.context?.targetOrganizationId
+  const canManage = Boolean(session.context?.permissions.includes(P.artifactGovernanceManage))
+  const read = useArtimationRead(readEvidenceGovernanceSettings, true)
+  return <Card variant="outlined"><CardContent><Stack spacing={1.5}>
+    <Typography variant="h6">Evidence release after collection</Typography>
+    <Typography color="text.secondary">Choose when official Artimation collection results become available to the Artifact and its Assessment.</Typography>
+    <AuthoringReadState {...read} />
+    {read.data && target && <EvidenceReleaseForm key={read.data.concurrencyToken ?? 'default'} settings={read.data} target={target} canManage={canManage} reload={read.reload} />}
+  </Stack></CardContent></Card>
+}
+function EvidenceReleaseForm({ settings, target, canManage, reload }: { settings: EvidenceGovernanceSettings; target: string; canManage: boolean; reload: () => void }) {
+  const [hold, setHold] = useState(settings.holdArtimationEvidenceForSecurityClearance); const [saving, setSaving] = useState(false); const [error, setError] = useState('')
+  const changed = hold !== settings.holdArtimationEvidenceForSecurityClearance
+  const save = async () => {
+    if (!canManage || !changed) return
+    setSaving(true); setError('')
+    try {
+      await updateEvidenceGovernanceSettings(target, { requireArtifactQaApproval: settings.requireArtifactQaApproval,
+        holdArtimationEvidenceForSecurityClearance: hold, defaultRetentionDays: settings.defaultRetentionDays,
+        expectedConcurrencyToken: settings.concurrencyToken })
+      reload()
+    } catch { setError('The evidence release setting changed or could not be saved. Refresh and try again.') }
+    finally { setSaving(false) }
+  }
+  return <>
+    <FormControlLabel control={<Switch checked={hold} disabled={!canManage || saving} onChange={event => setHold(event.target.checked)} />}
+      label="Hold collected evidence until security clearance" />
+    <Alert severity={hold ? 'info' : 'warning'}>{hold
+      ? 'Collected evidence remains in quarantine until its security scan is clean.'
+      : 'Collected evidence is available immediately. Security scanning continues in the background and ARTY rejects the evidence if a threat is detected.'}</Alert>
+    {!canManage && <Typography color="text.secondary">Evidence governance permission is required to change this setting.</Typography>}
+    {error && <Alert severity="error">{error}</Alert>}
+    {canManage && <Stack direction="row" spacing={1}><Button variant="contained" disabled={!changed || saving} onClick={() => void save()}>{saving ? 'Saving…' : 'Save release setting'}</Button>
+      {changed && <Button disabled={saving} onClick={() => setHold(settings.holdArtimationEvidenceForSecurityClearance)}>Cancel</Button>}</Stack>}
+    <Typography variant="body2" color="text.secondary">This setting applies to future official collections. Test Runs remain isolated previews and never add evidence to an Assessment.</Typography>
+  </>
 }

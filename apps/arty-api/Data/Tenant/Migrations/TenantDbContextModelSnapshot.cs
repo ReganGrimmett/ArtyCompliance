@@ -6306,6 +6306,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<int?>("DefaultRetentionDays")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("HoldArtimationEvidenceForSecurityClearance")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("RequireArtifactQaApproval")
                         .HasColumnType("boolean");
 
@@ -7136,6 +7139,9 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Property<string>("ProviderScanId")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
+
+                    b.Property<bool>("ReleaseGateRequired")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTime>("RequestedAtUtc")
                         .HasColumnType("timestamp with time zone");

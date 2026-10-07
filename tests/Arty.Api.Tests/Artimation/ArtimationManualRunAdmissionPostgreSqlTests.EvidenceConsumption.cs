@@ -55,6 +55,69 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         },multiple:true,assessment:true);
 
     [Fact]
+    public Task PostgreSql_administrator_immediate_release_allocates_official_evidence_to_the_assessment() =>
+        RunLiveOutputAsync(async (f, action, staging, ct) =>
+        {
+            await using (var settings = f.Open())
+            {
+                settings.Set<ArtifactEvidenceGovernanceSettings>().Add(new()
+                {
+                    Id = ArtifactEvidenceGovernanceSettings.SingletonId,
+                    RequireArtifactQaApproval = false,
+                    HoldArtimationEvidenceForSecurityClearance = false,
+                    DefaultRetentionDays = 30,
+                    UpdatedByUserId = f.Source.UserId,
+                    UpdatedAtUtc = DateTime.UtcNow,
+                    ConcurrencyToken = Guid.NewGuid()
+                });
+                await settings.SaveChangesAsync(ct);
+            }
+
+            await using var provider = f.Open();
+            var session = await f.Bindings(provider).OpenRegisteredAsync(
+                f.Source.Target, f.StorageId, f.StorageHash, ct);
+            var consumer = new ArtimationInvocationEvidenceMaterializationService(
+                f.Source.RuntimeTenants,
+                new ArtimationStoredActorAuthority(f.Source.ControlPlanes, TimeProvider.System),
+                f.Scopes(), f.Quota(), session.Storage);
+
+            await CompleteCapturedJobAsync(f, action, staging, ct, consumer);
+            var result = await consumer.MaterializeAsync(f.Source.Target, f.Runner.Lease.JobId, ct);
+
+            Assert.NotNull(result);
+            var output = Assert.Single(result!.Outputs);
+            Assert.NotNull(output.ArtifactVersionId);
+            Assert.Equal(f.Source.EvidenceAssessmentId, result.AssessmentId);
+
+            await using var db = f.Open();
+            var version = await db.ArtifactVersions.Include(value => value.Files)
+                .SingleAsync(value => value.Id == output.ArtifactVersionId, ct);
+            Assert.Equal(ArtifactStorageStates.Released, version.StorageState);
+            Assert.All(version.Files, file => Assert.Equal(ArtifactStorageStates.Released, file.StorageState));
+
+            var scan = await db.ArtifactMalwareScans.SingleAsync(
+                value => value.ArtifactVersionId == version.Id, ct);
+            Assert.Equal(ArtifactMalwareScanStates.Pending, scan.Status);
+            Assert.False(scan.ReleaseGateRequired);
+
+            var requirement = await db.AssessmentArtifactRequirements.SingleAsync(ct);
+            Assert.Equal(version.ArtifactId, requirement.ArtifactId);
+            Assert.Equal(AssessmentArtifactRequirementStatuses.Pending, requirement.Status);
+            Assert.Contains(await db.AssessmentArtifactAssociations.ToArrayAsync(ct),
+                association => association.AssessmentId == f.Source.EvidenceAssessmentId &&
+                    association.ArtifactId == version.ArtifactId &&
+                    association.IsActive &&
+                    association.RelationshipType == "AssessmentEvidence");
+            Assert.Contains(await db.Set<ArtifactEvidenceRetentionPolicy>().ToArrayAsync(ct),
+                retention => retention.ArtifactVersionId == version.Id &&
+                    retention.AssessmentId == f.Source.EvidenceAssessmentId);
+            Assert.Contains(await db.ArtifactStorageStateTransitions.ToArrayAsync(ct),
+                transition => transition.ArtifactVersionId == version.Id &&
+                    transition.FromState == ArtifactStorageStates.Quarantined &&
+                    transition.ToState == ArtifactStorageStates.Released &&
+                    transition.ReasonCode == "artimation_admin_immediate_release");
+        }, assessment: true);
+    [Fact]
     public Task PostgreSql_consumer_recovers_second_output_failure_without_repeating_first_version_or_storage_completion() =>
         RunLiveOutputAsync(async(f,action,staging,ct) =>
         {

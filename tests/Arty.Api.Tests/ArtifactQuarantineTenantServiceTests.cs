@@ -231,6 +231,70 @@ public sealed class ArtifactQuarantineTenantServiceTests
     }
 
     [Fact]
+    public async Task AdministratorReleasedEvidence_IsScannedAndRejectedWhenMalwareIsDetected()
+    {
+        await using var db = CreateDb();
+        var setup = await SeedAsync(db);
+        var actor = Actor();
+        setup.Version.StorageState = ArtifactStorageStates.Released;
+        db.ArtifactStorageStateTransitions.Add(new ArtifactStorageStateTransition
+        {
+            OrganizationId = setup.OrganizationId,
+            AssessmentId = setup.Assessment.Id,
+            ArtifactId = setup.Artifact.Id,
+            ArtifactVersionId = setup.Version.Id,
+            FromState = ArtifactStorageStates.Quarantined,
+            ToState = ArtifactStorageStates.Released,
+            ReasonCode = "artimation_admin_immediate_release",
+            UserId = actor.UserId,
+            ActorOrganizationId = actor.ActorOrganizationId,
+            AccessPath = actor.AccessPath,
+            OccurredAtUtc = DateTime.UtcNow
+        });
+        db.ArtifactFiles.Add(new ArtifactFile
+        {
+            ArtifactVersionId = setup.Version.Id,
+            Ordinal = 1,
+            FileName = setup.Version.FileName,
+            StorageObjectKey = setup.Version.StorageObjectKey,
+            ContentType = setup.Version.ContentType,
+            FileSizeBytes = setup.Version.FileSizeBytes,
+            Sha256Hash = setup.Version.Sha256Hash,
+            StorageState = ArtifactStorageStates.Released
+        });
+        db.ArtifactMalwareScans.Add(new ArtifactMalwareScan
+        {
+            OrganizationId = setup.OrganizationId,
+            AssessmentId = setup.Assessment.Id,
+            ArtifactId = setup.Artifact.Id,
+            ArtifactVersionId = setup.Version.Id,
+            AttemptNumber = 1,
+            Status = ArtifactMalwareScanStates.Pending,
+            ReleaseGateRequired = false,
+            RequestedByUserId = actor.UserId,
+            ActorOrganizationId = actor.ActorOrganizationId,
+            AccessPath = actor.AccessPath,
+            ConcurrencyToken = Guid.NewGuid()
+        });
+        await db.SaveChangesAsync();
+        var scanner = new FakeScanner();
+        var service = new ArtifactQuarantineTenantService(db, scanner);
+
+        await service.StartAsync(Command(setup));
+        scanner.ResultStatus = ArtifactMalwareScanStates.Malicious;
+        scanner.DetectionName = "Test.Malware";
+        var result = await service.RefreshAsync(Refresh(setup));
+
+        Assert.Equal(ArtifactStorageStates.Rejected, result.StorageState);
+        Assert.Equal(ArtifactLifecycleStates.Rejected, setup.Artifact.Status);
+        Assert.Equal(ArtifactStorageStates.Rejected, (await db.ArtifactFiles.SingleAsync()).StorageState);
+        Assert.Contains(db.ArtifactStorageStateTransitions,
+            transition => transition.FromState == ArtifactStorageStates.Released &&
+                transition.ToState == ArtifactStorageStates.Rejected &&
+                transition.ReasonCode == "malware_detected");
+    }
+
+    [Fact]
     public async Task CrossTenantScanAccess_FailsClosed()
     {
         await using var db = CreateDb();

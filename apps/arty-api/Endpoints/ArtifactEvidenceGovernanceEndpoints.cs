@@ -153,6 +153,7 @@ public static class ArtifactEvidenceGovernanceEndpoints
                     new UpdateArtifactEvidenceGovernanceSettingsCommand(
                         organizationId,
                         request.RequireArtifactQaApproval,
+                        request.HoldArtimationEvidenceForSecurityClearance,
                         request.DefaultRetentionDays,
                         request.ExpectedConcurrencyToken,
                         actor.Actor),
@@ -577,6 +578,7 @@ public static class ArtifactEvidenceGovernanceEndpoints
 public sealed record
     UpdateArtifactEvidenceGovernanceSettingsRequest(
         bool RequireArtifactQaApproval,
+        bool HoldArtimationEvidenceForSecurityClearance,
         int? DefaultRetentionDays,
         Guid? ExpectedConcurrencyToken);
 

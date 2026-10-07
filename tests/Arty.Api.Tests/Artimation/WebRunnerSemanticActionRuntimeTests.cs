@@ -67,6 +67,19 @@ public sealed class WebRunnerSemanticActionRuntimeTests
         Assert.True(ArtimationWorkflowActionCatalog.HasCanonicalEvidenceManifestAdapter("browser.screenshot", 4));
     }
 
+    [Fact]
+    public async Task Semantic_screenshot_captures_full_Microsoft_portal_content_window()
+    {
+        await using var fixture = await BrowserFixture.CreateAsync();
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+
+        var result = await session.ExecuteAsync(Request("browser.screenshot", 4,
+            new { capture = "Full Microsoft portal", captureMode = "Full Microsoft window" }));
+
+        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.NotEmpty(Assert.Single(result.CapturedOutputs!).Content);
+    }
+
     private static ArtimationNativeActionRequest Request(string action, int version, object inputs) => new(
         Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(),
         Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(),
