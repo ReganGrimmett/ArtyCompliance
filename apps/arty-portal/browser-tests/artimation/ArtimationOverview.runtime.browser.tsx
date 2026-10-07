@@ -24,7 +24,8 @@ afterEach(async () => { try { if (host) await assertArtimationAccessibility(host
 it('shows actual run health, persisted Schedule, exact Evidence and recorded runner observations', async () => {
   await render(); await expect.element(page.getByText('Failed / timed-out runs', { exact: true })).toBeVisible(); await expect.element(page.getByText('Retrying runs', { exact: true })).toBeVisible()
   await expect.element(page.getByText('Actual recurrence', { exact: true })).toBeVisible(); await expect.element(page.getByText('Quarantined', { exact: true })).toBeVisible(); await expect.element(page.getByRole('heading', { name: 'Runner observations' })).toBeVisible()
-  expect(document.querySelector('a[href="/compliance/artimation/schedules/schedule-one"]')).not.toBeNull(); expect(document.querySelector('a[href="/artifacts/artifact-one?tab=versions&versionId=evidence-three"]')).not.toBeNull(); expect(document.body.textContent).not.toContain('Healthy')
+  await expect.element(page.getByText('Secure browser · Enabled')).toBeVisible(); await expect.element(page.getByText(/Workload sign-in: Ready/)).toBeVisible()
+  expect(document.querySelector('a[href="/compliance/artimation/schedules/schedule-one"]')).not.toBeNull(); expect(document.querySelector('a[href="/artifacts/artifact-one?tab=versions&versionId=evidence-three"]')).not.toBeNull(); expect(document.body.textContent).not.toContain('Healthy'); expect(document.body.textContent).not.toContain('test-build'); expect(document.body.textContent).not.toContain('runner-one')
 })
 it('suppresses protected metrics and independent API reads without their permissions', async () => {
   await render({ ...session, context: { ...session.context!, permissions: [P.artimationAutomationView, P.artifactView] } }); await expect.element(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible()

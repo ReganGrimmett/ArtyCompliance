@@ -63,7 +63,7 @@ it('retains initialized state after failed configuration validation without fals
  await act(async()=>userEvent.click(page.getByRole('button',{name:'Test configuration'})))
  await expect.element(page.getByText(/Configuration verification did not pass/)).toBeVisible();expect(document.body.textContent).not.toContain('Configuration verified')
 })
-const releasePlan={targetOrganizationId:target,deploymentId:'deployment',runnerType:'Web',currentVersion:'1.0',releaseVersion:'2.0',canUpdate:true,reviewFingerprint:'a'.repeat(64),requirements:[{name:'Stopped and idle runner',state:'READY',detail:'Exclusive idle state; existing identity retained'}]}
+const releasePlan={targetOrganizationId:target,deploymentId:'deployment',runnerType:'Web',runnerCount:2,currentVersion:'1.0',releaseVersion:'2.0',canUpdate:true,reviewFingerprint:'a'.repeat(64),requirements:[{name:'Stopped and idle runner',state:'READY',detail:'Exclusive idle state; existing identity retained'}]}
 it('requires release readiness and explicit review then reports fresh verification required',async()=>{
  transport.get.mockResolvedValue({data:{...receipt,state:'Active'}});await render()
  await expect.element(page.getByRole('button',{name:'Check Browser runner release'})).toBeVisible()
@@ -73,7 +73,7 @@ it('requires release readiness and explicit review then reports fresh verificati
  await act(async()=>userEvent.click(page.getByRole('button',{name:'Review runner update'})))
  await expect.element(page.getByRole('dialog')).toBeVisible();expect(transport.post.mock.calls.length).toBe(1)
  transport.post.mockResolvedValueOnce({data:{...receipt,state:'Active',requiresConfigurationVerification:true}})
- await act(async()=>userEvent.click(page.getByRole('button',{name:'Update idle runner',exact:true})))
+ await act(async()=>userEvent.click(page.getByRole('button',{name:'Update idle runners',exact:true})))
  await expect.element(page.getByText('Persisted deployment: Runner verification required')).toBeVisible()
  await expect.element(page.getByText(/The runner release was installed/)).toBeVisible()
  expect(transport.post.mock.calls[1][1]).toEqual({runnerType:'Web',reviewFingerprint:'a'.repeat(64)})

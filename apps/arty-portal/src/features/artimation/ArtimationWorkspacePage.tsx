@@ -8,6 +8,7 @@ import { canReadArtimationOverview, canAuthorArtimation, artimationRoot } from '
 import { useArtimationRead } from './useArtimationRead'
 import { AuthoringReadState } from './ArtimationAuthoringShared'
 import { buildArtifactWorkspaceRoute } from '../artifacts/models/artifactWorkspaceRouteModel'
+import { friendlyRunnerLabel } from './artimationDisplayLabels'
 const activeOverview = (data: ArtimationOverview) => (data.activeRunCount ?? 0) > 0 || (data.activeScheduleCount ?? 0) > 0
 export default function ArtimationWorkspacePage() {
   const session = useArtySession()
@@ -30,7 +31,7 @@ export default function ArtimationWorkspacePage() {
     ...(canEvidence ? [['Evidence versions', data.evidenceCount, 'automations']] as [string, number | null | undefined, string][] : [])]
   return <Stack spacing={2}>
     <Stack direction="row" useFlexGap sx={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-      <Box><Typography variant="h6">Overview</Typography><Typography variant="body2" color="text.secondary">Persisted operational state in the authorized Target workspace.</Typography></Box>
+      <Box><Typography variant="h6">Overview</Typography><Typography variant="body2" color="text.secondary">Current collection activity for this organization.</Typography></Box>
       <Button onClick={() => { read.reload(); if (canEvidence) freshness.reload(); if (canRunners) runners.reload() }}>Refresh overview</Button>
     </Stack>
     {read.error && <Alert severity="warning">Background refresh failed. Displaying the last verified operational snapshot.</Alert>}
@@ -52,9 +53,9 @@ export default function ArtimationWorkspacePage() {
         </Stack>)}</Stack><Button component={Link} to={`${artimationRoot}/automations`} sx={{ color: 'primary.dark', mt: 1 }}>Open Artifact automation inventory</Button></>}
     </CardContent></Card>}
     {canRunners && <Card variant="outlined"><CardContent><Typography variant="h6">Runner observations</Typography><AuthoringReadState {...runners} />
-      {runners.data && <><Typography variant="body2" color="text.secondary" sx={{ my: 1 }}>{runners.data.totalCount} enrolled runners. Recorded heartbeat and configured capacity do not guarantee immediate availability.</Typography>
-        {runners.data.totalCount === 0 && <Typography>No runners enrolled in this Target.</Typography>}
-        <Stack spacing={1}>{runners.data.items.slice(0, 5).map(item => <Box key={item.runnerInstanceId} sx={{ overflowWrap: 'anywhere' }}><Typography>{item.runnerType} · {item.isEnabled ? 'Enabled' : 'Disabled'} · {item.workloadEnrolled ? 'Workload enrolled' : 'Workload not enrolled'}</Typography><Typography variant="body2" color="text.secondary">Heartbeat: {new Date(item.lastHeartbeatAtUtc).toLocaleString()} · Configured capacity: {item.maxConcurrentJobs} · Build {item.applicationVersion} / protocol {item.protocolVersion}</Typography></Box>)}</Stack>
+      {runners.data && <><Typography variant="body2" color="text.secondary" sx={{ my: 1 }}>{runners.data.totalCount} registered Runners. Collection admission verifies live availability before assigning work.</Typography>
+        {runners.data.totalCount === 0 && <Typography>No Runners are registered for this organization.</Typography>}
+        <Stack spacing={1}>{runners.data.items.slice(0, 5).map(item => <Box key={item.runnerInstanceId}><Typography>{friendlyRunnerLabel(item.runnerType)} · {item.isEnabled ? 'Enabled' : 'Disabled'}</Typography><Typography variant="body2" color="text.secondary">Workload sign-in: {item.workloadEnrolled ? 'Ready' : 'Setup required'} · Last check-in: {new Date(item.lastHeartbeatAtUtc).toLocaleString()} · Concurrent collection limit: {item.maxConcurrentJobs}</Typography></Box>)}</Stack>
         <Button component={Link} to={`${artimationRoot}/runners`} sx={{ color: 'primary.dark', mt: 1 }}>Open Runners</Button></>}
     </CardContent></Card>}
     <Typography variant="body2" color="text.secondary">Verified at {new Date(data.asOfUtc).toLocaleString()}. Active run and Schedule summaries refresh from the server.</Typography>
