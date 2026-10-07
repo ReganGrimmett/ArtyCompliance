@@ -25,7 +25,9 @@ async function render(value = session(), ready = true, token = 'saved-token', ar
   if (!host) { host = document.createElement('div'); document.body.append(host); root = createRoot(host) }
   await act(async () => root!.render(<ThemeProvider theme={createArtyTheme('light')}><CssBaseline /><ArtySessionContext.Provider value={value}>
     <ArtimationRecipeTestControls key={artimationSessionStamp(value)} artifactId={artifactId} recipeId="recipe" token={token} serviceType="browser.service" ready={ready} retired={false}
-      recipeJson={JSON.stringify({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'sequence' }, { id: 'a', type: 'action' }, { id: 'b', type: 'action' }] })} />
+      recipeJson={JSON.stringify({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'sequence', children: ['a', 'b'] },
+        { id: 'a', type: 'action', actionType: 'browser.authenticate-microsoft', target: 'Microsoft 365' },
+        { id: 'b', type: 'action', actionType: 'browser.screenshot', target: 'Conditional Access policies' }] })} />
   </ArtySessionContext.Provider></ThemeProvider>))
 }
 async function choose(label: string, option: string) {
@@ -169,6 +171,25 @@ it('starts Artifact tests immediately without preparation, Connection selectors 
   expect(api.artifactQueue.mock.lastCall![2]).not.toHaveProperty('connectionId')
   expect(api.connections).not.toHaveBeenCalled(); expect(api.plan).not.toHaveBeenCalled()
   await expect.element(page.getByText('Test request accepted: Queued.')).toBeVisible()
+})
+it('keeps Artifact test scope, progress, failures and receipts human-readable', async () => {
+  api.runs.mockResolvedValue([{
+    id: 'active', state: 'Running', mode: 'Step', nodeId: 'a', createdAtUtc: new Date().toISOString(), startedAtUtc: new Date().toISOString(),
+    failureCode: 'runner.internal_code', failedNodeId: 'b', failedActionType: 'browser.screenshot', failedActionVersion: 3,
+    failedActionCode: 'browser.output_validation_failed', completionFingerprint: 'private-fingerprint',
+    progress: { admittedActions: 2, completedActions: 1, activeSteps: [{ nodeId: 'a', actionType: 'browser.authenticate-microsoft', actionVersion: 1, startedAtUtc: new Date().toISOString() }] }
+  }])
+  await render(session(target, [P.artimationAutomationView, P.artimationValidationTest, P.artifactView]), true, 'saved-token', 'artifact')
+  await choose('Test mode', 'Test Step')
+  await choose('Test starting or ending step', '1. Interactive Sign-In: Microsoft 365')
+  await expect.element(page.getByText(/Requested .* · Interactive Sign-In: Microsoft 365/)).toBeVisible()
+  await expect.element(page.getByText(/Current step: Interactive Sign-In: Microsoft 365/)).toBeVisible()
+  await expect.element(page.getByText('Failed step: Screenshot: Conditional Access policies', { exact: true })).toBeVisible()
+  await expect.element(page.getByText('Completion receipt verified.', { exact: true })).toBeVisible()
+  expect(document.body.textContent).not.toContain('runner.internal_code')
+  expect(document.body.textContent).not.toContain('browser.output_validation_failed')
+  expect(document.body.textContent).not.toContain('private-fingerprint')
+  expect(document.body.textContent).not.toContain('a · action')
 })
 it('shows queued waits and persisted active action progress without pretending to stream Chromium', async () => {
   api.runs.mockResolvedValue([

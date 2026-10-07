@@ -9,8 +9,9 @@ import { useArtimationRead } from './useArtimationRead'
 import { useAuthoringMutation } from './useAuthoringMutation'
 import { AuthoringReadState } from './ArtimationAuthoringShared'
 import ArtimationRecipeTestOutputs from './ArtimationRecipeTestOutputs'
-const modes: { value: TestMode; label: string }[] = [{ value: 'Step', label: 'Test Step' }, { value: 'Branch', label: 'Test Branch' },
-  { value: 'From', label: 'Run From Here' }, { value: 'Through', label: 'Run Through Here' }, { value: 'Run', label: 'Test Run' }]
+import { friendlyRecipeNodeLabel, friendlyStepLabel, friendlyTestModeLabel, type RecipeDisplayNode } from './artimationDisplayLabels'
+const modes: { value: TestMode; label: string }[] = (['Step', 'Branch', 'From', 'Through', 'Run'] as TestMode[])
+  .map(value => ({ value, label: friendlyTestModeLabel(value) }))
 const activeRecipeTests = (runs: RecipeTestRun[]) => runs.some(run => ['Queued', 'Running'].includes(run.state))
 export default function ArtimationRecipeTestControls({ recipeId, token, recipeJson, serviceType, ready, retired, initialMode = 'Run', initialNodeId = '', compact = false, artifactId }: {
   recipeId: string; token: string; recipeJson: string; serviceType: string; ready: boolean; retired: boolean; initialMode?: TestMode; initialNodeId?: string; compact?: boolean; artifactId?: string
@@ -31,22 +32,35 @@ export default function ArtimationRecipeTestControls({ recipeId, token, recipeJs
   const plan = ready && planned?.key === key ? planned.value : null
   const loader = useCallback((owner: string, signal: AbortSignal) => readRecipeTests(owner, recipeId, signal), [recipeId])
   const runs = useArtimationRead(loader, true, recipeId, { intervalMs: 5000, while: activeRecipeTests })
-  let nodes: { id: string; type: string }[] = []
-  try { const parsed = JSON.parse(recipeJson); if (Array.isArray(parsed.nodes)) nodes = parsed.nodes.filter((node: { id?: unknown; type?: unknown }) => typeof node?.id === 'string' && typeof node.type === 'string') } catch { /* Saved graph validation owns the diagnostic. */ }
+  let nodes: RecipeDisplayNode[] = []
+  try {
+    const parsed = JSON.parse(recipeJson)
+    if (Array.isArray(parsed.nodes)) {
+      nodes = parsed.nodes.filter((node: { id?: unknown; type?: unknown }) => typeof node?.id === 'string' && typeof node.type === 'string')
+      const rootChildren = nodes.find(node => node.id === parsed.entryNodeId) as RecipeDisplayNode & { children?: string[] } | undefined
+      if (Array.isArray(rootChildren?.children)) nodes.sort((left, right) => rootChildren.children!.indexOf(left.id) - rootChildren.children!.indexOf(right.id))
+    }
+  } catch { /* Saved graph validation owns the diagnostic. */ }
+  const testNodes = nodes.filter(node => node.type !== 'sequence')
+  const describeNode = (id: string | null | undefined, actionType?: string | null) => {
+    const node = testNodes.find(item => item.id === id)
+    if (node) return friendlyRecipeNodeLabel(node)
+    return friendlyStepLabel(actionType ?? '')
+  }
   let inputs: Record<string, unknown> | null = null
   try { const value = JSON.parse(variables); if (value && typeof value === 'object' && !Array.isArray(value)) inputs = value } catch { /* Preserve typed input until valid. */ }
   const duration = Number(timeout); const durationValid = Number.isInteger(duration) && duration >= 1 && duration <= 600
   return <Card variant="outlined"><CardContent sx={compact ? { p: 1.5, '&:last-child': { pb: 1.5 } } : undefined}><Stack spacing={compact ? 1.5 : 2}>
-    <Typography variant="h6" sx={compact ? { fontSize: 18, fontWeight: 800 } : undefined}>Saved Recipe tests</Typography>
-    <Typography variant="body2" color="text.secondary">Tests execute the saved Recipe in an isolated runner session. They do not publish the Recipe or collect compliance evidence.</Typography>
+    <Typography variant="h6" sx={compact ? { fontSize: 18, fontWeight: 800 } : undefined}>{artifactId ? 'Workflow tests' : 'Saved Recipe tests'}</Typography>
+    <Typography variant="body2" color="text.secondary">{artifactId ? 'Test runs check the saved workflow in an isolated session. They do not publish changes or create compliance evidence.' : 'Tests execute the saved Recipe in an isolated runner session. They do not publish the Recipe or collect compliance evidence.'}</Typography>
     {!ready && <Alert severity="info">Save a valid server checkpoint before preparing or running a test.</Alert>}
     {canTest && <>
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
         <TextField size={compact ? 'small' : 'medium'} select fullWidth label="Test mode" value={mode} disabled={mutation.busy} onChange={event => { setMode(event.target.value as TestMode); setNotice(null) }}>
           {modes.map(item => <MenuItem key={item.value} value={item.value}>{item.label}</MenuItem>)}
         </TextField>
-        {mode !== 'Run' && <TextField size={compact ? 'small' : 'medium'} select fullWidth label="Test starting or ending step" value={nodes.some(node => node.id === nodeId) ? nodeId : ''} disabled={mutation.busy} onChange={event => { setNodeId(event.target.value); setNotice(null) }}>
-          {nodes.map(node => <MenuItem key={node.id} value={node.id}>{node.id} · {node.type}</MenuItem>)}
+        {mode !== 'Run' && <TextField size={compact ? 'small' : 'medium'} select fullWidth label="Test starting or ending step" value={testNodes.some(node => node.id === nodeId) ? nodeId : ''} disabled={mutation.busy} onChange={event => { setNodeId(event.target.value); setNotice(null) }}>
+          {testNodes.map((node, index) => <MenuItem key={node.id} value={node.id}>{artifactId ? `${index + 1}. ${friendlyRecipeNodeLabel(node)}` : `${node.id} · ${node.type}`}</MenuItem>)}
         </TextField>}
       </Stack>
       {(mode === 'From' || mode === 'Through') && <Typography variant="body2">Range tests require a direct step boundary in the root sequence. The server verifies the selected scope.</Typography>}
@@ -72,25 +86,25 @@ export default function ArtimationRecipeTestControls({ recipeId, token, recipeJs
     </>}
     {mutation.message && <Alert severity="error">{mutation.message}</Alert>}
     {notice && <Alert severity="info">{notice}</Alert>}
-    <Stack direction="row" sx={{ justifyContent: 'space-between' }}><Typography variant="subtitle1">Recent test runs</Typography><Button onClick={runs.reload} sx={{ color: 'primary.dark' }}>Refresh Recipe tests</Button></Stack>
-    <AuthoringReadState {...runs} />{runs.data?.length === 0 && <Typography color="text.secondary">No tests have been requested for this Recipe.</Typography>}
+    <Stack direction="row" sx={{ justifyContent: 'space-between' }}><Typography variant="subtitle1">Recent test runs</Typography><Button onClick={runs.reload} sx={{ color: 'primary.dark' }}>{artifactId ? 'Refresh test runs' : 'Refresh Recipe tests'}</Button></Stack>
+    <AuthoringReadState {...runs} />{runs.data?.length === 0 && <Typography color="text.secondary">{artifactId ? 'No workflow tests have been requested.' : 'No tests have been requested for this Recipe.'}</Typography>}
     {runs.data?.map(run => <Card key={run.id} variant="outlined"><CardContent><Stack spacing={1}>
       <Typography>{modes.find(item => item.value === run.mode)?.label ?? run.mode} · {run.state}{run.cancellationRequested ? ' · Cancellation requested' : ''}</Typography>
-      <Typography variant="body2">Requested {new Date(run.createdAtUtc).toLocaleString()}{run.nodeId ? ` · Step ${run.nodeId}` : ''}</Typography>
-      {run.state === 'Queued' && <Alert severity="info">Waiting for an available authorized runner. Other executions or runner recovery can delay browser startup. This view refreshes automatically.</Alert>}
+      <Typography variant="body2">Requested {new Date(run.createdAtUtc).toLocaleString()}{run.nodeId ? ` · ${artifactId ? describeNode(run.nodeId) : `Step ${run.nodeId}`}` : ''}</Typography>
+      {run.state === 'Queued' && <Alert severity="info">{artifactId ? 'Waiting for an available secure browser. This view refreshes automatically.' : 'Waiting for an available authorized runner. Other executions or runner recovery can delay browser startup. This view refreshes automatically.'}</Alert>}
       {run.startedAtUtc && <Typography variant="body2">Started {new Date(run.startedAtUtc).toLocaleString()}</Typography>}
       {run.progress && <Typography variant="body2">{run.progress.completedActions} completed / {run.progress.admittedActions} admitted actions</Typography>}
-      {run.progress?.activeSteps.map(step => <Alert severity="info" key={step.nodeId + step.startedAtUtc}>Current step: {step.nodeId} · {step.actionType}{step.actionType === 'browser.authenticate-microsoft' ? ' · Complete Microsoft sign-in in the runner’s Chromium window.' : ''}</Alert>)}
-      {run.state === 'Running' && <Typography variant="body2" color="text.secondary">Chromium runs on the runner computer. Interactive Microsoft authentication opens a window there; unattended execution may use a hidden browser. Watch execution status here.</Typography>}
+      {run.progress?.activeSteps.map(step => <Alert severity="info" key={step.nodeId + step.startedAtUtc}>Current step: {artifactId ? describeNode(step.nodeId, step.actionType) : `${step.nodeId} · ${step.actionType}`}{step.actionType === 'browser.authenticate-microsoft' ? ' · Complete Microsoft sign-in in the secure browser window.' : ''}</Alert>)}
+      {run.state === 'Running' && <Typography variant="body2" color="text.secondary">{artifactId ? 'The secure browser is running the saved workflow. Status updates appear here.' : 'Chromium runs on the runner computer. Interactive Microsoft authentication opens a window there; unattended execution may use a hidden browser. Watch execution status here.'}</Typography>}
       {run.state === 'InDoubt' && <Alert severity="warning">The runner could not verify the final action result. Unverified captures are withheld. Review the failed step before starting a new test.</Alert>}
       {run.completedAtUtc && <Typography variant="body2">Completed {new Date(run.completedAtUtc).toLocaleString()}</Typography>}
-      {run.failureCode && <Alert severity="warning">{run.failureCode}</Alert>}
-      {run.failedNodeId && <Alert severity="warning">Failed step: {run.failedNodeId}{run.failedActionType ? ` · ${run.failedActionType}@${run.failedActionVersion}` : ''}{run.failedActionCode ? ` · ${run.failedActionCode}` : ''}</Alert>}
+      {run.failureCode && <Alert severity="warning">{artifactId ? 'The test needs attention. Review the failed step and try again.' : run.failureCode}</Alert>}
+      {run.failedNodeId && <Alert severity="warning">Failed step: {artifactId ? describeNode(run.failedNodeId, run.failedActionType) : `${run.failedNodeId}${run.failedActionType ? ` · ${run.failedActionType}@${run.failedActionVersion}` : ''}${run.failedActionCode ? ` · ${run.failedActionCode}` : ''}`}</Alert>}
       <ArtimationRecipeTestOutputs key={target + run.id} target={target} recipe={recipeId} run={run} />
-      {run.completionFingerprint && <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>Completion receipt: {run.completionFingerprint}</Typography>}
+      {run.completionFingerprint && <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{artifactId ? 'Completion receipt verified.' : `Completion receipt: ${run.completionFingerprint}`}</Typography>}
       {canTest && ['Queued', 'Running'].includes(run.state) && !run.cancellationRequested && <Button sx={{ alignSelf: 'flex-start' }} disabled={mutation.busy} onClick={() => void mutation.run(async signal => {
         await cancelRecipeTest(target, recipeId, run, signal); if (!signal.aborted) runs.reload()
-      })}>Cancel Recipe test</Button>}
+      })}>{artifactId ? 'Cancel test' : 'Cancel Recipe test'}</Button>}
     </Stack></CardContent></Card>)}
   </Stack></CardContent></Card>
 }

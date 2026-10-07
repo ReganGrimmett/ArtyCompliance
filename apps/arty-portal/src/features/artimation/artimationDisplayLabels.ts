@@ -1,0 +1,41 @@
+import type { TestMode } from '../../services/api/artimationRecipeTests'
+
+export type RecipeDisplayNode = {
+  id: string
+  type: string
+  actionType?: string
+  target?: string
+  label?: string
+  name?: string
+}
+
+export function friendlyStepLabel(value: string) {
+  return ({
+    'browser.navigate': 'Open Destination',
+    'browser.authenticate-microsoft': 'Interactive Sign-In',
+    'browser.click': 'Click',
+    'browser.fill': 'Enter Text',
+    'browser.select-option': 'Select',
+    'browser.wait': 'Wait For',
+    'browser.find': 'Find',
+    'browser.assert-text': 'Verify',
+    'browser.screenshot': 'Screenshot',
+    'script.powershell': 'Run Approved Script',
+    condition: 'Decision',
+    switch: 'Choose by value',
+    foreach: 'Repeat for each item',
+    parallel: 'Parallel paths'
+  } as Record<string, string>)[value] ?? 'Workflow step'
+}
+
+export function friendlyRecipeNodeLabel(node: RecipeDisplayNode) {
+  const action = friendlyStepLabel(node.actionType ?? node.type)
+  const description = [node.label, node.name, node.target]
+    .find(value => typeof value === 'string' && value.trim().length > 0)
+    ?.trim()
+  return description ? `${action}: ${description}` : action
+}
+
+export function friendlyTestModeLabel(mode: TestMode) {
+  return ({ Step: 'Test Step', Branch: 'Test Branch', From: 'Run From Here', Through: 'Run Through Here', Run: 'Test Run' } as Record<TestMode, string>)[mode]
+}

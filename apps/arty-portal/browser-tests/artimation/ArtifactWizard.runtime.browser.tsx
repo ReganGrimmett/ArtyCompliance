@@ -48,8 +48,8 @@ it('review reads canonical Artifact Schedules and persisted test receipts instea
     if (url.endsWith('/test-runs')) return { data: [testRun, { ...testRun, id: 'older', createdAtUtc: '2026-10-04T12:00:00Z', state: 'Succeeded' }] }
     return previous(url, options)
   })
-  await render(); await expect.element(page.getByText('Daily collection · Paused')).toBeVisible(); await expect.element(page.getByText('Run test · Running')).toBeVisible()
-  expect(document.body.textContent).not.toContain('LEGACY TEXT'); expect(document.body.textContent).not.toContain('Succeeded'); expect(document.body.textContent).not.toContain('Automation Active')
+  await render(); await expect.element(page.getByText('Daily collection · Paused')).toBeVisible(); await expect.element(page.getByText('Test Run · Running')).toBeVisible(); await expect.element(page.getByText('Daily collection · America/New_York')).toBeVisible()
+  expect(document.body.textContent).not.toContain('LEGACY TEXT'); expect(document.body.textContent).not.toContain('FREQ=DAILY'); expect(document.body.textContent).not.toContain('Succeeded'); expect(document.body.textContent).not.toContain('Automation Active')
   await expect.element(page.getByText('1. Wait For')).toBeVisible()
 })
 it('empty receipts remain explicit and do not claim successful execution or configured recurrence', async () => {
@@ -68,9 +68,9 @@ it('suppresses old Target receipts immediately when the active organization chan
   const previous = transport.get.getMockImplementation()!
   transport.get.mockImplementation(async (url: string, options: unknown) => url.includes(`/organizations/${target}/`) && url.endsWith('/test-runs') ? { data: [testRun] } : previous(url, options))
   const content = <ArtifactRecipeReviewReceipts artifactId={artifactId} recipeId={recipeId} onEdit={() => {}} />
-  await render(content); await expect.element(page.getByText('Run test · Running')).toBeVisible()
+  await render(content); await expect.element(page.getByText('Test Run · Running')).toBeVisible()
   await act(async () => root!.render(tree({ ...session, workspaceSessionKey: 'other', context: { ...session.context!, targetOrganizationId: 'other-target' } }, content)))
-  await expect.element(page.getByText('Run test · Running')).not.toBeInTheDocument()
+  await expect.element(page.getByText('Test Run · Running')).not.toBeInTheDocument()
 })
 it('compact inspector exposes human-readable intent and Save Step checkpoints it without technical fields', async () => {
   await render(<Wizard initialStep={1} />); await expect.element(page.getByRole('region', { name: 'Workflow canvas' })).toBeVisible(); await act(async () => userEvent.click(page.getByRole('button', { name: 'Edit Wait For', exact: true })))
@@ -106,12 +106,20 @@ it('compact validation keeps all scoped test modes and reveals governed test inp
   await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Test mode' })))
   for (const name of ['Test Step', 'Test Branch', 'Run From Here', 'Run Through Here', 'Test Run']) await expect.element(page.getByRole('option', { name, exact: true })).toBeVisible()
 
+  await act(async () => userEvent.click(page.getByRole('option', { name: 'Test Step', exact: true })))
+  await expect.poll(() => document.querySelector('.MuiPopover-root')).toBeNull()
+  await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Test starting or ending step', exact: true })))
+  await expect.element(page.getByRole('option', { name: '1. Wait For: Require multifactor authentication', exact: true })).toBeVisible()
+  expect(document.body.textContent).not.toContain('wait · action')
+  await act(async () => userEvent.click(page.getByRole('option', { name: '1. Wait For: Require multifactor authentication', exact: true })))
+  await expect.poll(() => document.querySelector('.MuiPopover-root')).toBeNull()
+  await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Test mode' })))
   await act(async () => userEvent.click(page.getByRole('option', { name: 'Test Run', exact: true })))
   await act(async () => new Promise<void>(resolve => window.setTimeout(resolve, 300)))
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Advanced test inputs', exact: true })))
   await expect.element(page.getByRole('textbox', { name: 'Test variable values' })).toHaveValue('{}')
   await expect.element(page.getByRole('button', { name: 'Test Run', exact: true })).toBeEnabled()
-  await expect.element(page.getByText('No tests have been requested for this Recipe.')).toBeVisible()
+  await expect.element(page.getByText('No workflow tests have been requested.')).toBeVisible()
 })
 it('closes the contextual selected-step test dialog and returns to its saved inspector', async () => {
   await render(<Wizard initialStep={1} />, { ...session, context: { ...session.context!, permissions: session.context!.permissions.filter(permission => permission !== P.artimationConnectionView) } })

@@ -108,7 +108,7 @@ it('recovers an exact published Recipe in the Artifact review without replacing 
   await render(); await act(async () => userEvent.click(page.getByRole('button', { name: 'Configure Automation', exact: true })))
   await expect.element(page.getByText('Automation: Preserved published workflow', { exact: true })).toBeVisible()
   await expect.element(page.getByRole('button', { name: 'Create Working Draft', exact: true })).toBeVisible()
-  await expect.element(page.getByRole('button', { name: 'Publish saved Recipe', exact: true })).toBeDisabled()
+  await expect.element(page.getByRole('button', { name: 'Publish automation', exact: true })).toBeDisabled()
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Activate Automation', exact: true })))
   await expect.element(page.getByRole('combobox', { name: 'Published Recipe version' })).toBeEnabled()
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Close activation review', exact: true })))
