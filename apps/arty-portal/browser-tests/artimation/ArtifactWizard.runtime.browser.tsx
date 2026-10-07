@@ -91,6 +91,24 @@ it('Details and Builder keep their panel hierarchy without overflow at all repre
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Continue to Builder' }))); await expect.element(page.getByRole('heading', { name: 'Available Steps' })).toBeVisible()
   for (const width of [1366, 1920, 2560, 1024, 390]) { await act(async () => { await page.viewport(width, 941); await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))) }); expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width + 1) }
 })
+it('keeps technical execution settings server governed in the normal Artifact Details experience', async () => {
+  await render(<Wizard initialStep={0} />)
+  await expect.element(page.getByText('Web application', { exact: true })).toBeVisible()
+  await expect.element(page.getByText('Microsoft commercial cloud', { exact: true })).toBeVisible()
+  await expect.element(page.getByText('Managed by ARTY', { exact: true })).toBeVisible()
+  await expect.element(page.getByText('Uses ARTY’s secure collection service', { exact: true })).toBeVisible()
+  await expect.element(page.getByRole('textbox', { name: 'Source Platform' })).not.toBeInTheDocument()
+  await expect.element(page.getByRole('textbox', { name: 'Supported cloud environments' })).not.toBeInTheDocument()
+  await expect.element(page.getByRole('textbox', { name: 'Destination hosts' })).not.toBeInTheDocument()
+  expect(document.body.textContent).not.toContain('browser.test')
+  expect(document.body.textContent).not.toContain('example.com')
+  expect(document.body.textContent).not.toContain('Playwright')
+  expect(document.body.textContent).not.toContain('PowerShell')
+
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'Automation Name' }), 'Updated automation'))
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Save Draft', exact: true })))
+  expect(save.mock.lastCall![0]).toMatchObject({ name: 'Updated automation', serviceType: 'browser.test', supportedCloudEnvironments: ['Commercial'], destinationHosts: ['example.com'] })
+})
 it('blocks Save Step while the selected typed JSON input is incomplete', async () => {
   transport.get.mockImplementation(async () => ({ data: { ...capabilities, actions: [{ ...capabilities.actions[0], inputs: [{ name: 'payload', valueType: 'json', required: true }] }] } }))
   await render(<Wizard initialStep={1} />); await act(async () => userEvent.click(page.getByRole('button', { name: 'Edit Wait For', exact: true })))

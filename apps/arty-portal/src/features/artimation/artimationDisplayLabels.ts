@@ -39,3 +39,22 @@ export function friendlyRecipeNodeLabel(node: RecipeDisplayNode) {
 export function friendlyTestModeLabel(mode: TestMode) {
   return ({ Step: 'Test Step', Branch: 'Test Branch', From: 'Run From Here', Through: 'Run Through Here', Run: 'Test Run' } as Record<TestMode, string>)[mode]
 }
+
+export function friendlyServiceLabel(value: string) {
+  const service = value.toLowerCase()
+  if (service.includes('intune')) return 'Microsoft Intune'
+  if (service.includes('graph') || service.includes('microsoft')) return 'Microsoft 365'
+  if (service.startsWith('browser.') || service.includes('web')) return 'Web application'
+  if (service.includes('windows') || service.includes('powershell')) return 'Windows environment'
+  return 'Configured data source'
+}
+
+export function friendlyCloudLabel(value: string) {
+  return ({
+    commercial: 'Microsoft commercial cloud',
+    gcc: 'Microsoft 365 GCC',
+    gcchigh: 'Microsoft 365 GCC High',
+    dod: 'Microsoft 365 DoD',
+    usgov: 'Microsoft US Government cloud'
+  } as Record<string, string>)[value.toLowerCase()] ?? 'Administrator-approved cloud'
+}
