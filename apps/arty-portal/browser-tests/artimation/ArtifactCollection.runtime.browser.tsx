@@ -11,7 +11,7 @@ import ArtimationCollectAction from '../../src/features/artimation/ArtimationCol
 import { assertArtimationAccessibility } from './accessibility'
 const transport=vi.hoisted(()=>({get:vi.fn(),post:vi.fn()}));vi.mock('../../src/services/api/client',()=>({apiClient:transport}))
 const target='target';const artifact='artifact'
-const choices={targetOrganizationId:target,item:{artifactId:artifact,name:'Conditional Access Policy',collectionMethod:'Automatic',available:true,unavailableReason:null}}
+const choices={targetOrganizationId:target,item:{artifactId:artifact,name:'Conditional Access Policy',collectionMethod:'Automatic',available:true,unavailableReason:null,latestEvidence:null},assessments:[]}
 const receipt={admissionId:'receipt',wasReplay:false,job:{id:'job',executionId:'execution',targetOrganizationId:target,assessmentId:null,state:'Queued'}}
 const session:ArtySessionValue={context:{organizationId:target,organizationName:'Target',targetOrganizationId:target,targetOrganizationName:'Target',actorOrganizationId:target,actorOrganizationName:'Target',role:'Owner',accessPath:'DirectMember',accessGrantId:null,designation:null,token:'test-only',permissions:[P.artifactView,P.artimationAutomationView,P.artimationConnectionView,P.artimationCollect,P.artimationRunsView]},account:null,workspaces:[],workspaceSessionKey:'artifact-collection',preferredWorkspaceKey:null,initializing:false,busy:false,error:null,signIn:async()=>{},selectWorkspace:async()=>{},chooseWorkspace:()=>{},signOut:async()=>{},clearError:()=>{}}
 let root:Root|null=null;let host:HTMLDivElement|null=null
@@ -27,7 +27,7 @@ it('Artifact Run Now confirms saved server defaults without technical configurat
  await act(async()=>userEvent.click(page.getByRole('button',{name:'Confirm collection'})))
  await expect.element(page.getByText(/Initial admission state: Queued/)).toBeVisible()
  expect(transport.post.mock.calls[0][0]).toBe(`/api/organizations/${target}/artifacts/library/${artifact}/automation-ui/collect`)
- expect(Object.keys(transport.post.mock.calls[0][1])).toEqual(['idempotencyKey'])
+ expect(Object.keys(transport.post.mock.calls[0][1]).sort()).toEqual(['assessmentId','idempotencyKey']);expect(transport.post.mock.calls[0][1].assessmentId).toBeNull()
 })
 it('unconfigured Artifact collection stays unavailable and points to canonical Automation settings',async()=>{
  transport.get.mockResolvedValue({data:{...choices,item:{...choices.item,available:false,unavailableReason:'Choose a collection Connection.'}}})

@@ -27,10 +27,10 @@ async function render(current = session) { Object.assign(globalThis, { IS_REACT_
 beforeEach(() => { vi.clearAllMocks(); transport.get.mockResolvedValue({ data: empty }); transport.post.mockResolvedValue({ data: { id: 'test-run', targetOrganizationId: target, recipeId: 'recipe', snapshotId: 'snapshot', concurrencyToken: 'token', mode: 'Run', nodeId: null } }) })
 afterEach(async () => { try { await assertArtimationAccessibility(document.body) } finally { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks(); await page.viewport(1440, 900) } })
 it('shows the published status-card hierarchy without fabricating active runs, connection health or evidence freshness', async () => {
-  await render(); await expect.element(page.getByRole('heading', { name: 'Ready to Collect' })).toBeVisible()
+  await render(); await expect.element(page.getByRole('heading', { name: 'Automation Active' })).toBeVisible()
   await expect.element(page.getByText('No pending dispatch occurrence')).toBeVisible()
   await expect.element(page.getByText('No collection version yet')).toBeVisible()
-  expect(document.body.textContent).not.toContain('Automation Active'); expect(document.body.textContent).not.toContain('Up to date')
+  expect(document.body.textContent).toContain('no collection is currently running'); expect(document.body.textContent).not.toContain('Up to date')
   expect(document.body.textContent).not.toContain('Connected'); expect(transport.get).toHaveBeenCalledTimes(1)
   expect(document.body.textContent).toContain('Last Successful Run'); expect(document.body.textContent).toContain('Recipe Binding')
 })
@@ -44,7 +44,7 @@ it('renders server aggregate success and next dispatch independently of the hist
 })
 it('fits all five responsive widths while preserving the published dashboard actions', async () => {
   transport.get.mockResolvedValue({ data: { ...empty, latestEvidence: collected } }); await render()
-  await expect.element(page.getByRole('heading', { name: 'Ready to Collect' })).toBeVisible()
+  await expect.element(page.getByRole('heading', { name: 'Automation Active' })).toBeVisible()
   for (const width of [1366, 1920, 2560, 1024, 390]) { await act(async () => { await page.viewport(width, 900); await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))) }); expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width + 1) }
 })
 it('does not reveal evidence summary when the dedicated viewing permission is absent', async () => {
@@ -86,7 +86,7 @@ it('does not claim active automation or admit a new collection for an archived A
 })
 it('allows authorized Run Now without Run History permission and still verifies collection on click', async () => {
   const current = { ...session, context: { ...session.context!, permissions: [P.artifactView, P.artimationAutomationView, P.artimationCollect, P.artimationConnectionView] } }
-  transport.get.mockResolvedValue({ data: { targetOrganizationId: target, item: { artifactId, name: 'Configured Artifact', collectionMethod: 'Automatic', available: true } } })
+  transport.get.mockResolvedValue({ data: { targetOrganizationId: target, item: { artifactId, name: 'Configured Artifact', collectionMethod: 'Automatic', available: true, unavailableReason: null, latestEvidence: null }, assessments: [] } })
   await render(current); expect(transport.get).not.toHaveBeenCalled()
   await expect.element(page.getByRole('button', { name: 'Run Now', exact: true })).toBeEnabled()
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Run Now', exact: true })))
