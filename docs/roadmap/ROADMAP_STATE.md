@@ -69,7 +69,7 @@ Keep updates concise and factual.
 
 ## Current Step 241 Buildout Reconciliation — 7 October 2026
 
-The latest functional branch checkpoint is eba2107 and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch and published Artifact automation status correction are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
+The latest functional branch checkpoint is e660c5b and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch and published Artifact automation status correction are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
 
 The validated roadmap now includes shared Artifact/Assessment catalog scope, server-controlled collection defaults, isolated Test Run downloads, human-readable semantic authoring, full Microsoft portal-content screenshot capture, administrator-controlled evidence hold, unrestricted Web Runner networking, two warm Browser slots plus one PowerShell slot, fleet-wide reviewed releases, authenticated session destruction, automatic local runner recovery and one real official Released Artifact evidence version. Those capabilities must not be reopened without an actual regression.
 
@@ -110,6 +110,16 @@ The Artifact Automation dashboard now treats its immutable published Artifact/Re
 Validation: the two affected Chromium component specifications passed 14/14 across live-state truthfulness, archived and foreign-context denial, simple Run Now behavior, accessibility and five responsive widths. Targeted ESLint and the production Vite portal build passed. No entity model or migration changed. No interactive Microsoft authentication was used.
 
 Exact next unfinished objective: continue the no-authentication J/K/L running-portal reconciliation against the approved Artifact-first mockups, focusing next on the highest-priority visible authoring or operational gap that can be established through local server-backed acceptance. Defer only genuinely interactive Microsoft acceptance; do not begin Step 242.
+
+## Latest Step 241M Simple Artifact Schedule Batch — 7 October 2026
+
+Step 241J/K/L reconciliation — server-resolved Artifact Schedule execution settings — VALIDATED AND PUSHED. Functional commit: e660c5b, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+The normal Artifact Schedule flow no longer asks users to select a Connection or immutable Connection version. It submits the Artifact identity and human schedule policy; the API resolves the unique compatible active Connection from saved administrator configuration and immutable Recipe requirements. The schedule service revalidates the Artifact binding, configuration concurrency token, origin, Recipe and exact resolved Connection under its owned transaction before persisting. Browser-supplied Connection authority and stale saved configuration fail closed. The global administrator Schedule editor retains its explicit advanced controls, while Artifact-context history hides backend version identifiers.
+
+Validation: affected API build passed; focused Artifact Schedule API tests passed 10/10; directly related Schedule management/integrity tests passed 55/55; Schedule API client tests passed 7/7; Artifact-context and generic Schedule Chromium specifications each passed 7/7; targeted ESLint, the production Vite portal build and diff checks passed. No entity model or migration changed. No interactive Microsoft authentication was used.
+
+Exact next unfinished objective: continue the no-authentication J/K/L Artifact-first GUI reconciliation, prioritizing remaining human-readable authoring, validation/schedule and populated operational differences from the approved mockups. Defer only genuinely interactive Microsoft acceptance; do not begin Step 242.
 
 ## Current Reconciliation — 5 October 2026
 
