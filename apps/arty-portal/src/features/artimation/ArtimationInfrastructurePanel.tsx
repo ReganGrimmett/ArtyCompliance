@@ -44,7 +44,7 @@ function Infrastructure({ target, permissions, onChanged }: { target: string; pe
     const result = await planRunnerRelease(target, deployment.deploymentId, type, signal)
     if (active.current && !signal.aborted) setReleasePlan(result)
   })
-  const updateRelease = () => releasePlan && run('Updating reviewed idle runner release', async signal => {
+  const updateRelease = () => releasePlan && run('Updating reviewed idle runner fleet', async signal => {
     setReleaseReview(false)
     const result = await updateRunnerRelease(target, releasePlan, signal)
     if (active.current && !signal.aborted) { setDeployment(result); setReleasePlan(null); setReleaseNeedsTest(true); onChanged?.() }
@@ -78,21 +78,21 @@ function Infrastructure({ target, permissions, onChanged }: { target: string; pe
       <Button variant="outlined" disabled={Boolean(busy) || !canDeploy || !deployment || !['Initializing', 'Active'].includes(deployment.state)} onClick={() => void test()}>Test configuration</Button>
     </Stack>
     {deployment?.state === 'Active' && <Stack spacing={1}>
-      <Typography variant="subtitle1">Update an existing runner</Typography>
-      <Typography variant="body2" color="text.secondary">Review an approved release for a stopped, idle runner. Existing identity and history are preserved. Operating runners, unresolved selectors and unreleased capacity leases block the update.</Typography>
+      <Typography variant="subtitle1">Update existing runners</Typography>
+      <Typography variant="body2" color="text.secondary">Review one approved release for every stopped, idle runner of the selected type. Existing identities and history are preserved. Operating runners, unresolved selectors and unreleased capacity leases block the fleet update.</Typography>
       {(releaseNeedsTest || deployment.requiresConfigurationVerification) && <Alert severity="info">The runner release was installed. Run Test configuration to verify its fresh authenticated heartbeat; installation is not a verified health result.</Alert>}
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
         <Button variant="outlined" disabled={Boolean(busy)} onClick={() => void checkRelease('Web')}>Check Browser runner release</Button>
         <Button variant="outlined" disabled={Boolean(busy)} onClick={() => void checkRelease('Windows')}>Check PowerShell runner release</Button>
       </Stack>
-      {releasePlan && <><Typography sx={{ overflowWrap: 'anywhere' }}>Runner release: {releasePlan.currentVersion} → {releasePlan.releaseVersion}</Typography>
+      {releasePlan && <><Typography sx={{ overflowWrap: 'anywhere' }}>{releasePlan.runnerType === 'Web' ? 'Browser' : 'PowerShell'} runners: {releasePlan.runnerCount} · {releasePlan.currentVersion} → {releasePlan.releaseVersion}</Typography>
         {releasePlan.requirements.map(item => <Alert key={item.name} severity={item.state === 'BLOCKED' ? 'warning' : item.state === 'READY' ? 'success' : 'info'}><strong>{item.name}</strong>: {item.detail}</Alert>)}
         <Button variant="contained" disabled={Boolean(busy) || !canUpdate || !releasePlan.canUpdate} onClick={() => setReleaseReview(true)}>Review runner update</Button></>}
     </Stack>}
     <Dialog open={releaseReview} onClose={() => setReleaseReview(false)} fullWidth maxWidth="sm" aria-labelledby="runner-release-review-title">
-      <DialogTitle id="runner-release-review-title">Review approved runner update</DialogTitle>
-      <DialogContent><Stack spacing={2}><Typography>Update the existing {releasePlan?.runnerType === 'Web' ? 'Browser' : 'PowerShell'} runner for this organization to the server-approved release.</Typography><Typography>The server rechecks the reviewed package, target authority, exclusive idle state and capacity safety. Existing workload identity, certificate, target scope and historical receipts remain intact. Unresolved work is never reset or discarded.</Typography><Typography>No new cloud identity or application-role grant is created. Test configuration must verify the new authenticated runner heartbeat after installation.</Typography></Stack></DialogContent>
-      <DialogActions><Button onClick={() => setReleaseReview(false)}>Cancel</Button><Button variant="contained" disabled={Boolean(busy) || !canUpdate || !releasePlan?.canUpdate} onClick={() => void updateRelease()}>Update idle runner</Button></DialogActions>
+      <DialogTitle id="runner-release-review-title">Review approved runner fleet update</DialogTitle>
+      <DialogContent><Stack spacing={2}><Typography>Update all {releasePlan?.runnerCount} existing {releasePlan?.runnerType === 'Web' ? 'Browser' : 'PowerShell'} runner{releasePlan?.runnerCount === 1 ? '' : 's'} for this organization to the server-approved release.</Typography><Typography>The server rechecks the reviewed package, target authority, every exclusive idle state and capacity lease before changing the fleet. Existing workload identities, certificates, target scope and historical receipts remain intact. Unresolved work is never reset or discarded.</Typography><Typography>No new cloud identity or application-role grant is created. Test configuration must verify fresh authenticated heartbeats from every runner after installation.</Typography></Stack></DialogContent>
+      <DialogActions><Button onClick={() => setReleaseReview(false)}>Cancel</Button><Button variant="contained" disabled={Boolean(busy) || !canUpdate || !releasePlan?.canUpdate} onClick={() => void updateRelease()}>Update idle runners</Button></DialogActions>
     </Dialog>
     <Dialog open={review} onClose={() => setReview(false)} fullWidth maxWidth="sm" aria-labelledby="infrastructure-review-title">
       <DialogTitle id="infrastructure-review-title">Review Artimation deployment</DialogTitle><DialogContent><Stack spacing={2}><Typography>Deploy the selected capabilities using {plan?.profile} for the current organization.</Typography><Typography>This provisions nonexportable certificate workload identities and the ARTY runner application role, enrolls the approved runners, and initializes selected ARTY-managed storage. Browser collection includes warm standby capacity automatically. It does not grant Microsoft data-collection permissions or change the existing collector application.</Typography><Typography>Production and unsupported host profiles require their separately approved deployment procedure. Configuration verification remains a separate real acceptance gate.</Typography></Stack></DialogContent>

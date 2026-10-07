@@ -126,6 +126,27 @@ public sealed class WebRunnerMicrosoftAuthenticationTests
         await Assert.ThrowsAsync<WebRunnerOutputValidationException>(()=>PlaywrightMicrosoftAuthentication.RequireNotAuthenticationScreenAsync(page,CancellationToken.None));
     }
     [Fact]
+    public async Task Disposing_an_attempt_destroys_its_authenticated_browser_context()
+    {
+        using var playwright=await Playwright.CreateAsync();
+        await using var browser=await playwright.Chromium.LaunchAsync(new(){Headless=true});
+        var context=await browser.NewContextAsync();var page=await context.NewPageAsync();
+        await page.RouteAsync("**/*",route=>route.FulfillAsync(new(){ContentType="text/html",Body="<main>isolated session</main>"}));
+        await page.GotoAsync("https://session.example.test/");
+        await context.AddCookiesAsync([new(){Name="arty_session",Value="attempt-only",Domain="session.example.test",Path="/",HttpOnly=true,Secure=true}]);
+        await page.EvaluateAsync("localStorage.setItem('arty-session','attempt-only')");
+        var session=new PlaywrightWorkflowSession(page);
+
+        await session.DisposeAsync();
+
+        await Assert.ThrowsAnyAsync<PlaywrightException>(()=>context.CookiesAsync());
+        await using var fresh=await browser.NewContextAsync();var freshPage=await fresh.NewPageAsync();
+        await freshPage.RouteAsync("**/*",route=>route.FulfillAsync(new(){ContentType="text/html",Body="<main>fresh session</main>"}));
+        await freshPage.GotoAsync("https://session.example.test/");
+        Assert.Empty(await fresh.CookiesAsync());
+        Assert.Null(await freshPage.EvaluateAsync<string?>("localStorage.getItem('arty-session')"));
+    }
+    [Fact]
     public void Interactive_runner_opt_in_is_explicit_and_isolated_to_one_Web_target()
     {
         var options=new Arty.Infrastructure.Artimation.Runner.ArtimationRunnerHostOptions("https://api.example.test/",Guid.NewGuid(),"Web","1.0.0",new string('a',64),[Guid.NewGuid()]);

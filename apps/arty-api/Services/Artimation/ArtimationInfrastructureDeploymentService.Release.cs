@@ -15,7 +15,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Arty.Api.Services.Artimation;
 
 public sealed record ArtimationRunnerReleasePlan(Guid TargetOrganizationId, Guid DeploymentId, string RunnerType,
-    string CurrentVersion, string ReleaseVersion, bool CanUpdate, string ReviewFingerprint,
+    int RunnerCount, string CurrentVersion, string ReleaseVersion, bool CanUpdate, string ReviewFingerprint,
     IReadOnlyList<ArtimationInfrastructureRequirement> Requirements);
 
 public sealed partial class ArtimationInfrastructureDeploymentService
@@ -26,7 +26,7 @@ public sealed partial class ArtimationInfrastructureDeploymentService
     private sealed record ReleaseJournal(Guid TargetOrganizationId, Guid DeploymentId, string RunnerType,
         string ReviewFingerprint, ArtimationRunnerDeploymentOptions Previous, ArtimationRunnerDeploymentOptions Next,
         ReleaseReceipt? PreviousRelease, ReleaseReceipt NextRelease, EnrollmentReceipt PreviousEnrollment, Guid RegistrationToken, DateTime CreatedAtUtc);
-    private sealed record ReleaseContext(string Directory, ArtimationRunnerDeploymentOptions Previous,
+    private sealed record ReleaseContext(ArtimationInfrastructureRunnerSlot Slot, string Directory, ArtimationRunnerDeploymentOptions Previous,
         ArtimationRunnerDeploymentOptions Next, ReleaseReceipt Release, ArtimationRunnerRegistration Runner,
         string Fingerprint, ReleaseJournal? Journal);
 
@@ -34,27 +34,35 @@ public sealed partial class ArtimationInfrastructureDeploymentService
     {
         await RequireAsync(target, new(false,false,false), false, ct);
         RequireReleaseHost(type);
-        var context = await ReadReleaseContextAsync(target, deploymentId, type, ct);
+        var contexts = await ReadReleaseContextsAsync(target, deploymentId, type, ct);
         var requirements = new List<ArtimationInfrastructureRequirement>();
+        var runnerIds = contexts.Select(context => context.Runner.RunnerInstanceId).ToArray();
         var capacity = await control.ArtimationRunnerCapacityLeases.AsNoTracking().AnyAsync(value =>
-            value.RunnerInstanceId == context.Runner.RunnerInstanceId && value.ReleasedAtUtc == null, ct);
+            runnerIds.Contains(value.RunnerInstanceId) && value.ReleasedAtUtc == null, ct);
         requirements.Add(new("Capacity safety", capacity ? "BLOCKED" : "READY",
-            capacity ? "An unreleased execution, authoring or recording capacity lease must settle before updating." : "No unreleased runner capacity lease exists; update repeats this check under the registration lock."));
-        var idle = false;
-        try
+            capacity ? "An unreleased execution, authoring or recording capacity lease must settle before updating." : $"No unreleased capacity lease exists across {contexts.Count} server-managed runner instance(s); update repeats this check under each registration lock."));
+        var idle = true;
+        foreach (var context in contexts)
         {
-            await using var selectors = await OpenReleaseSelectorsAsync(context, ct);
-            idle = selectors.Snapshot.Targets.All(value => value.Phase == ArtimationRunnerSelectorRules.Idle);
+            try
+            {
+                await using var selectors = await OpenReleaseSelectorsAsync(context, ct);
+                if (selectors.Snapshot.Targets.Any(value => value.Phase != ArtimationRunnerSelectorRules.Idle)) idle = false;
+            }
+            catch (ArtimationRunnerHostException) { idle = false; }
         }
-        catch (ArtimationRunnerHostException) { }
         requirements.Add(new("Stopped and idle runner", idle ? "READY" : "BLOCKED",
-            idle ? "Exclusive local state is available and all durable selectors are idle." : "The runner is operating or has unresolved durable state. The update will not stop work, reset selectors or discard recovery state."));
-        var changed = context.Journal is not null || !Equivalent(context.Previous,context.Next);
+            idle ? $"Exclusive local state is available and all {contexts.Count} durable runner selector(s) are idle." : "At least one runner is operating or has unresolved durable state. The update will not stop work, reset selectors or discard recovery state."));
+        var changed = contexts.Any(context => context.Journal is not null || !Equivalent(context.Previous,context.Next));
         requirements.Add(new("Approved release", changed ? "READY" : "BLOCKED",
-            changed ? "Reviewed server-installed native release; existing workload identity and target scope are retained." : "This runner already uses the approved release."));
+            changed ? $"Reviewed server-installed native release for all {contexts.Count} {type} runner instance(s); existing workload identities and target scope are retained." : $"All {contexts.Count} {type} runner instance(s) already use the approved release."));
         requirements.Add(new("Configuration verification", "ACTION REQUIRED", "After update, Test configuration must verify a fresh authenticated heartbeat and selected storage. Installation alone is not a health result."));
-        return new(target, deploymentId, type, context.Previous.Host.ApplicationVersion, context.Next.Host.ApplicationVersion,
-            requirements.All(value => value.State != "BLOCKED"), context.Fingerprint, requirements);
+        var currentVersions = contexts.Select(context => context.Previous.Host.ApplicationVersion).Distinct(StringComparer.Ordinal).ToArray();
+        var releaseVersions = contexts.Select(context => context.Next.Host.ApplicationVersion).Distinct(StringComparer.Ordinal).ToArray();
+        if (releaseVersions.Length != 1) throw Failure(409,"release_package_changed");
+        return new(target, deploymentId, type, contexts.Count,
+            currentVersions.Length == 1 ? currentVersions[0] : "Mixed installed versions", releaseVersions[0],
+            requirements.All(value => value.State != "BLOCKED"), FleetReviewFingerprint(contexts), requirements);
     }
 
     public async Task<ArtimationInfrastructureDeployment> UpdateRunnerReleaseAsync(Guid target, Guid deploymentId,
@@ -67,56 +75,75 @@ public sealed partial class ArtimationInfrastructureDeploymentService
             throw Failure(409,"release_unit_of_work_conflict");
         var targetDirectory = Path.Combine(Options.StateDirectory,target.ToString("N")); PrivateDirectory(targetDirectory);
         await using var deploymentLock = new FileStream(Path.Combine(targetDirectory,"deployment.lock"),FileMode.Open,FileAccess.ReadWrite,FileShare.None);
-        var context = await ReadReleaseContextAsync(target, deploymentId, type, ct);
-        if (context.Fingerprint != reviewFingerprint) throw Failure(409,"release_review_changed");
-        if (context.Journal is null && context.Previous.Host.BuildSha256==context.Next.Host.BuildSha256) throw Failure(409,"release_already_installed");
+        var contexts = await ReadReleaseContextsAsync(target, deploymentId, type, ct);
+        if (FleetReviewFingerprint(contexts) != reviewFingerprint) throw Failure(409,"release_review_changed");
+        var updating = contexts.Where(context => context.Journal is not null || !Equivalent(context.Previous,context.Next)).ToArray();
+        if (updating.Length == 0) throw Failure(409,"release_already_installed");
         await using var transaction = control.Database.IsRelational() ? await control.Database.BeginTransactionAsync(ct) : null;
-        // Same row lock as every production/test/recording capacity acquisition: no new lease can race this admission.
-        var runner = await LockReleaseAuthorityAsync(target, context, ct);
-        if (await control.ArtimationRunnerCapacityLeases.AsNoTracking().AnyAsync(value =>
-            value.RunnerInstanceId == runner.RunnerInstanceId && value.ReleasedAtUtc == null, ct)) throw Failure(409,"release_capacity_pending");
-        await using var selectors = await OpenReleaseSelectorsAsync(context, ct);
-        if (selectors.Snapshot.Targets.Any(value => value.Phase != ArtimationRunnerSelectorRules.Idle)) throw Failure(409,"release_not_idle");
-        await RequireAsync(target, new(false,false,false), true, ct);
-        if (await ReleaseManifestAsync(context.Release.BundleDirectory,ct)!=context.Release.ManifestFingerprint) throw Failure(409,"release_package_changed");
-        var path = Path.Combine(context.Directory,"release-update.json");
-        var journal = context.Journal;
-        if (journal is null)
+        var runners = new Dictionary<string,ArtimationRunnerRegistration>(StringComparer.OrdinalIgnoreCase);
+        var selectors = new List<(ReleaseContext Context,ArtimationRunnerAtomicSelectorStore Store)>();
+        try
         {
-            journal = new(target,deploymentId,type,reviewFingerprint,context.Previous,context.Next,
-                ReadInstalledRelease(context.Directory),context.Release,ReadPrivateJson<EnrollmentReceipt>(Path.Combine(context.Directory,"enrollment.json")),Guid.NewGuid(),DateTime.UtcNow);
-            AtomicWrite(path,JsonSerializer.Serialize(journal,Json));
-        }
-        // A crash between filesystem and DB writes is reconciled against the persisted registration,
-        // never against a guessed success. Recovery may only rebind two proven idle configurations.
-        if (context.Journal is not null)
-        {
-            var committed = DetermineCommittedRelease(runner,journal.Previous.Host,journal.Next.Host);
-            await CompleteReleaseFilesAsync(context, selectors, committed ? journal.Next : journal.Previous,
-                committed ? journal.NextRelease : journal.PreviousRelease, committed ? new EnrollmentReceipt(journal.RegistrationToken,journal.CreatedAtUtc) : journal.PreviousEnrollment, ct);
-            if (transaction is not null) await transaction.CommitAsync(ct);
-            ArchiveReleaseJournal(context.Directory, journal);
-            // An uncommitted interrupted update is recovered first; explicit new review is required to retry it.
-            if (!committed) throw Failure(409,"release_recovered_previous_review_again");
-        }
-        else
-        {
-            await CompleteReleaseFilesAsync(context, selectors, journal.Next, journal.NextRelease,new EnrollmentReceipt(journal.RegistrationToken,journal.CreatedAtUtc),ct);
-            runner.ApplicationVersion = journal.Next.Host.ApplicationVersion;
-            runner.BuildSha256 = journal.Next.Host.BuildSha256;
-            runner.UpdatedAtUtc = journal.CreatedAtUtc;
-            runner.ConcurrencyToken = journal.RegistrationToken;
-            control.SecurityAuditEvents.Add(new(){EventType="artimation.infrastructure.runner_release_updated",Outcome="Succeeded",
-                UserId=current.UserId.ToString(),TargetOrganizationId=target,ActorOrganizationId=current.ActorOrganizationId,
-                AccessPath=current.AccessPath.ToString(),Permission=ArtyPermissions.Deployment.Manage,
-                Reason=$"DeploymentId={deploymentId};RunnerInstanceId={runner.RunnerInstanceId};ReleaseFingerprint={reviewFingerprint}"});
+            // Same row locks as production/test/recording capacity acquisition: no new lease can race fleet admission.
+            foreach (var context in contexts)
+            {
+                var runner = await LockReleaseAuthorityAsync(target, context, ct);
+                if (await control.ArtimationRunnerCapacityLeases.AsNoTracking().AnyAsync(value =>
+                    value.RunnerInstanceId == runner.RunnerInstanceId && value.ReleasedAtUtc == null, ct)) throw Failure(409,"release_capacity_pending");
+                runners.Add(context.Directory,runner);
+                var store = await OpenReleaseSelectorsAsync(context, ct);
+                selectors.Add((context,store));
+                if (store.Snapshot.Targets.Any(value => value.Phase != ArtimationRunnerSelectorRules.Idle)) throw Failure(409,"release_not_idle");
+                await RequireAsync(target, new(false,false,false), true, ct);
+                if (await ReleaseManifestAsync(context.Release.BundleDirectory,ct)!=context.Release.ManifestFingerprint) throw Failure(409,"release_package_changed");
+            }
+            if (contexts.Any(context => context.Journal is not null))
+            {
+                foreach (var item in selectors.Where(item => item.Context.Journal is not null))
+                {
+                    var journal = item.Context.Journal!;
+                    var committed = DetermineCommittedRelease(runners[item.Context.Directory],journal.Previous.Host,journal.Next.Host);
+                    await CompleteReleaseFilesAsync(item.Context,item.Store,committed ? journal.Next : journal.Previous,
+                        committed ? journal.NextRelease : journal.PreviousRelease,committed ? new EnrollmentReceipt(journal.RegistrationToken,journal.CreatedAtUtc) : journal.PreviousEnrollment,ct);
+                }
+                if (transaction is not null) await transaction.CommitAsync(ct);
+                foreach (var context in contexts.Where(context => context.Journal is not null)) ArchiveReleaseJournal(context.Directory,context.Journal!);
+                // Recovery changes the reviewed fleet state; a fresh explicit review is always required.
+                throw Failure(409,"release_recovered_previous_review_again");
+            }
+            var journals = new List<(ReleaseContext Context,ReleaseJournal Journal)>();
+            foreach (var context in updating)
+            {
+                var journal = new ReleaseJournal(target,deploymentId,type,context.Fingerprint,context.Previous,context.Next,
+                    ReadInstalledRelease(context.Directory),context.Release,ReadPrivateJson<EnrollmentReceipt>(Path.Combine(context.Directory,"enrollment.json")),Guid.NewGuid(),DateTime.UtcNow);
+                AtomicWrite(Path.Combine(context.Directory,"release-update.json"),JsonSerializer.Serialize(journal,Json));
+                journals.Add((context,journal));
+            }
+            foreach (var item in selectors.Where(item => updating.Contains(item.Context)))
+            {
+                var journal = journals.Single(value => value.Context == item.Context).Journal;
+                await CompleteReleaseFilesAsync(item.Context,item.Store,journal.Next,journal.NextRelease,new EnrollmentReceipt(journal.RegistrationToken,journal.CreatedAtUtc),ct);
+                var runner = runners[item.Context.Directory];
+                runner.ApplicationVersion = journal.Next.Host.ApplicationVersion;
+                runner.BuildSha256 = journal.Next.Host.BuildSha256;
+                runner.UpdatedAtUtc = journal.CreatedAtUtc;
+                runner.ConcurrencyToken = journal.RegistrationToken;
+                control.SecurityAuditEvents.Add(new(){EventType="artimation.infrastructure.runner_release_updated",Outcome="Succeeded",
+                    UserId=current.UserId.ToString(),TargetOrganizationId=target,ActorOrganizationId=current.ActorOrganizationId,
+                    AccessPath=current.AccessPath.ToString(),Permission=ArtyPermissions.Deployment.Manage,
+                    Reason=$"DeploymentId={deploymentId};RunnerInstanceId={runner.RunnerInstanceId};RunnerSlot={item.Context.Slot.Slot};ReleaseFingerprint={reviewFingerprint}"});
+            }
             await control.SaveChangesAsync(ct);
             if (transaction is not null) await transaction.CommitAsync(ct);
-            ArchiveReleaseJournal(context.Directory,journal);
+            foreach (var item in journals) ArchiveReleaseJournal(item.Context.Directory,item.Journal);
         }
-        // Release the exclusive state owner before launching the exact approved process.
-        await selectors.DisposeAsync();
-        ArtimationDevelopmentRunnerProcesses.Start(target,type,1,Path.Combine(context.Release.BundleDirectory,$"Arty.Artimation.{type}Runner.exe"),Path.Combine(context.Directory,"runner.json"));
+        finally
+        {
+            for (var index=selectors.Count-1;index>=0;index--) await selectors[index].Store.DisposeAsync();
+        }
+        // Release every exclusive state owner before restoring the exact approved fleet.
+        foreach (var context in contexts)
+            ArtimationDevelopmentRunnerProcesses.Start(target,type,context.Slot.Slot,Path.Combine(context.Release.BundleDirectory,$"Arty.Artimation.{type}Runner.exe"),Path.Combine(context.Directory,"runner.json"));
         return await ReadAsync(target,deploymentId,ct);
     }
 
@@ -126,7 +153,7 @@ public sealed partial class ArtimationInfrastructureDeploymentService
         if (!environment.IsDevelopment() || !OperatingSystem.IsWindows() || !Options.EnableDevelopmentHost ||
             !Path.IsPathFullyQualified(Options.ReleaseBundleDirectory)) throw Failure(409,"release_profile_unavailable");
     }
-    private async Task<ReleaseContext> ReadReleaseContextAsync(Guid target, Guid id, string type, CancellationToken ct)
+    private async Task<IReadOnlyList<ReleaseContext>> ReadReleaseContextsAsync(Guid target, Guid id, string type, CancellationToken ct)
     {
         await using var db = await tenants.CreateAsync(target,ct);
         var deployment = await db.TenantDeploymentRequests.AsNoTracking().SingleOrDefaultAsync(value =>
@@ -135,7 +162,16 @@ public sealed partial class ArtimationInfrastructureDeploymentService
         var root = Path.Combine(Options.StateDirectory,target.ToString("N")); PrivateDirectory(root);
         var intent = ReadPrivateJson<ArtimationInfrastructureIntent>(Path.Combine(root,id.ToString("N")+".json"));
         if (type == ArtimationRunnerTypes.Web ? !intent.Browser : !intent.PowerShell) throw Failure(409,"release_capability_not_deployed");
-        var directory = Path.Combine(root,type); PrivateDirectory(directory);
+        var slots = DeploymentRunnerSlots(intent,Options).Where(slot => slot.RunnerType == type).ToArray();
+        if (slots.Length == 0) throw Failure(409,"release_capability_not_deployed");
+        var contexts = new List<ReleaseContext>(slots.Length);
+        foreach (var slot in slots) contexts.Add(await ReadReleaseContextAsync(target,id,root,slot,ct));
+        return contexts;
+    }
+    private async Task<ReleaseContext> ReadReleaseContextAsync(Guid target, Guid id, string root, ArtimationInfrastructureRunnerSlot slot, CancellationToken ct)
+    {
+        var type=slot.RunnerType;
+        var directory = Path.Combine(root,slot.DirectoryName); PrivateDirectory(directory);
         var old = ReadPrivateJson<ArtimationRunnerDeploymentOptions>(Path.Combine(directory,"runner.json"));
         var journalPath = Path.Combine(directory,"release-update.json");
         var journal = File.Exists(journalPath) ? ReadPrivateJson<ReleaseJournal>(journalPath) : null;
@@ -160,7 +196,7 @@ public sealed partial class ArtimationInfrastructureDeploymentService
             if (!Equivalent(actual,old) && !Equivalent(actual,next)) throw Failure(409,"release_configuration_changed");
         }
         var identity=ReadPrivateJson<IdentityResult>(Path.Combine(directory,"identity.json"));
-        if (identity.TargetOrganizationId!=target || identity.RunnerType!=type || identity.RunnerInstanceId!=old.Host.RunnerInstanceId ||
+        if (identity.TargetOrganizationId!=target || identity.RunnerType!=type || (identity.RunnerSlot??1)!=slot.Slot || identity.RunnerInstanceId!=old.Host.RunnerInstanceId ||
             identity.RunnerApplicationId!=old.Certificate.ClientId || identity.DirectoryTenantId!=old.Certificate.TenantId ||
             identity.CertificateThumbprint!=old.Certificate.CertificateThumbprint || identity.CertificateSha256!=old.Certificate.CertificateSha256 ||
             old.Certificate.StoreLocation!="CurrentUser" || old.Certificate.AuthorityHost!="login.microsoftonline.com" ||
@@ -176,8 +212,12 @@ public sealed partial class ArtimationInfrastructureDeploymentService
             Next=ArtimationRunnerSelectorRules.ConfigurationFingerprint(next.Host,next.Certificate),
             PreviousPolling=old.Polling,NextPolling=next.Polling,manifest },Json)));
         if (journal is not null && journal.ReviewFingerprint != fingerprint) throw Failure(409,"release_journal_invalid");
-        return new(directory,old,next,manifest,runner,fingerprint,journal);
+        return new(slot,directory,old,next,manifest,runner,fingerprint,journal);
     }
+    private static string FleetReviewFingerprint(IReadOnlyList<ReleaseContext> contexts) =>
+        Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(contexts
+            .OrderBy(context => context.Slot.Slot)
+            .Select(context => new {context.Slot.RunnerType,context.Slot.Slot,context.Slot.DirectoryName,context.Fingerprint}),Json)));
     internal static void ValidateReleaseConfigurations(ArtimationRunnerDeploymentOptions previous,
         ArtimationRunnerDeploymentOptions next, Guid target, string type)
     {

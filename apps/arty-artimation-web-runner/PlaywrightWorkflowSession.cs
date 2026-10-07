@@ -3,6 +3,7 @@ using Arty.Application.Artimation;
 using Arty.Application.Artimation.Evidence;
 using Arty.Application.Artimation.Workflow;
 using Arty.Application.Artimation.Web;
+using Arty.Infrastructure.Artimation.Runner;
 using Microsoft.Playwright;
 
 namespace Arty.Artimation.WebRunner;
@@ -855,14 +856,17 @@ public sealed class PlaywrightWorkflowSession
         _disposed =
             true;
 
+        Exception? cleanupFailure = null;
+
         if (_context is not null)
         {
             try
             {
                 await _context.CloseAsync();
             }
-            catch
+            catch (Exception exception)
             {
+                cleanupFailure = exception;
             }
         }
 
@@ -872,23 +876,46 @@ public sealed class PlaywrightWorkflowSession
             {
                 await _browser.CloseAsync();
             }
-            catch
+            catch (Exception exception)
             {
+                cleanupFailure ??= exception;
             }
         }
 
-        _playwright?.Dispose();
+        try
+        {
+            _playwright?.Dispose();
+        }
+        catch (Exception exception)
+        {
+            cleanupFailure ??= exception;
+        }
+        finally
+        {
+            _page = null;
+            _context = null;
+            _browser = null;
+            _playwright = null;
+            _executionId = null;
+            _attemptId = null;
+            _runnerInstanceId = null;
+            _targetOrganizationId = null;
+            _actorOrganizationId = null;
+            _assessmentId = null;
+            _recipeDefinitionId = null;
+            _recipeVersionId = null;
+            _authoringTestFingerprint = null;
+            _allowedHosts = null;
+            _authenticationFingerprint = null;
+            _authenticated = false;
+            _downloadCapture = null;
+            _downloadInvocations.Clear();
+        }
 
-        _page =
-            null;
-
-        _context =
-            null;
-
-        _browser =
-            null;
-
-        _playwright =
-            null;
+        if (cleanupFailure is not null)
+        {
+            throw new ArtimationRunnerHostException(
+                "artimation.runner.host.browser_session_cleanup_failed");
+        }
     }
 }

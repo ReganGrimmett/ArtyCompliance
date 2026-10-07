@@ -26,10 +26,10 @@ export async function testInfrastructure(target: string, id: string, signal: Abo
   if (result.deploymentId !== id) throw new Error('Unexpected infrastructure test receipt.')
   return result
 }
-export type RunnerReleasePlan = { targetOrganizationId: string; deploymentId: string; runnerType: 'Web' | 'Windows'; currentVersion: string; releaseVersion: string; canUpdate: boolean; reviewFingerprint: string; requirements: InfrastructurePlan['requirements'] }
+export type RunnerReleasePlan = { targetOrganizationId: string; deploymentId: string; runnerType: 'Web' | 'Windows'; runnerCount: number; currentVersion: string; releaseVersion: string; canUpdate: boolean; reviewFingerprint: string; requirements: InfrastructurePlan['requirements'] }
 export async function planRunnerRelease(target: string, id: string, type: RunnerReleasePlan['runnerType'], signal: AbortSignal) {
   const { data } = await apiClient.post<RunnerReleasePlan>(`${root(target)}/deployments/${encodeURIComponent(id)}/runner-release/plan`, { runnerType: type }, { signal })
-  if (data.targetOrganizationId !== target || data.deploymentId !== id || data.runnerType !== type || typeof data.canUpdate !== 'boolean' || !/^[a-f0-9]{64}$/.test(data.reviewFingerprint) || !data.currentVersion || !data.releaseVersion || !Array.isArray(data.requirements) || data.requirements.some(item => !item.name || !item.detail || !['READY', 'BLOCKED', 'ACTION REQUIRED'].includes(item.state))) throw new Error('Unexpected runner release scope.')
+  if (data.targetOrganizationId !== target || data.deploymentId !== id || data.runnerType !== type || !Number.isSafeInteger(data.runnerCount) || data.runnerCount < 1 || data.runnerCount > 10 || typeof data.canUpdate !== 'boolean' || !/^[a-f0-9]{64}$/.test(data.reviewFingerprint) || !data.currentVersion || !data.releaseVersion || !Array.isArray(data.requirements) || data.requirements.some(item => !item.name || !item.detail || !['READY', 'BLOCKED', 'ACTION REQUIRED'].includes(item.state))) throw new Error('Unexpected runner release scope.')
   return data
 }
 export async function updateRunnerRelease(target: string, plan: RunnerReleasePlan, signal: AbortSignal) {

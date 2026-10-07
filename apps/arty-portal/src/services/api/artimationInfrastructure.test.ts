@@ -31,7 +31,7 @@ it('requires the same deployment identity for configuration-test receipts',async
 it('does not accept a success invented outside the persisted lifecycle',async()=>{
  transport.post.mockResolvedValue({data:{...receipt,state:'Ready'}});await expect(deployInfrastructure('target',intent,signal)).rejects.toThrow('scope')
 })
-const release={targetOrganizationId:'target',deploymentId:'id',runnerType:'Web' as const,currentVersion:'1.0',releaseVersion:'2.0',canUpdate:true,reviewFingerprint:'a'.repeat(64),requirements:[]}
+const release={targetOrganizationId:'target',deploymentId:'id',runnerType:'Web' as const,runnerCount:2,currentVersion:'1.0',releaseVersion:'2.0',canUpdate:true,reviewFingerprint:'a'.repeat(64),requirements:[]}
 it('sends only reviewed server release receipt and exact deployment to update',async()=>{
  transport.post.mockResolvedValueOnce({data:release});expect(await planRunnerRelease('target','id','Web',signal)).toEqual(release)
  transport.post.mockResolvedValueOnce({data:{...receipt,state:'Active',requiresConfigurationVerification:true}})
@@ -39,7 +39,7 @@ it('sends only reviewed server release receipt and exact deployment to update',a
  expect(transport.post).toHaveBeenLastCalledWith('/api/organizations/target/artimation/infrastructure/deployments/id/runner-release',{runnerType:'Web',reviewFingerprint:'a'.repeat(64)},{signal,timeout:60000})
 })
 it('denies foreign deployment, changed runner and invented release fingerprint',async()=>{
- for(const changed of [{targetOrganizationId:'foreign'},{deploymentId:'other'},{runnerType:'Windows'},{reviewFingerprint:'invented'}]){
+ for(const changed of [{targetOrganizationId:'foreign'},{deploymentId:'other'},{runnerType:'Windows'},{runnerCount:0},{runnerCount:11},{reviewFingerprint:'invented'}]){
   transport.post.mockResolvedValueOnce({data:{...release,...changed}});await expect(planRunnerRelease('target','id','Web',signal)).rejects.toThrow('scope')
  }
  transport.post.mockClear();await expect(updateRunnerRelease('target',{...release,canUpdate:false},signal)).rejects.toThrow('unavailable');expect(transport.post).not.toHaveBeenCalled()
