@@ -202,6 +202,20 @@ hold policy, then validate immediate Assessment availability versus quarantined
 scan-gated release. Resume the remaining browser, performance, deployment and
 final Step241M release gates afterward. Do not begin Step242.
 
+## Latest Step 241M Evidence Release Policy Batch — 7 October 2026
+
+Step241M — administrator-controlled official evidence release and full Microsoft portal content capture — VALIDATED AND PUSHED. Functional commit: 36eab2f2ff2d6221b8bda465166d43b76390e3b9, verified identical to origin/feature/tenant-foundation. Step241M remains open.
+
+A tenant-scoped setting protected by artifact.governance.manage now controls future official Artimation collections. The fail-closed default keeps evidence quarantined until a clean security result. When an administrator disables the hold, the exact new evidence version and file become available immediately to their authorized Artifact and Assessment relationship while an immutable nongating scan continues. A later malicious result rejects that exact released version and file. Existing evidence and scan history are not rewritten, retries preserve the original release-gate snapshot, and Test Runs remain isolated preview/download output that never allocate Assessment evidence.
+
+The normal Screenshot action now offers Full Microsoft window and captures the complete Microsoft portal content page; historical Full page Recipe versions remain executable. The real signed-in Artimation Settings route displayed and persisted the new permission-aware control, including the immediate-release explanation. A live official run was admitted through the authenticated runner but was cancelled cleanly at its required interactive Microsoft sign-in boundary; no evidence was created by that cancelled run and no deployed collection acceptance is inferred from it.
+
+Validation: affected API evidence, quarantine, materialization and screenshot tests passed 67/67; endpoint permission contracts passed 13/13; the new real PostgreSQL immediate-release/Assessment-allocation path passed 1/1 and both directly related default quarantine cases passed 2/2. The affected API build, action catalog 10/10, portal API client 5/5, targeted portal lint, production portal build, both EF model-drift checks, isolated migration apply/down/up, real Settings save and browser inspection passed. Existing build warnings and portal chunk advisories are unchanged.
+
+Tenant migration 20261007162601_Step241MArtimationEvidenceReleasePolicy adds only the required fail-closed governance and immutable scan-snapshot booleans with true defaults. Its guarded Down refuses to discard immediate-release history. No central model change or production database action occurred.
+
+Exact next unfinished objective: resume the comprehensive Step241M release gate: final full API and Application regressions after this change, remaining browser/accessibility/responsive/stale-state acceptance, performance and support disposition, authentic hosted managed-storage/Defender clean and approved malicious outcomes, BYOS/network/sovereign validation, and backup/audit reconstruction. The real Conditional Access collection still requires interactive Microsoft authentication. Do not begin Step242.
+
 ## Latest Bounded Native Evidence Capture Batch — 5 October 2026
 
 Step241K/F side quest — visible context anchors for bounded native evidence — VALIDATED AND PUSHED. Functional commit: 409ae83e643ecc0ee9a715436059278d4a25fd37, verified identical to origin/feature/tenant-foundation. Genuine Conditional Access MFA evidence, exact Assessment propagation and remaining side-quest acceptance remain open. J/K/L and M are not complete.
