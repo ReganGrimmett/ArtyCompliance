@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 const transport=vi.hoisted(()=>({get:vi.fn(),post:vi.fn()}))
 vi.mock('./client',()=>({apiClient:transport}))
-import { planInfrastructure,deployInfrastructure,latestInfrastructure,testInfrastructure,planRunnerRelease,updateRunnerRelease } from './artimationInfrastructure'
+import { planInfrastructure,deployInfrastructure,latestInfrastructure,readInfrastructureIdentityInventory,testInfrastructure,planRunnerRelease,updateRunnerRelease } from './artimationInfrastructure'
 const intent={browser:true,powerShell:false,evidenceStorage:true};const signal=new AbortController().signal
 const receipt={targetOrganizationId:'target',deploymentId:'id',state:'Initializing',failureCode:null,updatedAtUtc:'2026-10-05T12:00:00Z'}
 beforeEach(()=>vi.resetAllMocks())
@@ -15,6 +15,13 @@ it('rejects foreign and malformed readiness instead of offering deployment',asyn
  await expect(planInfrastructure('target',intent,signal)).rejects.toThrow('scope')
  transport.post.mockResolvedValueOnce({data:{targetOrganizationId:'target',profile:'Host',canDeploy:true,requirements:[{name:'Host',state:'INVENTED',detail:'x'}]}})
  await expect(planInfrastructure('target',intent,signal)).rejects.toThrow('scope')
+})
+it('reads exact Target identity roles and rejects foreign or malformed classifications',async()=>{
+ const inventory={targetOrganizationId:'target',hasCollision:false,summary:'Separate identities.',items:[{kind:'CollectorConnection' as const,name:'Arty Compliance Collector',directoryTenantId:'tenant',applicationId:null,servicePrincipalObjectId:'principal',status:'Approved'}]}
+ transport.get.mockResolvedValueOnce({data:inventory});expect(await readInfrastructureIdentityInventory('target',signal)).toEqual(inventory)
+ expect(transport.get).toHaveBeenLastCalledWith('/api/organizations/target/artimation/infrastructure/identity-inventory',{signal})
+ transport.get.mockResolvedValueOnce({data:{...inventory,targetOrganizationId:'foreign'}});await expect(readInfrastructureIdentityInventory('target',signal)).rejects.toThrow('scope')
+ transport.get.mockResolvedValueOnce({data:{...inventory,items:[{...inventory.items[0],kind:'Invented'}]}});await expect(readInfrastructureIdentityInventory('target',signal)).rejects.toThrow('scope')
 })
 it('retains a bounded deployment timeout and request cancellation',async()=>{
  transport.post.mockResolvedValue({data:receipt});expect((await deployInfrastructure('target',intent,signal)).state).toBe('Initializing')

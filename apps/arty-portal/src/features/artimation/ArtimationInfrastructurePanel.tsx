@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Alert, Button, Card, CardContent, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Stack, Typography } from '@mui/material'
 import { useArtySession } from '../../auth/ArtySessionContext'
 import { artyPermissions as P, hasAllPermissions } from '../../auth/permissions'
-import { deployInfrastructure, latestInfrastructure, planInfrastructure, testInfrastructure, planRunnerRelease, updateRunnerRelease, type RunnerReleasePlan, type InfrastructureIntent, type InfrastructurePlan, type InfrastructureDeployment } from '../../services/api/artimationInfrastructure'
+import { deployInfrastructure, latestInfrastructure, planInfrastructure, readInfrastructureIdentityInventory, testInfrastructure, planRunnerRelease, updateRunnerRelease, type RunnerReleasePlan, type InfrastructureIntent, type InfrastructurePlan, type InfrastructureDeployment, type InfrastructureIdentityInventory } from '../../services/api/artimationInfrastructure'
 import { artimationSessionStamp, canAuthorArtimation } from './artimationWorkspaceModel'
 export default function ArtimationInfrastructurePanel({ onChanged }: { onChanged?: () => void }) {
   const session = useArtySession(); const stamp = artimationSessionStamp(session)
@@ -12,6 +12,7 @@ export default function ArtimationInfrastructurePanel({ onChanged }: { onChanged
 function Infrastructure({ target, permissions, onChanged }: { target: string; permissions: string[]; onChanged?: () => void }) {
   const [intent, setIntent] = useState<InfrastructureIntent>({ browser: true, powerShell: false, evidenceStorage: true })
   const [plan, setPlan] = useState<InfrastructurePlan | null>(null); const [deployment, setDeployment] = useState<InfrastructureDeployment | null>(null)
+  const [identities, setIdentities] = useState<InfrastructureIdentityInventory | null>(null); const [identityError, setIdentityError] = useState(false)
   const [releasePlan, setReleasePlan] = useState<RunnerReleasePlan | null>(null); const [releaseReview, setReleaseReview] = useState(false); const [releaseNeedsTest, setReleaseNeedsTest] = useState(false)
   const [busy, setBusy] = useState(''); const [error, setError] = useState(''); const [review, setReview] = useState(false)
   const active = useRef(true); const operation = useRef<AbortController | null>(null)
@@ -19,6 +20,7 @@ function Infrastructure({ target, permissions, onChanged }: { target: string; pe
     active.current = true
     const controller = new AbortController()
     void latestInfrastructure(target, controller.signal).then(data => { if (active.current && !controller.signal.aborted) setDeployment(data) }).catch(() => { if (active.current && !controller.signal.aborted) setError('The persisted deployment status is unavailable. Refresh readiness before deploying.') })
+    void readInfrastructureIdentityInventory(target, controller.signal).then(data => { if (active.current && !controller.signal.aborted) { setIdentities(data); setIdentityError(false) } }).catch(() => { if (active.current && !controller.signal.aborted) setIdentityError(true) })
     return () => { active.current = false; controller.abort(); operation.current?.abort() }
   }, [target])
   const canDeploy = hasAllPermissions(permissions, [P.deploymentManage, ...(intent.evidenceStorage ? [P.storageManage] : [])])
@@ -30,8 +32,8 @@ function Infrastructure({ target, permissions, onChanged }: { target: string; pe
   }
   const check = () => run('Checking readiness', async signal => {
     const result = await planInfrastructure(target, intent, signal)
-    const status = await latestInfrastructure(target, signal)
-    if (active.current && !signal.aborted) { setPlan(result); setDeployment(status) }
+    const [status, identityInventory] = await Promise.all([latestInfrastructure(target, signal), readInfrastructureIdentityInventory(target, signal)])
+    if (active.current && !signal.aborted) { setPlan(result); setDeployment(status); setIdentities(identityInventory); setIdentityError(false) }
   })
   const change = (key: keyof InfrastructureIntent, value: boolean) => { setIntent(previous => ({ ...previous, [key]: value })); setPlan(null); setReview(false) }
   const test = () => deployment && run('Testing configuration', async signal => {
@@ -57,6 +59,13 @@ function Infrastructure({ target, permissions, onChanged }: { target: string; pe
   return <Card variant="outlined" sx={{ '& .MuiButton-outlined:not(.Mui-disabled)': { color: theme => theme.palette.mode === 'dark' ? theme.palette.primary.light : theme.palette.primary.dark } }}><CardContent><Stack spacing={2}>
     <Typography variant="h6">Deploy Artimation infrastructure</Typography>
     <Typography color="text.secondary">Prepare the current organization for governed collection. The server derives its approved directory, identities, release packages and evidence namespace. Existing Microsoft collector connections remain unchanged.</Typography>
+    <Stack spacing={1}>
+      <Typography variant="subtitle1">Microsoft application roles</Typography>
+      {identityError && <Alert severity="warning">ARTY could not verify the saved Microsoft application roles. Check readiness again before deployment.</Alert>}
+      {identities && <Alert severity={identities.hasCollision ? 'error' : 'info'}><Typography>{identities.summary}</Typography>
+        {identities.items.map(item => <Typography key={item.kind + ':' + item.servicePrincipalObjectId} variant="body2">{item.name} · {item.kind === 'CollectorConnection' ? 'Microsoft collector Connection' : 'Artimation runner workload'} · {item.status}</Typography>)}
+      </Alert>}
+    </Stack>
     <Stack direction={{ xs: 'column', md: 'row' }} spacing={1}>
       <FormControlLabel control={<Checkbox checked={intent.browser} disabled={Boolean(busy)} onChange={event => change('browser', event.target.checked)} />} label="Browser Runner" />
       <FormControlLabel control={<Checkbox checked={intent.powerShell} disabled={Boolean(busy)} onChange={event => change('powerShell', event.target.checked)} />} label="PowerShell Runner" />

@@ -3,6 +3,13 @@ export type InfrastructureIntent = { browser: boolean; powerShell: boolean; evid
 export type InfrastructurePlan = { targetOrganizationId: string; profile: string; canDeploy: boolean; requirements: { name: string; state: 'READY' | 'BLOCKED' | 'ACTION REQUIRED'; detail: string }[] }
 export type InfrastructureDeployment = { targetOrganizationId: string; deploymentId: string; state: 'Requested' | 'Validating' | 'Provisioning' | 'Initializing' | 'Active' | 'Failed' | 'Cancelled'; failureCode: string | null; updatedAtUtc: string; requiresConfigurationVerification?: boolean }
 const root = (target: string) => `/api/organizations/${encodeURIComponent(target)}/artimation/infrastructure`
+export type InfrastructureIdentity = { kind: 'CollectorConnection' | 'RunnerWorkload'; name: string; directoryTenantId: string; applicationId: string | null; servicePrincipalObjectId: string; status: string }
+export type InfrastructureIdentityInventory = { targetOrganizationId: string; hasCollision: boolean; summary: string; items: InfrastructureIdentity[] }
+export async function readInfrastructureIdentityInventory(target: string, signal: AbortSignal) {
+  const { data } = await apiClient.get<InfrastructureIdentityInventory>(`${root(target)}/identity-inventory`, { signal })
+  if (data.targetOrganizationId !== target || typeof data.hasCollision !== 'boolean' || !data.summary || !Array.isArray(data.items) || data.items.some(item => !['CollectorConnection', 'RunnerWorkload'].includes(item.kind) || !item.name || !item.directoryTenantId || !item.servicePrincipalObjectId || !item.status)) throw new Error('Unexpected infrastructure identity scope.')
+  return data
+}
 function verifyDeployment(data: InfrastructureDeployment, target: string) {
   if (data.targetOrganizationId !== target || !data.deploymentId || !['Requested', 'Validating', 'Provisioning', 'Initializing', 'Active', 'Failed', 'Cancelled'].includes(data.state)) throw new Error('Unexpected infrastructure deployment scope.')
   return data

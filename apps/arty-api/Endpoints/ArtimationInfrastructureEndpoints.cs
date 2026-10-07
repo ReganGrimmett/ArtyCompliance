@@ -15,6 +15,9 @@ public static class ArtimationInfrastructureEndpoints
     public static void MapArtimationInfrastructureEndpoints(this WebApplication app)
     {
         var group=app.MapGroup("/api/organizations/{organizationId:guid}/artimation/infrastructure").EnforceTargetOrganizationBoundary();
+        group.MapGet("/identity-inventory",async(Guid organizationId,ArtimationInfrastructureDeploymentService service,CancellationToken ct)=>
+            await ArtimationRunnerOperationEndpoints.ExecuteAsync(async()=>Results.Ok(await service.ReadIdentityInventoryAsync(organizationId,ct))))
+            .RequirePermission(ArtyPermissions.Deployment.View).RequirePermission(ArtyPermissions.Artimation.Runner.Admin);
         group.MapPost("/plan",async(Guid organizationId,DeploymentIntent request,ArtimationInfrastructureDeploymentService service,CancellationToken ct)=>
             await ArtimationRunnerOperationEndpoints.ExecuteAsync(async()=>Results.Ok(await service.PlanAsync(organizationId,request.Command,ct))))
             .RequirePermission(ArtyPermissions.Deployment.View).RequirePermission(ArtyPermissions.Artimation.Runner.Admin);

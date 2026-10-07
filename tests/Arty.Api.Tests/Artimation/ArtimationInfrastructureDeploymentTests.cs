@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Arty.Api.Data;
 using Arty.Api.Data.Entities;
+using Arty.Api.Data.Identity.Entities;
 using Arty.Api.Endpoints;
 using Arty.Api.Services;
 using Arty.Api.Services.Artimation;
@@ -84,6 +85,20 @@ public sealed partial class ArtimationInfrastructureDeploymentTests
         f.Configuration["ArtimationRunnerAuthentication:Enabled"]="true";f.Configuration["ArtimationRunnerAuthentication:AuthorityProfileKey"]="existing-production";
         var plan=await f.Service.PlanAsync(f.Target,new(true,false,false),default);
         Assert.Contains(plan.Requirements,item=>item.Name=="Workload authentication profile" && item.State=="BLOCKED");Assert.False(plan.CanDeploy);Assert.False(Directory.Exists(f.StateDirectory));
+    }
+    [Fact]
+    public async Task Identity_inventory_classifies_collector_and_runner_and_blocks_shared_service_principal()
+    {
+        await using var f=new Fixture();var directory=Guid.NewGuid();var principal=Guid.NewGuid();var sourceId=Guid.NewGuid();var runnerId=Guid.NewGuid();
+        f.Db.ApplicationUserSyncSources.Add(new ApplicationUserSyncSource{Id=sourceId,TargetOrganizationId=f.Target,IdentityProviderId=Guid.NewGuid(),EnterpriseApplicationId=principal,CurrentVersionNumber=1,CreatedAtUtc=DateTime.UtcNow,UpdatedAtUtc=DateTime.UtcNow});
+        f.Db.ApplicationUserSyncSourceVersions.Add(new ApplicationUserSyncSourceVersion{SourceId=sourceId,TargetOrganizationId=f.Target,VersionNumber=1,IsEnabled=true,ConnectionId=Guid.NewGuid(),ConnectionVersionId=Guid.NewGuid(),ConnectionFingerprint=new string('a',64),DirectoryTenantId=directory,AuthorityIssuer="https://login.microsoftonline.com/"+directory.ToString("D")+"/v2.0",ServicePrincipalId=principal,ApplicationName="Arty Compliance Collector - Test",InitialRoleId=Guid.NewGuid(),InitialRoleName="Collector",RolePermissionsFingerprint=new string('b',64),RequestFingerprint=new string('c',64),Reason="Approved collector",AccessPath="DirectMember",CreatedAtUtc=DateTime.UtcNow});
+        f.Db.ArtimationRunnerRegistrations.Add(new ArtimationRunnerRegistration{Id=runnerId,RunnerInstanceId=Guid.NewGuid(),RunnerType="Web",ScopeType="Organization",ScopeOrganizationId=f.Target,ApplicationVersion="1.0",BuildSha256=new string('d',64),ProtocolVersion=1,IsEnabled=true});
+        f.Db.ArtimationRunnerWorkloadBindings.Add(new ArtimationRunnerWorkloadBinding{RunnerRegistrationId=runnerId,OrganizationIdentityProviderId=Guid.NewGuid(),AuthorityProfileKey="production",Issuer="https://login.microsoftonline.com/"+directory.ToString("D")+"/v2.0",TenantId=directory,ServicePrincipalObjectId=principal,ApplicationId=Guid.NewGuid(),IsEnabled=true});
+        await f.Db.SaveChangesAsync();
+        var inventory=await f.Service.ReadIdentityInventoryAsync(f.Target,default);
+        Assert.True(inventory.HasCollision);Assert.Equal(2,inventory.Items.Count);Assert.Contains(inventory.Items,item=>item.Kind=="CollectorConnection" && item.Name=="Arty Compliance Collector - Test");Assert.Contains(inventory.Items,item=>item.Kind=="RunnerWorkload" && item.Name=="Secure browser runner");
+        var plan=await f.Service.PlanAsync(f.Target,new(true,false,false),default);
+        Assert.Contains(plan.Requirements,item=>item.Name=="Identity separation" && item.State=="BLOCKED");Assert.False(plan.CanDeploy);
     }
     [Theory]
     [InlineData("unstarted",true)][InlineData("missing",false)][InlineData("empty",false)][InlineData("changed",false)]

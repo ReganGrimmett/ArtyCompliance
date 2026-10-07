@@ -50,6 +50,10 @@ public sealed record ArtimationInfrastructurePlan(Guid TargetOrganizationId, str
     IReadOnlyList<ArtimationInfrastructureRequirement> Requirements);
 public sealed record ArtimationInfrastructureDeployment(Guid TargetOrganizationId, Guid DeploymentId, string State,
     string? FailureCode, DateTime UpdatedAtUtc, bool RequiresConfigurationVerification = false);
+public sealed record ArtimationInfrastructureIdentity(string Kind, string Name, Guid DirectoryTenantId,
+    Guid? ApplicationId, Guid ServicePrincipalObjectId, string Status);
+public sealed record ArtimationInfrastructureIdentityInventory(Guid TargetOrganizationId, bool HasCollision,
+    string Summary, IReadOnlyList<ArtimationInfrastructureIdentity> Items);
 
 /// <summary>One bounded development-host profile. Deployment uses canonical enrollment/storage and TenantDeployment history.</summary>
 public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbContext control, TenantDbContextResolver tenants,
@@ -79,6 +83,8 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
         requirements.Add(new("Organization identity", directory ? "READY" : "BLOCKED", directory ? "Existing Commercial Entra organization mapping" : "A unique approved Commercial Entra mapping is required."));
         if (intent.Browser || intent.PowerShell)
         {
+            var identityInventory = await IdentityInventoryCoreAsync(target, ct);
+            requirements.Add(new("Identity separation", identityInventory.HasCollision ? "BLOCKED" : "READY", identityInventory.Summary));
             var compatible=!authentication.Enabled || directory && authentication.AuthorityProfileKey=="arty-development" && authentication.TrustedIssuers.SequenceEqual(new[]{providers[0].Issuer});
             requirements.Add(new("Workload authentication profile",compatible?"READY":"BLOCKED",compatible?"Dedicated ARTY development runner authentication profile":"Existing runner authentication is incompatible; changing it requires an approved migration."));
             var files = intent.Browser ? new[] { "Web" } : Array.Empty<string>();
@@ -165,6 +171,43 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
         var request = await db.TenantDeploymentRequests.AsNoTracking().SingleOrDefaultAsync(value => value.Id == id && value.TargetOrganizationId == target && value.DeploymentKey.StartsWith("artimation.infrastructure."), ct) ?? throw Failure(404,"not_found");
         return Map(request);
     }
+    public async Task<ArtimationInfrastructureIdentityInventory> ReadIdentityInventoryAsync(Guid target, CancellationToken ct)
+    {
+        await RequireAsync(target, new(false, false, false), false, ct);
+        return await IdentityInventoryCoreAsync(target, ct);
+    }
+    private async Task<ArtimationInfrastructureIdentityInventory> IdentityInventoryCoreAsync(Guid target, CancellationToken ct)
+    {
+        var collectors = await (
+            from source in control.ApplicationUserSyncSources.AsNoTracking()
+            join version in control.ApplicationUserSyncSourceVersions.AsNoTracking()
+                on new { SourceId = source.Id, VersionNumber = source.CurrentVersionNumber }
+                equals new { SourceId = version.SourceId, VersionNumber = version.VersionNumber }
+            where source.TargetOrganizationId == target && version.TargetOrganizationId == target && version.IsEnabled
+            select new ArtimationInfrastructureIdentity("CollectorConnection", version.ApplicationName,
+                version.DirectoryTenantId, null, version.ServicePrincipalId, "Approved")).ToArrayAsync(ct);
+        var runners = await (
+            from binding in control.ArtimationRunnerWorkloadBindings.AsNoTracking()
+            join runner in control.ArtimationRunnerRegistrations.AsNoTracking()
+                on binding.RunnerRegistrationId equals runner.Id
+            where runner.ScopeType == "Organization" && runner.ScopeOrganizationId == target &&
+                binding.IsEnabled && binding.DisabledAtUtc == null
+            select new ArtimationInfrastructureIdentity("RunnerWorkload",
+                runner.RunnerType == ArtimationRunnerTypes.Web ? "Secure browser runner" : "Managed script runner",
+                binding.TenantId, binding.ApplicationId, binding.ServicePrincipalObjectId,
+                runner.IsEnabled ? "Active" : "Disabled")).ToArrayAsync(ct);
+        var collectorPrincipals = collectors.Select(value => value.ServicePrincipalObjectId).ToHashSet();
+        var hasCollision = runners.Any(value => collectorPrincipals.Contains(value.ServicePrincipalObjectId));
+        var summary = hasCollision
+            ? "A Microsoft collector service principal is also assigned as an Artimation runner workload. Review and separate the identities before deployment."
+            : collectors.Length == 0 && runners.Length == 0
+                ? "No approved collector or runner workload identities are recorded for this organization."
+                : "Microsoft collector Connections and Artimation runner workloads use separate recorded identities.";
+        return new(target, hasCollision, summary, collectors.Concat(runners)
+            .OrderBy(value => value.Kind, StringComparer.Ordinal)
+            .ThenBy(value => value.Name, StringComparer.OrdinalIgnoreCase).ToArray());
+    }
+
     private async Task ProvisionStorageAsync(Guid target, ActiveSecurityContext current, TenantDbContext db, CancellationToken ct)
     {
         PrivateDirectory(managed.Value.RootDirectory);
