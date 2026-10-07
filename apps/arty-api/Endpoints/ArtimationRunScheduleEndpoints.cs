@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json.Serialization;
 using Arty.Api.Authorization;
 using Arty.Api.Data.Tenant;
@@ -117,7 +119,7 @@ public static class ArtimationRunScheduleEndpoints
                 ArtimationRunScheduleAuthority.Require(current, organizationId, request.Draft?.Selection?.AssessmentId, "Create");
                 await using var db = await resolver.CreateAsync(organizationId, token);
                 var draft = await ToDraftAsync(db, organizationId, request.Draft, token);
-                var state = await service.CreateAsync(db, organizationId, new(request.Key, draft), current, token);
+                var state = await service.CreateAsync(db, organizationId, new(ResolveCreateKey(request, draft), draft), current, token);
                 await WriteAuditAsync(audit, current, state, "Created", ArtyPermissions.Artimation.Schedule.Manage, token);
                 return Results.Ok(state);
             })).RequirePermission(ArtyPermissions.Artimation.Schedule.Manage);
@@ -190,14 +192,34 @@ public static class ArtimationRunScheduleEndpoints
                 !selection.ConnectionVersionId.HasValue || selection.ConnectionVersionId == Guid.Empty) throw InvalidRequest();
             connectionId = selection.ConnectionId.Value; connectionVersionId = selection.ConnectionVersionId.Value;
         }
+        var artifactContext = selection.ArtifactId.HasValue;
         var resolvedSelection = new ArtimationRunScheduleSelection(selection.ArtifactDefinitionId,
             selection.ArtifactDefinitionVersionId, connectionId,
-            connectionVersionId, selection.AssessmentId, selection.MaxAttempts, selection.RetryBaseDelaySeconds,
-            selection.TimeoutSeconds, selection.InitialVariablesJson, selection.SchedulingLimits?.ToLimits())
+            connectionVersionId, selection.AssessmentId, artifactContext ? null : selection.MaxAttempts,
+            artifactContext ? null : selection.RetryBaseDelaySeconds, artifactContext ? null : selection.TimeoutSeconds,
+            artifactContext ? "{}" : selection.InitialVariablesJson,
+            artifactContext ? null : selection.SchedulingLimits?.ToLimits())
         { SelectionArtifactId = selection.ArtifactId, SelectionConfigurationToken = configurationToken };
+        var resolvedRecurrence = artifactContext
+            ? new ArtimationRunRecurrence(recurrence.AnchorUtc, recurrence.TimeZoneId, recurrence.RecurrenceRule,
+                recurrence.EndsAtUtc)
+            : new ArtimationRunRecurrence(recurrence.AnchorUtc, recurrence.TimeZoneId, recurrence.RecurrenceRule,
+                recurrence.EndsAtUtc, recurrence.MisfirePolicy, recurrence.MaximumCatchUpOccurrences,
+                recurrence.OverlapPolicy, recurrence.MaximumConcurrentRuns, recurrence.MisfireGraceSeconds);
         return new(draft.Name, resolvedSelection,
-            new(recurrence.AnchorUtc, recurrence.TimeZoneId, recurrence.RecurrenceRule, recurrence.EndsAtUtc,
-                recurrence.MisfirePolicy, recurrence.MaximumCatchUpOccurrences, recurrence.OverlapPolicy, recurrence.MaximumConcurrentRuns, recurrence.MisfireGraceSeconds));
+            resolvedRecurrence);
+    }
+    internal static string ResolveCreateKey(CreateScheduleRequest request, ArtimationRunScheduleDraft draft)
+    {
+        if (!draft.Selection.SelectionArtifactId.HasValue) return request.Key;
+        if (!string.IsNullOrWhiteSpace(request.Key)) throw InvalidRequest();
+        var artifactId = draft.Selection.SelectionArtifactId.Value;
+        var keyMaterial = string.Join('\n', draft.Name.Trim().ToUpperInvariant(),
+            draft.Selection.AssessmentId?.ToString("N") ?? string.Empty,
+            draft.Recurrence.AnchorUtc.ToString("O"), draft.Recurrence.TimeZoneId,
+            draft.Recurrence.RecurrenceRule ?? string.Empty, draft.Recurrence.EndsAtUtc?.ToString("O") ?? string.Empty);
+        var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(keyMaterial)))[..16].ToLowerInvariant();
+        return $"artifact.{artifactId:N}.{digest}";
     }
     private static ArtimationRunScheduleException InvalidRequest() => new(400, "artimation.schedule.request.invalid",
         "The exact schedule selections or bounded policy inputs are invalid.");

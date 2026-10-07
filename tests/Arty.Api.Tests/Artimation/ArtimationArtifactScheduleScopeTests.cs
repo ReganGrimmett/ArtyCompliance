@@ -34,8 +34,11 @@ public sealed class ArtimationArtifactScheduleScopeTests
     private static ArtimationRunScheduleEndpoints.ScheduleDraftRequest ArtifactDraft(
         ArtimationRunScheduleManagementFixture f, Guid artifactId, Guid? connectionId = null, Guid? connectionVersionId = null) => new(
         "Simple Artifact Schedule", new(f.Manual.Artifact.ArtifactDefinitionId, f.Manual.Artifact.VersionId,
-            connectionId, connectionVersionId, artifactId),
-        new(new DateTime(2026, 10, 5, 12, 0, 0, DateTimeKind.Utc), "UTC", "FREQ=DAILY"));
+            connectionId, connectionVersionId, artifactId, MaxAttempts: 9, RetryBaseDelaySeconds: 99,
+            TimeoutSeconds: 999, InitialVariablesJson: "{\"untrusted\":true}"),
+        new(new DateTime(2026, 10, 5, 12, 0, 0, DateTimeKind.Utc), "UTC", "FREQ=DAILY",
+            MisfirePolicy: "CatchUpBounded", MaximumCatchUpOccurrences: 3, OverlapPolicy: "AllowBounded",
+            MaximumConcurrentRuns: 2, MisfireGraceSeconds: 9));
 
     [Fact]
     public async Task Artifact_schedule_resolves_saved_compatible_Connection_without_browser_authority_ids()
@@ -47,6 +50,28 @@ public sealed class ArtimationArtifactScheduleScopeTests
         Assert.Equal(f.Manual.Connection.ConnectionVersionId, draft.Selection.ConnectionVersionId);
         Assert.Equal(seeded.Artifact.Id, draft.Selection.SelectionArtifactId);
         Assert.Equal(seeded.Configuration.ConcurrencyToken, draft.Selection.SelectionConfigurationToken);
+        Assert.Equal("{}", draft.Selection.InitialVariablesJson);
+        Assert.Null(draft.Selection.MaxAttempts);
+        Assert.Equal("CoalesceLatest", draft.Recurrence.MisfirePolicy);
+        Assert.Equal(1, draft.Recurrence.MaximumCatchUpOccurrences);
+        Assert.Equal("SkipWhileActive", draft.Recurrence.OverlapPolicy);
+        Assert.Equal(1, draft.Recurrence.MaximumConcurrentRuns);
+        Assert.Equal(300, draft.Recurrence.MisfireGraceSeconds);
+    }
+
+    [Fact]
+    public async Task Artifact_schedule_generates_a_stable_internal_key_and_rejects_browser_key_authority()
+    {
+        await using var f = await ArtimationRunScheduleManagementFixture.CreateAsync();
+        var seeded = await SeedConfiguredOriginAsync(f);
+        var draft = await ArtimationRunScheduleEndpoints.ToDraftAsync(f.Db, f.Target, ArtifactDraft(f, seeded.Artifact.Id));
+        var request = new ArtimationRunScheduleEndpoints.CreateScheduleRequest(string.Empty, ArtifactDraft(f, seeded.Artifact.Id));
+        var first = ArtimationRunScheduleEndpoints.ResolveCreateKey(request, draft);
+        Assert.Equal(first, ArtimationRunScheduleEndpoints.ResolveCreateKey(request, draft));
+        Assert.StartsWith($"artifact.{seeded.Artifact.Id:N}.", first);
+        var injected = request with { Key = "browser.selected.key" };
+        var exception = Assert.Throws<ArtimationRunScheduleException>(() => ArtimationRunScheduleEndpoints.ResolveCreateKey(injected, draft));
+        Assert.Equal("artimation.schedule.request.invalid", exception.Code);
     }
 
     [Fact]
