@@ -182,12 +182,16 @@ public sealed partial class ArtimationRunScheduleService(IArtimationConnectionEx
         if (recipe.ServiceType != state.Descriptor.ServiceType || !recipe.SupportedCloudEnvironments.Contains(state.Draft.CloudEnvironment, StringComparer.Ordinal) ||
             recipe.DestinationHosts.Any(host => !state.Draft.ApprovedHosts.Contains(host, StringComparer.OrdinalIgnoreCase)))
             throw Conflict("artimation.schedule.connection_mismatch", "The pinned Connection does not authorize this Recipe's service, cloud and destinations.");
+        await RequireArtifactSelectionAsync(db, schedule.TargetOrganizationId, draft.Selection, artifact, recipe,
+            state.Descriptor.ConnectionId, state.Descriptor.ConnectionVersionId, cancellationToken);
         var plan = ArtimationWorkflowCompiler.ValidateCompiledPlan(recipe.ExecutablePlanJson!, recipe.ExecutablePlanFingerprint!, recipe.RunnerType, recipe.ServiceType);
         ArtimationRunScheduleAuthority.Require(current, schedule.TargetOrganizationId, draft.Selection.AssessmentId,
             operation, ArtimationRunAdmissionService.PlanRequiresGovernedScript(plan));
         await ArtimationRunAdmissionService.RequireScheduleAssessmentAsync(db, draft.Selection.AssessmentId, artifact, recipe, cancellationToken);
-        await ArtifactArtimationOriginAuthority.RequireAsync(db, schedule.TargetOrganizationId, artifact.ArtifactDefinitionId,
+        var originArtifactId = await ArtifactArtimationOriginAuthority.RequireAsync(db, schedule.TargetOrganizationId, artifact.ArtifactDefinitionId,
             draft.Selection.AssessmentId, cancellationToken, fence: db.Database.IsRelational());
+        if (draft.Selection.SelectionArtifactId.HasValue && originArtifactId != draft.Selection.SelectionArtifactId)
+            throw ArtifactConfigurationChanged();
         ArtimationJobPolicy policy;
         try { policy = ArtimationOrchestrationRules.NormalizePolicy(recipe.RunnerType, draft.Selection.MaxAttempts,
             draft.Selection.RetryBaseDelaySeconds, draft.Selection.TimeoutSeconds); }
@@ -215,6 +219,34 @@ public sealed partial class ArtimationRunScheduleService(IArtimationConnectionEx
             AccessPath = storedActor.AccessPath, Designation = storedActor.Designation, AccessGrantId = storedActor.AccessGrantId, CreatedAtUtc = now
         };
         version.Fingerprint = ArtimationRunScheduleFingerprint.Compute(version); return version;
+    }
+
+    private static async Task RequireArtifactSelectionAsync(TenantDbContext db, Guid target,
+        ArtimationRunScheduleSelection selection, ArtifactDefinitionVersion publication,
+        PublishedArtimationRecipeDescriptor recipe, Guid connectionId, Guid connectionVersionId, CancellationToken token)
+    {
+        if (!selection.SelectionArtifactId.HasValue) return;
+        if (!selection.SelectionConfigurationToken.HasValue) throw ArtifactConfigurationChanged();
+        var artifactId = selection.SelectionArtifactId.Value;
+        if (db.Database.IsNpgsql())
+        {
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT 1 FROM organization_artifact_configurations WHERE \"ArtifactId\" = {artifactId} FOR SHARE", token);
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT 1 FROM artifacts WHERE \"Id\" = {artifactId} FOR SHARE", token);
+        }
+        var artifact = await db.Artifacts.AsNoTracking().SingleOrDefaultAsync(value => value.Id == artifactId &&
+            value.OwnerOrganizationId == target && value.OwnershipKind == "Organization" && !value.IsArchived && !value.IsDeleted &&
+            value.CollectionMethod == "Automatic" && value.PublicationState != "PendingApproval", token);
+        var configuration = artifact is null ? null : await db.OrganizationArtifactConfigurations.AsNoTracking().SingleOrDefaultAsync(value =>
+            value.ArtifactId == artifactId && value.TargetOrganizationId == target, token);
+        if (artifact is null || configuration is null || configuration.ConcurrencyToken != selection.SelectionConfigurationToken ||
+            artifact.ArtifactDefinitionId != publication.ArtifactDefinitionId || artifact.ArtifactDefinitionVersionId != publication.Id ||
+            configuration.ArtimationDefinitionId != recipe.ArtimationDefinitionId || configuration.ArtimationVersionId != recipe.ArtimationVersionId)
+            throw ArtifactConfigurationChanged();
+        var resolved = await ArtifactExecutionConnectionResolver.ResolveAsync(db, target, configuration.IntegrationConnectionId,
+            recipe.ServiceType, recipe.SupportedCloudEnvironments, recipe.DestinationHosts, token, exactHosts: false);
+        if (resolved.ConnectionId != connectionId || resolved.VersionId != connectionVersionId) throw ArtifactConfigurationChanged();
     }
 
     private Task<ArtimationConnectionAuthorityLease> AcquireConnectionAsync(TenantDbContext db, Guid target,
@@ -287,5 +319,8 @@ public sealed partial class ArtimationRunScheduleService(IArtimationConnectionEx
     }
     private static ArtimationRunScheduleException InvalidRequest() => new(400, "artimation.schedule.request.invalid", "The exact schedule selections or bounded policy inputs are invalid.");
     private static ArtimationRunScheduleException InvalidPersisted() => new(409, "artimation.schedule.immutable_policy_invalid", "The stored schedule publication does not match its immutable policy seal.");
+    private static ArtimationRunScheduleException ArtifactConfigurationChanged() => new(409,
+        "artimation.schedule.artifact_configuration_changed",
+        "The Artifact's saved automation settings changed. Reload Schedule settings before retrying.");
     private static ArtimationRunScheduleException Conflict(string code, string message) => new(409, code, message);
 }

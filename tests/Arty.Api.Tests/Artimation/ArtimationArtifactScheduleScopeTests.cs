@@ -1,11 +1,69 @@
 using Arty.Api.Data.Tenant.Artimation;
 using Arty.Api.Data.Tenant.Entities;
+using Arty.Api.Endpoints;
 using Arty.Application.Artimation;
 using Arty.Application.Security;
 using Microsoft.EntityFrameworkCore;
 namespace Arty.Api.Tests.Artimation;
 public sealed class ArtimationArtifactScheduleScopeTests
 {
+    private static async Task<(Artifact Artifact, OrganizationArtifactConfiguration Configuration)> SeedConfiguredOriginAsync(
+        ArtimationRunScheduleManagementFixture f)
+    {
+        var artifact = new Artifact
+        {
+            OwnerOrganizationId = f.Target, Name = "Configured schedule origin", CollectionMethod = "Automatic",
+            ArtifactDefinitionId = f.Manual.Artifact.ArtifactDefinitionId,
+            ArtifactDefinitionVersionId = f.Manual.Artifact.VersionId
+        };
+        var configuration = new OrganizationArtifactConfiguration
+        {
+            ArtifactId = artifact.Id, TargetOrganizationId = f.Target, CreatedByUserId = f.Current.UserId,
+            ActorOrganizationId = f.Target, AccessPath = "DirectMember",
+            ArtimationDefinitionId = f.Manual.Recipe.ArtimationDefinitionId,
+            ArtimationVersionId = f.Manual.Recipe.ArtimationVersionId,
+            IntegrationConnectionId = f.Manual.Connection.ConnectionId
+        };
+        f.Db.AddRange(artifact, configuration, new ArtifactArtimationOrigin
+        {
+            ArtifactId = artifact.Id, ArtifactDefinitionId = f.Manual.Artifact.ArtifactDefinitionId,
+            TargetOrganizationId = f.Target, ActorOrganizationId = f.Target, CreatedByUserId = f.Current.UserId
+        });
+        await f.Db.SaveChangesAsync(); return (artifact, configuration);
+    }
+    private static ArtimationRunScheduleEndpoints.ScheduleDraftRequest ArtifactDraft(
+        ArtimationRunScheduleManagementFixture f, Guid artifactId, Guid? connectionId = null, Guid? connectionVersionId = null) => new(
+        "Simple Artifact Schedule", new(f.Manual.Artifact.ArtifactDefinitionId, f.Manual.Artifact.VersionId,
+            connectionId, connectionVersionId, artifactId),
+        new(new DateTime(2026, 10, 5, 12, 0, 0, DateTimeKind.Utc), "UTC", "FREQ=DAILY"));
+
+    [Fact]
+    public async Task Artifact_schedule_resolves_saved_compatible_Connection_without_browser_authority_ids()
+    {
+        await using var f = await ArtimationRunScheduleManagementFixture.CreateAsync();
+        var seeded = await SeedConfiguredOriginAsync(f);
+        var draft = await ArtimationRunScheduleEndpoints.ToDraftAsync(f.Db, f.Target, ArtifactDraft(f, seeded.Artifact.Id));
+        Assert.Equal(f.Manual.Connection.ConnectionId, draft.Selection.ConnectionId);
+        Assert.Equal(f.Manual.Connection.ConnectionVersionId, draft.Selection.ConnectionVersionId);
+        Assert.Equal(seeded.Artifact.Id, draft.Selection.SelectionArtifactId);
+        Assert.Equal(seeded.Configuration.ConcurrencyToken, draft.Selection.SelectionConfigurationToken);
+    }
+
+    [Fact]
+    public async Task Artifact_schedule_rejects_browser_supplied_Connection_and_changed_saved_configuration()
+    {
+        await using var f = await ArtimationRunScheduleManagementFixture.CreateAsync();
+        var seeded = await SeedConfiguredOriginAsync(f);
+        var injected = await Assert.ThrowsAsync<ArtimationRunScheduleException>(() => ArtimationRunScheduleEndpoints.ToDraftAsync(
+            f.Db, f.Target, ArtifactDraft(f, seeded.Artifact.Id, f.Manual.Connection.ConnectionId, f.Manual.Connection.ConnectionVersionId)));
+        Assert.Equal("artimation.schedule.request.invalid", injected.Code);
+        var draft = await ArtimationRunScheduleEndpoints.ToDraftAsync(f.Db, f.Target, ArtifactDraft(f, seeded.Artifact.Id));
+        seeded.Configuration.ConcurrencyToken = Guid.NewGuid(); await f.Db.SaveChangesAsync();
+        var changed = await Assert.ThrowsAsync<ArtimationRunScheduleException>(() => f.CreateScheduleAsync("changed-artifact-schedule", draft));
+        Assert.Equal("artimation.schedule.artifact_configuration_changed", changed.Code);
+        Assert.Empty(await f.Db.ArtimationRunSchedules.ToArrayAsync());
+    }
+
     private static async Task<Artifact> SeedOriginAsync(ArtimationRunScheduleManagementFixture f)
     {
         var artifact = new Artifact { OwnerOrganizationId = f.Target, Name = "Schedule origin", CollectionMethod = "Automatic" };

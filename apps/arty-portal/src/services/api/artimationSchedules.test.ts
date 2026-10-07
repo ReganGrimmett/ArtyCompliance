@@ -3,7 +3,7 @@ import { apiClient } from './client'
 import { changeSchedule, previewSchedule, readSchedule, readSchedules, readScheduleCapabilities, readScheduleHistory, saveSchedule, type Schedule, type ScheduleDraft } from './artimationSchedules'
 const recurrence = { anchorUtc: '2026-10-05T00:00:00Z', timeZoneId: 'UTC', recurrenceRule: null, endsAtUtc: null, misfirePolicy: 'CoalesceLatest', maximumCatchUpOccurrences: 1, overlapPolicy: 'SkipWhileActive', maximumConcurrentRuns: 1, misfireGraceSeconds: 300 }
 const current = { id: 'id', targetOrganizationId: 'target', concurrencyToken: 'token', version: { scheduleId: 'id' } } as Schedule
-const draft: ScheduleDraft = { name: 'Schedule', selection: { artifactDefinitionId: 'artifact', artifactDefinitionVersionId: 'av', connectionId: 'connection', connectionVersionId: 'cv', assessmentId: null, initialVariablesJson: '{}' }, recurrence }
+const draft: ScheduleDraft = { name: 'Schedule', selection: { artifactDefinitionId: 'artifact', artifactDefinitionVersionId: 'av', connectionId: 'connection', connectionVersionId: 'cv', artifactId: null, assessmentId: null, initialVariablesJson: '{}' }, recurrence }
 afterEach(() => vi.restoreAllMocks())
 it('rejects foreign Target Schedule data and capabilities', async () => {
   const get = vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { ...current, targetOrganizationId: 'foreign' } })

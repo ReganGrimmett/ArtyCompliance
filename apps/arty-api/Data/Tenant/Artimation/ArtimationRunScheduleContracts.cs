@@ -7,7 +7,14 @@ namespace Arty.Api.Data.Tenant.Artimation;
 public sealed record ArtimationRunScheduleSelection(Guid ArtifactDefinitionId, Guid ArtifactDefinitionVersionId,
     Guid ConnectionId, Guid ConnectionVersionId, Guid? AssessmentId = null,
     int? MaxAttempts = null, int? RetryBaseDelaySeconds = null, int? TimeoutSeconds = null,
-    string InitialVariablesJson = "{}", ArtimationSchedulingLimits? SchedulingLimits = null);
+    string InitialVariablesJson = "{}", ArtimationSchedulingLimits? SchedulingLimits = null)
+{
+    // Transient browser-input provenance. These values are never persisted as
+    // execution authority; the service revalidates the current Artifact and
+    // saved administrator configuration under its owned transaction.
+    public Guid? SelectionArtifactId { get; init; }
+    public Guid? SelectionConfigurationToken { get; init; }
+}
 public sealed record ArtimationRunScheduleDraft(string Name, ArtimationRunScheduleSelection Selection, ArtimationRunRecurrence Recurrence);
 public sealed record CreateArtimationRunScheduleCommand(string Key, ArtimationRunScheduleDraft Draft);
 public sealed record PublishArtimationRunScheduleVersionCommand(Guid ScheduleId, Guid ExpectedConcurrencyToken, ArtimationRunScheduleDraft Draft);

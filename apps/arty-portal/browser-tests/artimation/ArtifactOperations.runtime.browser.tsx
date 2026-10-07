@@ -68,14 +68,12 @@ it('reads exact server-scoped Artifact Schedules and opens their immutable histo
 it('creates a Schedule with the exact pinned automation and returns to its contextual persisted detail', async () => {
   await render('schedules'); await act(async () => userEvent.click(page.getByRole('button', { name: 'Configure Artifact Schedule' })))
   await expect.element(page.getByText('Artifact automation: Exact Artifact automation · Version 1')).toBeVisible()
+  await expect.element(page.getByText(/saved approved Connection automatically/)).toBeVisible()
+  expect(document.body.textContent).not.toContain('Schedule Connection')
+  expect(document.body.textContent).not.toContain('Schedule Connection version')
   expect(document.body.textContent).not.toContain('Return to Schedule inventory')
   await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'Schedule key' }), 'new.artifact'))
   await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'Schedule name' }), 'New Artifact Schedule'))
-  for (const [label, option] of [['Schedule Connection', /Approved reusable Connection/], ['Schedule Connection version', /Version 1/]] as const) {
-    await act(async () => userEvent.click(page.getByRole('combobox', { name: label, exact: true })))
-    await act(async () => userEvent.click(page.getByRole('option', { name: option })))
-    await act(async () => new Promise(done => setTimeout(done, 400)))
-  }
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Preview Schedule', exact: true })))
   await expect.element(page.getByText(/Server recurrence preview/)).toBeVisible()
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Create validated Schedule' })))
@@ -83,7 +81,7 @@ it('creates a Schedule with the exact pinned automation and returns to its conte
   await expect.element(page.getByRole('heading', { name: 'New Artifact Schedule · Active' })).toBeVisible()
   expect(document.querySelector('[data-testid="context-location"]')?.textContent).toBe('/artifacts/origin-artifact')
   expect(transport.get.mock.calls.some(([url]) => String(url).endsWith('/automations'))).toBe(false)
-  expect(transport.post.mock.calls.find(([url]) => String(url).endsWith('/schedules'))?.[1].draft.selection).toMatchObject({ artifactDefinitionId: 'definition-id', artifactDefinitionVersionId: 'definition-version', connectionId: 'connection-id', connectionVersionId: 'connection-version' })
+  expect(transport.post.mock.calls.find(([url]) => String(url).endsWith('/schedules'))?.[1].draft.selection).toMatchObject({ artifactDefinitionId: 'definition-id', artifactDefinitionVersionId: 'definition-version', artifactId: 'origin-artifact', connectionId: null, connectionVersionId: null })
 })
 it('pauses the actual scoped Schedule with its exact server token and refreshes contextual state', async () => {
   await render('schedules'); await act(async () => userEvent.click(page.getByRole('button', { name: 'Open Artifact Schedule' })))
