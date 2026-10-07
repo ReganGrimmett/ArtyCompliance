@@ -69,7 +69,7 @@ Keep updates concise and factual.
 
 ## Current Step 241 Buildout Reconciliation — 7 October 2026
 
-The latest functional branch checkpoint is 7937282 and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling and one-click global collection workflows are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
+The latest functional branch checkpoint is 170d778 and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection and human-readable Artifact validation/review workflows are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
 
 The validated roadmap now includes shared Artifact/Assessment catalog scope, server-controlled collection defaults, isolated Test Run downloads, human-readable semantic authoring, full Microsoft portal-content screenshot capture, administrator-controlled evidence hold, unrestricted Web Runner networking, two warm Browser slots plus one PowerShell slot, fleet-wide reviewed releases, authenticated session destruction, automatic local runner recovery and one real official Released Artifact evidence version. Those capabilities must not be reopened without an actual regression.
 
@@ -140,6 +140,16 @@ The global Runs workspace now starts collection by choosing a configured Artifac
 Validation: global Runs Chromium passed 10/10 and the shared Artifact collection Chromium suite passed 5/5, including accessibility and admission receipt checks; targeted ESLint, the production portal build and diff checks passed. No API, entity model or migration changed. No interactive Microsoft authentication was used.
 
 Exact next unfinished objective: continue the no-authentication J/K/L running-portal reconciliation against the approved Artifact-first GUI contract, focusing on the next visible authoring, review, operational or responsive gap that can be proven locally. Defer only genuinely interactive Microsoft acceptance; do not begin Step 242.
+
+## Latest Step 241M Human-Readable Artifact Validation and Review Batch — 7 October 2026
+
+Step 241J/K/L reconciliation — human-readable Artifact workflow validation, test status and activation review — VALIDATED AND PUSHED. Functional commit: 170d778, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+The Artifact Automation wizard now presents workflow-test scope by numbered plain-language actions instead of graph identifiers and node types. Artifact-context queued, active, failed and completed test states translate saved semantic actions into user-readable labels and withhold runner codes, action versions and receipt fingerprints; the advanced global administrator view retains its technical diagnostics. Schedule receipts translate recurrence rules, and validation, review and activation surfaces explain ARTY-managed execution, saved administrator-approved access, evidence-release policy and publication in normal product language. Shared display-label helpers keep Builder, test and review terminology aligned without changing immutable graph identities or server authority.
+
+Validation: focused ESLint passed; the Artifact wizard, Recipe test-control and Artifact-context Chromium specifications passed 33/33, including accessibility, stale-organization denial, responsive behavior, friendly test scope/status and preserved advanced diagnostics; TypeScript compilation and the production Vite build passed. No API, entity model or migration changed. No interactive Microsoft authentication was used.
+
+Exact next unfinished objective: continue the no-authentication J/K/L Artifact-first GUI reconciliation by removing remaining technical setup fields from normal Details/Scope authoring and replacing them with server-backed administrator defaults or plain-language choices. Then close populated operational/responsive gaps before returning to the remaining Step 241M deployed and final validation gates. Do not begin Step 242.
 
 ## Current Reconciliation — 5 October 2026
 
