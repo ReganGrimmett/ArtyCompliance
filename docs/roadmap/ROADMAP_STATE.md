@@ -69,7 +69,7 @@ Keep updates concise and factual.
 
 ## Current Step 241 Buildout Reconciliation — 7 October 2026
 
-The latest functional branch checkpoint is 9db4eae and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection and human-readable Artifact details/validation/review workflows are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
+The latest functional branch checkpoint is 2a737f2 and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection and human-readable Artifact authoring, validation, review and run-operation workflows are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
 
 The validated roadmap now includes shared Artifact/Assessment catalog scope, server-controlled collection defaults, isolated Test Run downloads, human-readable semantic authoring, full Microsoft portal-content screenshot capture, administrator-controlled evidence hold, unrestricted Web Runner networking, two warm Browser slots plus one PowerShell slot, fleet-wide reviewed releases, authenticated session destruction, automatic local runner recovery and one real official Released Artifact evidence version. Those capabilities must not be reopened without an actual regression.
 
@@ -160,6 +160,16 @@ The Artifact Automation Details step no longer exposes editable service keys, cl
 Validation: focused ESLint passed; Artifact wizard and canonical Artifact-context Chromium specifications passed 20/20, including hidden technical values, preserved server-governed draft values, accessibility and responsive behavior; TypeScript compilation and the production Vite build passed. No API, entity model or migration changed. No interactive Microsoft authentication was used.
 
 Exact next unfinished objective: continue the no-authentication J/K/L reconciliation on populated operational surfaces, starting with global Runs and Run Detail terminology, status hierarchy, user actions and Artifact return paths. Preserve full technical provenance for authorized audit views while simplifying normal operations. Do not begin Step 242.
+
+## Latest Step 241M Human-Readable Run Operations Batch — 7 October 2026
+
+Step 241L/J reconciliation — populated Runs, Run Detail and workflow progress — VALIDATED AND PUSHED. Functional commit: 2a737f2, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+Runs now use plain-language status and collection-method filters, Artifact-first titles, readable cloud and attempt summaries, workflow-step progress and permission-safe fallbacks instead of raw IDs. Run Detail keeps Retry, Re-run, Cancel, live refresh, stale-state protection and exact continuation semantics while explaining outcomes and confirmation actions in normal product language. Exact execution, correlation, binding, Target and timeout values are collapsed under permission-controlled Technical details. Workflow progress hides node, runner, build, lease and failure-code internals from ordinary viewers while preserving them, immutable Actor/Target provenance and transitions for authorized audit users.
+
+Validation: focused ESLint passed; populated Runs, live Run Detail, workflow-progress and Artifact-origin evidence Chromium specifications passed 36/36 after narrow assertion repairs; TypeScript compilation and the production Vite build passed. Cross-Target response suppression, restricted-permission identifier hiding, evidence polling, exact retry tokens and responsive progress tables remain covered. No API, entity model or migration changed. No interactive Microsoft authentication was used.
+
+Exact next unfinished objective: continue the no-authentication J/K/L operational reconciliation on populated Schedules, Runners and Settings surfaces, simplifying normal summaries and separating advanced technical configuration without weakening permission or audit controls. Do not begin Step 242.
 
 ## Current Reconciliation — 5 October 2026
 
