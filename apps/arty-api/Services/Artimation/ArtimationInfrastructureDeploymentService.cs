@@ -9,10 +9,12 @@ using Arty.Api.Data.Entities;
 using Arty.Application.Artifacts;
 using Arty.Api.Data.Deployment;
 using Arty.Api.Data.Tenant;
+using Arty.Api.Data.Tenant.Artifacts;
 using Arty.Api.Data.Tenant.Deployment;
 using Arty.Api.Services;
 using Arty.Api.Services.Authentication;
 using Arty.Api.Services.Authority;
+using Arty.Api.Services.Deployment;
 using Arty.Api.Services.Storage;
 using Arty.Application.Artimation.Orchestration;
 using Arty.Application.Deployment;
@@ -64,7 +66,8 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
     IOptions<ArtimationInfrastructureOptions> configured, IOptions<ArtyManagedStorageOptions> managed,
     IHostEnvironment environment, IConfiguration configuration, IOptionsMonitorCache<JwtBearerOptions> bearerCache,
     IOptionsMonitorCache<ArtimationRunnerAuthenticationOptions> workloadCache, ArtyManagedArtifactObjectStorageBackend managedBackend,
-    IArtimationProductionInfrastructureControlPlane productionControlPlane)
+    IArtimationProductionInfrastructureControlPlane productionControlPlane,
+    IOptions<DefenderForStorageMalwareScannerOptions> defender, DeploymentRuntimeProfile runtimeProfile)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private ArtimationInfrastructureOptions Options => configured.Value;
@@ -122,7 +125,7 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
         }
         if (intent.EvidenceStorage)
             requirements.Add(IsProductionProfile
-                ? new("ARTY evidence storage", "BLOCKED", "The production Azure Blob or approved BYOS evidence adapter must be bound and verified by the hosted-storage deployment batch before this profile can deploy evidence storage.")
+                ? await ProductionStorageRequirementAsync(target, ct)
                 : new("ARTY evidence storage", managed.Value.Enabled && managed.Value.IsValid() ? "READY" : "BLOCKED", managed.Value.Enabled && managed.Value.IsValid() ? "ARTY-managed provider configured; deployment initializes its protected application data directory." : "The ARTY-managed provider must be enabled by the deployment host administrator."));
         var profile = IsProductionProfile ? "ARTY production control plane" : "ARTY development host";
         return new(target, profile, supportedProfile && requirements.All(value => value.State != "BLOCKED"), requirements);
@@ -189,20 +192,8 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
     }
     private async Task<ArtimationInfrastructureDeployment> DeployProductionAsync(Guid target, ArtimationInfrastructureIntent intent, ActiveSecurityContext current, CancellationToken ct)
     {
-        var profileHash = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
-        {
-            target,
-            intent,
-            Options.DeploymentProfile,
-            Options.Production.CloudEnvironment,
-            Options.Production.Region,
-            Options.Production.ReleaseVersion,
-            Options.Production.ReleaseSha256,
-            Options.Production.ApiBaseUri,
-            Options.BrowserRunnerInstances,
-            Options.PowerShellRunnerInstances
-        }, Json)));
-        var key = $"artimation.infrastructure.production.b{(intent.Browser ? 1 : 0)}.p{(intent.PowerShell ? 1 : 0)}.s{(intent.EvidenceStorage ? 1 : 0)}.{profileHash}";
+        var storageCommand = intent.EvidenceStorage ? await ProductionStorageCommandAsync(target, ct) : null;
+        var key = ProductionDeploymentKey(target, intent, storageCommand);
         await using var db = await tenants.CreateAsync(target, ct);
         var request = await db.TenantDeploymentRequests.SingleOrDefaultAsync(value => value.TargetOrganizationId == target && value.DeploymentKey == key, ct);
         if (request?.Status == (int)TenantDeploymentStatus.Failed) throw Failure(409, "failed_deployment_requires_review");
@@ -223,9 +214,10 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
             if (request.Status == (int)TenantDeploymentStatus.Requested) await TransitionAsync(db, request, TenantDeploymentStatus.Validating, current, ct);
             await RequireAsync(target, intent, true, ct);
             if (request.Status == (int)TenantDeploymentStatus.Validating) await TransitionAsync(db, request, TenantDeploymentStatus.Provisioning, current, ct);
-            var command = await ProductionCommandAsync(target, request.Id, intent, ct);
+            var command = await ProductionCommandAsync(target, request.Id, intent, storageCommand, ct);
             var result = await productionControlPlane.DeployAsync(command, ct);
             await RequireAsync(target, intent, true, ct);
+            if (intent.EvidenceStorage) await BindProductionStorageAsync(target, command.Storage!, result, current, db, ct);
             if (request.Status == (int)TenantDeploymentStatus.Provisioning) await TransitionAsync(db, request, TenantDeploymentStatus.Initializing, current, ct);
             control.SecurityAuditEvents.Add(new()
             {
@@ -245,7 +237,7 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
         }
     }
 
-    private async Task<ArtimationProductionInfrastructureCommand> ProductionCommandAsync(Guid target, Guid deploymentId, ArtimationInfrastructureIntent intent, CancellationToken ct)
+    private async Task<ArtimationProductionInfrastructureCommand> ProductionCommandAsync(Guid target, Guid deploymentId, ArtimationInfrastructureIntent intent, ArtimationProductionStorageCommand? storageCommand, CancellationToken ct)
     {
         var providers = await control.OrganizationIdentityProviders.AsNoTracking()
             .Where(value => value.OrganizationId == target && value.IsEnabled && value.ProviderType == IdentityProviderType.MicrosoftEntra)
@@ -253,12 +245,31 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
         if (providers.Length != 1 || !Guid.TryParse(providers[0].ExternalTenantId, out var directoryTenantId) || directoryTenantId == Guid.Empty ||
             providers[0].Issuer != ArtimationProductionInfrastructureOptions.ExpectedIssuer(Options.Production.CloudEnvironment, directoryTenantId))
             throw Failure(409, "organization_identity_invalid");
+        storageCommand = intent.EvidenceStorage ? storageCommand ?? await ProductionStorageCommandAsync(target, ct) : null;
         return new(target, deploymentId, directoryTenantId, Options.Production.CloudEnvironment, Options.Production.Region,
             intent.Browser, intent.PowerShell, intent.Browser ? Options.BrowserRunnerInstances : 0,
             intent.PowerShell ? Options.PowerShellRunnerInstances : 0, intent.EvidenceStorage,
-            Options.Production.ReleaseVersion, Options.Production.ReleaseSha256, Options.Production.ApiBaseUri);
+            Options.Production.ReleaseVersion, Options.Production.ReleaseSha256, Options.Production.ApiBaseUri, storageCommand);
     }
 
+    private string ProductionDeploymentKey(Guid target, ArtimationInfrastructureIntent intent, ArtimationProductionStorageCommand? storageCommand)
+    {
+        var profileHash = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            target,
+            intent,
+            Options.DeploymentProfile,
+            Options.Production.CloudEnvironment,
+            Options.Production.Region,
+            Options.Production.ReleaseVersion,
+            Options.Production.ReleaseSha256,
+            Options.Production.ApiBaseUri,
+            Options.BrowserRunnerInstances,
+            Options.PowerShellRunnerInstances,
+            Storage = storageCommand
+        }, Json)));
+        return $"artimation.infrastructure.production.b{(intent.Browser ? 1 : 0)}.p{(intent.PowerShell ? 1 : 0)}.s{(intent.EvidenceStorage ? 1 : 0)}.{profileHash}";
+    }
     private static ArtimationInfrastructureIntent ProductionIntent(string key)
     {
         var prefix = "artimation.infrastructure.production.";
@@ -320,6 +331,149 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
             .ThenBy(value => value.Name, StringComparer.OrdinalIgnoreCase).ToArray());
     }
 
+    private async Task<ArtimationInfrastructureRequirement> ProductionStorageRequirementAsync(Guid target, CancellationToken ct)
+    {
+        var storageOptions = Options.Production.EvidenceStorage;
+        if (storageOptions is null || !storageOptions.Enabled || !storageOptions.IsValid() ||
+            !defender.Value.Enabled || !defender.Value.IsValid())
+            return new("ARTY evidence storage", "BLOCKED", "The ARTY host must configure its approved storage adapter, backup policy and Defender for Storage result boundary.");
+        if (Options.Production.CloudEnvironment != "Commercial" || defender.Value.LogAnalyticsEndpoint != "https://api.loganalytics.azure.com/")
+            return new("ARTY evidence storage", "BLOCKED", "This release requires a cloud-specific Defender result adapter before evidence storage can be deployed outside the commercial Azure boundary.");
+
+        var authorityValue = await authority.ResolveAsync(target, ct);
+        var binding = await control.OrganizationStorageBindings.AsNoTracking().SingleOrDefaultAsync(value =>
+            value.OrganizationId == target && value.BindingKey == authorityValue.StorageBindingKey, ct);
+        if (authorityValue.HostingModel == OrganizationDataHostingModels.Hosted && authorityValue.StorageBindingKey == "default")
+        {
+            if (!storageOptions.HasValidHostedProfile())
+                return new("ARTY evidence storage", "BLOCKED", "The ARTY-hosted storage adapter profile is not configured for this deployment.");
+            var desired = DesiredHostedStorage(target, binding?.Id ?? Guid.NewGuid(), authorityValue.InstanceId, authorityValue.AuthorityEpoch);
+            var ready = ProductionAdapterAllowed(desired.AdapterBaseUri) &&
+                defender.Value.AllowedBlobHosts.Contains(new Uri(defender.Value.BlobContainerUri).Host, StringComparer.OrdinalIgnoreCase) &&
+                (binding is null || binding.ProviderKind == ArtifactStorageProviderKinds.Disabled && binding.State == OrganizationStorageBindingStates.Validated || StorageMatches(binding, desired));
+            return new("ARTY evidence storage", ready ? "READY" : "BLOCKED", ready
+                ? "The hosted Azure Blob adapter, managed-identity Defender result boundary and immutable backup policy are configured for target-scoped deployment."
+                : "The current hosted storage registration conflicts with the approved production adapter or its host is not deployment-allowed.");
+        }
+
+        if (binding is null || binding.State != OrganizationStorageBindingStates.Validated ||
+            binding.ProviderKind != ArtifactStorageProviderKinds.RemoteAdapter ||
+            binding.BindingKind is not (OrganizationStorageBindingKinds.BringYourOwn or OrganizationStorageBindingKinds.SelfHosted) ||
+            string.IsNullOrWhiteSpace(binding.CredentialReference) ||
+            !ProductionAdapterAllowed(binding.AdapterBaseUri))
+            return new("ARTY evidence storage", "BLOCKED", "The Target Organization's current BYOS registration must be a validated, deployment-allowed remote adapter.");
+        var objectHosts = ReadStorageHosts(binding.AllowedObjectHostsJson);
+        if (objectHosts is null)
+            return new("ARTY evidence storage", "BLOCKED", "The current BYOS object-host boundary is invalid and must be repaired by an administrator.");
+        var blobHost = new Uri(defender.Value.BlobContainerUri).Host;
+        var compatible = objectHosts.Contains(blobHost, StringComparer.OrdinalIgnoreCase);
+        return new("ARTY evidence storage", compatible ? "READY" : "BLOCKED", compatible
+            ? "The approved BYOS adapter, Defender result boundary and immutable backup policy are bound to the Target Organization."
+            : "The approved Defender Blob container is outside the current BYOS object-host boundary.");
+    }
+
+    private async Task<ArtimationProductionStorageCommand> ProductionStorageCommandAsync(Guid target, CancellationToken ct)
+    {
+        var requirement = await ProductionStorageRequirementAsync(target, ct);
+        if (requirement.State != "READY") throw Failure(409, "production_storage_unavailable");
+        var authorityValue = await authority.ResolveAsync(target, ct);
+        var binding = await storage.ResolveCurrentAsync(target, ct);
+        if (authorityValue.HostingModel == OrganizationDataHostingModels.Hosted && authorityValue.StorageBindingKey == "default")
+            return DesiredHostedStorage(target, binding.Id, authorityValue.InstanceId, authorityValue.AuthorityEpoch);
+        return new(binding.Id, authorityValue.InstanceId, authorityValue.AuthorityEpoch, binding.BindingKey, binding.BindingKind, binding.ProviderKind, binding.AdapterBaseUri,
+            binding.CredentialReference ?? throw Failure(409, "production_storage_unavailable"), binding.AllowedObjectHosts,
+            binding.RootPrefix, defender.Value.WorkspaceId, defender.Value.StorageResourceId, defender.Value.BlobContainerUri,
+            defender.Value.LogAnalyticsEndpoint, Options.Production.EvidenceStorage.BackupPolicyReference);
+    }
+
+    private ArtimationProductionStorageCommand DesiredHostedStorage(Guid target, Guid bindingId, Guid authorityInstanceId, long authorityEpoch)
+    {
+        var configuredStorage = Options.Production.EvidenceStorage;
+        var root = Step182DeploymentRules.RequireRootPrefix($"{configuredStorage.HostedRootPrefix.TrimEnd('/')}/{target:N}");
+        return new(bindingId, authorityInstanceId, authorityEpoch, "default", OrganizationStorageBindingKinds.Hosted, ArtifactStorageProviderKinds.RemoteAdapter,
+            Step182DeploymentRules.RequireAdapterBaseUri(configuredStorage.HostedAdapterBaseUri),
+            Step182DeploymentRules.RequireSecretReference(configuredStorage.HostedAdapterCredentialReference),
+            Step182DeploymentRules.NormalizeAllowedObjectHosts(configuredStorage.HostedAllowedObjectHosts), root,
+            defender.Value.WorkspaceId, defender.Value.StorageResourceId, defender.Value.BlobContainerUri,
+            defender.Value.LogAnalyticsEndpoint, configuredStorage.BackupPolicyReference);
+    }
+
+    private async Task BindProductionStorageAsync(Guid target, ArtimationProductionStorageCommand desired,
+        ArtimationProductionInfrastructureResult result, ActiveSecurityContext current, TenantDbContext tenantDb, CancellationToken ct)
+    {
+        if (result.StorageBindingSha256 != ArtimationProductionInfrastructureControlPlane.StorageSha256(desired) ||
+            !result.StorageReady || !result.DefenderResultDeliveryReady || !result.BackupPolicyReady)
+            throw Failure(409, "production_storage_receipt_invalid");
+        var resolved = await authority.ResolveAsync(target, ct);
+        if (resolved.InstanceId != desired.DataAuthorityInstanceId || resolved.AuthorityEpoch != desired.DataAuthorityEpoch || resolved.StorageBindingKey != desired.BindingKey) throw Failure(409, "storage_authority_changed");
+        await using var transaction = control.Database.IsRelational() ? await control.Database.BeginTransactionAsync(ct) : null;
+        if (control.Database.IsRelational())
+        {
+            _ = await control.OrganizationAuthorityStates.FromSqlInterpolated($"SELECT * FROM organization_authority_states WHERE \"OrganizationId\"={target} FOR SHARE").AsNoTracking().SingleAsync(ct);
+            var fenced = await authority.ResolveAsync(target, ct);
+            if (fenced.InstanceId != desired.DataAuthorityInstanceId || fenced.AuthorityEpoch != desired.DataAuthorityEpoch || fenced.StorageBindingKey != desired.BindingKey)
+                throw Failure(409, "storage_authority_changed");
+        }
+        var binding = control.Database.IsRelational()
+            ? await control.OrganizationStorageBindings.FromSqlInterpolated($"SELECT * FROM organization_storage_bindings WHERE \"Id\"={desired.BindingId} AND \"OrganizationId\"={target} FOR UPDATE").SingleAsync(ct)
+            : await control.OrganizationStorageBindings.SingleAsync(value => value.Id == desired.BindingId && value.OrganizationId == target, ct);
+        if (StorageMatches(binding, desired))
+        {
+            if (transaction is not null) await transaction.CommitAsync(ct);
+            return;
+        }
+        if (resolved.HostingModel != OrganizationDataHostingModels.Hosted || desired.BindingKey != "default" ||
+            binding.BindingKey != "default" || binding.ProviderKind != ArtifactStorageProviderKinds.Disabled ||
+            binding.State != OrganizationStorageBindingStates.Validated ||
+            await tenantDb.ArtifactStorageAdmissionReservations.AnyAsync(value => value.StorageBindingId == binding.Id, ct) ||
+            await tenantDb.ArtimationReferenceImages.AnyAsync(value => value.StorageBindingId == binding.Id, ct) ||
+            await tenantDb.ArtifactUploadSessions.AnyAsync(value => value.StorageBindingId == binding.Id, ct))
+            throw Failure(409, "existing_storage_registration_in_use");
+        await RequireAsync(target, new(false, false, true), true, ct);
+        binding.BindingKind = desired.BindingKind;
+        binding.ProviderKind = desired.ProviderKind;
+        binding.AdapterBaseUri = desired.AdapterBaseUri;
+        binding.CredentialReference = desired.CredentialReference;
+        binding.AllowedObjectHostsJson = JsonSerializer.Serialize(desired.AllowedObjectHosts);
+        binding.RootPrefix = desired.RootPrefix;
+        binding.ConcurrencyToken = Guid.NewGuid();
+        binding.ValidatedAtUtc = DateTime.UtcNow;
+        control.OrganizationStorageBindingEvents.Add(new()
+        {
+            OrganizationStorageBindingId = binding.Id, OrganizationId = target, EventType = "HostedProductionProviderInstalled",
+            BindingKey = binding.BindingKey, State = binding.State, ActorUserId = current.UserId,
+            ActorOrganizationId = current.ActorOrganizationId, AccessPath = current.AccessPath.ToString(),
+            Reason = $"DeploymentId={result.DeploymentId:D};StorageBindingSha256={result.StorageBindingSha256};DefenderReady=True;BackupReady=True"
+        });
+        await control.SaveChangesAsync(ct);
+        if (transaction is not null) await transaction.CommitAsync(ct);
+    }
+
+    private bool ProductionAdapterAllowed(string value) =>
+        Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps &&
+        uri.UserInfo.Length == 0 && uri.Query.Length == 0 && uri.Fragment.Length == 0 &&
+        runtimeProfile.IsStorageAdapterHostAllowed(uri.Host);
+    private static bool StorageMatches(Arty.Api.Data.Deployment.OrganizationStorageBinding binding, ArtimationProductionStorageCommand desired)
+    {
+        var hosts = ReadStorageHosts(binding.AllowedObjectHostsJson);
+        return binding.Id == desired.BindingId && binding.BindingKey == desired.BindingKey &&
+            binding.BindingKind == desired.BindingKind && binding.ProviderKind == desired.ProviderKind &&
+            binding.AdapterBaseUri == desired.AdapterBaseUri && binding.CredentialReference == desired.CredentialReference &&
+            binding.RootPrefix == desired.RootPrefix && hosts is not null &&
+            hosts.SequenceEqual(desired.AllowedObjectHosts, StringComparer.OrdinalIgnoreCase) &&
+            binding.State == OrganizationStorageBindingStates.Validated;
+    }
+    private static string[]? ReadStorageHosts(string value)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<string[]>(value);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
     private async Task ProvisionStorageAsync(Guid target, ActiveSecurityContext current, TenantDbContext db, CancellationToken ct)
     {
         PrivateDirectory(managed.Value.RootDirectory);
@@ -503,7 +657,9 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
         if (request.Status is not ((int)TenantDeploymentStatus.Initializing) and not ((int)TenantDeploymentStatus.Active)) throw Failure(409, "deployment_not_initialized");
         var intent = ProductionIntent(request.DeploymentKey);
         await RequireAsync(target, intent, true, ct);
-        var result = await productionControlPlane.VerifyAsync(await ProductionCommandAsync(target, request.Id, intent, ct), ct);
+        var storageCommand = intent.EvidenceStorage ? await ProductionStorageCommandAsync(target, ct) : null;
+        if (request.DeploymentKey != ProductionDeploymentKey(target, intent, storageCommand)) throw Failure(409, "production_profile_changed");
+        var result = await productionControlPlane.VerifyAsync(await ProductionCommandAsync(target, request.Id, intent, storageCommand, ct), ct);
         await RequireAsync(target, intent, true, ct);
         if (request.Status == (int)TenantDeploymentStatus.Initializing) await TransitionAsync(db, request, TenantDeploymentStatus.Active, current, ct);
         control.SecurityAuditEvents.Add(new()

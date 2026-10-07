@@ -2,11 +2,50 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
+using Arty.Application.Deployment;
 using Azure.Core;
 using Azure.Identity;
 using Microsoft.Extensions.Options;
 
 namespace Arty.Api.Services.Artimation;
+
+public sealed class ArtimationProductionEvidenceStorageOptions
+{
+    public bool Enabled { get; set; }
+    public string HostedAdapterBaseUri { get; set; } = string.Empty;
+    public string HostedAdapterCredentialReference { get; set; } = string.Empty;
+    public string[] HostedAllowedObjectHosts { get; set; } = [];
+    public string HostedRootPrefix { get; set; } = "organizations";
+    public string BackupPolicyReference { get; set; } = string.Empty;
+
+    public bool IsValid()
+    {
+        if (!Enabled) return true;
+        if (!ValidReference(BackupPolicyReference)) return false;
+        var hasHostedConfiguration = !string.IsNullOrWhiteSpace(HostedAdapterBaseUri) ||
+            !string.IsNullOrWhiteSpace(HostedAdapterCredentialReference) || HostedAllowedObjectHosts is { Length: > 0 };
+        return !hasHostedConfiguration || HasValidHostedProfile();
+    }
+
+    internal bool HasValidHostedProfile()
+    {
+        try
+        {
+            _ = Step182DeploymentRules.RequireAdapterBaseUri(HostedAdapterBaseUri);
+            _ = Step182DeploymentRules.RequireSecretReference(HostedAdapterCredentialReference);
+            _ = Step182DeploymentRules.NormalizeAllowedObjectHosts(HostedAllowedObjectHosts);
+            _ = Step182DeploymentRules.RequireRootPrefix(HostedRootPrefix);
+            return ValidReference(BackupPolicyReference);
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    internal static bool ValidReference(string value) => !string.IsNullOrWhiteSpace(value) && value.Length <= 256 &&
+        !value.Any(character => char.IsControl(character) || char.IsWhiteSpace(character));
+}
 
 public sealed class ArtimationProductionInfrastructureOptions
 {
@@ -19,6 +58,7 @@ public sealed class ArtimationProductionInfrastructureOptions
     public string ReleaseVersion { get; set; } = string.Empty;
     public string ReleaseSha256 { get; set; } = string.Empty;
     public string ApiBaseUri { get; set; } = string.Empty;
+    public ArtimationProductionEvidenceStorageOptions EvidenceStorage { get; set; } = new();
 
     public bool IsValid()
     {
@@ -27,7 +67,7 @@ public sealed class ArtimationProductionInfrastructureOptions
             !ValidText(Region, 100) || !ValidText(ReleaseVersion, 100) ||
             ReleaseSha256.Length != 64 || ReleaseSha256 != ReleaseSha256.ToLowerInvariant() ||
             ReleaseSha256.Any(value => !char.IsAsciiHexDigit(value)) ||
-            !ValidScope(ManagedIdentityScope) ||
+            !ValidScope(ManagedIdentityScope) || EvidenceStorage is null || !EvidenceStorage.IsValid() ||
             CloudEnvironment is not ("Commercial" or "USGovernment" or "China"))
         {
             return false;
@@ -66,6 +106,23 @@ public sealed class ArtimationProductionInfrastructureOptions
         value.Length <= maximum && !value.Any(character => char.IsControl(character) || char.IsWhiteSpace(character));
 }
 
+public sealed record ArtimationProductionStorageCommand(
+    Guid BindingId,
+    Guid DataAuthorityInstanceId,
+    long DataAuthorityEpoch,
+    string BindingKey,
+    string BindingKind,
+    string ProviderKind,
+    string AdapterBaseUri,
+    string CredentialReference,
+    IReadOnlyList<string> AllowedObjectHosts,
+    string RootPrefix,
+    string DefenderWorkspaceId,
+    string StorageResourceId,
+    string BlobContainerUri,
+    string LogAnalyticsEndpoint,
+    string BackupPolicyReference);
+
 public sealed record ArtimationProductionInfrastructureCommand(
     Guid TargetOrganizationId,
     Guid DeploymentId,
@@ -79,7 +136,8 @@ public sealed record ArtimationProductionInfrastructureCommand(
     bool EvidenceStorage,
     string ReleaseVersion,
     string ReleaseSha256,
-    string ApiBaseUri);
+    string ApiBaseUri,
+    ArtimationProductionStorageCommand? Storage = null);
 
 public sealed record ArtimationProductionInfrastructureResult(
     Guid TargetOrganizationId,
@@ -89,7 +147,11 @@ public sealed record ArtimationProductionInfrastructureResult(
     string ReceiptSha256,
     bool WarmStandbyReady,
     bool AuthenticatedSessionTeardownRequired,
-    bool ConfigurationVerified);
+    bool ConfigurationVerified,
+    string? StorageBindingSha256 = null,
+    bool StorageReady = false,
+    bool DefenderResultDeliveryReady = false,
+    bool BackupPolicyReady = false);
 
 public interface IArtimationProductionInfrastructureControlPlane
 {
@@ -114,6 +176,7 @@ public sealed class ArtimationProductionControlPlaneTokenProvider : IArtimationP
         return await credential.GetTokenAsync(new TokenRequestContext([options.ManagedIdentityScope]), cancellationToken);
     }
 }
+
 public sealed class ArtimationProductionInfrastructureControlPlane(
     IOptions<ArtimationInfrastructureOptions> configured,
     IHttpClientFactory clients,
@@ -133,6 +196,9 @@ public sealed class ArtimationProductionInfrastructureControlPlane(
     public Task<ArtimationProductionInfrastructureResult> VerifyAsync(ArtimationProductionInfrastructureCommand command, CancellationToken cancellationToken) =>
         SendAsync($"deployments/{command.DeploymentId:D}/verify", command, true, cancellationToken);
 
+    internal static string StorageSha256(ArtimationProductionStorageCommand command) =>
+        Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(command, Json)));
+
     private async Task<ArtimationProductionInfrastructureResult> SendAsync(
         string relativePath,
         ArtimationProductionInfrastructureCommand command,
@@ -144,7 +210,10 @@ public sealed class ArtimationProductionInfrastructureControlPlane(
             command.Region != Options.Region || command.ReleaseVersion != Options.ReleaseVersion ||
             command.ReleaseSha256 != Options.ReleaseSha256 || command.ApiBaseUri != Options.ApiBaseUri ||
             command.BrowserRunnerInstances is < 0 or > 10 || command.PowerShellRunnerInstances is < 0 or > 10 ||
-            command.Browser && command.BrowserRunnerInstances < 2 || command.PowerShell && command.PowerShellRunnerInstances < 1)
+            command.Browser != (command.BrowserRunnerInstances >= 2) ||
+            command.PowerShell != (command.PowerShellRunnerInstances >= 1) ||
+            command.EvidenceStorage != (command.Storage is not null) ||
+            command.Storage is not null && !ValidStorage(command.Storage))
         {
             throw new ArtimationRunnerWorkloadException(409, "artimation.deployment.production_request_invalid", "The production deployment request does not match the approved ARTY host profile.");
         }
@@ -178,18 +247,19 @@ public sealed class ArtimationProductionInfrastructureControlPlane(
         try
         {
             using var response = await clients.CreateClient(HttpClientName).SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-            if (!response.IsSuccessStatusCode)
-            {
-                throw Unavailable("production_control_plane_rejected");
-            }
+            if (!response.IsSuccessStatusCode) throw Unavailable("production_control_plane_rejected");
 
             var result = await ReadReceiptAsync(response.Content, cancellationToken);
             var allowedState = verification ? result.State == "Active" : result.State == "Initializing";
+            var storageHash = command.Storage is null ? null : StorageSha256(command.Storage);
+            var storageReceiptValid = command.Storage is null
+                ? result.StorageBindingSha256 is null && !result.StorageReady && !result.DefenderResultDeliveryReady && !result.BackupPolicyReady
+                : result.StorageBindingSha256 == storageHash && result.StorageReady && result.DefenderResultDeliveryReady && result.BackupPolicyReady;
             if (result.TargetOrganizationId != command.TargetOrganizationId || result.DeploymentId != command.DeploymentId ||
-                result.RequestSha256 != requestSha256 || result.ReceiptSha256.Length != 64 ||
+                result.RequestSha256 != requestSha256 || string.IsNullOrEmpty(result.ReceiptSha256) || result.ReceiptSha256.Length != 64 ||
                 result.ReceiptSha256 != result.ReceiptSha256.ToLowerInvariant() || result.ReceiptSha256.Any(value => !char.IsAsciiHexDigit(value)) ||
                 !allowedState || !result.WarmStandbyReady || !result.AuthenticatedSessionTeardownRequired ||
-                result.ConfigurationVerified != verification)
+                result.ConfigurationVerified != verification || !storageReceiptValid)
             {
                 throw Unavailable("production_receipt_invalid");
             }
@@ -210,6 +280,39 @@ public sealed class ArtimationProductionInfrastructureControlPlane(
         }
     }
 
+    private static bool ValidStorage(ArtimationProductionStorageCommand value)
+    {
+        try
+        {
+            if (value.BindingId == Guid.Empty || value.DataAuthorityInstanceId == Guid.Empty || value.DataAuthorityEpoch <= 0 || !ValidBindingKey(value.BindingKey) ||
+                value.BindingKind is not (OrganizationStorageBindingKinds.Hosted or OrganizationStorageBindingKinds.BringYourOwn or OrganizationStorageBindingKinds.SelfHosted) ||
+                value.ProviderKind != ArtifactStorageProviderKinds.RemoteAdapter ||
+                !Guid.TryParse(value.DefenderWorkspaceId, out var workspace) || workspace == Guid.Empty ||
+                string.IsNullOrWhiteSpace(value.StorageResourceId) || !value.StorageResourceId.StartsWith("/subscriptions/", StringComparison.OrdinalIgnoreCase) ||
+                value.StorageResourceId.Any(character => char.IsControl(character) || character is '\'' or '"') ||
+                !Uri.TryCreate(value.BlobContainerUri, UriKind.Absolute, out var container) || container.Scheme != Uri.UriSchemeHttps || container.UserInfo.Length != 0 || container.Query.Length != 0 || container.Fragment.Length != 0 || container.Segments.Length != 2 || container.Segments[1] == "/" ||
+                !Uri.TryCreate(value.LogAnalyticsEndpoint, UriKind.Absolute, out var logs) || logs != new Uri("https://api.loganalytics.azure.com/") ||
+                !ArtimationProductionEvidenceStorageOptions.ValidReference(value.BackupPolicyReference)) return false;
+            _ = Step182DeploymentRules.RequireAdapterBaseUri(value.AdapterBaseUri);
+            _ = Step182DeploymentRules.RequireSecretReference(value.CredentialReference);
+            var hosts = Step182DeploymentRules.NormalizeAllowedObjectHosts(value.AllowedObjectHosts);
+            _ = Step182DeploymentRules.RequireRootPrefix(value.RootPrefix);
+            return hosts.Contains(container.Host, StringComparer.OrdinalIgnoreCase);
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    private static bool ValidBindingKey(string value)
+    {
+        if (value == "default") return true;
+        try { return Step182DeploymentRules.RequireBindingKey(value) == value; }
+        catch (ArgumentException) { return false; }
+    }
+
+
     private static async Task<ArtimationProductionInfrastructureResult> ReadReceiptAsync(HttpContent content, CancellationToken cancellationToken)
     {
         const int maximumBytes = 65536;
@@ -227,6 +330,7 @@ public sealed class ArtimationProductionInfrastructureControlPlane(
         return JsonSerializer.Deserialize<ArtimationProductionInfrastructureResult>(bounded.ToArray(), Json)
             ?? throw Unavailable("production_receipt_invalid");
     }
+
     private static ArtimationRunnerWorkloadException Unavailable(string code) =>
         new(409, "artimation.deployment." + code, "The approved production deployment control plane could not establish a verified target-scoped receipt.");
 }
