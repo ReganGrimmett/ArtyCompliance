@@ -49,7 +49,7 @@ public sealed partial class ArtimationInfrastructureDeploymentService
         catch (ArtimationRunnerHostException) { }
         requirements.Add(new("Stopped and idle runner", idle ? "READY" : "BLOCKED",
             idle ? "Exclusive local state is available and all durable selectors are idle." : "The runner is operating or has unresolved durable state. The update will not stop work, reset selectors or discard recovery state."));
-        var changed = context.Journal is not null || context.Previous.Host.BuildSha256 != context.Next.Host.BuildSha256;
+        var changed = context.Journal is not null || !Equivalent(context.Previous,context.Next);
         requirements.Add(new("Approved release", changed ? "READY" : "BLOCKED",
             changed ? "Reviewed server-installed native release; existing workload identity and target scope are retained." : "This runner already uses the approved release."));
         requirements.Add(new("Configuration verification", "ACTION REQUIRED", "After update, Test configuration must verify a fresh authenticated heartbeat and selected storage. Installation alone is not a health result."));
@@ -116,7 +116,7 @@ public sealed partial class ArtimationInfrastructureDeploymentService
         }
         // Release the exclusive state owner before launching the exact approved process.
         await selectors.DisposeAsync();
-        ArtimationDevelopmentRunnerProcesses.Start(target,type,Path.Combine(context.Release.BundleDirectory,$"Arty.Artimation.{type}Runner.exe"),Path.Combine(context.Directory,"runner.json"));
+        ArtimationDevelopmentRunnerProcesses.Start(target,type,1,Path.Combine(context.Release.BundleDirectory,$"Arty.Artimation.{type}Runner.exe"),Path.Combine(context.Directory,"runner.json"));
         return await ReadAsync(target,deploymentId,ct);
     }
 
@@ -147,8 +147,11 @@ public sealed partial class ArtimationInfrastructureDeploymentService
         var manifest = new ReleaseReceipt(bundle,await ReleaseManifestAsync(bundle,ct));
         var hash = Convert.ToHexStringLower(SHA256.HashData(await File.ReadAllBytesAsync(entry,ct)));
         var version = FileVersionInfo.GetVersionInfo(entry).ProductVersion ?? throw Failure(409,"release_invalid");
-        var next = old with { Host = old.Host with { ApplicationVersion=version,BuildSha256=hash,
-            AllowInteractiveMicrosoftAuthentication=type==ArtimationRunnerTypes.Web && Environment.UserInteractive } };
+        var next = old with {
+            Host = old.Host with { ApplicationVersion=version,BuildSha256=hash,
+                AllowInteractiveMicrosoftAuthentication=type==ArtimationRunnerTypes.Web && Environment.UserInteractive },
+            Polling = DeploymentPolling(old.Polling.StateDirectory)
+        };
         if (journal is not null)
         {
             old = journal.Previous; next = journal.Next;
@@ -170,7 +173,8 @@ public sealed partial class ArtimationInfrastructureDeploymentService
         if (!runner.IsEnabled || runner.ScopeType!="Organization" || runner.ScopeOrganizationId!=target || runner.ProtocolVersion!=ArtimationProtocol.CurrentVersion) throw Failure(403,"release_authority_unavailable");
         var fingerprint = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { target,id,type,
             Previous=ArtimationRunnerSelectorRules.ConfigurationFingerprint(old.Host,old.Certificate),
-            Next=ArtimationRunnerSelectorRules.ConfigurationFingerprint(next.Host,next.Certificate),manifest },Json)));
+            Next=ArtimationRunnerSelectorRules.ConfigurationFingerprint(next.Host,next.Certificate),
+            PreviousPolling=old.Polling,NextPolling=next.Polling,manifest },Json)));
         if (journal is not null && journal.ReviewFingerprint != fingerprint) throw Failure(409,"release_journal_invalid");
         return new(directory,old,next,manifest,runner,fingerprint,journal);
     }
@@ -179,8 +183,11 @@ public sealed partial class ArtimationInfrastructureDeploymentService
     {
         ArtimationRunnerAtomicSelectorStore.RequireReleaseAuthority(previous.Host,next.Host,previous.Certificate);
         previous.Polling.Validate(); next.Polling.Validate();
+        var expectedPolling=DeploymentPolling(previous.Polling.StateDirectory);
         if (previous.Host.RunnerType != type || !previous.Host.TargetOrganizationIds.SequenceEqual(new[]{target}) ||
-            previous.Certificate != next.Certificate || previous.Polling != next.Polling)
+            previous.Certificate != next.Certificate ||
+            !Path.GetFullPath(previous.Polling.StateDirectory).Equals(Path.GetFullPath(next.Polling.StateDirectory),StringComparison.OrdinalIgnoreCase) ||
+            next.Polling != expectedPolling)
             throw Failure(409,"release_authority_changed");
     }
     private async Task<ArtimationRunnerRegistration> LockReleaseAuthorityAsync(Guid target, ReleaseContext context, CancellationToken ct)
@@ -232,21 +239,30 @@ public sealed partial class ArtimationInfrastructureDeploymentService
     }
     private void VerifyInstalledReleases(string root,ArtimationInfrastructureIntent intent)
     {
-        foreach(var type in new[]{intent.Browser?"Web":null,intent.PowerShell?"Windows":null}.OfType<string>()) {
-            var directory=Path.Combine(root,type);var release=ReadInstalledRelease(directory);
+        foreach(var runner in DeploymentRunnerSlots(intent,Options)) {
+            var directory=Path.Combine(root,runner.DirectoryName);var release=ReadInstalledRelease(directory);
             if(release is not null)AtomicWrite(Path.Combine(directory,"release.json"),JsonSerializer.Serialize(release with{Verified=true},Json));
         }
     }
     private bool InstalledReleaseNeedsVerification(Guid target)
     {
         var root=Path.Combine(Options.StateDirectory,target.ToString("N"));
-        return new[]{"Web","Windows"}.Any(type=>ReadInstalledRelease(Path.Combine(root,type)) is {Verified:false});
+        if(!Directory.Exists(root))return false;
+        return Directory.EnumerateDirectories(root).Select(Path.GetFileName).Where(name=>name is not null &&
+                (name=="Web"||name=="Windows"||System.Text.RegularExpressions.Regex.IsMatch(name,"^(Web|Windows)-([2-9]|10)$",System.Text.RegularExpressions.RegexOptions.CultureInvariant)))
+            .Any(name=>ReadInstalledRelease(Path.Combine(root,name!)) is {Verified:false});
     }
     private string ResolveInstalledBundle(string directory, string type)
     {
         if (File.Exists(Path.Combine(directory,"release-update.json"))) throw Failure(409,"release_recovery_required");
         var release=ReadInstalledRelease(directory);
-        if (release is null) return Path.Combine(Options.BundleDirectory,type);
+        if (release is null)
+        {
+            var candidate=Path.Combine(Options.ReleaseBundleDirectory,type);
+            return Path.IsPathFullyQualified(Options.ReleaseBundleDirectory) && Directory.Exists(candidate)
+                ? candidate
+                : Path.Combine(Options.BundleDirectory,type);
+        }
         if (!IsApprovedInstalledBundle(Options,release.BundleDirectory,type) ||
             ReleaseManifestAsync(release.BundleDirectory,default).GetAwaiter().GetResult()!=release.ManifestFingerprint) throw Failure(409,"release_package_changed");
         return release.BundleDirectory;

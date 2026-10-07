@@ -71,6 +71,18 @@ public sealed class ArtimationRunnerIdleReleaseTests
         await using var original=await f.OpenAsync();Assert.Equal(2,original.Snapshot.Revision);
         Assert.Equal("Idle",Assert.Single(original.Snapshot.Targets).Phase);
     }
+    [Fact]
+    public async Task Controlled_release_can_apply_only_the_server_owned_continuous_low_latency_polling_policy()
+    {
+        await using var f=new ArtimationRunnerSelectorTestDirectory();
+        var previous=new ArtimationRunnerDeploymentOptions(f.Host,f.Certificate,f.Polling);
+        var next=previous with{Polling=ArtimationInfrastructureDeploymentService.DeploymentPolling(f.Polling.StateDirectory)};
+        ArtimationInfrastructureDeploymentService.ValidateReleaseConfigurations(previous,next,f.Target,"Web");
+        Assert.True(next.Polling.RunContinuously);Assert.Equal(1,next.Polling.IdleDelaySeconds);
+        Assert.Equal(10000,next.Polling.MaximumCycles);Assert.Equal(3,next.Polling.MaximumClaimAttempts);
+        Assert.ThrowsAny<Exception>(()=>ArtimationInfrastructureDeploymentService.ValidateReleaseConfigurations(
+            previous,next with{Polling=next.Polling with{IdleDelaySeconds=2}},f.Target,"Web"));
+    }
     [Theory][InlineData("certificate")][InlineData("polling")][InlineData("target")]
     public async Task Deployment_release_cannot_replace_identity_state_directory_or_target(string change)
     {

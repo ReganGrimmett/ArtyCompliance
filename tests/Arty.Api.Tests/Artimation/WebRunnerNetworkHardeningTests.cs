@@ -6,7 +6,7 @@ namespace Arty.Api.Tests.Artimation;
 public sealed class WebRunnerNetworkHardeningTests
 {
     [Fact]
-    public async Task Runtime_request_rejects_dns_rebinding_to_private_address()
+    public async Task Runtime_request_does_not_apply_dns_destination_filtering()
     {
         var resolver =
             new QueueDnsResolver(
@@ -35,7 +35,7 @@ public sealed class WebRunnerNetworkHardeningTests
             .ValidateAllowedHostsAsync(
                 hosts);
 
-        Assert.False(
+        Assert.True(
             await policy
                 .IsHttpRequestAllowedAsync(
                     "https://portal.example.com/report",
@@ -65,7 +65,7 @@ public sealed class WebRunnerNetworkHardeningTests
     }
 
     [Fact]
-    public async Task Runtime_request_denies_embedded_credentials()
+    public async Task Runtime_request_does_not_filter_embedded_credentials()
     {
         var policy =
             new WebRunnerNetworkPolicy(
@@ -73,7 +73,7 @@ public sealed class WebRunnerNetworkHardeningTests
                     Array.Empty<
                         IPAddress[]>()));
 
-        Assert.False(
+        Assert.True(
             await policy
                 .IsHttpRequestAllowedAsync(
                     "https://user:password@portal.example.com/report",
@@ -81,7 +81,7 @@ public sealed class WebRunnerNetworkHardeningTests
     }
 
     [Fact]
-    public async Task Runtime_request_denies_nonstandard_https_port()
+    public async Task Runtime_request_does_not_filter_nonstandard_https_port()
     {
         var policy =
             new WebRunnerNetworkPolicy(
@@ -89,7 +89,7 @@ public sealed class WebRunnerNetworkHardeningTests
                     Array.Empty<
                         IPAddress[]>()));
 
-        Assert.False(
+        Assert.True(
             await policy
                 .IsHttpRequestAllowedAsync(
                     "https://portal.example.com:8443/report",
@@ -97,7 +97,7 @@ public sealed class WebRunnerNetworkHardeningTests
     }
 
     [Fact]
-    public void Runtime_websocket_rejects_private_resolution()
+    public void Runtime_websocket_does_not_filter_private_resolution()
     {
         var policy =
             new WebRunnerNetworkPolicy(
@@ -111,7 +111,7 @@ public sealed class WebRunnerNetworkHardeningTests
                         }
                     }));
 
-        Assert.False(
+        Assert.True(
             policy
                 .IsWebSocketAllowedWithResolution(
                     "wss://portal.example.com/socket",

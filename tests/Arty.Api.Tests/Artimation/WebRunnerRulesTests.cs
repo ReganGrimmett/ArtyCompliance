@@ -14,7 +14,7 @@ public sealed class WebRunnerRulesTests
     }
 
     [Fact]
-    public void Validate_rejects_http_start_url()
+    public void Validate_accepts_http_start_url()
     {
         var request =
             CreateRequest() with
@@ -23,15 +23,11 @@ public sealed class WebRunnerRulesTests
                     "http://portal.example.com"
             };
 
-        Assert.Throws<
-            WebRunnerValidationException>(
-                () =>
-                    WebRunnerRules.Validate(
-                        request));
+        WebRunnerRules.Validate(request);
     }
 
     [Fact]
-    public void Validate_rejects_start_host_outside_allowlist()
+    public void Validate_accepts_start_host_outside_recorded_destination_metadata()
     {
         var request =
             CreateRequest() with
@@ -40,25 +36,14 @@ public sealed class WebRunnerRulesTests
                     "https://evil.example.net"
             };
 
-        Assert.Throws<
-            WebRunnerValidationException>(
-                () =>
-                    WebRunnerRules.Validate(
-                        request));
+        WebRunnerRules.Validate(request);
     }
 
     [Fact]
     public void Allowed_hosts_reject_wildcards()
     {
-        Assert.Throws<
-            WebRunnerValidationException>(
-                () =>
-                    WebRunnerRules
-                        .NormalizeAllowedHosts(
-                            new[]
-                            {
-                                "*.example.com"
-                            }));
+        Assert.Throws<WebRunnerValidationException>(() =>
+            WebRunnerRules.NormalizeAllowedHosts(new[] { "*.example.com" }));
     }
 
     [Fact]

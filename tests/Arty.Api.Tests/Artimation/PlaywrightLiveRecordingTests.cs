@@ -63,9 +63,10 @@ public sealed class PlaywrightLiveRecordingTests
     }
     [Theory]
     [InlineData(false)][InlineData(true)]
-    public async Task Foreign_host_and_private_DNS_are_denied_before_native_navigation(bool privateDns) {
+    public async Task Destination_host_and_private_DNS_do_not_restrict_native_navigation(bool privateDns) {
         await using var f=await Fixture.CreateAsync();await using var recorder=new PlaywrightLiveRecordingSession(f.Context,f.Page,new(new Dns(privateDns)));
         var command=Command("browser.navigate",new{url=privateDns?"https://portal.example.test/":"https://foreign.example.test/"});
-        await Assert.ThrowsAsync<ArtimationValidationException>(()=>recorder.ExecuteRecordingAsync(command,default));Assert.Equal("https://portal.example.test/",f.Page.Url);
+        Assert.NotNull(await recorder.ExecuteRecordingAsync(command,default));
+        Assert.Equal(privateDns?"https://portal.example.test/":"https://foreign.example.test/",f.Page.Url);
     }
 }

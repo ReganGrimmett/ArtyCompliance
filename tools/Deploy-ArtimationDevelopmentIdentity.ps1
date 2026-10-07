@@ -2,6 +2,7 @@ param(
     [Parameter(Mandatory)][Guid]$TargetOrganizationId,
     [Parameter(Mandatory)][Guid]$DirectoryTenantId,
     [Parameter(Mandatory)][ValidateSet('Web','Windows')][string]$RunnerType,
+    [Parameter()][ValidateRange(1,10)][int]$RunnerSlot=1,
     [Parameter(Mandatory)][string]$StateDirectory
 )
 # Fixed governed deployment operation, never a remote shell or arbitrary customer Script.
@@ -33,12 +34,14 @@ try {
     if($LASTEXITCODE -ne 0 -or [string]$actualTenant -ne $DirectoryTenantId.ToString('D')){throw 'artimation.deployment.operator_tenant_mismatch'}
     $statePath=Join-Path $StateDirectory 'identity.json'
     $deploymentState=if(Test-Path -LiteralPath $statePath){Get-Content -LiteralPath $statePath -Raw|ConvertFrom-Json}else{
-        [pscustomobject]@{SchemaVersion=1;TargetOrganizationId=$TargetOrganizationId;DirectoryTenantId=$DirectoryTenantId;RunnerType=$RunnerType;RunnerInstanceId=[Guid]::NewGuid();ResourceApplicationId=$null;ResourceServicePrincipalId=$null;RunnerApplicationId=$null;RunnerServicePrincipalId=$null;CertificateThumbprint=$null;CertificateSha256=$null;RoleId=$null}
+        [pscustomobject]@{SchemaVersion=1;TargetOrganizationId=$TargetOrganizationId;DirectoryTenantId=$DirectoryTenantId;RunnerType=$RunnerType;RunnerSlot=$RunnerSlot;RunnerInstanceId=[Guid]::NewGuid();ResourceApplicationId=$null;ResourceServicePrincipalId=$null;RunnerApplicationId=$null;RunnerServicePrincipalId=$null;CertificateThumbprint=$null;CertificateSha256=$null;RoleId=$null}
     }
-    if($deploymentState.TargetOrganizationId -ne $TargetOrganizationId -or $deploymentState.DirectoryTenantId -ne $DirectoryTenantId -or $deploymentState.RunnerType -ne $RunnerType){throw 'artimation.deployment.identity_state_mismatch'}
+    if($deploymentState.PSObject.Properties.Name -notcontains 'RunnerSlot'){$deploymentState|Add-Member -NotePropertyName RunnerSlot -NotePropertyValue 1}
+    if($deploymentState.TargetOrganizationId -ne $TargetOrganizationId -or $deploymentState.DirectoryTenantId -ne $DirectoryTenantId -or $deploymentState.RunnerType -ne $RunnerType -or [int]$deploymentState.RunnerSlot -ne $RunnerSlot){throw 'artimation.deployment.identity_state_mismatch'}
     Save-State $deploymentState
     if(-not $deploymentState.CertificateThumbprint){
-        $subject='CN=ARTY Artimation '+$RunnerType+' '+$TargetOrganizationId.ToString('N')
+        $slotName=if($RunnerSlot -eq 1){''}else{' Standby '+$RunnerSlot}
+        $subject='CN=ARTY Artimation '+$RunnerType+$slotName+' '+$TargetOrganizationId.ToString('N')
         $existingCertificates=@(Get-ChildItem Cert:\CurrentUser\My|Where-Object {$_.Subject -eq $subject -and $_.HasPrivateKey -and $_.NotAfter -gt (Get-Date).AddMinutes(5)})
         if($existingCertificates.Count -gt 1){throw 'artimation.deployment.certificate_ambiguous'}
         $certificate=if($existingCertificates.Count -eq 1){$existingCertificates[0]}else{New-SelfSignedCertificate -Type Custom -Subject $subject -CertStoreLocation Cert:\CurrentUser\My -KeyAlgorithm RSA -KeyLength 3072 -HashAlgorithm SHA256 -KeyExportPolicy NonExportable -KeyUsage DigitalSignature -NotAfter (Get-Date).AddMonths(6)}
@@ -81,14 +84,15 @@ try {
     $resourcePrincipal=if(@($resourceSp.value).Count -eq 0){Graph POST 'servicePrincipals' @{appId=$resource.appId}}else{$resourceSp.value[0]}
     $deploymentState.ResourceApplicationId=$resource.appId; $deploymentState.ResourceServicePrincipalId=$resourcePrincipal.id; $deploymentState.RoleId=$roles[0].id
     Save-State $deploymentState
-    $name='ARTY Artimation '+$RunnerType+' '+$TargetOrganizationId.ToString('N')
+    $slotName=if($RunnerSlot -eq 1){''}else{' Standby '+$RunnerSlot}
+    $name='ARTY Artimation '+$RunnerType+$slotName+' '+$TargetOrganizationId.ToString('N')
     $apps=Graph GET ('applications?'+[Uri]::EscapeDataString('$filter')+'='+[Uri]::EscapeDataString("displayName eq '$name'"))
     if(@($apps.value).Count -gt 1){throw 'artimation.deployment.runner_identity_ambiguous'}
     if(@($apps.value).Count -eq 0){
-        $application=Graph POST 'applications' @{displayName=$name;signInAudience='AzureADMyOrg';tags=@('ARTY.Artimation.Development',$TargetOrganizationId.ToString('D'));keyCredentials=@(@{type='AsymmetricX509Cert';usage='Verify';key=[Convert]::ToBase64String($certificate.RawData);displayName='ARTY governed runner certificate';startDateTime=$certificate.NotBefore.ToUniversalTime().ToString('o');endDateTime=$certificate.NotAfter.ToUniversalTime().ToString('o')})}
+        $application=Graph POST 'applications' @{displayName=$name;signInAudience='AzureADMyOrg';tags=@('ARTY.Artimation.Development',$TargetOrganizationId.ToString('D'),('ARTY.Artimation.RunnerSlot.'+$RunnerSlot));keyCredentials=@(@{type='AsymmetricX509Cert';usage='Verify';key=[Convert]::ToBase64String($certificate.RawData);displayName='ARTY governed runner certificate';startDateTime=$certificate.NotBefore.ToUniversalTime().ToString('o');endDateTime=$certificate.NotAfter.ToUniversalTime().ToString('o')})}
     }else{
         $application=$apps.value[0]
-        if($application.tags -notcontains 'ARTY.Artimation.Development' -or $application.tags -notcontains $TargetOrganizationId.ToString('D') -or $deploymentState.RunnerApplicationId -and $application.appId -ne $deploymentState.RunnerApplicationId){throw 'artimation.deployment.runner_identity_mismatch'}
+        if($application.tags -notcontains 'ARTY.Artimation.Development' -or $application.tags -notcontains $TargetOrganizationId.ToString('D') -or ($RunnerSlot -gt 1 -and $application.tags -notcontains ('ARTY.Artimation.RunnerSlot.'+$RunnerSlot)) -or $deploymentState.RunnerApplicationId -and $application.appId -ne $deploymentState.RunnerApplicationId){throw 'artimation.deployment.runner_identity_mismatch'}
         $exact=Graph GET ('applications/'+$application.id+'?'+[Uri]::EscapeDataString('$select')+'=id,appId,keyCredentials')
         if(@($exact.keyCredentials|Where-Object{$_.key -eq [Convert]::ToBase64String($certificate.RawData)}).Count -ne 1){throw 'artimation.deployment.certificate_registration_mismatch'}
     }

@@ -44,7 +44,7 @@ internal static class PlaywrightMicrosoftAuthentication
                 var count = await field.CountAsync().WaitAsync(ct);
                 if (count == 0) continue;
                 // A foreign, duplicate or unadmitted framed proof cannot authenticate the Target.
-                if (count != 1 || proof is not null || !await PlaywrightFrameScope.IsAdmittedAsync(frame, proofHosts, ct) ||
+                if (count != 1 || proof is not null || !await HasTrustedProofOriginAsync(frame, proofHosts, ct) ||
                     !await field.IsVisibleAsync().WaitAsync(ct)) return false;
                 proof = field;
             }
@@ -55,6 +55,19 @@ internal static class PlaywrightMicrosoftAuthentication
             return await identity.CountAsync().WaitAsync(ct) == 1 && await identity.IsVisibleAsync().WaitAsync(ct);
         }
         catch (PlaywrightException) { return false; } // A loading/detached portal frame earns no readiness.
+    }
+    private static async Task<bool> HasTrustedProofOriginAsync(IFrame frame, IReadOnlySet<string> proofHosts, CancellationToken ct)
+    {
+        for (var candidate = frame; candidate is not null; candidate = candidate.ParentFrame)
+        {
+            if (candidate.IsDetached) return false;
+            var origin = await candidate.EvaluateAsync<string>("()=>location.origin").WaitAsync(ct);
+            if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
+                uri.Port != 443 || !string.IsNullOrEmpty(uri.UserInfo) || !proofHosts.Contains(uri.Host)) return false;
+            if (candidate.ParentFrame is not null &&
+                !await (await candidate.FrameElementAsync().WaitAsync(ct)).IsVisibleAsync().WaitAsync(ct)) return false;
+        }
+        return true;
     }
     internal static async Task RequireNotAuthenticationScreenAsync(IPage page, CancellationToken ct)
     {

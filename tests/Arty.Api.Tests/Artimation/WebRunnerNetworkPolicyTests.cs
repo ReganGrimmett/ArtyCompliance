@@ -1,4 +1,6 @@
 using System.Net;
+using Arty.Api.Data.Tenant.Artimation;
+using Arty.Application.Artimation.Web;
 using Arty.Artimation.WebRunner;
 
 namespace Arty.Api.Tests.Artimation;
@@ -66,7 +68,7 @@ public sealed class WebRunnerNetworkPolicyTests
     }
 
     [Fact]
-    public void Http_policy_denies_plain_http()
+    public void Http_policy_allows_plain_http_without_destination_filtering()
     {
         var policy =
             new WebRunnerNetworkPolicy();
@@ -79,14 +81,14 @@ public sealed class WebRunnerNetworkPolicyTests
                 },
                 StringComparer.OrdinalIgnoreCase);
 
-        Assert.False(
+        Assert.True(
             policy.IsHttpRequestAllowed(
                 "http://portal.example.com/path",
                 hosts));
     }
 
     [Fact]
-    public void Http_policy_denies_unlisted_host()
+    public void Http_policy_allows_unlisted_host()
     {
         var policy =
             new WebRunnerNetworkPolicy();
@@ -99,14 +101,26 @@ public sealed class WebRunnerNetworkPolicyTests
                 },
                 StringComparer.OrdinalIgnoreCase);
 
-        Assert.False(
+        Assert.True(
             policy.IsHttpRequestAllowed(
                 "https://other.example.com/path",
                 hosts));
     }
 
     [Fact]
-    public void Websocket_policy_requires_wss()
+    public void Runner_network_is_not_restricted_by_Microsoft_connection_host_metadata()
+    {
+        var policy = new WebRunnerNetworkPolicy();
+        var hosts = new HashSet<string>(ArtimationMicrosoftDirectoryMetadata.ApprovedHosts, StringComparer.OrdinalIgnoreCase);
+
+        Assert.True(policy.IsHttpRequestAllowed(
+            $"https://{WebMicrosoftAuthenticationRules.SignInManagementHost}/security-info", hosts));
+        Assert.True(policy.IsHttpRequestAllowed("https://subdomain.account.microsoft.com/proofs/manage", hosts));
+        Assert.True(policy.IsHttpRequestAllowed("https://unlisted.example.test/", hosts));
+    }
+
+    [Fact]
+    public void Websocket_policy_allows_secure_and_plain_connections()
     {
         var policy =
             new WebRunnerNetworkPolicy();
@@ -124,7 +138,7 @@ public sealed class WebRunnerNetworkPolicyTests
                 "wss://portal.example.com/socket",
                 hosts));
 
-        Assert.False(
+        Assert.True(
             policy.IsWebSocketAllowed(
                 "ws://portal.example.com/socket",
                 hosts));

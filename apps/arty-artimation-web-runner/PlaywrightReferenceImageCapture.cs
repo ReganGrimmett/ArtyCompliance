@@ -22,7 +22,9 @@ public sealed class PlaywrightReferenceImageCapture
         ArtimationRecordingRules.ValidateContext(context, DateTime.UtcNow);
         var hosts = WebRunnerRules.NormalizeAllowedHosts(context.AllowedHosts);
         if (!await _policy.IsHttpRequestAllowedAsync(page.Url, hosts, cancellationToken) ||
-            !Uri.TryCreate(page.Url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
+            !Uri.TryCreate(page.Url, UriKind.Absolute, out var uri) ||
+            !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(uri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase) ||
             page.ViewportSize is not { Width: >= 1 and <= ArtimationReferenceImageRules.MaximumWidth,
                 Height: >= 1 and <= ArtimationReferenceImageRules.MaximumHeight })
             throw new ArtimationValidationException("artimation.reference_image.context_invalid", "Reference image context is invalid or unavailable.");

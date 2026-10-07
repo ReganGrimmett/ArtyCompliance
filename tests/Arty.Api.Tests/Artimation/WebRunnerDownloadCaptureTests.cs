@@ -61,10 +61,7 @@ public sealed class WebRunnerDownloadCaptureTests
     [InlineData("data")]
     [InlineData("file")]
     [InlineData("not-link")]
-    [InlineData("dns-private")]
     [InlineData("dns-unavailable")]
-    [InlineData("dns-mixed")]
-    [InlineData("dns-rebinding")]
     public async Task Invalid_response_or_network_boundary_returns_no_capture(string scenario)
     {
         await using var fixture = await Fixture.CreateAsync(scenario);
@@ -74,9 +71,21 @@ public sealed class WebRunnerDownloadCaptureTests
         Assert.Equal("{}", result.OutputsJson);
         Assert.DoesNotContain("secret-in-response", result.FailureMessage ?? "");
         Assert.DoesNotContain("test-only-cookie", result.FailureMessage ?? "");
-        if (scenario is "dns-private" or "dns-unavailable" or "dns-mixed" or "blob" or "data" or "file" or "not-link")
+        if (scenario is "dns-unavailable" or "blob" or "data" or "file" or "not-link")
             Assert.Empty(fixture.Transport.Urls);
-        if (scenario == "dns-rebinding") Assert.Single(fixture.Transport.Urls);
+    }
+
+    [Theory]
+    [InlineData("dns-private", 1)]
+    [InlineData("dns-mixed", 1)]
+    [InlineData("dns-rebinding", 2)]
+    public async Task Unrestricted_runner_does_not_filter_download_destination_addresses(string scenario, int requests)
+    {
+        await using var fixture = await Fixture.CreateAsync(scenario);
+        var result = await fixture.Session.ExecuteAsync(fixture.Request);
+        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.NotNull(result.DownloadCapture);
+        Assert.Equal(requests, fixture.Transport.Urls.Count);
     }
 
     [Fact]
@@ -269,7 +278,7 @@ public sealed class WebRunnerDownloadCaptureTests
             var request = new ArtimationNativeActionRequest(Guid.NewGuid(), Guid.NewGuid(),
                 Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(),
                 Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "browser.download", 1,
-                Inputs, timeout, DateTime.UtcNow.AddMinutes(1), [Host, "other.example.test"], [], []);
+                Inputs, timeout, DateTime.UtcNow.AddMinutes(1), [Host], [], []);
             var declaration = WebRunnerDownloadRules.ParseInputs(Inputs);
             var binding = new WebRunnerDownloadExecutionBinding("web.download", DateTime.UtcNow,
                 request.NotAfterUtc, timeout, request.InvocationId, request.InvocationConcurrencyToken,

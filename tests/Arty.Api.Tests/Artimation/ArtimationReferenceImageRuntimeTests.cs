@@ -31,8 +31,6 @@ public sealed class ArtimationReferenceImageRuntimeTests
     [InlineData("owner")]
     [InlineData("actor")]
     [InlineData("expired")]
-    [InlineData("host")]
-    [InlineData("dns")]
     [InlineData("viewport")]
     public async Task Invalid_capture_context_is_not_a_reference_asset(string mutation)
     {
@@ -48,6 +46,18 @@ public sealed class ArtimationReferenceImageRuntimeTests
         if (mutation == "viewport") await fixture.Page.SetViewportSizeAsync(3841, 600);
         var engine = new PlaywrightReferenceImageCapture(new WebRunnerNetworkPolicy(new Dns(mutation == "dns")));
         await Assert.ThrowsAsync<ArtimationValidationException>(() => engine.CaptureAsync(fixture.Page, context, "recorded-0001"));
+    }
+
+    [Fact]
+    public async Task Destination_metadata_and_private_resolution_do_not_block_reference_capture()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var context = fixture.Context with { AllowedHosts = ["other.example.test"] };
+        var engine = new PlaywrightReferenceImageCapture(new WebRunnerNetworkPolicy(new Dns(true)));
+
+        var capture = await engine.CaptureAsync(fixture.Page, context, "recorded-0001");
+
+        Assert.NotEmpty(capture.Content);
     }
 
     private sealed class Fixture : IAsyncDisposable

@@ -10,8 +10,8 @@ using Microsoft.Playwright;
 namespace Arty.Artimation.WebRunner;
 
 /// <summary>
-/// Captures an HTTPS link from the admitted page without enabling browser disk
-/// downloads. Every hop retains TLS validation, host policy and public DNS pinning.
+/// Captures an HTTP or HTTPS link from the admitted page without enabling browser disk
+/// downloads. Outbound destinations follow the runner's unrestricted network policy.
 /// No arbitrary HTTP method, header, body, proxy or caller-chosen path is accepted.
 /// </summary>
 internal sealed class PlaywrightDownloadCapture
@@ -111,27 +111,28 @@ internal sealed class PlaywrightDownloadCapture
         ConnectTimeout = TimeSpan.FromSeconds(15),
         ConnectCallback = async (context, cancellationToken) =>
         {
-            if (context.DnsEndPoint.Port != 443) throw Invalid();
             var addresses = await _policy.ResolveDownloadAddressesAsync(context.DnsEndPoint.Host, hosts, cancellationToken);
             foreach (var address in addresses)
             {
                 var socket = new Socket(address.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
                 try
                 {
-                    await socket.ConnectAsync(new IPEndPoint(address, 443), cancellationToken);
+                    await socket.ConnectAsync(new IPEndPoint(address, context.DnsEndPoint.Port), cancellationToken);
                     return new NetworkStream(socket, ownsSocket: true);
                 }
                 catch (SocketException) { socket.Dispose(); }
                 catch { socket.Dispose(); throw; }
             }
-            throw new WebRunnerNetworkPolicyException("Download connection policy denied.");
+            throw new WebRunnerNetworkPolicyException("Download connection failed.");
         }
     };
 
     private static void ValidateUrl(Uri uri, IReadOnlySet<string> hosts)
     {
-        if (uri.AbsoluteUri.Length > 4096 || uri.Scheme != Uri.UriSchemeHttps || uri.Port != 443 ||
-            uri.UserInfo.Length != 0 || !WebRunnerRules.HostIsAllowed(uri.DnsSafeHost, hosts))
+        _ = hosts;
+        if (uri.AbsoluteUri.Length > 4096 ||
+            !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(uri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase) || uri.UserInfo.Length != 0)
             throw Invalid();
     }
     private static bool IsRedirect(HttpStatusCode status) =>

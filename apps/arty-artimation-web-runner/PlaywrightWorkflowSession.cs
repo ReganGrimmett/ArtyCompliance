@@ -10,7 +10,7 @@ namespace Arty.Artimation.WebRunner;
 /// <summary>
 /// Attempt-scoped Playwright session for compiled browser actions. The same page
 /// is retained across durable scheduler invocations. A session is permanently
-/// bound to one execution/attempt/runner/target and one host allowlist.
+/// bound to one execution/attempt/runner/target and one immutable Connection host-metadata set.
 /// </summary>
 public sealed class PlaywrightWorkflowSession
     : IAsyncDisposable

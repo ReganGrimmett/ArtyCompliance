@@ -1,12 +1,13 @@
 using Arty.Api.Data.Tenant.Artimation;
 using Arty.Api.Services.Artimation;
 using Arty.Application.Artimation;
+using Arty.Application.Artimation.Web;
 using Microsoft.EntityFrameworkCore;
 namespace Arty.Api.Tests.Artimation;
 public sealed partial class ArtimationConnectionSourceAdmissionPostgreSqlTests
 {
     [Fact]
-    public Task PostgreSql_framed_profile_upgrade_preserves_legacy_versions_and_runtime_authority() => RunAsync(async (f, ct) =>
+    public Task PostgreSql_sign_in_profile_upgrade_preserves_legacy_versions_and_runtime_authority() => RunAsync(async (f, ct) =>
     {
         await using var db = f.OpenTenant();
         var actor = new ArtimationActorContext(Guid.NewGuid(), f.Target, f.Target, "DirectMember", null, null);
@@ -25,7 +26,9 @@ public sealed partial class ArtimationConnectionSourceAdmissionPostgreSqlTests
         var updated = await service.PublishAsync(db, f.Target, connection.Id, current.ConcurrencyToken, reviewed.Fingerprint, actor, ct);
         await using var restarted = f.OpenTenant();
         var state = await f.Authority.RequireAsync(restarted, f.Target, connection.Id, updated.ConnectionVersionId, updated.Fingerprint, ct);
-        Assert.Equal(2, state.MicrosoftDirectory!.SchemaVersion); Assert.Equal(17, state.Descriptor.ApprovedHosts.Count);
+        Assert.Equal(3, state.MicrosoftDirectory!.SchemaVersion);
+        Assert.Equal(ArtimationMicrosoftDirectoryMetadata.ApprovedHosts.Count, state.Descriptor.ApprovedHosts.Count);
+        Assert.Contains(WebMicrosoftAuthenticationRules.SignInManagementHost, state.Descriptor.ApprovedHosts);
         var historical = await restarted.ArtimationConnectionVersions.AsNoTracking().SingleAsync(x => x.Id == old.ConnectionVersionId, ct);
         Assert.Equal(original.MetadataJson, historical.MetadataJson); Assert.Equal(original.ApprovedHostsJson, historical.ApprovedHostsJson);
         Assert.Equal(original.Fingerprint, historical.Fingerprint); Assert.Equal(original.PublishedAtUtc, historical.PublishedAtUtc);

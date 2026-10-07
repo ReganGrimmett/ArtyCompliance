@@ -46,11 +46,28 @@ public sealed partial class ArtimationInfrastructureDeploymentTests
         Assert.Equal(403,(await Assert.ThrowsAsync<ArtimationRunnerWorkloadException>(()=>f.Service.DeployAsync(f.Target,new(false,false,true),default))).StatusCode);Assert.False(Directory.Exists(f.StateDirectory));
     }
     [Theory]
-    [InlineData("TargetOrganizationId")][InlineData("DirectoryTenantId")][InlineData("ApplicationId")][InlineData("Certificate")][InlineData("Script")][InlineData("StateDirectory")][InlineData("ApiBaseUri")]
+    [InlineData("TargetOrganizationId")][InlineData("DirectoryTenantId")][InlineData("ApplicationId")][InlineData("Certificate")][InlineData("Script")][InlineData("StateDirectory")][InlineData("ApiBaseUri")][InlineData("BrowserRunnerInstances")]
     public void Deployment_dto_rejects_injected_scope_credentials_and_executor_inputs(string property)
     {
         var json="{\"Browser\":true,\"PowerShell\":false,\"EvidenceStorage\":true,\""+property+"\":\"injected\"}";
         Assert.Throws<JsonException>(()=>JsonSerializer.Deserialize<ArtimationInfrastructureEndpoints.DeploymentIntent>(json));
+    }
+    [Fact]
+    public void Deployment_uses_independent_primary_and_warm_standby_browser_runners()
+    {
+        var slots=ArtimationInfrastructureDeploymentService.DeploymentRunnerSlots(new(true,true,false),new());
+        Assert.Equal(new[]{("Web",1,"Web"),("Web",2,"Web-2"),("Windows",1,"Windows")},
+            slots.Select(value=>(value.RunnerType,value.Slot,value.DirectoryName)).ToArray());
+        Assert.Equal(slots.Count,slots.Select(value=>value.DirectoryName).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+    }
+    [Theory]
+    [InlineData(1,1)][InlineData(11,1)][InlineData(2,0)][InlineData(2,11)]
+    public void Deployment_rejects_capacity_that_cannot_preserve_a_browser_standby(int browsers,int powerShell)
+    {
+        var options=new ArtimationInfrastructureOptions{BrowserRunnerInstances=browsers,PowerShellRunnerInstances=powerShell};
+        var error=Assert.Throws<ArtimationRunnerWorkloadException>(()=>
+            ArtimationInfrastructureDeploymentService.DeploymentRunnerSlots(new(true,true,false),options));
+        Assert.Equal("artimation.deployment.runner_capacity_invalid",error.Code);
     }
     [Theory]
     [InlineData(0,false,false)][InlineData(1,false,false)][InlineData(1,true,true)][InlineData(60,true,false)][InlineData(-1,true,false)]

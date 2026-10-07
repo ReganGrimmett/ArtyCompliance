@@ -102,6 +102,24 @@ public sealed class ArtimationRunnerSerialPollerTests
         Assert.True(result.TerminalAcknowledged); Assert.Equal(1, maximum); Assert.Equal(f.Host.TargetOrganizationIds, executed);
         Assert.All(state.Snapshot.Targets, value => Assert.Equal(ArtimationRunnerSelectorRules.Idle, value.Phase));
     }
+    [Fact]
+    public async Task Continuous_deployment_polling_rechecks_after_the_cycle_budget_at_one_second_intervals()
+    {
+        await using var f = new ArtimationRunnerSelectorTestDirectory(); await using var state = await f.OpenAsync();
+        var transport = new Transport(f) { NoWork = true }; using var stop = new CancellationTokenSource();
+        var delays = new List<TimeSpan>();
+        var polling = f.Polling with { MaximumCycles = 1, IdleDelaySeconds = 1, RunContinuously = true };
+        var poller = new ArtimationRunnerSerialPoller(f.Host, polling, transport, state,
+            (_, _) => throw new InvalidOperationException(), (interval, _) =>
+            {
+                delays.Add(interval);
+                if (delays.Count == 2) stop.Cancel();
+                return Task.CompletedTask;
+            }, TimeProvider.System);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => poller.RunAsync(stop.Token));
+        Assert.Equal(2, transport.ClaimCalls.Count);
+        Assert.All(delays, interval => Assert.Equal(TimeSpan.FromSeconds(1), interval));
+    }
     [Theory]
     [InlineData("cycles")]
     [InlineData("delay")]

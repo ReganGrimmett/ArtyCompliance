@@ -34,7 +34,7 @@ public sealed partial class ArtimationRunnerSerialPoller
     { _host = host.Validate(); _polling = polling.Validate(); _transport = transport; _store = store; _run = run; _delay = delay; _clock = clock; }
     public async Task<ArtimationRunnerAttemptExit> RunAsync(CancellationToken ct = default)
     {
-        for (var cycle = 0; cycle < _polling.MaximumCycles; cycle++)
+        for (long cycle = 0; _polling.RunContinuously || cycle < _polling.MaximumCycles; cycle++)
         {
             foreach (var target in _host.TargetOrganizationIds)
             {
@@ -109,7 +109,8 @@ public sealed partial class ArtimationRunnerSerialPoller
                     // request details remain absent while operators can distinguish recovery causes.
                     Console.Error.WriteLine(receipt.ReasonCode);
             }
-            if (cycle + 1 < _polling.MaximumCycles) await _delay(TimeSpan.FromSeconds(_polling.IdleDelaySeconds), ct);
+            if (_polling.RunContinuously || cycle + 1 < _polling.MaximumCycles)
+                await _delay(TimeSpan.FromSeconds(_polling.IdleDelaySeconds), ct);
         }
         return _store.Snapshot.Targets.All(value => value.Phase == ArtimationRunnerSelectorRules.Idle)
             ? new("artimation.runner.host.polling_complete", true)

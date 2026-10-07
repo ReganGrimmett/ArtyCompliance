@@ -39,7 +39,7 @@ public sealed class WebRunnerFrameScopeTests
 
     [Theory]
     [InlineData("missing")][InlineData("duplicate")][InlineData("hidden")][InlineData("not-iframe")]
-    [InlineData("foreign-origin")][InlineData("opaque-origin")][InlineData("authentication-origin")]
+    [InlineData("authentication-origin")]
     [InlineData("password-frame")][InlineData("password-popup")][InlineData("empty")][InlineData("too-long")]
     [InlineData("without-region")][InlineData("full-page")][InlineData("detached")]
     public async Task Invalid_scope_or_authentication_state_cannot_return_evidence(string cause)
@@ -64,7 +64,7 @@ public sealed class WebRunnerFrameScopeTests
         var frame = await (await f.Page.Locator("iframe#scope").ElementHandleAsync())!.ContentFrameAsync();
         await frame!.GotoAsync("https://foreign.example.test/frame");
         var next = request with { InvocationId = Guid.NewGuid(), InvocationConcurrencyToken = Guid.NewGuid() };
-        Assert.False((await f.Session.ExecuteAsync(next)).Succeeded);
+        Assert.True((await f.Session.ExecuteAsync(next)).Succeeded);
     }
     [Theory]
     [InlineData(1)][InlineData(3)]
@@ -80,8 +80,8 @@ public sealed class WebRunnerFrameScopeTests
     {
         await using var f = await Fixture.CreateAsync(cause);
         var result = await f.Session.ExecuteAsync(Request("browser.screenshot", new { frameSelector = "iframe#scope", selector = "#mfa", contextSelectors = "#proof" }) with { ActionVersion = 3 });
-        Assert.Equal(cause == "valid", result.Succeeded);
-        if (cause == "valid") Assert.NotEmpty(Assert.Single(result.CapturedOutputs!).Content); else Assert.Null(result.CapturedOutputs);
+        Assert.Equal(cause is "valid" or "foreign-origin", result.Succeeded);
+        if (cause is "valid" or "foreign-origin") Assert.NotEmpty(Assert.Single(result.CapturedOutputs!).Content); else Assert.Null(result.CapturedOutputs);
     }
     private static ArtimationNativeActionRequest Request(string action, object inputs) => new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(),
         Guid.NewGuid(), Guid.NewGuid(), null, Guid.NewGuid(), Guid.NewGuid(), action, 2, JsonSerializer.Serialize(inputs), 10,

@@ -38,10 +38,13 @@ public static class ArtimationMicrosoftDirectoryMetadata
         "entra.microsoft.com","portal.azure.com","login.microsoftonline.com","login.live.com",
         "aadcdn.msauth.net","aadcdn.msftauth.net","aadcdn.msftauthimages.net","aadcdn.msauthimages.net",
         "graph.microsoft.com","main.iam.ad.ext.azure.com","hosting.portal.azure.net","reactblade.portal.azure.net"});
-    public const int CurrentSchemaVersion = 2;
-    public static IReadOnlyList<string> ApprovedHosts { get; } = Array.AsReadOnly(Schema1Hosts.Concat(WebMicrosoftAuthenticationRules.PortalFrameHosts).ToArray());
+    private static IReadOnlyList<string> Schema2Hosts { get; } = Array.AsReadOnly(
+        Schema1Hosts.Concat(WebMicrosoftAuthenticationRules.PortalFrameHosts).ToArray());
+    public const int CurrentSchemaVersion = 3;
+    public static IReadOnlyList<string> ApprovedHosts { get; } = Array.AsReadOnly(
+        Schema2Hosts.Concat(WebMicrosoftAuthenticationRules.SignInManagementHosts).ToArray());
     public static IReadOnlyList<string> HostsFor(int schemaVersion) => schemaVersion switch
-    { 1 => Schema1Hosts, 2 => ApprovedHosts, _ => throw Invalid() };
+    { 1 => Schema1Hosts, 2 => Schema2Hosts, 3 => ApprovedHosts, _ => throw Invalid() };
     private static readonly JsonSerializerOptions Json=new(JsonSerializerDefaults.Web){PropertyNameCaseInsensitive=false,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow};
     public static string Serialize(ArtimationMicrosoftDirectoryAdmission value)
     { Require(value);return JsonSerializer.Serialize(new Dictionary<string,ArtimationMicrosoftDirectoryAdmission>{{Root,value}},Json); }
@@ -55,7 +58,7 @@ public static class ArtimationMicrosoftDirectoryMetadata
     }
     public static void Require(ArtimationMicrosoftDirectoryAdmission value)
     {
-        if(value.SchemaVersion is not (1 or 2) || value.TargetOrganizationId==Guid.Empty || value.IdentityProviderId==Guid.Empty ||
+        if(value.SchemaVersion is not (1 or 2 or 3) || value.TargetOrganizationId==Guid.Empty || value.IdentityProviderId==Guid.Empty ||
             value.DirectoryTenantId==Guid.Empty || value.CloudEnvironment!="Commercial" ||
             value.Issuer!=$"https://login.microsoftonline.com/{value.DirectoryTenantId:D}/v2.0" ||
             !ArtimationGovernanceRules.IsSha256(value.ProviderFingerprint))throw Invalid();

@@ -10,7 +10,7 @@ namespace Arty.Infrastructure.Artimation.Runner;
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record ArtimationRunnerPollingOptions(string StateDirectory, int MaximumCycles = 100,
-    int IdleDelaySeconds = 5, int MaximumClaimAttempts = 3)
+    int IdleDelaySeconds = 5, int MaximumClaimAttempts = 3, bool RunContinuously = false)
 {
     public ArtimationRunnerPollingOptions Validate()
     {

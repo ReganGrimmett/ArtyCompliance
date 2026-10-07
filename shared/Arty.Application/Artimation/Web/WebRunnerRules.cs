@@ -83,9 +83,8 @@ public static class WebRunnerRules
             NormalizeAllowedHosts(
                 request.AllowedHosts);
 
-        ValidateHttpsUrl(
+        ValidateBrowserUrl(
             request.StartUrl,
-            allowedHosts,
             nameof(request.StartUrl));
 
         if (
@@ -272,9 +271,8 @@ public static class WebRunnerRules
         switch (step.Kind)
         {
             case WebRunnerStepKind.Navigate:
-                ValidateHttpsUrl(
+                ValidateBrowserUrl(
                     step.Url,
-                    allowedHosts,
                     $"Steps[{index}].Url");
                 break;
 
@@ -429,9 +427,8 @@ public static class WebRunnerRules
         }
     }
 
-    private static void ValidateHttpsUrl(
+    private static void ValidateBrowserUrl(
         string? value,
-        IReadOnlySet<string> allowedHosts,
         string field)
     {
         RequireText(
@@ -449,14 +446,11 @@ public static class WebRunnerRules
                 $"{field} must be an absolute URL.");
         }
 
-        if (
-            !string.Equals(
-                uri.Scheme,
-                Uri.UriSchemeHttps,
-                StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(uri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase))
         {
             throw new WebRunnerValidationException(
-                $"{field} must use HTTPS.");
+                $"{field} must use HTTP or HTTPS.");
         }
 
         if (!string.IsNullOrEmpty(uri.UserInfo))
@@ -465,15 +459,6 @@ public static class WebRunnerRules
                 $"{field} must not contain embedded credentials.");
         }
 
-        if (
-            !HostIsAllowed(
-                uri.DnsSafeHost,
-                allowedHosts))
-        {
-            throw new WebRunnerValidationException(
-                $"{field} targets a host that is not " +
-                "present in AllowedHosts.");
-        }
     }
 
     private static void RequireSelector(

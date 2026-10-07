@@ -3,8 +3,8 @@ using Arty.Application.Artimation.Web;
 using Microsoft.Playwright;
 namespace Arty.Artimation.WebRunner;
 
-/// <summary>Explicit per-action frame scope. No automatic search, author JavaScript or
-/// frame URL grants authority. Every visible ancestor remains on admitted HTTPS hosts.</summary>
+/// <summary>Explicit per-action frame scope. No automatic search or author JavaScript.
+/// Every ancestor must remain attached and visible; network destinations are unrestricted.</summary>
 internal static class PlaywrightFrameScope
 {
     internal static async Task<IFrame> ResolveAsync(IPage page, JsonElement inputs,
@@ -27,11 +27,8 @@ internal static class PlaywrightFrameScope
         for (var candidate = frame; candidate is not null; candidate = candidate.ParentFrame)
         {
             if (candidate.IsDetached) return false;
-            // Chromium may leave IFrame.Url empty for a portal floated frame. Its actual
-            // document origin is authoritative; an iframe src attribute is never sufficient.
-            var origin = await candidate.EvaluateAsync<string>("()=>location.origin").WaitAsync(ct);
-            if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri) || uri.Scheme != "https" ||
-                uri.Port != 443 || !string.IsNullOrEmpty(uri.UserInfo) || !hosts.Contains(uri.Host)) return false;
+            _ = hosts;
+            _ = await candidate.EvaluateAsync<string>("()=>location.origin").WaitAsync(ct);
             if (candidate.ParentFrame is not null && !await (await candidate.FrameElementAsync().WaitAsync(ct)).IsVisibleAsync().WaitAsync(ct)) return false;
         }
         return true;

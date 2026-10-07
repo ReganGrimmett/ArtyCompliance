@@ -119,7 +119,7 @@ public sealed class ArtimationMicrosoftBrowserConnectionTests
         Assert.Throws<ArtimationPolicyException>(()=>ArtimationMicrosoftDirectoryMetadata.Bind(request with{TargetOrganizationId=f.ForeignTarget},state.MicrosoftDirectory!,connection.Id,version.ConnectionVersionId,version.Fingerprint,deadline));
     }
     [Fact]
-    public async Task New_frame_profile_publication_preserves_legacy_schema_authority_and_history()
+    public async Task New_sign_in_profile_publication_preserves_legacy_schema_authority_and_history()
     {
         await using var f = await ArtimationApprovedSourceFixture.CreateAsync();
         var connection = await f.Connections().CreateAsync(new(f.Target, "microsoft-browser", ArtimationMicrosoftDirectoryMetadata.ServiceType, f.Actor));
@@ -134,8 +134,40 @@ public sealed class ArtimationMicrosoftBrowserConnectionTests
         var validation = await service.ValidateAsync(f.Db, f.Target, connection.Id, f.Actor);
         var updated = await service.PublishAsync(f.Db, f.Target, connection.Id, current.ConcurrencyToken, validation.Fingerprint, f.Actor);
         var next = await f.Authority.RequireAsync(restarted, f.Target, connection.Id, updated.ConnectionVersionId, updated.Fingerprint);
-        Assert.Equal(2, next.MicrosoftDirectory!.SchemaVersion); Assert.Equal(17, next.Descriptor.ApprovedHosts.Count);
+        Assert.Equal(3, next.MicrosoftDirectory!.SchemaVersion);
+        Assert.Equal(ArtimationMicrosoftDirectoryMetadata.ApprovedHosts.Count, next.Descriptor.ApprovedHosts.Count);
+        Assert.Contains(WebMicrosoftAuthenticationRules.SignInManagementHost, next.Descriptor.ApprovedHosts);
         Assert.Equal(old.Fingerprint, (await f.Connections().HistoryAsync(f.Target, connection.Id, f.Actor)).Items.Single(x => x.ConnectionVersionId == old.ConnectionVersionId).Fingerprint);
+    }
+    [Fact]
+    public async Task Historical_frame_profile_remains_readable_after_sign_in_profile_publication()
+    {
+        await using var f = await ArtimationApprovedSourceFixture.CreateAsync();
+        var connection = await f.Connections().CreateAsync(new(f.Target, "microsoft-browser", ArtimationMicrosoftDirectoryMetadata.ServiceType, f.Actor));
+        ArtimationMicrosoftDirectoryAdmission frameProfile;
+        await using (var lease = await f.Authority.AcquireDirectoryAsync(f.Db, f.Target, connection.Id))
+            frameProfile = lease.Admission with { SchemaVersion = 2 };
+        var historical = await f.Connections().PublishVersionAsync(new(connection.Id, connection.ConcurrencyToken,
+            ArtimationMicrosoftBrowserConnectionService.Draft(frameProfile), f.Actor));
+        var original = await f.Db.ArtimationConnectionVersions.AsNoTracking()
+            .SingleAsync(x => x.Id == historical.ConnectionVersionId);
+        var service = Service(f); var current = await f.Connections().GetAsync(f.Target, connection.Id, f.Actor);
+        var validation = await service.ValidateAsync(f.Db, f.Target, connection.Id, f.Actor);
+        var updated = await service.PublishAsync(f.Db, f.Target, connection.Id, current.ConcurrencyToken, validation.Fingerprint, f.Actor);
+        await using var restarted = f.Open();
+        var currentState = await f.Authority.RequireAsync(restarted, f.Target, connection.Id, updated.ConnectionVersionId, updated.Fingerprint);
+        Assert.Equal(3, currentState.MicrosoftDirectory!.SchemaVersion);
+        Assert.Contains(WebMicrosoftAuthenticationRules.SignInManagementHost, currentState.Descriptor.ApprovedHosts);
+        var preserved = await restarted.ArtimationConnectionVersions.AsNoTracking().Include(x => x.Connection)
+            .SingleAsync(x => x.Id == historical.ConnectionVersionId);
+        Assert.Equal(original.MetadataJson, preserved.MetadataJson);
+        Assert.Equal(original.ApprovedHostsJson, preserved.ApprovedHostsJson);
+        Assert.Equal(original.Fingerprint, preserved.Fingerprint);
+        var oldAdmission = ArtimationMicrosoftDirectoryMetadata.Read(
+            ArtimationConnectionTenantService.ReadVerifiedDraft(preserved.Connection, preserved).MetadataJson);
+        Assert.Equal(2, oldAdmission!.SchemaVersion);
+        Assert.DoesNotContain(WebMicrosoftAuthenticationRules.SignInManagementHost,
+            ArtimationMicrosoftDirectoryMetadata.HostsFor(oldAdmission.SchemaVersion));
     }
     [Theory]
     [InlineData("new-host-on-old")][InlineData("missing-new-host")][InlineData("wildcard")][InlineData("foreign-host")][InlineData("unknown-schema")]
@@ -151,7 +183,7 @@ public sealed class ArtimationMicrosoftBrowserConnectionTests
             case "missing-new-host": draft = draft with { ApprovedHosts = draft.ApprovedHosts.Take(12).ToArray() }; break;
             case "wildcard": draft = draft with { ApprovedHosts = draft.ApprovedHosts.Take(draft.ApprovedHosts.Count - 1).Append("*.reactblade.portal.azure.net").ToArray() }; break;
             case "foreign-host": draft = draft with { ApprovedHosts = draft.ApprovedHosts.Take(draft.ApprovedHosts.Count - 1).Append("foreign.example.test").ToArray() }; break;
-            default: admission = admission with { SchemaVersion = 3 }; break;
+            default: admission = admission with { SchemaVersion = 4 }; break;
         }
         Assert.Throws<ArtimationPolicyException>(() => ArtimationMicrosoftDirectoryMetadata.RequireDraft(ArtimationMicrosoftDirectoryMetadata.ServiceType, draft, admission));
     }

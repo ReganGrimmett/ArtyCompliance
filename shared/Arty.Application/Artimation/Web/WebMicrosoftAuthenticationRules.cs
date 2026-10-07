@@ -13,6 +13,10 @@ public static class WebMicrosoftAuthenticationRules
     public const string ActionType = "browser.authenticate-microsoft";
     public const string PortalHost = "entra.microsoft.com";
     public const string AuthorityHost = "login.microsoftonline.com";
+    public const string SignInManagementHost = "mysignins.microsoft.com";
+    // Finite observed Microsoft interactive sign-in destinations. No suffix wildcard.
+    public static IReadOnlyList<string> SignInManagementHosts { get; } =
+        Array.AsReadOnly(new[] { SignInManagementHost });
     // Finite observed Commercial Entra floated-frame endpoints. No suffix wildcard.
     public static IReadOnlyList<string> PortalFrameHosts { get; } = Array.AsReadOnly(new[]
     { "sandbox-1.reactblade.portal.azure.net", "sandbox-2.reactblade.portal.azure.net", "sandbox-3.reactblade.portal.azure.net", "sandbox-4.reactblade.portal.azure.net", "sandbox-5.reactblade.portal.azure.net" });

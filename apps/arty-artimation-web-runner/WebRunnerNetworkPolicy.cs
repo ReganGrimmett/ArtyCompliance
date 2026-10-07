@@ -49,70 +49,29 @@ public sealed class WebRunnerNetworkPolicy
                 },
                 StringComparer.OrdinalIgnoreCase);
 
-    public async Task ValidateAllowedHostsAsync(
+    public Task ValidateAllowedHostsAsync(
         IReadOnlySet<string> allowedHosts,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(allowedHosts);
-
-        foreach (var host in allowedHosts)
-        {
-            IPAddress[] addresses;
-
-            try
-            {
-                addresses =
-                    await _dnsResolver
-                        .ResolveAsync(
-                            host,
-                            cancellationToken);
-            }
-            catch (
-                Exception exception)
-                when (
-                    exception is SocketException ||
-                    exception is ArgumentException)
-            {
-                throw new WebRunnerNetworkPolicyException(
-                    $"DNS resolution failed for allowed " +
-                    $"host '{host}'.",
-                    exception);
-            }
-
-            if (addresses.Length == 0)
-            {
-                throw new WebRunnerNetworkPolicyException(
-                    $"Allowed host '{host}' did not " +
-                    "resolve to an address.");
-            }
-
-            foreach (var address in addresses)
-            {
-                if (!IsPublicAddress(address))
-                {
-                    throw new WebRunnerNetworkPolicyException(
-                        $"Allowed host '{host}' resolves to " +
-                        "a non-public address and was denied.");
-                }
-            }
-        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.CompletedTask;
     }
 
-    // The download transport uses only these validated addresses when opening its socket.
-    // Re-resolution by HttpClient or an ambient proxy would reopen a DNS rebinding boundary.
+    // The download transport resolves each destination before opening its socket. Destination
+    // filtering is intentionally disabled; the resolver remains explicit for bounded failures.
     internal async Task<IPAddress[]> ResolveDownloadAddressesAsync(
         string host, IReadOnlySet<string> allowedHosts, CancellationToken cancellationToken)
     {
-        if (!WebRunnerRules.HostIsAllowed(host, allowedHosts))
-            throw new WebRunnerNetworkPolicyException("Download host policy denied.");
+        ArgumentNullException.ThrowIfNull(allowedHosts);
         IPAddress[] addresses;
         try { addresses = await _dnsResolver.ResolveAsync(host, cancellationToken); }
         catch (Exception exception) when (exception is SocketException or ArgumentException)
         {
-            throw new WebRunnerNetworkPolicyException("Download DNS policy denied.", exception);
+            throw new WebRunnerNetworkPolicyException("Download DNS resolution failed.", exception);
         }
-        if (addresses.Length == 0 || addresses.Any(address => !IsPublicAddress(address)))
-            throw new WebRunnerNetworkPolicyException("Download DNS policy denied.");
+        if (addresses.Length == 0)
+            throw new WebRunnerNetworkPolicyException("Download DNS resolution failed.");
         return addresses;
     }
     public bool IsHttpRequestAllowed(
@@ -135,18 +94,9 @@ public sealed class WebRunnerNetworkPolicy
             return true;
         }
 
-        if (
-            !string.Equals(
-                uri.Scheme,
-                Uri.UriSchemeHttps,
-                StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
-        }
-
-        return WebRunnerRules.HostIsAllowed(
-            uri.DnsSafeHost,
-            allowedHosts);
+        ArgumentNullException.ThrowIfNull(allowedHosts);
+        return string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(uri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase);
     }
 
     public bool IsWebSocketAllowed(
@@ -162,21 +112,12 @@ public sealed class WebRunnerNetworkPolicy
             return false;
         }
 
-        if (
-            !string.Equals(
-                uri.Scheme,
-                "wss",
-                StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
-        }
-
-        return WebRunnerRules.HostIsAllowed(
-            uri.DnsSafeHost,
-            allowedHosts);
+        ArgumentNullException.ThrowIfNull(allowedHosts);
+        return string.Equals(uri.Scheme, "wss", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(uri.Scheme, "ws", StringComparison.OrdinalIgnoreCase);
     }
 
-    public async Task<bool>
+    public Task<bool>
         IsHttpRequestAllowedAsync(
             string value,
             IReadOnlySet<string> allowedHosts,
@@ -187,42 +128,11 @@ public sealed class WebRunnerNetworkPolicy
                 value,
                 allowedHosts))
         {
-            return false;
+            return Task.FromResult(false);
         }
 
-        if (
-            !Uri.TryCreate(
-                value,
-                UriKind.Absolute,
-                out var uri))
-        {
-            return false;
-        }
-
-        if (
-            SafeNonNetworkSchemes.Contains(
-                uri.Scheme))
-        {
-            return true;
-        }
-
-        /*
-         * Runtime redirects/subresources must not introduce
-         * embedded credentials or non-standard HTTPS ports even
-         * when the DNS hostname remains allowlisted.
-         */
-        if (
-            !string.IsNullOrEmpty(
-                uri.UserInfo) ||
-            uri.Port != 443)
-        {
-            return false;
-        }
-
-        return
-            await ResolvesToPublicAddressesAsync(
-                uri.DnsSafeHost,
-                cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(IsHttpRequestAllowed(value, allowedHosts));
     }
 
     public bool IsWebSocketAllowedWithResolution(
@@ -238,71 +148,8 @@ public sealed class WebRunnerNetworkPolicy
             return false;
         }
 
-        if (
-            !Uri.TryCreate(
-                value,
-                UriKind.Absolute,
-                out var uri) ||
-            !string.IsNullOrEmpty(
-                uri.UserInfo) ||
-            uri.Port != 443)
-        {
-            return false;
-        }
-
-        try
-        {
-            var addresses =
-                _dnsResolver
-                    .ResolveAsync(
-                        uri.DnsSafeHost,
-                        cancellationToken)
-                    .GetAwaiter()
-                    .GetResult();
-
-            return
-                addresses.Length > 0 &&
-                addresses.All(
-                    IsPublicAddress);
-        }
-        catch (
-            Exception exception)
-            when (
-                exception is SocketException ||
-                exception is ArgumentException ||
-                exception is OperationCanceledException)
-        {
-            return false;
-        }
-    }
-
-    private async Task<bool>
-        ResolvesToPublicAddressesAsync(
-            string host,
-            CancellationToken cancellationToken)
-    {
-        try
-        {
-            var addresses =
-                await _dnsResolver
-                    .ResolveAsync(
-                        host,
-                        cancellationToken);
-
-            return
-                addresses.Length > 0 &&
-                addresses.All(
-                    IsPublicAddress);
-        }
-        catch (
-            Exception exception)
-            when (
-                exception is SocketException ||
-                exception is ArgumentException ||
-                exception is OperationCanceledException)
-        {
-            return false;
-        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return IsWebSocketAllowed(value, allowedHosts);
     }
 
     public static bool IsPublicAddress(

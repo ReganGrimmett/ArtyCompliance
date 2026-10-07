@@ -81,8 +81,8 @@ public static class ArtimationRecordingRules
             if (string.Equals(destination, "Microsoft Entra", StringComparison.OrdinalIgnoreCase))
                 destination = "https://entra.microsoft.com/";
             if (!Uri.TryCreate(destination, UriKind.Absolute, out var uri) ||
-                uri.Scheme != Uri.UriSchemeHttps || uri.Port != 443 || uri.UserInfo.Length != 0 ||
-                !WebRunnerRules.HostIsAllowed(uri.DnsSafeHost, WebRunnerRules.NormalizeAllowedHosts(context.AllowedHosts)))
+                !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(uri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase) || uri.UserInfo.Length != 0)
                 throw Invalid();
             foreach (var pair in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
                 if (SensitiveQueryKeys.Contains(Uri.UnescapeDataString(pair.Split('=')[0])))
