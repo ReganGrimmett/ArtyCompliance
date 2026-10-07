@@ -249,6 +249,39 @@ Normal local API startup now restores every approved server-owned Browser and Po
 Validation: the focused automatic-startup suite passed 8/8, including unchanged durable selector state plus negative coverage for unverified releases, Target/slot/API substitution, changed binaries and incomplete release recovery. All three idle runner processes and the local API were stopped, then only the API was launched. It automatically restored two Web Runners and one PowerShell Runner from their verified server-owned configuration, recorded the three-runner restoration and passed fresh authenticated infrastructure verification in Active state. No model or migration changed.
 
 Exact next unfinished objective: execute and verify the full official Conditional Access Artifact collection through the automatically restored runner fleet, including browser execution, evidence materialization and Assessment visibility. Then repair the three known full API gate failures and resume the remaining comprehensive Step241M release validation. Do not begin Step242.
+## Latest Step 241M Official Evidence Availability Batch — 7 October 2026
+
+Step241M — official collection release-policy projection and real portal evidence
+availability — VALIDATED AND PUSHED. Functional commit:
+70ae4406e18d8e0a0775f8a65c77c53ee188be5d, verified identical to
+origin/feature/tenant-foundation. Step241M remains open.
+
+Official collection e209319e-0432-4e29-a041-881baafaa3c9 completed on its first
+runner attempt and materialized one immutable screenshot as current Artifact
+version 6. The persisted administrator setting had security hold disabled, so
+the exact version entered Released storage state and became immediately
+available in the Artifact Versions GUI. Test Run isolation remains unchanged.
+
+Runtime and operational summaries now report the primary Artifact Version's
+actual storage availability after materialization. They no longer expose the
+internal Quarantined materialization milestone as though released evidence were
+unavailable. Collection watch continues through Preparing and Uploading, then
+shows the server-observed availability. Run Detail uses human-readable evidence
+processing and availability status.
+
+Validation: three focused runtime/operational/materialization service checks and
+the targeted immediate-release PostgreSQL path passed. Changed frontend lint and
+the production portal build passed. Real signed-in API/Vite/Playwright acceptance
+confirmed version 6 as Current Evidence and Released, confirmed Run Detail shows
+Released and Evidence processing complete, and observed zero console or failed
+network requests. No model or migration changed.
+
+Exact next unfinished objective: require an Assessment choice when an Artifact
+matches multiple authorized Assessments, while retaining automatic selection for
+one exact match; add a server-backed Assessment Evidence table of applicable
+Artifacts with collected/missing state and authorized view, new-tab and download
+actions. Then resume the remaining Step241M comprehensive release gates. Do not
+begin Step242.
 ## Latest Bounded Native Evidence Capture Batch — 5 October 2026
 
 Step241K/F side quest — visible context anchors for bounded native evidence — VALIDATED AND PUSHED. Functional commit: 409ae83e643ecc0ee9a715436059278d4a25fd37, verified identical to origin/feature/tenant-foundation. Genuine Conditional Access MFA evidence, exact Assessment propagation and remaining side-quest acceptance remain open. J/K/L and M are not complete.
