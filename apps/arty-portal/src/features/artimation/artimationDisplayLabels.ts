@@ -63,6 +63,14 @@ export function friendlyRunnerLabel(value: string) {
   return ({ web: 'Secure browser', windows: 'Managed script' } as Record<string, string>)[value.toLowerCase()] ?? 'Managed collection'
 }
 
+export function friendlyScheduleStatus(value: string) {
+  return ({
+    active: 'Active',
+    paused: 'Paused',
+    retired: 'Retired'
+  } as Record<string, string>)[value.toLowerCase()] ?? 'Status unavailable'
+}
+
 export function friendlyRunState(value: string) {
   return ({
     queued: 'Waiting to start',

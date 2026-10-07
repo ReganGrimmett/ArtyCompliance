@@ -13,7 +13,7 @@ const transport = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 vi.mock('../../src/services/api/client', () => ({ apiClient: transport }))
 const target = '10000000-0000-0000-0000-000000000001'
 const recurrence = { anchorUtc: '2026-10-06T00:00:17.123456Z', timeZoneId: 'UTC', recurrenceRule: 'FREQ=DAILY;INTERVAL=1', endsAtUtc: null, misfirePolicy: 'CoalesceLatest', maximumCatchUpOccurrences: 1, overlapPolicy: 'SkipWhileActive', maximumConcurrentRuns: 1, misfireGraceSeconds: 300 }
-const version = { id: 'version-id', scheduleId: 'schedule-id', versionNumber: 1, name: 'Daily collection', fingerprint: 'original-seal', artifactDefinitionId: 'artifact-id', artifactDefinitionVersionId: 'artifact-version', artimationDefinitionId: 'recipe-id', artimationVersionId: 'recipe-version', connectionId: 'connection-id', connectionVersionId: 'connection-version', assessmentId: null, recurrence }
+const version = { id: 'version-id', scheduleId: 'schedule-id', versionNumber: 1, name: 'Daily collection', fingerprint: 'original-seal', artifactDefinitionId: 'artifact-id', artifactDefinitionVersionId: 'artifact-version', artimationDefinitionId: 'recipe-id', artimationVersionId: 'recipe-version', connectionId: 'connection-id', connectionVersionId: 'connection-version', assessmentId: null, runnerType: 'Web', recurrence }
 const schedule = { id: 'schedule-id', targetOrganizationId: target, key: 'daily.collection', status: 'Active', concurrencyToken: 'server-token', currentVersionNumber: 1, version }
 let host: HTMLDivElement | null = null; let root: Root | null = null
 function session(permissions = Object.values(P), owner = target): ArtySessionValue {
@@ -55,8 +55,30 @@ async function fillNew() {
 it('renders persisted inventory and hides creation without collection/manage permissions', async () => {
   await render('/schedules', session([P.artimationAutomationView]))
   await expect.element(page.getByRole('link', { name: 'Daily collection' })).toBeVisible()
+  expect(document.body.textContent).toContain('Daily collection · UTC')
+  expect(document.body.textContent).toContain('Collection method: Secure browser')
   expect(document.body.textContent).toContain('1 Schedules')
+  expect(document.body.textContent).not.toContain('daily.collection')
+  expect(document.body.textContent).not.toContain('recipe-version')
   expect(document.body.textContent).not.toContain('Create Schedule')
+})
+it('keeps exact immutable schedule identifiers in permission-controlled technical details', async () => {
+  await render('/schedules/schedule-id', session([P.artimationAutomationView, P.artimationAuditView]))
+  await expect.element(page.getByText('Daily collection · UTC')).toBeVisible()
+  await expect.element(page.getByText('Collection scope: Organization-wide collection')).toBeVisible()
+  const technical = page.getByRole('button', { name: 'Technical schedule details' })
+  await expect.element(technical).toBeVisible()
+  await expect.element(page.getByText('Recipe version: recipe-version')).not.toBeVisible()
+  await act(async () => userEvent.click(technical))
+  await expect.element(page.getByText('Recipe version: recipe-version')).toBeVisible()
+  await expect.element(page.getByText('Fingerprint: original-seal')).toBeVisible()
+})
+it('does not render technical schedule identifiers without audit permission', async () => {
+  await render('/schedules/schedule-id', session([P.artimationAutomationView]))
+  await expect.element(page.getByText('Daily collection · UTC')).toBeVisible()
+  expect(document.body.textContent).not.toContain('Technical schedule details')
+  expect(document.body.textContent).not.toContain('recipe-version')
+  expect(document.body.textContent).not.toContain('original-seal')
 })
 it('requires current server preview before creating exact selected immutable configuration', async () => {
   await render('/schedules/new'); await fillNew()

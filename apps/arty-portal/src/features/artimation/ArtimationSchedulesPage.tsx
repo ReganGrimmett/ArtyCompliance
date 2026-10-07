@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Alert, Button, Card, CardContent, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { Accordion, AccordionDetails, AccordionSummary, Alert, Button, Card, CardContent, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { readExecutionAutomation } from '../../services/api/artimationRuns'
 import { useArtySession } from '../../auth/ArtySessionContext'
@@ -11,6 +11,7 @@ import { useAuthoringMutation } from './useAuthoringMutation'
 import { AuthoringReadState } from './ArtimationAuthoringShared'
 import { ArtimationAssessmentPicker, ArtimationAutomationPicker } from './ArtimationExecutionPickers'
 import ArtimationTestConnectionPicker from './ArtimationTestConnectionPicker'
+import { friendlyRunnerLabel, friendlyScheduleStatus } from './artimationDisplayLabels'
 const readable = (session: ReturnType<typeof useArtySession>) => Boolean(artimationSessionStamp(session) && session.context?.permissions.includes(P.artimationAutomationView))
 const simpleFrequency = (rule: string | null | undefined) => !rule ? 'once' : /^FREQ=DAILY(?:;INTERVAL=1)?$/i.test(rule) ? 'daily' : /^FREQ=WEEKLY(?:;INTERVAL=1)?$/i.test(rule) ? 'weekly' : 'saved'
 const frequencyRule = (value: string, current: string) => value === 'once' ? '' : value === 'daily' ? 'FREQ=DAILY' : value === 'weekly' ? 'FREQ=WEEKLY' : current
@@ -30,8 +31,15 @@ function Schedules() {
   const canManage = session.context!.permissions.includes(P.artimationScheduleManage) && canCollectArtimation(session.context!.permissions)
   return <Stack spacing={2}><Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', justifyContent: 'space-between', gap: 2 }}><Typography variant="h6">Schedules</Typography>{canManage && <Button component={Link} variant="contained" to={`${artimationRoot}/schedules/new`}>Create Schedule</Button>}</Stack>
     <Stack component="form" direction="row" spacing={2} onSubmit={event => { event.preventDefault(); setSkip(0); setFilter(query.trim()) }}><TextField label="Search Schedules" value={query} fullWidth onChange={event => setQuery(event.target.value)} slotProps={{ htmlInput: { maxLength: 256 } }} /><Button type="submit">Search</Button><Button onClick={read.reload}>Refresh</Button></Stack>
-    <AuthoringReadState {...read} />{read.data?.totalCount === 0 && <Alert severity="info">No Schedules match the current Target workspace.</Alert>}
-    {read.data?.items.map(item => <Card key={item.id} variant="outlined"><CardContent><Typography variant="h6" component={Link} to={`${artimationRoot}/schedules/${item.id}`}>{item.version.name}</Typography><Typography>{item.key} · {item.status} · Version {item.currentVersionNumber}</Typography><Typography color="text.secondary">{item.version.recurrence.recurrenceRule ?? 'One-time run'} · {item.version.recurrence.timeZoneId}</Typography><Typography variant="body2">Next occurrence: {item.nextOccurrenceUtc ? new Date(item.nextOccurrenceUtc).toLocaleString() : item.cursorInitialized === undefined ? 'Unavailable' : 'None recorded for active scheduling'}</Typography><Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>Recipe version: {item.version.artimationVersionId} · Runner: {item.version.runnerType}</Typography>{item.originArtifactId && session.context!.permissions.includes(P.artifactView) && <Button component={Link} to={`/artifacts/${encodeURIComponent(item.originArtifactId)}?tab=automation`} sx={{ color: 'primary.dark' }}>Open Artifact Automation</Button>}</CardContent></Card>)}
+    <AuthoringReadState {...read} />{read.data?.totalCount === 0 && <Alert severity="info">No Schedules match the current organization.</Alert>}
+    {read.data?.items.map(item => <Card key={item.id} variant="outlined"><CardContent><Stack spacing={0.75}>
+      <Typography variant="h6" component={Link} to={artimationRoot + '/schedules/' + item.id}>{item.version.name}</Typography>
+      <Typography>{friendlyScheduleStatus(item.status)}</Typography>
+      <Typography color="text.secondary">{scheduleSummary(item.version.recurrence.recurrenceRule)} · {item.version.recurrence.timeZoneId}</Typography>
+      <Typography variant="body2">Next run: {item.nextOccurrenceUtc ? new Date(item.nextOccurrenceUtc).toLocaleString() : item.cursorInitialized === undefined ? 'Not available' : 'No future run scheduled'}</Typography>
+      <Typography variant="body2">Collection method: {friendlyRunnerLabel(item.version.runnerType)}</Typography>
+      {item.originArtifactId && session.context!.permissions.includes(P.artifactView) && <Button component={Link} to={'/artifacts/' + encodeURIComponent(item.originArtifactId) + '?tab=automation'} sx={{ alignSelf: 'flex-start', color: 'primary.dark' }}>Open Artifact Automation</Button>}
+    </Stack></CardContent></Card>)}
     {read.data && <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}><Button disabled={!skip} onClick={() => setSkip(Math.max(0, skip - 25))}>Previous</Button><Typography>{read.data.totalCount} Schedules</Typography><Button disabled={skip + read.data.items.length >= read.data.totalCount} onClick={() => setSkip(skip + 25)}>Next</Button></Stack>}
   </Stack>
 }
@@ -46,25 +54,41 @@ function ScheduleDetail({ id, artifactId, fixedSelection, onSaved }: { id: strin
 }
 function ScheduleBody({ current, capabilities, reload, verified, artifactId, fixedSelection, onSaved }: { current?: Schedule; capabilities: ScheduleCapabilities; reload: () => void; verified: boolean; artifactId?: string; fixedSelection?: { artifactDefinitionId: string; artifactDefinitionVersionId: string }; onSaved?: (schedule: Schedule) => void }) {
   const session = useArtySession(); const navigate = useNavigate(); const target = session.context!.targetOrganizationId; const permissions = session.context!.permissions
+  const canAudit = permissions.includes(P.artimationAuditView)
   const mutable = current?.status !== 'Retired'; const manage = verified && mutable && (!fixedSelection || Boolean(fixedSelection.artifactDefinitionId && fixedSelection.artifactDefinitionVersionId)) && permissions.includes(P.artimationScheduleManage) && canCollectArtimation(permissions)
   const [historySkip, setHistorySkip] = useState(0); const historyLoader = useCallback((owner: string, signal: AbortSignal) => readScheduleHistory(owner, current!.id, signal, historySkip, artifactId), [current, historySkip, artifactId]); const history = useArtimationRead(historyLoader, Boolean(current))
   const [operation, setOperation] = useState<'pause' | 'resume' | 'retire' | null>(null); const mutation = useAuthoringMutation()
   const change = () => void mutation.run(async signal => { if (!current || !operation || !verified) return; const result = await changeSchedule(target, current, operation, signal); if (!signal.aborted) { setOperation(null); onSaved?.(result); reload() } })
-  return <Stack spacing={3}><Typography variant="h5">{current ? `${current.version.name} · ${current.status}` : 'Create Schedule'}</Typography>
+  return <Stack spacing={3}><Typography variant="h5">{current ? [current.version.name, friendlyScheduleStatus(current.status)].join(' · ') : 'Create Schedule'}</Typography>
     {current && <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 1 }}><Button disabled={mutation.busy} onClick={reload}>Reload server version</Button>
       {mutable && current.status !== 'Paused' && permissions.includes(P.artimationSchedulePause) && <Button disabled={mutation.busy || !verified} onClick={() => setOperation('pause')}>Pause Schedule</Button>}
       {mutable && current.status === 'Paused' && permissions.includes(P.artimationScheduleResume) && canCollectArtimation(permissions) && <Button disabled={mutation.busy || !verified} onClick={() => setOperation('resume')}>Resume Schedule</Button>}
       {mutable && permissions.includes(P.artimationScheduleManage) && <Button color="error" disabled={mutation.busy || !verified} onClick={() => setOperation('retire')}>Retire Schedule</Button>}</Stack>}
-    {mutation.message && <Alert severity="warning">{mutation.message} Reload the persisted Schedule to reconcile an uncertain result.</Alert>}
+    {mutation.message && <Alert severity="warning">{mutation.message} Reload the saved Schedule before retrying.</Alert>}
     {manage && <ScheduleForm current={current} capabilities={capabilities} artifactId={artifactId} fixedSelection={fixedSelection} onSaved={onSaved} saved={() => { if (current) reload() }} />}
     {!manage && !current && <Alert severity="info">Schedule creation requires Schedule management and collection permissions.</Alert>}
-    {current && <><Typography variant="h6">{artifactId ? 'Schedule history' : 'Immutable Schedule history'}</Typography><AuthoringReadState {...history} />{history.data?.items.map(version => <Card key={version.id} variant="outlined"><CardContent><Stack spacing={1}>
-      <Typography variant="h6">Version {version.versionNumber} · {version.name}</Typography><Typography>{artifactId ? scheduleSummary(version.recurrence.recurrenceRule) : version.recurrence.recurrenceRule ?? 'One-time run'} · {version.recurrence.timeZoneId}</Typography><Typography>{artifactId ? `First run: ${new Date(version.recurrence.anchorUtc).toLocaleString()}` : `Anchor UTC: ${version.recurrence.anchorUtc}`}</Typography>
-      {!artifactId && <><Typography>Misfire: {version.recurrence.misfirePolicy} · Catch-up limit {version.recurrence.maximumCatchUpOccurrences}</Typography><Typography>Overlap: {version.recurrence.overlapPolicy} · Concurrent limit {version.recurrence.maximumConcurrentRuns}</Typography></>}
-      {artifactId ? <Typography>Execution settings: Saved and versioned by ARTY</Typography> : <><Typography sx={{ overflowWrap: 'anywhere' }}>Artifact version: {version.artifactDefinitionVersionId}</Typography><Typography sx={{ overflowWrap: 'anywhere' }}>Recipe version: {version.artimationVersionId}</Typography><Typography sx={{ overflowWrap: 'anywhere' }}>Connection version: {version.connectionVersionId}</Typography></>}
-      <Typography sx={{ overflowWrap: 'anywhere' }}>Assessment: {artifactId ? version.assessmentId ? 'Selected Assessment' : 'Organization-wide collection' : version.assessmentId ?? 'Organization run'}</Typography>{!artifactId && <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>Fingerprint: {version.fingerprint}</Typography>}
+    {current && <><Typography variant="h6">Schedule history</Typography><AuthoringReadState {...history} />{history.data?.items.map(version => <Card key={version.id} variant="outlined"><CardContent><Stack spacing={1}>
+      <Typography variant="h6">Version {version.versionNumber} · {version.name}</Typography>
+      <Typography>{scheduleSummary(version.recurrence.recurrenceRule)} · {version.recurrence.timeZoneId}</Typography>
+      <Typography>First run: {new Date(version.recurrence.anchorUtc).toLocaleString()}</Typography>
+      <Typography>Collection scope: {version.assessmentId ? 'Selected Assessment' : 'Organization-wide collection'}</Typography>
+      <Typography>Execution settings: Saved and versioned by ARTY</Typography>
+      {!artifactId && canAudit && <Accordion disableGutters elevation={0} sx={{ border: 1, borderColor: 'divider', '&::before': { display: 'none' } }}>
+        <AccordionSummary><Typography sx={{ fontWeight: 700 }}>Technical schedule details</Typography></AccordionSummary>
+        <AccordionDetails><Stack spacing={0.75}>
+          <Typography sx={{ overflowWrap: 'anywhere' }}>Recurrence rule: {version.recurrence.recurrenceRule ?? 'One-time run'}</Typography>
+          <Typography sx={{ overflowWrap: 'anywhere' }}>Anchor UTC: {version.recurrence.anchorUtc}</Typography>
+          <Typography>Missed run policy: {version.recurrence.misfirePolicy} · Catch-up limit {version.recurrence.maximumCatchUpOccurrences}</Typography>
+          <Typography>Overlap policy: {version.recurrence.overlapPolicy} · Concurrent limit {version.recurrence.maximumConcurrentRuns}</Typography>
+          <Typography sx={{ overflowWrap: 'anywhere' }}>Artifact version: {version.artifactDefinitionVersionId}</Typography>
+          <Typography sx={{ overflowWrap: 'anywhere' }}>Recipe version: {version.artimationVersionId}</Typography>
+          <Typography sx={{ overflowWrap: 'anywhere' }}>Connection version: {version.connectionVersionId}</Typography>
+          <Typography sx={{ overflowWrap: 'anywhere' }}>Assessment identifier: {version.assessmentId ?? 'Organization run'}</Typography>
+          <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>Fingerprint: {version.fingerprint}</Typography>
+        </Stack></AccordionDetails>
+      </Accordion>}
     </Stack></CardContent></Card>)}{history.data && <Stack direction="row" spacing={1}><Button disabled={!historySkip} onClick={() => setHistorySkip(Math.max(0, historySkip - 25))}>Previous versions</Button><Button disabled={historySkip + history.data.items.length >= history.data.totalCount} onClick={() => setHistorySkip(historySkip + 25)}>Next versions</Button></Stack>}</>}
-    <Dialog open={operation !== null} onClose={() => !mutation.busy && setOperation(null)} fullWidth maxWidth="sm"><DialogTitle>{operation === 'pause' ? 'Pause Schedule?' : operation === 'resume' ? 'Resume Schedule?' : 'Retire Schedule?'}</DialogTitle><DialogContent><Typography>This changes future dispatch availability for the persisted Target Schedule. Prior versions, occurrences and runs remain preserved.</Typography></DialogContent><DialogActions><Button disabled={mutation.busy} onClick={() => setOperation(null)}>Back</Button><Button disabled={mutation.busy || !verified} onClick={change}>Confirm</Button></DialogActions></Dialog>
+    <Dialog open={operation !== null} onClose={() => !mutation.busy && setOperation(null)} fullWidth maxWidth="sm"><DialogTitle>{operation === 'pause' ? 'Pause Schedule?' : operation === 'resume' ? 'Resume Schedule?' : 'Retire Schedule?'}</DialogTitle><DialogContent><Typography>This changes future collection times. Previous schedules and runs remain available in history.</Typography></DialogContent><DialogActions><Button disabled={mutation.busy} onClick={() => setOperation(null)}>Back</Button><Button disabled={mutation.busy || !verified} onClick={change}>Confirm</Button></DialogActions></Dialog>
     {!current && !artifactId && <Button onClick={() => navigate(`${artimationRoot}/schedules`)}>Return to Schedule inventory</Button>}
   </Stack>
 }
@@ -132,7 +156,7 @@ function ArtifactSchedules({ artifactId, definitionId, versionId }: { artifactId
   return <Stack spacing={2}><AuthoringReadState {...read} />
     {!versionId && <Alert severity="info">Publish and bind the Artifact automation before configuring a Schedule. Recipe publication alone does not activate collection.</Alert>}
     {read.data?.totalCount === 0 && <Alert severity="info">No governed Schedules are configured for this Artifact.</Alert>}
-    {read.data?.items.map(item => <Card variant="outlined" key={item.id}><CardContent><Stack spacing={1}><Typography sx={{ fontWeight: 750 }}>{item.version.name} · {item.status}</Typography><Typography variant="body2">{scheduleSummary(item.version.recurrence.recurrenceRule)} · {item.version.recurrence.timeZoneId}</Typography><Button disabled={Boolean(read.error)} onClick={() => setSelected(item.id)}>Open Artifact Schedule</Button></Stack></CardContent></Card>)}
+    {read.data?.items.map(item => <Card variant="outlined" key={item.id}><CardContent><Stack spacing={1}><Typography sx={{ fontWeight: 750 }}>{item.version.name} · {friendlyScheduleStatus(item.status)}</Typography><Typography variant="body2">{scheduleSummary(item.version.recurrence.recurrenceRule)} · {item.version.recurrence.timeZoneId}</Typography><Button disabled={Boolean(read.error)} onClick={() => setSelected(item.id)}>Open Artifact Schedule</Button></Stack></CardContent></Card>)}
     <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 1 }}><Button onClick={read.reload}>Refresh Artifact Schedules</Button>{manage && <Button disabled={Boolean(read.error)} onClick={() => setSelected('')}>Configure Artifact Schedule</Button>}</Stack>
     {read.data && <Stack direction="row" spacing={1}><Button disabled={!skip} onClick={() => setSkip(Math.max(0, skip - 25))}>Previous Artifact Schedules</Button><Typography>{read.data.totalCount} Schedules</Typography><Button disabled={skip + read.data.items.length >= read.data.totalCount} onClick={() => setSkip(skip + 25)}>Next Artifact Schedules</Button></Stack>}
     <Dialog open={selected !== null} onClose={() => setSelected(null)} fullWidth maxWidth="md"><DialogTitle>Artifact Schedule settings</DialogTitle><DialogContent>{selected !== null && <ScheduleDetail key={selected} id={selected} artifactId={artifactId} fixedSelection={{ artifactDefinitionId: definitionId, artifactDefinitionVersionId: versionId }} onSaved={result => { setSelected(result.id); read.reload() }} />}</DialogContent><DialogActions><Button onClick={() => setSelected(null)}>Close Schedule settings</Button></DialogActions></Dialog>
