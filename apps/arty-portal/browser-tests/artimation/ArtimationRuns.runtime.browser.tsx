@@ -31,6 +31,8 @@ async function render(path: string, value = session()) {
 beforeEach(() => {
   transport.get.mockImplementation(async (url: string) => {
     if (url.endsWith('/assessments')) return { data: [] }
+    if (url.endsWith('/artifact-automations')) return { data: { skip: 0, take: 25, totalCount: 1, items: [{ artifactId: 'origin-artifact', artifactName: 'Conditional Access Policy', targetOrganizationId: target, recipeId: 'recipe-id', recipeVersionId: 'recipe-version', state: 'Published', scheduleExpression: null }] } }
+    if (url.endsWith('/artifacts/library/origin-artifact/automation-ui/collect')) return { data: { targetOrganizationId: target, item: { artifactId: 'origin-artifact', name: 'Conditional Access Policy', collectionMethod: 'Automatic', available: true, unavailableReason: null, latestEvidence: null }, assessments: [] } }
     if (url.endsWith('/jobs/job-id')) return { data: job }
     if (url.endsWith('/runs/job-id/operational-state')) return { data: { targetOrganizationId: target, jobId: job.id, state: job.state, asOfUtc: job.createdAtUtc, summary: { originArtifactId: null, artifactName: null, artifactDefinitionId: 'definition', artifactDefinitionVersionId: 'definition-version', recipeId: 'recipe', recipeVersionId: 'recipe-version', recipeName: null, recipeVersionNumber: null, runnerInstanceId: null, nodeCount: 0, runningNodeCount: 0, settledNodeCount: 0, evidenceState: null, outputCount: null, completedOutputCount: null }, nodes: { skip: 0, take: 100, totalCount: 0, items: [] }, attempts: { skip: 0, take: 25, totalCount: 0, items: [] }, provenance: null, transitions: null } }
     if (url.endsWith('/connections')) return { data: { totalCount: 1, items: [{ id: 'connection-id', targetOrganizationId: target, key: 'approved.connection', serviceType: 'portal', status: 'Active' }] } }
@@ -55,6 +57,21 @@ it('renders persisted run counts and suppresses collection without granular perm
   await expect.element(page.getByRole('link', { name: 'Web run · Failed' })).toBeVisible()
   expect(document.body.textContent).toContain('1 runs')
   expect(document.body.textContent).not.toContain('+ Run Collection')
+})
+it('runs a configured Artifact from the global Runs page without technical selectors', async () => {
+  await render('/runs')
+  await act(async () => userEvent.click(page.getByRole('button', { name: '+ Run Collection', exact: true })))
+  await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Artifact to collect' })))
+  await act(async () => userEvent.click(page.getByRole('option', { name: /Conditional Access Policy/ })))
+  await act(async () => new Promise(done => setTimeout(done, 400)))
+  expect(document.body.textContent).not.toContain('Artifact automation version')
+  expect(document.body.textContent).not.toContain('Recipe version')
+  expect(document.body.textContent).not.toContain('Collection Connection')
+  expect(document.body.textContent).not.toContain('Runtime variables (JSON)')
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Confirm collection' })))
+  await expect.element(page.getByText(/Initial admission state: Queued/)).toBeVisible()
+  const call = transport.post.mock.calls.find(([url]) => String(url).endsWith('/artifacts/library/origin-artifact/automation-ui/collect'))
+  expect(call?.[1]).toEqual({ idempotencyKey: expect.any(String), assessmentId: null })
 })
 it('uses exact server tokens and a new execution receipt for retry', async () => {
   await render('/runs/job-id')

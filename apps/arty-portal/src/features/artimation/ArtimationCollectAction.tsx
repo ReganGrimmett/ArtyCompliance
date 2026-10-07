@@ -17,7 +17,7 @@ export default function ArtimationCollectAction({ definitionId = '', versionId =
   const session = useArtySession(); const stamp = artimationSessionStamp(session)
   if (expectedTargetOrganizationId && expectedTargetOrganizationId !== session.context?.targetOrganizationId) return null
   if (!stamp || !canCollectArtimation(session.context?.permissions) || assessmentId && !session.context?.permissions.includes(P.assessmentView)) return null
-  if (artifactId && !assessmentId) return <ArtifactArtimationCollectAction artifactId={artifactId} expectedTargetOrganizationId={expectedTargetOrganizationId ?? session.context!.targetOrganizationId} label={label} disabled={disabled} onAdmitted={onAdmitted} />
+  if (!assessmentId && (artifactId || !definitionId && !versionId)) return <ArtifactArtimationCollectAction artifactId={artifactId} expectedTargetOrganizationId={expectedTargetOrganizationId ?? session.context!.targetOrganizationId} label={label} disabled={disabled} onAdmitted={onAdmitted} />
   return <Collect key={`${stamp}:${artifactId}:${definitionId}:${versionId}:${assessmentId}`} definitionId={definitionId} versionId={versionId} assessmentId={assessmentId} artifactId={artifactId} label={label} disabled={disabled} onAdmitted={onAdmitted} />
 }
 function Collect({ definitionId, versionId, assessmentId, artifactId, label, disabled, onAdmitted }: { definitionId: string; versionId: string; assessmentId: string | null; artifactId?: string; label: string; disabled: boolean; onAdmitted?: () => void }) {
