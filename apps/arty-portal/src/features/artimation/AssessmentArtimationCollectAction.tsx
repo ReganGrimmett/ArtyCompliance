@@ -9,12 +9,12 @@ import { artimationRoot, artimationSessionStamp, canCollectArtimation } from './
 import { useArtimationRead } from './useArtimationRead'
 import { useAuthoringMutation } from './useAuthoringMutation'
 import { AuthoringReadState } from './ArtimationAuthoringShared'
-export default function AssessmentArtimationCollectAction({ assessmentId, organizationId, artifactId, onAdmitted }: { assessmentId: string; organizationId: string; artifactId?: string; onAdmitted?: () => void }) {
+export default function AssessmentArtimationCollectAction({ assessmentId, organizationId, artifactId, onAdmitted, onSettled }: { assessmentId: string; organizationId: string; artifactId?: string; onAdmitted?: () => void; onSettled?: () => void }) {
  const session = useArtySession(); const stamp = artimationSessionStamp(session)
  if (!stamp || session.context?.targetOrganizationId !== organizationId || !canCollectArtimation(session.context.permissions) || !session.context.permissions.includes(P.assessmentView)) return null
- return <Collect key={`${stamp}:${assessmentId}:${artifactId ?? ''}`} assessmentId={assessmentId} artifactId={artifactId} onAdmitted={onAdmitted}/>
+ return <Collect key={`${stamp}:${assessmentId}:${artifactId ?? ''}`} assessmentId={assessmentId} artifactId={artifactId} onAdmitted={onAdmitted} onSettled={onSettled}/>
 }
-function Collect({ assessmentId, artifactId, onAdmitted }: { assessmentId: string; artifactId?: string; onAdmitted?: () => void }) {
+function Collect({ assessmentId, artifactId, onAdmitted, onSettled }: { assessmentId: string; artifactId?: string; onAdmitted?: () => void; onSettled?: () => void }) {
  const session = useArtySession(); const target = session.context!.targetOrganizationId
  const bulk = session.context!.permissions.includes(P.artimationBulkCollect)
  const [open,setOpen] = useState(false); const [selection,setSelection] = useState<string[]>(artifactId ? [artifactId] : [])
@@ -55,7 +55,7 @@ function Collect({ assessmentId, artifactId, onAdmitted }: { assessmentId: strin
    </Alert>)}
    {watchArtifact && receipt?.items.find(x=>x.artifactId===watchArtifact)?.admission && <>
     <Button sx={{alignSelf:'flex-start'}} onClick={()=>setWatchArtifact(null)}>Hide progress</Button>
-    <ArtimationCollectionWatch runId={receipt.items.find(x=>x.artifactId===watchArtifact)!.admission!.job.id} artifactId={watchArtifact} assessmentId={assessmentId} organizationId={target}/>
+    <ArtimationCollectionWatch runId={receipt.items.find(x=>x.artifactId===watchArtifact)!.admission!.job.id} artifactId={watchArtifact} assessmentId={assessmentId} organizationId={target} onSettled={onSettled}/>
    </>}
   </Stack></DialogContent><DialogActions><Button disabled={mutation.busy} onClick={()=>setOpen(false)}>Close</Button>
    {!receipt && <Button variant="contained" disabled={mutation.busy || !pending && (selected.length===0 || selected.length>100 || selected.length>1 && !bulk)} onClick={submit}>{pending ? 'Retry original collection' : 'Confirm collection'}</Button>}

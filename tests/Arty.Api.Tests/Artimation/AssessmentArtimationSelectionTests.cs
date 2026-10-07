@@ -150,18 +150,82 @@ public sealed class AssessmentArtimationSelectionTests
         await Assert.ThrowsAsync<ArtimationRunAdmissionException>(() => f.Service.AdmitConfiguredArtifactAsync(f.Db, f.Target, null, Guid.NewGuid(), "artifact-origin-replay", f.Current));
         Assert.Single(await f.Db.ArtimationJobs.ToArrayAsync()); Assert.Empty(await f.Db.AssessmentArtifactRequirements.ToArrayAsync());
     }
+    [Fact]
+    public void Artifact_collection_body_accepts_an_optional_Assessment_selection()
+    {
+        var assessmentId = Guid.NewGuid();
+        var json = JsonSerializer.Serialize(new { idempotencyKey = "artifact-contract", assessmentId });
+        var request = JsonSerializer.Deserialize<Arty.Api.Endpoints.AssessmentArtimationCollectionEndpoints.ArtifactRequest>(
+            json, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        Assert.NotNull(request); Assert.Equal("artifact-contract", request.IdempotencyKey); Assert.Equal(assessmentId, request.AssessmentId);
+    }
     [Theory]
-    [InlineData("initialVariablesJson")][InlineData("assessmentId")][InlineData("connectionId")]
-    public void Artifact_collection_body_accepts_only_its_request_key(string field)
+    [InlineData("initialVariablesJson")][InlineData("recipeVersionId")][InlineData("connectionId")]
+    public void Artifact_collection_body_rejects_runtime_configuration(string field)
     {
         var json = JsonSerializer.Serialize(new Dictionary<string,object>{{"idempotencyKey","artifact-contract"},{field,"forbidden"}});
-        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Arty.Api.Endpoints.AssessmentArtimationCollectionEndpoints.ArtifactRequest>(json, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Arty.Api.Endpoints.AssessmentArtimationCollectionEndpoints.ArtifactRequest>(
+            json, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+    }
+    [Fact]
+    public async Task Artifact_collection_auto_selects_one_matching_Assessment_and_requires_a_choice_when_several_match()
+    {
+        await using var f = await ArtimationManualAdmissionFixture.CreateAsync(); var s = await Seed(f);
+        var resolver = new AssessmentArtimationCollectionResolver(f.Db);
+        var one = await resolver.ReadArtifactCollectionAsync(f.Target, s.Artifact.Id, f.Current);
+        Assert.Equal(s.Assessment.Id, Assert.Single(one.Assessments).AssessmentId);
+        Assert.Equal(s.Assessment.Id, await resolver.ResolveArtifactAssessmentAsync(f.Target, s.Artifact.Id, null, f.Current));
+
+        var node = await f.Db.AssessmentFrameworkNodes.AsNoTracking().SingleAsync(x => x.AssessmentId == s.Assessment.Id);
+        var second = new Assessment { Name = "Second matching Assessment", FrameworkId = s.Assessment.FrameworkId,
+            FrameworkVersionId = s.Assessment.FrameworkVersionId };
+        f.Db.AddRange(second, new AssessmentFrameworkNode { AssessmentId = second.Id, FrameworkVersionId = node.FrameworkVersionId,
+            LogicalNodeId = node.LogicalNodeId, NodeKey = "second-objective", Code = "SECOND.1", Title = "Second objective",
+            CanonicalType = node.CanonicalType, IsAssessable = true });
+        await f.Db.SaveChangesAsync(); f.Db.ChangeTracker.Clear();
+
+        resolver = new AssessmentArtimationCollectionResolver(f.Db);
+        var choices = await resolver.ReadArtifactCollectionAsync(f.Target, s.Artifact.Id, f.Current);
+        Assert.Equal(2, choices.Assessments.Count); Assert.All(choices.Assessments, choice => Assert.True(choice.Available));
+        var error = await Assert.ThrowsAsync<ArtimationRunAdmissionException>(() =>
+            resolver.ResolveArtifactAssessmentAsync(f.Target, s.Artifact.Id, null, f.Current));
+        Assert.Equal(409, error.StatusCode); Assert.Contains("Select the Assessment", error.Message);
+        Assert.Equal(second.Id, await resolver.ResolveArtifactAssessmentAsync(f.Target, s.Artifact.Id, second.Id, f.Current));
+        await Assert.ThrowsAsync<ArtimationRunAdmissionException>(() =>
+            resolver.ResolveArtifactAssessmentAsync(f.Target, s.Artifact.Id, Guid.NewGuid(), f.Current));
+    }
+    [Fact]
+    public async Task Assessment_collection_status_uses_its_exact_pinned_version_not_the_organization_current_version()
+    {
+        await using var f = await ArtimationManualAdmissionFixture.CreateAsync(); var s = await Seed(f);
+        var assessmentVersion = new ArtifactVersion { ArtifactId = s.Artifact.Id, VersionNumber = 2, FileName = "assessment-evidence.json",
+            StorageObjectKey = "assessment/evidence.json", ContentType = "application/json", StorageState = "Released",
+            EvidenceObservedAtUtc = DateTime.UtcNow.AddMinutes(-5) };
+        var organizationVersion = new ArtifactVersion { ArtifactId = s.Artifact.Id, VersionNumber = 9, FileName = "organization-evidence.json",
+            StorageObjectKey = "organization/evidence.json", ContentType = "application/json", StorageState = "Released",
+            EvidenceObservedAtUtc = DateTime.UtcNow };
+        var artifact = await f.Db.Artifacts.SingleAsync(x => x.Id == s.Artifact.Id);
+        artifact.CurrentVersionId = organizationVersion.Id;
+        f.Db.AddRange(assessmentVersion, organizationVersion, new AssessmentArtifactAssociation {
+            AssessmentId = s.Assessment.Id, ArtifactId = s.Artifact.Id, ArtifactVersionId = assessmentVersion.Id,
+            ArtifactOwnerOrganizationId = f.Target, ArtifactNameSnapshot = artifact.Name, LinkedByUserId = f.Current.UserId });
+        await f.Db.SaveChangesAsync(); f.Db.ChangeTracker.Clear();
+
+        var resolver = new AssessmentArtimationCollectionResolver(f.Db);
+        var choice = Assert.Single((await resolver.ReadAsync(f.Target, s.Assessment.Id, f.Current)).Items);
+        Assert.NotNull(choice.LatestEvidence); Assert.Equal(assessmentVersion.Id, choice.LatestEvidence.ArtifactVersionId);
+        Assert.Equal(2, choice.LatestEvidence.VersionNumber); Assert.Equal("assessment-evidence.json", choice.LatestEvidence.FileName);
+        var viewer = f.Current with { Permissions = new HashSet<string> { ArtyPermissions.Artifact.View, ArtyPermissions.Assessment.View } };
+        var readOnly = Assert.Single((await resolver.ReadEvidenceStatusesAsync(f.Target, s.Assessment.Id, viewer)).Items);
+        Assert.Equal(s.Artifact.Id, readOnly.ArtifactId); Assert.Equal(assessmentVersion.Id, readOnly.LatestEvidence?.ArtifactVersionId);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => resolver.ReadEvidenceStatusesAsync(f.Target, s.Assessment.Id,
+            viewer with { Permissions = new HashSet<string> { ArtyPermissions.Artifact.View } }));
     }
     [Fact]
     public async Task Organization_Artifact_collection_ignores_legacy_Assessment_anchor_without_propagation()
     {
         await using var f=await ArtimationManualAdmissionFixture.CreateAsync();var s=await Seed(f);
-        var artifact=await f.Db.Artifacts.SingleAsync(x=>x.Id==s.Artifact.Id);artifact.AssessmentId=Guid.NewGuid();
+        var artifact=await f.Db.Artifacts.SingleAsync(x=>x.Id==s.Artifact.Id);artifact.AssessmentId=s.Assessment.Id;
         await f.Db.SaveChangesAsync();f.Db.ChangeTracker.Clear();
         var current=f.Current with {Permissions=f.Current.Permissions.Where(x=>x!=ArtyPermissions.Assessment.View).ToHashSet()};
         var preview=await new AssessmentArtimationCollectionResolver(f.Db).ReadArtifactAsync(f.Target,s.Artifact.Id,current);

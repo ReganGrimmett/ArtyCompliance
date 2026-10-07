@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { Alert, Button, Card, CardContent, Chip, LinearProgress, Stack, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
 import { useArtySession } from '../../auth/ArtySessionContext'
@@ -12,12 +12,12 @@ const terminal=(state:string)=>['Succeeded','Failed','Cancelled','TimedOut'].inc
 const refresh=(snapshot:Snapshot)=>!terminal(snapshot.run.state) || snapshot.run.state==='Succeeded' && snapshot.evidenceVisible &&
  (!snapshot.evidence || snapshot.evidence.completedOutputCount<snapshot.evidence.outputCount ||
   !snapshot.observations.summary.evidenceState || ['Preparing','Uploading'].includes(snapshot.observations.summary.evidenceState))
-export default function ArtimationCollectionWatch({runId,artifactId,assessmentId=null,organizationId}:{runId:string;artifactId:string;assessmentId?:string|null;organizationId:string}) {
+export default function ArtimationCollectionWatch({runId,artifactId,assessmentId=null,organizationId,onSettled}:{runId:string;artifactId:string;assessmentId?:string|null;organizationId:string;onSettled?:()=>void}) {
  const session=useArtySession();const stamp=artimationSessionStamp(session)
  if(!stamp || session.context?.targetOrganizationId!==organizationId || !session.context.permissions.includes(P.artimationRunsView))return null
- return <Watch key={`${stamp}:${runId}:${artifactId}:${assessmentId}`} runId={runId} artifactId={artifactId} assessmentId={assessmentId}/>
+ return <Watch key={`${stamp}:${runId}:${artifactId}:${assessmentId}`} runId={runId} artifactId={artifactId} assessmentId={assessmentId} onSettled={onSettled}/>
 }
-function Watch({runId,artifactId,assessmentId}:{runId:string;artifactId:string;assessmentId:string|null}) {
+function Watch({runId,artifactId,assessmentId,onSettled}:{runId:string;artifactId:string;assessmentId:string|null;onSettled?:()=>void}) {
  const session=useArtySession();const evidenceVisible=session.context!.permissions.includes(P.artimationEvidenceView)
  const loader=useCallback(async(target:string,signal:AbortSignal):Promise<Snapshot>=>{
   const [run,observations]=await Promise.all([readRun(target,runId,signal),readRunOperationalState(target,runId,signal)])
@@ -26,6 +26,8 @@ function Watch({runId,artifactId,assessmentId}:{runId:string;artifactId:string;a
   return {run,observations,evidence,evidenceVisible}
  },[runId,artifactId,assessmentId,evidenceVisible])
  const read=useArtimationRead(loader,true,runId,{intervalMs:5000,while:refresh});const data=read.data
+ const notified=useRef(false)
+ useEffect(()=>{if(data && !refresh(data) && !notified.current){notified.current=true;onSettled?.()}},[data,onSettled])
  return <Card variant="outlined" component="section" aria-label="Collection progress"><CardContent><Stack spacing={1.5}>
   <Stack direction="row" useFlexGap sx={{justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:1}}><Typography variant="h6">Collection progress</Typography><Button sx={{color:'primary.dark'}} onClick={read.reload}>Refresh collection progress</Button></Stack>
   <AuthoringReadState {...read}/>

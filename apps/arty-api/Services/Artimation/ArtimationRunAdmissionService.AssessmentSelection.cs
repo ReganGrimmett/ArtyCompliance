@@ -9,8 +9,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Services.Artimation;
 
-public sealed record AssessmentCollectionChoice(Guid ArtifactId, string Name, string CollectionMethod, bool Available, string? UnavailableReason);
+public sealed record AssessmentCollectionEvidence(Guid ArtifactVersionId, int VersionNumber, string StorageState, string FileName, DateTime CollectedAtUtc);
+public sealed record AssessmentCollectionChoice(Guid ArtifactId, string Name, string CollectionMethod, bool Available, string? UnavailableReason,
+    AssessmentCollectionEvidence? LatestEvidence = null);
 public sealed record AssessmentCollectionChoices(Guid TargetOrganizationId, Guid AssessmentId, IReadOnlyList<AssessmentCollectionChoice> Items);
+public sealed record AssessmentEvidenceStatusChoice(Guid ArtifactId, AssessmentCollectionEvidence? LatestEvidence);
+public sealed record AssessmentEvidenceStatuses(Guid TargetOrganizationId, Guid AssessmentId, IReadOnlyList<AssessmentEvidenceStatusChoice> Items);
+public sealed record ArtifactCollectionAssessmentChoice(Guid AssessmentId, string Name, string Status, bool Available, string? UnavailableReason);
+public sealed record ArtifactCollectionReadiness(AssessmentCollectionChoice Item, IReadOnlyList<ArtifactCollectionAssessmentChoice> Assessments);
 
 // Resolution is server-only; the normal collection request contains Artifact selections, not runtime configuration.
 public sealed class AssessmentArtimationCollectionResolver(TenantDbContext db)
@@ -27,11 +33,99 @@ public sealed class AssessmentArtimationCollectionResolver(TenantDbContext db)
             string? reason = null;
             try { await ResolveAsync(target, assessment, row.Id, "preview", current, ct); }
             catch (ArtimationRunAdmissionException error) { reason = error.Message; }
-            items.Add(new(row.Id, row.Name, row.CollectionMethod, reason is null, reason));
+            items.Add(new(row.Id, row.Name, row.CollectionMethod, reason is null, reason, await ReadLatestEvidenceAsync(assessment, row.Id, ct)));
         }
         return new(target, assessment, items);
     }
 
+    public async Task<AssessmentEvidenceStatuses> ReadEvidenceStatusesAsync(Guid target, Guid assessment,
+        ActiveSecurityContext current, CancellationToken ct = default)
+    {
+        if (current.TargetOrganizationId != target || current.AssessmentId.HasValue && current.AssessmentId != assessment ||
+            !current.HasPermission(ArtyPermissions.Assessment.View) || !current.HasPermission(ArtyPermissions.Artifact.View))
+            throw new UnauthorizedAccessException();
+        var mappings = await new OrganizationArtifactTenantService(db).ResolveAssessmentArtifactMappingsAsync(target, assessment, ct: ct);
+        var ids = mappings.Keys.ToArray();
+        var items = new List<AssessmentEvidenceStatusChoice>();
+        foreach (var artifactId in ids.OrderBy(x => x)) items.Add(new(artifactId, await ReadLatestEvidenceAsync(assessment, artifactId, ct)));
+        return new(target, assessment, items);
+    }
+    public async Task<ArtifactCollectionReadiness> ReadArtifactCollectionAsync(Guid target, Guid artifactId,
+        ActiveSecurityContext current, CancellationToken ct = default)
+    {
+        var item = await ReadArtifactAsync(target, artifactId, current, ct);
+        var assessments = await ReadMatchingAssessmentsAsync(target, artifactId, current, ct);
+        return new(item, assessments);
+    }
+
+    public async Task<Guid?> ResolveArtifactAssessmentAsync(Guid target, Guid artifactId, Guid? requestedAssessmentId,
+        ActiveSecurityContext current, CancellationToken ct = default)
+    {
+        if (!current.HasPermission(ArtyPermissions.Assessment.View))
+        {
+            if (requestedAssessmentId.HasValue) throw new UnauthorizedAccessException();
+            return null;
+        }
+        var choices = await ReadMatchingAssessmentsAsync(target, artifactId, current, ct);
+        if (choices.Count == 0)
+        {
+            if (requestedAssessmentId.HasValue) throw Denied("The selected Assessment no longer matches this Artifact.");
+            return null;
+        }
+        ArtifactCollectionAssessmentChoice? selected;
+        if (requestedAssessmentId.HasValue)
+            selected = choices.SingleOrDefault(x => x.AssessmentId == requestedAssessmentId.Value);
+        else if (choices.Count == 1)
+            selected = choices[0];
+        else
+            throw Denied("Select the Assessment that should receive this collected evidence.");
+        if (selected is null) throw Denied("The selected Assessment no longer matches this Artifact.");
+        if (!selected.Available) throw Denied(selected.UnavailableReason ?? "This Artifact is not ready to collect for the selected Assessment.");
+        return selected.AssessmentId;
+    }
+
+    private async Task<IReadOnlyList<ArtifactCollectionAssessmentChoice>> ReadMatchingAssessmentsAsync(Guid target, Guid artifactId,
+        ActiveSecurityContext current, CancellationToken ct)
+    {
+        ArtimationRunAdmissionAuthority.Require(current, target, null);
+        if (!current.HasPermission(ArtyPermissions.Assessment.View)) return [];
+        var candidates = await db.Assessments.AsNoTracking().Where(x => !x.IsFinalized && x.WorkflowState != "Archived")
+            .OrderBy(x => x.Name).ThenBy(x => x.Id).Select(x => new { x.Id, x.Name, x.Status }).ToArrayAsync(ct);
+        var choices = new List<ArtifactCollectionAssessmentChoice>();
+        foreach (var candidate in candidates)
+        {
+            var mappings = await new OrganizationArtifactTenantService(db)
+                .ResolveAssessmentArtifactMappingsAsync(target, candidate.Id, artifactId, ct);
+            if (!mappings.ContainsKey(artifactId)) continue;
+            string? reason = null;
+            try { await ResolveAsync(target, candidate.Id, artifactId, "preview", current, ct); }
+            catch (ArtimationRunAdmissionException error) { reason = error.Message; }
+            choices.Add(new(candidate.Id, candidate.Name, candidate.Status, reason is null, reason));
+        }
+        return choices;
+    }
+
+    private async Task<AssessmentCollectionEvidence?> ReadLatestEvidenceAsync(Guid assessmentId, Guid artifactId, CancellationToken ct)
+    {
+        var collected = await (from materialization in db.ArtimationEvidenceMaterializations.AsNoTracking()
+            join output in db.ArtimationEvidenceOutputs.AsNoTracking() on materialization.Id equals output.MaterializationId
+            join version in db.ArtifactVersions.AsNoTracking() on output.ArtifactVersionId equals (Guid?)version.Id
+            where materialization.AssessmentId == assessmentId && materialization.OriginArtifactId == artifactId &&
+                output.ArtifactId == artifactId && output.IsPrimary
+            orderby version.VersionNumber descending, version.Id
+            select new AssessmentCollectionEvidence(version.Id, version.VersionNumber, version.StorageState, version.FileName,
+                version.EvidenceObservedAtUtc ?? version.CreatedAtUtc)).FirstOrDefaultAsync(ct);
+        if (collected is not null) return collected;
+        var pinnedId = await db.AssessmentArtifactAssociations.AsNoTracking().Where(x => x.AssessmentId == assessmentId &&
+            x.ArtifactId == artifactId && x.IsActive && x.ArtifactVersionId.HasValue).Select(x => x.ArtifactVersionId).FirstOrDefaultAsync(ct);
+        if (!pinnedId.HasValue)
+            pinnedId = await db.Artifacts.AsNoTracking().Where(x => x.Id == artifactId && x.AssessmentId == assessmentId)
+                .Select(x => x.CurrentVersionId).FirstOrDefaultAsync(ct);
+        if (!pinnedId.HasValue) return null;
+        return await db.ArtifactVersions.AsNoTracking().Where(x => x.Id == pinnedId.Value && x.ArtifactId == artifactId)
+            .Select(x => new AssessmentCollectionEvidence(x.Id, x.VersionNumber, x.StorageState, x.FileName,
+                x.EvidenceObservedAtUtc ?? x.CreatedAtUtc)).SingleOrDefaultAsync(ct);
+    }
     internal async Task<AdmitManualArtimationRunCommand> ResolveAsync(Guid target, Guid? assessment, Guid artifactId, string key,
         ActiveSecurityContext current, CancellationToken ct)
     {

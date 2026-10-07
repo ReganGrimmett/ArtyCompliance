@@ -1261,7 +1261,7 @@ export default function AssessmentEvidenceWorkspace({
           </Typography>
         </Box>
 
-        <AssessmentArtimationCollectAction assessmentId={assessmentId} organizationId={organizationId} />
+        <AssessmentArtimationCollectAction assessmentId={assessmentId} organizationId={organizationId} onSettled={reloadAssessmentArtifacts} />
 
         <Button
           variant="contained"
