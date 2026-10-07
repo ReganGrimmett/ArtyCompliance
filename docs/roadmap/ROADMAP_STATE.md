@@ -69,7 +69,7 @@ Keep updates concise and factual.
 
 ## Current Step 241 Buildout Reconciliation — 7 October 2026
 
-The latest functional branch checkpoint is 16aff1c and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection and human-readable Artifact authoring, validation, review, run-operation and populated Schedule workflows are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
+The latest functional branch checkpoint is c6fc825 and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection and human-readable Artifact authoring, validation, review, run-operation, Schedule, Runner and Settings workflows are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
 
 The validated roadmap now includes shared Artifact/Assessment catalog scope, server-controlled collection defaults, isolated Test Run downloads, human-readable semantic authoring, full Microsoft portal-content screenshot capture, administrator-controlled evidence hold, unrestricted Web Runner networking, two warm Browser slots plus one PowerShell slot, fleet-wide reviewed releases, authenticated session destruction, automatic local runner recovery and one real official Released Artifact evidence version. Those capabilities must not be reopened without an actual regression.
 
@@ -180,6 +180,16 @@ The global Schedule inventory now presents friendly status, frequency, next-run 
 Validation: focused ESLint passed; global Schedule and Artifact scheduling Chromium acceptance passed 16/16, including audit-permission boundaries, hidden identifiers, immutable history, stale-Target suppression, lifecycle concurrency and accessibility; TypeScript compilation and the production Vite build passed. No API, entity model or migration changed. No interactive Microsoft authentication was used.
 
 Exact next unfinished objective: continue the no-authentication J/K/L populated operational reconciliation on Runners and Settings. Simplify normal fleet, readiness and policy summaries while retaining permission-controlled diagnostics and advanced administrator configuration. Then complete local responsive/permission/stale-state closure before the remaining Step 241M deployed and final validation gates. Do not begin Step 242.
+## Latest Step 241M Human-Readable Runner and Settings Batch — 7 October 2026
+
+Step 241J/L reconciliation — populated Runner readiness, Overview and Settings policy — VALIDATED AND PUSHED. Functional commit: c6fc825, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+The Runners workspace now uses collection-method filters and presents organization ownership, registration, workload sign-in readiness, local check-in time and concurrent collection limit in normal operational language. Exact runner identifiers, application builds and protocol versions are collapsed behind Technical runner details for authorized audit viewers. The Overview uses the same readable Runner summary without leaking identifiers or builds. Artimation Settings now explains Artifact applicability, available collection methods, action risk and publication availability while limiting runtime internals, action versions and permission keys to authorized technical detail sections. Evidence-release governance remains directly controllable.
+
+Validation: focused ESLint passed; Runner/Settings Chromium acceptance passed 7/7, infrastructure deployment/release acceptance passed 8/8, routing and shell permission acceptance passed 9/9, Overview acceptance passed 5/5, and TypeScript compilation plus the production Vite build passed. The repair also corrected stale infrastructure fixtures for the already-required runner-count contract and existing plural action label. No API, entity model or migration changed. No interactive Microsoft authentication was used.
+
+Exact next unfinished objective: complete the no-authentication J/K/L local GUI closure across responsive layouts, permission combinations, loading/error/empty states and stale-organization behavior using affected browser surfaces only. Then continue production deployment-profile, hosted storage/Defender/BYOS, backup/recovery, network/sovereign/cross-tenant and final Step 241M validation work that does not require human authentication. Do not begin Step 242.
+
 ## Current Reconciliation — 5 October 2026
 
 J/K/L completion claims are reopened at the user's request for real running-portal acceptance. M is NOT COMPLETE. Artifact-first foundation 1cef316 and canonical publication0efa264 are validated and pushed on feature/tenant-foundation; prior M and live Run Detail changes remain preserved in the working tree.
