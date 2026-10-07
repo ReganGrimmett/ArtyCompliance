@@ -69,7 +69,7 @@ Keep updates concise and factual.
 
 ## Current Step 241 Buildout Reconciliation — 7 October 2026
 
-The latest functional branch checkpoint is c6fc825 and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection and human-readable Artifact authoring, validation, review, run-operation, Schedule, Runner and Settings workflows are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
+The latest functional branch checkpoint is 8862721 and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection, human-readable Artifact authoring and operations, and target-scoped infrastructure identity classification are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
 
 The validated roadmap now includes shared Artifact/Assessment catalog scope, server-controlled collection defaults, isolated Test Run downloads, human-readable semantic authoring, full Microsoft portal-content screenshot capture, administrator-controlled evidence hold, unrestricted Web Runner networking, two warm Browser slots plus one PowerShell slot, fleet-wide reviewed releases, authenticated session destruction, automatic local runner recovery and one real official Released Artifact evidence version. Those capabilities must not be reopened without an actual regression.
 
@@ -190,6 +190,15 @@ Validation: focused ESLint passed; Runner/Settings Chromium acceptance passed 7/
 
 Exact next unfinished objective: complete the no-authentication J/K/L local GUI closure across responsive layouts, permission combinations, loading/error/empty states and stale-organization behavior using affected browser surfaces only. Then continue production deployment-profile, hosted storage/Defender/BYOS, backup/recovery, network/sovereign/cross-tenant and final Step 241M validation work that does not require human authentication. Do not begin Step 242.
 
+## Latest Step 241M Infrastructure Identity Inventory Batch — 7 October 2026
+
+Step 241M — target-scoped collector and runner identity classification with deployment collision protection — VALIDATED AND PUSHED. Functional commit: 8862721, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+The infrastructure readiness API now reports approved Microsoft collector Connections and active Artimation runner workload identities as separate server-derived roles for the exact Target Organization. Planning blocks when the same service-principal object is recorded for both purposes. The portal identifies each saved application by name and purpose without exposing technical identifiers in the normal workflow. Existing collector Connections, runner bindings, credentials, certificates, IAM and identity-provider configuration remain unchanged.
+
+Validation: affected API build passed with four existing nullable warnings; focused infrastructure deployment and identity tests passed 46/46; portal infrastructure client tests passed 9/9; Chromium infrastructure acceptance passed 8/8; targeted ESLint and the production portal build passed. No entity model or migration changed. No interactive Microsoft/Azure authentication or cloud/IAM mutation was performed.
+
+Exact next unfinished objective: continue the no-authentication Step 241M production/client deployment preparation and remaining J/K/L local GUI closure. Complete source-backed hosted evidence-provider, Defender/BYOS, backup/recovery, sovereign/network and cross-tenant readiness that can be proven locally; defer only authentic external acceptance requiring a human session. Then run the final consolidated Step 241M gates. Do not begin Step 242.
 ## Current Reconciliation — 5 October 2026
 
 J/K/L completion claims are reopened at the user's request for real running-portal acceptance. M is NOT COMPLETE. Artifact-first foundation 1cef316 and canonical publication0efa264 are validated and pushed on feature/tenant-foundation; prior M and live Run Detail changes remain preserved in the working tree.
