@@ -172,6 +172,36 @@ reconstruction. Local evidence does not claim production deployment readiness.
 Exact next unfinished objective: run the remaining Step241M PostgreSQL and model
 validation, finish browser/performance and deployment acceptance preparation,
 then execute the comprehensive final release gate. Do not begin Step242.
+
+## Latest Step 241M PostgreSQL Reconciliation Gate — 7 October 2026
+
+Step241M — comprehensive targeted Artimation PostgreSQL and EF model validation
+— VALIDATED AND PUSHED. Reconciliation commit:
+d21a027d3be080995954de48d5450e1aab30b81e, verified identical to
+origin/feature/tenant-foundation. Step241M remains open.
+
+The serialized Manual Admission PostgreSQL class completed 316/318 before two
+historical migration tests exposed assumptions that their migrations were still
+the latest schema boundary. The repairs locate the exact Step241G batch
+migration and keep synthetic output history compatible with the later invocation
+deadline guard. The output-staging test uses schema-compatible history counts
+while downgraded, then restores the current schema and compares the complete
+durable snapshot. Production migrations and preservation guards were unchanged.
+
+Validation: Manual Admission is 318/318 by retained 316 passes plus successful
+targeted reruns of both repaired cases. Recorder passed 5/5, Reference Image
+passed 5/5 and Runner Workload passed 15/15 against PostgreSQL 16. TenantDbContext
+and ArtyDbContext both report no pending model changes. The existing connection,
+permission-migration, source-admission, human-review and live-recorder cohorts
+remain trustworthy at 48/48 from the same recovered gate. No migration or entity
+model changed.
+
+Exact next unfinished objective: implement the requested full Microsoft portal
+content screenshot mode and administrator-controlled post-collection evidence
+hold policy, then validate immediate Assessment availability versus quarantined
+scan-gated release. Resume the remaining browser, performance, deployment and
+final Step241M release gates afterward. Do not begin Step242.
+
 ## Latest Bounded Native Evidence Capture Batch — 5 October 2026
 
 Step241K/F side quest — visible context anchors for bounded native evidence — VALIDATED AND PUSHED. Functional commit: 409ae83e643ecc0ee9a715436059278d4a25fd37, verified identical to origin/feature/tenant-foundation. Genuine Conditional Access MFA evidence, exact Assessment propagation and remaining side-quest acceptance remain open. J/K/L and M are not complete.
