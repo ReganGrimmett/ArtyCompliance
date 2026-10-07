@@ -67,6 +67,29 @@ Exact next unfinished roadmap objective
 
 Keep updates concise and factual.
 
+## Current Step 241 Buildout Reconciliation — 7 October 2026
+
+Authoritative branch HEAD is a227354 and is identical to origin/feature/tenant-foundation. The working tree preserves an interrupted, unvalidated Step 241M batch for Assessment-targeted Artifact collection and Assessment-specific evidence visibility. No reset, clean, restore or source discard was performed.
+
+The validated roadmap now includes shared Artifact/Assessment catalog scope, server-controlled collection defaults, isolated Test Run downloads, human-readable semantic authoring, full Microsoft portal-content screenshot capture, administrator-controlled evidence hold, unrestricted Web Runner networking, two warm Browser slots plus one PowerShell slot, fleet-wide reviewed releases, authenticated session destruction, automatic local runner recovery and one real official Released Artifact evidence version. Those capabilities must not be reopened without an actual regression.
+
+Step 241 is not complete. J/K/L remain open for the current real Artifact-first visual and populated operational acceptance. M remains open for the preserved Assessment-selection/evidence-table batch, production client deployment profile, authentic hosted Defender/BYOS and backup/recovery evidence, sovereign/network/cross-tenant acceptance, performance disposition, final GUI gate and the final consolidated regression/build/release gate.
+
+The exact ordered plan is recorded in STEP_241_ARTIMATION.md under “Reconciled Step 241 completion plan — 7 October 2026.” Immediate execution order is:
+
+1. Finish and narrowly validate the preserved Assessment selection and Assessment Evidence table batch.
+2. Reconcile and close remaining J/K/L visible GUI gaps against the six approved mockups.
+3. Complete the production/client infrastructure deployment profile and warm-capacity/session-destruction acceptance.
+4. Complete hosted Defender, BYOS, backup/recovery and audit-reconstruction acceptance.
+5. Complete runner latency, unrestricted-network, sovereign-cloud, required collection and cross-tenant acceptance.
+6. Run the final Step 241M PostgreSQL/model/migration/browser/security/build gates, then one final full API and Application regression after all changes.
+7. Mark Step 241 complete and stop. Do not begin Step 242.
+
+While the user is unavailable, do not initiate any workflow requiring interactive Microsoft authentication. Continue all source, targeted test, synthetic/local acceptance, deployment preparation and review work that does not require that interaction. The Conditional Access Assessment-scoped production proof and any other genuinely interactive scenario remain unclaimed until an authorized human session is available.
+
+Current blocker: None for implementation. Interactive Microsoft authentication is deferred external acceptance, not a blocker to the independent batches above.
+
+Exact next unfinished objective: finish the preserved Assessment-targeted official collection and Assessment Evidence table implementation, add focused authority/evidence tests, validate the affected API/portal surfaces, and checkpoint the batch before continuing the no-authentication J/K/L reconciliation.
 ## Current Reconciliation — 5 October 2026
 
 J/K/L completion claims are reopened at the user's request for real running-portal acceptance. M is NOT COMPLETE. Artifact-first foundation 1cef316 and canonical publication0efa264 are validated and pushed on feature/tenant-foundation; prior M and live Run Detail changes remain preserved in the working tree.
