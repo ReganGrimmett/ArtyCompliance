@@ -27,6 +27,7 @@ if(builder.Environment.IsDevelopment() && infrastructureProfile.EnableDevelopmen
 builder.Services.AddOptions<Arty.Api.Services.Artimation.ArtimationInfrastructureOptions>()
     .Bind(builder.Configuration.GetSection(Arty.Api.Services.Artimation.ArtimationInfrastructureOptions.Section));
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationInfrastructureDeploymentService>();
+builder.Services.AddHostedService<Arty.Api.Services.Artimation.ArtimationDevelopmentRunnerStartupService>();
 
 IdentityConfigurationValidator.Validate(
     builder.Configuration,

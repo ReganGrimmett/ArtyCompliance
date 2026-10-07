@@ -21,7 +21,7 @@ public sealed record ArtimationRunnerReleasePlan(Guid TargetOrganizationId, Guid
 public sealed partial class ArtimationInfrastructureDeploymentService
 {
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-    private sealed record ReleaseReceipt(string BundleDirectory, string ManifestFingerprint, bool Verified = false);
+    internal sealed record ReleaseReceipt(string BundleDirectory, string ManifestFingerprint, bool Verified = false);
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     private sealed record ReleaseJournal(Guid TargetOrganizationId, Guid DeploymentId, string RunnerType,
         string ReviewFingerprint, ArtimationRunnerDeploymentOptions Previous, ArtimationRunnerDeploymentOptions Next,
@@ -328,7 +328,7 @@ public sealed partial class ArtimationInfrastructureDeploymentService
         throw Failure(409,"release_registration_changed");
     }
     private static bool MatchesRelease(ArtimationRunnerRegistration runner,ArtimationRunnerHostOptions host)=>runner.RunnerInstanceId==host.RunnerInstanceId && runner.RunnerType==host.RunnerType && runner.ApplicationVersion==host.ApplicationVersion && runner.BuildSha256==host.BuildSha256;
-    private static T ReadPrivateJson<T>(string path)
+    internal static T ReadPrivateJson<T>(string path)
     {
         var text=ReadPrivateText(path);
         using var document=JsonDocument.Parse(text,new JsonDocumentOptions{MaxDepth=32});
@@ -358,7 +358,7 @@ public sealed partial class ArtimationInfrastructureDeploymentService
             node=node is DirectoryInfo directory?directory.Parent:((FileInfo)node).Directory)
             if (node.LinkTarget is not null || node.Exists && (node.Attributes&FileAttributes.ReparsePoint)!=0) throw Failure(409,"release_file_invalid");
     }
-    private static async Task<string> ReleaseManifestAsync(string directory,CancellationToken ct)
+    internal static async Task<string> ReleaseManifestAsync(string directory,CancellationToken ct)
     {
         RequireOrdinaryReleasePath(directory);
         var entries=new List<object>();
