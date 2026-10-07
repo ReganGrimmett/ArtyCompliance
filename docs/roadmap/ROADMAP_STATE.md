@@ -69,7 +69,7 @@ Keep updates concise and factual.
 
 ## Current Step 241 Buildout Reconciliation — 7 October 2026
 
-The latest functional branch checkpoint is 2a737f2 and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection and human-readable Artifact authoring, validation, review and run-operation workflows are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
+The latest functional branch checkpoint is 16aff1c and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection and human-readable Artifact authoring, validation, review, run-operation and populated Schedule workflows are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
 
 The validated roadmap now includes shared Artifact/Assessment catalog scope, server-controlled collection defaults, isolated Test Run downloads, human-readable semantic authoring, full Microsoft portal-content screenshot capture, administrator-controlled evidence hold, unrestricted Web Runner networking, two warm Browser slots plus one PowerShell slot, fleet-wide reviewed releases, authenticated session destruction, automatic local runner recovery and one real official Released Artifact evidence version. Those capabilities must not be reopened without an actual regression.
 
@@ -171,6 +171,15 @@ Validation: focused ESLint passed; populated Runs, live Run Detail, workflow-pro
 
 Exact next unfinished objective: continue the no-authentication J/K/L operational reconciliation on populated Schedules, Runners and Settings surfaces, simplifying normal summaries and separating advanced technical configuration without weakening permission or audit controls. Do not begin Step 242.
 
+## Latest Step 241M Human-Readable Schedule Operations Batch — 7 October 2026
+
+Step 241J/L reconciliation — populated Schedule inventory, detail and history — VALIDATED AND PUSHED. Functional commit: 16aff1c, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+The global Schedule inventory now presents friendly status, frequency, next-run and collection-method summaries without exposing internal keys, immutable Recipe versions or runner codes. Schedule detail and immutable history use normal collection language and keep exact recurrence policy, immutable Artifact/Recipe/Connection identifiers and fingerprints inside a collapsed Technical schedule details section available only to authorized audit viewers. The explicit global administrator Schedule editor remains unchanged, and the simplified Artifact-context scheduling workflow preserves its server-controlled Connection and execution defaults.
+
+Validation: focused ESLint passed; global Schedule and Artifact scheduling Chromium acceptance passed 16/16, including audit-permission boundaries, hidden identifiers, immutable history, stale-Target suppression, lifecycle concurrency and accessibility; TypeScript compilation and the production Vite build passed. No API, entity model or migration changed. No interactive Microsoft authentication was used.
+
+Exact next unfinished objective: continue the no-authentication J/K/L populated operational reconciliation on Runners and Settings. Simplify normal fleet, readiness and policy summaries while retaining permission-controlled diagnostics and advanced administrator configuration. Then complete local responsive/permission/stale-state closure before the remaining Step 241M deployed and final validation gates. Do not begin Step 242.
 ## Current Reconciliation — 5 October 2026
 
 J/K/L completion claims are reopened at the user's request for real running-portal acceptance. M is NOT COMPLETE. Artifact-first foundation 1cef316 and canonical publication0efa264 are validated and pushed on feature/tenant-foundation; prior M and live Run Detail changes remain preserved in the working tree.
