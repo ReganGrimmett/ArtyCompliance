@@ -167,11 +167,13 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
     {
         await using(var db=f.OpenTenant())
         {
-            Assert.False(db.Database.HasPendingModelChanges());var migrations=db.Database.GetMigrations().ToArray();Assert.EndsWith("_Step241GRunBatchIntents",migrations[^1]);
-            await db.GetService<IMigrator>().MigrateAsync(migrations[^2],ct);await db.Database.MigrateAsync(ct);Assert.False(db.Database.HasPendingModelChanges());
+            Assert.False(db.Database.HasPendingModelChanges());var migrations=db.Database.GetMigrations().ToArray();
+            var migration=Assert.Single(migrations,x=>x.EndsWith("_Step241GRunBatchIntents",StringComparison.Ordinal));var index=Array.IndexOf(migrations,migration);Assert.True(index>0);
+            await db.GetService<IMigrator>().MigrateAsync(migrations[index-1],ct);await db.Database.MigrateAsync(ct);Assert.False(db.Database.HasPendingModelChanges());
         }
         var selected=await CreateBatchAsync(f,subject,ct);await using(var db=f.OpenTenant())await BatchAdmission(f,subject).AdmitBulkAsync(db,selected.Batch,selected.Item,new(f.ControlPlanes,subject.Clock),ct);
-        await using var restart=f.OpenTenant();var all=restart.Database.GetMigrations().ToArray();var error=await Assert.ThrowsAsync<PostgresException>(()=>restart.GetService<IMigrator>().MigrateAsync(all[^2],ct));
+        await using var restart=f.OpenTenant();var all=restart.Database.GetMigrations().ToArray();var batchMigration=Assert.Single(all,x=>x.EndsWith("_Step241GRunBatchIntents",StringComparison.Ordinal));var batchIndex=Array.IndexOf(all,batchMigration);Assert.True(batchIndex>0);
+        var error=await Assert.ThrowsAsync<PostgresException>(()=>restart.GetService<IMigrator>().MigrateAsync(all[batchIndex-1],ct));
         Assert.Equal("P0001",error.SqlState);Assert.Single(await restart.ArtimationRunBatchIntents.ToArrayAsync(ct));await AssertAtomicCountsAsync(restart,1,ct);
     });
     [Fact]

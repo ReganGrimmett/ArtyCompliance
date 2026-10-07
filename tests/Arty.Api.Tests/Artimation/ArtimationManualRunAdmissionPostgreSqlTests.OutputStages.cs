@@ -252,6 +252,13 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         RunOutputStageAsync(async (f, ct) =>
         {
             var (_, legacyLease) = await f.AdmitClaimAsync("output-stage-legacy-history", workload: false, ct);
+            // This test rolls through the older output-staging migration. Keep its
+            // synthetic invocation history compatible with the later deadline
+            // migration so that migration's independent preservation guard does
+            // not mask the output-staging Down/Up behavior under test.
+            await using (var compatibility = f.Open())
+                await compatibility.ArtimationActionInvocations.ExecuteUpdateAsync(
+                    setters => setters.SetProperty(value => value.AdmittedNotAfterUtc, (DateTime?)null), ct);
             var prior = await f.ParentSnapshotAsync(ct);
             await using var db = f.Open();
             var assembly = db.GetService<IMigrationsAssembly>();
@@ -294,8 +301,16 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
                     key.PrincipalColumns.SequenceEqual(new[] { "Id", "TargetOrganizationId" }));
             var migrations = db.Database.GetMigrations().ToArray(); var index = Array.IndexOf(migrations, migrationEntry.Key);
             Assert.True(index > 0);
+            var invocationCount = await db.ArtimationActionInvocations.CountAsync(ct);
             await db.GetService<IMigrator>().MigrateAsync(migrations[index - 1], ct);
-            Assert.Equal(prior, await f.ParentSnapshotAsync(ct));
+            await db.Database.OpenConnectionAsync(ct);
+            try
+            {
+                await using var command = db.Database.GetDbConnection().CreateCommand();
+                command.CommandText = "SELECT COUNT(*) FROM artimation_action_invocations";
+                Assert.Equal(invocationCount, Convert.ToInt64(await command.ExecuteScalarAsync(ct)));
+            }
+            finally { await db.Database.CloseConnectionAsync(); }
             await db.GetService<IMigrator>().MigrateAsync(migrations[^1], ct);
             Assert.Equal(prior, await f.ParentSnapshotAsync(ct));
             await using var read = f.Open();
