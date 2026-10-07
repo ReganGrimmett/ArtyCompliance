@@ -58,3 +58,24 @@ export function friendlyCloudLabel(value: string) {
     usgov: 'Microsoft US Government cloud'
   } as Record<string, string>)[value.toLowerCase()] ?? 'Administrator-approved cloud'
 }
+
+export function friendlyRunnerLabel(value: string) {
+  return ({ web: 'Secure browser', windows: 'Managed script' } as Record<string, string>)[value.toLowerCase()] ?? 'Managed collection'
+}
+
+export function friendlyRunState(value: string) {
+  return ({
+    queued: 'Waiting to start',
+    pending: 'Waiting',
+    ready: 'Ready',
+    running: 'In progress',
+    waitingretry: 'Retry scheduled',
+    waitingjoin: 'Waiting for another step',
+    reviewpending: 'Review needed',
+    succeeded: 'Completed',
+    failed: 'Failed',
+    cancelled: 'Cancelled',
+    skipped: 'Skipped',
+    timedout: 'Timed out'
+  } as Record<string, string>)[value.toLowerCase()] ?? 'Status unavailable'
+}

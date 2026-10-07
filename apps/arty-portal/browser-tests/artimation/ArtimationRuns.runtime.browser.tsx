@@ -54,9 +54,10 @@ async function chooseConnection() {
 }
 it('renders persisted run counts and suppresses collection without granular permissions', async () => {
   await render('/runs', session([P.artimationRunsView]))
-  await expect.element(page.getByRole('link', { name: 'Web run · Failed' })).toBeVisible()
+  await expect.element(page.getByRole('link', { name: 'Secure browser collection · Failed' })).toBeVisible()
   expect(document.body.textContent).toContain('1 runs')
   expect(document.body.textContent).not.toContain('+ Run Collection')
+  expect(document.body.textContent).not.toContain('job-id')
 })
 it('runs a configured Artifact from the global Runs page without technical selectors', async () => {
   await render('/runs')
@@ -79,7 +80,7 @@ it('uses exact server tokens and a new execution receipt for retry', async () =>
   expect(transport.post).not.toHaveBeenCalled()
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Confirm', exact: true })))
   await act(async () => new Promise(done => setTimeout(done, 400)))
-  await expect.element(page.getByText(/Continuation persisted with state Queued/)).toBeVisible()
+  await expect.element(page.getByText(/New collection status: Waiting to start/)).toBeVisible()
   expect(transport.post.mock.calls[0][0]).toContain('/jobs/job-id/retry')
   expect(transport.post.mock.calls[0][1]).toEqual({ expectedConcurrencyToken: 'server-token', idempotencyKey: expect.any(String) })
   await expect.element(page.getByRole('link', { name: 'View new run' })).toHaveAttribute('href', '/compliance/artimation/runs/new-job')
@@ -90,12 +91,12 @@ it('recovers an unknown continuation using the identical request body', async ()
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Re-run', exact: true })))
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Confirm', exact: true })))
   await act(async () => new Promise(done => setTimeout(done, 400)))
-  await expect.element(page.getByText(/operation outcome could not be verified/)).toBeVisible()
+  await expect.element(page.getByText(/ARTY could not verify the result/)).toBeVisible()
   const original = transport.post.mock.calls[0][1]
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Confirm', exact: true })))
   await act(async () => new Promise(done => setTimeout(done, 400)))
   expect(transport.post.mock.calls[1][1]).toEqual(original)
-  await expect.element(page.getByText(/Continuation persisted with state Queued/)).toBeVisible()
+  await expect.element(page.getByText(/New collection status: Waiting to start/)).toBeVisible()
 })
 it('keeps cancellation requested distinct from final cancellation', async () => {
   transport.get.mockImplementation(async () => ({ data: { ...job, state: 'Running', cancellationRequested: true, completedAtUtc: null } }))
@@ -106,8 +107,19 @@ it('keeps cancellation requested distinct from final cancellation', async () => 
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Confirm', exact: true })))
   await act(async () => new Promise(done => setTimeout(done, 400)))
   expect(transport.post).toHaveBeenCalledWith(expect.stringContaining('/cancel'), { expectedConcurrencyToken: 'server-token' }, expect.objectContaining({ signal: expect.any(AbortSignal) }))
-  await expect.element(page.getByText(/Cancellation requested. The persisted state remains Running/)).toBeVisible()
+  await expect.element(page.getByText(/Cancellation requested. Current status remains In progress/)).toBeVisible()
   expect(document.body.textContent).not.toContain('run · Cancelled')
+})
+it('keeps exact execution identifiers in the authorized Technical details section', async () => {
+  await render('/runs/job-id')
+  await expect.element(page.getByText('Execution: execution-id', { exact: true })).not.toBeVisible()
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Technical details', exact: true })))
+  await expect.element(page.getByText('Execution: execution-id', { exact: true })).toBeVisible()
+  await expect.element(page.getByText('Correlation: correlation-id', { exact: true })).toBeVisible()
+
+  await render('/runs/job-id', session([P.artimationRunsView]))
+  expect(document.body.textContent).not.toContain('Technical details')
+  expect(document.body.textContent).not.toContain('execution-id')
 })
 it('queues exact Artifact and Connection versions without reporting collection success', async () => {
   await render('/collection')

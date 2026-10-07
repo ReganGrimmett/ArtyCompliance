@@ -30,9 +30,9 @@ it('refreshes active state without manual input and stops after terminal settlem
   transport.get.mockResolvedValueOnce({ data: { ...job, state: 'Running', completedAtUtc: null } })
     .mockResolvedValueOnce({ data: { ...job, state: 'Succeeded', concurrencyToken: 'settled-token' } })
   await render('/runs/job-id', session([P.artimationRunsView]))
-  await expect.element(page.getByRole('heading', { name: 'Web run · Running' })).toBeVisible()
+  await expect.element(page.getByRole('heading', { name: 'Secure browser collection · In progress' })).toBeVisible()
   await act(async () => new Promise(done => setTimeout(done, 5300)))
-  await expect.element(page.getByRole('heading', { name: 'Web run · Succeeded' })).toBeVisible()
+  await expect.element(page.getByRole('heading', { name: 'Secure browser collection · Completed' })).toBeVisible()
   await expect.element(page.getByText(/Execution settled; automatic refresh stopped/)).toBeVisible()
   const count = transport.get.mock.calls.length
   await act(async () => new Promise(done => setTimeout(done, 5300)))
@@ -53,7 +53,7 @@ it('does not overlap a slow live read and aborts it on a Target change', async (
   await render('/runs/job-id', session([], 'other-target'))
   expect(signal?.aborted).toBe(true)
   await act(async () => resolve({ data: { ...job, state: 'Succeeded' } }))
-  expect(document.body.textContent).not.toContain('Web run · Succeeded')
+  expect(document.body.textContent).not.toContain('Secure browser collection · Completed')
 }, 20000)
 
 it('retains last verified state on refresh failure and recovers without claiming success', async () => {
@@ -63,8 +63,8 @@ it('retains last verified state on refresh failure and recovers without claiming
   await render('/runs/job-id')
   await act(async () => new Promise(done => setTimeout(done, 5300)))
   await expect.element(page.getByText(/Live updates unavailable/)).toBeVisible()
-  await expect.element(page.getByRole('heading', { name: 'Web run · Running' })).toBeVisible()
+  await expect.element(page.getByRole('heading', { name: 'Secure browser collection · In progress' })).toBeVisible()
   await expect.element(page.getByRole('button', { name: 'Cancel run' })).toBeDisabled()
   await act(async () => new Promise(done => setTimeout(done, 5300)))
-  await expect.element(page.getByRole('heading', { name: 'Web run · Succeeded' })).toBeVisible()
+  await expect.element(page.getByRole('heading', { name: 'Secure browser collection · Completed' })).toBeVisible()
 }, 20000)
