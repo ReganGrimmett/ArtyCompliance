@@ -69,7 +69,7 @@ Keep updates concise and factual.
 
 ## Current Step 241 Buildout Reconciliation — 7 October 2026
 
-Authoritative branch HEAD is 129ada1 and is identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection and Assessment-specific evidence visibility batch is validated and pushed. The working tree was clean after the functional push; only this roadmap checkpoint follows.
+The latest functional branch checkpoint is eba2107 and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch and published Artifact automation status correction are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
 
 The validated roadmap now includes shared Artifact/Assessment catalog scope, server-controlled collection defaults, isolated Test Run downloads, human-readable semantic authoring, full Microsoft portal-content screenshot capture, administrator-controlled evidence hold, unrestricted Web Runner networking, two warm Browser slots plus one PowerShell slot, fleet-wide reviewed releases, authenticated session destruction, automatic local runner recovery and one real official Released Artifact evidence version. Those capabilities must not be reopened without an actual regression.
 
@@ -100,6 +100,17 @@ The Assessment Artifacts / Evidence workspace now lists applicable uncollected A
 Validation: focused API selection/evidence/permission tests passed 38/38, portal API-client tests passed 6/6, the affected Chromium files passed 22/22 and the final directly affected rerun passed 18/18, targeted ESLint passed and the production portal build passed. No entity model or migration changed. No interactive Microsoft authentication, production infrastructure or tenant data mutation was performed.
 
 Exact next unfinished objective: reconcile and close remaining J/K/L visible GUI gaps against the six approved Artifact Automation mockups using local API/Vite/Chromium acceptance that does not require human authentication. Then continue the remaining Step241M deployment, hosted storage/Defender/BYOS, backup/recovery, network/sovereign/cross-tenant, performance and final consolidated gates. Do not begin Step242.
+
+## Latest Step 241M Published Artifact Automation Status Batch — 7 October 2026
+
+Step 241J/K/L reconciliation — published Artifact automation status and current collection contract — VALIDATED AND PUSHED. Functional commit: eba2107, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+The Artifact Automation dashboard now treats its immutable published Artifact/Recipe binding as the activation authority. It reports Automation Active whenever that binding is current and the Artifact is operable, while separately reporting whether a collection is running and how many Schedules are active. Archived, deleted, unverified and unbound states remain fail closed. Run Now browser fixtures now use the server-backed Assessment-aware readiness and request contract without exposing technical Connection or version controls.
+
+Validation: the two affected Chromium component specifications passed 14/14 across live-state truthfulness, archived and foreign-context denial, simple Run Now behavior, accessibility and five responsive widths. Targeted ESLint and the production Vite portal build passed. No entity model or migration changed. No interactive Microsoft authentication was used.
+
+Exact next unfinished objective: continue the no-authentication J/K/L running-portal reconciliation against the approved Artifact-first mockups, focusing next on the highest-priority visible authoring or operational gap that can be established through local server-backed acceptance. Defer only genuinely interactive Microsoft acceptance; do not begin Step 242.
+
 ## Current Reconciliation — 5 October 2026
 
 J/K/L completion claims are reopened at the user's request for real running-portal acceptance. M is NOT COMPLETE. Artifact-first foundation 1cef316 and canonical publication0efa264 are validated and pushed on feature/tenant-foundation; prior M and live Run Detail changes remain preserved in the working tree.
