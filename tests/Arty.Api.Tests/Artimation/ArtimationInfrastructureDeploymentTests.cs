@@ -1,7 +1,11 @@
+using Azure.Core;
+using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Arty.Api.Data;
 using Arty.Api.Data.Entities;
+using Arty.Api.Data.Tenant;
 using Arty.Api.Data.Identity.Entities;
 using Arty.Api.Endpoints;
 using Arty.Api.Services;
@@ -100,7 +104,77 @@ public sealed partial class ArtimationInfrastructureDeploymentTests
         var plan=await f.Service.PlanAsync(f.Target,new(true,false,false),default);
         Assert.Contains(plan.Requirements,item=>item.Name=="Identity separation" && item.State=="BLOCKED");Assert.False(plan.CanDeploy);
     }
+    [Fact]
+    public async Task Production_control_plane_uses_bearer_identity_exact_target_headers_and_verified_receipt()
+    {
+        var production=ProductionOptions("Commercial");var options=new ArtimationInfrastructureOptions{DeploymentProfile="ProductionControlPlane",Production=production};
+        var command=new ArtimationProductionInfrastructureCommand(Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),"Commercial","approved-region",true,false,2,0,false,"1.2.3",new string('a',64),"https://api.example/");
+        var handler=new CallbackHandler(async request=>
+        {
+            Assert.Equal(HttpMethod.Post,request.Method);Assert.Equal(new Uri("https://control.example/deployments"),request.RequestUri);Assert.Equal("Bearer",request.Headers.Authorization!.Scheme);Assert.Equal("test-token",request.Headers.Authorization.Parameter);
+            Assert.Equal(command.TargetOrganizationId.ToString("D"),Assert.Single(request.Headers.GetValues("X-Arty-Target-Organization")));Assert.Equal(command.DeploymentId.ToString("D"),Assert.Single(request.Headers.GetValues("X-Arty-Deployment-Id")));
+            var hash=Assert.Single(request.Headers.GetValues("X-Arty-Request-Sha256"));var envelope=await request.Content!.ReadFromJsonAsync<JsonElement>();Assert.Equal(hash,envelope.GetProperty("requestSha256").GetString());
+            return new HttpResponseMessage(HttpStatusCode.OK){Content=JsonContent.Create(new ArtimationProductionInfrastructureResult(command.TargetOrganizationId,command.DeploymentId,"Initializing",hash,new string('b',64),true,true,false))};
+        });
+        var adapter=new ArtimationProductionInfrastructureControlPlane(Options.Create(options),new SingleClientFactory(handler),new StaticTokenProvider());
+        var result=await adapter.DeployAsync(command,default);Assert.Equal("Initializing",result.State);Assert.Equal(new string('b',64),result.ReceiptSha256);
+    }
+    [Fact]
+    public async Task Production_control_plane_rejects_foreign_or_weakened_receipt()
+    {
+        var production=ProductionOptions("Commercial");var options=new ArtimationInfrastructureOptions{DeploymentProfile="ProductionControlPlane",Production=production};
+        var command=new ArtimationProductionInfrastructureCommand(Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),"Commercial","approved-region",true,false,2,0,false,"1.2.3",new string('a',64),"https://api.example/");
+        var handler=new CallbackHandler(request=>
+        {
+            var hash=Assert.Single(request.Headers.GetValues("X-Arty-Request-Sha256"));return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=JsonContent.Create(new ArtimationProductionInfrastructureResult(Guid.NewGuid(),command.DeploymentId,"Initializing",hash,new string('b',64),false,false,false))});
+        });
+        var adapter=new ArtimationProductionInfrastructureControlPlane(Options.Create(options),new SingleClientFactory(handler),new StaticTokenProvider());
+        var error=await Assert.ThrowsAsync<ArtimationRunnerWorkloadException>(()=>adapter.DeployAsync(command,default));Assert.Equal("artimation.deployment.production_receipt_invalid",error.Code);
+    }    [Fact]
+    public async Task Production_profile_deploys_and_verifies_target_scoped_warm_runner_capacity_without_local_host_state()
+    {
+        await using var f=new Fixture();var directory=Guid.NewGuid();ConfigureProduction(f,"Commercial");
+        f.Db.OrganizationIdentityProviders.Add(new(){OrganizationId=f.Target,ProviderType=IdentityProviderType.MicrosoftEntra,IsEnabled=true,ExternalTenantId=directory.ToString("D"),Issuer=$"https://login.microsoftonline.com/{directory:D}/v2.0"});await f.Db.SaveChangesAsync();
+        var intent=new ArtimationInfrastructureIntent(true,true,false);var plan=await f.Service.PlanAsync(f.Target,intent,default);
+        Assert.True(plan.CanDeploy);Assert.Equal("ARTY production control plane",plan.Profile);Assert.Contains(plan.Requirements,item=>item.Name=="Production control plane"&&item.State=="READY");
+        var deployed=await f.Service.DeployAsync(f.Target,intent,default);Assert.Equal("Initializing",deployed.State);Assert.Single(f.ProductionControlPlane.Deployments);Assert.False(Directory.Exists(f.StateDirectory));
+        var command=f.ProductionControlPlane.Deployments[0];Assert.Equal(f.Target,command.TargetOrganizationId);Assert.Equal(directory,command.DirectoryTenantId);Assert.Equal(2,command.BrowserRunnerInstances);Assert.Equal(1,command.PowerShellRunnerInstances);
+        var verified=await f.Service.TestAsync(f.Target,deployed.DeploymentId,default);Assert.Equal("Active",verified.State);Assert.Single(f.ProductionControlPlane.Verifications);
+        Assert.Contains(await f.Db.SecurityAuditEvents.ToArrayAsync(),item=>item.EventType=="artimation.infrastructure.production_requested"&&item.Reason!.Contains("ReceiptSha256="));
+        Assert.Contains(await f.Db.SecurityAuditEvents.ToArrayAsync(),item=>item.EventType=="artimation.infrastructure.configuration_verified"&&item.Reason!.Contains("ProductionControlPlane=True"));
+    }
+    [Fact]
+    public async Task Production_profile_blocks_unimplemented_evidence_binding_and_never_calls_control_plane()
+    {
+        await using var f=new Fixture();var directory=Guid.NewGuid();ConfigureProduction(f,"USGovernment");
+        f.Db.OrganizationIdentityProviders.Add(new(){OrganizationId=f.Target,ProviderType=IdentityProviderType.MicrosoftEntra,IsEnabled=true,ExternalTenantId=directory.ToString("D"),Issuer=$"https://login.microsoftonline.us/{directory:D}/v2.0"});await f.Db.SaveChangesAsync();
+        var intent=new ArtimationInfrastructureIntent(true,false,true);var plan=await f.Service.PlanAsync(f.Target,intent,default);
+        Assert.False(plan.CanDeploy);Assert.Contains(plan.Requirements,item=>item.Name=="ARTY evidence storage"&&item.State=="BLOCKED");
+        Assert.Equal(409,(await Assert.ThrowsAsync<ArtimationRunnerWorkloadException>(()=>f.Service.DeployAsync(f.Target,intent,default))).StatusCode);Assert.Empty(f.ProductionControlPlane.Deployments);
+    }
+    [Fact]
+    public async Task Production_profile_rechecks_authority_after_control_plane_and_fails_closed()
+    {
+        await using var f=new Fixture();var directory=Guid.NewGuid();ConfigureProduction(f,"Commercial");
+        f.Db.OrganizationIdentityProviders.Add(new(){OrganizationId=f.Target,ProviderType=IdentityProviderType.MicrosoftEntra,IsEnabled=true,ExternalTenantId=directory.ToString("D"),Issuer=$"https://login.microsoftonline.com/{directory:D}/v2.0"});await f.Db.SaveChangesAsync();
+        f.ProductionControlPlane.OnDeploy=_=>{f.Security.Current=f.Current with{Permissions=new HashSet<string>()};return Task.CompletedTask;};
+        Assert.Equal(409,(await Assert.ThrowsAsync<ArtimationRunnerWorkloadException>(()=>f.Service.DeployAsync(f.Target,new(true,false,false),default))).StatusCode);
+        Assert.Single(f.ProductionControlPlane.Deployments);Assert.DoesNotContain(await f.Db.SecurityAuditEvents.ToArrayAsync(),item=>item.EventType=="artimation.infrastructure.production_requested");
+    }
     [Theory]
+    [InlineData("https://control.example/","api://00000000-0000-0000-0000-000000000001/.default",true)]
+    [InlineData("http://control.example/","api://00000000-0000-0000-0000-000000000001/.default",false)]
+    [InlineData("https://control.example/","api://00000000-0000-0000-0000-000000000001",false)]
+    [InlineData("https://user@control.example/","api://00000000-0000-0000-0000-000000000001/.default",false)]
+    public void Production_profile_requires_fixed_https_managed_identity_and_immutable_release(string controlPlane,string scope,bool expected)
+    {
+        var options=ProductionOptions("Commercial");options.ControlPlaneBaseUri=controlPlane;options.ManagedIdentityScope=scope;Assert.Equal(expected,options.IsValid());
+    }
+    private static void ConfigureProduction(Fixture fixture,string cloud)
+    {
+        fixture.InfrastructureOptions.DeploymentProfile="ProductionControlPlane";fixture.InfrastructureOptions.BrowserRunnerInstances=2;fixture.InfrastructureOptions.PowerShellRunnerInstances=1;fixture.InfrastructureOptions.Production=ProductionOptions(cloud);
+    }
+    private static ArtimationProductionInfrastructureOptions ProductionOptions(string cloud)=>new(){Enabled=true,ControlPlaneBaseUri="https://control.example/",ManagedIdentityScope="api://00000000-0000-0000-0000-000000000001/.default",CloudEnvironment=cloud,Region="approved-region",ReleaseVersion="1.2.3",ReleaseSha256=new string('a',64),ApiBaseUri="https://api.example/"};    [Theory]
     [InlineData("unstarted",true)][InlineData("missing",false)][InlineData("empty",false)][InlineData("changed",false)]
     [InlineData("heartbeat",false)][InlineData("lease",false)][InlineData("selectors",false)]
     public void Deployment_can_repair_only_its_unchanged_never_started_registration(string state,bool expected)
@@ -113,18 +187,44 @@ public sealed partial class ArtimationInfrastructureDeploymentTests
     {
         public ArtyDbContext Db{get;}=new(new DbContextOptionsBuilder<ArtyDbContext>().UseInMemoryDatabase("infra-"+Guid.NewGuid()).Options);
         public Guid Target{get;}=Guid.NewGuid();public string StateDirectory{get;}=Path.Combine(Path.GetTempPath(),"arty-no-side-effects-"+Guid.NewGuid());
-        public Microsoft.Extensions.Configuration.IConfigurationRoot Configuration{get;}
+        public Microsoft.Extensions.Configuration.IConfigurationRoot Configuration{get;} public ArtimationInfrastructureOptions InfrastructureOptions{get;}=new(); public FakeProductionControlPlane ProductionControlPlane{get;}=new(); public FakeTenantFactory TenantFactory{get;}=new();
         public ActiveSecurityContext Current{get;}public CurrentSecurity Security{get;}public ArtimationInfrastructureDeploymentService Service{get;}
         public Fixture()
         {
             Current=new(Guid.NewGuid(),Target,Target,null,AccessPath.DirectMember,null,null,new HashSet<string>{ArtyPermissions.Artimation.Runner.Admin,ArtyPermissions.Deployment.View,ArtyPermissions.Deployment.Manage,ArtyPermissions.Storage.Manage});Security=new(){Current=Current};
             var config=new Microsoft.Extensions.Configuration.ConfigurationBuilder().AddInMemoryCollection().Build();Configuration=config;var authority=new OrganizationDataAuthorityResolver(Db);var storage=new OrganizationStorageBindingResolver(Db,authority);
             var host=new TestHost();var managed=Options.Create(new ArtyManagedStorageOptions());var backend=new ArtyManagedArtifactObjectStorageBackend(managed,new EphemeralDataProtectionProvider(),TimeProvider.System,host);
-            Service=new(Db,new TenantDbContextResolver(Db,config,Security),Security,authority,storage,Options.Create(new ArtimationInfrastructureOptions{StateDirectory=StateDirectory}),managed,host,config,new OptionsCache<JwtBearerOptions>(),new OptionsCache<ArtimationRunnerAuthenticationOptions>(),backend);
+            InfrastructureOptions.StateDirectory=StateDirectory; Service=new(Db,TenantFactory,Security,authority,storage,Options.Create(InfrastructureOptions),managed,host,config,new OptionsCache<JwtBearerOptions>(),new OptionsCache<ArtimationRunnerAuthenticationOptions>(),backend,ProductionControlPlane);
         }
         public ValueTask DisposeAsync()=>Db.DisposeAsync();
     }
-    private sealed class CurrentSecurity:ICurrentSecurityContext
+    private sealed class StaticTokenProvider:IArtimationProductionControlPlaneTokenProvider
+    {public Task<AccessToken> GetAsync(ArtimationProductionInfrastructureOptions options,CancellationToken cancellationToken)=>Task.FromResult(new AccessToken("test-token",DateTimeOffset.UtcNow.AddMinutes(5)));}
+    private sealed class SingleClientFactory(HttpMessageHandler handler):IHttpClientFactory
+    {private readonly HttpClient client=new(handler,false);public HttpClient CreateClient(string name)=>client;}
+    private sealed class CallbackHandler(Func<HttpRequestMessage,Task<HttpResponseMessage>> callback):HttpMessageHandler
+    {protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken cancellationToken)=>callback(request);}    private sealed class FakeTenantFactory:IArtimationInfrastructureTenantContextFactory
+    {
+        private readonly string name="infra-tenant-"+Guid.NewGuid().ToString("N");
+        public Task<TenantDbContext> CreateAsync(Guid targetOrganizationId,CancellationToken cancellationToken)=>Task.FromResult(new TenantDbContext(new DbContextOptionsBuilder<TenantDbContext>().UseInMemoryDatabase(name).Options));
+    }    private sealed class FakeProductionControlPlane:IArtimationProductionInfrastructureControlPlane
+    {
+        public ArtimationInfrastructureRequirement Readiness { get; set; } = new("Production control plane", "READY", "Configured test control plane");
+        public List<ArtimationProductionInfrastructureCommand> Deployments { get; } = [];
+        public List<ArtimationProductionInfrastructureCommand> Verifications { get; } = [];
+        public Func<ArtimationProductionInfrastructureCommand,Task>? OnDeploy { get; set; }
+        public async Task<ArtimationProductionInfrastructureResult> DeployAsync(ArtimationProductionInfrastructureCommand command,CancellationToken cancellationToken)
+        {
+            Deployments.Add(command); if(OnDeploy is not null)await OnDeploy(command); return Result(command,"Initializing",false);
+        }
+        public Task<ArtimationProductionInfrastructureResult> VerifyAsync(ArtimationProductionInfrastructureCommand command,CancellationToken cancellationToken)
+        {Verifications.Add(command);return Task.FromResult(Result(command,"Active",true));}
+        private static ArtimationProductionInfrastructureResult Result(ArtimationProductionInfrastructureCommand command,string state,bool verified)
+        {
+            var bytes=JsonSerializer.SerializeToUtf8Bytes(command,new JsonSerializerOptions(JsonSerializerDefaults.Web));var hash=Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
+            return new(command.TargetOrganizationId,command.DeploymentId,state,hash,new string('e',64),true,true,verified);
+        }
+    }    private sealed class CurrentSecurity:ICurrentSecurityContext
     {public ActiveSecurityContext? Current{get;set;}public Task<ActiveSecurityContext?> GetCurrentAsync(CancellationToken ct=default)=>Task.FromResult(Current);}
     private sealed class TestHost:IHostEnvironment
     {public string EnvironmentName{get;set;}=Environments.Production;public string ApplicationName{get;set;}="Test";public string ContentRootPath{get;set;}=AppContext.BaseDirectory;public IFileProvider ContentRootFileProvider{get;set;}=new NullFileProvider();}

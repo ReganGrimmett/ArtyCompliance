@@ -25,7 +25,25 @@ if(builder.Environment.IsDevelopment() && infrastructureProfile.EnableDevelopmen
     builder.Configuration.AddJsonFile(Path.Combine(infrastructureProfile.StateDirectory,"workload-authentication.json"),optional:true,reloadOnChange:false);
 }
 builder.Services.AddOptions<Arty.Api.Services.Artimation.ArtimationInfrastructureOptions>()
-    .Bind(builder.Configuration.GetSection(Arty.Api.Services.Artimation.ArtimationInfrastructureOptions.Section));
+    .Bind(builder.Configuration.GetSection(Arty.Api.Services.Artimation.ArtimationInfrastructureOptions.Section))
+    .Validate(value => value.DeploymentProfile is "DevelopmentHost" or "ProductionControlPlane",
+        "The Artimation infrastructure deployment profile is unsupported.")
+    .Validate(value => value.DeploymentProfile != "ProductionControlPlane" || value.Production.IsValid(),
+        "The Artimation production infrastructure control-plane profile is invalid.")
+    .ValidateOnStart();
+builder.Services.AddHttpClient(
+    Arty.Api.Services.Artimation.ArtimationProductionInfrastructureControlPlane.HttpClientName,
+    client => client.Timeout = TimeSpan.FromMinutes(2))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+    {
+        AllowAutoRedirect = false,
+        UseCookies = false,
+        AutomaticDecompression = System.Net.DecompressionMethods.None
+    });
+builder.Services.AddSingleton<Arty.Api.Services.Artimation.IArtimationProductionControlPlaneTokenProvider, Arty.Api.Services.Artimation.ArtimationProductionControlPlaneTokenProvider>();
+builder.Services.AddSingleton<Arty.Api.Services.Artimation.IArtimationProductionInfrastructureControlPlane,
+    Arty.Api.Services.Artimation.ArtimationProductionInfrastructureControlPlane>();
+builder.Services.AddScoped<Arty.Api.Services.Artimation.IArtimationInfrastructureTenantContextFactory, Arty.Api.Services.Artimation.ArtimationInfrastructureTenantContextFactory>();
 builder.Services.AddScoped<Arty.Api.Services.Artimation.ArtimationInfrastructureDeploymentService>();
 builder.Services.AddHostedService<Arty.Api.Services.Artimation.ArtimationDevelopmentRunnerStartupService>();
 

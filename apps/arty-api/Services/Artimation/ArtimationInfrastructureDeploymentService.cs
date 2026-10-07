@@ -42,6 +42,9 @@ public sealed class ArtimationInfrastructureOptions
     // Capacity is operator-owned deployment policy, never a client-selected runner binding.
     public int BrowserRunnerInstances { get; set; } = 2;
     public int PowerShellRunnerInstances { get; set; } = 1;
+    // Server-selected. End users never choose infrastructure, identity or storage profiles.
+    public string DeploymentProfile { get; set; } = "DevelopmentHost";
+    public ArtimationProductionInfrastructureOptions Production { get; set; } = new();
 }
 public sealed record ArtimationInfrastructureIntent(bool Browser, bool PowerShell, bool EvidenceStorage);
 internal sealed record ArtimationInfrastructureRunnerSlot(string RunnerType, int Slot, string DirectoryName);
@@ -55,23 +58,28 @@ public sealed record ArtimationInfrastructureIdentity(string Kind, string Name, 
 public sealed record ArtimationInfrastructureIdentityInventory(Guid TargetOrganizationId, bool HasCollision,
     string Summary, IReadOnlyList<ArtimationInfrastructureIdentity> Items);
 
-/// <summary>One bounded development-host profile. Deployment uses canonical enrollment/storage and TenantDeployment history.</summary>
-public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbContext control, TenantDbContextResolver tenants,
+/// <summary>Server-selected development or production deployment profiles use canonical Target authority and durable TenantDeployment history.</summary>
+public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbContext control, IArtimationInfrastructureTenantContextFactory tenants,
     ICurrentSecurityContext security, OrganizationDataAuthorityResolver authority, OrganizationStorageBindingResolver storage,
     IOptions<ArtimationInfrastructureOptions> configured, IOptions<ArtyManagedStorageOptions> managed,
     IHostEnvironment environment, IConfiguration configuration, IOptionsMonitorCache<JwtBearerOptions> bearerCache,
-    IOptionsMonitorCache<ArtimationRunnerAuthenticationOptions> workloadCache, ArtyManagedArtifactObjectStorageBackend managedBackend)
+    IOptionsMonitorCache<ArtimationRunnerAuthenticationOptions> workloadCache, ArtyManagedArtifactObjectStorageBackend managedBackend,
+    IArtimationProductionInfrastructureControlPlane productionControlPlane)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private ArtimationInfrastructureOptions Options => configured.Value;
+    private bool IsProductionProfile => string.Equals(Options.DeploymentProfile, "ProductionControlPlane", StringComparison.Ordinal);
     public async Task<ArtimationInfrastructurePlan> PlanAsync(Guid target, ArtimationInfrastructureIntent intent, CancellationToken ct)
     {
         await RequireAsync(target, intent, false, ct);
         ValidateIntent(intent);
         var requirements = new List<ArtimationInfrastructureRequirement>();
-        var authentication=configuration.GetSection(ArtimationRunnerAuthenticationOptions.SectionName).Get<ArtimationRunnerAuthenticationOptions>()??new();
-        var host = environment.IsDevelopment() && OperatingSystem.IsWindows() && Options.EnableDevelopmentHost;
-        requirements.Add(new("Deployment host", host ? "READY" : "BLOCKED", host ? "Authorized development host profile" : "No supported deployment host profile is enabled for this environment."));
+        var developmentProfile = string.Equals(Options.DeploymentProfile, "DevelopmentHost", StringComparison.Ordinal);
+        var supportedProfile = developmentProfile || IsProductionProfile;
+        var host = developmentProfile && environment.IsDevelopment() && OperatingSystem.IsWindows() && Options.EnableDevelopmentHost;
+        requirements.Add(IsProductionProfile
+            ? productionControlPlane.Readiness
+            : new("Deployment host", host ? "READY" : "BLOCKED", host ? "Authorized development host profile" : supportedProfile ? "No supported development deployment host is enabled for this environment." : "The server-selected infrastructure deployment profile is not supported."));
         var capacity = ValidRunnerCapacity(intent, Options);
         requirements.Add(new("Runner availability", capacity ? "READY" : "BLOCKED", capacity
             ? intent.Browser
@@ -79,25 +87,45 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
                 : $"{Options.PowerShellRunnerInstances} independently enrolled PowerShell Runner instance(s) are maintained by server policy."
             : "Browser collection requires at least two and no more than ten server-managed instances; PowerShell collection requires one to ten instances."));
         var providers = await control.OrganizationIdentityProviders.AsNoTracking().Where(value => value.OrganizationId == target && value.IsEnabled && value.ProviderType == IdentityProviderType.MicrosoftEntra).Take(2).ToArrayAsync(ct);
-        var directory = providers.Length == 1 && Guid.TryParse(providers[0].ExternalTenantId, out var tenant) && tenant != Guid.Empty && providers[0].Issuer == $"https://login.microsoftonline.com/{tenant:D}/v2.0";
-        requirements.Add(new("Organization identity", directory ? "READY" : "BLOCKED", directory ? "Existing Commercial Entra organization mapping" : "A unique approved Commercial Entra mapping is required."));
+        var cloud = IsProductionProfile ? Options.Production.CloudEnvironment : "Commercial";
+        var directory = providers.Length == 1 && Guid.TryParse(providers[0].ExternalTenantId, out var tenant) && tenant != Guid.Empty &&
+            providers[0].Issuer == ArtimationProductionInfrastructureOptions.ExpectedIssuer(cloud, tenant);
+        requirements.Add(new("Organization identity", directory ? "READY" : "BLOCKED", directory ? $"Existing {cloud} Entra organization mapping" : $"A unique approved {cloud} Entra mapping is required."));
         if (intent.Browser || intent.PowerShell)
         {
             var identityInventory = await IdentityInventoryCoreAsync(target, ct);
             requirements.Add(new("Identity separation", identityInventory.HasCollision ? "BLOCKED" : "READY", identityInventory.Summary));
-            var compatible=!authentication.Enabled || directory && authentication.AuthorityProfileKey=="arty-development" && authentication.TrustedIssuers.SequenceEqual(new[]{providers[0].Issuer});
-            requirements.Add(new("Workload authentication profile",compatible?"READY":"BLOCKED",compatible?"Dedicated ARTY development runner authentication profile":"Existing runner authentication is incompatible; changing it requires an approved migration."));
-            var files = intent.Browser ? new[] { "Web" } : Array.Empty<string>();
-            if (intent.PowerShell) files = files.Append("Windows").ToArray();
-            var bundles = files.All(type => File.Exists(Path.Combine(Options.BundleDirectory, type, $"Arty.Artimation.{type}Runner.exe")) && File.Exists(Path.Combine(Options.BundleDirectory,type,$"Arty.Artimation.{type}Runner.dll")) && (type!="Web" || File.Exists(Path.Combine(Options.BundleDirectory,type,"playwright.ps1")))) &&
-                Path.IsPathFullyQualified(Options.PowerShellExecutable) && File.Exists(Options.PowerShellExecutable) &&
-                Uri.TryCreate(Options.ApiBaseUri, UriKind.Absolute, out var api) && api.Scheme == "https" && api.UserInfo.Length == 0 && api.AbsolutePath == "/" && api.Query.Length==0 && api.Fragment.Length==0;
-            requirements.Add(new("Runner release packages", bundles ? "READY" : "BLOCKED", bundles ? "Approved native runner packages are installed on the deployment host." : "The deployment host needs approved runner packages, PowerShell and a fixed HTTPS API profile."));
-            requirements.Add(new("Administrator consent", "ACTION REQUIRED", "Deployment provisions certificate workload identities and grants only the ARTY runner application role using the signed-in development administrator."));
+            if (IsProductionProfile)
+            {
+                var configured = Options.Production.IsValid();
+                requirements.Add(new("Workload authentication profile", configured && directory ? "READY" : "BLOCKED", configured && directory
+                    ? "The production control plane provisions distinct target-scoped workload identities and protected certificate references."
+                    : "The approved production managed-identity profile and exact Entra authority must be configured."));
+                requirements.Add(new("Runner release packages", configured ? "READY" : "BLOCKED", configured
+                    ? $"Immutable runner release {Options.Production.ReleaseVersion} is pinned by SHA-256 for the target region."
+                    : "The production profile needs an immutable runner release version and SHA-256."));
+                requirements.Add(new("Administrator consent", "ACTION REQUIRED", "The production control-plane managed identity must hold the pre-approved least-privilege ARTY runner app-role provisioning authority. Deployment never uses an end-user browser credential."));
+            }
+            else
+            {
+                var authentication = configuration.GetSection(ArtimationRunnerAuthenticationOptions.SectionName).Get<ArtimationRunnerAuthenticationOptions>() ?? new();
+                var compatible = !authentication.Enabled || directory && authentication.AuthorityProfileKey == "arty-development" && authentication.TrustedIssuers.SequenceEqual(new[] { providers[0].Issuer });
+                requirements.Add(new("Workload authentication profile", compatible ? "READY" : "BLOCKED", compatible ? "Dedicated ARTY development runner authentication profile" : "Existing runner authentication is incompatible; changing it requires an approved migration."));
+                var files = intent.Browser ? new[] { "Web" } : Array.Empty<string>();
+                if (intent.PowerShell) files = files.Append("Windows").ToArray();
+                var bundles = files.All(type => File.Exists(Path.Combine(Options.BundleDirectory, type, $"Arty.Artimation.{type}Runner.exe")) && File.Exists(Path.Combine(Options.BundleDirectory, type, $"Arty.Artimation.{type}Runner.dll")) && (type != "Web" || File.Exists(Path.Combine(Options.BundleDirectory, type, "playwright.ps1")))) &&
+                    Path.IsPathFullyQualified(Options.PowerShellExecutable) && File.Exists(Options.PowerShellExecutable) &&
+                    Uri.TryCreate(Options.ApiBaseUri, UriKind.Absolute, out var api) && api.Scheme == "https" && api.UserInfo.Length == 0 && api.AbsolutePath == "/" && api.Query.Length == 0 && api.Fragment.Length == 0;
+                requirements.Add(new("Runner release packages", bundles ? "READY" : "BLOCKED", bundles ? "Approved native runner packages are installed on the deployment host." : "The deployment host needs approved runner packages, PowerShell and a fixed HTTPS API profile."));
+                requirements.Add(new("Administrator consent", "ACTION REQUIRED", "Deployment provisions certificate workload identities and grants only the ARTY runner application role using the signed-in development administrator."));
+            }
         }
         if (intent.EvidenceStorage)
-            requirements.Add(new("ARTY evidence storage", managed.Value.Enabled && managed.Value.IsValid() ? "READY" : "BLOCKED", managed.Value.Enabled && managed.Value.IsValid() ? "ARTY-managed provider configured; deployment initializes its protected application data directory." : "The ARTY-managed provider must be enabled by the deployment host administrator."));
-        return new(target, "ARTY development host", requirements.All(value => value.State != "BLOCKED"), requirements);
+            requirements.Add(IsProductionProfile
+                ? new("ARTY evidence storage", "BLOCKED", "The production Azure Blob or approved BYOS evidence adapter must be bound and verified by the hosted-storage deployment batch before this profile can deploy evidence storage.")
+                : new("ARTY evidence storage", managed.Value.Enabled && managed.Value.IsValid() ? "READY" : "BLOCKED", managed.Value.Enabled && managed.Value.IsValid() ? "ARTY-managed provider configured; deployment initializes its protected application data directory." : "The ARTY-managed provider must be enabled by the deployment host administrator."));
+        var profile = IsProductionProfile ? "ARTY production control plane" : "ARTY development host";
+        return new(target, profile, supportedProfile && requirements.All(value => value.State != "BLOCKED"), requirements);
     }
     public async Task<ArtimationInfrastructureDeployment> DeployAsync(Guid target, ArtimationInfrastructureIntent intent, CancellationToken ct)
     {
@@ -105,6 +133,7 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
         ValidateIntent(intent);
         var plan = await PlanAsync(target, intent, ct);
         if (!plan.CanDeploy) throw Failure(409, "prerequisites_unavailable");
+        if (IsProductionProfile) return await DeployProductionAsync(target, intent, current, ct);
         var profile = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { target, intent, Options.BundleDirectory, Options.ApiBaseUri }, Json)));
         var key = "artimation.infrastructure." + profile;
         PrivateDirectory(Options.StateDirectory);
@@ -157,6 +186,89 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
             await TransitionAsync(db, request, TenantDeploymentStatus.Failed, current, CancellationToken.None);
             throw Failure(409, request.FailureReason.Replace("artimation.deployment.", "", StringComparison.Ordinal));
         }
+    }
+    private async Task<ArtimationInfrastructureDeployment> DeployProductionAsync(Guid target, ArtimationInfrastructureIntent intent, ActiveSecurityContext current, CancellationToken ct)
+    {
+        var profileHash = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            target,
+            intent,
+            Options.DeploymentProfile,
+            Options.Production.CloudEnvironment,
+            Options.Production.Region,
+            Options.Production.ReleaseVersion,
+            Options.Production.ReleaseSha256,
+            Options.Production.ApiBaseUri,
+            Options.BrowserRunnerInstances,
+            Options.PowerShellRunnerInstances
+        }, Json)));
+        var key = $"artimation.infrastructure.production.b{(intent.Browser ? 1 : 0)}.p{(intent.PowerShell ? 1 : 0)}.s{(intent.EvidenceStorage ? 1 : 0)}.{profileHash}";
+        await using var db = await tenants.CreateAsync(target, ct);
+        var request = await db.TenantDeploymentRequests.SingleOrDefaultAsync(value => value.TargetOrganizationId == target && value.DeploymentKey == key, ct);
+        if (request?.Status == (int)TenantDeploymentStatus.Failed) throw Failure(409, "failed_deployment_requires_review");
+        if (request?.Status == (int)TenantDeploymentStatus.Active) return Map(request);
+        if (request is null)
+        {
+            request = new TenantDeploymentRequest
+            {
+                Id = Guid.NewGuid(), TargetOrganizationId = target, ActorOrganizationId = current.ActorOrganizationId!.Value,
+                AccessPath = current.AccessPath.ToString(), DeploymentKey = key, Status = (int)TenantDeploymentStatus.Requested,
+                CreatedUtc = DateTime.UtcNow, ModifiedUtc = DateTime.UtcNow
+            };
+            db.TenantDeploymentRequests.Add(request);
+            await db.SaveChangesAsync(ct);
+        }
+        try
+        {
+            if (request.Status == (int)TenantDeploymentStatus.Requested) await TransitionAsync(db, request, TenantDeploymentStatus.Validating, current, ct);
+            await RequireAsync(target, intent, true, ct);
+            if (request.Status == (int)TenantDeploymentStatus.Validating) await TransitionAsync(db, request, TenantDeploymentStatus.Provisioning, current, ct);
+            var command = await ProductionCommandAsync(target, request.Id, intent, ct);
+            var result = await productionControlPlane.DeployAsync(command, ct);
+            await RequireAsync(target, intent, true, ct);
+            if (request.Status == (int)TenantDeploymentStatus.Provisioning) await TransitionAsync(db, request, TenantDeploymentStatus.Initializing, current, ct);
+            control.SecurityAuditEvents.Add(new()
+            {
+                EventType = "artimation.infrastructure.production_requested", Outcome = "Succeeded", UserId = current.UserId.ToString(),
+                TargetOrganizationId = target, ActorOrganizationId = current.ActorOrganizationId, AccessPath = current.AccessPath.ToString(),
+                Permission = ArtyPermissions.Deployment.Manage, Reason = $"DeploymentId={request.Id:D};RequestSha256={result.RequestSha256};ReceiptSha256={result.ReceiptSha256}"
+            });
+            await control.SaveChangesAsync(ct);
+            return Map(request);
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            request.FailureReason = error is ArtimationRunnerWorkloadException known ? known.Code : "artimation.deployment.production_control_plane_unavailable";
+            if (request.Status is (int)TenantDeploymentStatus.Validating or (int)TenantDeploymentStatus.Provisioning or (int)TenantDeploymentStatus.Initializing)
+                await TransitionAsync(db, request, TenantDeploymentStatus.Failed, current, CancellationToken.None);
+            throw Failure(409, request.FailureReason.Replace("artimation.deployment.", "", StringComparison.Ordinal));
+        }
+    }
+
+    private async Task<ArtimationProductionInfrastructureCommand> ProductionCommandAsync(Guid target, Guid deploymentId, ArtimationInfrastructureIntent intent, CancellationToken ct)
+    {
+        var providers = await control.OrganizationIdentityProviders.AsNoTracking()
+            .Where(value => value.OrganizationId == target && value.IsEnabled && value.ProviderType == IdentityProviderType.MicrosoftEntra)
+            .Take(2).ToArrayAsync(ct);
+        if (providers.Length != 1 || !Guid.TryParse(providers[0].ExternalTenantId, out var directoryTenantId) || directoryTenantId == Guid.Empty ||
+            providers[0].Issuer != ArtimationProductionInfrastructureOptions.ExpectedIssuer(Options.Production.CloudEnvironment, directoryTenantId))
+            throw Failure(409, "organization_identity_invalid");
+        return new(target, deploymentId, directoryTenantId, Options.Production.CloudEnvironment, Options.Production.Region,
+            intent.Browser, intent.PowerShell, intent.Browser ? Options.BrowserRunnerInstances : 0,
+            intent.PowerShell ? Options.PowerShellRunnerInstances : 0, intent.EvidenceStorage,
+            Options.Production.ReleaseVersion, Options.Production.ReleaseSha256, Options.Production.ApiBaseUri);
+    }
+
+    private static ArtimationInfrastructureIntent ProductionIntent(string key)
+    {
+        var prefix = "artimation.infrastructure.production.";
+        if (!key.StartsWith(prefix, StringComparison.Ordinal)) throw Failure(409, "production_receipt_invalid");
+        var parts = key[prefix.Length..].Split('.', StringSplitOptions.None);
+        if (parts.Length != 4 || parts[0] is not ("b0" or "b1") || parts[1] is not ("p0" or "p1") || parts[2] is not ("s0" or "s1") ||
+            parts[3].Length != 64 || parts[3].Any(value => !char.IsAsciiHexDigit(value))) throw Failure(409, "production_receipt_invalid");
+        var intent = new ArtimationInfrastructureIntent(parts[0] == "b1", parts[1] == "p1", parts[2] == "s1");
+        ValidateIntent(intent);
+        return intent;
     }
     public async Task<ArtimationInfrastructureDeployment?> LatestAsync(Guid target,CancellationToken ct)
     {
@@ -347,6 +459,7 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
     public async Task<ArtimationInfrastructureDeployment> TestAsync(Guid target, Guid id, CancellationToken ct)
     {
         var current=await RequireAsync(target,new(false,false,false),true,ct);
+        if (IsProductionProfile) return await TestProductionAsync(target, id, current, ct);
         var directory=Path.Combine(Options.StateDirectory,target.ToString("N")); PrivateDirectory(directory);
         await using var held=new FileStream(Path.Combine(directory,"deployment.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);
         await using var db=await tenants.CreateAsync(target,ct);
@@ -380,6 +493,26 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
         control.SecurityAuditEvents.Add(new(){EventType="artimation.infrastructure.configuration_verified",Outcome="Succeeded",UserId=current.UserId.ToString(),TargetOrganizationId=target,ActorOrganizationId=current.ActorOrganizationId,AccessPath=current.AccessPath.ToString(),Permission=ArtyPermissions.Deployment.Manage,Reason=$"DeploymentId={id}"});
         await control.SaveChangesAsync(ct);
         VerifyInstalledReleases(directory,intent);
+        return Map(request);
+    }
+    private async Task<ArtimationInfrastructureDeployment> TestProductionAsync(Guid target, Guid id, ActiveSecurityContext current, CancellationToken ct)
+    {
+        await using var db = await tenants.CreateAsync(target, ct);
+        var request = await db.TenantDeploymentRequests.SingleOrDefaultAsync(value => value.Id == id && value.TargetOrganizationId == target && value.DeploymentKey.StartsWith("artimation.infrastructure.production."), ct)
+            ?? throw Failure(404, "not_found");
+        if (request.Status is not ((int)TenantDeploymentStatus.Initializing) and not ((int)TenantDeploymentStatus.Active)) throw Failure(409, "deployment_not_initialized");
+        var intent = ProductionIntent(request.DeploymentKey);
+        await RequireAsync(target, intent, true, ct);
+        var result = await productionControlPlane.VerifyAsync(await ProductionCommandAsync(target, request.Id, intent, ct), ct);
+        await RequireAsync(target, intent, true, ct);
+        if (request.Status == (int)TenantDeploymentStatus.Initializing) await TransitionAsync(db, request, TenantDeploymentStatus.Active, current, ct);
+        control.SecurityAuditEvents.Add(new()
+        {
+            EventType = "artimation.infrastructure.configuration_verified", Outcome = "Succeeded", UserId = current.UserId.ToString(),
+            TargetOrganizationId = target, ActorOrganizationId = current.ActorOrganizationId, AccessPath = current.AccessPath.ToString(),
+            Permission = ArtyPermissions.Deployment.Manage, Reason = $"DeploymentId={id:D};RequestSha256={result.RequestSha256};ReceiptSha256={result.ReceiptSha256};ProductionControlPlane=True"
+        });
+        await control.SaveChangesAsync(ct);
         return Map(request);
     }
     internal static ArtimationRunnerPollingOptions DeploymentPolling(string stateDirectory) =>
