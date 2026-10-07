@@ -27,6 +27,19 @@ public sealed partial class ArtimationOperationalWorkspaceTests
         var row=Assert.Single((await service.RunsAsync(target,Context(target))).Items);Assert.Equal(job.Id,row.Id);Assert.Equal(result.Summary,row.OperationalSummary);
     }
     [Fact]
+    public async Task Evidence_observation_reports_primary_artifact_storage_availability()
+    {
+        await using var db=Db();var target=Guid.NewGuid();var job=ObservedJob(target);job.State="Succeeded";
+        var artifact=new Artifact {OwnerOrganizationId=target,CollectionMethod="Automatic",Name="Collected evidence"};
+        var version=new ArtifactVersion {ArtifactId=artifact.Id,VersionNumber=1,StorageState="Released",LifecycleState="Draft"};
+        var materialization=new ArtimationEvidenceMaterialization {JobId=job.Id,TargetOrganizationId=target,State="Quarantined",OutputCount=1,CompletedOutputCount=1};
+        var output=new ArtimationEvidenceOutput {MaterializationId=materialization.Id,ArtifactId=artifact.Id,ArtifactVersionId=version.Id,IsPrimary=true,CompletedAtUtc=DateTime.UtcNow};
+        db.AddRange(artifact,job,version,materialization,output);await db.SaveChangesAsync();
+        var current=Context(target) with {Permissions=Context(target).Permissions.Concat(new[] { ArtyPermissions.Artifact.View, P.Evidence.View }).ToHashSet()};
+        var result=await new ArtimationOperationalWorkspaceService(db).RunStateAsync(target,job.Id,current);
+        Assert.Equal("Released",result.Summary.EvidenceState);Assert.Equal(1,result.Summary.CompletedOutputCount);
+    }
+    [Fact]
     public async Task Observations_suppress_audit_and_source_names_without_granular_permissions()
     {
         await using var db=Db();var target=Guid.NewGuid();var job=ObservedJob(target);db.Add(job);await db.SaveChangesAsync();

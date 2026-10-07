@@ -43,7 +43,9 @@ public sealed partial class ArtifactAutomationExperienceTenantService
         System.Linq.Expressions.Expression<Func<ArtimationJob, ArtifactAutomationRun>> snapshot = x => new ArtifactAutomationRun(x.Id, x.ExecutionId, x.State, x.RunnerType, x.AttemptCount, x.QueuedAtUtc,
                 x.StartedAtUtc, x.CompletedAtUtc, x.CancellationRequestedAtUtc.HasValue, x.ExecutionBinding.ArtifactDefinitionVersionId,
                 x.ExecutionBinding.ArtimationVersionId, x.ExecutionBinding.ConnectionId, x.ExecutionBinding.ConnectionVersionId,
-                evidenceVisible ? db.ArtimationEvidenceMaterializations.Where(m => m.JobId == x.Id && m.TargetOrganizationId == target).Select(m => m.State).FirstOrDefault() : null,
+                evidenceVisible ? db.ArtimationEvidenceMaterializations.Where(m => m.JobId == x.Id && m.TargetOrganizationId == target)
+                    .Select(m => m.Outputs.Where(o => o.IsPrimary && o.ArtifactVersionId.HasValue)
+                        .Select(o => o.ArtifactVersion!.StorageState).FirstOrDefault() ?? m.State).FirstOrDefault() : null,
                 evidenceVisible ? db.ArtimationEvidenceMaterializations.Where(m => m.JobId == x.Id && m.TargetOrganizationId == target).Select(m => m.OutputCount).FirstOrDefault() : 0,
                 evidenceVisible ? db.ArtimationEvidenceMaterializations.Where(m => m.JobId == x.Id && m.TargetOrganizationId == target).Select(m => m.CompletedOutputCount).FirstOrDefault() : 0);
         var selected = await jobs.OrderByDescending(x => x.QueuedAtUtc).ThenBy(x => x.Id).Skip(skip).Take(take).Select(snapshot).ToArrayAsync(ct);

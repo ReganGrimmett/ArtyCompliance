@@ -26,6 +26,7 @@ export default function ArtimationRunOperationalStatePanel({ id, artifactId, hid
       <Typography sx={{ overflowWrap: 'anywhere' }}>Recipe: {canRecipes && source.recipeName ? source.recipeName : source.recipeId} · {canRecipes && source.recipeVersionNumber ? `v${source.recipeVersionNumber}` : 'Immutable version'} · {source.recipeVersionId}</Typography>
       {!hideArtifactLink && canArtifact && source.originArtifactId && <Button component={Link} to={buildArtifactWorkspaceRoute(source.originArtifactId, 'automation')} sx={{ color: 'primary.dark', alignSelf: 'flex-start' }}>Open originating Artifact Automation</Button>}
       <Typography>{source.runningNodeCount} running nodes · {source.settledNodeCount} settled / {source.nodeCount} persisted nodes</Typography>
+      {source.evidenceState && <Typography>Evidence availability: {source.evidenceState} · {source.completedOutputCount} of {source.outputCount} outputs</Typography>}
       <Typography variant="body2" color="text.secondary">Node states, attempts and lease timestamps are persisted observations. Lease validity and execution authority are enforced by the server.</Typography>
     </Stack></CardContent></Card>
     <Typography variant="h6">Current and completed steps</Typography>

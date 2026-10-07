@@ -43,7 +43,8 @@ public sealed partial class ArtimationOperationalWorkspaceService
             Nodes=job.NodeStates.Count, Running=job.NodeStates.Count(n=>n.State=="Running"),
             Settled=job.NodeStates.Count(n=>n.State=="Succeeded"||n.State=="Failed"||n.State=="Skipped"||n.State=="Cancelled"),
             Evidence=evidenceVisible?db.ArtimationEvidenceMaterializations.Where(m=>m.JobId==job.Id&&m.TargetOrganizationId==target)
-                .Select(m=>new {m.State,m.OutputCount,m.CompletedOutputCount}).FirstOrDefault():null
+                .Select(m=>new {State=m.Outputs.Where(o=>o.IsPrimary&&o.ArtifactVersionId.HasValue)
+                    .Select(o=>o.ArtifactVersion!.StorageState).FirstOrDefault()??m.State,m.OutputCount,m.CompletedOutputCount}).FirstOrDefault():null
         }).ToArrayAsync(ct);
         return rows.ToDictionary(x=>x.Id,x=>new ArtimationRunSourceSummary(x.OriginId,x.ArtifactName,x.Binding.ArtifactDefinitionId,x.Binding.ArtifactDefinitionVersionId,
             x.Binding.ArtimationDefinitionId,x.Binding.ArtimationVersionId,x.Recipe?.Name,x.Recipe?.VersionNumber,x.Runner,

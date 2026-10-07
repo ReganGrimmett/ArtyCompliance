@@ -95,16 +95,18 @@ public sealed partial class ArtifactAutomationExperienceTests
         await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var other = Artifact(target);
         var root = OriginRoot(artifact); var job = OriginJob(target, root.Id, "Succeeded");
         var collected = DateTime.UtcNow.AddMinutes(-2);
-        var version = new ArtifactVersion { ArtifactId = artifact.Id, VersionNumber = 3, StorageState = "Quarantined", LifecycleState = "Draft", EvidenceObservedAtUtc = collected };
+        var version = new ArtifactVersion { ArtifactId = artifact.Id, VersionNumber = 3, StorageState = "Released", LifecycleState = "Draft", EvidenceObservedAtUtc = collected };
         var materialization = new ArtimationEvidenceMaterialization { JobId = job.Id, TargetOrganizationId = target, OriginArtifactId = artifact.Id, State = "Quarantined", OutputCount = 1, CompletedOutputCount = 1 };
         db.AddRange(artifact, other, root, Origin(artifact, root), job, version, materialization,
             new ArtimationEvidenceOutput { MaterializationId = materialization.Id, ArtifactId = artifact.Id, ArtifactVersionId = version.Id, IsPrimary = true, CompletedAtUtc = collected });
         await db.SaveChangesAsync(); var service = new ArtifactAutomationExperienceTenantService(db); var current = RunContext(target);
         Assert.Null((await service.RuntimeAsync(target, artifact.Id, current)).LatestEvidence);
         var permitted = current with { Permissions = current.Permissions.Append(P.Evidence.View).ToHashSet() };
+        var visibleRuntime = await service.RuntimeAsync(target, artifact.Id, permitted);
+        Assert.Equal("Released", Assert.Single(visibleRuntime.Runs.Items).EvidenceState);
         var snapshot = (await service.RuntimeAsync(target, artifact.Id, permitted, skip: 1)).LatestEvidence!;
         Assert.Equal(artifact.Id, snapshot.ArtifactId); Assert.Equal(job.Id, snapshot.JobId); Assert.Equal(version.Id, snapshot.ArtifactVersionId);
-        Assert.Equal(3, snapshot.VersionNumber); Assert.Equal("Quarantined", snapshot.StorageState); Assert.Equal("Draft", snapshot.LifecycleState); Assert.Equal(collected, snapshot.CollectedAtUtc);
+        Assert.Equal(3, snapshot.VersionNumber); Assert.Equal("Released", snapshot.StorageState); Assert.Equal("Draft", snapshot.LifecycleState); Assert.Equal(collected, snapshot.CollectedAtUtc);
         Assert.Null((await service.RuntimeAsync(target, other.Id, permitted)).LatestEvidence);
     }    private static ActiveSecurityContext RunContext(Guid target) => Context(target) with { Permissions = Context(target).Permissions.Append(P.Runs.View).ToHashSet() };
     private static ArtifactDefinition OriginRoot(Artifact artifact) => new() { Key = "artifact." + artifact.Id.ToString("N") + ".automation",

@@ -7,6 +7,7 @@ using Arty.Application.Artimation;
 using Arty.Application.Artimation.Evidence;
 using Arty.Application.Artimation.Orchestration;
 using Arty.Application.Artimation.Workflow;
+using Arty.Application.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
@@ -116,6 +117,11 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
                     transition.FromState == ArtifactStorageStates.Quarantined &&
                     transition.ToState == ArtifactStorageStates.Released &&
                     transition.ReasonCode == "artimation_admin_immediate_release");
+            var current = ArtifactPublicationContext(f.Source) with { Permissions = ArtifactPublicationContext(f.Source).Permissions
+                .Concat(new[] { ArtyPermissions.Artimation.Runs.View, ArtyPermissions.Artimation.Evidence.View }).ToHashSet() };
+            var observed = await new ArtimationOperationalWorkspaceService(db)
+                .RunStateAsync(f.Source.Target, f.Runner.Lease.JobId, current, ct: ct);
+            Assert.Equal(ArtifactStorageStates.Released, observed.Summary.EvidenceState);
         }, assessment: true);
     [Fact]
     public Task PostgreSql_consumer_recovers_second_output_failure_without_repeating_first_version_or_storage_completion() =>
