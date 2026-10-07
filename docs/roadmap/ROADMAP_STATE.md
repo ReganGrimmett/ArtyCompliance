@@ -216,6 +216,18 @@ Tenant migration 20261007162601_Step241MArtimationEvidenceReleasePolicy adds onl
 
 Exact next unfinished objective: resume the comprehensive Step241M release gate: final full API and Application regressions after this change, remaining browser/accessibility/responsive/stale-state acceptance, performance and support disposition, authentic hosted managed-storage/Defender clean and approved malicious outcomes, BYOS/network/sovereign validation, and backup/audit reconstruction. The real Conditional Access collection still requires interactive Microsoft authentication. Do not begin Step242.
 
+## Latest Step 241M Runner Availability and Network Batch — 7 October 2026
+
+Step241M — persistent low-latency runner availability and operator-approved unrestricted Web Runner networking — VALIDATED AND PUSHED. Functional commit: 0dececdb881c199d8b37ffc9884adf5ad2c0c6f2, verified identical to origin/feature/tenant-foundation. Step241M remains open.
+
+Development infrastructure now maintains two independently enrolled Web Runners and one PowerShell Runner. Runner processes remain alive after a collection: the isolated browser session and execution lease settle, then the same authenticated runner resumes one-second continuous polling. The second Web Runner is already warm while the first is occupied; ordinary users never select a runner or workload identity. Capacity bounds, distinct identities/directories, fresh authenticated heartbeats and server-owned configuration verification remain enforced.
+
+At the user's explicit direction, Web Runner HTTP, HTTPS, WebSocket, frame, reference-image, recorder and governed-download destinations are no longer filtered by Connection host metadata, DNS address class or port. Immutable Target/Actor binding, Recipe and Connection version pins, URL credential rejection in authored navigation and downloads, bounded transfers, Microsoft tenant proof origins, evidence provenance and runner authentication remain enforced. Microsoft browser Connection schema three adds the observed sign-in-management destination while preserving historical schema-one and schema-two versions.
+
+Validation: 29 Microsoft Connection cases, 154 runner/browser cases, 48 recording cases and 88 infrastructure/poller cases passed before the immutable runner release was published. A final affected rebuild and rerun passed 55/55 network/download cases; portal infrastructure API tests passed 8/8 and targeted portal lint passed. The deployed development configuration verified fresh authenticated heartbeats for two Web Runners and one Windows Runner. Two concurrent saved Artifact tests were claimed in 371 ms and 462 ms, and both reached the Microsoft authentication action without a queued delay or blocked-client/network failure. Both isolated tests were then cancelled and the deployment verification gate passed again. No model or migration changed.
+
+Exact next unfinished objective: make reviewed idle runner release updates reconcile every server-owned standby slot, then resume the comprehensive Step241M gate: final full API and Application regressions, remaining browser/accessibility/responsive/stale-state acceptance, performance/support disposition, authentic hosted storage/Defender and BYOS/network/sovereign validation, and backup/audit reconstruction. Do not begin Step242.
+
 ## Latest Bounded Native Evidence Capture Batch — 5 October 2026
 
 Step241K/F side quest — visible context anchors for bounded native evidence — VALIDATED AND PUSHED. Functional commit: 409ae83e643ecc0ee9a715436059278d4a25fd37, verified identical to origin/feature/tenant-foundation. Genuine Conditional Access MFA evidence, exact Assessment propagation and remaining side-quest acceptance remain open. J/K/L and M are not complete.
