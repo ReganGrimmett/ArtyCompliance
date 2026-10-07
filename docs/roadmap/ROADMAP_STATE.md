@@ -69,7 +69,7 @@ Keep updates concise and factual.
 
 ## Current Step 241 Buildout Reconciliation — 7 October 2026
 
-The latest functional branch checkpoint is 170d778 and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection and human-readable Artifact validation/review workflows are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
+The latest functional branch checkpoint is 9db4eae and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection and human-readable Artifact details/validation/review workflows are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
 
 The validated roadmap now includes shared Artifact/Assessment catalog scope, server-controlled collection defaults, isolated Test Run downloads, human-readable semantic authoring, full Microsoft portal-content screenshot capture, administrator-controlled evidence hold, unrestricted Web Runner networking, two warm Browser slots plus one PowerShell slot, fleet-wide reviewed releases, authenticated session destruction, automatic local runner recovery and one real official Released Artifact evidence version. Those capabilities must not be reopened without an actual regression.
 
@@ -150,6 +150,16 @@ The Artifact Automation wizard now presents workflow-test scope by numbered plai
 Validation: focused ESLint passed; the Artifact wizard, Recipe test-control and Artifact-context Chromium specifications passed 33/33, including accessibility, stale-organization denial, responsive behavior, friendly test scope/status and preserved advanced diagnostics; TypeScript compilation and the production Vite build passed. No API, entity model or migration changed. No interactive Microsoft authentication was used.
 
 Exact next unfinished objective: continue the no-authentication J/K/L Artifact-first GUI reconciliation by removing remaining technical setup fields from normal Details/Scope authoring and replacing them with server-backed administrator defaults or plain-language choices. Then close populated operational/responsive gaps before returning to the remaining Step 241M deployed and final validation gates. Do not begin Step 242.
+
+## Latest Step 241M Server-Governed Artifact Details Batch — 7 October 2026
+
+Step 241J/K/L reconciliation — simplified normal Artifact automation Details and Scope — VALIDATED AND PUSHED. Functional commit: 9db4eae, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+The Artifact Automation Details step no longer exposes editable service keys, cloud keys, destination host lists, runner terminology or credential references. It presents a human-readable data source, collection method and cloud environment while preserving the exact server-backed values across normal edits. Destination allowlists and execution access are shown as administrator-approved settings managed by ARTY. The global Recipe administration surface retains the explicit technical fields for authorized advanced configuration.
+
+Validation: focused ESLint passed; Artifact wizard and canonical Artifact-context Chromium specifications passed 20/20, including hidden technical values, preserved server-governed draft values, accessibility and responsive behavior; TypeScript compilation and the production Vite build passed. No API, entity model or migration changed. No interactive Microsoft authentication was used.
+
+Exact next unfinished objective: continue the no-authentication J/K/L reconciliation on populated operational surfaces, starting with global Runs and Run Detail terminology, status hierarchy, user actions and Artifact return paths. Preserve full technical provenance for authorized audit views while simplifying normal operations. Do not begin Step 242.
 
 ## Current Reconciliation — 5 October 2026
 
