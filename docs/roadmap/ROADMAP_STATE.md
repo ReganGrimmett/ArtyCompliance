@@ -69,7 +69,7 @@ Keep updates concise and factual.
 
 ## Current Step 241 Buildout Reconciliation — 7 October 2026
 
-The latest functional branch checkpoint is ebc8ec9 and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction and simplified Artifact scheduling workflow are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
+The latest functional branch checkpoint is 7937282 and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling and one-click global collection workflows are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
 
 The validated roadmap now includes shared Artifact/Assessment catalog scope, server-controlled collection defaults, isolated Test Run downloads, human-readable semantic authoring, full Microsoft portal-content screenshot capture, administrator-controlled evidence hold, unrestricted Web Runner networking, two warm Browser slots plus one PowerShell slot, fleet-wide reviewed releases, authenticated session destruction, automatic local runner recovery and one real official Released Artifact evidence version. Those capabilities must not be reopened without an actual regression.
 
@@ -130,6 +130,16 @@ The Artifact Automation tab now asks normal users only for a schedule name, opti
 Validation: affected API build passed; focused Artifact Schedule API tests passed 11/11; Artifact-context and global administrator Schedule Chromium specifications each passed 7/7; targeted ESLint, the production portal build and diff checks passed. No entity model or migration changed. No interactive Microsoft authentication was used.
 
 Exact next unfinished objective: continue the no-authentication J/K/L running-portal reconciliation against the approved Artifact-first GUI contract, focusing on the next visible validation, review, operational or responsive gap that can be proven locally. Defer only genuinely interactive Microsoft acceptance; do not begin Step 242.
+
+## Latest Step 241M One-Click Global Collection Batch — 7 October 2026
+
+Step 241J/K/L reconciliation — global Run Collection through saved Artifact automation settings — VALIDATED AND PUSHED. Functional commit: 7937282, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+The global Runs workspace now starts collection by choosing a configured Artifact, reviewing the authoritative matching Assessment destination and confirming. It uses the same server-resolved Artifact readiness, saved immutable automation/Connection bindings, idempotent admission and optional live progress as the Artifact workspace. Normal users no longer choose Artifact Definition/Recipe versions, Connection versions or Runtime JSON. Permission denial, empty inventory, unavailable readiness and stale Target responses remain fail closed; advanced lower-level administrator execution remains separate.
+
+Validation: global Runs Chromium passed 10/10 and the shared Artifact collection Chromium suite passed 5/5, including accessibility and admission receipt checks; targeted ESLint, the production portal build and diff checks passed. No API, entity model or migration changed. No interactive Microsoft authentication was used.
+
+Exact next unfinished objective: continue the no-authentication J/K/L running-portal reconciliation against the approved Artifact-first GUI contract, focusing on the next visible authoring, review, operational or responsive gap that can be proven locally. Defer only genuinely interactive Microsoft acceptance; do not begin Step 242.
 
 ## Current Reconciliation — 5 October 2026
 
