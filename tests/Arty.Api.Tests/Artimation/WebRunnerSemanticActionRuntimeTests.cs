@@ -55,6 +55,283 @@ public sealed class WebRunnerSemanticActionRuntimeTests
     }
 
     [Fact]
+    public async Task Explicit_screen_position_disambiguates_repeated_visible_controls_without_authored_locators()
+    {
+        await using var fixture = await BrowserFixture.CreateAsync();
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+        var framed = fixture.Page.FrameLocator("iframe[title='Microsoft application']");
+
+        var result = await session.ExecuteAsync(Request("browser.click", 4,
+            new { target = "Edit", selection = "Topmost visible" }));
+
+        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.Equal("selected", await framed.Locator("#top-edit-clicked").InnerTextAsync());
+    }
+
+    [Theory]
+    [InlineData("Users", "#users-setting-opened")]
+    [InlineData("Grant", "#grant-setting-opened")]
+    public async Task Conditional_Access_setting_opens_the_structurally_associated_value_without_authored_value_text(
+        string setting,
+        string resultSelector)
+    {
+        await using var fixture = await BrowserFixture.CreateAsync();
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+
+        var result = await session.ExecuteAsync(Request("browser.conditional-access.open-setting", 1,
+            new { setting }));
+
+        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.Equal("opened", await fixture.Page.FrameLocator("iframe[title='Microsoft application']")
+            .Locator(resultSelector).InnerTextAsync());
+    }
+
+    [Theory]
+    [InlineData("Users", null, "Include", "Users > Include")]
+    [InlineData("Users", null, "Exclude", "Users > Exclude")]
+    [InlineData("Target resources", null, "Include", "Target resources > Include")]
+    [InlineData("Target resources", null, "Exclude", "Target resources > Exclude")]
+    [InlineData("Network", null, "Include", "Network > Include")]
+    [InlineData("Network", null, "Exclude", "Network > Exclude")]
+    [InlineData("Conditions", "Device platforms", "Include", "Device platforms > Include")]
+    [InlineData("Conditions", "Device platforms", "Exclude", "Device platforms > Exclude")]
+    [InlineData("Conditions", "Locations", "Include", "Locations > Include")]
+    [InlineData("Conditions", "Locations", "Exclude", "Locations > Exclude")]
+    [InlineData("Conditions", "Client apps", null, "Client apps")]
+    [InlineData("Conditions", "Filter for devices", null, "Filter for devices")]
+    [InlineData("Conditions", "Authentication flows", null, "Authentication flows")]
+    [InlineData("Grant", null, null, "Grant")]
+    [InlineData("Session", null, null, "Session")]
+    public async Task Guided_Conditional_Access_opens_every_supported_leaf_without_changing_policy(
+        string section,
+        string? condition,
+        string? view,
+        string expected)
+    {
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync();
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+        var inputs = new Dictionary<string, object?>
+        {
+            ["policyName"] = "Require MFA",
+            ["section"] = section
+        };
+        if (condition is not null) inputs["condition"] = condition;
+        if (view is not null) inputs["view"] = view;
+
+        var result = await session.ExecuteAsync(Request(
+            "browser.conditional-access.open-setting", 2, inputs));
+
+        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.Equal(expected, await fixture.Page.Locator("#current-path").InnerTextAsync());
+        Assert.Equal("0", await fixture.Page.Locator("#mutations").InnerTextAsync());
+        Assert.Contains("resolvedPath", result.OutputsJson);
+    }
+
+    [Fact]
+    public async Task Guided_Conditional_Access_opens_the_policy_inventory_from_the_current_approved_portal_origin()
+    {
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(startFromPortalHome: true);
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+
+        var result = await session.ExecuteAsync(Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Grant" }));
+
+        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.Equal("Grant", await fixture.Page.Locator("#current-path").InnerTextAsync());
+        Assert.Contains("Microsoft_AAD_ConditionalAccess/ConditionalAccessBlade/~/Policies", fixture.Page.Url);
+    }
+
+    [Fact]
+    public async Task Guided_Conditional_Access_uses_explicit_Locations_to_Network_compatibility_without_guessing_policy()
+    {
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(includeLocations: false);
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+
+        var result = await session.ExecuteAsync(Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Conditions", condition = "Locations", view = "Exclude" }));
+
+        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.Equal("Network > Exclude", await fixture.Page.Locator("#current-path").InnerTextAsync());
+        Assert.Contains("Network (Locations compatibility)", result.OutputsJson);
+    }
+
+    [Theory]
+    [InlineData("already-open")]
+    [InlineData("view-or-edit")]
+    [InlineData("stable-edit")]
+    public async Task Guided_Conditional_Access_supports_existing_and_read_only_policy_opening_variants(string mode)
+    {
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(openMode: mode);
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+
+        var result = await session.ExecuteAsync(Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Grant" }));
+
+        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.Equal("Grant", await fixture.Page.Locator("#current-path").InnerTextAsync());
+        Assert.Equal("0", await fixture.Page.Locator("#mutations").InnerTextAsync());
+    }
+
+    [Theory]
+    [InlineData("missing", "could not find the exact Conditional Access policy")]
+    [InlineData("denied", "denied access to Conditional Access policies")]
+    [InlineData("ambiguous", "more than one visible Conditional Access item")]
+    public async Task Guided_Conditional_Access_reports_policy_lookup_failures_in_human_terms(
+        string state,
+        string expected)
+    {
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(policyState: state);
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+
+        var result = await session.ExecuteAsync(Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Grant" }));
+
+        Assert.False(result.Succeeded);
+        Assert.Contains(expected, result.FailureMessage);
+        Assert.DoesNotContain("selector", result.FailureMessage, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData(80)]
+    [InlineData(100)]
+    [InlineData(125)]
+    [InlineData(137)]
+    public async Task Page_Zoom_applies_the_requested_browser_scale_and_preserves_following_actions(int percent)
+    {
+        await using var fixture = await BrowserFixture.CreateAsync();
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+        var authority = Request("browser.page-zoom", 1, new { zoomLevel = percent });
+
+        var zoom = await session.ExecuteAsync(authority);
+        var expectedLayoutWidth = (int)Math.Round(1280 / (percent / 100d));
+        Assert.Equal(expectedLayoutWidth, await fixture.Page.EvaluateAsync<int>("() => window.innerWidth"));
+        var click = await session.ExecuteAsync(authority with
+        {
+            InvocationId = Guid.NewGuid(),
+            InvocationConcurrencyToken = Guid.NewGuid(),
+            ActionType = "browser.click",
+            ActionVersion = 3,
+            InputsJson = JsonSerializer.Serialize(new { target = "Policies", area = "Conditional Access" })
+        });
+        Assert.Equal(expectedLayoutWidth, await fixture.Page.EvaluateAsync<int>("() => window.innerWidth"));
+        var screenshot = await session.ExecuteAsync(authority with
+        {
+            InvocationId = Guid.NewGuid(),
+            InvocationConcurrencyToken = Guid.NewGuid(),
+            ActionType = "browser.screenshot",
+            ActionVersion = 5,
+            InputsJson = JsonSerializer.Serialize(new { capture = "Zoomed policy", captureMode = "Visible application window" })
+        });
+
+        Assert.True(zoom.Succeeded, zoom.FailureMessage);
+        Assert.Contains($"\"appliedPercent\":{percent}", zoom.OutputsJson);
+        Assert.True(click.Succeeded, click.FailureMessage);
+        Assert.True(screenshot.Succeeded, screenshot.FailureMessage);
+        Assert.NotEmpty(Assert.Single(screenshot.CapturedOutputs!).Content);
+        Assert.Equal(expectedLayoutWidth, await fixture.Page.EvaluateAsync<int>("() => window.innerWidth"));
+    }
+
+    [Theory]
+    [InlineData(24)]
+    [InlineData(201)]
+    public async Task Page_Zoom_rejects_unsupported_runtime_values(int percent)
+    {
+        await using var fixture = await BrowserFixture.CreateAsync();
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+
+        var result = await session.ExecuteAsync(Request("browser.page-zoom", 1, new { zoomLevel = percent }));
+
+        Assert.False(result.Succeeded);
+        Assert.Contains("between 25% and 200%", result.FailureMessage);
+    }
+
+    [Fact]
+    public async Task Verify_selection_confirms_actual_control_state_without_an_authored_selector()
+    {
+        await using var fixture = await BrowserFixture.CreateAsync();
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+
+        var authority = Request("browser.assert-checked", 3,
+            new { control = "Require multifactor authentication", state = "Selected", area = "Policy details" });
+        var selected = await session.ExecuteAsync(authority);
+        var wrongState = await session.ExecuteAsync(authority with
+        {
+            InvocationId = Guid.NewGuid(),
+            InvocationConcurrencyToken = Guid.NewGuid(),
+            InputsJson = JsonSerializer.Serialize(new
+            {
+                control = "Require multifactor authentication",
+                state = "Not selected",
+                area = "Policy details"
+            })
+        });
+
+        Assert.True(selected.Succeeded, selected.FailureMessage);
+        Assert.False(wrongState.Succeeded);
+        Assert.Contains("is selected", wrongState.FailureMessage);
+        Assert.DoesNotContain("selector", selected.OutputsJson, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Human_intent_resolves_visible_targets_and_fields_inside_application_frames()
+    {
+        await using var fixture = await BrowserFixture.CreateAsync();
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+        var framed = fixture.Page.FrameLocator("iframe[title='Microsoft application']");
+        var authority = Request("browser.wait", 3,
+            new { target = "Block legacy authentication", condition = "Control becomes available" });
+
+        var wait = await Execute("browser.wait", 3,
+            new { target = "Block legacy authentication", condition = "Control becomes available" });
+        Assert.True(wait.Succeeded, wait.FailureMessage);
+        var click = await Execute("browser.click", 3,
+            new { target = "Block legacy authentication" });
+        Assert.True(click.Succeeded, click.FailureMessage);
+        Assert.Equal("selected", await framed.Locator("#frame-clicked").InnerTextAsync());
+
+        var stableAction = await Execute("browser.click", 3,
+            new { target = "Edit Microsoft-managed policy" });
+        Assert.True(stableAction.Succeeded, stableAction.FailureMessage);
+        Assert.Equal("selected", await framed.Locator("#stable-clicked").InnerTextAsync());
+
+        Assert.True((await Execute("browser.fill", 3,
+            new { field = "Policy description", value = "Legacy controls" })).Succeeded);
+        Assert.Equal("Legacy controls", await framed.GetByLabel("Policy description").InputValueAsync());
+
+        Assert.True((await Execute("browser.select-option", 3,
+            new { field = "Policy state", option = "Report-only" })).Succeeded);
+        Assert.Equal("report", await framed.GetByLabel("Policy state").InputValueAsync());
+
+        Assert.True((await Execute("browser.find", 1,
+            new { itemKind = "Text", target = "Policy settings", match = "Exact name" })).Succeeded);
+
+        async Task<ArtimationNativeActionResult> Execute(string action, int version, object inputs) =>
+            await session.ExecuteAsync(authority with
+            {
+                InvocationId = Guid.NewGuid(),
+                InvocationConcurrencyToken = Guid.NewGuid(),
+                ActionType = action,
+                ActionVersion = version,
+                InputsJson = JsonSerializer.Serialize(inputs)
+            });
+    }
+
+    [Fact]
+    public async Task Human_intent_rejects_ambiguous_targets_across_visible_application_frames()
+    {
+        await using var fixture = await BrowserFixture.CreateAsync(duplicateApplicationFrame: true);
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+
+        var result = await session.ExecuteAsync(Request("browser.click", 3,
+            new { target = "Block legacy authentication" }));
+
+        Assert.False(result.Succeeded);
+        Assert.Contains("more than one visible item named 'Block legacy authentication'", result.FailureMessage);
+        Assert.DoesNotContain("iframe", result.FailureMessage, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("selector", result.FailureMessage, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task Semantic_screenshot_captures_named_visible_area_through_canonical_evidence_adapter()
     {
         await using var fixture = await BrowserFixture.CreateAsync();
@@ -128,7 +405,7 @@ public sealed class WebRunnerSemanticActionRuntimeTests
         private BrowserFixture(IPlaywright playwright, IBrowser browser, IPage page) =>
             (_playwright, _browser, Page) = (playwright, browser, page);
 
-        public static async Task<BrowserFixture> CreateAsync()
+        public static async Task<BrowserFixture> CreateAsync(bool duplicateApplicationFrame = false)
         {
             var playwright = await Playwright.CreateAsync();
             var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
@@ -139,6 +416,27 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                 ViewportSize = new() { Width = 1280, Height = 720 }
             });
             var page = await context.NewPageAsync();
+            var applicationFrame = """
+                <iframe title="Microsoft application" srcdoc="
+                  <main aria-label='Conditional Access policies'>
+                    <h2>Policy settings</h2>
+                    <button onclick=&quot;document.querySelector('#frame-clicked').textContent='selected'&quot;>Block legacy authentication</button>
+                    <button style='display:block' onclick=&quot;document.querySelector('#top-edit-clicked').textContent='selected'&quot;>Edit</button><div id='top-edit-clicked'></div>
+                    <button style='display:block;margin-top:20px'>Edit</button>
+                    <button style='display:block;margin-top:20px' data-telemetryname='Edit Microsoft-managed policy' onclick=&quot;document.querySelector('#stable-clicked').textContent='selected'&quot;>Edit</button>
+                    <div id='frame-clicked'></div><div id='stable-clicked'></div>
+                    <label id='conditional-access-users'>Users</label>
+                    <span role='button' tabindex='0' aria-labelledby='conditional-access-users users-current-value' onclick=&quot;document.querySelector('#users-setting-opened').textContent='opened'&quot;>Current tenant-wide assignment</span>
+                    <div id='users-setting-opened'></div>
+                    <label id='conditional-access-grant'>Grant *</label>
+                    <span role='button' tabindex='0' aria-labelledby='conditional-access-grant grant-current-value' onclick=&quot;document.querySelector('#grant-setting-opened').textContent='opened'&quot;>Current access decision</span>
+                    <div id='grant-setting-opened'></div>
+                    <label for='policy-description'>Policy description</label><input id='policy-description'>
+                    <label for='policy-state'>Policy state</label>
+                    <select id='policy-state'><option value='off'>Off</option><option value='report'>Report-only</option></select>
+                  </main>">
+                </iframe>
+                """;
             await page.SetContentAsync("""
                 <!doctype html><html><body>
                 <section role="region" aria-label="Conditional Access">
@@ -149,9 +447,119 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                 <label for="policy-name">Policy name</label><input id="policy-name">
                 <label for="grant-control">Grant control</label>
                 <select id="grant-control"><option value="none">Not configured</option><option value="mfa">Require multifactor authentication</option></select>
-                <section role="region" aria-label="Policy details"><h2>Grant controls</h2><p>Require multifactor authentication</p></section>
+                <section role="region" aria-label="Policy details"><h2>Grant controls</h2><input id="mfa" type="checkbox" checked><label for="mfa">Require multifactor authentication</label></section>
                 </body></html>
-                """);
+                """ + applicationFrame + (duplicateApplicationFrame ? applicationFrame : string.Empty));
+            await page.Locator("iframe[title='Microsoft application']").First.WaitForAsync();
+            return new(playwright, browser, page);
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            await _browser.CloseAsync();
+            _playwright.Dispose();
+        }
+    }
+
+    private sealed class GuidedConditionalAccessFixture : IAsyncDisposable
+    {
+        private readonly IPlaywright _playwright;
+        private readonly IBrowser _browser;
+        public IPage Page { get; }
+
+        private GuidedConditionalAccessFixture(IPlaywright playwright, IBrowser browser, IPage page) =>
+            (_playwright, _browser, Page) = (playwright, browser, page);
+
+        public static async Task<GuidedConditionalAccessFixture> CreateAsync(
+            bool includeLocations = true,
+            string openMode = "direct",
+            string policyState = "available",
+            bool startFromPortalHome = false)
+        {
+            var playwright = await Playwright.CreateAsync();
+            var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+            var context = await browser.NewContextAsync(new()
+            {
+                AcceptDownloads = false,
+                ServiceWorkers = ServiceWorkerPolicy.Block,
+                ViewportSize = new() { Width = 1280, Height = 720 }
+            });
+            var page = await context.NewPageAsync();
+            var locationControl = includeLocations
+                ? "<label id='ca-locations'>Locations</label><span role='button' tabindex='0' aria-labelledby='ca-locations' onclick=\"showPanel('Locations')\">Configured locations</span>"
+                : string.Empty;
+            var policyList = policyState switch
+            {
+                "missing" => "<button>Policies</button><div role='status'>No policies found</div>",
+                "denied" => "<button>Policies</button><div role='alert'>Access denied</div>",
+                "ambiguous" => "<button onclick=\"openPolicy()\">Require MFA</button><button onclick=\"openPolicy()\">Require MFA</button>",
+                _ => "<button id='policy' onclick=\"openPolicy()\">Require MFA</button>"
+            };
+            var alreadyOpen = openMode == "already-open" ? string.Empty : "hidden";
+            var policyOpen = openMode switch
+            {
+                "view-or-edit" => "document.querySelector('#detail').hidden=false",
+                "stable-edit" => "document.querySelector('#stable-detail').hidden=false",
+                _ => "document.querySelector('#editor').hidden=false"
+            };
+            var markup = """
+                <!doctype html><html><body>
+                <div id="list">__POLICY_LIST__</div>
+                <section id="detail" hidden><h1>Require MFA</h1><button onclick="showEditor()">View or edit</button></section>
+                <section id="stable-detail" hidden><h1>Require MFA</h1><button data-telemetryname="Edit Microsoft-managed policy" onclick="showEditor()">Edit</button><button>Edit</button></section>
+                <main id="editor" __EDITOR_HIDDEN__>
+                  <h1>Require MFA</h1>
+                  <label id="ca-users">Users</label><span role="button" tabindex="0" aria-labelledby="ca-users" onclick="showPanel('Users')">Current users</span>
+                  <label id="ca-targets">Target resources</label><span role="button" tabindex="0" aria-labelledby="ca-targets" onclick="showPanel('Target resources')">Current resources</span>
+                  <label id="ca-network">Network</label><span role="button" tabindex="0" aria-labelledby="ca-network" onclick="showPanel('Network')">Current network</span>
+                  <label id="ca-conditions">Conditions</label><span role="button" tabindex="0" aria-labelledby="ca-conditions" onclick="showPanel('Conditions')">Configured conditions</span>
+                  <label id="ca-grant">Grant *</label><span role="button" tabindex="0" aria-labelledby="ca-grant" onclick="showPanel('Grant')">Current grant</span>
+                  <label id="ca-session">Session *</label><span role="button" tabindex="0" aria-labelledby="ca-session" onclick="showPanel('Session')">Current session</span>
+                  <section role="region" aria-label="Conditions" data-panel="Conditions" hidden>
+                    <label id="ca-platforms">Device platforms</label><span role="button" tabindex="0" aria-labelledby="ca-platforms" onclick="showPanel('Device platforms')">Configured platforms</span>
+                    __LOCATION_CONTROL__
+                    <label id="ca-client-apps">Client apps</label><span role="button" tabindex="0" aria-labelledby="ca-client-apps" onclick="showPanel('Client apps')">Configured clients</span>
+                    <label id="ca-device-filter">Filter for devices</label><span role="button" tabindex="0" aria-labelledby="ca-device-filter" onclick="showPanel('Filter for devices')">Not configured</span>
+                    <label id="ca-auth-flows">Authentication flows</label><span role="button" tabindex="0" aria-labelledby="ca-auth-flows" onclick="showPanel('Authentication flows')">Not configured</span>
+                  </section>
+                  <div id="panels"></div>
+                  <output id="current-path"></output><output id="mutations">0</output>
+                </main>
+                <script>
+                  const withViews=new Set(['Users','Target resources','Network','Device platforms','Locations']);
+                  function openPolicy(){document.querySelector('#list').hidden=true;__POLICY_OPEN__}
+                  function showEditor(){document.querySelector('#detail').hidden=true;document.querySelector('#stable-detail').hidden=true;document.querySelector('#editor').hidden=false}
+                  function showPanel(name){
+                    document.querySelectorAll('[data-panel]').forEach(panel=>panel.hidden=true);
+                    let panel=document.querySelector('[data-panel="'+name+'"]');
+                    if(!panel){panel=document.createElement('section');panel.setAttribute('role','region');panel.setAttribute('aria-label',name);panel.dataset.panel=name;
+                      if(withViews.has(name)){for(const view of ['Include','Exclude']){const button=document.createElement('button');button.setAttribute('role','tab');button.textContent=view;button.onclick=()=>document.querySelector('#current-path').textContent=name+' > '+view;panel.append(button)}}
+                      document.querySelector('#panels').append(panel)}
+                    panel.hidden=false;document.querySelector('#current-path').textContent=name;
+                  }
+                </script>
+                </body></html>
+                """;
+            markup = markup.Replace("__LOCATION_CONTROL__", locationControl, StringComparison.Ordinal)
+                .Replace("__POLICY_LIST__", policyList, StringComparison.Ordinal)
+                .Replace("__EDITOR_HIDDEN__", alreadyOpen, StringComparison.Ordinal)
+                .Replace("__POLICY_OPEN__", policyOpen, StringComparison.Ordinal);
+            if (startFromPortalHome)
+            {
+                await page.RouteAsync("https://portal.example.com/**", async route =>
+                {
+                    var path = new Uri(route.Request.Url).AbsolutePath;
+                    await route.FulfillAsync(new()
+                    {
+                        Status = 200,
+                        ContentType = "text/html",
+                        Body = path == "/home" ? "<!doctype html><html><body><h1>Microsoft portal home</h1></body></html>" : markup
+                    });
+                });
+                await page.GotoAsync("https://portal.example.com/home", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+            }
+            else
+                await page.SetContentAsync(markup);
             return new(playwright, browser, page);
         }
 

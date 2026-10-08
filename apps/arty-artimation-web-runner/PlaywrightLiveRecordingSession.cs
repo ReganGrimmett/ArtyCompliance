@@ -11,7 +11,7 @@ public sealed class PlaywrightLiveRecordingSession:IArtimationLiveRecordingExecu
 {
     private readonly ArtimationRecordingContext _recording;
     private readonly WebRunnerNetworkPolicy _policy;
-    private IPlaywright? _playwright;private IBrowser? _browser;private IBrowserContext? _context;private IPage? _page;
+    private IPlaywright? _playwright;private IBrowser? _browser;private IBrowserContext? _context;private IPage? _page;private ICDPSession? _zoomSession;private int _pageZoomPercent=100;
     private readonly HashSet<Guid> _admitted=[];
     private readonly SemaphoreSlim _gate=new(1,1);
     public PlaywrightLiveRecordingSession(ArtimationRecordingContext context,WebRunnerNetworkPolicy? policy=null) {
@@ -48,7 +48,7 @@ public sealed class PlaywrightLiveRecordingSession:IArtimationLiveRecordingExecu
             var values=ArtimationLiveRecordingRules.NormalizeVariables(command.Action,command.VariablesJson);
             using var deadline=CancellationTokenSource.CreateLinkedTokenSource(ct);
             deadline.CancelAfter(new[]{TimeSpan.FromSeconds(30),_recording.ExpiresAtUtc-DateTime.UtcNow}.Min());
-            await OpenAsync(deadline.Token);var page=_page!;
+            await OpenAsync(deadline.Token);var page=_page!;var allowedHosts=WebRunnerRules.NormalizeAllowedHosts(_recording.AllowedHosts);
             using var cancel=deadline.Token.Register(()=>{_=page.CloseAsync();});
             using var inputs=JsonDocument.Parse(normalized);
             string Text(string name)=>inputs.RootElement.GetProperty(name).GetString()!;
@@ -61,15 +61,26 @@ public sealed class PlaywrightLiveRecordingSession:IArtimationLiveRecordingExecu
                     var destination=command.Action.ActionVersion==2?Destination(Text("destination")):Text("url");
                     if(!await _policy.IsHttpRequestAllowedAsync(destination,WebRunnerRules.NormalizeAllowedHosts(_recording.AllowedHosts),deadline.Token))throw ArtimationLiveRecordingRules.Invalid();
                     await page.GotoAsync(destination,new(){WaitUntil=WaitUntilState.DOMContentLoaded}).WaitAsync(deadline.Token);break;
-                case "browser.click" when semantic:await (await PlaywrightSemanticLocator.ResolveAsync(page.MainFrame,Text("target"),Optional("area"),deadline.Token)).ClickAsync().WaitAsync(deadline.Token);break;
+                case "browser.click" when semantic:await (await PlaywrightSemanticLocator.ResolveAsync(page,allowedHosts,Text("target"),Optional("area"),deadline.Token,selection:Optional("selection"))).ClickAsync().WaitAsync(deadline.Token);break;
                 case "browser.click":await page.Locator(Text("selector")).ClickAsync().WaitAsync(deadline.Token);break;
+                case "browser.conditional-access.open-setting" when command.Action.ActionVersion==ArtimationConditionalAccessNavigationRules.GuidedVersion:
+                    _=await PlaywrightConditionalAccessNavigator.NavigateAsync(page,allowedHosts,ArtimationConditionalAccessNavigationRules.Parse(inputs.RootElement),deadline.Token);break;
+                case "browser.conditional-access.open-setting":await (await PlaywrightSemanticLocator.ResolveConditionalAccessSettingAsync(page,allowedHosts,Text("setting"),deadline.Token)).ClickAsync().WaitAsync(deadline.Token);break;
+                case "browser.page-zoom":
+                    if(!inputs.RootElement.TryGetProperty("zoomLevel",out var zoom)||!zoom.TryGetInt32(out var zoomLevel))throw ArtimationLiveRecordingRules.Invalid();
+                    var zoomResult=await PlaywrightPageZoom.ApplyAsync(page,_zoomSession,zoomLevel,deadline.Token);_zoomSession=zoomResult.Session;_pageZoomPercent=zoomResult.AppliedPercent;break;
                 case "browser.wait" when semantic:
-                case "browser.find":_=await PlaywrightSemanticLocator.ResolveAsync(page.MainFrame,Text("target"),Optional("area"),deadline.Token);break;
+                case "browser.find":_=await PlaywrightSemanticLocator.ResolveAsync(page,allowedHosts,Text("target"),Optional("area"),deadline.Token);break;
                 case "browser.wait":await page.Locator(Text("selector")).WaitForAsync(new(){State=WaitForSelectorState.Visible}).WaitAsync(deadline.Token);break;
-                case "browser.select-option" when semantic:await (await PlaywrightSemanticLocator.ResolveFieldAsync(page.MainFrame,Text("field"),Optional("area"),deadline.Token)).SelectOptionAsync(new SelectOptionValue{Label=Text("option")}).WaitAsync(deadline.Token);break;
+                case "browser.select-option" when semantic:await (await PlaywrightSemanticLocator.ResolveFieldAsync(page,allowedHosts,Text("field"),Optional("area"),deadline.Token)).SelectOptionAsync(new SelectOptionValue{Label=Text("option")}).WaitAsync(deadline.Token);break;
+                case "browser.assert-checked" when semantic:
+                    var control=await PlaywrightSemanticLocator.ResolveFieldAsync(page,allowedHosts,Text("control"),Optional("area"),deadline.Token);
+                    var expected=!string.Equals(Optional("state"),"Not selected",StringComparison.Ordinal);
+                    if(await control.IsCheckedAsync().WaitAsync(deadline.Token)!=expected)throw new PlaywrightSemanticTargetException($"'{Text("control")}' does not have the expected selection state.");
+                    break;
                 case "browser.select-option":await page.Locator(Text("selector")).SelectOptionAsync(Text("value")).WaitAsync(deadline.Token);break;
                 case "browser.fill":
-                    var locator=semantic?await PlaywrightSemanticLocator.ResolveFieldAsync(page.MainFrame,Text("field"),Optional("area"),deadline.Token):page.Locator(Text("selector"));
+                    var locator=semantic?await PlaywrightSemanticLocator.ResolveFieldAsync(page,allowedHosts,Text("field"),Optional("area"),deadline.Token):page.Locator(Text("selector"));
                     var type=await locator.GetAttributeAsync("type").WaitAsync(deadline.Token);
                     if(string.Equals(type,"password",StringComparison.OrdinalIgnoreCase)||await locator.Locator("xpath=ancestor-or-self::*[@data-arty-sensitive]").CountAsync().WaitAsync(deadline.Token)>0)
                         throw ArtimationLiveRecordingRules.Invalid();
@@ -82,6 +93,7 @@ public sealed class PlaywrightLiveRecordingSession:IArtimationLiveRecordingExecu
             }
             deadline.Token.ThrowIfCancellationRequested();
             var capture=await new PlaywrightReferenceImageCapture(_policy).CaptureAsync(page,_recording,$"recorded-{command.Action.Sequence}",deadline.Token);
+            if(_pageZoomPercent!=100){var restored=await PlaywrightPageZoom.ApplyAsync(page,_zoomSession,_pageZoomPercent,deadline.Token);_zoomSession=restored.Session;}
             return capture.Content;
         }catch(OperationCanceledException){if(_page is not null)await _page.CloseAsync();throw;}
         finally{_gate.Release();}

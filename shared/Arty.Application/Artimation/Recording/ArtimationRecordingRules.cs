@@ -12,7 +12,7 @@ public static class ArtimationRecordingRules
     private static readonly Regex VariableName = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.CultureInvariant);
     private static readonly HashSet<string> SupportedActions = new(StringComparer.Ordinal)
     {
-        "browser.navigate", "browser.click", "browser.fill", "browser.wait", "browser.find", "browser.wait-state",
+        "browser.navigate", "browser.click", "browser.conditional-access.open-setting", "browser.page-zoom", "browser.fill", "browser.wait", "browser.find", "browser.wait-state",
         "browser.wait-load", "browser.scroll", "browser.clear", "browser.keyboard",
         "browser.hover", "browser.double-click", "browser.select-option"
     };
@@ -70,10 +70,26 @@ public static class ArtimationRecordingRules
                 _ = FillVariable(value);
                 continue;
             }
-            if (value.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(value.GetString()) ||
-                input.MaximumLength.HasValue && value.GetString()!.Length > input.MaximumLength.Value ||
-                value.GetString()!.Contains("{{", StringComparison.Ordinal))
-                throw Invalid();
+            if (input.ValueType == ArtimationWorkflowActionValueTypes.String)
+            {
+                if (value.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(value.GetString()) ||
+                    input.MaximumLength.HasValue && value.GetString()!.Length > input.MaximumLength.Value ||
+                    value.GetString()!.Contains("{{", StringComparison.Ordinal) ||
+                    input.Options is { Count: > 0 } && !input.Options.Contains(value.GetString()!, StringComparer.Ordinal))
+                    throw Invalid();
+            }
+            else if (input.ValueType == ArtimationWorkflowActionValueTypes.Integer)
+            {
+                if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out var number) ||
+                    input.MinimumInteger.HasValue && number < input.MinimumInteger.Value ||
+                    input.MaximumInteger.HasValue && number > input.MaximumInteger.Value)
+                    throw Invalid();
+            }
+            else if (input.ValueType == ArtimationWorkflowActionValueTypes.Boolean)
+            {
+                if (value.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) throw Invalid();
+            }
+            else throw Invalid();
         }
         if (action.ActionType == "browser.navigate")
         {
@@ -89,6 +105,9 @@ public static class ArtimationRecordingRules
                     throw Invalid();
         }
         ArtimationSemanticBrowserRules.ValidateBoundInputs(descriptor, root);
+        if (action.ActionType == ArtimationConditionalAccessNavigationRules.ActionType &&
+            action.ActionVersion == ArtimationConditionalAccessNavigationRules.GuidedVersion)
+            _ = ArtimationConditionalAccessNavigationRules.Parse(root);
         if (!ArtimationWorkflowActionCatalog.IsSemanticBrowserAction(action.ActionType, action.ActionVersion))
             WebRunnerInteractionRules.ValidatePublicationChoices(action.ActionType, root);
         return json;

@@ -105,8 +105,11 @@ public static class ArtimationWorkflowActionCatalog
         actionType switch
         {
             "browser.navigate" or "browser.authenticate-microsoft" => version == 2,
-            "browser.click" or "browser.fill" or "browser.wait" or
-                "browser.select-option" or "browser.assert-text" => version == 3,
+            "browser.click" => version is 3 or 4,
+            "browser.conditional-access.open-setting" => version is 1 or 2,
+            "browser.page-zoom" => version == 1,
+            "browser.fill" or "browser.wait" or "browser.select-option" or "browser.assert-text" => version == 3,
+            "browser.assert-checked" => version == 3,
             "browser.screenshot" => version is 4 or 5,
             "browser.find" => version == 1,
             _ => false
@@ -422,7 +425,7 @@ public static class ArtimationWorkflowActionCatalog
             Inputs(Text("selector", true, 2000), Text("text", true, 1024), Flag("exact", false)), NoOutputs()));
         actions.Add(ReadyBrowser("browser.assert-checked", "Verify Checked Control",
             ArtimationWorkflowActionRiskClassifications.ReadOnly,
-            Inputs(Text("selector", true, 2000), Flag("checked", true)), NoOutputs()));
+            Inputs(Text("selector", true, 2000), Flag("checked", true)), NoOutputs()) with { IsPrimaryAuthoring = false });
 
         // Current Windows Runner primitives.
         // --------------------------------------------------------
@@ -804,7 +807,7 @@ public static class ArtimationWorkflowActionCatalog
             ArtimationWorkflowActionRiskClassifications.ReadOnly,
             Inputs(SemanticText("destination", "Destination URL or known destination", true, 4096,
                 "Enter a familiar destination such as Microsoft Entra, or paste an approved HTTPS address.")), NoOutputs()));
-        actions.Add(ReadySemanticBrowser("browser.click", 3, "Click",
+        var semanticClick = ReadySemanticBrowser("browser.click", 3, "Click",
             ArtimationWorkflowActionRiskClassifications.Interactive,
             Inputs(SemanticText("target", "What should ARTY click?", true, 512,
                     "Enter the words shown on the button, menu, link, or control."),
@@ -812,7 +815,48 @@ public static class ArtimationWorkflowActionCatalog
                     "Optionally name the visible area containing the control when the same words appear more than once."),
                 SemanticText("match", "Match", false, 32,
                     "Best visible match uses the page and preceding Recipe steps. Choose exact wording when required.",
-                    ["Best visible match", "Exact visible wording"], "Best visible match")), NoOutputs()));
+                    ["Best visible match", "Exact visible wording"], "Best visible match")), NoOutputs());
+        actions.Add(semanticClick with { IsPrimaryAuthoring = false });
+        actions.Add(semanticClick with
+        {
+            Version = 4,
+            IsPrimaryAuthoring = true,
+            Inputs = semanticClick.Inputs.Concat([
+                SemanticText("selection", "When several items match", false, 32,
+                    "Require one visible match for the safest behavior, or choose the intended position on screen.",
+                    ["Require one visible match", "Topmost visible", "Bottommost visible", "Leftmost visible", "Rightmost visible"],
+                    "Require one visible match")]).ToArray()
+        });
+        actions.Add(ReadySemanticBrowser("browser.conditional-access.open-setting", 1, "Open Conditional Access Setting",
+            ArtimationWorkflowActionRiskClassifications.Interactive,
+            Inputs(SemanticText("setting", "Conditional Access setting", true, 32,
+                "Choose the policy section ARTY should open. ARTY follows the setting's current linked value without requiring its wording.",
+                ["Users", "Target resources", "Network", "Conditions", "Grant", "Session"], "Users")),
+            NoOutputs()) with { ServiceTypePrefixes = ["browser.microsoft-entra"], IsPrimaryAuthoring = false });
+        actions.Add(ReadySemanticBrowser(ArtimationConditionalAccessNavigationRules.ActionType,
+            ArtimationConditionalAccessNavigationRules.GuidedVersion, "Conditional Access",
+            ArtimationWorkflowActionRiskClassifications.ReadOnly,
+            Inputs(
+                SemanticText("policyName", "Policy name", true, 200,
+                    "Enter the policy name shown in Microsoft Entra. Example: Require MFA. ARTY opens that policy automatically."),
+                SemanticText("section", "Section", true, 32,
+                    "Choose the part of the policy you want to inspect. Example: Grant opens the policy's access requirements.",
+                    ArtimationConditionalAccessNavigationRules.Sections),
+                SemanticText("condition", "Condition", false, 32,
+                    "Choose the condition panel to inspect. Example: Device platforms opens the policy's device-platform settings.",
+                    ArtimationConditionalAccessNavigationRules.Conditions),
+                SemanticText("view", "View", false, 16,
+                    "Choose whether to display included or excluded assignments. This opens the corresponding tab; it does not change the policy.",
+                    ArtimationConditionalAccessNavigationRules.Views)),
+            NoOutputs()) with { ServiceTypePrefixes = ["browser.microsoft-entra"] });
+        actions.Add(ReadySemanticBrowser("browser.page-zoom", 1, "Page Zoom",
+            ArtimationWorkflowActionRiskClassifications.ReadOnly,
+            Inputs(Integer("zoomLevel", true, 25, 200) with
+            {
+                DisplayLabel = "Zoom level (%)",
+                HelpText = "Set browser page zoom from 25% to 200%. Use less than 100% to zoom out, 100% for normal size, or more than 100% to zoom in.",
+                DefaultValue = "100"
+            }), NoOutputs()));
         actions.Add(ReadySemanticBrowser("browser.fill", 3, "Enter Text",
             ArtimationWorkflowActionRiskClassifications.Interactive,
             Inputs(SemanticText("field", "Field", true, 512,
@@ -860,6 +904,15 @@ public static class ArtimationWorkflowActionCatalog
                     "Optionally name the visible area where the words must appear."),
                 SemanticFlag("exact", "Exact wording", false,
                     "Choose Yes only when the visible wording must match exactly.", "false")), NoOutputs()));
+        actions.Add(ReadySemanticBrowser("browser.assert-checked", 3, "Verify selection",
+            ArtimationWorkflowActionRiskClassifications.ReadOnly,
+            Inputs(SemanticText("control", "Control", true, 512,
+                    "Enter the label shown beside the checkbox, switch, or selection control."),
+                SemanticText("state", "Expected state", false, 32,
+                    "Choose the state ARTY must confirm before the Recipe continues.",
+                    ["Selected", "Not selected"], "Selected"),
+                SemanticText("area", "Within", false, 512,
+                    "Optionally name the visible panel containing the control.")), NoOutputs()));
         var microsoftCapture = ReadySemanticBrowser("browser.screenshot", 4, "Screenshot",
             ArtimationWorkflowActionRiskClassifications.ReadOnly,
             Inputs(SemanticText("capture", "Evidence name (optional)", false, 260,

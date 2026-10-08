@@ -57,7 +57,7 @@ public sealed class ArtimationWorkflowActionCatalogTests
     public void Catalog_has_expected_canonical_cardinality()
     {
         Assert.Equal(
-            66,
+            71,
             ArtimationWorkflowActionCatalog.All.Count);
     }
 
@@ -70,8 +70,24 @@ public sealed class ArtimationWorkflowActionCatalogTests
 
         Assert.Contains(primary, action => action.ActionType == "browser.authenticate-microsoft" && action.Version == 2 &&
             action.Inputs.Any(input => input.Name == "destination" && input.DisplayLabel == "Microsoft URL"));
-        Assert.Contains(primary, action => action.ActionType == "browser.click" && action.Version == 3 &&
-            action.Inputs.Any(input => input.Name == "target" && input.DisplayLabel == "What should ARTY click?"));
+        Assert.Contains(primary, action => action.ActionType == "browser.click" && action.Version == 4 &&
+            action.Inputs.Any(input => input.Name == "target" && input.DisplayLabel == "What should ARTY click?") &&
+            action.Inputs.Single(input => input.Name == "selection").Options!.SequenceEqual(
+                ["Require one visible match", "Topmost visible", "Bottommost visible", "Leftmost visible", "Rightmost visible"]));
+        Assert.Contains(primary, action => action.ActionType == "browser.conditional-access.open-setting" && action.Version == 2 &&
+            action.ServiceTypePrefixes.SequenceEqual(["browser.microsoft-entra"]) &&
+            action.Inputs.Single(input => input.Name == "section").Options!.SequenceEqual(
+                ["Users", "Target resources", "Network", "Conditions", "Grant", "Session"]) &&
+            action.Inputs.Single(input => input.Name == "condition").Options!.SequenceEqual(
+                ["Device platforms", "Locations", "Client apps", "Filter for devices", "Authentication flows"]));
+        Assert.Contains(primary, action => action.ActionType == "browser.page-zoom" && action.Version == 1 &&
+            action.Inputs.Single(input => input.Name == "zoomLevel") is
+                { MinimumInteger: 25, MaximumInteger: 200, DefaultValue: "100" });
+        Assert.Contains(primary, action => action.ActionType == "browser.assert-checked" && action.Version == 3 &&
+            action.Label == "Verify selection" &&
+            action.Inputs.Single(input => input.Name == "state").Options!.SequenceEqual(["Selected", "Not selected"]));
+        Assert.Contains(ArtimationWorkflowActionCatalog.All, action =>
+            action.ActionType == "browser.conditional-access.open-setting" && action.Version == 1 && !action.IsPrimaryAuthoring);
         Assert.Contains(primary, action => action.ActionType == "browser.screenshot" && action.Version == 5 &&
             !action.Inputs.Single(input => input.Name == "capture").Required &&
             action.Inputs.Single(input => input.Name == "captureMode").Options!.SequenceEqual(["Visible application window", "Full page", "Named area"]));
@@ -129,6 +145,7 @@ public sealed class ArtimationWorkflowActionCatalogTests
                 "browser.authenticate-microsoft",
                 "browser.clear",
                 "browser.click",
+                "browser.conditional-access.open-setting",
                 "browser.double-click",
                 "browser.download",
                 "browser.extract-attribute",
@@ -139,6 +156,7 @@ public sealed class ArtimationWorkflowActionCatalogTests
                 "browser.hover",
                 "browser.keyboard",
                 "browser.navigate",
+                "browser.page-zoom",
                 "browser.screenshot",
                 "browser.scroll",
                 "browser.select-option",

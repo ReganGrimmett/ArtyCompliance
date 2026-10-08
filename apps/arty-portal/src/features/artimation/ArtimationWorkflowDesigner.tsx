@@ -12,6 +12,7 @@ import { authoringPath } from '../../services/api/artimationAuthoring'
 import { useArtimationRead } from './useArtimationRead'
 import { AuthoringReadState } from './ArtimationAuthoringShared'
 import { normalizeLegacyBrowserStep, projectLegacyBrowserStep } from './artimationSemanticCompatibility'
+import { applyConditionalAccessInput, conditionalAccessInputVisible, conditionalAccessSummary } from './artimationConditionalAccess'
 import { addGraphAction, connectGraphNodes, parseWorkflowGraph, removeGraphNode, reorderGraphSequence,
   type AuthoringCapabilities, type ActionInput, type GraphNode, type WorkflowGraph } from './artimationGraphModel'
 const paletteLoader = async (target: string, signal: AbortSignal) => (await apiClient.get<AuthoringCapabilities>(`${authoringPath(target, 'recipes')}/capabilities`, { signal })).data
@@ -45,12 +46,16 @@ export default function ArtimationWorkflowDesigner({ text, onChange, runnerType,
   const legacyBrowserStep = action?.category === 'Browser' && action.isPrimaryAuthoring === false
   const legacyProjection = chosen && legacyBrowserStep ? projectLegacyBrowserStep(chosen, action, capabilities?.actions ?? []) : null
   const inspectorAction = legacyProjection?.action ?? action
-  const inspectorNode = legacyProjection ? { ...chosen, ...legacyProjection.values } : chosen
-  const inspectorInputs = legacyBrowserStep ? legacyProjection?.action.inputs ?? [] : inspectorAction?.inputs ?? controlInputs
+  const inspectorNode: GraphNode | undefined = legacyProjection && chosen
+    ? { ...chosen, ...legacyProjection.values }
+    : chosen
+  const inspectorInputs = (legacyBrowserStep ? legacyProjection?.action.inputs ?? [] : inspectorAction?.inputs ?? controlInputs)
+    .filter(input => !inspectorNode || conditionalAccessInputVisible(inspectorNode, input))
   const applyInput = (name: string, value: unknown) => commit(() => ({ ...graph!, nodes: graph!.nodes.map(node => {
     if (node.id !== chosen?.id) return node
     if (legacyProjection && action) return normalizeLegacyBrowserStep(node, action, legacyProjection, name, value)
-    return Object.fromEntries(Object.entries({ ...node, [name]: value }).filter(([key, input]) => key !== 'frameSelector' || input !== '')) as GraphNode
+    const updated = applyConditionalAccessInput(node, name, value)
+    return Object.fromEntries(Object.entries(updated).filter(([key, input]) => key !== 'frameSelector' || input !== '')) as GraphNode
   }) }))
   const ordered = graph?.nodes.find(node => node.id === graph?.entryNodeId)?.children
   const nodes = graph ? (Array.isArray(ordered) ? [...graph.nodes].sort((left, right) => {
@@ -120,12 +125,13 @@ export default function ArtimationWorkflowDesigner({ text, onChange, runnerType,
           {legacyBrowserStep && (!legacyProjection || legacyProjection.needsReview) && <Alert severity="warning">This step was created with an older automation format. Review the highlighted settings before editing it.</Alert>}
           {chosen.actionType === 'script.powershell' && <GovernedScriptVersionPicker key={chosen.id} definitionId={String(chosen.scriptDefinitionId ?? '')} versionId={String(chosen.scriptVersionId ?? '')} disabled={!editable} select={version => commit(() => ({ ...graph!, nodes: graph!.nodes.map(node => node.id === chosen.id ? { ...node, scriptOwnerOrganizationId: session.context!.targetOrganizationId, scriptDefinitionId: version.scriptDefinitionId, scriptVersionId: version.scriptVersionId, parameters: node.scriptVersionId === version.scriptVersionId ? node.parameters ?? {} : {} } : node) }))} />}
           {inspectorAction?.actionType === 'browser.authenticate-microsoft' && <Alert severity="info" icon={<InfoOutlinedIcon />}>Authentication: Interactive user sign-in. ARTY never asks for or stores Microsoft credentials in this Recipe.</Alert>}
-          {inspectorInputs.filter(input => input.name !== 'area' || inspectorAction?.actionType !== 'browser.screenshot' || inspectorNode?.captureMode === 'Named area').map(input => <ActionInputField key={`${chosen.id}:${input.name}`} input={input}
+           {inspectorInputs.filter(input => input.name !== 'area' || inspectorAction?.actionType !== 'browser.screenshot' || inspectorNode?.captureMode === 'Named area').map(input => <ActionInputField key={`${chosen.id}:${input.name}`} input={input}
             value={inspectorNode?.[input.name]} disabled={!editable} onChange={value => applyInput(input.name, value)} onValidityChange={valid => {
               const key = `${chosen.id}:${input.name}`
               if (valid) invalidInputs.current.delete(key); else invalidInputs.current.add(key)
               setInputsValid(invalidInputs.current.size === 0); onValidityChange?.(invalidInputs.current.size === 0)
-            }} />)}
+             }} />)}
+          {inspectorAction?.actionType === 'browser.page-zoom' && <Button variant="text" disabled={!editable} onClick={() => applyInput('zoomLevel', 100)}>Reset to 100%</Button>}
           <Accordion disableGutters sx={{ boxShadow: 'none', '&:before': { display: 'none' } }}><AccordionSummary><Typography variant="body2" sx={{ fontWeight: 650 }}>More options</Typography></AccordionSummary><AccordionDetails sx={{ p: 0 }}><Stack spacing={1.5}>
           <TextField size="small" select label="If this step fails" value={String(chosen.failureBehavior ?? '')} disabled={!editable}
             onChange={event => applyInput('failureBehavior', event.target.value)}>{capabilities.failureBehaviors.map(value => <MenuItem key={value} value={value}>{failureBehaviorLabel(value)}</MenuItem>)}</TextField>
@@ -198,6 +204,8 @@ function stepTitle(node: GraphNode, capabilities: AuthoringCapabilities) {
 
 function stepSummary(node: GraphNode, capabilities: AuthoringCapabilities) {
   if (node.type !== 'action') return 'ARTY manages the workflow connections.'
+  const conditionalAccess = conditionalAccessSummary(node)
+  if (conditionalAccess) return conditionalAccess
   const action = capabilities.actions.find(item => item.actionType === node.actionType && item.version === node.actionVersion)
   const projection = action ? projectLegacyBrowserStep(node, action, capabilities.actions) : null
   const visible = projection ? { ...node, ...projection.values } : node

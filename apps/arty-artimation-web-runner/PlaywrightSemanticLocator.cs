@@ -10,6 +10,15 @@ internal sealed class PlaywrightSemanticTargetException(string message) : Except
 /// </summary>
 internal static class PlaywrightSemanticLocator
 {
+    private const string RequireUnique = "Require one visible match";
+    private const string Topmost = "Topmost visible";
+    private const string Bottommost = "Bottommost visible";
+    private const string Leftmost = "Leftmost visible";
+    private const string Rightmost = "Rightmost visible";
+    private static readonly IReadOnlySet<string> ConditionalAccessSettings = new HashSet<string>(
+        ["Users", "Target resources", "Network", "Conditions", "Grant", "Session"],
+        StringComparer.OrdinalIgnoreCase);
+
     internal static Task<ILocator> ResolveAsync(
         IFrame frame,
         string target,
@@ -18,6 +27,16 @@ internal static class PlaywrightSemanticLocator
         bool exactOnly = false) =>
         ResolveCoreAsync(frame, target, area, field: false, exactOnly, cancellationToken);
 
+    internal static Task<ILocator> ResolveAsync(
+        IPage page,
+        IReadOnlySet<string> allowedHosts,
+        string target,
+        string? area,
+        CancellationToken cancellationToken,
+        bool exactOnly = false,
+        string? selection = null) =>
+        ResolvePageCoreAsync(page, allowedHosts, target, area, field: false, exactOnly, selection, cancellationToken);
+
     internal static Task<ILocator> ResolveFieldAsync(
         IFrame frame,
         string field,
@@ -25,11 +44,45 @@ internal static class PlaywrightSemanticLocator
         CancellationToken cancellationToken) =>
         ResolveCoreAsync(frame, field, area, field: true, exactOnly: false, cancellationToken);
 
+    internal static Task<ILocator> ResolveFieldAsync(
+        IPage page,
+        IReadOnlySet<string> allowedHosts,
+        string field,
+        string? area,
+        CancellationToken cancellationToken) =>
+        ResolvePageCoreAsync(page, allowedHosts, field, area, field: true, exactOnly: false, selection: null, cancellationToken);
+
+    internal static async Task<ILocator> ResolveConditionalAccessSettingAsync(
+        IPage page,
+        IReadOnlySet<string> allowedHosts,
+        string setting,
+        CancellationToken cancellationToken,
+        IReadOnlySet<string>? allowedSettings = null)
+    {
+        setting = NormalizeConditionalAccessSetting(setting, allowedSettings ?? ConditionalAccessSettings);
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ILocator? match = null;
+            foreach (var frame in page.Frames.ToArray())
+            {
+                if (!await IsSearchableAsync(frame, allowedHosts, cancellationToken)) continue;
+                var resolved = await TryResolveConditionalAccessSettingAsync(frame, setting, cancellationToken);
+                if (resolved.Ambiguous || resolved.Locator is not null && match is not null)
+                    throw new PlaywrightSemanticTargetException(
+                        $"ARTY found more than one visible '{Safe(setting)}' Conditional Access setting. Close duplicate policy panels and retry.");
+                match ??= resolved.Locator;
+            }
+            if (match is not null) return match;
+            await Task.Delay(150, cancellationToken);
+        }
+    }
+
     internal static Task<ILocator> ResolveAreaAsync(
         IFrame frame,
         string area,
         CancellationToken cancellationToken) =>
-        ResolveAreaAsync(frame.Locator("body"), RequireText(area, "visible area"), cancellationToken);
+        ResolveAreaInFrameAsync(frame, RequireText(area, "visible area"), cancellationToken);
 
     private static async Task<ILocator> ResolveCoreAsync(
         IFrame frame,
@@ -40,27 +93,286 @@ internal static class PlaywrightSemanticLocator
         CancellationToken cancellationToken)
     {
         target = RequireText(target, "browser target");
-        var scope = frame.Locator("body");
-        if (!string.IsNullOrWhiteSpace(area))
-            scope = await ResolveAreaAsync(scope, RequireText(area, "visible area"), cancellationToken);
+        var normalizedArea = string.IsNullOrWhiteSpace(area) ? null : RequireText(area, "visible area");
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var resolved = await TryResolveCoreAsync(frame, target, normalizedArea, field, exactOnly, cancellationToken);
+            if (resolved.Ambiguous) throw Ambiguous(target, normalizedArea);
+            if (resolved.Locator is not null) return resolved.Locator;
+            await Task.Delay(150, cancellationToken);
+        }
+    }
+
+    private static async Task<ILocator> ResolvePageCoreAsync(
+        IPage page,
+        IReadOnlySet<string> allowedHosts,
+        string target,
+        string? area,
+        bool field,
+        bool exactOnly,
+        string? selection,
+        CancellationToken cancellationToken)
+    {
+        target = RequireText(target, "browser target");
+        var normalizedArea = string.IsNullOrWhiteSpace(area) ? null : RequireText(area, "visible area");
+        var normalizedSelection = NormalizeSelection(selection);
+        if (normalizedSelection is not null && field)
+            throw new PlaywrightSemanticTargetException("Position choices apply only to visible controls.");
 
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var candidates = field
-                ? FieldCandidates(scope, target)
-                : TargetCandidates(scope, target, exactOnly);
-            foreach (var candidate in candidates)
+            if (normalizedSelection is not null)
             {
-                var visible = await UniqueVisibleAsync(candidate, cancellationToken);
-                if (visible.Locator is not null) return visible.Locator;
-                if (visible.Ambiguous) throw Ambiguous(target, area);
+                var positioned = await TryResolvePositionedAsync(
+                    page, allowedHosts, target, normalizedArea, exactOnly, normalizedSelection, cancellationToken);
+                if (positioned is not null) return positioned;
+            }
+            else
+            {
+                ILocator? match = null;
+                foreach (var frame in page.Frames.ToArray())
+                {
+                    if (!await IsSearchableAsync(frame, allowedHosts, cancellationToken)) continue;
+                    var resolved = await TryResolveCoreAsync(frame, target, normalizedArea, field, exactOnly, cancellationToken);
+                    if (resolved.Ambiguous || resolved.Locator is not null && match is not null)
+                        throw Ambiguous(target, normalizedArea);
+                    match ??= resolved.Locator;
+                }
+                if (match is not null) return match;
             }
             await Task.Delay(150, cancellationToken);
         }
     }
 
-    private static async Task<ILocator> ResolveAreaAsync(ILocator page, string area, CancellationToken cancellationToken)
+    private static async Task<ILocator?> TryResolvePositionedAsync(
+        IPage page,
+        IReadOnlySet<string> allowedHosts,
+        string target,
+        string? area,
+        bool exactOnly,
+        string selection,
+        CancellationToken cancellationToken)
+    {
+        var frames = page.Frames.ToArray();
+        var groupCount = exactOnly ? 4 : 5;
+        for (var groupIndex = 0; groupIndex < groupCount; groupIndex++)
+        {
+            var matches = new Dictionary<string, PositionedMatch>(StringComparer.Ordinal);
+            for (var frameIndex = 0; frameIndex < frames.Length; frameIndex++)
+            {
+                var frame = frames[frameIndex];
+                if (!await IsSearchableAsync(frame, allowedHosts, cancellationToken)) continue;
+                var scope = frame.Locator("body");
+                if (area is not null)
+                {
+                    var resolvedArea = await TryResolveAreaAsync(scope, area, cancellationToken);
+                    if (resolvedArea.Ambiguous) throw Ambiguous(area, null);
+                    if (resolvedArea.Locator is null) continue;
+                    scope = resolvedArea.Locator;
+                }
+
+                foreach (var candidate in TargetCandidateGroup(scope, target, exactOnly, groupIndex))
+                {
+                    var count = await candidate.CountAsync().WaitAsync(cancellationToken);
+                    for (var index = 0; index < Math.Min(count, 50); index++)
+                    {
+                        var current = candidate.Nth(index);
+                        if (!await current.IsVisibleAsync().WaitAsync(cancellationToken)) continue;
+                        var box = await current.BoundingBoxAsync().WaitAsync(cancellationToken);
+                        if (box is null) continue;
+                        var elementPath = await current.EvaluateAsync<string>(
+                            "element => { const parts=[]; for(let node=element; node && node.nodeType===1; node=node.parentElement){ let position=1; for(let sibling=node.previousElementSibling; sibling; sibling=sibling.previousElementSibling) position++; parts.push(node.tagName+':'+position); } return parts.reverse().join('/'); }")
+                            .WaitAsync(cancellationToken);
+                        var key = $"{frameIndex}:{elementPath}";
+                        matches.TryAdd(key, new(current, box.X, box.Y, box.Width, box.Height));
+                    }
+                }
+            }
+
+            if (matches.Count == 0) continue;
+            return SelectPosition(matches.Values, selection).Locator;
+        }
+        return null;
+    }
+
+    private static PositionedMatch SelectPosition(IEnumerable<PositionedMatch> matches, string selection) =>
+        selection switch
+        {
+            Topmost => matches.OrderBy(value => value.Y).ThenBy(value => value.X).First(),
+            Bottommost => matches.OrderByDescending(value => value.Y + value.Height).ThenBy(value => value.X).First(),
+            Leftmost => matches.OrderBy(value => value.X).ThenBy(value => value.Y).First(),
+            Rightmost => matches.OrderByDescending(value => value.X + value.Width).ThenBy(value => value.Y).First(),
+            _ => throw new PlaywrightSemanticTargetException("The visible-control position choice is invalid.")
+        };
+
+    private static string? NormalizeSelection(string? selection)
+    {
+        if (string.IsNullOrWhiteSpace(selection) || string.Equals(selection.Trim(), RequireUnique, StringComparison.Ordinal))
+            return null;
+        var normalized = selection.Trim();
+        if (normalized is Topmost or Bottommost or Leftmost or Rightmost) return normalized;
+        throw new PlaywrightSemanticTargetException("Choose a supported visible-control position.");
+    }
+
+    private static string NormalizeConditionalAccessSetting(string value, IReadOnlySet<string> allowedSettings)
+    {
+        var normalized = NormalizeDisplayedConditionalAccessSetting(RequireText(value, "Conditional Access setting"));
+        if (!allowedSettings.Contains(normalized))
+            throw new PlaywrightSemanticTargetException("Choose a supported Conditional Access setting.");
+        return allowedSettings.Single(candidate =>
+            string.Equals(candidate, normalized, StringComparison.OrdinalIgnoreCase));
+    }
+
+    internal static Task<bool> IsAdmittedAsync(
+        IFrame frame,
+        IReadOnlySet<string> allowedHosts,
+        CancellationToken cancellationToken) => IsSearchableAsync(frame, allowedHosts, cancellationToken);
+
+    internal static async Task<ILocator> ResolveConditionalAccessViewAsync(
+        IPage page,
+        IReadOnlySet<string> allowedHosts,
+        string panel,
+        string view,
+        CancellationToken cancellationToken)
+    {
+        if (view is not ("Include" or "Exclude"))
+            throw new PlaywrightSemanticTargetException("Choose Include or Exclude.");
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ILocator? match = null;
+            foreach (var frame in page.Frames.ToArray())
+            {
+                if (!await IsSearchableAsync(frame, allowedHosts, cancellationToken)) continue;
+                var scopes = new[]
+                {
+                    frame.GetByRole(AriaRole.Region, new() { Name = panel, Exact = true }),
+                    frame.GetByRole(AriaRole.Dialog, new() { Name = panel, Exact = true }),
+                    frame.GetByRole(AriaRole.Form, new() { Name = panel, Exact = true }),
+                    frame.GetByRole(AriaRole.Group, new() { Name = panel, Exact = true })
+                };
+                foreach (var scopeCandidate in scopes)
+                {
+                    var scopeCount = await scopeCandidate.CountAsync().WaitAsync(cancellationToken);
+                    for (var scopeIndex = 0; scopeIndex < Math.Min(scopeCount, 20); scopeIndex++)
+                    {
+                        var scope = scopeCandidate.Nth(scopeIndex);
+                        if (!await scope.IsVisibleAsync().WaitAsync(cancellationToken)) continue;
+                        foreach (var role in new[] { AriaRole.Tab, AriaRole.Button, AriaRole.Link })
+                        {
+                            var target = scope.GetByRole(role, new() { Name = view, Exact = true });
+                            var visible = await UniqueVisibleAsync(target, cancellationToken);
+                            if (visible.Ambiguous || visible.Locator is not null && match is not null)
+                                throw new PlaywrightSemanticTargetException(
+                                    $"ARTY found more than one visible {Safe(view)} view inside {Safe(panel)}.");
+                            match ??= visible.Locator;
+                        }
+                    }
+                }
+            }
+            if (match is not null) return match;
+            await Task.Delay(150, cancellationToken);
+        }
+    }
+
+    private static string NormalizeDisplayedConditionalAccessSetting(string value)
+    {
+        var normalized = string.Join(" ", value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return normalized.Trim().TrimEnd('*').Trim();
+    }
+
+    private static async Task<bool> IsSearchableAsync(
+        IFrame frame,
+        IReadOnlySet<string> allowedHosts,
+        CancellationToken cancellationToken)
+    {
+        try { return await PlaywrightFrameScope.IsAdmittedAsync(frame, allowedHosts, cancellationToken); }
+        catch (PlaywrightException) { return false; }
+    }
+
+    private static async Task<(ILocator? Locator, bool Ambiguous)> TryResolveCoreAsync(
+        IFrame frame,
+        string target,
+        string? area,
+        bool field,
+        bool exactOnly,
+        CancellationToken cancellationToken)
+    {
+        var scope = frame.Locator("body");
+        if (area is not null)
+        {
+            var resolvedArea = await TryResolveAreaAsync(scope, area, cancellationToken);
+            if (resolvedArea.Ambiguous) return (null, true);
+            if (resolvedArea.Locator is null) return (null, false);
+            scope = resolvedArea.Locator;
+        }
+
+        var candidates = field ? FieldCandidates(scope, target) : TargetCandidates(scope, target, exactOnly);
+        foreach (var candidate in candidates)
+        {
+            var visible = await UniqueVisibleAsync(candidate, cancellationToken);
+            if (visible.Locator is not null) return visible;
+            if (visible.Ambiguous) return (null, true);
+        }
+        return (null, false);
+    }
+
+    private static async Task<(ILocator? Locator, bool Ambiguous)> TryResolveConditionalAccessSettingAsync(
+        IFrame frame,
+        string setting,
+        CancellationToken cancellationToken)
+    {
+        var labels = frame.Locator("label");
+        var labelCount = await labels.CountAsync().WaitAsync(cancellationToken);
+        ILocator? matchedControl = null;
+        for (var labelIndex = 0; labelIndex < Math.Min(labelCount, 100); labelIndex++)
+        {
+            var label = labels.Nth(labelIndex);
+            if (!await label.IsVisibleAsync().WaitAsync(cancellationToken)) continue;
+            var displayed = NormalizeDisplayedConditionalAccessSetting(
+                await label.InnerTextAsync().WaitAsync(cancellationToken));
+            if (!string.Equals(displayed, setting, StringComparison.OrdinalIgnoreCase)) continue;
+            var labelId = await label.GetAttributeAsync("id").WaitAsync(cancellationToken);
+            if (string.IsNullOrWhiteSpace(labelId)) continue;
+            var labelledBy = XPathLiteral($" {labelId.Trim()} ");
+            var candidates = frame.Locator(
+                $"xpath=//*[@aria-labelledby and contains(concat(' ', normalize-space(@aria-labelledby), ' '), {labelledBy})]");
+            var candidateCount = await candidates.CountAsync().WaitAsync(cancellationToken);
+            for (var candidateIndex = 0; candidateIndex < Math.Min(candidateCount, 50); candidateIndex++)
+            {
+                var candidate = candidates.Nth(candidateIndex);
+                if (!await candidate.IsVisibleAsync().WaitAsync(cancellationToken)) continue;
+                if (string.Equals(await candidate.GetAttributeAsync("aria-disabled").WaitAsync(cancellationToken),
+                        "true", StringComparison.OrdinalIgnoreCase)) continue;
+                var interactive = await candidate.EvaluateAsync<bool>(
+                    "element => { const role=(element.getAttribute('role')||'').toLowerCase(); const tag=element.tagName.toLowerCase(); const tab=element.getAttribute('tabindex'); return role==='button'||role==='link'||tag==='button'||tag==='a'||(tab!==null&&Number(tab)>=0); }")
+                    .WaitAsync(cancellationToken);
+                if (!interactive) continue;
+                if (matchedControl is not null) return (null, true);
+                matchedControl = candidate;
+            }
+        }
+        return (matchedControl, false);
+    }
+
+    private static async Task<ILocator> ResolveAreaInFrameAsync(IFrame frame, string area, CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var resolved = await TryResolveAreaAsync(frame.Locator("body"), area, cancellationToken);
+            if (resolved.Ambiguous) throw Ambiguous(area, null);
+            if (resolved.Locator is not null) return resolved.Locator;
+            await Task.Delay(150, cancellationToken);
+        }
+    }
+
+    private static async Task<(ILocator? Locator, bool Ambiguous)> TryResolveAreaAsync(
+        ILocator page,
+        string area,
+        CancellationToken cancellationToken)
     {
         var candidates = new[]
         {
@@ -73,15 +385,12 @@ internal static class PlaywrightSemanticLocator
         foreach (var candidate in candidates)
         {
             var visible = await UniqueVisibleAsync(candidate, cancellationToken);
-            if (visible.Locator is not null) return visible.Locator;
-            if (visible.Ambiguous) throw Ambiguous(area, null);
+            if (visible.Locator is not null || visible.Ambiguous) return visible;
         }
 
         var heading = await UniqueVisibleAsync(page.GetByText(area, new() { Exact = true }), cancellationToken);
-        if (heading.Ambiguous) throw Ambiguous(area, null);
-        if (heading.Locator is null)
-            throw new PlaywrightSemanticTargetException($"ARTY could not find a visible area named '{Safe(area)}'. Make sure that area is open before this step runs.");
-        return heading.Locator.Locator("xpath=ancestor-or-self::*[self::nav or self::section or self::main or @role='region' or @role='dialog' or @role='form'][1]");
+        if (heading.Ambiguous || heading.Locator is null) return heading;
+        return (heading.Locator.Locator("xpath=ancestor-or-self::*[self::nav or self::section or self::main or @role='region' or @role='dialog' or @role='form'][1]"), false);
     }
 
     private static IEnumerable<ILocator> FieldCandidates(ILocator scope, string name)
@@ -91,21 +400,61 @@ internal static class PlaywrightSemanticLocator
         yield return scope.GetByRole(AriaRole.Combobox, new() { Name = name, Exact = true });
         yield return scope.GetByRole(AriaRole.Searchbox, new() { Name = name, Exact = true });
         yield return scope.GetByRole(AriaRole.Spinbutton, new() { Name = name, Exact = true });
+        foreach (var candidate in StableApplicationNameCandidates(scope, name)) yield return candidate;
         yield return scope.GetByLabel(name, new() { Exact = false });
     }
 
     private static IEnumerable<ILocator> TargetCandidates(ILocator scope, string name, bool exactOnly)
     {
-        foreach (var role in new[]
+        foreach (var candidate in TargetCandidateGroup(scope, name, exactOnly, 0)) yield return candidate;
+        foreach (var candidate in TargetCandidateGroup(scope, name, exactOnly, 1)) yield return candidate;
+        foreach (var candidate in TargetCandidateGroup(scope, name, exactOnly, 2)) yield return candidate;
+        foreach (var candidate in TargetCandidateGroup(scope, name, exactOnly, 3)) yield return candidate;
+        if (!exactOnly)
+            foreach (var candidate in TargetCandidateGroup(scope, name, exactOnly, 4)) yield return candidate;
+    }
+
+    private static IEnumerable<ILocator> TargetCandidateGroup(
+        ILocator scope,
+        string name,
+        bool exactOnly,
+        int groupIndex)
+    {
+        if (groupIndex == 0)
         {
-            AriaRole.Button, AriaRole.Link, AriaRole.Menuitem, AriaRole.Tab,
-            AriaRole.Option, AriaRole.Checkbox, AriaRole.Radio, AriaRole.Heading,
-            AriaRole.Row, AriaRole.Treeitem
+            foreach (var role in new[]
+            {
+                AriaRole.Button, AriaRole.Link, AriaRole.Menuitem, AriaRole.Tab,
+                AriaRole.Option, AriaRole.Checkbox, AriaRole.Radio, AriaRole.Heading,
+                AriaRole.Row, AriaRole.Treeitem
+            })
+                yield return scope.GetByRole(role, new() { Name = name, Exact = true });
+        }
+        else if (groupIndex == 1)
+            yield return scope.GetByLabel(name, new() { Exact = true });
+        else if (groupIndex == 2)
+            yield return scope.GetByText(name, new() { Exact = true });
+        else if (groupIndex == 3)
+            foreach (var candidate in StableApplicationNameCandidates(scope, name)) yield return candidate;
+        else if (groupIndex == 4 && !exactOnly)
+            yield return scope.GetByText(name, new() { Exact = false });
+    }
+
+    private static IEnumerable<ILocator> StableApplicationNameCandidates(ILocator scope, string name)
+    {
+        var literal = XPathLiteral(name);
+        foreach (var attribute in new[]
+        {
+            "data-telemetryname", "data-automation-name", "data-automationname", "data-arty-name"
         })
-            yield return scope.GetByRole(role, new() { Name = name, Exact = true });
-        yield return scope.GetByLabel(name, new() { Exact = true });
-        yield return scope.GetByText(name, new() { Exact = true });
-        yield return scope.GetByText(name, new() { Exact = false });
+            yield return scope.Locator($"xpath=.//*[@{attribute}={literal}]");
+    }
+
+    private static string XPathLiteral(string value)
+    {
+        if (!value.Contains('\'')) return $"'{value}'";
+        if (!value.Contains('"')) return $"\"{value}\"";
+        return "concat(" + string.Join(", \"'\", ", value.Split('\'').Select(segment => $"'{segment}'")) + ")";
     }
 
     private static async Task<(ILocator? Locator, bool Ambiguous)> UniqueVisibleAsync(
@@ -125,7 +474,7 @@ internal static class PlaywrightSemanticLocator
     }
 
     private static PlaywrightSemanticTargetException Ambiguous(string target, string? area) =>
-        new($"ARTY found more than one visible item named '{Safe(target)}'{(string.IsNullOrWhiteSpace(area) ? string.Empty : $" in '{Safe(area)}'")}. Name the visible area that contains the intended item.");
+        new($"ARTY found more than one visible item named '{Safe(target)}'{(string.IsNullOrWhiteSpace(area) ? string.Empty : $" in '{Safe(area)}'")}. Name the visible area or choose how ARTY should select among repeated visible items.");
 
     private static string RequireText(string value, string name)
     {
@@ -136,4 +485,6 @@ internal static class PlaywrightSemanticLocator
 
     private static string Safe(string value) =>
         new(value.Trim().Where(character => !char.IsControl(character)).Take(120).ToArray());
+
+    private sealed record PositionedMatch(ILocator Locator, double X, double Y, double Width, double Height);
 }

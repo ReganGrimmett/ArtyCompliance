@@ -178,7 +178,7 @@ it('projects older browser steps into human-readable fields and normalizes only 
 
 it('asks for a plain-language review when an older selector cannot be inferred and never exposes it', async () => {
   const legacy = { ...capabilities.actions[0], actionType: 'browser.click', version: 1, label: 'Click', isPrimaryAuthoring: false }
-  const current = { ...legacy, version: 3, isPrimaryAuthoring: true,
+  const current = { ...legacy, version: 4, isPrimaryAuthoring: true,
     inputs: [{ name: 'target', valueType: 'string', required: true, maximumLength: 512, minimumInteger: null, maximumInteger: null,
       displayLabel: 'What should ARTY click?', helpText: 'Enter the words shown on screen.' }] }
   transport.get.mockResolvedValue({ data: { ...capabilities, actions: [legacy, current] } })
@@ -190,6 +190,73 @@ it('asks for a plain-language review when an older selector cannot be inferred a
   await expect.element(page.getByText('This step was created with an older automation format. Review the highlighted settings before editing it.')).toBeVisible()
   await expect.element(page.getByRole('textbox', { name: 'selector (required)', exact: true })).not.toBeInTheDocument()
   await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'What should ARTY click? (required)' }), 'Conditional Access'))
-  expect(graph().nodes[0]).toMatchObject({ actionType: 'browser.click', actionVersion: 3, target: 'Conditional Access' })
+  expect(graph().nodes[0]).toMatchObject({ actionType: 'browser.click', actionVersion: 4, target: 'Conditional Access' })
   expect(graph().nodes[0]).not.toHaveProperty('selector')
+})
+
+it('authors guided Conditional Access dependencies, clears stale values, and shows the configured path', async () => {
+  const guided = { ...capabilities.actions[0], actionType: 'browser.conditional-access.open-setting', version: 2, label: 'Conditional Access',
+    serviceTypePrefixes: [], inputs: [
+      { name: 'policyName', valueType: 'string', required: true, maximumLength: 200, minimumInteger: null, maximumInteger: null,
+        displayLabel: 'Policy name', helpText: 'Enter the policy name shown in Microsoft Entra. Example: Require MFA. ARTY opens that policy automatically.' },
+      { name: 'section', valueType: 'string', required: true, maximumLength: 32, minimumInteger: null, maximumInteger: null,
+        displayLabel: 'Section', helpText: "Choose the part of the policy you want to inspect. Example: Grant opens the policy's access requirements.",
+        options: ['Users', 'Target resources', 'Network', 'Conditions', 'Grant', 'Session'] },
+      { name: 'condition', valueType: 'string', required: false, maximumLength: 32, minimumInteger: null, maximumInteger: null,
+        displayLabel: 'Condition', helpText: "Choose the condition panel to inspect. Example: Device platforms opens the policy's device-platform settings.",
+        options: ['Device platforms', 'Locations', 'Client apps', 'Filter for devices', 'Authentication flows'] },
+      { name: 'view', valueType: 'string', required: false, maximumLength: 16, minimumInteger: null, maximumInteger: null,
+        displayLabel: 'View', helpText: 'Choose whether to display included or excluded assignments. This opens the corresponding tab; it does not change the policy.',
+        options: ['Include', 'Exclude'] },
+    ] }
+  transport.get.mockResolvedValue({ data: { ...capabilities, actions: [guided] } })
+  await render({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'sequence', children: [] }] })
+  await act(async () => userEvent.dragAndDrop(page.getByRole('button', { name: 'Conditional Access', exact: true }), page.getByRole('region', { name: 'Workflow canvas' })))
+  await expect.poll(() => graph().nodes.length).toBe(2)
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Edit Conditional Access', exact: true })))
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'Policy name (required)' }), 'Require MFA'))
+  await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Section (required)' })))
+  await act(async () => userEvent.click(page.getByRole('option', { name: 'Conditions' })))
+  await act(async () => userEvent.keyboard('{Escape}'))
+  await act(async () => new Promise<void>(resolve => window.setTimeout(resolve, 400)))
+  await expect.element(page.getByRole('combobox', { name: 'Condition' })).toBeVisible()
+  await expect.element(page.getByRole('combobox', { name: 'View' })).not.toBeInTheDocument()
+  await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Condition' })))
+  await act(async () => userEvent.click(page.getByRole('option', { name: 'Device platforms' })))
+  await act(async () => userEvent.keyboard('{Escape}'))
+  await act(async () => new Promise<void>(resolve => window.setTimeout(resolve, 400)))
+  await expect.element(page.getByRole('combobox', { name: 'View' })).toHaveTextContent('Include')
+  await act(async () => userEvent.click(page.getByRole('combobox', { name: 'View' })))
+  await act(async () => userEvent.click(page.getByRole('option', { name: 'Exclude' })))
+  await act(async () => userEvent.keyboard('{Escape}'))
+  await act(async () => new Promise<void>(resolve => window.setTimeout(resolve, 400)))
+  await expect.element(page.getByText('Require MFA → Conditions → Device platforms → Exclude', { exact: true })).toBeVisible()
+
+  await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Condition' })))
+  await act(async () => userEvent.click(page.getByRole('option', { name: 'Client apps' })))
+  await act(async () => userEvent.keyboard('{Escape}'))
+  await act(async () => new Promise<void>(resolve => window.setTimeout(resolve, 400)))
+  await expect.element(page.getByRole('combobox', { name: 'View' })).not.toBeInTheDocument()
+  const authored = graph().nodes.find(item => item.actionType === guided.actionType)!
+  expect(authored).toMatchObject({ policyName: 'Require MFA', section: 'Conditions', condition: 'Client apps' })
+  expect(authored).not.toHaveProperty('view')
+  await expect.element(page.getByRole('button', { name: 'Help for Policy name' })).toBeVisible()
+  expect(document.body.textContent).not.toContain('CSS selector')
+})
+
+it('authors and resets reusable Page Zoom without changing the Designer viewport', async () => {
+  const zoom = { ...capabilities.actions[0], actionType: 'browser.page-zoom', version: 1, label: 'Page Zoom', inputs: [
+    { name: 'zoomLevel', valueType: 'integer', required: true, maximumLength: null, minimumInteger: 25, maximumInteger: 200,
+      displayLabel: 'Zoom level (%)', helpText: 'Set browser page zoom from 25% to 200%.', defaultValue: '100' },
+  ] }
+  transport.get.mockResolvedValue({ data: { ...capabilities, actions: [zoom] } })
+  await render({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'sequence', children: [] }] })
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Page Zoom', exact: true })))
+  await expect.poll(() => graph().nodes.length).toBe(2)
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Edit Page Zoom', exact: true })))
+  await act(async () => userEvent.fill(page.getByRole('spinbutton', { name: 'Zoom level (%) (required)' }), '80'))
+  expect(graph().nodes.find(item => item.actionType === zoom.actionType)?.zoomLevel).toBe(80)
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Reset to 100%' })))
+  expect(graph().nodes.find(item => item.actionType === zoom.actionType)?.zoomLevel).toBe(100)
+  expect(window.visualViewport?.scale ?? 1).toBe(1)
 })

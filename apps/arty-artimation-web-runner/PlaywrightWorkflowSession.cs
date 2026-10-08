@@ -53,6 +53,8 @@ public sealed class PlaywrightWorkflowSession
     private PlaywrightDownloadCapture? _downloadCapture;
     private readonly HashSet<Guid> _downloadInvocations = new();
     private readonly SemaphoreSlim _actionGate = new(1, 1);
+    private ICDPSession? _zoomSession;
+    private int _pageZoomPercent = 100;
 
     public PlaywrightWorkflowSession(
         WebRunnerNetworkPolicy? networkPolicy = null, bool allowInteractiveAuthentication = false)
@@ -275,7 +277,10 @@ public sealed class PlaywrightWorkflowSession
                  !frameContract!.Inputs.Any(input => input.Name == "frameSelector")))
                 throw new WebRunnerValidationException("Frame targeting requires the governed version-two selector contract.");
             if (ArtimationWorkflowActionCatalog.TryGet(request.ActionType, request.ActionVersion, out var captureContract))
+            {
                 WebRunnerBoundedCaptureRules.ValidatePublication(captureContract!, scopedInputs.RootElement);
+                ArtimationSemanticBrowserRules.ValidateBoundInputs(captureContract!, scopedInputs.RootElement);
+            }
             if (request.ActionType == WebMicrosoftAuthenticationRules.ActionType)
             {
                 using var authInputs = JsonDocument.Parse(request.InputsJson);
@@ -325,6 +330,11 @@ public sealed class PlaywrightWorkflowSession
             {
                 using var screenshotInputs = JsonDocument.Parse(request.InputsJson);
                 var bytes = await PlaywrightEvidenceCapture.ScreenshotAsync(_page!, screenshotInputs.RootElement, timeout.Token, await PlaywrightFrameScope.ResolveAsync(_page!, screenshotInputs.RootElement, _allowedHosts!, timeout.Token));
+                if (_pageZoomPercent != 100)
+                {
+                    var restored = await PlaywrightPageZoom.ApplyAsync(_page!, _zoomSession, _pageZoomPercent, timeout.Token);
+                    _zoomSession = restored.Session;
+                }
                 if (bytes.Length == 0 || bytes.LongLength > WebRunnerDownloadRules.MaximumFileBytes)
                     return Failure(request, ArtimationNativeActionFailureCodes.ExecutionFailed, "Governed screenshot exceeded the capture limit.");
                 var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
@@ -662,7 +672,7 @@ public sealed class PlaywrightWorkflowSession
             case "browser.click":
                 if (semantic)
                 {
-                    await (await PlaywrightSemanticLocator.ResolveAsync(frame, Text(inputs, "target"), OptionalText(inputs, "area"), cancellationToken))
+                    await (await PlaywrightSemanticLocator.ResolveAsync(page, _allowedHosts!, Text(inputs, "target"), OptionalText(inputs, "area"), cancellationToken, selection: OptionalText(inputs, "selection")))
                         .ClickAsync().WaitAsync(cancellationToken);
                     return "{}";
                 }
@@ -672,14 +682,42 @@ public sealed class PlaywrightWorkflowSession
                             "selector"))
                     .ClickAsync()
                     .WaitAsync(
-                        cancellationToken);
+                    cancellationToken);
                 return "{}";
+
+            case "browser.conditional-access.open-setting":
+                if (actionVersion == ArtimationConditionalAccessNavigationRules.GuidedVersion)
+                {
+                    var intent = ArtimationConditionalAccessNavigationRules.Parse(inputs);
+                    var resolvedPath = await PlaywrightConditionalAccessNavigator.NavigateAsync(
+                        page, _allowedHosts!, intent, cancellationToken);
+                    return Canonical(new
+                    {
+                        policy = intent.PolicyName,
+                        requestedPath = intent.Summary,
+                        resolvedPath
+                    });
+                }
+                await (await PlaywrightSemanticLocator.ResolveConditionalAccessSettingAsync(
+                        page, _allowedHosts!, Text(inputs, "setting"), cancellationToken))
+                    .ClickAsync().WaitAsync(cancellationToken);
+                return "{}";
+
+            case "browser.page-zoom":
+            {
+                var requested = Integer(inputs, "zoomLevel");
+                var zoom = await PlaywrightPageZoom.ApplyAsync(page, _zoomSession, requested, cancellationToken);
+                _zoomSession = zoom.Session;
+                _pageZoomPercent = zoom.AppliedPercent;
+                var applied = zoom.AppliedPercent;
+                return Canonical(new { requestedPercent = requested, appliedPercent = applied });
+            }
 
             case "browser.fill":
                 if (semantic)
                 {
                     var field = await PlaywrightSemanticLocator.ResolveFieldAsync(
-                        frame, Text(inputs, "field"), OptionalText(inputs, "area"), cancellationToken);
+                        page, _allowedHosts!, Text(inputs, "field"), OptionalText(inputs, "area"), cancellationToken);
                     if (OptionalFlag(inputs, "replaceExisting", true))
                         await field.FillAsync(Text(inputs, "value")).WaitAsync(cancellationToken);
                     else
@@ -702,8 +740,19 @@ public sealed class PlaywrightWorkflowSession
                 return "{}";
 
             case "browser.assert-text" when semantic:
-                _ = await PlaywrightSemanticLocator.ResolveAsync(frame, Text(inputs, "text"), OptionalText(inputs, "area"), cancellationToken, OptionalFlag(inputs, "exact", false));
+                _ = await PlaywrightSemanticLocator.ResolveAsync(page, _allowedHosts!, Text(inputs, "text"), OptionalText(inputs, "area"), cancellationToken, OptionalFlag(inputs, "exact", false));
                 return "{}";
+            case "browser.assert-checked" when semantic:
+            {
+                var control = await PlaywrightSemanticLocator.ResolveFieldAsync(
+                    page, _allowedHosts!, Text(inputs, "control"), OptionalText(inputs, "area"), cancellationToken);
+                var expected = !string.Equals(OptionalText(inputs, "state"), "Not selected", StringComparison.Ordinal);
+                var actual = await control.IsCheckedAsync().WaitAsync(cancellationToken);
+                if (actual != expected)
+                    throw new PlaywrightSemanticTargetException(
+                        $"'{Text(inputs, "control")}' is {(actual ? "selected" : "not selected")}; ARTY expected it to be {(expected ? "selected" : "not selected")}.");
+                return "{}";
+            }
             case "browser.assert-text":
             case "browser.assert-checked":
                 await PlaywrightEvidenceCapture.AssertAsync(page, actionType, inputs, cancellationToken, frame);
@@ -765,7 +814,7 @@ public sealed class PlaywrightWorkflowSession
             case "browser.select-option":
                 if (semantic)
                 {
-                    await (await PlaywrightSemanticLocator.ResolveFieldAsync(frame, Text(inputs, "field"), OptionalText(inputs, "area"), cancellationToken))
+                    await (await PlaywrightSemanticLocator.ResolveFieldAsync(page, _allowedHosts!, Text(inputs, "field"), OptionalText(inputs, "area"), cancellationToken))
                         .SelectOptionAsync(new SelectOptionValue { Label = Text(inputs, "option") }).WaitAsync(cancellationToken);
                     return "{}";
                 }
@@ -784,7 +833,7 @@ public sealed class PlaywrightWorkflowSession
             case "browser.wait" when semantic:
             {
                 var target = await PlaywrightSemanticLocator.ResolveAsync(
-                    frame, Text(inputs, "target"), OptionalText(inputs, "area"), cancellationToken);
+                    page, _allowedHosts!, Text(inputs, "target"), OptionalText(inputs, "area"), cancellationToken);
                 if (string.Equals(OptionalText(inputs, "condition"), "Control becomes available", StringComparison.Ordinal))
                     while (!await target.IsEnabledAsync().WaitAsync(cancellationToken))
                         await Task.Delay(150, cancellationToken);
@@ -793,7 +842,7 @@ public sealed class PlaywrightWorkflowSession
 
             case "browser.find":
                 _ = await PlaywrightSemanticLocator.ResolveAsync(
-                    frame, Text(inputs, "target"), OptionalText(inputs, "area"), cancellationToken, IsExactMatch(inputs));
+                    page, _allowedHosts!, Text(inputs, "target"), OptionalText(inputs, "area"), cancellationToken, IsExactMatch(inputs));
                 return "{}";
 
             case "browser.screenshot":
@@ -831,6 +880,14 @@ public sealed class PlaywrightWorkflowSession
     private static string? OptionalText(JsonElement inputs, string name) =>
         inputs.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String &&
         !string.IsNullOrWhiteSpace(value.GetString()) ? value.GetString()!.Trim() : null;
+
+    private static int Integer(JsonElement inputs, string name)
+    {
+        if (!inputs.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.Number ||
+            !value.TryGetInt32(out var number))
+            throw new WebRunnerValidationException($"Browser action input '{name}' must be a whole number.");
+        return number;
+    }
 
     private static void ValidateAuthenticationInputs(int version, JsonElement inputs)
     {

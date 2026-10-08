@@ -19,6 +19,8 @@ export function friendlyStepLabel(value: string) {
     'browser.wait': 'Wait For',
     'browser.find': 'Find',
     'browser.assert-text': 'Verify',
+    'browser.conditional-access.open-setting': 'Conditional Access',
+    'browser.page-zoom': 'Page Zoom',
     'browser.screenshot': 'Screenshot',
     'script.powershell': 'Run Approved Script',
     condition: 'Decision',

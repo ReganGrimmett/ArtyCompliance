@@ -15,7 +15,7 @@ public sealed class PlaywrightLiveRecordingTests
         internal static async Task<Fixture> CreateAsync() {
             var playwright=await Microsoft.Playwright.Playwright.CreateAsync();var browser=await playwright.Chromium.LaunchAsync(new(){Headless=true});
             var context=await browser.NewContextAsync(new(){AcceptDownloads=false,ServiceWorkers=ServiceWorkerPolicy.Block,ViewportSize=new(){Width=800,Height=600}});
-            var page=await context.NewPageAsync();await page.RouteAsync("**/*",route=>route.FulfillAsync(new(){ContentType="text/html",Body="<label for='name'>Policy name</label><input id='name'><input id='password' type='password'><div data-arty-sensitive><input id='sensitive'></div><section aria-label='Conditional Access'><button id='click' onclick='this.dataset.clicked=\"yes\"'>Policies</button><label for='grant'>Grant control</label><select id='grant'><option>Block access</option><option>Require multifactor authentication</option></select><p>Require MFA</p></section>"}));
+            var page=await context.NewPageAsync();await page.RouteAsync("**/*",route=>route.FulfillAsync(new(){ContentType="text/html",Body="<label for='name'>Policy name</label><input id='name'><input id='password' type='password'><div data-arty-sensitive><input id='sensitive'></div><section aria-label='Conditional Access'><button id='click' onclick='this.dataset.clicked=\"yes\"'>Policies</button><label id='users-setting'>Users</label><span role='button' tabindex='0' aria-labelledby='users-setting current-users' onclick='this.dataset.opened=\"yes\"'>Current assignment wording</span><label for='grant'>Grant control</label><select id='grant'><option>Block access</option><option>Require multifactor authentication</option></select><p>Require MFA</p></section>"}));
             await page.GotoAsync("https://portal.example.test/");var owner=Guid.NewGuid();var now=DateTime.UtcNow;
             return new(){Playwright=playwright,Browser=browser,Page=page,Context=new(Guid.NewGuid(),Guid.NewGuid(),owner,owner,owner,Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),new('a',64),"portal","Commercial",["portal.example.test"],now,now.AddMinutes(15))};
         }
@@ -32,10 +32,20 @@ public sealed class PlaywrightLiveRecordingTests
         Assert.Equal("Require MFA",await f.Page.GetByLabel("Policy name").InputValueAsync());
         Assert.NotNull(await recorder.ExecuteRecordingAsync(Command("browser.click",new{target="Policies",area="Conditional Access"},sequence:2,version:3),default));
         Assert.Equal("yes",await f.Page.GetByRole(AriaRole.Button,new(){Name="Policies",Exact=true}).GetAttributeAsync("data-clicked"));
-        Assert.NotNull(await recorder.ExecuteRecordingAsync(Command("browser.select-option",new{field="Grant control",option="Require multifactor authentication",area="Conditional Access"},sequence:3,version:3),default));
+        Assert.NotNull(await recorder.ExecuteRecordingAsync(Command("browser.conditional-access.open-setting",new{setting="Users"},sequence:3),default));
+        Assert.Equal("yes",await f.Page.GetByText("Current assignment wording",new(){Exact=true}).GetAttributeAsync("data-opened"));
+        Assert.NotNull(await recorder.ExecuteRecordingAsync(Command("browser.select-option",new{field="Grant control",option="Require multifactor authentication",area="Conditional Access"},sequence:4,version:3),default));
         Assert.Equal("Require multifactor authentication",await f.Page.GetByLabel("Grant control").InputValueAsync());
-        Assert.NotNull(await recorder.ExecuteRecordingAsync(Command("browser.find",new{target="Require MFA",area="Conditional Access"},sequence:4),default));
+        Assert.NotNull(await recorder.ExecuteRecordingAsync(Command("browser.find",new{target="Require MFA",area="Conditional Access"},sequence:5),default));
         Assert.DoesNotContain("selector",fill.Action.InputsJson,StringComparison.OrdinalIgnoreCase);
+    }
+    [Fact]
+    public async Task Page_Zoom_recording_applies_custom_percentage_and_reset() {
+        await using var f=await Fixture.CreateAsync();await using var recorder=new PlaywrightLiveRecordingSession(f.Context,f.Page,new(new Dns()));
+        Assert.NotNull(await recorder.ExecuteRecordingAsync(Command("browser.page-zoom",new{zoomLevel=80},version:1),default));
+        Assert.Equal(1000,await f.Page.EvaluateAsync<int>("() => window.innerWidth"));
+        Assert.NotNull(await recorder.ExecuteRecordingAsync(Command("browser.page-zoom",new{zoomLevel=100},sequence:2,version:1),default));
+        Assert.Equal(800,await f.Page.EvaluateAsync<int>("() => window.innerWidth"));
     }
     [Fact]
     public async Task Real_manual_browser_fills_named_variable_and_returns_masked_PNG_without_replaying_action() {
