@@ -1,7 +1,7 @@
 # Step 241M release validation
 
 Status: IN PROGRESS. Step 241 is not complete and production release is not approved.
-Branch: feature/tenant-foundation. Latest pushed validation checkpoint: `d4053af5c6d8933d195a95df4b86a9d8ed669e5a`; latest production-source checkpoint: `d52716e52b5f0ed3cb5a6068271f7ab78b999f8d`.
+Branch: feature/tenant-foundation. Latest pushed production-source checkpoint: `a1da807` (guided Conditional Access capture and reusable Page Zoom). The consolidated local release gate remains the clean `d4053af5c6d8933d195a95df4b86a9d8ed669e5a` checkpoint and must be regenerated after the remaining deployed gates pass.
 
 ## Local gate evidence
 
@@ -65,3 +65,16 @@ The deployment runbook and native runner host documentation retain authentic Ent
 Required external evidence includes an authorized nonproduction Actor/Target/Assessment matrix; enrolled runner and accessible workload certificate; actual API/cloud identity and storage profiles; unrestricted-network deployment verification; hosted/BYOS destinations; supported sovereign-cloud fixtures; live Entra Users CSV collection; matching metadata/object backup and restore; deployment dependency/SBOM scan; and pinned browser/runtime evidence. Use secure references and never place credential values in this report, roadmap state or the live dashboard.
 
 Step 241M remains incomplete until the comprehensive local and deployed gates pass. Do not begin Step 242.
+
+## Current deployment-configuration reconciliation — 8 October 2026
+
+The repository contains the production control-plane client, hosted/BYOS storage binding, Defender result verifier, backup/recovery receipt contract, sovereign-cloud validation and the permission-aware GUI deployment flow. No additional placeholder configuration or user-selectable infrastructure field is required in product code. The current environment remains deliberately on the validated development-host profile.
+
+The remaining production acceptance requires operator-owned values and deployed resources rather than inferred source defaults:
+
+- `Arty:ArtimationInfrastructure:DeploymentProfile=ProductionControlPlane` with `Production.Enabled`, the approved HTTPS control-plane endpoint, managed-identity scope and optional user-assigned identity, cloud environment, region, immutable release version/hash and fixed ARTY API origin.
+- For hosted storage, the approved remote adapter endpoint and protected credential reference, exact Blob object-host boundary and Target root, plus an immutable backup-policy reference. BYOS may instead retain its exact approved registration and must provide equivalent object/scanner authority or remain fail closed.
+- `Artifacts:MalwareScanning:DefenderForStorage` with the exact Log Analytics workspace, Azure storage resource, Blob container, allowed Blob hosts, result endpoint and optional managed-identity client identifier. Defender must be enabled on that storage account and its result-delivery/IAM path must exist before the API profile is enabled.
+- An authorized second development workspace for the same acceptance identity to perform the authentic Organization A/B routing test.
+
+The API startup validators reject incomplete production profiles, and the Runners GUI reports blocked readiness until these inputs are present. Values, credentials and identifiers must come from the approved nonproduction deployment; none are invented or written to source control. While interactive Microsoft access is deferred, all local and runner-fleet checks may continue, but authentic deployment, clean/EICAR, backup/restore and second-workspace results remain unclaimed.

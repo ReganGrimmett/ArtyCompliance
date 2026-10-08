@@ -87,6 +87,20 @@ Current blocker: approved nonproduction production-control-plane/storage infrast
 
 The local J/K/L Artimation Chromium gate is established across 29/29 files and 209/209 checks at e1a82bb, including semantic Designer paths, responsive read-only behavior, stale-context protections and multiline bounded-evidence anchors. The later Runs/Run Detail source split passed 61/61 directly affected checks and the final production build. Exact next unfinished objective: provision or configure the approved external nonproduction profiles listed below, then complete authenticated deployed acceptance.
 
+## Latest Step 241M Guided Conditional Access Capture Batch — 8 October 2026
+
+Step 241M — guided Conditional Access policy navigation, reusable Page Zoom and human-readable selection verification — VALIDATED AND PUSHED. Functional commit: `a1da807`, verified pushed to `origin/feature/tenant-foundation`. Step 241M remains open.
+
+The normal Browser palette now provides one Conditional Access action that stores the policy name, section and applicable condition/view as business intent. The Web Runner opens the Conditional Access policy inventory from the current approved Microsoft portal origin, locates the exact policy, opens its policy editor, follows the requested section and Include/Exclude view, and explains missing or ambiguous targets without exposing selectors. The route is derived at runtime from the admitted portal origin; Recipes do not store a mutable Microsoft deep link. Existing immutable action versions remain executable.
+
+Page Zoom is reusable across browser automations from 25% through 200%, with a plain-language 100% reset. Verify selection confirms labeled checkboxes, switches and selection controls. Click authoring can require a unique target or choose a visible screen position when the same wording occurs more than once. Recorder, publication, Designer round-trip and runtime validation cover the new contracts.
+
+Validation: focused Application checks passed 95/95; directly affected Web Runner semantic/recording checks passed 47/47; focused portal unit checks passed 3/3; Designer browser checks passed 11/11; targeted lint and the production portal build passed. The exact approved-origin policy-inventory route regression passed 1/1 after the live failure identified the missing direct route. The reviewed release was then applied to both idle Browser runner slots, and ARTY configuration verification confirmed both authenticated heartbeats with no unexpected failure. No entity model or migration changed.
+
+The live Require MFA Recipe remains a draft because the final Microsoft execution requires an interactive user session. No live evidence result is claimed while the user is away. The full Step 241 configuration audit found the remaining gaps are external production-profile values/resources already represented by fail-closed contracts: approved control-plane endpoint and managed identity, immutable release location/hash, hosted Blob or approved BYOS adapter, Defender/Log Analytics delivery, backup policy, and a second authorized workspace. No safe repository default can substitute for them.
+
+Exact next objective: when the user is available, run the repaired Require MFA draft, inspect the full-window screenshot, then publish and activate its independent immutable version if acceptance passes. Separately configure the approved nonproduction production profile and second workspace, then run hosted Defender/BYOS, recovery and Organization A/B deployed acceptance. Regenerate the final release inventory after the last tracked change, close Step 241M and Step 241, and do not begin Step 242.
+
 ## Latest Step 241M Artifact-Owned Automation Authoring and Test Run Repair — 8 October 2026
 
 Step 241M — independent Artifact Recipe ownership, explicit Builder baseline copy, direct Test Run and activation defaults, and reusable screenshot semantics — VALIDATED AND PUSHED. Functional commit: 02096e213cbc871cf02351b5f90026215de446ed, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
