@@ -169,7 +169,9 @@ public sealed partial class ArtimationInfrastructureDeploymentTests
         var command=Assert.Single(f.ProductionControlPlane.Deployments);Assert.NotNull(command.Storage);Assert.Equal("default",command.Storage.BindingKey);Assert.True(command.EvidenceStorage);
         var binding=await f.Db.OrganizationStorageBindings.SingleAsync();Assert.Equal(ArtifactStorageProviderKinds.RemoteAdapter,binding.ProviderKind);Assert.Equal(OrganizationStorageBindingKinds.Hosted,binding.BindingKind);Assert.Equal("secretref:arty:production-storage-adapter",binding.CredentialReference);Assert.Equal($"organizations/{f.Target:N}",binding.RootPrefix);
         Assert.Contains(await f.Db.OrganizationStorageBindingEvents.ToArrayAsync(),item=>item.EventType=="HostedProductionProviderInstalled"&&item.Reason!.Contains("DefenderReady=True"));
-        Assert.Equal("Active",(await f.Service.TestAsync(f.Target,deployed.DeploymentId,default)).State);Assert.Single(f.ProductionControlPlane.Verifications);
+        Assert.Equal("Active",(await f.Service.TestAsync(f.Target,deployed.DeploymentId,default)).State);var firstVerification=Assert.Single(f.ProductionControlPlane.Verifications);Assert.NotNull(firstVerification.VerificationChallenge);
+        Assert.Contains(await f.Db.SecurityAuditEvents.ToArrayAsync(),item=>item.EventType=="artimation.infrastructure.configuration_verified"&&item.Reason!.Contains("RecoveryReceiptSha256="));
+        Assert.Equal("Active",(await f.Service.TestAsync(f.Target,deployed.DeploymentId,default)).State);Assert.Equal(2,f.ProductionControlPlane.Verifications.Count);Assert.NotEqual(firstVerification.VerificationChallenge,f.ProductionControlPlane.Verifications[1].VerificationChallenge);
         f.InfrastructureOptions.Production.EvidenceStorage.BackupPolicyReference="policyref:changed-backup";var changed=await Assert.ThrowsAsync<ArtimationRunnerWorkloadException>(()=>f.Service.TestAsync(f.Target,deployed.DeploymentId,default));Assert.Equal("artimation.deployment.production_profile_changed",changed.Code);
     }
     [Fact]
@@ -212,7 +214,32 @@ public sealed partial class ArtimationInfrastructureDeploymentTests
         var command=new ArtimationProductionInfrastructureCommand(Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),"Commercial","approved-region",false,false,0,0,true,"1.2.3",new string('a',64),"https://api.example/",storage);
         var handler=new CallbackHandler(request=>{var hash=Assert.Single(request.Headers.GetValues("X-Arty-Request-Sha256"));return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=JsonContent.Create(new ArtimationProductionInfrastructureResult(command.TargetOrganizationId,command.DeploymentId,"Initializing",hash,new string('b',64),true,true,false,new string('c',64),true,true,true))});});
         var adapter=new ArtimationProductionInfrastructureControlPlane(Options.Create(options),new SingleClientFactory(handler),new StaticTokenProvider());var error=await Assert.ThrowsAsync<ArtimationRunnerWorkloadException>(()=>adapter.DeployAsync(command,default));Assert.Equal("artimation.deployment.production_receipt_invalid",error.Code);
-    }    [Fact]
+    }
+    [Fact]
+    public async Task Production_control_plane_requires_challenge_bound_storage_recovery_receipt()
+    {
+        var production=ProductionOptions("Commercial");production.EvidenceStorage=EvidenceOptions();var options=new ArtimationInfrastructureOptions{DeploymentProfile="ProductionControlPlane",Production=production};
+        var storage=StorageCommand();var command=new ArtimationProductionInfrastructureCommand(Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),"Commercial","approved-region",false,false,0,0,true,"1.2.3",new string('a',64),"https://api.example/",storage,new string('d',64));
+        var handler=new CallbackHandler(request=>{var hash=Assert.Single(request.Headers.GetValues("X-Arty-Request-Sha256"));return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=JsonContent.Create(new ArtimationProductionInfrastructureResult(command.TargetOrganizationId,command.DeploymentId,"Active",hash,new string('b',64),true,true,true,ArtimationProductionInfrastructureControlPlane.StorageSha256(storage),true,true,true))});});
+        var adapter=new ArtimationProductionInfrastructureControlPlane(Options.Create(options),new SingleClientFactory(handler),new StaticTokenProvider());var error=await Assert.ThrowsAsync<ArtimationRunnerWorkloadException>(()=>adapter.VerifyAsync(command,default));Assert.Equal("artimation.deployment.production_receipt_invalid",error.Code);
+    }
+    [Fact]
+    public async Task Production_control_plane_accepts_fresh_recovery_and_audit_reconstruction_receipt()
+    {
+        var production=ProductionOptions("Commercial");production.EvidenceStorage=EvidenceOptions();var options=new ArtimationInfrastructureOptions{DeploymentProfile="ProductionControlPlane",Production=production};
+        var storage=StorageCommand();var command=new ArtimationProductionInfrastructureCommand(Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),"Commercial","approved-region",false,false,0,0,true,"1.2.3",new string('a',64),"https://api.example/",storage,new string('d',64));var recovery=Recovery(command);
+        var handler=new CallbackHandler(request=>{var hash=Assert.Single(request.Headers.GetValues("X-Arty-Request-Sha256"));return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=JsonContent.Create(new ArtimationProductionInfrastructureResult(command.TargetOrganizationId,command.DeploymentId,"Active",hash,new string('b',64),true,true,true,ArtimationProductionInfrastructureControlPlane.StorageSha256(storage),true,true,true,recovery))});});
+        var adapter=new ArtimationProductionInfrastructureControlPlane(Options.Create(options),new SingleClientFactory(handler),new StaticTokenProvider());var result=await adapter.VerifyAsync(command,default);Assert.Equal(recovery.RecoveryDrillId,result.Recovery!.RecoveryDrillId);
+    }
+    [Fact]
+    public async Task Production_control_plane_rejects_verification_challenge_on_deploy_request()
+    {
+        var options=new ArtimationInfrastructureOptions{DeploymentProfile="ProductionControlPlane",Production=ProductionOptions("Commercial")};
+        var command=new ArtimationProductionInfrastructureCommand(Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),"Commercial","approved-region",true,false,2,0,false,"1.2.3",new string('a',64),"https://api.example/",null,new string('d',64));
+        var handler=new CallbackHandler(_=>throw new InvalidOperationException("Invalid deployment request reached the HTTP adapter."));var adapter=new ArtimationProductionInfrastructureControlPlane(Options.Create(options),new SingleClientFactory(handler),new StaticTokenProvider());
+        var error=await Assert.ThrowsAsync<ArtimationRunnerWorkloadException>(()=>adapter.DeployAsync(command,default));Assert.Equal("artimation.deployment.production_request_invalid",error.Code);
+    }
+    [Fact]
     public async Task Production_profile_rechecks_authority_after_control_plane_and_fails_closed()
     {
         await using var f=new Fixture();var directory=Guid.NewGuid();ConfigureProduction(f,"Commercial");
@@ -239,7 +266,10 @@ public sealed partial class ArtimationInfrastructureDeploymentTests
     {
         fixture.InfrastructureOptions.Production.EvidenceStorage=EvidenceOptions();fixture.DefenderOptions.Enabled=true;fixture.DefenderOptions.WorkspaceId=Guid.NewGuid().ToString("D");fixture.DefenderOptions.StorageResourceId="/subscriptions/test/resourceGroups/arty/providers/Microsoft.Storage/storageAccounts/arty";fixture.DefenderOptions.BlobContainerUri="https://storage.example/evidence";fixture.DefenderOptions.AllowedBlobHosts=["storage.example"];
     }
-    private static ArtimationProductionEvidenceStorageOptions EvidenceOptions()=>new(){Enabled=true,HostedAdapterBaseUri="https://adapter.example/",HostedAdapterCredentialReference="secretref:arty:production-storage-adapter",HostedAllowedObjectHosts=["storage.example"],HostedRootPrefix="organizations",BackupPolicyReference="policyref:immutable-backup"};    [Theory]
+    private static ArtimationProductionEvidenceStorageOptions EvidenceOptions()=>new(){Enabled=true,HostedAdapterBaseUri="https://adapter.example/",HostedAdapterCredentialReference="secretref:arty:production-storage-adapter",HostedAllowedObjectHosts=["storage.example"],HostedRootPrefix="organizations",BackupPolicyReference="policyref:immutable-backup"};
+    private static ArtimationProductionStorageCommand StorageCommand()=>new(Guid.NewGuid(),Guid.NewGuid(),1,"default",OrganizationStorageBindingKinds.Hosted,ArtifactStorageProviderKinds.RemoteAdapter,"https://adapter.example/","secretref:arty:production-storage-adapter",new[]{"storage.example"},"organizations/target",Guid.NewGuid().ToString("D"),"/subscriptions/test/resourceGroups/arty/providers/Microsoft.Storage/storageAccounts/arty","https://storage.example/evidence","https://api.loganalytics.azure.com/","policyref:immutable-backup");
+    private static ArtimationProductionRecoveryReceipt Recovery(ArtimationProductionInfrastructureCommand command)=>new(Guid.NewGuid(),command.VerificationChallenge!,command.Storage!.BackupPolicyReference,command.Storage.DataAuthorityInstanceId,command.Storage.DataAuthorityEpoch,new string('1',64),new string('2',64),new string('3',64),new string('4',64),3,2,4,true,true,DateTimeOffset.UtcNow);
+    [Theory]
     [InlineData("unstarted",true)][InlineData("missing",false)][InlineData("empty",false)][InlineData("changed",false)]
     [InlineData("heartbeat",false)][InlineData("lease",false)][InlineData("selectors",false)]
     public void Deployment_can_repair_only_its_unchanged_never_started_registration(string state,bool expected)
@@ -288,7 +318,8 @@ public sealed partial class ArtimationInfrastructureDeploymentTests
         {
             var bytes=JsonSerializer.SerializeToUtf8Bytes(command,new JsonSerializerOptions(JsonSerializerDefaults.Web));var hash=Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
             var storageHash=command.Storage is null?null:ArtimationProductionInfrastructureControlPlane.StorageSha256(command.Storage);
-            return new(command.TargetOrganizationId,command.DeploymentId,state,hash,new string('e',64),true,true,verified,storageHash,command.Storage is not null,command.Storage is not null,command.Storage is not null);
+            var recovery=verified&&command.Storage is not null?Recovery(command):null;
+            return new(command.TargetOrganizationId,command.DeploymentId,state,hash,new string('e',64),true,true,verified,storageHash,command.Storage is not null,command.Storage is not null,command.Storage is not null,recovery);
         }
     }    private sealed class CurrentSecurity:ICurrentSecurityContext
     {public ActiveSecurityContext? Current{get;set;}public Task<ActiveSecurityContext?> GetCurrentAsync(CancellationToken ct=default)=>Task.FromResult(Current);}

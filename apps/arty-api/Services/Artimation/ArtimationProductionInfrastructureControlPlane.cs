@@ -123,6 +123,23 @@ public sealed record ArtimationProductionStorageCommand(
     string LogAnalyticsEndpoint,
     string BackupPolicyReference);
 
+public sealed record ArtimationProductionRecoveryReceipt(
+    Guid RecoveryDrillId,
+    string VerificationChallenge,
+    string BackupPolicyReference,
+    Guid DataAuthorityInstanceId,
+    long DataAuthorityEpoch,
+    string MetadataSnapshotSha256,
+    string ObjectManifestSha256,
+    string RestoredObjectSha256,
+    string AuditReconstructionSha256,
+    long MetadataRecordCount,
+    long ObjectCount,
+    long AuditEventCount,
+    bool HistoricalVersionAccessVerified,
+    bool TargetIsolationVerified,
+    DateTimeOffset CompletedAtUtc);
+
 public sealed record ArtimationProductionInfrastructureCommand(
     Guid TargetOrganizationId,
     Guid DeploymentId,
@@ -137,7 +154,8 @@ public sealed record ArtimationProductionInfrastructureCommand(
     string ReleaseVersion,
     string ReleaseSha256,
     string ApiBaseUri,
-    ArtimationProductionStorageCommand? Storage = null);
+    ArtimationProductionStorageCommand? Storage = null,
+    string? VerificationChallenge = null);
 
 public sealed record ArtimationProductionInfrastructureResult(
     Guid TargetOrganizationId,
@@ -151,7 +169,8 @@ public sealed record ArtimationProductionInfrastructureResult(
     string? StorageBindingSha256 = null,
     bool StorageReady = false,
     bool DefenderResultDeliveryReady = false,
-    bool BackupPolicyReady = false);
+    bool BackupPolicyReady = false,
+    ArtimationProductionRecoveryReceipt? Recovery = null);
 
 public interface IArtimationProductionInfrastructureControlPlane
 {
@@ -199,6 +218,9 @@ public sealed class ArtimationProductionInfrastructureControlPlane(
     internal static string StorageSha256(ArtimationProductionStorageCommand command) =>
         Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(command, Json)));
 
+    internal static string RecoverySha256(ArtimationProductionRecoveryReceipt receipt) =>
+        Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(receipt, Json)));
+
     private async Task<ArtimationProductionInfrastructureResult> SendAsync(
         string relativePath,
         ArtimationProductionInfrastructureCommand command,
@@ -213,7 +235,8 @@ public sealed class ArtimationProductionInfrastructureControlPlane(
             command.Browser != (command.BrowserRunnerInstances >= 2) ||
             command.PowerShell != (command.PowerShellRunnerInstances >= 1) ||
             command.EvidenceStorage != (command.Storage is not null) ||
-            command.Storage is not null && !ValidStorage(command.Storage))
+            command.Storage is not null && !ValidStorage(command.Storage) ||
+            (verification ? !ValidSha256(command.VerificationChallenge) : command.VerificationChallenge is not null))
         {
             throw new ArtimationRunnerWorkloadException(409, "artimation.deployment.production_request_invalid", "The production deployment request does not match the approved ARTY host profile.");
         }
@@ -255,11 +278,14 @@ public sealed class ArtimationProductionInfrastructureControlPlane(
             var storageReceiptValid = command.Storage is null
                 ? result.StorageBindingSha256 is null && !result.StorageReady && !result.DefenderResultDeliveryReady && !result.BackupPolicyReady
                 : result.StorageBindingSha256 == storageHash && result.StorageReady && result.DefenderResultDeliveryReady && result.BackupPolicyReady;
+            var recoveryReceiptValid = verification && command.Storage is not null
+                ? ValidRecovery(result.Recovery, command.Storage, command.VerificationChallenge!)
+                : result.Recovery is null;
             if (result.TargetOrganizationId != command.TargetOrganizationId || result.DeploymentId != command.DeploymentId ||
                 result.RequestSha256 != requestSha256 || string.IsNullOrEmpty(result.ReceiptSha256) || result.ReceiptSha256.Length != 64 ||
                 result.ReceiptSha256 != result.ReceiptSha256.ToLowerInvariant() || result.ReceiptSha256.Any(value => !char.IsAsciiHexDigit(value)) ||
                 !allowedState || !result.WarmStandbyReady || !result.AuthenticatedSessionTeardownRequired ||
-                result.ConfigurationVerified != verification || !storageReceiptValid)
+                result.ConfigurationVerified != verification || !storageReceiptValid || !recoveryReceiptValid)
             {
                 throw Unavailable("production_receipt_invalid");
             }
@@ -311,6 +337,22 @@ public sealed class ArtimationProductionInfrastructureControlPlane(
         try { return Step182DeploymentRules.RequireBindingKey(value) == value; }
         catch (ArgumentException) { return false; }
     }
+
+    private static bool ValidRecovery(ArtimationProductionRecoveryReceipt? value, ArtimationProductionStorageCommand storage, string challenge)
+    {
+        if (value is null || value.RecoveryDrillId == Guid.Empty || value.VerificationChallenge != challenge ||
+            value.BackupPolicyReference != storage.BackupPolicyReference || value.DataAuthorityInstanceId != storage.DataAuthorityInstanceId ||
+            value.DataAuthorityEpoch != storage.DataAuthorityEpoch || !ValidSha256(value.MetadataSnapshotSha256) ||
+            !ValidSha256(value.ObjectManifestSha256) || !ValidSha256(value.RestoredObjectSha256) ||
+            !ValidSha256(value.AuditReconstructionSha256) || value.MetadataRecordCount <= 0 || value.ObjectCount <= 0 ||
+            value.AuditEventCount <= 0 || !value.HistoricalVersionAccessVerified || !value.TargetIsolationVerified)
+            return false;
+        var now = DateTimeOffset.UtcNow;
+        return value.CompletedAtUtc >= now.AddMinutes(-15) && value.CompletedAtUtc <= now.AddMinutes(5);
+    }
+
+    private static bool ValidSha256(string? value) => value is { Length: 64 } &&
+        value == value.ToLowerInvariant() && value.All(char.IsAsciiHexDigit);
 
 
     private static async Task<ArtimationProductionInfrastructureResult> ReadReceiptAsync(HttpContent content, CancellationToken cancellationToken)

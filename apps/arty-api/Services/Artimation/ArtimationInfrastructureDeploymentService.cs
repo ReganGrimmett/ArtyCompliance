@@ -214,7 +214,7 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
             if (request.Status == (int)TenantDeploymentStatus.Requested) await TransitionAsync(db, request, TenantDeploymentStatus.Validating, current, ct);
             await RequireAsync(target, intent, true, ct);
             if (request.Status == (int)TenantDeploymentStatus.Validating) await TransitionAsync(db, request, TenantDeploymentStatus.Provisioning, current, ct);
-            var command = await ProductionCommandAsync(target, request.Id, intent, storageCommand, ct);
+            var command = await ProductionCommandAsync(target, request.Id, intent, storageCommand, null, ct);
             var result = await productionControlPlane.DeployAsync(command, ct);
             await RequireAsync(target, intent, true, ct);
             if (intent.EvidenceStorage) await BindProductionStorageAsync(target, command.Storage!, result, current, db, ct);
@@ -237,7 +237,8 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
         }
     }
 
-    private async Task<ArtimationProductionInfrastructureCommand> ProductionCommandAsync(Guid target, Guid deploymentId, ArtimationInfrastructureIntent intent, ArtimationProductionStorageCommand? storageCommand, CancellationToken ct)
+    private async Task<ArtimationProductionInfrastructureCommand> ProductionCommandAsync(Guid target, Guid deploymentId, ArtimationInfrastructureIntent intent,
+        ArtimationProductionStorageCommand? storageCommand, string? verificationChallenge, CancellationToken ct)
     {
         var providers = await control.OrganizationIdentityProviders.AsNoTracking()
             .Where(value => value.OrganizationId == target && value.IsEnabled && value.ProviderType == IdentityProviderType.MicrosoftEntra)
@@ -249,7 +250,7 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
         return new(target, deploymentId, directoryTenantId, Options.Production.CloudEnvironment, Options.Production.Region,
             intent.Browser, intent.PowerShell, intent.Browser ? Options.BrowserRunnerInstances : 0,
             intent.PowerShell ? Options.PowerShellRunnerInstances : 0, intent.EvidenceStorage,
-            Options.Production.ReleaseVersion, Options.Production.ReleaseSha256, Options.Production.ApiBaseUri, storageCommand);
+            Options.Production.ReleaseVersion, Options.Production.ReleaseSha256, Options.Production.ApiBaseUri, storageCommand, verificationChallenge);
     }
 
     private string ProductionDeploymentKey(Guid target, ArtimationInfrastructureIntent intent, ArtimationProductionStorageCommand? storageCommand)
@@ -659,14 +660,17 @@ public sealed partial class ArtimationInfrastructureDeploymentService(ArtyDbCont
         await RequireAsync(target, intent, true, ct);
         var storageCommand = intent.EvidenceStorage ? await ProductionStorageCommandAsync(target, ct) : null;
         if (request.DeploymentKey != ProductionDeploymentKey(target, intent, storageCommand)) throw Failure(409, "production_profile_changed");
-        var result = await productionControlPlane.VerifyAsync(await ProductionCommandAsync(target, request.Id, intent, storageCommand, ct), ct);
+        var challenge = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
+        var result = await productionControlPlane.VerifyAsync(await ProductionCommandAsync(target, request.Id, intent, storageCommand, challenge, ct), ct);
         await RequireAsync(target, intent, true, ct);
         if (request.Status == (int)TenantDeploymentStatus.Initializing) await TransitionAsync(db, request, TenantDeploymentStatus.Active, current, ct);
         control.SecurityAuditEvents.Add(new()
         {
             EventType = "artimation.infrastructure.configuration_verified", Outcome = "Succeeded", UserId = current.UserId.ToString(),
             TargetOrganizationId = target, ActorOrganizationId = current.ActorOrganizationId, AccessPath = current.AccessPath.ToString(),
-            Permission = ArtyPermissions.Deployment.Manage, Reason = $"DeploymentId={id:D};RequestSha256={result.RequestSha256};ReceiptSha256={result.ReceiptSha256};ProductionControlPlane=True"
+            Permission = ArtyPermissions.Deployment.Manage,
+            Reason = $"DeploymentId={id:D};RequestSha256={result.RequestSha256};ReceiptSha256={result.ReceiptSha256};ProductionControlPlane=True" +
+                (result.Recovery is null ? string.Empty : $";RecoveryReceiptSha256={ArtimationProductionInfrastructureControlPlane.RecoverySha256(result.Recovery)}")
         });
         await control.SaveChangesAsync(ct);
         return Map(request);
