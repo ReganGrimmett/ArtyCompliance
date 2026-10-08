@@ -42,7 +42,7 @@ public sealed class
 
     [Fact]
     public async Task
-        PendingEvidence_IsDeniedWhenQaRequired()
+        PendingEvidence_IsDownloadableWhileQaReviewIsRequired()
     {
         await using var db =
             CreateDb();
@@ -67,13 +67,9 @@ public sealed class
                 setup.Version.Id,
                 DateTime.UtcNow);
 
-        Assert.False(
+        Assert.True(
             decision.Allowed);
 
-        Assert.Equal(
-            ArtifactEvidenceDecisionCodes
-                .QaApprovalRequired,
-            decision.Code);
     }
 
     [Fact]

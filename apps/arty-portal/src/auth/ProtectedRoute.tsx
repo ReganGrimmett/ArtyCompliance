@@ -9,6 +9,7 @@ import {
 import type { ReactNode } from 'react'
 
 import { useArtySession } from './ArtySessionContext'
+import { loginPathFor } from './loginReturnPath'
 
 export default function ProtectedRoute({
   children,
@@ -39,7 +40,9 @@ export default function ProtectedRoute({
   if (!context) {
     return (
       <Navigate
-        to="/login"
+        to={loginPathFor(
+          `${location.pathname}${location.search}${location.hash}`,
+        )}
         replace
         state={{
           from:

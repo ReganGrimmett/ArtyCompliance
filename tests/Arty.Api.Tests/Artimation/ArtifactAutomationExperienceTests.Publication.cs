@@ -40,6 +40,33 @@ public sealed partial class ArtifactAutomationExperienceTests
         var origin = Assert.Single(await db.Set<ArtifactArtimationOrigin>().ToArrayAsync());
         Assert.Equal(artifact.Id, origin.ArtifactId); Assert.Equal(target, origin.TargetOrganizationId); Assert.Equal(first.ArtifactDefinitionId, origin.ArtifactDefinitionId);
     }
+    [Fact]
+    public async Task Republishing_same_recipe_refreshes_changed_objective_mapping_snapshot_and_then_replays()
+    {
+        await using var db = Db(); var target = Guid.NewGuid(); var current = PublicationContext(target);
+        var artifact = Artifact(target); artifact.ArtifactType = "evidence"; db.Add(artifact); await db.SaveChangesAsync();
+        await ArtifactAutomationPublicationFixture.MapObjectiveAsync(db, artifact);
+        var recipe = await ArtifactAutomationPublicationFixture.PublishRecipeAsync(db, target, current.UserId);
+        var service = new ArtifactAutomationExperienceTenantService(db);
+        var checkpoint = await service.SaveAsync(target, artifact.Id, artifact.ConcurrencyToken, null, new(recipe.ArtimationDefinitionId, 3), current);
+        var first = await service.PublishBindingAsync(target, artifact.Id, artifact.ConcurrencyToken,
+            checkpoint.ConcurrencyToken!.Value, recipe.ArtimationVersionId, current);
+
+        await ArtifactAutomationPublicationFixture.MapObjectiveAsync(db, artifact);
+        var refreshed = await service.PublishBindingAsync(target, artifact.Id, first.ArtifactConcurrencyToken,
+            first.Checkpoint.ConcurrencyToken!.Value, recipe.ArtimationVersionId, current);
+
+        Assert.Equal(first.ArtifactDefinitionId, refreshed.ArtifactDefinitionId);
+        Assert.NotEqual(first.ArtifactDefinitionVersionId, refreshed.ArtifactDefinitionVersionId);
+        Assert.Equal(2, await db.ArtifactDefinitionVersions.CountAsync());
+        var currentVersion = await db.ArtifactDefinitionVersions.AsNoTracking().Include(x => x.FrameworkMappings)
+            .SingleAsync(x => x.Id == refreshed.ArtifactDefinitionVersionId);
+        Assert.Equal(2, currentVersion.FrameworkMappings.Count);
+        Assert.Equal(refreshed, await service.PublishBindingAsync(target, artifact.Id, refreshed.ArtifactConcurrencyToken,
+            refreshed.Checkpoint.ConcurrencyToken!.Value, recipe.ArtimationVersionId, current));
+        Assert.Equal(2, await db.ArtimationAuditEvents.CountAsync(x => x.EventType == "artimation.artifact_binding.published"));
+    }
+
     [Theory]
     [InlineData("publish")][InlineData("manage")][InlineData("definition-publish")][InlineData("actor")][InlineData("target")][InlineData("assessment")]
     public async Task Publication_requires_all_existing_authority_before_mutation(string cause)

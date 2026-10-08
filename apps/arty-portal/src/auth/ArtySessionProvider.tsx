@@ -680,7 +680,7 @@ export function ArtySessionProvider({
         ...loginRequest,
 
         redirectStartPage:
-          `${window.location.origin}/login`,
+          window.location.href,
       })
     } catch (caught) {
       setError(

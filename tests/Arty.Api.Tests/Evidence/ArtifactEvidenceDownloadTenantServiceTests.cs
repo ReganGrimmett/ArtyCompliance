@@ -162,7 +162,140 @@ public sealed class
 
     [Fact]
     public async Task
-        DeniedEvidence_DoesNotInvokeStorage()
+        OrganizationArtifactCollectedForAssessment_AuthorizesFromExactScanScope()
+    {
+        await using var db =
+            CreateDb();
+
+        var setup =
+            await SeedAsync(
+                db,
+                ArtifactLifecycleStates.Approved);
+
+        var legacy =
+            new Assessment
+            {
+                Name =
+                    "Legacy Artifact anchor"
+            };
+
+        db.Assessments.Add(
+            legacy);
+
+        setup.Artifact.AssessmentId =
+            legacy.Id;
+
+        await db.SaveChangesAsync();
+
+        var storage =
+            new FakeStorage(
+                setup.NowUtc);
+
+        var result =
+            await new ArtifactEvidenceDownloadTenantService(
+                    db,
+                    storage)
+                .AuthorizeAsync(
+                    new AuthorizeArtifactEvidenceDownloadCommand(
+                        setup.OrganizationId,
+                        setup.Assessment.Id,
+                        setup.Artifact.Id,
+                        setup.Version.Id,
+                        RequireExternalVisibility: false,
+                        setup.NowUtc,
+                        DirectActor(
+                            setup.OrganizationId)));
+
+        Assert.Equal(
+            setup.Version.FileName,
+            result.FileName);
+
+        Assert.Equal(
+            1,
+            storage.DownloadInvocationCount);
+    }
+
+    [Fact]
+    public async Task
+        CanonicalArtifactOwnedByAnotherTarget_DoesNotGrantDownload()
+    {
+        await using var db = CreateDb();
+        var setup = await SeedAsync(db, ArtifactLifecycleStates.Approved);
+        setup.Artifact.OwnerOrganizationId = Guid.NewGuid();
+        await db.SaveChangesAsync();
+
+        var storage = new FakeStorage(setup.NowUtc);
+        await Assert.ThrowsAsync<ArtifactEvidenceGovernanceValidationException>(() =>
+            new ArtifactEvidenceDownloadTenantService(db, storage).AuthorizeAsync(
+                new AuthorizeArtifactEvidenceDownloadCommand(setup.OrganizationId, setup.Assessment.Id,
+                    setup.Artifact.Id, setup.Version.Id, RequireExternalVisibility: false, setup.NowUtc,
+                    DirectActor(setup.OrganizationId))));
+        Assert.Equal(0, storage.DownloadInvocationCount);
+    }
+    [Fact]
+    public async Task
+        OrganizationArtifactScanForAnotherAssessment_DoesNotGrantDownload()
+    {
+        await using var db =
+            CreateDb();
+
+        var setup =
+            await SeedAsync(
+                db,
+                ArtifactLifecycleStates.Approved);
+
+        var legacy =
+            new Assessment
+            {
+                Name =
+                    "Legacy Artifact anchor"
+            };
+
+        var unrelated =
+            new Assessment
+            {
+                Name =
+                    "Unrelated Assessment"
+            };
+
+        db.Assessments.AddRange(
+            legacy,
+            unrelated);
+
+        setup.Artifact.AssessmentId =
+            legacy.Id;
+
+        await db.SaveChangesAsync();
+
+        var storage =
+            new FakeStorage(
+                setup.NowUtc);
+
+        await Assert.ThrowsAsync<
+            ArtifactEvidenceGovernanceValidationException>(
+                () =>
+                    new ArtifactEvidenceDownloadTenantService(
+                            db,
+                            storage)
+                        .AuthorizeAsync(
+                            new AuthorizeArtifactEvidenceDownloadCommand(
+                                setup.OrganizationId,
+                                unrelated.Id,
+                                setup.Artifact.Id,
+                                setup.Version.Id,
+                                RequireExternalVisibility: false,
+                                setup.NowUtc,
+                                DirectActor(
+                                    setup.OrganizationId))));
+
+        Assert.Equal(
+            0,
+            storage.DownloadInvocationCount);
+    }
+
+    [Fact]
+    public async Task
+        ReleasedEvidence_AuthorizesDirectDownloadWhileQaReviewIsPending()
     {
         await using var db =
             CreateDb();
@@ -176,40 +309,25 @@ public sealed class
             new FakeStorage(
                 setup.NowUtc);
 
-        var service =
-            new ArtifactEvidenceDownloadTenantService(
-                db,
-                storage);
+        var result =
+            await new ArtifactEvidenceDownloadTenantService(
+                    db,
+                    storage)
+                .AuthorizeAsync(
+                    new AuthorizeArtifactEvidenceDownloadCommand(
+                        setup.OrganizationId,
+                        setup.Assessment.Id,
+                        setup.Artifact.Id,
+                        setup.Version.Id,
+                        RequireExternalVisibility: false,
+                        setup.NowUtc,
+                        DirectActor(setup.OrganizationId)));
 
-        await Assert.ThrowsAsync<
-            ArtifactEvidenceDownloadDeniedException>(
-                () =>
-                    service.AuthorizeAsync(
-                        new
-                            AuthorizeArtifactEvidenceDownloadCommand(
-                                setup.OrganizationId,
-                                setup.Assessment.Id,
-                                setup.Artifact.Id,
-                                setup.Version.Id,
-                                RequireExternalVisibility:
-                                    false,
-                                setup.NowUtc,
-                                DirectActor(
-                                    setup.OrganizationId))));
-
-        Assert.Equal(
-            0,
-            storage.DownloadInvocationCount);
-
-        Assert.Empty(
-            await db
-                .Set<
-                    ArtifactEvidenceGovernanceAuditEvent>()
-                .Where(
-                    x =>
-                        x.EventType ==
-                        ArtifactEvidenceGovernanceEventTypes
-                            .DownloadAuthorized)
+        Assert.Equal(storage.DownloadUri, result.DownloadUri);
+        Assert.Equal(1, storage.DownloadInvocationCount);
+        Assert.Single(
+            await db.Set<ArtifactEvidenceGovernanceAuditEvent>()
+                .Where(x => x.EventType == ArtifactEvidenceGovernanceEventTypes.DownloadAuthorized)
                 .ToListAsync());
     }
 

@@ -288,6 +288,7 @@ public sealed class
             targetOrganizationId);
 
         await LoadVersionScopeAsync(
+            targetOrganizationId,
             assessmentId,
             artifactId,
             artifactVersionId,
@@ -361,6 +362,7 @@ public sealed class
 
         var versionScope =
             await LoadVersionScopeAsync(
+                command.TargetOrganizationId,
                 command.AssessmentId,
                 command.ArtifactId,
                 command.ArtifactVersionId,
@@ -583,12 +585,6 @@ public sealed class
         ValidateTargetOrganization(
             targetOrganizationId);
 
-        var qa =
-            await ResolveQaPolicyAsync(
-                targetOrganizationId,
-                assessmentId,
-                cancellationToken);
-
         var snapshot =
             await LoadAccessSnapshotAsync(
                 targetOrganizationId,
@@ -596,10 +592,13 @@ public sealed class
                 artifactId,
                 artifactVersionId,
                 cancellationToken);
-return ArtifactEvidenceAccessRules
+
+        // QA review records and flags evidence, but does not withhold released evidence
+        // from an authorized internal View, Open, or Download action.
+        return ArtifactEvidenceAccessRules
             .EvaluateDownload(
                 snapshot,
-                qa.RequireQaApproval,
+                requireQaApproval: false,
                 nowUtc);
     }
 
@@ -710,17 +709,15 @@ return ArtifactEvidenceAccessRules
                 artifactVersionId,
                 cancellationToken);
 
-                var storageState =
+        var storageState =
             await _db.ArtifactVersions
                 .AsNoTracking()
-                .Where(
-                    x =>
-                        x.Id ==
-                            artifactVersionId &&
-                        x.ArtifactId ==
-                            artifactId &&
-                        x.Artifact.AssessmentId ==
-                            assessmentId)
+                .InExactEvidenceScope(
+                    _db,
+                    targetOrganizationId,
+                    assessmentId,
+                    artifactId,
+                    artifactVersionId)
                 .Select(
                     x => x.StorageState)
                 .SingleOrDefaultAsync(
@@ -885,14 +882,12 @@ var hasReuseReferences =
         var evidence =
             await _db.ArtifactVersions
                 .AsNoTracking()
-                .Where(
-                    x =>
-                        x.Id ==
-                            artifactVersionId &&
-                        x.ArtifactId ==
-                            artifactId &&
-                        x.Artifact.AssessmentId ==
-                            assessmentId)
+                .InExactEvidenceScope(
+                    _db,
+                    targetOrganizationId,
+                    assessmentId,
+                    artifactId,
+                    artifactVersionId)
                 .Select(
                     x =>
                         new ArtifactEvidenceAccessScope(
@@ -1080,6 +1075,7 @@ var hasReuseReferences =
     }
     private async Task<ArtifactVersionScope>
         LoadVersionScopeAsync(
+            Guid targetOrganizationId,
             Guid assessmentId,
             Guid artifactId,
             Guid artifactVersionId,
@@ -1099,14 +1095,12 @@ var hasReuseReferences =
         var scope =
             await _db.ArtifactVersions
                 .AsNoTracking()
-                .Where(
-                    x =>
-                        x.Id ==
-                            artifactVersionId &&
-                        x.ArtifactId ==
-                            artifactId &&
-                        x.Artifact.AssessmentId ==
-                            assessmentId)
+                .InExactEvidenceScope(
+                    _db,
+                    targetOrganizationId,
+                    assessmentId,
+                    artifactId,
+                    artifactVersionId)
                 .Select(
                     x =>
                         new ArtifactVersionScope(

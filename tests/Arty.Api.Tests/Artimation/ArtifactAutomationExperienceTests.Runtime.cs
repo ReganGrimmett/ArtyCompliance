@@ -67,6 +67,18 @@ public sealed partial class ArtifactAutomationExperienceTests
         Assert.Equal("artimation.artifact_origin.invalid", error.Code);
     }
     [Fact]
+    public async Task Organization_origin_legacy_assessment_anchor_does_not_exclude_another_assessment_scope()
+    {
+        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var root = OriginRoot(artifact);
+        var legacy = new Assessment { Name = "Legacy anchor" }; var selected = new Assessment { Name = "Selected scope" };
+        artifact.AssessmentId = legacy.Id;
+        db.AddRange(legacy, selected, artifact, root, Origin(artifact, root)); await db.SaveChangesAsync();
+
+        Assert.Equal(artifact.Id, await ArtifactArtimationOriginAuthority.RequireAsync(db, target, root.Id, selected.Id, default));
+        Assert.Equal(legacy.Id, artifact.AssessmentId);
+    }
+
+    [Fact]
     public async Task Missing_origin_retains_legacy_assessment_authority_and_never_claims_artifact_run_history()
     {
         await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var root = OriginRoot(artifact);

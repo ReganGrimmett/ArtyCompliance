@@ -21,7 +21,8 @@ function errorMessage(caught:unknown){
 }
 function evidenceStatus(evidence:AssessmentCollectionEvidence|null){
  if(!evidence)return {label:'Not collected for this Assessment',color:'default' as const}
- if(evidence.storageState==='Released')return {label:'Collected · Available',color:'success' as const}
+ if(evidence.storageState==='Released'&&evidence.downloadAvailable)return {label:'Collected · Available',color:'success' as const}
+ if(evidence.storageState==='Released')return {label:'Collected · Review required',color:'warning' as const}
  if(evidence.storageState==='Quarantined')return {label:'Collected · Security review',color:'warning' as const}
  return {label:`Collected · ${evidence.storageState}`,color:'default' as const}
 }
@@ -54,7 +55,7 @@ function Inventory({ organizationId, assessmentId, associatedIds, onAssociated }
  })
  const refreshAfterCollection=()=>{read.reload();void onAssociated()}
  const download=async(item:OrganizationArtifactLibraryItem,evidence:AssessmentCollectionEvidence)=>{
-  if(!canDownload || evidence.storageState!=='Released' || downloading)return
+  if(!canDownload || !evidence.downloadAvailable || downloading)return
   setDownloading(item.artifactId);setDownloadError(null);setDownloadNotice(null)
   try{const authorization=await authorizeEvidenceDownload(organizationId,assessmentId,item.artifactId,evidence.artifactVersionId);await executeAuthorizedDownload(authorization.downloadUri,authorization.expiresAtUtc,authorization.requiredHeaders,authorization.fileName);setDownloadNotice(`${item.name} download started.`)}
   catch(caught){if(caught instanceof DOMException && caught.name==='AbortError')setDownloadNotice('Download canceled.');else setDownloadError(errorMessage(caught))}
@@ -81,14 +82,14 @@ function Inventory({ organizationId, assessmentId, associatedIds, onAssociated }
      <TableCell>{item.artifactType}<Typography variant="body2" color="text.secondary">{item.collectionMethod}</Typography></TableCell>
      <TableCell>{item.objectiveMappingCount ?? 0}</TableCell>
      <TableCell><Chip size="small" variant="outlined" label={associatedIds.includes(item.artifactId) ? 'Associated' : 'Not associated'}/></TableCell>
-     <TableCell><Chip size="small" color={status.color} variant={evidence?'filled':'outlined'} label={status.label}/>{evidence&&<Typography variant="body2" color="text.secondary">Version {evidence.versionNumber} · {evidence.fileName}</Typography>}</TableCell>
+     <TableCell><Chip size="small" color={status.color} variant={evidence?'filled':'outlined'} label={status.label}/>{evidence&&<><Typography variant="body2" color="text.secondary">Version {evidence.versionNumber} · {evidence.fileName}</Typography>{evidence.downloadUnavailableReason&&<Typography variant="body2" color="warning.main">{evidence.downloadUnavailableReason}</Typography>}</>}</TableCell>
      <TableCell>{evidence?new Date(evidence.collectedAtUtc).toLocaleString():'—'}</TableCell>
      <TableCell><Stack direction="row" useFlexGap sx={{flexWrap:'wrap',gap:.5}}>
       {item.collectionMethod === 'Automatic' && <AssessmentArtimationCollectAction assessmentId={assessmentId} organizationId={organizationId} artifactId={item.artifactId} onSettled={refreshAfterCollection}/>}
       {canLink && !associatedIds.includes(item.artifactId) && <Button onClick={()=>setSelected(item)} disabled={mutation.busy} aria-label={`Associate ${item.name}`}>Associate</Button>}
       {route&&<Button component={Link} to={route}>View evidence</Button>}
       {route&&<Button component={Link} to={route} target="_blank" rel="noopener noreferrer">Open new tab</Button>}
-      {evidence&&canDownload&&<Button disabled={evidence.storageState!=='Released'||Boolean(downloading)} onClick={()=>void download(item,evidence)}>{downloading===item.artifactId?'Preparing download':'Download'}</Button>}
+      {evidence&&canDownload&&<Button disabled={!evidence.downloadAvailable||Boolean(downloading)} title={evidence.downloadUnavailableReason??undefined} onClick={()=>void download(item,evidence)}>{downloading===item.artifactId?'Preparing download':evidence.downloadAvailable?'Download':'Download unavailable'}</Button>}
       {session.context!.permissions.includes(P.artimationAutomationView) && <Button component={Link} to={`/artifacts/${encodeURIComponent(item.artifactId)}?tab=automation`}>Automation</Button>}
      </Stack></TableCell>
     </TableRow>})}</TableBody>

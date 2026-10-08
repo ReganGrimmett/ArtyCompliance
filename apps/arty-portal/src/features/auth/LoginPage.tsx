@@ -24,6 +24,7 @@ import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
 import {
   Navigate,
+  useLocation,
 } from 'react-router-dom'
 
 import { useArtyTheme } from '../../app/ThemeModeContext'
@@ -34,12 +35,15 @@ import {
 import {
   workspaceKey,
 } from '../../auth/workspacePreferences'
+import { readLoginReturnPath } from '../../auth/loginReturnPath'
 
 import {
   workspaceAccessLabel,
   workspaceAccessSource,
 } from '../../auth/workspacePresentation'
 export default function LoginPage() {
+  const location = useLocation()
+
   const {
     context,
     workspaces,
@@ -158,7 +162,11 @@ export default function LoginPage() {
   if (context) {
     return (
       <Navigate
-        to="/dashboard"
+        to={
+          readLoginReturnPath(
+            location.search,
+          ) ?? '/dashboard'
+        }
         replace
       />
     )

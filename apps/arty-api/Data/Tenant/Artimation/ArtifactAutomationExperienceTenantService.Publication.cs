@@ -39,15 +39,24 @@ public sealed partial class ArtifactAutomationExperienceTenantService
             .SingleOrDefaultAsync(x => x.ArtifactDefinitionId == root.Id, ct);
         if (root is not null && (origin is null || origin.ArtifactId != id || origin.TargetOrganizationId != target))
             throw new ArtimationPolicyException("artimation.artifact_origin.invalid", "The existing canonical Definition has no matching immutable Artifact origin.");
-        if (root is not null && artifact.ArtifactDefinitionId == root.Id && config.ArtimationDefinitionId == recipe.ArtimationDefinitionId &&
-            config.ArtimationVersionId == recipe.Id && await db.ArtifactDefinitionVersions.AsNoTracking().AnyAsync(x => x.Id == artifact.ArtifactDefinitionVersionId &&
-                x.ArtifactDefinitionId == root.Id && x.ArtimationDefinitionId == recipe.ArtimationDefinitionId && x.ArtimationVersionId == recipe.Id, ct))
-            return Receipt(artifact, config, checkpoint, recipe.Id);
-        if (artifact.ConcurrencyToken != artifactToken || config.ConcurrencyToken != expectedToken) throw Conflict();
         var mappings = await db.OrganizationArtifactObjectiveMappings.AsNoTracking().Where(x => x.ArtifactId == id && x.TargetOrganizationId == target)
             .OrderBy(x => x.FrameworkVersionId).ThenBy(x => x.LogicalNodeId).Select(x => new ArtifactDefinitionFrameworkMappingInput(
                 x.FrameworkId, x.FrameworkVersionId, x.LogicalNodeId, ArtifactDefinitionMappingScopes.Node)).ToArrayAsync(ct);
         if (mappings.Length == 0) throw new ArtimationPolicyException("artimation.artifact_binding.mapping_required", "Map the Artifact to an authorized framework objective before publishing its automation.");
+        if (root is not null && artifact.ArtifactDefinitionId == root.Id && artifact.ArtifactDefinitionVersionId.HasValue &&
+            config.ArtimationDefinitionId == recipe.ArtimationDefinitionId && config.ArtimationVersionId == recipe.Id &&
+            await db.ArtifactDefinitionVersions.AsNoTracking().AnyAsync(x => x.Id == artifact.ArtifactDefinitionVersionId &&
+                x.ArtifactDefinitionId == root.Id && x.ArtimationDefinitionId == recipe.ArtimationDefinitionId && x.ArtimationVersionId == recipe.Id, ct))
+        {
+            var publishedMappings = await db.Set<ArtifactDefinitionFrameworkMapping>().AsNoTracking()
+                .Where(x => x.ArtifactDefinitionVersionId == artifact.ArtifactDefinitionVersionId.Value)
+                .Select(x => new { x.FrameworkId, x.FrameworkVersionId, x.LogicalNodeId, x.MappingScope }).ToArrayAsync(ct);
+            if (publishedMappings.Length == mappings.Length && publishedMappings.All(published => mappings.Any(current =>
+                current.FrameworkId == published.FrameworkId && current.FrameworkVersionId == published.FrameworkVersionId &&
+                current.LogicalNodeId == published.LogicalNodeId && current.MappingScope == published.MappingScope)))
+                return Receipt(artifact, config, checkpoint, recipe.Id);
+        }
+        if (artifact.ConcurrencyToken != artifactToken || config.ConcurrencyToken != expectedToken) throw Conflict();
         // Preserve the existing canonical Definition's evidence, relationship and applicability contract.
         if (artifact.ArtifactDefinitionId.HasValue != artifact.ArtifactDefinitionVersionId.HasValue) throw Invalid();
         ArtifactDefinitionDraft? previous = null;

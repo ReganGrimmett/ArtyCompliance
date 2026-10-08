@@ -141,8 +141,7 @@ public sealed partial class ArtimationEvidenceMaterializationTenantService
     internal static bool IsArtifactScopeValid(Artifact artifact, bool isPrimary, Guid? bindingOrigin, Guid? materializationAssessment)
     {
         if (isPrimary && bindingOrigin.HasValue)
-            return artifact.Id == bindingOrigin && (!materializationAssessment.HasValue ||
-                !artifact.AssessmentId.HasValue || artifact.AssessmentId == materializationAssessment);
+            return artifact.Id == bindingOrigin;
         return artifact.AssessmentId == materializationAssessment;
     }
 }

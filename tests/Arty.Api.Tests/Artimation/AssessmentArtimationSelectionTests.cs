@@ -206,7 +206,11 @@ public sealed class AssessmentArtimationSelectionTests
             EvidenceObservedAtUtc = DateTime.UtcNow };
         var artifact = await f.Db.Artifacts.SingleAsync(x => x.Id == s.Artifact.Id);
         artifact.CurrentVersionId = organizationVersion.Id;
-        f.Db.AddRange(assessmentVersion, organizationVersion, new AssessmentArtifactAssociation {
+        s.Assessment.RequireArtifactQaApproval = true;
+        f.Db.AddRange(assessmentVersion, organizationVersion, new ArtifactMalwareScan {
+            OrganizationId = f.Target, AssessmentId = s.Assessment.Id, ArtifactId = s.Artifact.Id, ArtifactVersionId = assessmentVersion.Id,
+            AttemptNumber = 1, Status = ArtifactMalwareScanStates.Pending, ReleaseGateRequired = false
+        }, new AssessmentArtifactAssociation {
             AssessmentId = s.Assessment.Id, ArtifactId = s.Artifact.Id, ArtifactVersionId = assessmentVersion.Id,
             ArtifactOwnerOrganizationId = f.Target, ArtifactNameSnapshot = artifact.Name, LinkedByUserId = f.Current.UserId });
         await f.Db.SaveChangesAsync(); f.Db.ChangeTracker.Clear();
@@ -215,9 +219,11 @@ public sealed class AssessmentArtimationSelectionTests
         var choice = Assert.Single((await resolver.ReadAsync(f.Target, s.Assessment.Id, f.Current)).Items);
         Assert.NotNull(choice.LatestEvidence); Assert.Equal(assessmentVersion.Id, choice.LatestEvidence.ArtifactVersionId);
         Assert.Equal(2, choice.LatestEvidence.VersionNumber); Assert.Equal("assessment-evidence.json", choice.LatestEvidence.FileName);
+        Assert.True(choice.LatestEvidence.DownloadAvailable); Assert.Null(choice.LatestEvidence.DownloadUnavailableReason);
         var viewer = f.Current with { Permissions = new HashSet<string> { ArtyPermissions.Artifact.View, ArtyPermissions.Assessment.View } };
         var readOnly = Assert.Single((await resolver.ReadEvidenceStatusesAsync(f.Target, s.Assessment.Id, viewer)).Items);
         Assert.Equal(s.Artifact.Id, readOnly.ArtifactId); Assert.Equal(assessmentVersion.Id, readOnly.LatestEvidence?.ArtifactVersionId);
+        Assert.True(readOnly.LatestEvidence?.DownloadAvailable);
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => resolver.ReadEvidenceStatusesAsync(f.Target, s.Assessment.Id,
             viewer with { Permissions = new HashSet<string> { ArtyPermissions.Artifact.View } }));
     }

@@ -61,12 +61,14 @@ it('accepts validated matching Assessment choices and exact Assessment evidence'
           storageState: 'Released',
           fileName: 'evidence.json',
           collectedAtUtc: '2026-10-07T12:00:00Z',
+          downloadAvailable: true,
+          downloadUnavailableReason: null,
         },
       },
     },
   })
   const result = await readArtifactCollection('target', 'artifact', signal)
-  expect(result.item.latestEvidence).toMatchObject({ artifactVersionId: 'version-one', storageState: 'Released' })
+  expect(result.item.latestEvidence).toMatchObject({ artifactVersionId: 'version-one', storageState: 'Released', downloadAvailable: true })
   expect(result.assessments).toEqual(readiness.assessments)
 })
 

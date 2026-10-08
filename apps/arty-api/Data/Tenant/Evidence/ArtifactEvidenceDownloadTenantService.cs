@@ -102,14 +102,13 @@ public sealed class ArtifactEvidenceDownloadTenantService
         var targetVersion =
             await _db.ArtifactVersions
                 .AsNoTracking()
+                .InExactEvidenceScope(
+                    _db,
+                    command.TargetOrganizationId,
+                    command.AssessmentId,
+                    command.ArtifactId,
+                    command.ArtifactVersionId)
                 .SingleOrDefaultAsync(
-                    x =>
-                        x.Id ==
-                            command.ArtifactVersionId &&
-                        x.ArtifactId ==
-                            command.ArtifactId &&
-                        x.Artifact.AssessmentId ==
-                            command.AssessmentId,
                     cancellationToken)
             ??
             throw new ArtifactEvidenceDownloadAuthorizationException(
@@ -319,15 +318,13 @@ public sealed class ArtifactEvidenceDownloadTenantService
         var sourceVersion =
             await _db.ArtifactVersions
                 .AsNoTracking()
+                .InExactEvidenceScope(
+                    _db,
+                    command.TargetOrganizationId,
+                    lineage.SourceAssessmentId,
+                    lineage.SourceArtifactId,
+                    lineage.SourceArtifactVersionId)
                 .SingleOrDefaultAsync(
-                    x =>
-                        x.Id ==
-                            lineage
-                                .SourceArtifactVersionId &&
-                        x.ArtifactId ==
-                            lineage.SourceArtifactId &&
-                        x.Artifact.AssessmentId ==
-                            lineage.SourceAssessmentId,
                     cancellationToken);
 
         if (
