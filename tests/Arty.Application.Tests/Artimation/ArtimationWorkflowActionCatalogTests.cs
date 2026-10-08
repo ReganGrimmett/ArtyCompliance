@@ -57,7 +57,7 @@ public sealed class ArtimationWorkflowActionCatalogTests
     public void Catalog_has_expected_canonical_cardinality()
     {
         Assert.Equal(
-            64,
+            65,
             ArtimationWorkflowActionCatalog.All.Count);
     }
 
@@ -68,9 +68,12 @@ public sealed class ArtimationWorkflowActionCatalogTests
             .Where(action => action.Category == ArtimationWorkflowActionCategories.Browser && action.IsPrimaryAuthoring)
             .ToArray();
 
+        Assert.Contains(primary, action => action.ActionType == "browser.authenticate-microsoft" && action.Version == 2 &&
+            action.Inputs.Any(input => input.Name == "destination" && input.DisplayLabel == "Microsoft URL"));
         Assert.Contains(primary, action => action.ActionType == "browser.click" && action.Version == 3 &&
             action.Inputs.Any(input => input.Name == "target" && input.DisplayLabel == "What should ARTY click?"));
         Assert.Contains(primary, action => action.ActionType == "browser.screenshot" && action.Version == 4 &&
+            !action.Inputs.Single(input => input.Name == "capture").Required &&
             action.Inputs.Single(input => input.Name == "captureMode").Options!.SequenceEqual(["Visible page", "Full Microsoft window", "Named area"]));
         Assert.DoesNotContain(primary.SelectMany(action => action.Inputs), input =>
             input.Name is "selector" or "frameSelector" or "contextSelectors" or "xpath" or "locator");

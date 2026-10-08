@@ -162,9 +162,8 @@ public sealed class PlaywrightWorkflowSession
                 WebMicrosoftAuthenticationRules.Require(authentication, request);
                 if (request.ActionType == WebMicrosoftAuthenticationRules.ActionType)
                 {
-                    using var declared=JsonDocument.Parse(request.InputsJson);
-                    if(declared.RootElement.ValueKind!=JsonValueKind.Object || declared.RootElement.EnumerateObject().Any())
-                        throw new WebRunnerValidationException("Human authentication has no workflow-supplied identity or credential inputs.");
+                    using var declared = JsonDocument.Parse(request.InputsJson);
+                    ValidateAuthenticationInputs(request.ActionVersion, declared.RootElement);
                 }
                 if(_executionId.HasValue && _authenticationFingerprint is null)throw new WebRunnerValidationException("An existing noninteractive session cannot gain Microsoft authentication authority.");
                 if (_authenticationFingerprint is not null && _authenticationFingerprint != authentication.BindingFingerprint ||
@@ -264,11 +263,11 @@ public sealed class PlaywrightWorkflowSession
                 WebRunnerBoundedCaptureRules.ValidatePublication(captureContract!, scopedInputs.RootElement);
             if (request.ActionType == WebMicrosoftAuthenticationRules.ActionType)
             {
-                using var authInputs=JsonDocument.Parse(request.InputsJson);
-                if(authInputs.RootElement.ValueKind!=JsonValueKind.Object || authInputs.RootElement.EnumerateObject().Any())
-                    throw new WebRunnerValidationException("Human authentication does not accept credentials, identity or arbitrary navigation inputs.");
-                _authenticationFingerprint=request.MicrosoftAuthentication!.BindingFingerprint;
-                await PlaywrightMicrosoftAuthentication.WaitAsync(_page!,request.MicrosoftAuthentication,timeout.Token,_allowedHosts!);
+                using var authInputs = JsonDocument.Parse(request.InputsJson);
+                ValidateAuthenticationInputs(request.ActionVersion, authInputs.RootElement);
+                var authenticationDestination = AuthenticationDestination(request.ActionVersion, authInputs.RootElement);
+                _authenticationFingerprint = request.MicrosoftAuthentication!.BindingFingerprint;
+                await PlaywrightMicrosoftAuthentication.WaitAsync(_page!, request.MicrosoftAuthentication, timeout.Token, _allowedHosts!, authenticationDestination);
                 _authenticated=true;
                 return Success(request,"{}");
             }
@@ -651,8 +650,15 @@ public sealed class PlaywrightWorkflowSession
             case "browser.fill":
                 if (semantic)
                 {
-                    await (await PlaywrightSemanticLocator.ResolveFieldAsync(frame, Text(inputs, "field"), OptionalText(inputs, "area"), cancellationToken))
-                        .FillAsync(Text(inputs, "value")).WaitAsync(cancellationToken);
+                    var field = await PlaywrightSemanticLocator.ResolveFieldAsync(
+                        frame, Text(inputs, "field"), OptionalText(inputs, "area"), cancellationToken);
+                    if (OptionalFlag(inputs, "replaceExisting", true))
+                        await field.FillAsync(Text(inputs, "value")).WaitAsync(cancellationToken);
+                    else
+                    {
+                        await field.FocusAsync().WaitAsync(cancellationToken);
+                        await field.PressSequentiallyAsync(Text(inputs, "value")).WaitAsync(cancellationToken);
+                    }
                     return "{}";
                 }
                 await frame.Locator(
@@ -668,7 +674,7 @@ public sealed class PlaywrightWorkflowSession
                 return "{}";
 
             case "browser.assert-text" when semantic:
-                _ = await PlaywrightSemanticLocator.ResolveAsync(frame, Text(inputs, "text"), OptionalText(inputs, "area"), cancellationToken);
+                _ = await PlaywrightSemanticLocator.ResolveAsync(frame, Text(inputs, "text"), OptionalText(inputs, "area"), cancellationToken, OptionalFlag(inputs, "exact", false));
                 return "{}";
             case "browser.assert-text":
             case "browser.assert-checked":
@@ -748,8 +754,18 @@ public sealed class PlaywrightWorkflowSession
                 return "{}";
 
             case "browser.wait" when semantic:
+            {
+                var target = await PlaywrightSemanticLocator.ResolveAsync(
+                    frame, Text(inputs, "target"), OptionalText(inputs, "area"), cancellationToken);
+                if (string.Equals(OptionalText(inputs, "condition"), "Control becomes available", StringComparison.Ordinal))
+                    while (!await target.IsEnabledAsync().WaitAsync(cancellationToken))
+                        await Task.Delay(150, cancellationToken);
+                return "{}";
+            }
+
             case "browser.find":
-                _ = await PlaywrightSemanticLocator.ResolveAsync(frame, Text(inputs, "target"), OptionalText(inputs, "area"), cancellationToken);
+                _ = await PlaywrightSemanticLocator.ResolveAsync(
+                    frame, Text(inputs, "target"), OptionalText(inputs, "area"), cancellationToken, IsExactMatch(inputs));
                 return "{}";
 
             case "browser.screenshot":
@@ -788,6 +804,49 @@ public sealed class PlaywrightWorkflowSession
         inputs.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String &&
         !string.IsNullOrWhiteSpace(value.GetString()) ? value.GetString()!.Trim() : null;
 
+    private static void ValidateAuthenticationInputs(int version, JsonElement inputs)
+    {
+        if (inputs.ValueKind != JsonValueKind.Object)
+            throw new WebRunnerValidationException("Human authentication inputs must be an object.");
+
+        if (version == 1)
+        {
+            if (inputs.EnumerateObject().Any())
+                throw new WebRunnerValidationException("The historical sign-in action does not accept workflow inputs.");
+            return;
+        }
+
+        if (version != 2 || inputs.EnumerateObject().Any(property =>
+                property.Name is not ("destination" or "continueWhen")))
+            throw new WebRunnerValidationException("Human authentication accepts only the approved Microsoft destination and completion condition.");
+
+        _ = AuthenticationDestination(version, inputs);
+        var continueWhen = OptionalText(inputs, "continueWhen");
+        if (continueWhen is not null && !string.Equals(
+                continueWhen,
+                "Microsoft sign-in completes and the destination opens",
+                StringComparison.Ordinal))
+            throw new WebRunnerValidationException("The Microsoft sign-in completion condition is invalid.");
+    }
+
+    private static Uri? AuthenticationDestination(int version, JsonElement inputs)
+    {
+        if (version == 1) return null;
+        var destination = new Uri(SemanticDestination(inputs), UriKind.Absolute);
+        if (!string.Equals(destination.Host, WebMicrosoftAuthenticationRules.PortalHost, StringComparison.OrdinalIgnoreCase))
+            throw new WebRunnerValidationException("Microsoft sign-in must open an approved Microsoft Entra destination.");
+        return destination;
+    }
+
+    private static bool IsExactMatch(JsonElement inputs) =>
+        OptionalText(inputs, "match") is "Exact visible wording" or "Exact name";
+
+    private static bool OptionalFlag(JsonElement inputs, string name, bool fallback) =>
+        !inputs.TryGetProperty(name, out var value)
+            ? fallback
+            : value.ValueKind is JsonValueKind.True or JsonValueKind.False
+                ? value.GetBoolean()
+                : throw new WebRunnerValidationException($"Browser action input '{name}' must be Yes or No.");
     private static string SemanticDestination(JsonElement inputs)
     {
         var value = Text(inputs, "destination").Trim();
@@ -795,7 +854,7 @@ public sealed class PlaywrightWorkflowSession
             string.Equals(value, "Microsoft Entra admin center", StringComparison.OrdinalIgnoreCase))
             return "https://entra.microsoft.com/";
         if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
-            !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Fragment))
+            !string.IsNullOrEmpty(uri.UserInfo))
             throw new PlaywrightSemanticTargetException("Enter an approved HTTPS address or choose Microsoft Entra.");
         return uri.AbsoluteUri;
     }

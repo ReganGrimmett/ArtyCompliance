@@ -47,7 +47,7 @@ export function reorderGraphSequence(graph: WorkflowGraph, sequence: string, mov
     return { ...node, children: next }
   }) }
 }
-export function addGraphAction(graph: WorkflowGraph, action: AuthoringAction, id: string, capabilities: AuthoringCapabilities) {
+export function addGraphAction(graph: WorkflowGraph, action: AuthoringAction, id: string, capabilities: AuthoringCapabilities, beforeId?: string) {
   if (graph.nodes.length >= capabilities.maximumNodes || graph.nodes.some(node => node.id === id)) throw new Error('The graph node limit or identity conflicts.')
   if (!action.isAuthorable || !action.enabledForPublication) throw new Error('This action is unavailable for authoring.')
   const node: GraphNode = { id, type: 'action', actionType: action.actionType, actionVersion: action.version }
@@ -57,6 +57,11 @@ export function addGraphAction(graph: WorkflowGraph, action: AuthoringAction, id
       : input.valueType === 'integer' ? Number(input.defaultValue) : input.defaultValue
   }
   const root = graph.nodes.find(item => item.id === graph.entryNodeId)
-  return { ...graph, nodes: [...graph.nodes.map(item => item === root && item.type === 'sequence'
-    ? { ...item, children: [...(Array.isArray(item.children) ? item.children : []), id] } : item), node] }
+  return { ...graph, nodes: [...graph.nodes.map(item => {
+    if (item !== root || item.type !== 'sequence') return item
+    const children = [...(Array.isArray(item.children) ? item.children as string[] : [])]
+    const index = beforeId ? children.indexOf(beforeId) : -1
+    if (index >= 0) children.splice(index, 0, id); else children.push(id)
+    return { ...item, children }
+  }), node] }
 }

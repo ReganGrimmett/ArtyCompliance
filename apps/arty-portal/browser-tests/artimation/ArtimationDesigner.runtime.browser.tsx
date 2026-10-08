@@ -131,3 +131,65 @@ it('drags version-three bounded evidence capture and authors multiline context a
   expect(graph().nodes.find(node => node.id === added.id)?.contextSelectors).toBe('#brand\n#policy\n#grant')
   await expect.element(page.getByText('One to four unique visible context selectors, one per line. All anchors must fit in the viewport.')).toBeVisible()
 })
+it('projects older browser steps into human-readable fields and normalizes only when edited', async () => {
+  const legacy = { ...capabilities.actions[0], actionType: 'browser.navigate', version: 1, label: 'Navigate', isPrimaryAuthoring: false,
+    inputs: [{ name: 'url', valueType: 'string', required: true, maximumLength: 4096, minimumInteger: null, maximumInteger: null }] }
+  const current = { ...legacy, version: 2, label: 'Open Destination', isPrimaryAuthoring: true,
+    inputs: [{ name: 'destination', valueType: 'string', required: true, maximumLength: 4096, minimumInteger: null, maximumInteger: null,
+      displayLabel: 'Destination URL or known destination', helpText: 'Enter a known destination or approved HTTPS address.' }] }
+  const signIn = { ...current, actionType: 'browser.authenticate-microsoft', label: 'Sign in to Microsoft',
+    inputs: [
+      { name: 'destination', valueType: 'string', required: true, maximumLength: 4096, minimumInteger: null, maximumInteger: null,
+        displayLabel: 'Microsoft URL', helpText: 'Paste the Microsoft page ARTY should open.', defaultValue: 'https://entra.microsoft.com/' },
+      { name: 'continueWhen', valueType: 'string', required: false, maximumLength: 96, minimumInteger: null, maximumInteger: null,
+        displayLabel: 'Continue when', helpText: 'ARTY resumes after sign-in.', options: ['Microsoft sign-in completes and the destination opens'], defaultValue: 'Microsoft sign-in completes and the destination opens' },
+    ] }
+  transport.get.mockResolvedValue({ data: { ...capabilities, actions: [legacy, current, signIn] } })
+  await render({ graphVersion: 2, entryNodeId: 'root', nodes: [
+    { id: 'root', type: 'sequence', children: ['legacy'] },
+    { id: 'legacy', type: 'action', actionType: 'browser.navigate', actionVersion: 1, url: 'https://entra.microsoft.com/' },
+  ] })
+
+  await act(async () => userEvent.dragAndDrop(
+    page.getByRole('button', { name: 'Sign in to Microsoft', exact: true }),
+    page.getByRole('button', { name: 'Edit Open Destination', exact: true }),
+  ))
+  await expect.poll(() => graph().nodes.length).toBe(3)
+  const signInNode = graph().nodes.find(node => node.actionType === 'browser.authenticate-microsoft')!
+  expect(graph().nodes.find(node => node.id === 'root')?.children).toEqual([signInNode.id, 'legacy'])
+
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Edit Sign in to Microsoft', exact: true })))
+  await expect.element(page.getByRole('textbox', { name: 'Microsoft URL (required)' })).toHaveValue('https://entra.microsoft.com/')
+  await expect.element(page.getByText(/Authentication: Interactive user sign-in/)).toBeVisible()
+
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Edit Open Destination', exact: true })))
+  await expect.element(page.getByRole('textbox', { name: 'Destination URL or known destination (required)' })).toHaveValue('https://entra.microsoft.com/')
+  await expect.element(page.getByText(/older automation format/)).not.toBeInTheDocument()
+  await act(async () => userEvent.click(page.getByText('More options', { exact: true })))
+  await act(async () => userEvent.fill(page.getByRole('spinbutton', { name: 'Time limit (seconds)' }), '60'))
+  expect(graph().nodes.find(node => node.id === 'legacy')).toMatchObject({ timeoutSeconds: 60 })
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'Destination URL or known destination (required)' }), 'https://entra.microsoft.com/#view/Microsoft_AAD_ConditionalAccess/ConditionalAccessBlade/~/Policies'))
+  const normalized = graph().nodes.find(node => node.id === 'legacy')!
+  expect(normalized).toMatchObject({ actionType: 'browser.navigate', actionVersion: 2, destination: 'https://entra.microsoft.com/#view/Microsoft_AAD_ConditionalAccess/ConditionalAccessBlade/~/Policies' })
+  expect(normalized).not.toHaveProperty('url')
+  expect(document.body.textContent).not.toContain('CSS selector')
+  expect(document.body.textContent).not.toContain('XPath')
+})
+
+it('asks for a plain-language review when an older selector cannot be inferred and never exposes it', async () => {
+  const legacy = { ...capabilities.actions[0], actionType: 'browser.click', version: 1, label: 'Click', isPrimaryAuthoring: false }
+  const current = { ...legacy, version: 3, isPrimaryAuthoring: true,
+    inputs: [{ name: 'target', valueType: 'string', required: true, maximumLength: 512, minimumInteger: null, maximumInteger: null,
+      displayLabel: 'What should ARTY click?', helpText: 'Enter the words shown on screen.' }] }
+  transport.get.mockResolvedValue({ data: { ...capabilities, actions: [legacy, current] } })
+  await render({ graphVersion: 2, entryNodeId: 'click', nodes: [
+    { id: 'click', type: 'action', actionType: 'browser.click', actionVersion: 1, selector: '#conditional-access-policy' },
+  ] })
+
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Edit Click', exact: true })))
+  await expect.element(page.getByText('This step was created with an older automation format. Review the highlighted settings before editing it.')).toBeVisible()
+  await expect.element(page.getByRole('textbox', { name: 'selector (required)', exact: true })).not.toBeInTheDocument()
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'What should ARTY click? (required)' }), 'Conditional Access'))
+  expect(graph().nodes[0]).toMatchObject({ actionType: 'browser.click', actionVersion: 3, target: 'Conditional Access' })
+  expect(graph().nodes[0]).not.toHaveProperty('selector')
+})

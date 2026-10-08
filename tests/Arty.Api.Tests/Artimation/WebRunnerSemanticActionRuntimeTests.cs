@@ -20,10 +20,13 @@ public sealed class WebRunnerSemanticActionRuntimeTests
         Assert.True((await Execute("browser.fill", 3, new { field = "Policy name", value = "Require MFA" })).Succeeded);
         Assert.Equal("Require MFA", await fixture.Page.GetByLabel("Policy name").InputValueAsync());
 
+        Assert.True((await Execute("browser.fill", 3, new { field = "Policy name", value = " - reviewed", replaceExisting = false })).Succeeded);
+        Assert.Equal("Require MFA - reviewed", await fixture.Page.GetByLabel("Policy name").InputValueAsync());
+
         Assert.True((await Execute("browser.select-option", 3, new { field = "Grant control", option = "Require multifactor authentication" })).Succeeded);
         Assert.Equal("mfa", await fixture.Page.GetByLabel("Grant control").InputValueAsync());
 
-        Assert.True((await Execute("browser.find", 1, new { target = "Grant controls" })).Succeeded);
+        Assert.True((await Execute("browser.find", 1, new { itemKind = "Text", target = "Grant controls", match = "Exact name" })).Succeeded);
         Assert.True((await Execute("browser.assert-text", 3, new { text = "Require multifactor authentication" })).Succeeded);
 
         async Task<ArtimationNativeActionResult> Execute(string action, int version, object inputs) =>

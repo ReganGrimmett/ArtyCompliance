@@ -11,6 +11,7 @@ import { apiClient } from '../../services/api/client'
 import { authoringPath } from '../../services/api/artimationAuthoring'
 import { useArtimationRead } from './useArtimationRead'
 import { AuthoringReadState } from './ArtimationAuthoringShared'
+import { normalizeLegacyBrowserStep, projectLegacyBrowserStep } from './artimationSemanticCompatibility'
 import { addGraphAction, connectGraphNodes, parseWorkflowGraph, removeGraphNode, reorderGraphSequence,
   type AuthoringCapabilities, type ActionInput, type GraphNode, type WorkflowGraph } from './artimationGraphModel'
 const paletteLoader = async (target: string, signal: AbortSignal) => (await apiClient.get<AuthoringCapabilities>(`${authoringPath(target, 'recipes')}/capabilities`, { signal })).data
@@ -39,10 +40,18 @@ export default function ArtimationWorkflowDesigner({ text, onChange, runnerType,
   }
   const compatible = capabilities?.actions.filter(action => action.isPrimaryAuthoring !== false && action.supportedRunnerTypes.includes(runnerType) &&
     (action.serviceTypePrefixes.length === 0 || action.serviceTypePrefixes.some(prefix => serviceType.startsWith(prefix)))) ?? []
-  const applyInput = (name: string, value: unknown) => commit(() => ({ ...graph!, nodes: graph!.nodes.map(node => node.id === chosen?.id ? Object.fromEntries(Object.entries({ ...node, [name]: value }).filter(([key, input]) => key !== 'frameSelector' || input !== '')) as GraphNode : node) }))
   const controlInputs = capabilities?.nodes.find(item => item.type === chosen?.type)?.inputs ?? []
   const action = capabilities?.actions.find(item => item.actionType === chosen?.actionType && item.version === chosen?.actionVersion)
   const legacyBrowserStep = action?.category === 'Browser' && action.isPrimaryAuthoring === false
+  const legacyProjection = chosen && legacyBrowserStep ? projectLegacyBrowserStep(chosen, action, capabilities?.actions ?? []) : null
+  const inspectorAction = legacyProjection?.action ?? action
+  const inspectorNode = legacyProjection ? { ...chosen, ...legacyProjection.values } : chosen
+  const inspectorInputs = legacyBrowserStep ? legacyProjection?.action.inputs ?? [] : inspectorAction?.inputs ?? controlInputs
+  const applyInput = (name: string, value: unknown) => commit(() => ({ ...graph!, nodes: graph!.nodes.map(node => {
+    if (node.id !== chosen?.id) return node
+    if (legacyProjection && action) return normalizeLegacyBrowserStep(node, action, legacyProjection, name, value)
+    return Object.fromEntries(Object.entries({ ...node, [name]: value }).filter(([key, input]) => key !== 'frameSelector' || input !== '')) as GraphNode
+  }) }))
   const ordered = graph?.nodes.find(node => node.id === graph?.entryNodeId)?.children
   const nodes = graph ? (Array.isArray(ordered) ? [...graph.nodes].sort((left, right) => {
     const a = ordered.indexOf(left.id); const b = ordered.indexOf(right.id); return (a < 0 ? -1 : a) - (b < 0 ? -1 : b)
@@ -91,9 +100,13 @@ export default function ArtimationWorkflowDesigner({ text, onChange, runnerType,
         {nodes.slice(0, capabilities.maximumNodes).map(node => <Box data-arty-node={node.id} key={node.id} draggable={editable} onDragStart={event => event.dataTransfer.setData('application/arty-node', node.id)}
           onDragOver={event => { event.preventDefault() }} onDrop={event => {
             const connector = event.dataTransfer.getData('application/arty-port'); const moved = event.dataTransfer.getData('application/arty-node')
-            if (connector || moved) { event.preventDefault(); event.stopPropagation(); if (connector) link(node.id); else commit(() => reorderGraphSequence(graph!, graph!.entryNodeId, moved, node.id)) }
+            const identity = event.dataTransfer.getData('application/arty-action')
+            if (connector || moved || identity) { event.preventDefault(); event.stopPropagation(); if (connector) link(node.id); else if (moved) commit(() => reorderGraphSequence(graph!, graph!.entryNodeId, moved, node.id)); else {
+              const item = compatible.find(candidate => `${candidate.actionType}@${candidate.version}` === identity)
+              if (item && (!item.requiredPermission || session.context?.permissions.includes(item.requiredPermission))) commit(() => addGraphAction(graph!, item, `step-${crypto.randomUUID()}`, capabilities, node.id))
+            } }
           }} sx={{ border: 1, borderColor: selected === node.id ? 'primary.main' : 'divider', bgcolor: selected === node.id ? 'action.hover' : 'background.paper', borderRadius: '8px', p: .75 }}>
-                    <Button fullWidth aria-label={`Edit ${stepTitle(node, capabilities)}`} sx={{ justifyContent: 'flex-start', overflowWrap: 'anywhere', gap: 1, color: 'text.primary' }} onClick={() => choose(node)}><DragIndicatorRoundedIcon color="action" sx={{ fontSize: 18 }} /><Box component="span" sx={{ borderRadius: '50%', bgcolor: 'action.hover', width: 28, height: 28, display: 'grid', placeItems: 'center', flexShrink: 0 }}>{node.id === graph?.entryNodeId ? '•' : Math.max(1, nodes.filter(value => value.type === 'action').findIndex(value => value.id === node.id) + 1)}</Box><Box component="span" sx={{ textAlign: 'left', minWidth: 0 }}><Typography component="span" variant="body2" sx={{ fontWeight: 750, display: 'block' }}>{stepTitle(node, capabilities)}</Typography><Typography component="span" variant="caption" color="text.secondary" sx={{ display: 'block' }}>{stepSummary(node)}</Typography></Box></Button>
+                    <Button fullWidth aria-label={`Edit ${stepTitle(node, capabilities)}`} sx={{ justifyContent: 'flex-start', overflowWrap: 'anywhere', gap: 1, color: 'text.primary' }} onClick={() => choose(node)}><DragIndicatorRoundedIcon color="action" sx={{ fontSize: 18 }} /><Box component="span" sx={{ borderRadius: '50%', bgcolor: 'action.hover', width: 28, height: 28, display: 'grid', placeItems: 'center', flexShrink: 0 }}>{node.id === graph?.entryNodeId ? '•' : Math.max(1, nodes.filter(value => value.type === 'action').findIndex(value => value.id === node.id) + 1)}</Box><Box component="span" sx={{ textAlign: 'left', minWidth: 0 }}><Typography component="span" variant="body2" sx={{ fontWeight: 750, display: 'block' }}>{stepTitle(node, capabilities)}</Typography><Typography component="span" variant="caption" color="text.secondary" sx={{ display: 'block' }}>{stepSummary(node, capabilities)}</Typography></Box></Button>
           {(!compact || selected === node.id) && node.id === graph?.entryNodeId && <Chip size="small" color="primary" label="Starts here" />}
         </Box>)}
         </Stack></Box>
@@ -104,10 +117,11 @@ export default function ArtimationWorkflowDesigner({ text, onChange, runnerType,
         {!chosen && <Typography color="text.secondary">Select a workflow step.</Typography>}
         {chosen && <>
           <Typography sx={{ overflowWrap: 'anywhere', fontWeight: 750 }}>{stepTitle(chosen, capabilities)}</Typography>
-          {legacyBrowserStep && <Alert severity="warning">This saved step uses a legacy technical browser definition. It will continue to run, but replace it with a current human-readable step before changing its behavior.</Alert>}
+          {legacyBrowserStep && (!legacyProjection || legacyProjection.needsReview) && <Alert severity="warning">This step was created with an older automation format. Review the highlighted settings before editing it.</Alert>}
           {chosen.actionType === 'script.powershell' && <GovernedScriptVersionPicker key={chosen.id} definitionId={String(chosen.scriptDefinitionId ?? '')} versionId={String(chosen.scriptVersionId ?? '')} disabled={!editable} select={version => commit(() => ({ ...graph!, nodes: graph!.nodes.map(node => node.id === chosen.id ? { ...node, scriptOwnerOrganizationId: session.context!.targetOrganizationId, scriptDefinitionId: version.scriptDefinitionId, scriptVersionId: version.scriptVersionId, parameters: node.scriptVersionId === version.scriptVersionId ? node.parameters ?? {} : {} } : node) }))} />}
-          {!legacyBrowserStep && (action?.inputs ?? controlInputs).filter(input => input.name !== 'area' || action?.actionType !== 'browser.screenshot' || chosen.captureMode === 'Named area').map(input => <ActionInputField key={`${chosen.id}:${input.name}`} input={input}
-            value={chosen[input.name]} disabled={!editable} onChange={value => applyInput(input.name, value)} onValidityChange={valid => {
+          {inspectorAction?.actionType === 'browser.authenticate-microsoft' && <Alert severity="info" icon={<InfoOutlinedIcon />}>Authentication: Interactive user sign-in. ARTY never asks for or stores Microsoft credentials in this Recipe.</Alert>}
+          {inspectorInputs.filter(input => input.name !== 'area' || inspectorAction?.actionType !== 'browser.screenshot' || inspectorNode?.captureMode === 'Named area').map(input => <ActionInputField key={`${chosen.id}:${input.name}`} input={input}
+            value={inspectorNode?.[input.name]} disabled={!editable} onChange={value => applyInput(input.name, value)} onValidityChange={valid => {
               const key = `${chosen.id}:${input.name}`
               if (valid) invalidInputs.current.delete(key); else invalidInputs.current.add(key)
               setInputsValid(invalidInputs.current.size === 0); onValidityChange?.(invalidInputs.current.size === 0)
@@ -115,6 +129,10 @@ export default function ArtimationWorkflowDesigner({ text, onChange, runnerType,
           <Accordion disableGutters sx={{ boxShadow: 'none', '&:before': { display: 'none' } }}><AccordionSummary><Typography variant="body2" sx={{ fontWeight: 650 }}>More options</Typography></AccordionSummary><AccordionDetails sx={{ p: 0 }}><Stack spacing={1.5}>
           <TextField size="small" select label="If this step fails" value={String(chosen.failureBehavior ?? '')} disabled={!editable}
             onChange={event => applyInput('failureBehavior', event.target.value)}>{capabilities.failureBehaviors.map(value => <MenuItem key={value} value={value}>{failureBehaviorLabel(value)}</MenuItem>)}</TextField>
+          {chosen.type === 'action' && inspectorAction && <TextField size="small" label="Time limit (seconds)" type="number" value={chosen.timeoutSeconds ?? ''} disabled={!editable}
+            helperText="Leave blank to use ARTY's saved default for this step."
+            slotProps={{ htmlInput: { min: 1, max: inspectorAction.maximumTimeoutSeconds } }}
+            onChange={event => applyInput('timeoutSeconds', event.target.value === '' ? undefined : Number(event.target.value))} />}
           <Button disabled={!editable || graph.entryNodeId === chosen.id} onClick={() => commit(() => ({ ...graph!, entryNodeId: chosen.id }))}>Start the workflow here</Button>
           {ports.length > 0 && <><TextField size="small" select label="Workflow path" value={portName} disabled={!editable} onChange={event => setPortName(event.target.value)}>{ports.map(port => <MenuItem key={port.name} value={port.name}>{portLabel(port.name)}</MenuItem>)}</TextField>
             {ports.find(port => port.name === portName)?.kind === 'map' && <TextField label="Case value" value={mapKey} onChange={event => setMapKey(event.target.value)} helperText="Enter the business value that should follow this path." />}
@@ -170,11 +188,19 @@ function failureBehaviorLabel(value: string) {
 }
 
 function stepTitle(node: GraphNode, capabilities: AuthoringCapabilities) {
-  return capabilities.actions.find(value => value.actionType === node.actionType && value.version === node.actionVersion)?.label ?? controlLabel(node.type)
+  const exact = capabilities.actions.find(value => value.actionType === node.actionType && value.version === node.actionVersion)
+  if (exact?.category === 'Browser' && exact.isPrimaryAuthoring === false) {
+    const current = capabilities.actions.find(value => value.actionType === exact.actionType && value.isPrimaryAuthoring === true)
+    if (current) return current.label
+  }
+  return exact?.label ?? controlLabel(node.type)
 }
 
-function stepSummary(node: GraphNode) {
+function stepSummary(node: GraphNode, capabilities: AuthoringCapabilities) {
   if (node.type !== 'action') return 'ARTY manages the workflow connections.'
-  const value = ['destination', 'target', 'field', 'text', 'capture', 'option'].map(name => node[name]).find(item => typeof item === 'string' && item.trim())
+  const action = capabilities.actions.find(item => item.actionType === node.actionType && item.version === node.actionVersion)
+  const projection = action ? projectLegacyBrowserStep(node, action, capabilities.actions) : null
+  const visible = projection ? { ...node, ...projection.values } : node
+  const value = ['destination', 'target', 'field', 'text', 'capture', 'option'].map(name => visible[name]).find(item => typeof item === 'string' && item.trim())
   return typeof value === 'string' ? value : 'Configure this step in the Step Inspector.'
 }

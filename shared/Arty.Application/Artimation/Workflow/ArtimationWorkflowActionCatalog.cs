@@ -104,7 +104,7 @@ public static class ArtimationWorkflowActionCatalog
     public static bool IsSemanticBrowserAction(string actionType, int version) =>
         actionType switch
         {
-            "browser.navigate" => version == 2,
+            "browser.navigate" or "browser.authenticate-microsoft" => version == 2,
             "browser.click" or "browser.fill" or "browser.wait" or
                 "browser.select-option" or "browser.assert-text" => version == 3,
             "browser.screenshot" => version == 4,
@@ -791,35 +791,58 @@ public static class ArtimationWorkflowActionCatalog
         // Semantic versions preserve human intent in the immutable Recipe while the
         // runner owns locator selection. Selector-based versions remain executable for
         // historical publications but are not offered in the normal authoring palette.
+        actions.Add(ReadySemanticBrowser("browser.authenticate-microsoft", 2, "Sign in to Microsoft",
+            ArtimationWorkflowActionRiskClassifications.Interactive,
+            Inputs(SemanticText("destination", "Microsoft URL", true, 4096,
+                    "Paste the Microsoft page ARTY should open. If sign-in is required, ARTY pauses while you authenticate directly with Microsoft.",
+                    defaultValue: "https://entra.microsoft.com/"),
+                SemanticText("continueWhen", "Continue when", false, 96,
+                    "ARTY resumes after Microsoft sign-in succeeds and the requested destination opens.",
+                    ["Microsoft sign-in completes and the destination opens"],
+                    "Microsoft sign-in completes and the destination opens")), NoOutputs()));
         actions.Add(ReadySemanticBrowser("browser.navigate", 2, "Open Destination",
             ArtimationWorkflowActionRiskClassifications.ReadOnly,
-            Inputs(SemanticText("destination", "Go to", true, 4096,
-                "Enter a familiar destination such as Microsoft Entra, or an approved web address.")), NoOutputs()));
+            Inputs(SemanticText("destination", "Destination URL or known destination", true, 4096,
+                "Enter a familiar destination such as Microsoft Entra, or paste an approved HTTPS address.")), NoOutputs()));
         actions.Add(ReadySemanticBrowser("browser.click", 3, "Click",
             ArtimationWorkflowActionRiskClassifications.Interactive,
             Inputs(SemanticText("target", "What should ARTY click?", true, 512,
                     "Enter the words shown on the button, menu, link, or control."),
-                SemanticText("area", "Area", false, 512,
-                    "Optionally name the visible area containing the control when the same words appear more than once.")), NoOutputs()));
+                SemanticText("area", "Optional context", false, 512,
+                    "Optionally name the visible area containing the control when the same words appear more than once."),
+                SemanticText("match", "Match", false, 32,
+                    "Best visible match uses the page and preceding Recipe steps. Choose exact wording when required.",
+                    ["Best visible match", "Exact visible wording"], "Best visible match")), NoOutputs()));
         actions.Add(ReadySemanticBrowser("browser.fill", 3, "Enter Text",
             ArtimationWorkflowActionRiskClassifications.Interactive,
             Inputs(SemanticText("field", "Field", true, 512,
                     "Enter the label shown beside the field."),
-                SemanticText("value", "Value", true, 16000,
-                    "Enter the value ARTY should place in the field."),
-                SemanticText("area", "Area", false, 512,
+                SemanticText("value", "Text", true, 16000,
+                    "Enter the text ARTY should place in the field."),
+                SemanticFlag("replaceExisting", "Replace existing value", false,
+                    "Choose Yes to clear the field before entering the new text.", "true"),
+                SemanticText("area", "Optional context", false, 512,
                     "Optionally name the visible form or panel containing the field.")), NoOutputs()));
         actions.Add(ReadySemanticBrowser("browser.wait", 3, "Wait For",
             ArtimationWorkflowActionRiskClassifications.ReadOnly,
-            Inputs(SemanticText("target", "What should ARTY wait for?", true, 512,
+            Inputs(SemanticText("condition", "Wait for", false, 64,
+                    "Choose whether ARTY should wait for visible content or for an available control.",
+                    ["Visible text or control appears", "Control becomes available"], "Visible text or control appears"),
+                SemanticText("target", "Text or control", true, 512,
                     "Enter visible words or the name of a control that must appear before ARTY continues."),
-                SemanticText("area", "Area", false, 512,
+                SemanticText("area", "Optional context", false, 512,
                     "Optionally name the visible area where ARTY should wait.")), NoOutputs()));
         actions.Add(ReadySemanticBrowser("browser.find", 1, "Find",
             ArtimationWorkflowActionRiskClassifications.ReadOnly,
-            Inputs(SemanticText("target", "What should ARTY find?", true, 512,
-                    "Enter the visible name of the item ARTY must find."),
-                SemanticText("area", "Area", false, 512,
+            Inputs(SemanticText("itemKind", "Find", false, 32,
+                    "Choose the kind of visible item ARTY should locate.",
+                    ["Visible item", "Policy", "Text"], "Visible item"),
+                SemanticText("target", "Name or text", true, 512,
+                    "Enter the visible name or text of the item ARTY must find."),
+                SemanticText("match", "Match", false, 32,
+                    "Choose whether ARTY may use the best visible match or must match the exact visible name.",
+                    ["Best visible match", "Exact name"], "Best visible match"),
+                SemanticText("area", "Optional context", false, 512,
                     "Optionally name the visible area containing the item.")), NoOutputs()));
         actions.Add(ReadySemanticBrowser("browser.select-option", 3, "Select",
             ArtimationWorkflowActionRiskClassifications.Interactive,
@@ -831,16 +854,16 @@ public static class ArtimationWorkflowActionCatalog
                     "Optionally name the visible form or panel containing the list.")), NoOutputs()));
         actions.Add(ReadySemanticBrowser("browser.assert-text", 3, "Verify",
             ArtimationWorkflowActionRiskClassifications.ReadOnly,
-            Inputs(SemanticText("text", "What should ARTY confirm?", true, 1024,
+            Inputs(SemanticText("text", "Expected text", true, 1024,
                     "Enter the words that must be visible before this step succeeds."),
-                SemanticText("area", "Area", false, 512,
+                SemanticText("area", "Within", false, 512,
                     "Optionally name the visible area where the words must appear."),
                 SemanticFlag("exact", "Exact wording", false,
                     "Choose Yes only when the visible wording must match exactly.", "false")), NoOutputs()));
         actions.Add(ReadySemanticBrowser("browser.screenshot", 4, "Screenshot",
             ArtimationWorkflowActionRiskClassifications.ReadOnly,
-            Inputs(SemanticText("capture", "Evidence name", true, 260,
-                    "Give the screenshot a clear name, such as Policy details."),
+            Inputs(SemanticText("capture", "Evidence name (optional)", false, 260,
+                    "ARTY generates an evidence name automatically. Enter one only when a clearer business name is useful."),
                 SemanticText("captureMode", "What should ARTY capture?", true, 32,
                     "Capture the visible area, the full Microsoft portal content window, or one named area.",
                     ["Visible page", "Full Microsoft window", "Named area"], "Visible page"),
@@ -885,7 +908,7 @@ public static class ArtimationWorkflowActionCatalog
             Outputs:
                 outputs,
             IsPrimaryAuthoring:
-                actionType == "browser.authenticate-microsoft");
+                false);
     }
 
     private static ArtimationWorkflowActionDescriptor ReadySemanticBrowser(

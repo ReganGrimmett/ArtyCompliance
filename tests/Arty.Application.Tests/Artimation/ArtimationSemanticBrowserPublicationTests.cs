@@ -7,7 +7,9 @@ namespace Arty.Application.Tests.Artimation;
 public sealed class ArtimationSemanticBrowserPublicationTests
 {
     [Theory]
+    [InlineData("browser.authenticate-microsoft", 2, "destination", "https://entra.microsoft.com/")]
     [InlineData("browser.navigate", 2, "destination", "Microsoft Entra")]
+    [InlineData("browser.navigate", 2, "destination", "microsoft entra")]
     [InlineData("browser.click", 3, "target", "Conditional Access")]
     [InlineData("browser.wait", 3, "target", "Require multifactor authentication")]
     [InlineData("browser.find", 1, "target", "Require MFA")]
@@ -39,6 +41,20 @@ public sealed class ArtimationSemanticBrowserPublicationTests
             property.Name is "selector" or "frameSelector" or "contextSelectors" or "xpath" or "locator");
     }
 
+    [Fact]
+    public void Microsoft_sign_in_rejects_non_Entra_destinations()
+    {
+        var failure = Assert.Throws<ArtimationValidationException>(() => Compile(new Dictionary<string, object>
+        {
+            ["id"] = "sign-in",
+            ["type"] = "action",
+            ["actionType"] = "browser.authenticate-microsoft",
+            ["actionVersion"] = 2,
+            ["destination"] = "https://example.test/"
+        }));
+
+        Assert.Equal("artimation.workflow.browser.semantic_invalid", failure.Code);
+    }
     [Fact]
     public void Human_readable_screenshot_defaults_remain_canonical_and_evidence_capable()
     {

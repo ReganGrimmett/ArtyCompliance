@@ -6,7 +6,7 @@ namespace Arty.Artimation.WebRunner;
 /// storage state, screenshots or DOM text enter the checkpoint receipt.</summary>
 internal static class PlaywrightMicrosoftAuthentication
 {
-    internal static async Task WaitAsync(IPage page, WebMicrosoftAuthenticationBinding authority, CancellationToken ct, IReadOnlySet<string>? admittedHosts = null)
+    internal static async Task WaitAsync(IPage page, WebMicrosoftAuthenticationBinding authority, CancellationToken ct, IReadOnlySet<string>? admittedHosts = null, Uri? destination = null)
     {
         try
         {
@@ -17,8 +17,18 @@ internal static class PlaywrightMicrosoftAuthentication
             while (true)
             {
                 ct.ThrowIfCancellationRequested();
-                if (await IsReadyAsync(page, authority, ct, admittedHosts)) return;
+                if (await IsReadyAsync(page, authority, ct, admittedHosts)) break;
                 await Task.Delay(TimeSpan.FromMilliseconds(250), ct);
+            }
+            if (destination is not null)
+            {
+                if (destination.Scheme != Uri.UriSchemeHttps || destination.Port != 443 ||
+                    !string.IsNullOrEmpty(destination.UserInfo) ||
+                    admittedHosts is null || !admittedHosts.Contains(destination.Host))
+                    throw new WebRunnerOutputValidationException();
+                await page.GotoAsync(destination.AbsoluteUri,
+                    new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 0 }).WaitAsync(ct);
+                await RequireNotAuthenticationScreenAsync(page, ct);
             }
         }
         catch (PlaywrightException) { throw new WebRunnerOutputValidationException(); }

@@ -14,15 +14,16 @@ internal static class PlaywrightSemanticLocator
         IFrame frame,
         string target,
         string? area,
-        CancellationToken cancellationToken) =>
-        ResolveCoreAsync(frame, target, area, field: false, cancellationToken);
+        CancellationToken cancellationToken,
+        bool exactOnly = false) =>
+        ResolveCoreAsync(frame, target, area, field: false, exactOnly, cancellationToken);
 
     internal static Task<ILocator> ResolveFieldAsync(
         IFrame frame,
         string field,
         string? area,
         CancellationToken cancellationToken) =>
-        ResolveCoreAsync(frame, field, area, field: true, cancellationToken);
+        ResolveCoreAsync(frame, field, area, field: true, exactOnly: false, cancellationToken);
 
     internal static Task<ILocator> ResolveAreaAsync(
         IFrame frame,
@@ -35,6 +36,7 @@ internal static class PlaywrightSemanticLocator
         string target,
         string? area,
         bool field,
+        bool exactOnly,
         CancellationToken cancellationToken)
     {
         target = RequireText(target, "browser target");
@@ -47,7 +49,7 @@ internal static class PlaywrightSemanticLocator
             cancellationToken.ThrowIfCancellationRequested();
             var candidates = field
                 ? FieldCandidates(scope, target)
-                : TargetCandidates(scope, target);
+                : TargetCandidates(scope, target, exactOnly);
             foreach (var candidate in candidates)
             {
                 var visible = await UniqueVisibleAsync(candidate, cancellationToken);
@@ -92,7 +94,7 @@ internal static class PlaywrightSemanticLocator
         yield return scope.GetByLabel(name, new() { Exact = false });
     }
 
-    private static IEnumerable<ILocator> TargetCandidates(ILocator scope, string name)
+    private static IEnumerable<ILocator> TargetCandidates(ILocator scope, string name, bool exactOnly)
     {
         foreach (var role in new[]
         {

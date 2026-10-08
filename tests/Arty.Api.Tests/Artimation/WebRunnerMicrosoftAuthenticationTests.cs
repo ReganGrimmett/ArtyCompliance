@@ -57,6 +57,34 @@ public sealed class WebRunnerMicrosoftAuthenticationTests
         Assert.False((await session.ExecuteAsync(next with{MicrosoftAuthentication=null})).Succeeded);
     }
     [Fact]
+    public async Task Human_checkpoint_version_two_opens_the_validated_Microsoft_destination_after_target_proof()
+    {
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+        await using var context = await browser.NewContextAsync();
+        var page = await context.NewPageAsync();
+        var request = Request() with
+        {
+            ActionVersion = 2,
+            InputsJson = JsonSerializer.Serialize(new
+            {
+                destination = "https://entra.microsoft.com/",
+                continueWhen = "Microsoft sign-in completes and the destination opens"
+            })
+        };
+        var binding = Binding(request);
+        request = request with { MicrosoftAuthentication = binding };
+        var proof = $"<section><span>Tenant ID</span><span>{binding.DirectoryTenantId:D}</span></section>";
+        await page.RouteAsync("**/*", route => route.FulfillAsync(new() { ContentType = "text/html", Body = proof }));
+        await using var session = new PlaywrightWorkflowSession(page, allowInteractiveAuthentication: true);
+
+        var result = await session.ExecuteAsync(request);
+
+        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.Equal("https://entra.microsoft.com/", page.Url);
+        Assert.Equal("{}", result.OutputsJson);
+    }
+    [Fact]
     public async Task Human_checkpoint_uses_the_admitted_action_deadline_instead_of_the_page_navigation_default()
     {
         using var playwright=await Playwright.CreateAsync();await using var browser=await playwright.Chromium.LaunchAsync(new(){Headless=true});
