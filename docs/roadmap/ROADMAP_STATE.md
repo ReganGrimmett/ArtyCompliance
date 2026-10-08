@@ -69,7 +69,7 @@ Keep updates concise and factual.
 
 ## Current Step 241 Buildout Reconciliation — 7 October 2026
 
-The latest functional branch checkpoint is 67fd76d and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection, human-readable Artifact authoring and operations, target-scoped infrastructure identity classification, production runner control-plane profile and production hosted/BYOS evidence-storage binding are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
+The latest functional branch checkpoint is e1a82bb and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection, human-readable Artifact authoring and operations, target-scoped infrastructure identity classification, production runner control-plane profile and production hosted/BYOS evidence-storage binding are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
 
 The validated roadmap now includes shared Artifact/Assessment catalog scope, server-controlled collection defaults, isolated Test Run downloads, human-readable semantic authoring, full Microsoft portal-content screenshot capture, administrator-controlled evidence hold, unrestricted Web Runner networking, two warm Browser slots plus one PowerShell slot, fleet-wide reviewed releases, authenticated session destruction, automatic local runner recovery and one real official Released Artifact evidence version. Those capabilities must not be reopened without an actual regression.
 
@@ -88,7 +88,16 @@ While the user is unavailable, do not initiate any workflow requiring interactiv
 
 Current blocker: None for implementation. Interactive Microsoft authentication is deferred external acceptance, not a blocker to the independent batches above.
 
-Exact next unfinished objective: close the remaining no-authentication J/K/L responsive, permission and stale-context GUI gaps, then complete sovereign-profile and cross-target readiness that can be proven locally. Defer authentic Microsoft, hosted Defender, BYOS and recovery-drill acceptance until an authorized human session is available.
+The local J/K/L Artimation Chromium gate is established across 29/29 files and 209/209 checks at e1a82bb, including semantic Designer paths, responsive read-only behavior, stale-context protections and multiline bounded-evidence anchors. Exact next unfinished objective: complete sovereign-profile, cross-target, dependency/support, SBOM and performance readiness that can be proven locally. Defer authentic Microsoft, hosted Defender, BYOS and live recovery/collection acceptance until an authorized human session is available.
+## Latest Step 241M Local J/K/L Browser Closure — 7 October 2026
+
+Step 241J/K/L local affected-browser closure — VALIDATED AND PUSHED. Functional commit: e1a82bbc27e2edf6a04fc8c876279358a3c6d30e, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+The Artimation-only Chromium gate is established across 29/29 files and 209/209 checks by combining the unchanged 28-file pass with the repaired Designer file's 7/7 focused pass. Designer acceptance now follows the visible semantic controls instead of technical node or port identifiers. The bounded-evidence context field preserves one selector per line and retains authoritative guidance. Focused ESLint passed.
+
+This closes the remaining local J/K/L responsive, semantic-authoring and affected-browser gap. Authentic protected Connection/Script lifecycle mutations, enrolled runner execution, a second authorized workspace, hosted Defender/BYOS evidence and genuine Microsoft collection remain external Step 241M gates. Human authentication is deferred by user instruction, so no such workflow was started and no external pass is claimed.
+
+Exact next unfinished objective: complete sovereign-profile, cross-target, dependency/support, SBOM and performance readiness that can be proven locally, then prepare the final Step 241M consolidated gates. Do not begin Step 242.
 ## Latest Step 241M Assessment-Targeted Collection Batch — 7 October 2026
 
 Step241M — Assessment-targeted official collection and Assessment Evidence workspace — VALIDATED AND PUSHED. Functional commit: 129ada1f533db34736819c60cb4045db2b161a98, verified identical to origin/feature/tenant-foundation. Step241M remains open.

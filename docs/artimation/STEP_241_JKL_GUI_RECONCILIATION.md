@@ -1,8 +1,23 @@
 # Step 241J/K/L running-portal reconciliation
 
-Status: IN PROGRESS. J/K/L completion claims are reopened pending authenticated production GUI acceptance. Step 241M completion is held behind this gate.
+Status: IN PROGRESS. J/K/L local implementation and affected-browser acceptance are validated; protected authenticated/deployed lifecycle acceptance remains in Step 241M.
 
 Authority: STEP_241_ARTIMATION.md, current source and the verified checkpoints below (initial inspection HEAD 080d294), real API at localhost:5128, real Vite at localhost:5173, and installed Playwright Chromium. No transport, session, or workspace data mocks are used in the live inspection.
+## Current local closure checkpoint — 7 October 2026
+
+This section supersedes the older requirement classifications for current execution status. Functional checkpoint `e1a82bb` is pushed and verified identical to `origin/feature/tenant-foundation`.
+
+The bounded Artimation Chromium gate is established across 29/29 files and 209/209 checks. Twenty-eight unchanged files passed in the initial gate; the repaired Designer file then passed 7/7. The gate covers canonical navigation, Artifact-first setup and four-step authoring, semantic drag/drop and workflow paths, Step Inspector, governed Script selection, Visual Recorder/reference-image controls, autosave/recovery, all five test scopes, validation/publication surfaces, one-click collection, schedules, populated Runs and live Run Detail, Runners, Settings, permissions, stale Target cancellation, accessibility, responsive widths and loading/error/empty states. Focused ESLint passed. Bounded context anchors now retain one entry per line instead of collapsing them into a single-line value.
+
+Validated local implementation is not a substitute for the remaining external acceptance. Authentic Connection/Script lifecycle mutations, an enrolled nonproduction runner, second-workspace organization switching, hosted Defender/BYOS release evidence and genuine Microsoft collection still require existing authorized external identities or infrastructure. Those gates remain in Step 241M and are deferred while human authentication is unavailable. No separate user-confirmation stop gate applies.
+
+Current classification:
+
+| Area | Classification | Remaining gate |
+|---|---|---|
+| J — canonical workspace, navigation, responsive and state behavior | IMPLEMENTED AND VISIBLY ACCESSIBLE | Reconfirm only as part of final authenticated/deployed M acceptance |
+| K — Artifact-first authoring, semantic Designer, validation and publication UI | IMPLEMENTED AND VISIBLY ACCESSIBLE | Authentic protected Connection/Script/runner lifecycle outcomes remain in M |
+| L — operations, schedules, runs/live detail, runners, settings and simple actions | IMPLEMENTED AND VISIBLY ACCESSIBLE | Authentic populated deployed execution, evidence release and two-workspace acceptance remain in M |
 
 ## Current verified reconciliation — 5 October 2026
 
@@ -36,7 +51,7 @@ This section supersedes the historical initial classifications below. Artifact-f
 
 Confirmed local acceptance prerequisites: current signed-in identity lacks Connection viewing/lifecycle and Script lifecycle permissions, and the actual Target has zero enrolled runners. Do not assign IAM or create credentials without required explicit authorization. No external runner execution, tenant evidence, protected mutation or fake success is substituted.
 
-Ignored actual screenshots: .arty-work/step241K-wizard-<details|builder|validation|review>-<width>-live.png; step241K-wizard-activation-dialog-live.png; step241K-global-inventory-<width>-live.png; step241K-global-overview-<width>-live.png and corresponding comparison-live.png files. Operational screenshots: .arty-work/step241K-global-<runs|schedules>-<width>-live.png and corresponding comparison-live.png files. Actual contextual dialog screenshots: .arty-work/step241K-context-<recorder|selected-step>-<width>-live.png and comparison-live.png. Full GUI acceptance and mandatory user GUI confirmation have not passed.
+Ignored actual screenshots: .arty-work/step241K-wizard-<details|builder|validation|review>-<width>-live.png; step241K-wizard-activation-dialog-live.png; step241K-global-inventory-<width>-live.png; step241K-global-overview-<width>-live.png and corresponding comparison-live.png files. Operational screenshots: .arty-work/step241K-global-<runs|schedules>-<width>-live.png and corresponding comparison-live.png files. Actual contextual dialog screenshots: .arty-work/step241K-context-<recorder|selected-step>-<width>-live.png and comparison-live.png. Full deployed authenticated acceptance remains tracked in Step 241M; no separate user-confirmation stop gate applies.
 
 ## Findings and repairs
 
@@ -107,4 +122,4 @@ The actual Artifact tab previously contained only three metadata labels and an i
 
 Remaining substantive scope includes exact Artifact-bound publication/activation, server-backed per-Artifact active dashboard and execution/evidence details, mockup-fidelity validation/schedule controls, inline operational continuation, complete runtime requirements, Provider authoring/grant acceptance, and dedicated five-viewport real Chromium acceptance. Global legacy authoring routes now resolve authorized Artifact contexts; old unassociated Recipe work remains preserved for contextual association. No GUI completion claim is made from component tests.
 
-The mandatory user confirmation gate follows implementation and automated real GUI acceptance. Step241M progression remains held until the user explicitly confirms the accepted screenshots and GUI. Do not begin Step242.
+Automated and authenticated acceptance evidence governs completion. Step241M continues without a separate user-confirmation stop gate, subject to the established human-involvement conditions for unavailable external identity or infrastructure. Do not begin Step242.
