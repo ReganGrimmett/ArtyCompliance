@@ -87,6 +87,15 @@ Current blocker: approved nonproduction production-control-plane/storage infrast
 
 The local J/K/L Artimation Chromium gate is established across 29/29 files and 209/209 checks at e1a82bb, including semantic Designer paths, responsive read-only behavior, stale-context protections and multiline bounded-evidence anchors. The later Runs/Run Detail source split passed 61/61 directly affected checks and the final production build. Exact next unfinished objective: provision or configure the approved external nonproduction profiles listed below, then complete authenticated deployed acceptance.
 
+## Latest Step 241M Assessment Objective Evidence Mapping — 8 October 2026
+
+Step 241M — released Assessment evidence projection to mapped control Objectives — VALIDATED AND PUSHED. Functional commit: 067d733c81b8b143a37ca7018993e35e3516197e, verified pushed to origin/feature/tenant-foundation. Step 241M remains open.
+
+Assessment execution and Objective detail now use canonical Assessment requirement control bindings and active Objective Artifact associations instead of depending only on historical relationship rows or an Artifact's legacy direct Assessment anchor. Requirement counts follow the exact Assessment framework node. Collected counts require a target-owned active association and the pinned or current immutable Artifact version in Released storage state; quarantined, foreign-Organization, wrong-Objective, deleted and archived evidence remains excluded. Historical relationship rows remain a compatibility fallback.
+
+Validation: the affected Debug API build passed with zero warnings and zero errors; focused Assessment execution and Objective evidence tests passed 26/26, including released, quarantined, wrong-Objective and foreign-Organization paths. Real signed-in PostgreSQL/API/Vite/Chromium acceptance showed Evidence 6/6 for AC.L2-3.1.1 and Evidence 2/2 for AC.L2-3.1.2. The exact AC.L2-3.1.1[a] Objective Artifacts tab displayed Conditional Access Policy v8 as Collected with no unexpected console or API failures. No entity-model or migration change was required.
+
+Exact next objective: apply the approved human-readable Artimation Builder correction, validate only its affected API/frontend/browser surface, then resume the remaining authenticated second-Organization, hosted Defender/BYOS and deployed recovery acceptance before closing Step 241M. Do not begin Step 242.
 ## Latest Step 241M Deployed Acceptance Reconciliation — 8 October 2026
 
 Step 241M — authenticated deployment readiness reconciliation — BLOCKED ON EXTERNAL NONPRODUCTION INFRASTRUCTURE. The prior local, GUI, security, cross-target, regression and genuine Conditional Access evidence results remain valid.
