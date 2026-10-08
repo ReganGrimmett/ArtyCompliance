@@ -90,6 +90,17 @@ Current blocker: None for implementation. Interactive Microsoft authentication i
 
 The local J/K/L Artimation Chromium gate is established across 29/29 files and 209/209 checks at e1a82bb, including semantic Designer paths, responsive read-only behavior, stale-context protections and multiline bounded-evidence anchors. Exact next unfinished objective: complete sovereign-profile, cross-target, dependency/support, SBOM and performance readiness that can be proven locally. Defer authentic Microsoft, hosted Defender, BYOS and live recovery/collection acceptance until an authorized human session is available.
 
+## Latest Step 241M Local Sovereign, Cross-Target and Release Inventory Gate — 7 October 2026
+
+Step 241M — local sovereign runner-authentication, mandatory cross-target and clean dependency inventory readiness — VALIDATED. Source checkpoint: 3a9e22f, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+Focused production infrastructure, certificate-token and intercepted MSAL wire validation passed 92/92. The mandatory affected Organization A/B matrix passed 457/457 across admission, Connection/version, Artifact, Assessment, binding, lease/completion, output, materialization/storage, credential/runtime, download, retry/continuation, runner selection and Test Run isolation boundaries.
+
+The clean-checkpoint CycloneDX 1.6 inventory contains 458 components and records dirty=false. npm audit reports zero vulnerabilities across 356 dependency entries. Every solution project reports no known vulnerable NuGet packages. Installed release evidence is .NET SDK 9.0.318 with .NET/ASP.NET 9.0.20, Node 24.20.0, npm 11.19.0 and Playwright 1.61.1. Final inventories must still be regenerated from the last release commit.
+
+No Microsoft sign-in, IAM, cloud provisioning, tenant data mutation or external storage operation occurred. Authentic two-organization deployed routing, hosted Defender/BYOS, recovery and Microsoft collection remain external Step 241M gates.
+
+Exact next unfinished objective: prepare the final consolidated local Step 241M PostgreSQL/model/migration/security/browser/build/regression gate while deferring all authentication-dependent deployed scenarios until the user returns. Do not begin Step 242.
 ## Latest Step 241M Artimation Route Performance Batch — 7 October 2026
 
 Step 241M — Artimation Runs and Run Detail production code splitting — VALIDATED AND PUSHED. Functional commit: d52716e52b5f0ed3cb5a6068271f7ab78b999f8d, verified identical to origin/feature/tenant-foundation. Step 241M remains open.

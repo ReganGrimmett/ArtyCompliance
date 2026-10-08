@@ -13,10 +13,10 @@ Branch: feature/tenant-foundation. Latest pushed functional checkpoint: `d52716e
 | Explicit real PostgreSQL Artimation acceptance | Repaired historical reference-image migration/restart cohort passes 5/5. Comprehensive explicit PostgreSQL final gate remains pending |
 | Both EF model drift checks | Pending final gate; Defender scanner and dependency batches made no model or migration change |
 | Portal TypeScript/unit/lint/production build | Full unit run reached 2,608/2,609 with one extracted-header responsive contract failure. Narrow repair passes 8/8; all other cases were green. Full lint and production build pass on Node 24.20.0 |
-| Full Artimation browser acceptance | Pending final browser/accessibility/responsive/stale-state gate |
-| NuGet known-vulnerability scan | Completed after the Defender packages: no vulnerable packages reported |
-| npm known-vulnerability scan | Completed after Axios, brace-expansion, and source-map-js repairs: 0 vulnerabilities |
-| Repository dependency SBOM | CycloneDX 1.6 generator produced and structurally parsed 458 components. Regenerate from the clean final release commit for release evidence |
+| Full Artimation browser acceptance | Local Artimation-only Chromium gate established across 29/29 files and 209/209 checks; authenticated deployed acceptance remains pending |
+| NuGet known-vulnerability scan | Refreshed at clean checkpoint 3a9e22f: every solution project reports no known vulnerable packages |
+| npm known-vulnerability scan | Refreshed at clean checkpoint 3a9e22f: 0 vulnerabilities across 356 installed dependency entries |
+| Repository dependency SBOM | CycloneDX 1.6 inventory regenerated from clean checkpoint 3a9e22f: 458 components, dirty=false, SHA-256 D0CCB1AD449711707CB3350FAC380E780A2188ACEB4859BA90A0DD77E8EF9154. Regenerate once more from the final release commit |
 
 ## Scoped hardening
 
@@ -44,6 +44,13 @@ Authentic cloud acceptance is still required: bind ARTY-managed evidence to the 
 
 The production control-plane contract now binds hosted or approved BYOS storage to the exact Target data-authority instance and epoch. Test configuration generates a fresh 256-bit challenge and requires a bounded receipt proving metadata/object recovery, exact manifests and restored-object hashes, historical-version access, Target isolation and audit reconstruction under the configured immutable backup policy. The focused infrastructure suite passes 63/63. This is local adapter-contract validation; matching metadata/object backup and restore on authentic hosted and BYOS infrastructure remains a deployed release gate.
 
+## Local sovereign and cross-target readiness
+
+The production infrastructure, certificate-token and intercepted MSAL wire suites pass 92/92. They verify target-scoped managed-identity control-plane requests and receipts, Commercial and US Government issuer boundaries, exact tenant/resource scopes, certificate-only workload identity, certificate removal and expiry fences, and real MSAL client-assertion behavior without external identity calls. Existing Connection governance continues to accept the supported Commercial, GCC and GCC High values while unsupported or mismatched execution profiles fail closed.
+
+The mandatory affected cross-target surface passes 457/457. It covers Organization A execution with Organization B Connection/version, Artifact and Assessment selection, foreign execution bindings, lease completion and settlement, output staging and materialization, storage/evidence authority, credential/runtime binding, governed downloads, retry/continuation, runner selection and Test Run target changes. These are local deterministic negative-path and integration checks; authentic two-organization deployed routing and external storage remain part of the final deployed gate.
+
+Clean-checkpoint release inventory at `3a9e22f` records .NET SDK 9.0.318 with .NET/ASP.NET 9.0.20, Node 24.20.0, npm 11.19.0 and Playwright 1.61.1. npm reports zero known vulnerabilities; every solution project reports no known vulnerable NuGet packages. The CycloneDX 1.6 inventory contains 458 components and reports a clean source tree. Final release evidence must regenerate these inventories after the last release commit.
 ## Deployed acceptance boundary
 
 The deployment runbook and native runner host documentation retain authentic Entra, network-level egress, real hosted storage/BYOS and live provider collection as release gates. Local intercepted identity endpoints, synthetic executors and storage test adapters cannot satisfy those gates.
