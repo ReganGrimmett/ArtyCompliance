@@ -69,17 +69,17 @@ Keep updates concise and factual.
 
 ## Current Step 241 Buildout Reconciliation — 7 October 2026
 
-The latest functional branch checkpoint is ad5b259 and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection, human-readable Artifact authoring and operations, and target-scoped infrastructure identity classification are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
+The latest functional branch checkpoint is 67fd76d and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection, human-readable Artifact authoring and operations, target-scoped infrastructure identity classification, production runner control-plane profile and production hosted/BYOS evidence-storage binding are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
 
 The validated roadmap now includes shared Artifact/Assessment catalog scope, server-controlled collection defaults, isolated Test Run downloads, human-readable semantic authoring, full Microsoft portal-content screenshot capture, administrator-controlled evidence hold, unrestricted Web Runner networking, two warm Browser slots plus one PowerShell slot, fleet-wide reviewed releases, authenticated session destruction, automatic local runner recovery and one real official Released Artifact evidence version. Those capabilities must not be reopened without an actual regression.
 
-Step 241 is not complete. J/K/L remain open for the current real Artifact-first visual and populated operational acceptance. M remains open for the preserved Assessment-selection/evidence-table batch, production client deployment profile, authentic hosted Defender/BYOS and backup/recovery evidence, sovereign/network/cross-tenant acceptance, performance disposition, final GUI gate and the final consolidated regression/build/release gate.
+Step 241 is not complete. J/K/L remain open for the final real Artifact-first visual and populated operational acceptance. M remains open for backup/recovery and audit reconstruction, authentic hosted Defender/BYOS deployment evidence, sovereign/network/cross-tenant acceptance, performance disposition, final GUI gate and the final consolidated regression/build/release gate.
 
 The exact ordered plan is recorded in STEP_241_ARTIMATION.md under “Reconciled Step 241 completion plan — 7 October 2026.” Immediate execution order is:
 
 1. Reconcile and close remaining J/K/L visible GUI gaps against the six approved mockups.
-2. Complete the production/client infrastructure deployment profile and warm-capacity/session-destruction acceptance.
-3. Complete hosted Defender, BYOS, backup/recovery and audit-reconstruction acceptance.
+2. Complete production/client infrastructure deployment, warm-capacity/session-destruction and hosted/BYOS storage readiness.
+3. Complete backup/recovery and audit-reconstruction validation, then authentic hosted Defender and BYOS acceptance.
 4. Complete runner latency, unrestricted-network, sovereign-cloud, required collection and cross-tenant acceptance.
 5. Run the final Step 241M PostgreSQL/model/migration/browser/security/build gates, then one final full API and Application regression after all changes.
 6. Mark Step 241 complete and stop. Do not begin Step 242.
@@ -88,7 +88,7 @@ While the user is unavailable, do not initiate any workflow requiring interactiv
 
 Current blocker: None for implementation. Interactive Microsoft authentication is deferred external acceptance, not a blocker to the independent batches above.
 
-Exact next unfinished objective: continue the no-authentication J/K/L running-portal reconciliation against the Artifact-first GUI contract and six approved mockups. Close visible navigation, authoring, operational, responsive, permission and stale-context gaps that can be proven locally; defer only genuinely interactive Microsoft acceptance.
+Exact next unfinished objective: complete the no-authentication backup/recovery and audit-reconstruction batch, then close the remaining J/K/L responsive, permission and stale-context GUI gaps that can be proven locally. Defer authentic Microsoft, hosted Defender and BYOS acceptance until an authorized human session is available.
 ## Latest Step 241M Assessment-Targeted Collection Batch — 7 October 2026
 
 Step241M — Assessment-targeted official collection and Assessment Evidence workspace — VALIDATED AND PUSHED. Functional commit: 129ada1f533db34736819c60cb4045db2b161a98, verified identical to origin/feature/tenant-foundation. Step241M remains open.
@@ -210,6 +210,18 @@ Production profile validation recognizes Commercial, US Government and China Ent
 Validation: affected API and test projects built successfully with existing warnings; the focused infrastructure deployment suite passed 55/55, including managed-identity request headers, exact target receipt verification, foreign/weakened receipt denial, authority loss after the control-plane wait, sovereign issuer handling, durable production deployment lifecycle and fail-closed evidence storage. No entity model or migration changed. No interactive Microsoft/Azure authentication or external control-plane call was performed.
 
 Exact next unfinished objective: implement the hosted managed-evidence deployment binding for fixed Azure Blob and approved BYOS profiles, with managed-identity authority, Defender result-delivery readiness, immutable target-scoped receipts and fail-closed unsupported-provider handling. Then continue backup/recovery, sovereign/network/cross-tenant and final Step 241M gates without initiating human authentication. Do not begin Step 242.
+
+## Latest Step 241M Production Evidence Storage Binding Batch — 7 October 2026
+
+Step 241M — target-scoped hosted Azure Blob and approved BYOS deployment readiness — VALIDATED AND PUSHED. Functional commit: 67fd76d, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+Production evidence-storage deployment now carries the exact storage binding, immutable data-authority instance and epoch, binding kind, approved remote adapter, object-host boundary, Target-specific root, Defender result boundary and backup-policy reference through the managed-identity control plane. The bounded receipt must return the exact storage profile hash plus storage, Defender-result-delivery and backup readiness. Deployment keys include that full profile, and verification refuses changed storage or authority state.
+
+Hosted installation may transition only an unused, validated disabled default registration after authority and permission rechecks; it never rewrites historical storage use. Approved BYOS and self-hosted bindings are verified in place and never rewritten. Malformed object-host state, unsupported providers, mismatched receipts, authority changes and noncommercial Defender endpoints fail closed. No credential values are persisted in deployment receipts or audit reasons, and no cloud resource, secret, IAM grant, identity-provider setting or tenant data was changed.
+
+Validation: affected API and test projects rebuilt successfully with existing warnings; the focused infrastructure deployment suite passed 60/60, including hosted installation, BYOS preservation, malformed boundary denial, exact receipt hashing, profile-change denial and post-control-plane authority fencing. The previously passed Defender result-delivery suite 8/8 and Step 182 storage binding/adapter suite 51/51 remain trustworthy because the final repair affected only deployment-profile parsing. No entity model or migration changed. No interactive Microsoft/Azure authentication or external control-plane call was performed.
+
+Exact next unfinished objective: implement and validate the no-authentication backup/recovery and audit-reconstruction surface for production Artimation infrastructure and evidence storage. Then complete remaining local J/K/L responsive/permission/stale-state closure and sovereign/cross-tenant readiness before the final Step 241M release gates. Authentic hosted Defender, BYOS and Conditional Access execution remain deferred until an authorized human session is available. Do not begin Step 242.
 ## Current Reconciliation — 5 October 2026
 
 J/K/L completion claims are reopened at the user's request for real running-portal acceptance. M is NOT COMPLETE. Artifact-first foundation 1cef316 and canonical publication0efa264 are validated and pushed on feature/tenant-foundation; prior M and live Run Detail changes remain preserved in the working tree.
