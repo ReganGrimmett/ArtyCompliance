@@ -69,7 +69,7 @@ Keep updates concise and factual.
 
 ## Current Step 241 Buildout Reconciliation — 7 October 2026
 
-The latest validation and production-source checkpoint is 449cea11622d6e4db63c1f9585bbbf85085a774e, verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection, human-readable Artifact authoring and operations, target-scoped infrastructure identity classification, production runner control-plane profile and production hosted/BYOS evidence-storage binding are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
+The latest validation and production-source checkpoint is cb6c22976d23deed064440ac8cf59ecc8752110c, verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection, human-readable Artifact authoring and operations, target-scoped infrastructure identity classification, production runner control-plane profile and production hosted/BYOS evidence-storage binding are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
 
 The validated roadmap now includes shared Artifact/Assessment catalog scope, server-controlled collection defaults, isolated Test Run downloads, human-readable semantic authoring, full Microsoft portal-content screenshot capture, administrator-controlled evidence hold, unrestricted Web Runner networking, two warm Browser slots plus one PowerShell slot, fleet-wide reviewed releases, authenticated session destruction, automatic local runner recovery and one real official Released Artifact evidence version. Those capabilities must not be reopened without an actual regression.
 
@@ -100,6 +100,7 @@ The signed-in ARTY identity currently has one authorized workspace (`Arty Tenant
 Exact external prerequisites: an approved nonproduction production-control-plane endpoint and managed-identity scope/client identity; immutable runner release/package location and hash; target region/API endpoint; hosted Azure Blob adapter and protected credential reference; Defender for Storage plus Log Analytics result delivery; immutable backup-policy reference; an approved BYOS adapter or explicit fail-closed BYOS disposition; and a second authorized development workspace for the same acceptance identity. No production or cloud mutation was performed during reconciliation.
 
 Exact next unfinished objective: configure or provision those approved nonproduction resources, then run the existing GUI Check readiness → Review deployment → Deploy infrastructure → Test configuration flow, clean/EICAR/storage-recovery proof and authenticated Organization A/B routing. Regenerate release inventory only if tracked source changes result, then close Step 241M and Step 241. Do not begin Step 242.
+
 ## Latest Step 241M Official Conditional Access Evidence Acceptance — 8 October 2026
 
 Step 241M — genuine official Conditional Access collection, exact Assessment evidence authority and released-evidence access — VALIDATED AND PUSHED. Functional commit: 449cea11622d6e4db63c1f9585bbbf85085a774e, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
@@ -111,6 +112,17 @@ Assessment evidence scope now accepts exact target-bound collection scans and im
 Validation: the interrupted publication/origin cases passed 2/2; related Artimation runtime/evidence/PostgreSQL checks passed 77/77; the exact PostgreSQL legacy-anchor materialization case passed 1/1; evidence download/governance/purge checks passed 17/17; repaired QA/status cases passed 3/3; final positive and cross-target scope checks passed 2/2. Focused frontend contracts and login-return tests passed 13/13, changed-file lint passed and the production portal build passed. Live API/Vite/Chromium acceptance showed Collected · Available, server download authorization HTTP 200 and authenticated new-tab return to the exact released version. No entity-model change or migration was required.
 
 Exact next unfinished objective: complete authenticated second-Organization routing, hosted Defender/BYOS and deployed recovery acceptance, regenerate final release inventory only if tracked source changes require it, then close Step 241M and Step 241. Do not begin Step 242.
+
+## Latest Step 241M Assessment Evidence Access UX — 8 October 2026
+
+Step 241M — official Assessment evidence in-page View, accurate history actions and immediate verified PNG download — VALIDATED AND PUSHED. Functional commit: cb6c22976d23deed064440ac8cf59ecc8752110c, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+Assessment collection status now includes the immutable evidence content type. Image evidence has a true in-page View dialog; the former version-route action is labeled Evidence history, and its second action is labeled Open history in new tab. Normal-size evidence downloads are fetched through the governed authorization, verified against immutable size and SHA-256, and sent to the browser as an attachment. PNG evidence receives a `.png` filename and downloads directly to the browser's configured Downloads folder. Large files retain the existing explicit streaming destination flow.
+
+Validation: the affected API and test projects built successfully; the exact Assessment evidence projection test passed 1/1; focused portal API contracts passed 10/10; changed-file lint passed; focused Chromium evidence tests passed 8/8; and the production portal build passed. Real signed-in API/Vite/Chromium acceptance displayed the released 1440×900 Conditional Access image in-page, showed View, Evidence history, Open history in new tab and Download PNG, then downloaded the expected PNG into Windows Downloads with no console, network or download errors. No entity-model or migration change was required.
+
+Exact next unfinished objective: complete authenticated second-Organization routing, hosted Defender/BYOS and deployed recovery acceptance, regenerate final release inventory only if tracked source changes require it, then close Step 241M and Step 241. Do not begin Step 242.
+
 ## Latest Step 241M Consolidated Local Release Gate — 7 October 2026
 
 Step 241M — consolidated local build, regression, PostgreSQL/model/migration, portal and release-inventory gate — VALIDATED. Validation checkpoint: d4053af5c6d8933d195a95df4b86a9d8ed669e5a, verified identical to origin/feature/tenant-foundation. Step 241M remains open for deployed acceptance.
