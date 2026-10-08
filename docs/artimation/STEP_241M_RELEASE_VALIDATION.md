@@ -1,7 +1,7 @@
 # Step 241M release validation
 
 Status: IN PROGRESS. Step 241 is not complete and production release is not approved.
-Branch: feature/tenant-foundation. Latest pushed roadmap checkpoint: `6bd6921fa722cb0b7cce05ea795dbb0c02b9a520`.
+Branch: feature/tenant-foundation. Latest pushed functional checkpoint: `ae2e3e2a368e8da6b6e567497fb5ff80ce09cf8c`.
 
 ## Local gate evidence
 
@@ -41,6 +41,8 @@ The repository requires Node `>=24.20.0 <25`. Node 24.20.0 is now installed and 
 Commit `c55a2648e4987085625febc56b07418b2b0552d6` implements the production Defender for Storage result adapter and bounded quarantine progression. Defender scans the exact evidence object in Azure Blob Storage; the tenant evidence database records immutable identity, scan attempts, disposition and release/rejection state. Clean release requires the configured storage resource and Blob URI, Defender ETag, byte count and recomputed SHA-256 to match the quarantined Evidence Version. Missing, malformed, stale, unsupported, mismatched or unavailable results stay quarantined or become recoverable errors. The affected Defender/quarantine surface passes 33/33 and API startup passes with scanning disabled by default.
 
 Authentic cloud acceptance is still required: bind ARTY-managed evidence to the configured production Blob container, enable Defender on-upload scanning and authenticated Log Analytics results, grant least-privilege managed-identity access, then prove harmless-clean release, approved EICAR rejection, recovery, and tenant/object mismatch denial. BYOS must provide equivalent authenticated scanning and exact-object proof or remain fail closed.
+
+The production control-plane contract now binds hosted or approved BYOS storage to the exact Target data-authority instance and epoch. Test configuration generates a fresh 256-bit challenge and requires a bounded receipt proving metadata/object recovery, exact manifests and restored-object hashes, historical-version access, Target isolation and audit reconstruction under the configured immutable backup policy. The focused infrastructure suite passes 63/63. This is local adapter-contract validation; matching metadata/object backup and restore on authentic hosted and BYOS infrastructure remains a deployed release gate.
 
 ## Deployed acceptance boundary
 

@@ -88,7 +88,7 @@ While the user is unavailable, do not initiate any workflow requiring interactiv
 
 Current blocker: None for implementation. Interactive Microsoft authentication is deferred external acceptance, not a blocker to the independent batches above.
 
-Exact next unfinished objective: complete the no-authentication backup/recovery and audit-reconstruction batch, then close the remaining J/K/L responsive, permission and stale-context GUI gaps that can be proven locally. Defer authentic Microsoft, hosted Defender and BYOS acceptance until an authorized human session is available.
+Exact next unfinished objective: close the remaining no-authentication J/K/L responsive, permission and stale-context GUI gaps, then complete sovereign-profile and cross-target readiness that can be proven locally. Defer authentic Microsoft, hosted Defender, BYOS and recovery-drill acceptance until an authorized human session is available.
 ## Latest Step 241M Assessment-Targeted Collection Batch — 7 October 2026
 
 Step241M — Assessment-targeted official collection and Assessment Evidence workspace — VALIDATED AND PUSHED. Functional commit: 129ada1f533db34736819c60cb4045db2b161a98, verified identical to origin/feature/tenant-foundation. Step241M remains open.
@@ -222,6 +222,18 @@ Hosted installation may transition only an unused, validated disabled default re
 Validation: affected API and test projects rebuilt successfully with existing warnings; the focused infrastructure deployment suite passed 60/60, including hosted installation, BYOS preservation, malformed boundary denial, exact receipt hashing, profile-change denial and post-control-plane authority fencing. The previously passed Defender result-delivery suite 8/8 and Step 182 storage binding/adapter suite 51/51 remain trustworthy because the final repair affected only deployment-profile parsing. No entity model or migration changed. No interactive Microsoft/Azure authentication or external control-plane call was performed.
 
 Exact next unfinished objective: implement and validate the no-authentication backup/recovery and audit-reconstruction surface for production Artimation infrastructure and evidence storage. Then complete remaining local J/K/L responsive/permission/stale-state closure and sovereign/cross-tenant readiness before the final Step 241M release gates. Authentic hosted Defender, BYOS and Conditional Access execution remain deferred until an authorized human session is available. Do not begin Step 242.
+
+## Latest Step 241M Production Recovery Verification Contract — 7 October 2026
+
+Step 241M — challenge-bound production backup, restore and audit-reconstruction verification — VALIDATED AND PUSHED. Functional commit: ae2e3e2, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+Production Test configuration now sends a fresh 256-bit challenge that is valid only for verification and cannot appear on deployment requests. Evidence-storage verification requires a fresh bounded recovery receipt tied to that challenge, the exact backup policy, immutable data-authority instance and authority epoch. The receipt must prove positive metadata and object recovery, exact SHA-256 manifests, restored-object verification, historical-version access, Target isolation and audit reconstruction. Missing, stale, replayable, malformed or authority-mismatched receipts fail closed.
+
+The verified recovery receipt is reduced to a SHA-256 in the central configuration-verification audit event alongside the existing request and control-plane receipt hashes. Repeated verification uses distinct challenges and preserves durable audit reconstruction without persisting backup object names, tenant content, credentials or secret references. This establishes the production adapter contract; it does not claim an authentic cloud backup/restore drill.
+
+Validation: affected API and test projects rebuilt successfully with existing warnings; the focused infrastructure deployment suite passed 63/63, including missing recovery receipt denial, valid exact-authority recovery acceptance, deploy/verify challenge separation, repeated fresh challenges and durable recovery-receipt audit hashing. No entity model or migration changed. No interactive Microsoft/Azure authentication, external control-plane call, cloud restore, IAM change or tenant-data mutation was performed.
+
+Exact next unfinished objective: complete the remaining no-authentication J/K/L responsive, permission, loading/error/empty and stale-organization GUI closure, then continue local sovereign-profile and cross-target readiness. Authentic hosted Defender/BYOS recovery drills and Microsoft collection remain deferred until an authorized human session is available. Do not begin Step 242.
 ## Current Reconciliation — 5 October 2026
 
 J/K/L completion claims are reopened at the user's request for real running-portal acceptance. M is NOT COMPLETE. Artifact-first foundation 1cef316 and canonical publication0efa264 are validated and pushed on feature/tenant-foundation; prior M and live Run Detail changes remain preserved in the working tree.
