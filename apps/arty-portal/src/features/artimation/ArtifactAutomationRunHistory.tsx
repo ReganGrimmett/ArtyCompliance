@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { Alert, Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
 import { useArtySession } from '../../auth/ArtySessionContext'
@@ -7,7 +7,7 @@ import { readArtifactAutomationRuntime, type ArtifactAutomationRuntime } from '.
 import { artimationRoot } from './artimationWorkspaceModel'
 import { useArtimationRead } from './useArtimationRead'
 import { AuthoringReadState } from './ArtimationAuthoringShared'
-import { ArtimationArtifactRunDetail } from './ArtimationRunsPage'
+const ArtimationArtifactRunDetail = lazy(() => import('./ArtimationRunDetail').then(module => ({ default: module.ArtimationArtifactRunDetail })))
 const active = (data: ArtifactAutomationRuntime) => data.activeRunCount > 0 || (data.activeScheduleCount ?? 0) > 0
 const date = (value: string | null) => value ? new Date(value).toLocaleString() : 'Not started'
 function duration(start: string | null, end: string | null) {
@@ -33,6 +33,6 @@ export default function ArtifactAutomationRunHistory({ artifactId, dashboard }: 
       </TableBody></Table></TableContainer>}
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}><Button disabled={!skip} onClick={() => setSkip(Math.max(0, skip - 25))}>Previous Artifact runs</Button><Typography variant="body2">{read.data.runs.totalCount} executions</Typography><Button disabled={skip + read.data.runs.items.length >= read.data.runs.totalCount} onClick={() => setSkip(skip + 25)}>Next Artifact runs</Button></Stack>
     </>}
-    <Dialog open={selected !== null} onClose={() => setSelected(null)} fullWidth maxWidth="lg"><DialogTitle>Artifact collection run</DialogTitle><DialogContent>{selected && <ArtimationArtifactRunDetail runId={selected} artifactId={artifactId} onContinuation={id => { setSelected(id); read.reload() }} />}</DialogContent><DialogActions>{selected && <Button component={Link} to={`${artimationRoot}/runs/${selected}`}>Open operational Run Detail</Button>}<Button onClick={() => setSelected(null)}>Close run details</Button></DialogActions></Dialog>
+    <Dialog open={selected !== null} onClose={() => setSelected(null)} fullWidth maxWidth="lg"><DialogTitle>Artifact collection run</DialogTitle><DialogContent>{selected && <Suspense fallback={<Typography>Loading run details…</Typography>}><ArtimationArtifactRunDetail runId={selected} artifactId={artifactId} onContinuation={id => { setSelected(id); read.reload() }} /></Suspense>}</DialogContent><DialogActions>{selected && <Button component={Link} to={`${artimationRoot}/runs/${selected}`}>Open operational Run Detail</Button>}<Button onClick={() => setSelected(null)}>Close run details</Button></DialogActions></Dialog>
   </Stack></CardContent></Card></>
 }

@@ -1,11 +1,10 @@
 import ArtifactArtimationCollectAction from './ArtifactArtimationCollectAction'
 import { ArtimationAssessmentPicker } from './ArtimationExecutionPickers'
-import { useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
 import { useArtySession } from '../../auth/ArtySessionContext'
 import { artyPermissions as P } from '../../auth/permissions'
-import { ArtimationArtifactRunDetail } from './ArtimationRunsPage'
 import { admitRun, readExecutionAutomation, type ManualRunBody, type RunAdmission } from '../../services/api/artimationRuns'
 import { readArtimationAutomations } from '../../services/api/artimationWorkspace'
 import { artimationRoot, artimationSessionStamp, canCollectArtimation } from './artimationWorkspaceModel'
@@ -13,6 +12,7 @@ import { useArtimationRead } from './useArtimationRead'
 import { useAuthoringMutation } from './useAuthoringMutation'
 import { AuthoringReadState } from './ArtimationAuthoringShared'
 import ArtimationTestConnectionPicker, { type ConnectionSelection } from './ArtimationTestConnectionPicker'
+const ArtimationArtifactRunDetail = lazy(() => import('./ArtimationRunDetail').then(module => ({ default: module.ArtimationArtifactRunDetail })))
 export default function ArtimationCollectAction({ definitionId = '', versionId = '', assessmentId = null, artifactId, expectedTargetOrganizationId, label = 'Run Now', disabled = false, onAdmitted }: { definitionId?: string; versionId?: string; assessmentId?: string | null; artifactId?: string; expectedTargetOrganizationId?: string; label?: string; disabled?: boolean; onAdmitted?: () => void }) {
   const session = useArtySession(); const stamp = artimationSessionStamp(session)
   if (expectedTargetOrganizationId && expectedTargetOrganizationId !== session.context?.targetOrganizationId) return null
@@ -57,7 +57,7 @@ function Collect({ definitionId, versionId, assessmentId, artifactId, label, dis
       {pending && !mutation.busy && <Alert severity="info">The original request remains pinned. Changing configuration is disabled until its outcome is reconciled.</Alert>}
       {receipt && <Alert severity="info">Persisted run state: {receipt.job.state}. Admission does not establish successful collection.
         {session.context!.permissions.includes(P.artimationRunsView) && (artifactId ? <Button color="inherit" onClick={() => setShowRun(true)}>View Artifact run</Button> : <Button color="inherit" component={Link} to={`${artimationRoot}/runs/${receipt.job.id}`}>View run</Button>)}</Alert>}
-      {artifactId && receipt && showRun && <ArtimationArtifactRunDetail runId={visibleRun ?? receipt.job.id} artifactId={artifactId} onContinuation={id => { setVisibleRun(id); onAdmitted?.() }} />}
+      {artifactId && receipt && showRun && <Suspense fallback={<Typography>Loading run details…</Typography>}><ArtimationArtifactRunDetail runId={visibleRun ?? receipt.job.id} artifactId={artifactId} onContinuation={id => { setVisibleRun(id); onAdmitted?.() }} /></Suspense>}
     </Stack></DialogContent><DialogActions><Button disabled={mutation.busy} onClick={() => setOpen(false)}>Close</Button>
       {!receipt && <Button variant="contained" disabled={mutation.busy || !automation.data || !connection.connectionVersionId || !validVariables} onClick={submit}>{pending ? 'Retry original admission' : 'Queue collection'}</Button>}</DialogActions></Dialog></>
 }

@@ -5,7 +5,7 @@ import { page } from 'vitest/browser'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { ArtySessionContext, type ArtySessionValue } from '../../src/auth/ArtySessionContext'
 import { artyPermissions as P } from '../../src/auth/permissions'
-import { ArtimationRunDetailPage } from '../../src/features/artimation/ArtimationRunsPage'
+import { ArtimationRunDetailPage } from '../../src/features/artimation/ArtimationRunDetail'
 const transport = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 vi.mock('../../src/services/api/client', () => ({ apiClient: transport }))
 // Isolate job polling; independent node/attempt observation polling has its own affected acceptance suite.

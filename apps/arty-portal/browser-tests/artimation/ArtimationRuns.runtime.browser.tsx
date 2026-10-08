@@ -8,7 +8,8 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { createArtyTheme } from '../../src/app/theme'
 import { ArtySessionContext, type ArtySessionValue } from '../../src/auth/ArtySessionContext'
 import { artyPermissions as P } from '../../src/auth/permissions'
-import ArtimationRunsPage, { ArtimationRunDetailPage } from '../../src/features/artimation/ArtimationRunsPage'
+import ArtimationRunsPage from '../../src/features/artimation/ArtimationRunsPage'
+import { ArtimationRunDetailPage } from '../../src/features/artimation/ArtimationRunDetail'
 import ArtimationCollectAction from '../../src/features/artimation/ArtimationCollectAction'
 const transport = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 vi.mock('../../src/services/api/client', () => ({ apiClient: transport }))
