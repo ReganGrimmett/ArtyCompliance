@@ -108,6 +108,15 @@ Existing technical drafts project into current semantic inspectors without expos
 Validation: focused Application catalog/publication checks passed 21/21 and focused runner authentication/semantic runtime checks passed 47/47. Targeted frontend lint passed; the directly affected Builder and Artifact Wizard Chromium suites passed 21/21; and the production portal build passed. Actual signed-in API/Vite/Chromium acceptance converted the Conditional Access working draft to 13 semantic actions using only visible Builder controls, inserted Find between steps, saved and reloaded the graph, exposed no technical authoring terms or legacy warnings, and passed server validation with no console, network or API failures. Published immutable history was not rewritten. No entity-model or migration change was required.
 
 Exact next objective: publish and activate the validated semantic Conditional Access Recipe, deploy the matching reviewed Web Runner build locally, and complete a real execution/evidence check. Then resume the remaining authenticated second-Organization, hosted Defender/BYOS and deployed recovery acceptance before closing Step 241M. Do not begin Step 242.
+## Latest Step 241M Assessment Immutable Publication Collection — 8 October 2026
+
+Step 241M — existing Assessment collection against its exact immutable Artifact and Recipe publication — VALIDATED AND PUSHED. Functional commit: 3755454, verified pushed to origin/feature/tenant-foundation. Step 241M remains open.
+
+When an Organization Artifact publishes a newer automation version, an Assessment with an existing materialized requirement remains visible and collectible through its historically approved Artifact Definition, Recipe and Objective bindings. Readiness, collection admission and evidence status now use the Assessment's stored immutable pins; new Assessment requirements continue to use current applicability and current publication rules. Historical pins are never repointed, and missing or invalid stored publication, Objective or origin authority fails closed.
+
+Validation: the affected API test project built successfully with existing warnings, and the complete focused Assessment Artimation selection suite passed 39/39, including the new newer-publication regression and existing cross-target, authority, idempotency and historical-pin rejection paths. No entity-model change or migration was required.
+
+Exact next objective: implement bounded same-Assessment Microsoft browser-session reuse for compatible multi-Artifact collection, configure the new Entra Device Settings Artifact automation, and validate a paired Conditional Access plus Entra Device Settings collection with one interactive sign-in and guaranteed session destruction. Then resume remaining Step 241M release gates. Do not begin Step 242.
 ## Latest Step 241M Deployed Acceptance Reconciliation — 8 October 2026
 
 Step 241M — authenticated deployment readiness reconciliation — BLOCKED ON EXTERNAL NONPRODUCTION INFRASTRUCTURE. The prior local, GUI, security, cross-target, regression and genuine Conditional Access evidence results remain valid.
