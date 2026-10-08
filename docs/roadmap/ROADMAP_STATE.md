@@ -83,10 +83,23 @@ The exact ordered plan is recorded in STEP_241_ARTIMATION.md under “Reconciled
 
 Interactive Microsoft authentication may proceed when required. Notify the user clearly when a sign-in prompt is ready and pause only for that human action. The validated Conditional Access Assessment-scoped production proof remains established; do not repeat it without evidence of a regression.
 
-Current blocker: None. Continue the remaining deployed acceptance and notify the user if another interactive sign-in is required.
+Current blocker: approved nonproduction production-control-plane/storage infrastructure and a second authorized workspace are unavailable in the current environment. Interactive sign-in is complete; notify the user again only if a later external step requires it.
 
-The local J/K/L Artimation Chromium gate is established across 29/29 files and 209/209 checks at e1a82bb, including semantic Designer paths, responsive read-only behavior, stale-context protections and multiline bounded-evidence anchors. The later Runs/Run Detail source split passed 61/61 directly affected checks and the final production build. Exact next unfinished objective: complete the authenticated deployed acceptance listed below when an authorized human session is available.
+The local J/K/L Artimation Chromium gate is established across 29/29 files and 209/209 checks at e1a82bb, including semantic Designer paths, responsive read-only behavior, stale-context protections and multiline bounded-evidence anchors. The later Runs/Run Detail source split passed 61/61 directly affected checks and the final production build. Exact next unfinished objective: provision or configure the approved external nonproduction profiles listed below, then complete authenticated deployed acceptance.
 
+## Latest Step 241M Deployed Acceptance Reconciliation — 8 October 2026
+
+Step 241M — authenticated deployment readiness reconciliation — BLOCKED ON EXTERNAL NONPRODUCTION INFRASTRUCTURE. The prior local, GUI, security, cross-target, regression and genuine Conditional Access evidence results remain valid.
+
+The real signed-in Runners workspace reports the ARTY development host profile ready, with two independently enrolled Browser Runners, one enrolled PowerShell Runner, separated collector/runner identities, warm capacity, ARTY-managed development storage and an Active configuration-verified deployment. This confirms the supported development deployment path and does not satisfy the production/client control-plane gate.
+
+The current API has no configured `ProductionControlPlane` profile. The signed-in Azure development subscription contains the existing ARTY test VM and the existing `Arty Compliance Collector - Arty Tenant Test` application, but no ARTY storage account or Log Analytics workspace. The repository intentionally contains the fail-closed managed-identity production control-plane client contract; it does not contain or identify an approved deployed control-plane service, hosted storage adapter, runner image/registry, backup policy or BYOS adapter endpoint. Creating those by inventing production topology would conflict with the established deployment boundary.
+
+The signed-in ARTY identity currently has one authorized workspace (`Arty Tenant Test`). The Organization A/B code, PostgreSQL and browser stale-response matrices remain passed, but an authenticated switch between two deployed workspaces cannot be claimed with this identity.
+
+Exact external prerequisites: an approved nonproduction production-control-plane endpoint and managed-identity scope/client identity; immutable runner release/package location and hash; target region/API endpoint; hosted Azure Blob adapter and protected credential reference; Defender for Storage plus Log Analytics result delivery; immutable backup-policy reference; an approved BYOS adapter or explicit fail-closed BYOS disposition; and a second authorized development workspace for the same acceptance identity. No production or cloud mutation was performed during reconciliation.
+
+Exact next unfinished objective: configure or provision those approved nonproduction resources, then run the existing GUI Check readiness → Review deployment → Deploy infrastructure → Test configuration flow, clean/EICAR/storage-recovery proof and authenticated Organization A/B routing. Regenerate release inventory only if tracked source changes result, then close Step 241M and Step 241. Do not begin Step 242.
 ## Latest Step 241M Official Conditional Access Evidence Acceptance — 8 October 2026
 
 Step 241M — genuine official Conditional Access collection, exact Assessment evidence authority and released-evidence access — VALIDATED AND PUSHED. Functional commit: 449cea11622d6e4db63c1f9585bbbf85085a774e, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
