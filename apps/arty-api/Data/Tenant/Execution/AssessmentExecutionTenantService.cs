@@ -92,43 +92,13 @@ public sealed partial class AssessmentExecutionTenantService
             ? await LoadExecutionWorkItemCountsAsync(db, assessmentId, cancellationToken)
             : new Dictionary<Guid, ExecutionWorkItemCounts>();
 
-        var requirements =
-            await db.Set<
-                    AssessmentArtifactRequirement>()
-                .AsNoTracking()
-                .Where(
-                    x =>
-                        x.AssessmentId ==
-                        assessmentId)
-                .Select(
-                    x =>
-                        new
-                        {
-                            x.Id,
-                            x.ArtifactId
-                        })
-                .ToListAsync(
-                    cancellationToken);
-
-        var relationships =
-            await db.Set<
-                    AssessmentArtifactRelationship>()
-                .AsNoTracking()
-                .Where(
-                    x =>
-                        x.AssessmentId ==
-                            assessmentId &&
-                        x.LogicalNodeId.HasValue)
-                .Select(
-                    x =>
-                        new
-                        {
-                            x.AssessmentArtifactRequirementId,
-                            LogicalNodeId =
-                                x.LogicalNodeId!.Value
-                        })
-                .ToListAsync(
-                    cancellationToken);
+        var evidenceByNode =
+            await LoadObjectiveEvidenceProjectionAsync(
+                db,
+                organizationId,
+                assessmentId,
+                assessment.FrameworkNodes,
+                cancellationToken);
 
         var stateByNode =
             states.ToDictionary(
@@ -140,22 +110,6 @@ public sealed partial class AssessmentExecutionTenantService
                 .ToDictionary(
                     x => x.Key,
                     x => x.Count());
-
-        var requirementById =
-            requirements.ToDictionary(
-                x => x.Id);
-
-        var requirementsByLogicalNode =
-            relationships
-                .GroupBy(x => x.LogicalNodeId)
-                .ToDictionary(
-                    x => x.Key,
-                    x =>
-                        x.Select(
-                                y =>
-                                    y.AssessmentArtifactRequirementId)
-                            .Distinct()
-                            .ToArray());
 
         var nodes =
             assessment.FrameworkNodes
@@ -176,23 +130,9 @@ public sealed partial class AssessmentExecutionTenantService
                             node.Id,
                             out var workItemCounts);
 
-                        var requirementIds =
-                            requirementsByLogicalNode
-                                .TryGetValue(
-                                    node.LogicalNodeId,
-                                    out var mapped)
-                                ? mapped
-                                : Array.Empty<Guid>();
-
-                        var collectedCount =
-                            requirementIds.Count(
-                                id =>
-                                    requirementById
-                                        .TryGetValue(
-                                            id,
-                                            out var requirement) &&
-                                    requirement.ArtifactId
-                                        .HasValue);
+                        evidenceByNode.TryGetValue(
+                            node.Id,
+                            out var evidence);
 
                         return new
                             AssessmentExecutionNodeResult(
@@ -229,8 +169,8 @@ public sealed partial class AssessmentExecutionTenantService
                                 state?.ConcurrencyToken,
                                 findingCount,
                                 workItemCounts?.TotalCount ?? 0,
-                                requirementIds.Length,
-                                collectedCount)
+                                evidence?.RequirementCount ?? 0,
+                                evidence?.CollectedEvidenceCount ?? 0)
                             {
                                 OpenWorkItemCount = canViewOpenWorkItems
                                     ? (workItemCounts?.OpenCount ?? 0)

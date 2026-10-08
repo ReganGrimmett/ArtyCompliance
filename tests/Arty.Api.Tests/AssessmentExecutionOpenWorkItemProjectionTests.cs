@@ -2,6 +2,7 @@ using Arty.Api.Data.Tenant;
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Api.Data.Tenant.Execution;
 using Arty.Api.Data.Tenant.WorkManagement;
+using Arty.Application.Artifacts;
 using Arty.Application.Security;
 using Arty.Application.WorkManagement;
 using Arty.Domain.Security;
@@ -117,6 +118,163 @@ public sealed class AssessmentExecutionOpenWorkItemProjectionTests
         TenantDbContext db, Fixture f, ActiveSecurityContext? context = null) =>
         await Service(context ?? Context(f)).GetWorkspaceAsync(db, f.OrganizationId, f.AssessmentId);
 
+    private static async Task<Guid> StoreCanonicalEvidenceAsync(
+        TenantDbContext db,
+        Fixture fixture,
+        string storageState,
+        Guid? objectiveAssociationNodeId = null,
+        Guid? artifactOwnerOrganizationId = null)
+    {
+        var artifact = new Artifact
+        {
+            Id = Guid.NewGuid(),
+            Name = "Conditional Access Policy",
+            ArtifactType = "identity.conditional_access",
+            CollectionMethod = "Automatic",
+            Status = "Pending",
+            OwnershipKind = "Organization",
+            OwnerOrganizationId = artifactOwnerOrganizationId ?? fixture.OrganizationId
+        };
+        var version = new ArtifactVersion
+        {
+            Id = Guid.NewGuid(),
+            ArtifactId = artifact.Id,
+            VersionNumber = 1,
+            FileName = "conditional-access.png",
+            ContentType = "image/png",
+            StorageObjectKey = "assessment/conditional-access.png",
+            StorageState = storageState,
+            LifecycleState = ArtifactVersionLifecycleStates.Draft,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+        artifact.CurrentVersionId = version.Id;
+        var requirement = new AssessmentArtifactRequirement
+        {
+            AssessmentId = fixture.AssessmentId,
+            ArtifactDefinitionId = Guid.NewGuid(),
+            ArtifactDefinitionVersionId = Guid.NewGuid(),
+            ArtifactId = artifact.Id,
+            DefinitionKey = "conditional-access",
+            Name = artifact.Name,
+            ArtifactType = artifact.ArtifactType,
+            RequirementLevel = "Required",
+            CollectionMethod = artifact.CollectionMethod,
+            Status = AssessmentArtifactRequirementStatuses.Pending
+        };
+        var binding = new AssessmentArtifactRequirementControlBinding
+        {
+            AssessmentId = fixture.AssessmentId,
+            AssessmentArtifactRequirementId = requirement.Id,
+            AssessmentFrameworkNodeId = fixture.ObjectiveId,
+            ArtifactDefinitionVersionId = requirement.ArtifactDefinitionVersionId,
+            FrameworkVersionIdSnapshot = Guid.NewGuid(),
+            LogicalNodeIdSnapshot = Guid.NewGuid(),
+            NodeKeySnapshot = "F1.1[a]",
+            CodeSnapshot = "F1.1[a]",
+            TitleSnapshot = "Objective"
+        };
+        var association = new AssessmentArtifactAssociation
+        {
+            AssessmentId = fixture.AssessmentId,
+            ArtifactId = artifact.Id,
+            ArtifactOwnerOrganizationId = artifactOwnerOrganizationId ?? fixture.OrganizationId,
+            ArtifactNameSnapshot = artifact.Name,
+            LinkedByUserId = fixture.UserId,
+            IsActive = true,
+            LinkedAtUtc = DateTime.UtcNow
+        };
+        var objectiveAssociation = new AssessmentObjectiveArtifactAssociation
+        {
+            AssessmentArtifactAssociationId = association.Id,
+            AssessmentId = fixture.AssessmentId,
+            AssessmentFrameworkNodeId = objectiveAssociationNodeId ?? fixture.ObjectiveId,
+            ObjectiveCodeSnapshot = "F1.1[a]",
+            CreatedByUserId = fixture.UserId
+        };
+        db.AddRange(artifact, version, requirement, binding, association, objectiveAssociation);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        return artifact.Id;
+    }
+
+    [Fact]
+    public async Task CanonicalObjectiveBinding_ReportsReleasedAssessmentArtifactAsCollected()
+    {
+        await using var db = CreateDb();
+        var fixture = await SeedAsync(db);
+        await StoreCanonicalEvidenceAsync(db, fixture, ArtifactStorageStates.Released);
+
+        var result = await ReadAsync(db, fixture);
+
+        Assert.Equal(1, Node(result, fixture.ObjectiveId).EvidenceRequirementCount);
+        Assert.Equal(1, Node(result, fixture.ObjectiveId).CollectedEvidenceCount);
+        Assert.Equal(0, Node(result, fixture.OtherObjectiveId).EvidenceRequirementCount);
+        Assert.Equal(0, Node(result, fixture.OtherObjectiveId).CollectedEvidenceCount);
+    }
+
+    [Theory]
+    [InlineData(ArtifactStorageStates.Quarantined, true)]
+    [InlineData(ArtifactStorageStates.Released, false)]
+    public async Task CanonicalObjectiveBinding_DoesNotCountUnavailableOrWrongObjectiveEvidence(
+        string storageState,
+        bool linkExactObjective)
+    {
+        await using var db = CreateDb();
+        var fixture = await SeedAsync(db);
+        await StoreCanonicalEvidenceAsync(
+            db,
+            fixture,
+            storageState,
+            linkExactObjective ? fixture.ObjectiveId : fixture.OtherObjectiveId);
+
+        var result = await ReadAsync(db, fixture);
+
+        Assert.Equal(1, Node(result, fixture.ObjectiveId).EvidenceRequirementCount);
+        Assert.Equal(0, Node(result, fixture.ObjectiveId).CollectedEvidenceCount);
+    }
+
+    [Fact]
+    public async Task CanonicalObjectiveBinding_DoesNotCountForeignOrganizationArtifact()
+    {
+        await using var db = CreateDb();
+        var fixture = await SeedAsync(db);
+        await StoreCanonicalEvidenceAsync(
+            db,
+            fixture,
+            ArtifactStorageStates.Released,
+            fixture.ObjectiveId,
+            Guid.NewGuid());
+
+        var result = await ReadAsync(db, fixture);
+
+        Assert.Equal(1, Node(result, fixture.ObjectiveId).EvidenceRequirementCount);
+        Assert.Equal(0, Node(result, fixture.ObjectiveId).CollectedEvidenceCount);
+    }
+    [Fact]
+    public async Task ObjectiveConnectedWorkspace_UsesCanonicalAssociationAndReleasedVersion()
+    {
+        await using var db = CreateDb();
+        var fixture = await SeedAsync(db);
+        var artifactId = await StoreCanonicalEvidenceAsync(db, fixture, ArtifactStorageStates.Released);
+        var permissions = new HashSet<string>(Context(fixture).Permissions, StringComparer.Ordinal)
+        {
+            ArtyPermissions.Artifact.View,
+            ArtyPermissions.AssessmentObjective.View
+        };
+        var context = Context(fixture) with { Permissions = permissions };
+
+        var result = await Service(context).GetObjectiveConnectedWorkspaceAsync(
+            db,
+            fixture.OrganizationId,
+            fixture.AssessmentId,
+            fixture.ObjectiveId);
+
+        var artifact = Assert.Single(result.Artifacts.Items);
+        Assert.Equal(artifactId, artifact.ArtifactId);
+        Assert.True(artifact.IsCollected);
+        Assert.Equal(1, artifact.VersionNumber);
+        Assert.Equal(1, result.Counts.ArtifactCount);
+    }
     [Fact]
     public async Task OpenTask_HasSeparateOpenCount_WithoutChangingLegacyTotal()
     {
