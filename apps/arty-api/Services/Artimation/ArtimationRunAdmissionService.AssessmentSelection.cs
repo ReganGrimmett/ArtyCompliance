@@ -26,7 +26,7 @@ public sealed class AssessmentArtimationCollectionResolver(TenantDbContext db)
     public async Task<AssessmentCollectionChoices> ReadAsync(Guid target, Guid assessment, ActiveSecurityContext current, CancellationToken ct = default)
     {
         ArtimationRunAdmissionAuthority.Require(current, target, assessment);
-        var mappings = await new OrganizationArtifactTenantService(db).ResolveAssessmentArtifactMappingsAsync(target, assessment, ct: ct);
+        var mappings = await ResolveAssessmentMappingsAsync(target, assessment, null, ct);
         var ids = mappings.Keys.ToArray();
         var rows = await db.Artifacts.AsNoTracking().Where(x => ids.Contains(x.Id)).OrderBy(x => x.Name).ThenBy(x => x.Id).ToArrayAsync(ct);
         var items = new List<AssessmentCollectionChoice>();
@@ -46,7 +46,7 @@ public sealed class AssessmentArtimationCollectionResolver(TenantDbContext db)
         if (current.TargetOrganizationId != target || current.AssessmentId.HasValue && current.AssessmentId != assessment ||
             !current.HasPermission(ArtyPermissions.Assessment.View) || !current.HasPermission(ArtyPermissions.Artifact.View))
             throw new UnauthorizedAccessException();
-        var mappings = await new OrganizationArtifactTenantService(db).ResolveAssessmentArtifactMappingsAsync(target, assessment, ct: ct);
+        var mappings = await ResolveAssessmentMappingsAsync(target, assessment, null, ct);
         var ids = mappings.Keys.ToArray();
         var items = new List<AssessmentEvidenceStatusChoice>();
         foreach (var artifactId in ids.OrderBy(x => x)) items.Add(new(artifactId, await ReadLatestEvidenceAsync(target, assessment, artifactId, ct)));
@@ -96,8 +96,7 @@ public sealed class AssessmentArtimationCollectionResolver(TenantDbContext db)
         var choices = new List<ArtifactCollectionAssessmentChoice>();
         foreach (var candidate in candidates)
         {
-            var mappings = await new OrganizationArtifactTenantService(db)
-                .ResolveAssessmentArtifactMappingsAsync(target, candidate.Id, artifactId, ct);
+            var mappings = await ResolveAssessmentMappingsAsync(target, candidate.Id, artifactId, ct);
             if (!mappings.ContainsKey(artifactId)) continue;
             string? reason = null;
             try { await ResolveAsync(target, candidate.Id, artifactId, "preview", current, ct); }
@@ -107,6 +106,25 @@ public sealed class AssessmentArtimationCollectionResolver(TenantDbContext db)
         return choices;
     }
 
+    private async Task<IReadOnlyDictionary<Guid, Guid[]>> ResolveAssessmentMappingsAsync(Guid target, Guid assessment,
+        Guid? artifactId, CancellationToken ct)
+    {
+        var current = await new OrganizationArtifactTenantService(db)
+            .ResolveAssessmentArtifactMappingsAsync(target, assessment, artifactId, ct);
+        var resolved = current.ToDictionary(x => x.Key, x => x.Value);
+        var requirements = await db.AssessmentArtifactRequirements.AsNoTracking().Where(x =>
+            x.AssessmentId == assessment && x.ArtifactId.HasValue && (!artifactId.HasValue || x.ArtifactId == artifactId))
+            .Select(x => new { x.Id, ArtifactId = x.ArtifactId!.Value, x.ArtifactDefinitionVersionId }).ToArrayAsync(ct);
+        foreach (var requirement in requirements)
+        {
+            var pinned = await db.Set<AssessmentArtifactRequirementControlBinding>().AsNoTracking().Where(x =>
+                x.AssessmentId == assessment && x.AssessmentArtifactRequirementId == requirement.Id &&
+                x.ArtifactDefinitionVersionId == requirement.ArtifactDefinitionVersionId)
+                .Select(x => x.AssessmentFrameworkNodeId).Distinct().OrderBy(x => x).ToArrayAsync(ct);
+            if (pinned.Length > 0) resolved[requirement.ArtifactId] = pinned;
+        }
+        return resolved;
+    }
     private async Task<AssessmentCollectionEvidence?> ReadLatestEvidenceAsync(Guid targetOrganizationId, Guid assessmentId,
         Guid artifactId, CancellationToken ct)
     {
@@ -146,7 +164,7 @@ public sealed class AssessmentArtimationCollectionResolver(TenantDbContext db)
             var owner = await db.Assessments.AsNoTracking().SingleOrDefaultAsync(x => x.Id == assessment, ct);
             if (owner is null) throw Denied("The Assessment is unavailable.");
             if (owner.IsFinalized || owner.WorkflowState == "Archived") throw Denied("This Assessment is read only.");
-            mapping = await new OrganizationArtifactTenantService(db).ResolveAssessmentArtifactMappingsAsync(target, assessment.Value, artifactId, ct);
+            mapping = await ResolveAssessmentMappingsAsync(target, assessment.Value, artifactId, ct);
             if (!mapping.ContainsKey(artifactId)) throw Denied("Artifact scope or framework mappings do not match this Assessment.");
         }
         var artifact = await db.Artifacts.AsNoTracking().SingleOrDefaultAsync(x => x.Id == artifactId && x.OwnerOrganizationId == target &&
@@ -155,16 +173,34 @@ public sealed class AssessmentArtimationCollectionResolver(TenantDbContext db)
         var config = await db.OrganizationArtifactConfigurations.AsNoTracking().SingleOrDefaultAsync(x => x.ArtifactId == artifactId && x.TargetOrganizationId == target, ct);
         if (config is null || !config.ArtimationVersionId.HasValue || !artifact.ArtifactDefinitionId.HasValue || !artifact.ArtifactDefinitionVersionId.HasValue)
             throw Denied("Publish this Artifact's automation before collecting.");
+        var requirement = assessment.HasValue ? await db.AssessmentArtifactRequirements.AsNoTracking().SingleOrDefaultAsync(x =>
+            x.AssessmentId == assessment.Value && x.ArtifactDefinitionId == artifact.ArtifactDefinitionId, ct) : null;
+        if (requirement?.ArtifactId is { } pinnedArtifactId && pinnedArtifactId != artifactId)
+            throw Denied("The Assessment's approved Artifact selection is unavailable.");
+        var publicationId = requirement?.ArtifactDefinitionVersionId ?? artifact.ArtifactDefinitionVersionId.Value;
+        var artimationDefinitionId = requirement?.ArtimationDefinitionId ?? config.ArtimationDefinitionId;
+        var artimationVersionId = requirement?.ArtimationVersionId ?? config.ArtimationVersionId;
         var publication = await db.ArtifactDefinitionVersions.AsNoTracking().Include(x => x.Definition).SingleOrDefaultAsync(x =>
-            x.Id == artifact.ArtifactDefinitionVersionId && x.ArtifactDefinitionId == artifact.ArtifactDefinitionId &&
-            x.ArtimationDefinitionId == config.ArtimationDefinitionId && x.ArtimationVersionId == config.ArtimationVersionId &&
+            x.Id == publicationId && x.ArtifactDefinitionId == artifact.ArtifactDefinitionId &&
+            x.ArtimationDefinitionId == artimationDefinitionId && x.ArtimationVersionId == artimationVersionId &&
             x.Definition.Status != "Retired", ct);
-        if (publication is null) throw Denied("The exact published automation binding is unavailable.");
+        if (publication is null) throw Denied("The Assessment's exact approved automation version is unavailable.");
         if (assessment.HasValue)
         {
-            var publishedObjectives = await new ArtifactApplicabilityTenantService(db).GetApplicableAssessmentControlsAsync(assessment.Value, publication.Id, ct);
-            if (mapping![artifactId].Any(node => !publishedObjectives.Any(x => x.AssessmentFrameworkNodeId == node)))
-                throw Denied("Publish this Artifact automation again to include its current Objective mappings.");
+            if (requirement is null)
+            {
+                var publishedObjectives = await new ArtifactApplicabilityTenantService(db).GetApplicableAssessmentControlsAsync(assessment.Value, publication.Id, ct);
+                if (mapping![artifactId].Any(node => !publishedObjectives.Any(x => x.AssessmentFrameworkNodeId == node)))
+                    throw Denied("Publish this Artifact automation again to include its current Objective mappings.");
+            }
+            else
+            {
+                var pinnedObjectives = await db.Set<AssessmentArtifactRequirementControlBinding>().AsNoTracking().Where(x =>
+                    x.AssessmentId == assessment.Value && x.AssessmentArtifactRequirementId == requirement.Id &&
+                    x.ArtifactDefinitionVersionId == publication.Id).Select(x => x.AssessmentFrameworkNodeId).ToArrayAsync(ct);
+                if (pinnedObjectives.Length == 0 || pinnedObjectives.Any(node => !mapping![artifactId].Contains(node)))
+                    throw Denied("The Assessment's approved Objective mapping is unavailable.");
+            }
         }
         var origin = await db.Set<ArtifactArtimationOrigin>().AsNoTracking().SingleOrDefaultAsync(x =>
             x.ArtifactDefinitionId == publication.ArtifactDefinitionId && x.ArtifactId == artifactId && x.TargetOrganizationId == target, ct);
@@ -234,8 +270,12 @@ public sealed partial class ArtimationRunAdmissionService
             await db.Database.ExecuteSqlRawAsync("SELECT 1 FROM organization_artifact_configurations WHERE \"ArtifactId\" = {0} FOR SHARE", [artifactId], ct);
         }
         var config = await db.OrganizationArtifactConfigurations.AsNoTracking().SingleOrDefaultAsync(x => x.ArtifactId == artifactId && x.TargetOrganizationId == target, ct);
-        if (config is null || config.ConcurrencyToken != command.SelectionConfigurationToken || (config.IntegrationConnectionId.HasValue && config.IntegrationConnectionId != command.ConnectionId) ||
-            config.ArtimationDefinitionId != recipe.ArtimationDefinitionId || config.ArtimationVersionId != recipe.ArtimationVersionId)
+        if (config is null || config.ConcurrencyToken != command.SelectionConfigurationToken ||
+            config.IntegrationConnectionId.HasValue && config.IntegrationConnectionId != command.ConnectionId)
+            throw AssessmentArtimationCollectionResolver.Denied("Artifact configuration changed. Reload collection choices.");
+        var existing = assessmentId.HasValue ? await db.AssessmentArtifactRequirements.AsNoTracking().SingleOrDefaultAsync(x =>
+            x.AssessmentId == assessmentId.Value && x.ArtifactDefinitionId == publication.ArtifactDefinitionId, ct) : null;
+        if (existing is null && (config.ArtimationDefinitionId != recipe.ArtimationDefinitionId || config.ArtimationVersionId != recipe.ArtimationVersionId))
             throw AssessmentArtimationCollectionResolver.Denied("Artifact configuration changed. Reload collection choices.");
         var resolved = await ArtifactExecutionConnectionResolver.ResolveAsync(db, target, config.IntegrationConnectionId, recipe.ServiceType,
             recipe.SupportedCloudEnvironments, recipe.DestinationHosts, ct, exactHosts: false);
@@ -244,21 +284,27 @@ public sealed partial class ArtimationRunAdmissionService
         var origin = await ArtifactArtimationOriginAuthority.RequireAsync(db, target, publication.ArtifactDefinitionId, assessmentId, ct, true);
         if (origin != artifactId) throw AssessmentMismatch();
         var artifact = await db.Artifacts.AsNoTracking().SingleAsync(x => x.Id == artifactId, ct);
-        if (artifact.ArtifactDefinitionId != publication.ArtifactDefinitionId || artifact.ArtifactDefinitionVersionId != publication.Id) throw AssessmentMismatch();
+        if (artifact.ArtifactDefinitionId != publication.ArtifactDefinitionId || existing is null && artifact.ArtifactDefinitionVersionId != publication.Id)
+            throw AssessmentMismatch();
         if (!assessmentId.HasValue) return; // Artifact collection does not mutate Assessment relationships.
         var assessment = await db.Assessments.SingleOrDefaultAsync(x => x.Id == assessmentId, ct);
         if (assessment is null || assessment.IsFinalized || assessment.WorkflowState == "Archived") throw AssessmentMismatch();
-        var mappings = await new OrganizationArtifactTenantService(db).ResolveAssessmentArtifactMappingsAsync(target, assessmentId.Value, artifactId, ct);
-        if (!mappings.TryGetValue(artifactId, out var nodeIds) || nodeIds.Length == 0) throw AssessmentMismatch();
-        var publishedObjectives = await new ArtifactApplicabilityTenantService(db).GetApplicableAssessmentControlsAsync(assessmentId.Value, publication.Id, ct);
-        if (nodeIds.Any(node => !publishedObjectives.Any(x => x.AssessmentFrameworkNodeId == node))) throw AssessmentMismatch();
-        var existing = await db.AssessmentArtifactRequirements.AsNoTracking().SingleOrDefaultAsync(x => x.AssessmentId == assessmentId && x.ArtifactDefinitionId == publication.ArtifactDefinitionId, ct);
         if (existing is not null)
         {
             if (existing.ArtifactDefinitionVersionId != publication.Id || existing.ArtimationDefinitionId != recipe.ArtimationDefinitionId ||
                 existing.ArtimationVersionId != recipe.ArtimationVersionId || existing.ArtifactId.HasValue && existing.ArtifactId != artifactId) throw AssessmentMismatch();
-            return; // Historical pins are never repointed.
+            var pinnedObjectives = await db.Set<AssessmentArtifactRequirementControlBinding>().AsNoTracking().Where(x =>
+                x.AssessmentId == assessmentId.Value && x.AssessmentArtifactRequirementId == existing.Id &&
+                x.ArtifactDefinitionVersionId == publication.Id).Select(x => x.AssessmentFrameworkNodeId).Distinct().ToArrayAsync(ct);
+            var validPinnedObjectives = await db.AssessmentFrameworkNodes.AsNoTracking().CountAsync(x =>
+                x.AssessmentId == assessmentId.Value && pinnedObjectives.Contains(x.Id), ct);
+            if (pinnedObjectives.Length == 0 || validPinnedObjectives != pinnedObjectives.Length) throw AssessmentMismatch();
+            return; // Historical pins are executed exactly and are never repointed to newer Artifact or Recipe publications.
         }
+        var mappings = await new OrganizationArtifactTenantService(db).ResolveAssessmentArtifactMappingsAsync(target, assessmentId.Value, artifactId, ct);
+        if (!mappings.TryGetValue(artifactId, out var nodeIds) || nodeIds.Length == 0) throw AssessmentMismatch();
+        var publishedObjectives = await new ArtifactApplicabilityTenantService(db).GetApplicableAssessmentControlsAsync(assessmentId.Value, publication.Id, ct);
+        if (nodeIds.Any(node => !publishedObjectives.Any(x => x.AssessmentFrameworkNodeId == node))) throw AssessmentMismatch();
         var nodes = await db.AssessmentFrameworkNodes.AsNoTracking().Where(x => nodeIds.Contains(x.Id) && x.AssessmentId == assessmentId).ToArrayAsync(ct);
         var requirement = new AssessmentArtifactRequirement { AssessmentId = assessmentId.Value, ArtifactDefinitionId = publication.ArtifactDefinitionId,
             ArtifactDefinitionVersionId = publication.Id, ArtifactId = artifactId, DefinitionKey = publication.Definition.Key,

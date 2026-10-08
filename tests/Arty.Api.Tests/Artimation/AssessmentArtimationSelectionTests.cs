@@ -83,6 +83,36 @@ public sealed class AssessmentArtimationSelectionTests
         Assert.Empty(await f.Db.AssessmentArtifactRequirements.ToArrayAsync());Assert.Empty(await f.Db.ArtimationJobs.ToArrayAsync());
     }
     [Fact]
+    public async Task Existing_requirement_executes_its_exact_pinned_publication_after_the_Artifact_publishes_a_new_version()
+    {
+        await using var f = await ArtimationManualAdmissionFixture.CreateAsync(); var s = await Seed(f);
+        var first = await f.Service.AdmitAssessmentArtifactAsync(f.Db, f.Target, s.Assessment.Id, s.Artifact.Id, "pinned-publication-first", f.Current);
+        var requirement = await f.Db.AssessmentArtifactRequirements.AsNoTracking().SingleAsync();
+        var originalArtifactVersionId = requirement.ArtifactDefinitionVersionId;
+        var originalRecipeVersionId = requirement.ArtimationVersionId;
+
+        var artifact = await f.Db.Artifacts.SingleAsync(x => x.Id == s.Artifact.Id);
+        artifact.ArtifactDefinitionVersionId = Guid.NewGuid();
+        var config = await f.Db.OrganizationArtifactConfigurations.SingleAsync(x => x.ArtifactId == s.Artifact.Id);
+        config.ArtimationVersionId = Guid.NewGuid();
+        config.ConcurrencyToken = Guid.NewGuid();
+        await f.Db.SaveChangesAsync();
+        f.Db.ChangeTracker.Clear();
+
+        var choices = await new AssessmentArtimationCollectionResolver(f.Db).ReadAsync(f.Target, s.Assessment.Id, f.Current);
+        Assert.True(Assert.Single(choices.Items).Available);
+        var second = await f.Service.AdmitAssessmentArtifactAsync(f.Db, f.Target, s.Assessment.Id, s.Artifact.Id, "pinned-publication-second", f.Current);
+
+        Assert.NotEqual(first.Job.Id, second.Job.Id);
+        var admissions = await f.Db.ArtimationRunAdmissions.AsNoTracking().OrderBy(x => x.CreatedAtUtc).ToArrayAsync();
+        Assert.Equal(2, admissions.Length);
+        Assert.All(admissions, admission => Assert.Equal(originalArtifactVersionId, admission.ArtifactDefinitionVersionId));
+        Assert.All(admissions, admission => Assert.Equal(originalRecipeVersionId, admission.ArtimationVersionId));
+        var unchanged = await f.Db.AssessmentArtifactRequirements.AsNoTracking().SingleAsync();
+        Assert.Equal(originalArtifactVersionId, unchanged.ArtifactDefinitionVersionId);
+        Assert.Equal(originalRecipeVersionId, unchanged.ArtimationVersionId);
+    }
+    [Fact]
     public async Task Existing_historical_requirement_cannot_be_repointed()
     {
         await using var f = await ArtimationManualAdmissionFixture.CreateAsync(); var s=await Seed(f);
