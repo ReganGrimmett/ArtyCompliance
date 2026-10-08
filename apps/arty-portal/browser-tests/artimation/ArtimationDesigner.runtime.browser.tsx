@@ -44,7 +44,7 @@ it('physically drags a pinned server action into the canvas and edits its typed 
   await expect.poll(() => graph().nodes.length).toBe(2)
   const added = graph().nodes.find(node => node.type === 'action')!
   expect(added.actionVersion).toBe(1); expect(graph().nodes[0].children).toEqual([added.id])
-  await act(async () => userEvent.click(page.getByRole('button', { name: added.id, exact: true })))
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Edit Wait for element', exact: true })))
   await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'selector (required)' }), 'body'))
   expect(graph().nodes.find(node => node.id === added.id)?.selector).toBe('body')
 })
@@ -53,12 +53,13 @@ it('physically connects a selected control port without replacing the other bran
     { id: 'choice', type: 'condition', expression: 'true', trueNode: 'a' },
     { id: 'a', type: 'action', actionType: 'browser.wait', actionVersion: 1, selector: 'body' },
     { id: 'b', type: 'action', actionType: 'browser.wait', actionVersion: 1, selector: 'body' }] })
-  await act(async () => userEvent.click(page.getByRole('button', { name: 'choice', exact: true })))
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Edit Decision', exact: true })))
   await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'expression (required)' }), 'variables.enabled == true'))
-  await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Connection port' })))
-  await act(async () => userEvent.click(page.getByRole('option', { name: 'falseNode' })))
+  await act(async () => userEvent.click(page.getByText('More options', { exact: true })))
+  await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Workflow path' })))
+  await act(async () => userEvent.click(page.getByRole('option', { name: 'When the condition is not met' })))
   await act(async () => new Promise<void>(resolve => window.setTimeout(resolve, 400)))
-  await act(async () => userEvent.dragAndDrop(page.getByText('Drag selected connection port'), page.getByRole('button', { name: 'b', exact: true })))
+  await act(async () => userEvent.dragAndDrop(page.getByText('Drag this workflow path onto the next step'), page.getByRole('button', { name: 'Edit Wait for element', exact: true }).nth(1)))
   await expect.poll(() => graph().nodes.find(node => node.id === 'choice')?.falseNode).toBe('b')
   expect(graph().nodes.find(node => node.id === 'choice')?.trueNode).toBe('a')
   expect(graph().nodes.find(node => node.id === 'choice')?.expression).toBe('variables.enabled == true')
@@ -78,7 +79,7 @@ it('blocks validation while a visible JSON input has an incomplete edit', async 
   transport.get.mockResolvedValue({ data: { ...capabilities, actions: [{ ...capabilities.actions[0], inputs: [
     { name: 'payload', valueType: 'json', required: true, maximumLength: 1000, minimumInteger: null, maximumInteger: null }] }] } })
   await render({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'action', actionType: 'browser.wait', actionVersion: 1, payload: {} }] })
-  await act(async () => userEvent.click(page.getByRole('button', { name: 'root', exact: true })))
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Edit Wait for element', exact: true })))
   await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'payload (required)' }), '{'))
   await expect.element(page.getByRole('button', { name: 'Validate visible draft' })).toBeDisabled()
   await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'payload (required)' }), '{"key":"value"}'))
@@ -98,33 +99,35 @@ it('physically drags the exact requested action when several palette actions are
 it('drags the exact version-two frame action and clears scope without changing the legacy node', async () => {
   const legacy = capabilities.actions[0]
   const framed = { ...legacy, version: 2, label: 'Wait in Frame', inputs: [...legacy.inputs,
-    { name: 'frameSelector', valueType: 'string', required: false, maximumLength: 2000, minimumInteger: null, maximumInteger: null }] }
+    { name: 'frameSelector', valueType: 'string', required: false, maximumLength: 2000, minimumInteger: null, maximumInteger: null,
+      helpText: 'Optional CSS selector for one visible iframe on approved hosts. Leave blank for the main page.' }] }
   transport.get.mockResolvedValue({ data: { ...capabilities, actions: [legacy, framed] } })
   await render({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'sequence', children: ['legacy'] },
     { id: 'legacy', type: 'action', actionType: 'browser.wait', actionVersion: 1, selector: '#original' }] })
   await act(async () => userEvent.dragAndDrop(page.getByRole('button', { name: 'Wait in Frame', exact: true }), page.getByRole('region', { name: 'Workflow canvas' })))
   await expect.poll(() => graph().nodes.length).toBe(3)
   const added = graph().nodes.find(node => node.actionVersion === 2)!
-  await act(async () => userEvent.click(page.getByRole('button', { name: added.id, exact: true })))
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Edit Wait in Frame', exact: true })))
   await expect.element(page.getByText('Optional CSS selector for one visible iframe on approved hosts. Leave blank for the main page.')).toBeVisible()
-  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'frameSelector', exact: true }), 'iframe.active'))
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'Frame Selector', exact: true }), 'iframe.active'))
   expect(graph().nodes.find(node => node.id === added.id)?.frameSelector).toBe('iframe.active')
-  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'frameSelector', exact: true }), ''))
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'Frame Selector', exact: true }), ''))
   expect(graph().nodes.find(node => node.id === added.id)).not.toHaveProperty('frameSelector')
   expect(graph().nodes.find(node => node.id === 'legacy')).toEqual({ id: 'legacy', type: 'action', actionType: 'browser.wait', actionVersion: 1, selector: '#original' })
 })
 it('drags version-three bounded evidence capture and authors multiline context anchors', async () => {
   const capture = { ...capabilities.actions[0], actionType: 'browser.screenshot', version: 3, label: 'Capture Bounded Evidence Region',
-    inputs: [capabilities.actions[0].inputs[0], { name: 'contextSelectors', valueType: 'string', required: true, maximumLength: 8192, minimumInteger: null, maximumInteger: null }] }
+    inputs: [capabilities.actions[0].inputs[0], { name: 'contextSelectors', valueType: 'string', required: true, maximumLength: 8192, minimumInteger: null, maximumInteger: null,
+      helpText: 'One to four unique visible context selectors, one per line. All anchors must fit in the viewport.' }] }
   transport.get.mockResolvedValue({ data: { ...capabilities, actions: [capture] } })
   await render({ graphVersion: 2, entryNodeId: 'root', nodes: [{ id: 'root', type: 'sequence', children: [] }] })
   await act(async () => userEvent.dragAndDrop(page.getByRole('button', { name: 'Capture Bounded Evidence Region', exact: true }), page.getByRole('region', { name: 'Workflow canvas' })))
   await expect.poll(() => graph().nodes.length).toBe(2)
   const added = graph().nodes.find(node => node.type === 'action')!
   expect(added.actionVersion).toBe(3)
-  await act(async () => userEvent.click(page.getByRole('button', { name: added.id, exact: true })))
-  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'selector (required)', exact: true }), '#mfa'))
-  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'contextSelectors (required)', exact: true }), '#brand\n#policy\n#grant'))
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Edit Capture Bounded Evidence Region', exact: true })))
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'Selector (required)', exact: true }), '#mfa'))
+  await act(async () => userEvent.fill(page.getByRole('textbox', { name: 'Context Selectors (required)', exact: true }), '#brand\n#policy\n#grant'))
   expect(graph().nodes.find(node => node.id === added.id)?.contextSelectors).toBe('#brand\n#policy\n#grant')
   await expect.element(page.getByText('One to four unique visible context selectors, one per line. All anchors must fit in the viewport.')).toBeVisible()
 })

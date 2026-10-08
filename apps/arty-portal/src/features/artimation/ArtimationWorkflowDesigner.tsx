@@ -144,7 +144,8 @@ function ActionInputField({ input, value, disabled, onChange, onValidityChange }
     onChange={event => onChange(event.target.value === 'true')}><MenuItem value="true">Yes</MenuItem><MenuItem value="false">No</MenuItem></TextField>{help}</Box>
   if (input.options?.length) return <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: .5 }}><TextField fullWidth size="small" select label={label} disabled={disabled} value={serialized || input.defaultValue || ''} helperText={input.helpText}
     onChange={event => onChange(event.target.value)}>{input.options.map(option => <MenuItem key={option} value={option}>{option}</MenuItem>)}</TextField>{help}</Box>
-  return <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: .5 }}><TextField fullWidth size="small" label={label} disabled={disabled} multiline={input.valueType === 'json'} minRows={input.valueType === 'json' ? 3 : undefined} type={input.valueType === 'integer' ? 'number' : 'text'}
+  const multiline = input.valueType === 'json' || input.name === 'contextSelectors'
+  return <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: .5 }}><TextField fullWidth size="small" label={label} disabled={disabled} multiline={multiline} minRows={multiline ? 3 : undefined} type={input.valueType === 'integer' ? 'number' : 'text'}
     value={current?.text ?? serialized} error={Boolean(current?.invalid)} helperText={current?.invalid ? 'Enter valid structured data.' : input.helpText ?? undefined}
     slotProps={{ formHelperText: { sx: { '&.Mui-disabled': { color: 'text.secondary' } } }, htmlInput: { maxLength: input.maximumLength ?? undefined, min: input.minimumInteger ?? undefined, max: input.maximumInteger ?? undefined } }}
     onChange={event => {
