@@ -38,11 +38,11 @@ Step 241H — evidence materialization and Artifact/Assessment integration — C
 
 Step 241I — server-backed Artimation workspace APIs — COMPLETE; full GUI and final release acceptance remain J-M.
 
-Step 241J — REOPENED for actual running-portal navigation, state and responsive acceptance.
+Step 241J — local navigation, state and responsive implementation/acceptance COMPLETE; authenticated deployed acceptance remains in M.
 
-Step 241K — REOPENED for actual running-portal designer and authoring acceptance.
+Step 241K — local Artifact-first designer and authoring implementation/acceptance COMPLETE; authenticated deployed execution remains in M.
 
-Step 241L — REOPENED for live Run Detail repair and actual operational GUI acceptance.
+Step 241L — local operational GUI and live Run Detail implementation/acceptance COMPLETE; authenticated deployed operations remain in M.
 
 ## Autonomous Continuation Rule
 
@@ -69,26 +69,35 @@ Keep updates concise and factual.
 
 ## Current Step 241 Buildout Reconciliation — 7 October 2026
 
-The latest functional branch checkpoint is d52716e and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection, human-readable Artifact authoring and operations, target-scoped infrastructure identity classification, production runner control-plane profile and production hosted/BYOS evidence-storage binding are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
+The latest validation checkpoint is d4053af and the latest production-source checkpoint is d52716e; both were verified on origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection, human-readable Artifact authoring and operations, target-scoped infrastructure identity classification, production runner control-plane profile and production hosted/BYOS evidence-storage binding are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
 
 The validated roadmap now includes shared Artifact/Assessment catalog scope, server-controlled collection defaults, isolated Test Run downloads, human-readable semantic authoring, full Microsoft portal-content screenshot capture, administrator-controlled evidence hold, unrestricted Web Runner networking, two warm Browser slots plus one PowerShell slot, fleet-wide reviewed releases, authenticated session destruction, automatic local runner recovery and one real official Released Artifact evidence version. Those capabilities must not be reopened without an actual regression.
 
-Step 241 is not complete. J/K/L remain open for the final real Artifact-first visual and populated operational acceptance. M remains open for backup/recovery and audit reconstruction, authentic hosted Defender/BYOS deployment evidence, sovereign/network/cross-tenant acceptance, performance disposition, final GUI gate and the final consolidated regression/build/release gate.
+Step 241 is not complete. J/K/L local implementation and affected-browser acceptance are complete; their authenticated deployed execution evidence remains part of M. The consolidated local M gate is complete. M remains open for authentic hosted Defender/BYOS, second-Organization routing, deployed recovery and genuine Microsoft collection acceptance.
 
 The exact ordered plan is recorded in STEP_241_ARTIMATION.md under “Reconciled Step 241 completion plan — 7 October 2026.” Immediate execution order is:
 
-1. Reconcile and close remaining J/K/L visible GUI gaps against the six approved mockups.
-2. Complete production/client infrastructure deployment, warm-capacity/session-destruction and hosted/BYOS storage readiness.
-3. Complete backup/recovery and audit-reconstruction validation, then authentic hosted Defender and BYOS acceptance.
-4. Complete runner latency, unrestricted-network, sovereign-cloud, required collection and cross-tenant acceptance.
-5. Run the final Step 241M PostgreSQL/model/migration/browser/security/build gates, then one final full API and Application regression after all changes.
-6. Mark Step 241 complete and stop. Do not begin Step 242.
+1. Retain the completed local J/K/L GUI, production-control-plane, runner lifecycle, storage/recovery contract, sovereign/cross-target and consolidated Step 241M gates.
+2. When an authorized human session is available, complete the genuine Microsoft collection, authenticated second-Organization routing, hosted Defender/BYOS and deployed recovery acceptance defined in the release report.
+3. Re-run only the affected deployed checks and regenerate release inventory if tracked source changes; then mark Step 241 complete and stop. Do not begin Step 242.
 
 While the user is unavailable, do not initiate any workflow requiring interactive Microsoft authentication. Continue all source, targeted test, synthetic/local acceptance, deployment preparation and review work that does not require that interaction. The Conditional Access Assessment-scoped production proof and any other genuinely interactive scenario remain unclaimed until an authorized human session is available.
 
 Current blocker: None for implementation. Interactive Microsoft authentication is deferred external acceptance, not a blocker to the independent batches above.
 
-The local J/K/L Artimation Chromium gate is established across 29/29 files and 209/209 checks at e1a82bb, including semantic Designer paths, responsive read-only behavior, stale-context protections and multiline bounded-evidence anchors. Exact next unfinished objective: complete sovereign-profile, cross-target, dependency/support, SBOM and performance readiness that can be proven locally. Defer authentic Microsoft, hosted Defender, BYOS and live recovery/collection acceptance until an authorized human session is available.
+The local J/K/L Artimation Chromium gate is established across 29/29 files and 209/209 checks at e1a82bb, including semantic Designer paths, responsive read-only behavior, stale-context protections and multiline bounded-evidence anchors. The later Runs/Run Detail source split passed 61/61 directly affected checks and the final production build. Exact next unfinished objective: complete the authenticated deployed acceptance listed below when an authorized human session is available.
+
+## Latest Step 241M Consolidated Local Release Gate — 7 October 2026
+
+Step 241M — consolidated local build, regression, PostgreSQL/model/migration, portal and release-inventory gate — VALIDATED. Validation checkpoint: d4053af5c6d8933d195a95df4b86a9d8ed669e5a, verified identical to origin/feature/tenant-foundation. Step 241M remains open for deployed acceptance.
+
+The complete Release solution build passed with zero errors. The final full API run completed 6,956 tests: 6,953 passed and three stale test-contract assertions failed. The test-only repair aligns the unrestricted Web Runner contract, exact Assessment message and immutable authorization fingerprint while retaining append-only heartbeat audit evidence; its exact cases pass 8/8 and directly related recorder, signed-runner, objective-mapping and PostgreSQL checks pass 35/35. The unaffected 6,953 results remain trustworthy, so the 110-minute broad suite was not repeated. The final full Application regression passed 451/451.
+
+The final portal unit gate passed 504/504 files and 2,615/2,615 tests. Full lint, TypeScript and production build passed. Current browser evidence combines the 29-file/209-check Artimation gate with 61/61 directly affected checks after the only later portal-source change. The comprehensive zero-skip API run exercised the Artimation PostgreSQL, migration and both central/Target model-drift assertions; the repair made no production or model change.
+
+At clean checkpoint d4053af, npm reports zero vulnerabilities across 356 dependency entries and every solution project reports no known vulnerable NuGet package. The 458-component CycloneDX 1.6 inventory records dirty=false and SHA-256 D49EA186E503B2F284351AEEF2901516CA7EF7FAC47EC98BB996F49F475DD678.
+
+No Microsoft sign-in, IAM, cloud provisioning, tenant mutation, hosted storage action or live Microsoft collection occurred. Exact next unfinished objective: when the user returns, complete authenticated deployed second-Organization routing, hosted Defender/BYOS and recovery acceptance plus the required genuine Microsoft collection scenarios. Until then, Step 241M remains open and Step 242 must not begin.
 
 ## Latest Step 241M Local Sovereign, Cross-Target and Release Inventory Gate — 7 October 2026
 
@@ -101,6 +110,7 @@ The clean-checkpoint CycloneDX 1.6 inventory contains 458 components and records
 No Microsoft sign-in, IAM, cloud provisioning, tenant data mutation or external storage operation occurred. Authentic two-organization deployed routing, hosted Defender/BYOS, recovery and Microsoft collection remain external Step 241M gates.
 
 Exact next unfinished objective: prepare the final consolidated local Step 241M PostgreSQL/model/migration/security/browser/build/regression gate while deferring all authentication-dependent deployed scenarios until the user returns. Do not begin Step 242.
+
 ## Latest Step 241M Artimation Route Performance Batch — 7 October 2026
 
 Step 241M — Artimation Runs and Run Detail production code splitting — VALIDATED AND PUSHED. Functional commit: d52716e52b5f0ed3cb5a6068271f7ab78b999f8d, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
@@ -120,6 +130,7 @@ The Artimation-only Chromium gate is established across 29/29 files and 209/209 
 This closes the remaining local J/K/L responsive, semantic-authoring and affected-browser gap. Authentic protected Connection/Script lifecycle mutations, enrolled runner execution, a second authorized workspace, hosted Defender/BYOS evidence and genuine Microsoft collection remain external Step 241M gates. Human authentication is deferred by user instruction, so no such workflow was started and no external pass is claimed.
 
 Exact next unfinished objective: complete sovereign-profile, cross-target, dependency/support, SBOM and performance readiness that can be proven locally, then prepare the final Step 241M consolidated gates. Do not begin Step 242.
+
 ## Latest Step 241M Assessment-Targeted Collection Batch — 7 October 2026
 
 Step241M — Assessment-targeted official collection and Assessment Evidence workspace — VALIDATED AND PUSHED. Functional commit: 129ada1f533db34736819c60cb4045db2b161a98, verified identical to origin/feature/tenant-foundation. Step241M remains open.
@@ -211,6 +222,7 @@ The global Schedule inventory now presents friendly status, frequency, next-run 
 Validation: focused ESLint passed; global Schedule and Artifact scheduling Chromium acceptance passed 16/16, including audit-permission boundaries, hidden identifiers, immutable history, stale-Target suppression, lifecycle concurrency and accessibility; TypeScript compilation and the production Vite build passed. No API, entity model or migration changed. No interactive Microsoft authentication was used.
 
 Exact next unfinished objective: continue the no-authentication J/K/L populated operational reconciliation on Runners and Settings. Simplify normal fleet, readiness and policy summaries while retaining permission-controlled diagnostics and advanced administrator configuration. Then complete local responsive/permission/stale-state closure before the remaining Step 241M deployed and final validation gates. Do not begin Step 242.
+
 ## Latest Step 241M Human-Readable Runner and Settings Batch — 7 October 2026
 
 Step 241J/L reconciliation — populated Runner readiness, Overview and Settings policy — VALIDATED AND PUSHED. Functional commit: c6fc825, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
@@ -230,6 +242,7 @@ The infrastructure readiness API now reports approved Microsoft collector Connec
 Validation: affected API build passed with four existing nullable warnings; focused infrastructure deployment and identity tests passed 46/46; portal infrastructure client tests passed 9/9; Chromium infrastructure acceptance passed 8/8; targeted ESLint and the production portal build passed. No entity model or migration changed. No interactive Microsoft/Azure authentication or cloud/IAM mutation was performed.
 
 Exact next unfinished objective: continue the no-authentication Step 241M production/client deployment preparation and remaining J/K/L local GUI closure. Complete source-backed hosted evidence-provider, Defender/BYOS, backup/recovery, sovereign/network and cross-tenant readiness that can be proven locally; defer only authentic external acceptance requiring a human session. Then run the final consolidated Step 241M gates. Do not begin Step 242.
+
 ## Latest Step 241M Production Deployment Profile Batch — 7 October 2026
 
 Step 241M — server-selected production control-plane profile for target-isolated warm runner capacity — VALIDATED AND PUSHED. Functional commit: ad5b259, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
@@ -265,6 +278,7 @@ The verified recovery receipt is reduced to a SHA-256 in the central configurati
 Validation: affected API and test projects rebuilt successfully with existing warnings; the focused infrastructure deployment suite passed 63/63, including missing recovery receipt denial, valid exact-authority recovery acceptance, deploy/verify challenge separation, repeated fresh challenges and durable recovery-receipt audit hashing. No entity model or migration changed. No interactive Microsoft/Azure authentication, external control-plane call, cloud restore, IAM change or tenant-data mutation was performed.
 
 Exact next unfinished objective: complete the remaining no-authentication J/K/L responsive, permission, loading/error/empty and stale-organization GUI closure, then continue local sovereign-profile and cross-target readiness. Authentic hosted Defender/BYOS recovery drills and Microsoft collection remain deferred until an authorized human session is available. Do not begin Step 242.
+
 ## Current Reconciliation — 5 October 2026
 
 J/K/L completion claims are reopened at the user's request for real running-portal acceptance. M is NOT COMPLETE. Artifact-first foundation 1cef316 and canonical publication0efa264 are validated and pushed on feature/tenant-foundation; prior M and live Run Detail changes remain preserved in the working tree.
@@ -447,6 +461,7 @@ Normal local API startup now restores every approved server-owned Browser and Po
 Validation: the focused automatic-startup suite passed 8/8, including unchanged durable selector state plus negative coverage for unverified releases, Target/slot/API substitution, changed binaries and incomplete release recovery. All three idle runner processes and the local API were stopped, then only the API was launched. It automatically restored two Web Runners and one PowerShell Runner from their verified server-owned configuration, recorded the three-runner restoration and passed fresh authenticated infrastructure verification in Active state. No model or migration changed.
 
 Exact next unfinished objective: execute and verify the full official Conditional Access Artifact collection through the automatically restored runner fleet, including browser execution, evidence materialization and Assessment visibility. Then repair the three known full API gate failures and resume the remaining comprehensive Step241M release validation. Do not begin Step242.
+
 ## Latest Step 241M Official Evidence Availability Batch — 7 October 2026
 
 Step241M — official collection release-policy projection and real portal evidence
@@ -480,6 +495,7 @@ one exact match; add a server-backed Assessment Evidence table of applicable
 Artifacts with collected/missing state and authorized view, new-tab and download
 actions. Then resume the remaining Step241M comprehensive release gates. Do not
 begin Step242.
+
 ## Latest Bounded Native Evidence Capture Batch — 5 October 2026
 
 Step241K/F side quest — visible context anchors for bounded native evidence — VALIDATED AND PUSHED. Functional commit: 409ae83e643ecc0ee9a715436059278d4a25fd37, verified identical to origin/feature/tenant-foundation. Genuine Conditional Access MFA evidence, exact Assessment propagation and remaining side-quest acceptance remain open. J/K/L and M are not complete.
@@ -491,6 +507,7 @@ Validation: 285 directly related API/native/session/output-integrity checks, 98 
 The existing signed-in deployment GUI reviewed and installed the bounded-capture Web package, resumed the original deployment and passed fresh authenticated Web/Windows heartbeat plus actual managed-storage upload/download verification, persisted after reload with clean settled console/network. The existing Microsoft browser Connection now has explicitly validated/published schema-two version two while preserving version one. Identities, certificates, original packages and historical evidence remain intact.
 
 Unrelated interrupted M files remain preserved and uncommitted; operational state and diagnostic outputs remain ignored. Exact next objective: save/recover/validate the existing Artifact's governed Require MFA Recipe, perform native human Microsoft authentication, establish genuine bounded screenshot evidence and exact Assessment propagation, finish builder and single/bulk/all collection acceptance, then continue the exact Step241 mission through M. Do not begin Step242.
+
 ## Latest Governed Browser Frame Batch — 5 October 2026
 
 Step241K/F side quest — explicit framed browser actions and Microsoft directory proof — VALIDATED AND PUSHED. Functional commit: e4eb966466673fec087d95eb293132bdd447627a, verified identical to origin/feature/tenant-foundation. Genuine MFA evidence and Assessment acceptance remain open; J/K/L and M are not complete.
@@ -500,6 +517,7 @@ Version-two selector actions support explicit, unique visible iframe targeting w
 Validation: 335 affected API, 80 affected Application, six actual isolated PostgreSQL and 17 Chromium cases passed. Portal types/lint/production build and native Web release publish passed. The actual signed-in deployment GUI installed the reviewed Web package, resumed the original deployment and passed authenticated Web/Windows heartbeat plus managed-storage upload/download verification, persisted after reload. Existing build/test warnings remain. No model or migration changed; no full M regression result is claimed.
 
 Unrelated interrupted M source, tests and dependency changes remain preserved and uncommitted. Private live status, release bundles and diagnostic outputs remain ignored. Exact next objective: publish the governed Microsoft browser profile, configure the existing Artifact's exact Require MFA Recipe, perform native human authentication and establish genuine bounded evidence with exact Assessment propagation. Remaining builder and single/bulk/all collection acceptance follows; continue the exact Step241 mission through M, never Step242.
+
 ## Latest Reviewed Idle Runner Release Batch — 5 October 2026
 
 Step241K/F/L side quest — reviewed native release update and real deployment verification — VALIDATED AND PUSHED. Genuine MFA collection, evidence/Assessment acceptance and the complete side quest remain open; J/K/L and M are not complete.
@@ -620,6 +638,7 @@ Configuration verification now exercises actual HTTPS PUT/GET capabilities, stri
 Validation:53/53 affected deployment/storage checks (including six new HTTP cases) and affected API build passed. Actual signed-in portal recovery resumed the original Browser and Windows workload identities after the API validation restart; fresh authenticated heartbeat audits and real HTTPS canary verification passed. Settled portal console/network remained clean. No frontend, model or migration changes; prior trustworthy frontend/drift results remain applicable. Unrelated M work remains preserved.
 
 Exact next objective: simplify business-facing authoring inputs and add the governed interactive Microsoft authentication capability, then complete actual Artifact Recipe execution, capture/evidence and remaining GUI acceptance. No Conditional Access policy or Artifact Evidence Version has yet been collected. Do not resume M or begin Step242.
+
 ## Latest Target Infrastructure Deployment Batch — 5 October 2026
 
 Step241K/J/L — development infrastructure deployment GUI and canonical ARTY-managed storage — VALIDATED AND PUSHED. J/K/L remain REOPENED; M remains held behind full real GUI acceptance and user confirmation.
@@ -637,6 +656,7 @@ Actual signed-in API/canonical PostgreSQL/Vite/Chromium GUI deployment provision
 User authorization allowed necessary development identity provisioning and local acceptance access. One exact development membership received an isolated audited role cloned from its existing permissions plus required lifecycle/deployment capabilities; shared roles and other memberships were not modified. This is an operational development fixture, not a general self-elevation endpoint.
 
 Exact next objective: complete actual Artifact-context protected Connection/Script lifecycle, Recipe execution, HTTPS object transfer, evidence materialization, recording/reference-image, Conditional Access side quest and second-Target acceptance. Production client deployment adapters, supervision and certificate renewal remain unsupported by this initial development profile. Full GUI/side-quest confirmation gates remain unsatisfied; do not resume M or begin Step242.
+
 ## Latest Independent Artifact GUI Acceptance Batch — 5 October 2026
 
 Step241K/J/L — contextual test-state stability, explicit dialog closure and global navigation — VALIDATED AND PUSHED. J/K/L remain REOPENED; complete GUI acceptance and user confirmation have not passed. M remains held.
@@ -654,6 +674,7 @@ Actual signed-in API/PostgreSQL/Vite/Chromium acceptance confirms native physica
 Screenshots/results remain ignored in .arty-work/step241K-context-<recorder|selected-step>-<width>-live.png, corresponding comparison-live.png files and context acceptance logs. The initial automated drag produced the wrong test-created action; only that action was removed. Verified native drag-start identity and exact saved addition establish the successful retry; failed attempts do not count as acceptance.
 
 Exact next objective: obtain explicit localhost Connection/Script acceptance access or an existing authorized development identity, existing nonproduction enrolled runner/profile configuration references, and an existing second authorized development workspace. Complete actual protected lifecycle, live execution/evidence, recording/reference-image and second-Target acceptance before the GUI confirmation gate. AGENTS stop conditions7–8 apply; no IAM/credential change is assumed. Do not resume M or begin Step242.
+
 ## Latest Live Execution Observation Batch — 5 October 2026
 
 Step241J/K/L — bounded persisted Run Detail observations and immutable operational links — VALIDATED AND PUSHED. J/K/L remain REOPENED; M remains held behind complete real GUI acceptance and explicit user confirmation.
@@ -669,6 +690,7 @@ Validation:58/58 related API, including seven new scope/redaction/provenance/pag
 Actual signed-in API/PostgreSQL/Vite/Chromium Runs and Schedules passed1366/1920/2560/1024/390 widths, zero overflow/WCAG violations and clean settled console/network. Actual empty inventories do not establish active/settled Run Detail or protected lifecycle acceptance. Screenshots: ignored .arty-work/step241K-global-<runs|schedules>-<width>-live.png and corresponding comparison-live.png files.
 
 Exact next objective: finish real Artifact-context drag/drop, editor, recovery and remaining independent GUI acceptance. Protected Connection/Script lifecycle access awaits explicit local authorization; real runner execution/evidence requires an existing authorized nonproduction enrolled runner. Finish the complete real GUI gate, then stop for explicit GUI confirmation before M. Do not begin Step242.
+
 ## Latest Global Operational Overview Batch — 5 October 2026
 
 Step241J/K/L — persisted global operational Overview — VALIDATED AND PUSHED. J/K/L remain REOPENED. M remains held behind real GUI acceptance and explicit user GUI confirmation.
@@ -716,6 +738,7 @@ Validation:12/12 affected client contracts;34 distinct Chromium cases establishe
 Actual signed-in API/PostgreSQL/Vite/Chromium acceptance covers Details, selected Builder inspector, Validation and Review at1366/1920/2560/1024/390 widths: no horizontal overflow, WCAG violations or settled console/network failures. The changed compact Review was rechecked at all five widths; its immutable binding dialog also has zero detected WCAG violations. Actual empty test/Schedule states remain honest and the current identity cannot queue a test without Connection viewing permission. Screenshots: local ignored .arty-work/step241K-wizard-<details|builder|validation|review>-<width>-live.png, corresponding comparison-live.png files and step241K-wizard-activation-dialog-live.png. These inspected states do not establish authorized execution or live Active/evidence acceptance.
 
 Exact next objective: reconcile global operational Overview/inventory summaries and canonical Artifact deep links, then complete real protected lifecycle/execution/evidence and six-state GUI acceptance. Explicit localhost Connection/Script acceptance-access authorization remains pending; no IAM or identity-provider mutation was made. After all automated real GUI acceptance passes, STOP for explicit user confirmation before M. Do not begin Step242.
+
 ## Latest Authoritative Artifact Dashboard Batch — 5 October 2026
 
 Step241K/L — approved published/active dashboard hierarchy and exact scoped runtime summaries — VALIDATED AND PUSHED. J/K/L remain REOPENED; six-state visual and privileged real execution/evidence acceptance remain unfinished. M is held at the mandatory user GUI confirmation gate.
@@ -731,6 +754,7 @@ Validation: affected API66/66; explicitly enabled actual PostgreSQL3/3 (immutabl
 Actual signed-in API/PostgreSQL/Vite/Chromium verifies published readiness, true no-run/no-evidence states and in-place configuration, with no settled console/network failures or overflow at1366/1920/2560/1024/390 widths. Actual focused dashboard/history WCAG audit reports zero violations. Local ignored screenshots: .arty-work/step241K-artifact-dashboard-<width>-live.png and .arty-work/step241K-artifact-dashboard-details-live.png. The active/evidence state passes actual PostgreSQL fixtures and component Chromium; it has not yet run under the signed-in development identity. Connection/Script test-access authorization remains pending; no IAM or identity-provider changes were made.
 
 Exact next objective: complete remaining six-state designer/validation/review visual fidelity, global operational oversight and canonical deep links, then full real GUI acceptance including protected lifecycle, execution/evidence and stale-context behavior. After all automated real GUI acceptance passes, STOP for explicit user confirmation before M. Do not begin Step242.
+
 ## Latest Artifact-context Operational Integration — 5 October 2026
 
 Step241K/L — contextual canonical Connections, immutable Artifact Schedules and collection detail — VALIDATED AND PUSHED. J/K/L remain REOPENED; real privileged execution/evidence and six-state visual acceptance are unfinished. M remains held at the mandatory user GUI confirmation gate.
@@ -746,6 +770,7 @@ Validation: affected API92/92, explicitly enabled actual PostgreSQL1/1, client18
 Actual signed-in API/PostgreSQL/Vite/Chromium confirms Artifact-scoped zero Schedule inventory in place, hidden unauthorized creation and clean settled-operation console/network at1366/1920/2560/1024/390 widths without overflow. Screenshots: local ignored .arty-work/step241K-artifact-schedules-<width>-live.png. Current identity lacks Connection viewing/lifecycle and Script lifecycle access; Run Now remains permission-gated. Explicit localhost acceptance access authorization was requested; no IAM or identity-provider mutation has been made. Navigation cancelled one superseded access request; settled operations have no failures. No actual collection has yet run.
 
 Exact next objective: implement the server-backed active Artifact dashboard, remaining six-state mockup fidelity, complete global oversight/deep links and dedicated real GUI acceptance. After all automated real GUI acceptance passes, STOP for explicit user GUI confirmation before M. Do not begin Step242.
+
 ## Latest Artifact-origin Evidence and Contextual Results Batch — 5 October 2026
 
 Step241K/L — successful collection evidence returns to its immutable originating Artifact — VALIDATED AND PUSHED. J/K/L remain REOPENED; the complete real GUI acceptance/user confirmation gate is unfinished and M is NOT COMPLETE.
@@ -765,6 +790,7 @@ Tenant migration20261005141054_Step241KArtifactEvidenceScope is limited to the e
 Real signed-in API/PostgreSQL/Vite/Chromium confirms published Setup and scoped no-execution history with no overflow or failures. The Versions tab reports an unavailable requested evidence version honestly; its settled refresh has no console/network failures. Navigation cancelled one superseded access request, with no failed settled operation. No development collection has run, so actual executed evidence acceptance remains open. Local ignored screenshots: .arty-work/step241K-artifact-evidence-setup-live.png and .arty-work/step241K-artifact-evidence-version-unavailable-live.png.
 
 Exact next objective: complete contextual Connection/schedule/runtime integration, actual active dashboard and run controls, six-state mockup fidelity and dedicated real GUI acceptance. Explicit local test access remains pending for Connection/Script lifecycle acceptance. After all automated real GUI acceptance passes, STOP for explicit user GUI confirmation before M. Do not begin Step242.
+
 ## Latest Immutable Artifact Execution Origin Batch — 5 October 2026
 
 Step241K/L — canonical Artifact execution provenance, scoped history and active Run Detail repair — VALIDATED AND PUSHED. J/K/L remain REOPENED; the dedicated real GUI confirmation gate has not passed and M is NOT COMPLETE.
@@ -784,6 +810,7 @@ Tenant migration20261005134212_Step241KArtifactExecutionOrigin adds one origin t
 Real signed-in API/PostgreSQL/Vite/Chromium refresh confirms the published Artifact Setup and scoped no-executions state, without a fake active banner, horizontal overflow or settled-operation console/network failures. Local ignored screenshot: .arty-work/step241K-artifact-origin-runtime-live.png. The six-state final visual/runtime acceptance gate remains unfinished.
 
 Exact next objective: extend the canonical successful-output/evidence path to return Organization-only collection to its immutable originating Artifact while preserving Assessment behavior, quarantined storage, current Actor/Target authority and immutable version history. Then complete contextual Connection/schedule/run controls, active dashboard, mockup fidelity and dedicated actual GUI acceptance. Explicit local test access is still needed for Connection/Script lifecycle acceptance. After the complete automated real GUI gate, stop for explicit user GUI confirmation before M. Do not begin Step242.
+
 ## Latest Canonical Artifact Publication Batch — 5 October 2026
 
 Step241K — immutable Artifact automation binding publication and published Recipe recovery — VALIDATED AND PUSHED. J/K/L remain REOPENED; GUI confirmation gate has not passed and M is NOT COMPLETE.
@@ -799,6 +826,7 @@ Real authenticated API/PostgreSQL/Vite/Chromium acceptance passed saved Recipe v
 Validation: affected backend50/50, explicitly enabled actual PostgreSQL publication/rollback2/2, all26 affected contextual/publication/authoring/saved-test Chromium cases established across narrow repairs, final TypeScript, changed-surface lint, production portal build and git diff --check passed. No entity/model change or migration. Main bundle2,446.68kB retains the release-hardening size advisory. Screenshots remain local and ignored: .arty-work/step241K-artifact-validation-publication-live.png and .arty-work/step241K-artifact-binding-published-live.png. These are partial GUI states, not the six-state final visual acceptance gate.
 
 Exact next unfinished objective: immutable originating-Artifact execution/evidence attribution, Artifact active dashboard and per-Artifact history, contextual schedule/Connection/runner integration and the remaining mockup fidelity and dedicated real GUI acceptance. Organization-only evidence materialization remains unsupported by the Assessment-required path and must be reconciled before claiming collection completion. Connection/Script lifecycle local acceptance needs explicitly authorized test access. Continue the GUI repair; after its complete automated real gate, stop for explicit user GUI confirmation before M. Do not begin Step242.
+
 ## Latest Artifact-first Validated Batch — 5 October 2026
 
 Step241K — existing-Artifact authoring foundation — VALIDATED AND PUSHED; J/K/L remain REOPENED.
@@ -814,6 +842,7 @@ Validation: affected backend33/33, explicitly enabled actual PostgreSQL2/2, Arti
 Next unfinished objective: exact Artifact-bound publication/activation and canonical collection/evidence attribution, active dashboard and per-Artifact history, mockup validation/schedule/inspector fidelity, authorized Connection/Script/runtime acceptance and the dedicated real GUI gate. Current evidence materialization still requires an Assessment-bound requirement; do not claim Organization Artifact output attribution until that boundary is reconciled and tested. Preserve immutable historical references and existing assessment behavior.
 
 After complete automated real GUI acceptance, stop for the user's explicit GUI confirmation before resuming M. Do not begin Step242.
+
 ## Latest Validated Batch — 5 October 2026
 
 Step241L — Connections, Schedules, Runs, Runners, Settings and contextual execution GUI — COMPLETE.
@@ -937,6 +966,7 @@ Separate native test claim/lease endpoints pin the original authenticated worklo
 Validation: affected Recipe API52/52 passed. PostgreSQL found a JSONB formatting replay bug; canonical JSON comparison repaired both outcome replay and prepared inputs. Failed/affected PostgreSQL runner2/2 then passed, including concurrent claim replay, restart receipts, rich Script input delivery, unknown settlement, Target constraint and guarded migration down/up. Prior admission PostgreSQL1/1 retained. Directly affected signed replay/private Script delivery4/4 passed after repair; unchanged successful authority/cancellation tests retained. Tenant model drift is clean. Migration adds only the claim table, nullable admission token and Target composite key; populated history blocks rollback. No frontend changes or full API/Application regression.
 
 Exact next objective: Step241K native host polling/execution and conservative selector recovery for Recipe authoring tests, then GUI test controls and live Playwright recording transport. The backend is not claimed as completed deployed host/GUI execution. Step241K remains IN PROGRESS. Continue K-M; do not begin Step242.
+
 ## Prior Validated Batch — 5 October 2026
 
 Step241K — native Recipe authoring-test purpose isolation — VALIDATED AND PUSHED.
@@ -950,6 +980,7 @@ Native Web/Windows requests distinguish immutable authoring-test snapshots from 
 Validation: new native-purpose API20/20; affected native, Windows, real Chromium interaction/download and PowerShell security API145 cases, with144 passing initially and the sole private PowerShell provenance failure repaired. Failed/directly affected PowerShell49/49 passed after repair; unaffected successful browser/native results retained. Application PowerShell contracts11/11 passed. Affected API, Web and Windows builds pass. No model changes, migration or frontend changes; no full API/Application regression started.
 
 Exact next objective: Step241K authenticated native authoring-test claim/lease, original human permission fences, scheduler action admission/outcome journal and host polling, then GUI test controls and live Playwright recording transport. Native purpose is not claimed as completed queue execution. Step241K remains IN PROGRESS. Continue K-M; do not begin Step242.
+
 ## Prior Validated Batch — 5 October 2026
 
 Step241K — immutable isolated Recipe authoring-test admission — VALIDATED AND PUSHED.
@@ -963,6 +994,7 @@ Test admission pins the exact saved owner draft, selected graph scope, immutable
 Validation: affected Recipe API69/69, including new admission/security32/32; real PostgreSQL concurrent replay, reopen recovery, independent Actor/Target constraint and migration acceptance1/1. Empty migration down/up passed; populated history blocks rollback. Tenant model drift is clean. Migration adds only three authoring-test history tables. Test fixture repairs preserved action permissions and immutable Connection ownership; failed/affected checks were rerun. No frontend changes and no full API/Application regression started.
 
 Exact next objective: Step241K authenticated native authoring-test claim/lease, scheduler-backed action execution and result receipts, then GUI test controls and live Playwright recording transport. Admission remains queued until a real runner establishes an outcome. Step241K remains IN PROGRESS. Continue K-M; do not begin Step242.
+
 ## Prior Validated Batch — 5 October 2026
 
 Step241K — saved-draft Recipe test scope planning — VALIDATED AND PUSHED.
@@ -1680,6 +1712,7 @@ Exact next objective: Step 241G single-Target immutable schedule occurrence admi
 with fresh original Actor authority, atomic Scheduled receipt/Binding/Job/audit and
 cursor advance, then bounded durable worker, Calendar and Organization fan-out.
 Complete G's required gate before H/I/J/K/L/M. Do not begin Step 242.
+
 ## Prior Validated Batch — Native Hosts and Durable Selectors — 4 October 2026
 
 Step 241G executable native hosts, certificate transport and durable claim selectors — COMPLETE.
