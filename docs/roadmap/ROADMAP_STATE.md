@@ -87,6 +87,20 @@ Current blocker: approved nonproduction production-control-plane/storage infrast
 
 The local J/K/L Artimation Chromium gate is established across 29/29 files and 209/209 checks at e1a82bb, including semantic Designer paths, responsive read-only behavior, stale-context protections and multiline bounded-evidence anchors. The later Runs/Run Detail source split passed 61/61 directly affected checks and the final production build. Exact next unfinished objective: provision or configure the approved external nonproduction profiles listed below, then complete authenticated deployed acceptance.
 
+## Latest Step 241M Artifact-Owned Automation Authoring and Test Run Repair — 8 October 2026
+
+Step 241M — independent Artifact Recipe ownership, explicit Builder baseline copy, direct Test Run and activation defaults, and reusable screenshot semantics — VALIDATED AND PUSHED. Functional commit: 02096e213cbc871cf02351b5f90026215de446ed, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+Every automatic Artifact now authors against its canonical Target-owned Recipe key. Legacy checkpoints that selected another Artifact's Recipe are exposed as unbound and detach through the normal create action, preserving their saved authoring work in a new independent Recipe without changing the source. The setup Recipe selector is removed. Builder provides an explicit, confirmed Copy steps action; it copies the selected baseline into the destination working draft, strips source reference-image bindings and leaves the source unchanged.
+
+Artifact Test Run uses the current server-owned checkpoint and no longer submits a stale editor concurrency token. Activation no longer asks a normal user to select a published Recipe version; the server requires the exact Artifact-owned Recipe and pins its current immutable publication. The reusable Screenshot action now distinguishes Visible application window, Full page and Named area. Historical version 4 and Full Microsoft window Recipes remain executable and are hidden from new primary authoring.
+
+Validation: focused Artifact automation ownership, copy, publication, activation and Test Run API checks passed 71/71; reusable Web runner semantic runtime passed 4/4; workflow catalog passed 10/10; portal semantic compatibility passed 4/4; and targeted baseline-copy, Test Run and activation Chromium checks passed 19/19. The previously completed targeted lint and production portal build remain trustworthy because no source changed afterward. No entity-model or migration change was required.
+
+Real signed-in API/Vite/Chromium acceptance detached Conditional Access - Legacy Authentication into canonical Recipe `433a4aa0-b5b1-41c3-bbde-65c25e534805`, preserved the source Recipe, passed server validation and returned HTTP 202 for Test Run. The recovered two-Browser-runner development deployment was Active and began execution immediately. The copied workflow then failed at its Artifact-specific visible target `Wait For: Block legacy authentication`; this is a Builder-content failure, not Test Run admission, Recipe ownership or runner dispatch, and no completed evidence result is claimed.
+
+Exact next objective: repair the Conditional Access - Legacy Authentication workflow through the normal human-readable Builder so its visible policy target passes, then publish and activate its independent Recipe without a version selector. Resume the remaining authenticated second-Organization, hosted Defender/BYOS and deployed recovery acceptance before closing Step 241M. Do not begin Step 242.
+
 ## Latest Step 241M Assessment Objective Evidence Mapping — 8 October 2026
 
 Step 241M — released Assessment evidence projection to mapped control Objectives — VALIDATED AND PUSHED. Functional commit: 067d733c81b8b143a37ca7018993e35e3516197e, verified pushed to origin/feature/tenant-foundation. Step 241M remains open.
