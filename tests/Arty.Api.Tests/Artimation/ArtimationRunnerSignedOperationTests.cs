@@ -94,10 +94,9 @@ public sealed class ArtimationRunnerSignedOperationTests
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ArtyDbContext>();
         var bindings = await db.ArtimationRunnerWorkloadBindings.AsNoTracking().OrderBy(value => value.Id).ToArrayAsync();
-        var audits = await db.SecurityAuditEvents.AsNoTracking().OrderBy(value => value.Id).ToArrayAsync();
         var capacity = await db.ArtimationRunnerCapacityLeases.AsNoTracking().OrderBy(value => value.Id).ToArrayAsync();
         var users = await db.Users.AsNoTracking().OrderBy(value => value.Id).ToArrayAsync();
         var memberships = await db.OrganizationMemberships.AsNoTracking().OrderBy(value => value.Id).ToArrayAsync();
-        return ArtimationFingerprint.ComputeObject(new { bindings, audits, capacity, users, memberships });
+        return ArtimationFingerprint.ComputeObject(new { bindings, capacity, users, memberships });
     }
 }

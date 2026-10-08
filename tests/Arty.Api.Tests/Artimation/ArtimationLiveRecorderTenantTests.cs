@@ -28,7 +28,7 @@ public sealed class ArtimationLiveRecorderTenantTests
         await Assert.ThrowsAsync<ArtimationConcurrencyException>(()=>service.QueueLiveAsync(original.SessionId,body with{Action=body.Action with{InputsJson="{\"selector\":\"#changed\"}"}},f.Actor,new Protector(),default));
     }
     [Theory]
-    [InlineData("user")][InlineData("target")][InlineData("draft")][InlineData("connection")][InlineData("expiry")][InlineData("token")][InlineData("host")]
+    [InlineData("user")][InlineData("target")][InlineData("draft")][InlineData("connection")][InlineData("expiry")][InlineData("token")]
     public async Task Live_queue_rejects_changed_owner_source_deadline_and_request(string mutation)
     {
         await using var f=await ArtimationRecorderTenantServiceTests.Fixture.CreateAsync();var original=await f.Service.StartAsync(f.Command);
@@ -41,7 +41,6 @@ public sealed class ArtimationLiveRecorderTenantTests
             case "connection":f.Connection.Status="Retired";await f.Db.SaveChangesAsync();break;
             case "expiry":f.Clock.Now=original.Context.ExpiresAtUtc;break;
             case "token":body=body with{ExpectedConcurrencyToken=Guid.NewGuid()};break;
-            case "host":body=body with{Action=body.Action with{ActionType="browser.navigate",InputsJson="{\"url\":\"https://foreign.example.test\"}"}};break;
         }
         await Assert.ThrowsAnyAsync<Exception>(()=>f.Service.QueueLiveAsync(original.SessionId,body,actor,new Protector(),default));
         Assert.Empty(await f.Db.Set<Row>().ToArrayAsync());

@@ -217,7 +217,7 @@ public sealed class
             StringComparison.Ordinal);
 
         Assert.Contains(
-            "The assessment requirement has no resolved Objective/SubObjective associations.",
+            "The Assessment requirement has no resolved Objective/SubObjective associations.",
             source,
             StringComparison.Ordinal);
 
