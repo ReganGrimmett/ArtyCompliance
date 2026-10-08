@@ -1,5 +1,5 @@
 import AssessmentArtimationCollectAction from '../../../artimation/AssessmentArtimationCollectAction'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Alert, Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
 import { useArtySession } from '../../../../auth/ArtySessionContext'
@@ -11,7 +11,7 @@ import { artimationSessionStamp } from '../../../artimation/artimationWorkspaceM
 import { useArtimationRead } from '../../../artimation/useArtimationRead'
 import { useAuthoringMutation } from '../../../artimation/useAuthoringMutation'
 import { AuthoringReadState } from '../../../artimation/ArtimationAuthoringShared'
-import { executeAuthorizedDownload } from '../../../evidence/evidenceDownload'
+import { executeAuthorizedDownload, fetchAuthorizedEvidenceBlob } from '../../../evidence/evidenceDownload'
 
 type Props = { organizationId: string; assessmentId: string; associatedIds: readonly string[]; onAssociated: () => Promise<void> }
 const evidenceRoute=(artifactId:string,versionId:string)=>`/artifacts/${encodeURIComponent(artifactId)}?tab=versions&versionId=${encodeURIComponent(versionId)}`
@@ -36,7 +36,8 @@ function Inventory({ organizationId, assessmentId, associatedIds, onAssociated }
  const session = useArtySession(); const canLink = session.context!.permissions.includes(P.artifactUpload); const canDownload=session.context!.permissions.includes(P.artifactDownload)
  const [query,setQuery] = useState(''); const [page,setPage] = useState(1); const [method,setMethod] = useState(''); const [sort,setSort] = useState<'name' | 'lastUpdated'>('name')
  const [selected,setSelected] = useState<OrganizationArtifactLibraryItem | null>(null); const [downloading,setDownloading]=useState<string|null>(null)
- const [downloadNotice,setDownloadNotice]=useState<string|null>(null); const [downloadError,setDownloadError]=useState<string|null>(null); const mutation = useAuthoringMutation()
+ const [downloadNotice,setDownloadNotice]=useState<string|null>(null); const [downloadError,setDownloadError]=useState<string|null>(null); const [previewing,setPreviewing]=useState<string|null>(null)
+ const [preview,setPreview]=useState<{artifactName:string;versionNumber:number;fileName:string;url:string}|null>(null); const previewOperation=useRef<AbortController|null>(null); const mutation = useAuthoringMutation()
  const loader = useCallback(async (target: string, signal: AbortSignal) => {
   const [inventory,collection]=await Promise.all([listOrganizationArtifacts(target, { applicableAssessmentId: assessmentId, search: query, collectionMethod: method,
    page, pageSize: 25, sortField: sort, sortDirection: sort === 'lastUpdated' ? 'desc' : 'asc' }, signal),readAssessmentEvidenceStatuses(target,assessmentId,signal)])
@@ -46,6 +47,7 @@ function Inventory({ organizationId, assessmentId, associatedIds, onAssociated }
  },[assessmentId,query,method,page,sort])
  const read = useArtimationRead(loader,true,JSON.stringify([assessmentId,query,method,page,sort]))
  const choices=useMemo(()=>new Map(read.data?.collection.items.map(item=>[item.artifactId,item])??[]),[read.data])
+ useEffect(()=>()=>{previewOperation.current?.abort();if(preview)URL.revokeObjectURL(preview.url)},[preview])
  const associate = () => void mutation.run(async signal => {
   if (!canLink || !selected) return
   const receipt = await linkOrganizationArtifactToAssessment(organizationId, selected.artifactId, assessmentId,
@@ -57,9 +59,20 @@ function Inventory({ organizationId, assessmentId, associatedIds, onAssociated }
  const download=async(item:OrganizationArtifactLibraryItem,evidence:AssessmentCollectionEvidence)=>{
   if(!canDownload || !evidence.downloadAvailable || downloading)return
   setDownloading(item.artifactId);setDownloadError(null);setDownloadNotice(null)
-  try{const authorization=await authorizeEvidenceDownload(organizationId,assessmentId,item.artifactId,evidence.artifactVersionId);await executeAuthorizedDownload(authorization.downloadUri,authorization.expiresAtUtc,authorization.requiredHeaders,authorization.fileName);setDownloadNotice(`${item.name} download started.`)}
+  try{const authorization=await authorizeEvidenceDownload(organizationId,assessmentId,item.artifactId,evidence.artifactVersionId);await executeAuthorizedDownload(authorization);setDownloadNotice(`${item.name} download started.`)}
   catch(caught){if(caught instanceof DOMException && caught.name==='AbortError')setDownloadNotice('Download canceled.');else setDownloadError(errorMessage(caught))}
   finally{setDownloading(null)}
+ }
+ const view=async(item:OrganizationArtifactLibraryItem,evidence:AssessmentCollectionEvidence)=>{
+  if(!canDownload || !evidence.downloadAvailable || previewing)return
+  previewOperation.current?.abort();const controller=new AbortController();previewOperation.current=controller
+  setPreviewing(item.artifactId);setDownloadError(null)
+  try{const authorization=await authorizeEvidenceDownload(organizationId,assessmentId,item.artifactId,evidence.artifactVersionId,controller.signal)
+   if(!authorization.contentType.toLowerCase().startsWith('image/'))throw new Error('In-page viewing is available for image evidence. Download this file to review it.')
+   const blob=await fetchAuthorizedEvidenceBlob(authorization,controller.signal);const url=URL.createObjectURL(blob)
+   if(!controller.signal.aborted)setPreview({artifactName:item.name,versionNumber:evidence.versionNumber,fileName:authorization.fileName,url});else URL.revokeObjectURL(url)}
+  catch(caught){if(!(caught instanceof DOMException&&caught.name==='AbortError'))setDownloadError(errorMessage(caught))}
+  finally{if(previewOperation.current===controller)previewOperation.current=null;if(!controller.signal.aborted)setPreviewing(null)}
  }
  return <Stack spacing={2}>
   <Box sx={{display:'grid',gridTemplateColumns:{xs:'1fr',sm:'2fr 1fr'},gap:2}}>
@@ -87,9 +100,10 @@ function Inventory({ organizationId, assessmentId, associatedIds, onAssociated }
      <TableCell><Stack direction="row" useFlexGap sx={{flexWrap:'wrap',gap:.5}}>
       {item.collectionMethod === 'Automatic' && <AssessmentArtimationCollectAction assessmentId={assessmentId} organizationId={organizationId} artifactId={item.artifactId} onSettled={refreshAfterCollection}/>}
       {canLink && !associatedIds.includes(item.artifactId) && <Button onClick={()=>setSelected(item)} disabled={mutation.busy} aria-label={`Associate ${item.name}`}>Associate</Button>}
-      {route&&<Button component={Link} to={route}>View evidence</Button>}
-      {route&&<Button component={Link} to={route} target="_blank" rel="noopener noreferrer">Open new tab</Button>}
-      {evidence&&canDownload&&<Button disabled={!evidence.downloadAvailable||Boolean(downloading)} title={evidence.downloadUnavailableReason??undefined} onClick={()=>void download(item,evidence)}>{downloading===item.artifactId?'Preparing download':evidence.downloadAvailable?'Download':'Download unavailable'}</Button>}
+      {evidence&&canDownload&&evidence.contentType.toLowerCase().startsWith('image/')&&<Button disabled={!evidence.downloadAvailable||Boolean(previewing)} title={evidence.downloadUnavailableReason??undefined} onClick={()=>void view(item,evidence)}>{previewing===item.artifactId?'Preparing view':'View'}</Button>}
+      {route&&<Button component={Link} to={route}>Evidence history</Button>}
+      {route&&<Button component={Link} to={route} target="_blank" rel="noopener noreferrer">Open history in new tab</Button>}
+      {evidence&&canDownload&&<Button disabled={!evidence.downloadAvailable||Boolean(downloading)} title={evidence.downloadUnavailableReason??undefined} onClick={()=>void download(item,evidence)}>{downloading===item.artifactId?'Preparing download':evidence.downloadAvailable?(evidence.contentType.toLowerCase()==='image/png'?'Download PNG':'Download'):'Download unavailable'}</Button>}
       {session.context!.permissions.includes(P.artimationAutomationView) && <Button component={Link} to={`/artifacts/${encodeURIComponent(item.artifactId)}?tab=automation`}>Automation</Button>}
      </Stack></TableCell>
     </TableRow>})}</TableBody>
@@ -97,6 +111,7 @@ function Inventory({ organizationId, assessmentId, associatedIds, onAssociated }
    <Stack direction="row" spacing={1} sx={{alignItems:'center',flexWrap:'wrap'}}><Button disabled={page===1 || read.loading} onClick={()=>setPage(p=>p-1)}>Previous applicable Artifacts</Button><Typography>Page {page}</Typography><Button disabled={!read.data || page*25>=read.data.inventory.totalCount || read.loading} onClick={()=>setPage(p=>p+1)}>Next applicable Artifacts</Button><Button onClick={read.reload}>Refresh evidence status</Button></Stack>
    {mutation.message && <Alert severity="warning">{mutation.message}</Alert>}
   </Stack></CardContent></Card>
+  <Dialog open={Boolean(preview)} onClose={()=>setPreview(null)} fullWidth maxWidth="lg" aria-labelledby="assessment-evidence-preview-title"><DialogTitle id="assessment-evidence-preview-title">{preview?.artifactName} · Evidence version {preview?.versionNumber}</DialogTitle><DialogContent dividers><Stack spacing={1}><Typography color="text.secondary">{preview?.fileName}</Typography>{preview&&<Box component="img" src={preview.url} alt={`${preview.artifactName} evidence version ${preview.versionNumber}`} sx={{display:'block',width:'100%',height:'auto',maxHeight:'75vh',objectFit:'contain',bgcolor:'grey.100'}}/>}</Stack></DialogContent><DialogActions><Button onClick={()=>setPreview(null)}>Close view</Button></DialogActions></Dialog>
   <Dialog open={Boolean(selected)} onClose={()=>{if(!mutation.busy)setSelected(null)}} fullWidth maxWidth="sm"><DialogTitle>Associate Artifact with this Assessment?</DialogTitle><DialogContent><Stack spacing={2} sx={{pt:1}}><Typography>{selected?.name}</Typography><Typography>ARTY resolves the mapped Objectives using the current Assessment framework and validated semantic version relationships.</Typography><Alert severity="info">This creates canonical associations. It does not collect evidence, change Assessment determinations, overwrite historical versions or create a duplicate Artifact.</Alert></Stack></DialogContent><DialogActions><Button onClick={()=>setSelected(null)} disabled={mutation.busy}>Cancel</Button><Button variant="contained" onClick={associate} disabled={mutation.busy || !canLink}>Associate Artifact</Button></DialogActions></Dialog>
  </Stack>
 }

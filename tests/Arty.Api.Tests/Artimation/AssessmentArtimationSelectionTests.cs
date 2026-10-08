@@ -219,6 +219,7 @@ public sealed class AssessmentArtimationSelectionTests
         var choice = Assert.Single((await resolver.ReadAsync(f.Target, s.Assessment.Id, f.Current)).Items);
         Assert.NotNull(choice.LatestEvidence); Assert.Equal(assessmentVersion.Id, choice.LatestEvidence.ArtifactVersionId);
         Assert.Equal(2, choice.LatestEvidence.VersionNumber); Assert.Equal("assessment-evidence.json", choice.LatestEvidence.FileName);
+        Assert.Equal("application/json", choice.LatestEvidence.ContentType);
         Assert.True(choice.LatestEvidence.DownloadAvailable); Assert.Null(choice.LatestEvidence.DownloadUnavailableReason);
         var viewer = f.Current with { Permissions = new HashSet<string> { ArtyPermissions.Artifact.View, ArtyPermissions.Assessment.View } };
         var readOnly = Assert.Single((await resolver.ReadEvidenceStatusesAsync(f.Target, s.Assessment.Id, viewer)).Items);

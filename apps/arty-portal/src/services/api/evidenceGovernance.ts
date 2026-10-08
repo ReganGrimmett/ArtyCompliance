@@ -57,6 +57,7 @@ export async function
     assessmentId: string,
     artifactId: string,
     versionId: string,
+    signal?: AbortSignal,
   ) {
   const response =
     await apiClient.post<
@@ -68,6 +69,8 @@ export async function
         artifactId,
         versionId,
       )}/download-authorization`,
+      undefined,
+      { signal },
     )
 
   return response.data

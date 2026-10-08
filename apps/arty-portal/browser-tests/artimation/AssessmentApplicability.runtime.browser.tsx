@@ -22,7 +22,7 @@ function tree(current = session, ids: string[] = []) { return <ThemeProvider the
 async function render(current = session, ids: string[] = []) { Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true}); host=document.createElement('div');document.body.append(host);root=createRoot(host);await act(async()=>root!.render(tree(current,ids))) }
 function installReads(){transport.get.mockImplementation(async(url:string)=>url.endsWith('/artimation-collection/evidence-status')?{data:currentCollection}:{data:currentInventory})}
 beforeEach(()=>{vi.clearAllMocks();currentInventory=inventory;currentCollection=noEvidence;installReads();transport.post.mockResolvedValue({data:{artifactId:artifact,assessmentId:assessment}})})
-afterEach(async()=>{try{await assertArtimationAccessibility(document.body)}finally{await act(async()=>root?.unmount());host?.remove();root=null;host=null;vi.resetAllMocks();await page.viewport(1440,900)}})
+afterEach(async()=>{try{await assertArtimationAccessibility(document.body)}finally{await act(async()=>root?.unmount());host?.remove();root=null;host=null;vi.restoreAllMocks();vi.unstubAllGlobals();await page.viewport(1440,900)}})
 it('includes uncollected applicable Artifacts and derives associations only after explicit confirmation',async()=>{
  await render();await expect.element(page.getByText('Not collected for this Assessment',{exact:true})).toBeVisible()
  const inventoryCall=transport.get.mock.calls.find(([url])=>String(url).endsWith('/artifacts/library'))!;expect(inventoryCall[1].params.get('applicableAssessmentId')).toBe(assessment);expect(transport.post).not.toHaveBeenCalled()
@@ -33,12 +33,18 @@ it('includes uncollected applicable Artifacts and derives associations only afte
  expect(transport.post.mock.calls[0][1]).toEqual({artifactVersionId:null,assessmentFrameworkNodeIds:[],linkReason:'Linked from Assessment Artifacts / Evidence workspace.'})
  expect(transport.post.mock.calls[0][2].signal).toBeInstanceOf(AbortSignal)
 })
-it('shows exact Assessment evidence with view, new-tab and governed download actions',async()=>{
- currentCollection={...noEvidence,items:[{...noEvidence.items[0],latestEvidence:{artifactVersionId:'version-released',versionNumber:4,storageState:'Released',fileName:'conditional-access.png',collectedAtUtc:'2026-10-07T20:00:00Z'}}]}
+it('shows exact Assessment evidence in-page and labels history and PNG download actions accurately',async()=>{
+ const bytes=new TextEncoder().encode('assessment evidence image');const digest=await crypto.subtle.digest('SHA-256',bytes);const sha256=Array.from(new Uint8Array(digest)).map(value=>value.toString(16).padStart(2,'0')).join('')
+ currentCollection={...noEvidence,items:[{...noEvidence.items[0],latestEvidence:{artifactVersionId:'version-released',versionNumber:4,storageState:'Released',fileName:'conditional-access.png',contentType:'image/png',collectedAtUtc:'2026-10-07T20:00:00Z',downloadAvailable:true,downloadUnavailableReason:null}}]}
+ transport.post.mockImplementation(async(url:string)=>url.endsWith('/download-authorization')?{data:{downloadUri:'https://storage.example/evidence',expiresAtUtc:'2099-10-07T20:00:00Z',requiredHeaders:{'x-evidence':'authorized'},fileName:'conditional-access.png',contentType:'image/png',fileSizeBytes:bytes.byteLength,sha256Hash:sha256}}:{data:{artifactId:artifact,assessmentId:assessment}})
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response(bytes,{status:200,headers:{'content-type':'image/png'}})));vi.spyOn(URL,'createObjectURL').mockReturnValue('blob:assessment-evidence');vi.spyOn(URL,'revokeObjectURL').mockImplementation(()=>undefined)
  await render(session,[artifact]);await expect.element(page.getByText('Collected · Available',{exact:true})).toBeVisible();await expect.element(page.getByText('Version 4 · conditional-access.png',{exact:true})).toBeVisible()
- const view=page.getByRole('link',{name:'View evidence'});await expect.element(view).toBeVisible();expect(view.element().getAttribute('href')).toContain('versionId=version-released')
- const opened=page.getByRole('link',{name:'Open new tab'});await expect.element(opened).toBeVisible();expect(opened.element().getAttribute('target')).toBe('_blank')
- await expect.element(page.getByRole('button',{name:'Download'})).toBeEnabled();await expect.element(page.getByRole('button',{name:'Collect with Artimation'})).toBeVisible()
+ await act(async()=>userEvent.click(page.getByRole('button',{name:'View',exact:true})));await expect.element(page.getByRole('dialog')).toBeVisible();await expect.element(page.getByRole('heading',{name:'Applicable uncollected Artifact · Evidence version 4'})).toBeVisible();expect(page.getByRole('img',{name:'Applicable uncollected Artifact evidence version 4'}).element().getAttribute('src')).toBe('blob:assessment-evidence')
+ expect(transport.post.mock.calls.find(([url])=>String(url).endsWith('/download-authorization'))?.[2].signal).toBeInstanceOf(AbortSignal);expect(vi.mocked(fetch).mock.calls[0][1]?.headers).toEqual({'x-evidence':'authorized'})
+ await act(async()=>userEvent.click(page.getByRole('button',{name:'Close view'})))
+ const history=page.getByRole('link',{name:'Evidence history'});await expect.element(history).toBeVisible();expect(history.element().getAttribute('href')).toContain('versionId=version-released')
+ const opened=page.getByRole('link',{name:'Open history in new tab'});await expect.element(opened).toBeVisible();expect(opened.element().getAttribute('target')).toBe('_blank')
+ await expect.element(page.getByRole('button',{name:'Download PNG'})).toBeEnabled();await expect.element(page.getByRole('button',{name:'Collect with Artimation'})).toBeVisible()
 })
 it('hides unauthorized mutations and avoids requests when Assessment view is missing',async()=>{
  await render({...session,context:{...session.context!,permissions:[P.artifactView,P.assessmentView]}})

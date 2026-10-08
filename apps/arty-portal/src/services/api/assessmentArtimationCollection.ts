@@ -1,6 +1,6 @@
 import { apiClient } from './client'
 import type { RunAdmission } from './artimationRuns'
-export type AssessmentCollectionEvidence = { artifactVersionId: string; versionNumber: number; storageState: string; fileName: string; collectedAtUtc: string; downloadAvailable: boolean; downloadUnavailableReason: string | null }
+export type AssessmentCollectionEvidence = { artifactVersionId: string; versionNumber: number; storageState: string; fileName: string; contentType: string; collectedAtUtc: string; downloadAvailable: boolean; downloadUnavailableReason: string | null }
 export type CollectionChoice = { artifactId: string; name: string; collectionMethod: string; available: boolean; unavailableReason: string | null; latestEvidence: AssessmentCollectionEvidence | null }
 export type CollectionChoices = { targetOrganizationId: string; assessmentId: string; items: CollectionChoice[] }
 export type AssessmentEvidenceStatusChoice = { artifactId: string; latestEvidence: AssessmentCollectionEvidence | null }
@@ -11,7 +11,7 @@ export type CollectionRequest = { idempotencyKey: string; artifactIds: string[] 
 export type CollectionResult = { targetOrganizationId: string; assessmentId: string; items: { artifactId: string; admission: RunAdmission | null; failureCode: string | null }[] }
 export type CollectionConnection = { targetOrganizationId: string; artifactId: string; concurrencyToken: string; connectionId: string | null; connectionName: string | null }
 const root = (target: string, assessment: string) => `/api/organizations/${encodeURIComponent(target)}/assessments/${encodeURIComponent(assessment)}/artimation-collection`
-const validEvidence = (value: AssessmentCollectionEvidence | null) => value === null || Boolean(value.artifactVersionId && Number.isInteger(value.versionNumber) && value.versionNumber > 0 && value.storageState && value.fileName && value.collectedAtUtc && typeof value.downloadAvailable === 'boolean' && (value.downloadUnavailableReason === null || typeof value.downloadUnavailableReason === 'string'))
+const validEvidence = (value: AssessmentCollectionEvidence | null) => value === null || Boolean(value.artifactVersionId && Number.isInteger(value.versionNumber) && value.versionNumber > 0 && value.storageState && value.fileName && value.contentType && value.collectedAtUtc && typeof value.downloadAvailable === 'boolean' && (value.downloadUnavailableReason === null || typeof value.downloadUnavailableReason === 'string'))
 export async function readAssessmentCollection(target: string, assessment: string, signal: AbortSignal) {
  const { data } = await apiClient.get<CollectionChoices>(root(target, assessment), { signal })
  if (data.targetOrganizationId !== target || data.assessmentId !== assessment || !Array.isArray(data.items) ||

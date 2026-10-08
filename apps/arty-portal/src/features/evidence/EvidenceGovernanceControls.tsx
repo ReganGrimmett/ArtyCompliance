@@ -282,10 +282,7 @@ export default function
         )
 
       await executeAuthorizedDownload(
-        authorization.downloadUri,
-        authorization.expiresAtUtc,
-        authorization.requiredHeaders,
-        authorization.fileName,
+        authorization,
       )
 
       setNotice(

@@ -60,6 +60,7 @@ it('accepts validated matching Assessment choices and exact Assessment evidence'
           versionNumber: 1,
           storageState: 'Released',
           fileName: 'evidence.json',
+          contentType: 'application/json',
           collectedAtUtc: '2026-10-07T12:00:00Z',
           downloadAvailable: true,
           downloadUnavailableReason: null,

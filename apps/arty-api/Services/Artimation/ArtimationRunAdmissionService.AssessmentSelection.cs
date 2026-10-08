@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Arty.Api.Services.Artimation;
 
-public sealed record AssessmentCollectionEvidence(Guid ArtifactVersionId, int VersionNumber, string StorageState, string FileName, DateTime CollectedAtUtc,
+public sealed record AssessmentCollectionEvidence(Guid ArtifactVersionId, int VersionNumber, string StorageState, string FileName, string ContentType, DateTime CollectedAtUtc,
     bool DownloadAvailable = false, string? DownloadUnavailableReason = null);
 public sealed record AssessmentCollectionChoice(Guid ArtifactId, string Name, string CollectionMethod, bool Available, string? UnavailableReason,
     AssessmentCollectionEvidence? LatestEvidence = null);
@@ -116,7 +116,7 @@ public sealed class AssessmentArtimationCollectionResolver(TenantDbContext db)
             where materialization.AssessmentId == assessmentId && materialization.OriginArtifactId == artifactId &&
                 output.ArtifactId == artifactId && output.IsPrimary
             orderby version.VersionNumber descending, version.Id
-            select new AssessmentCollectionEvidence(version.Id, version.VersionNumber, version.StorageState, version.FileName,
+            select new AssessmentCollectionEvidence(version.Id, version.VersionNumber, version.StorageState, version.FileName, version.ContentType,
                 version.EvidenceObservedAtUtc ?? version.CreatedAtUtc, false, null)).FirstOrDefaultAsync(ct);
         if (collected is null)
         {
@@ -127,7 +127,7 @@ public sealed class AssessmentArtimationCollectionResolver(TenantDbContext db)
                     .Select(x => x.CurrentVersionId).FirstOrDefaultAsync(ct);
             if (!pinnedId.HasValue) return null;
             collected = await db.ArtifactVersions.AsNoTracking().Where(x => x.Id == pinnedId.Value && x.ArtifactId == artifactId)
-                .Select(x => new AssessmentCollectionEvidence(x.Id, x.VersionNumber, x.StorageState, x.FileName,
+                .Select(x => new AssessmentCollectionEvidence(x.Id, x.VersionNumber, x.StorageState, x.FileName, x.ContentType,
                     x.EvidenceObservedAtUtc ?? x.CreatedAtUtc, false, null)).SingleOrDefaultAsync(ct);
         }
         if (collected is null) return null;
