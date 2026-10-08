@@ -1,6 +1,6 @@
 import ArtifactCollectionConnectionPanel from '../../../artimation/ArtifactCollectionConnectionPanel'
 import { useCallback, useState } from 'react'
-import { Alert, Box, Button, Card, CardContent, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Divider, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Card, CardContent, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Divider, Stack, Typography } from '@mui/material'
 import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded'
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
 import LinkRoundedIcon from '@mui/icons-material/LinkRounded'
@@ -15,7 +15,7 @@ import { useArtySession } from '../../../../auth/ArtySessionContext'
 import { artyPermissions as P } from '../../../../auth/permissions'
 import type { OrganizationArtifactDetail } from '../../../../services/api/organizationArtifacts'
 import { readSchedules } from '../../../../services/api/artimationSchedules'
-import { readRecipeDetail, readRecipeList, readRecipeVersions } from '../../../../services/api/artimationAuthoring'
+import { readRecipeDetail, readRecipeVersions } from '../../../../services/api/artimationAuthoring'
 import { createArtifactRecipe, readArtifactAutomationExperience, saveArtifactAutomationExperience, type ArtifactAutomationPublicationReceipt, type ArtifactAutomationExperience as Checkpoint } from '../../../../services/api/artifactAutomationExperience'
 import { artimationRoot, artimationSessionStamp, canAuthorArtimation } from '../../../artimation/artimationWorkspaceModel'
 import { useArtimationRead } from '../../../artimation/useArtimationRead'
@@ -91,17 +91,15 @@ function Experience({ detail, pendingReview = false, onReload }: { detail: Organ
 
     {current && !configure && <ArtifactAutomationRunHistory artifactId={artifact.artifactId} dashboard={detail.configuration?.artimationVersionId ? runtime => <ArtifactAutomationDashboard detail={detail} runtime={runtime} schedules={schedules} editable={editable} configure={step => { setConfigure(true); void persist(current.draft.recipeId, step) }} connections={() => setOperationPanel('connections')} scheduleSettings={() => setOperationPanel('schedules')} /> : undefined} />}
     <Dialog open={operationPanel !== null} onClose={() => { setOperationPanel(null); schedules.reload() }} fullWidth maxWidth="lg"><DialogTitle>{operationPanel === 'connections' ? 'Artifact Authentication Source' : 'Artifact Schedules'}</DialogTitle><DialogContent>{operationPanel === 'connections' ? <><ArtifactCollectionConnectionPanel artifactId={artifact.artifactId} editable={editable} onSaved={() => { setCheckpoint(null); read.reload(); onReload?.() }} /><ArtifactConnectionConfiguration /></> : operationPanel === 'schedules' ? <ArtifactScheduleConfiguration artifactId={artifact.artifactId} definitionId={artifact.artifactDefinitionId ?? ''} versionId={artifact.artifactDefinitionVersionId ?? ''} /> : null}</DialogContent><DialogActions><Button onClick={() => { setOperationPanel(null); schedules.reload() }}>Close Artifact settings</Button></DialogActions></Dialog>
-    {guidance && <Alert severity="info">Choose an owned Recipe, configure only server-approved actions, save and validate its checkpoint, and click Test Run to use approved saved settings automatically. Publishing creates an immutable Recipe version. Activation additionally requires an exact published Artifact automation binding and an authorized schedule or manual collection request.</Alert>}
+    {guidance && <Alert severity="info">Create this Artifact’s automation, add approved collection steps, save and validate it, then click Test Run. You can copy steps from an existing automation in the Builder without linking the two automations. Publishing creates an immutable version owned only by this Artifact.</Alert>}
     {current && configure && <RecipeConfiguration detail={detail} checkpoint={!editable && readOnlyStep !== null ? { ...current, draft: { ...current.draft, wizardStep: readOnlyStep } } : current} editable={editable} busy={mutation.busy} persist={persist} onCreated={setCheckpoint} exit={() => setConfigure(false)} onPublished={receipt => { setCheckpoint(receipt.checkpoint); setConfigure(false); onReload?.() }} />}
   </Stack>
 }
 function RecipeConfiguration({ detail, checkpoint, editable, busy, persist, onCreated, exit, onPublished }: { detail: OrganizationArtifactDetail; checkpoint: Checkpoint; editable: boolean; busy: boolean; persist: (recipe: string | null, step: number) => Promise<void>; onCreated: (checkpoint: Checkpoint) => void; exit: () => void; onPublished: (receipt: ArtifactAutomationPublicationReceipt) => void }) {
-  const session = useArtySession(); const [query, setQuery] = useState(''); const [skip, setSkip] = useState(0); const mutation = useAuthoringMutation()
+  const session = useArtySession(); const mutation = useAuthoringMutation()
 
   const selected = checkpoint.draft.recipeId ?? ''
   const ownerRead = canAuthorArtimation(session.context, P.artimationAutomationView)
-  const listLoader = useCallback((target: string, signal: AbortSignal) => readRecipeList(target, signal, skip, query), [skip, query])
-  const inventory = useArtimationRead(listLoader, ownerRead && !selected, JSON.stringify([skip, query]))
   const loader = useCallback((target: string, signal: AbortSignal) => readRecipeDetail(target, selected, signal), [selected])
   const recipe = useArtimationRead(loader, ownerRead && Boolean(selected), selected)
   const publishedNumber = recipe.data?.recipe.state.currentPublishedVersionNumber ?? null
@@ -110,16 +108,13 @@ function RecipeConfiguration({ detail, checkpoint, editable, busy, persist, onCr
     JSON.stringify([selected, publishedNumber, recipe.data?.recipe.state.concurrencyToken]))
   const publishedBase = published.data?.items.find(item => item.version.artimationDefinitionId === selected && item.version.versionNumber === publishedNumber)?.recipe
   return <Stack spacing={1.5}>
-    {!selected && <Card variant="outlined" sx={panel}><CardContent><Stack spacing={1.5}><Typography variant="h6">Choose a Recipe for {detail.artifact.name}</Typography>
-      <Typography color="text.secondary">Published bindings remain immutable. This choice checkpoints an owned authoring draft without changing execution authority.</Typography>
-      <TextField label="Search Recipes" value={query} onChange={event => { setQuery(event.target.value); setSkip(0) }} />
-      <AuthoringReadState {...inventory} /><TextField select label="Recipe draft" value="" disabled={!editable || busy} onChange={event => void persist(event.target.value, 0)}><MenuItem value="" disabled>Select an owned Recipe</MenuItem>{inventory.data?.items.filter(item => item.state.status !== 'Retired').map(item => <MenuItem key={item.state.id} value={item.state.id}>{item.name} · {item.state.status}</MenuItem>)}</TextField>
-      {inventory.data && <Stack direction="row" spacing={1}><Button disabled={!skip} onClick={() => setSkip(Math.max(0, skip - 25))}>Previous Recipes</Button><Button disabled={skip + inventory.data.items.length >= inventory.data.totalCount} onClick={() => setSkip(skip + 25)}>Next Recipes</Button><Chip label={`${inventory.data.totalCount} Recipes`} /></Stack>}
+    {!selected && <Card variant="outlined" sx={panel}><CardContent><Stack spacing={1.5}><Typography variant="h6">Create automation for {detail.artifact.name}</Typography>
+      <Typography color="text.secondary">ARTY creates a separate automation owned by this Artifact. Existing automations remain independent. After creation, the Builder can copy their steps as a starting point.</Typography>
       {editable && <Button variant="contained" disabled={busy || mutation.busy} onClick={() => void mutation.run(async signal => {
         const result = await createArtifactRecipe(session.context!.targetOrganizationId, detail.artifact.artifactId,
           detail.artifact.concurrencyToken, checkpoint.concurrencyToken, signal)
         if (!signal.aborted) onCreated(result)
-      })}>Create Recipe for this Artifact</Button>}
+      })}>Create this Artifact automation</Button>}
       {mutation.message && <Alert severity="warning">{mutation.message}</Alert>}<Button onClick={exit}>Back to Automation Setup</Button>
     </Stack></CardContent></Card>}
     {!ownerRead && <Alert severity="info">Recipe editing is available only in its authorized direct source-owner workspace.</Alert>}

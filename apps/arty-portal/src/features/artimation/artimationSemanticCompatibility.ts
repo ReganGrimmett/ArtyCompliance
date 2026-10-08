@@ -54,7 +54,7 @@ export function projectLegacyBrowserStep(node: GraphNode, current: AuthoringActi
     case 'browser.screenshot': {
       values.capture = evidenceName(node.fileName)
       const area = inferVisibleIntent(node.selector)
-      values.captureMode = area ? 'Named area' : node.fullPage === true ? 'Full Microsoft window' : 'Visible page'
+      values.captureMode = area ? 'Named area' : node.fullPage === true ? 'Full page' : 'Visible application window'
       values.area = area ?? ''
       needsReview = Boolean(node.selector) && !area
       break
@@ -73,7 +73,8 @@ export function normalizeLegacyBrowserStep(
   changedName: string,
   changedValue: unknown,
 ): GraphNode {
-  const obsolete = new Set([...technicalFields, ...current.inputs.map(input => input.name), 'actionType', 'actionVersion'])
+  const legacyActionFields = current.actionType === 'browser.screenshot' ? ['fullPage', 'fileName'] : []
+  const obsolete = new Set([...technicalFields, ...legacyActionFields, ...current.inputs.map(input => input.name), 'actionType', 'actionVersion'])
   const normalized: GraphNode = { id: node.id, type: node.type }
   for (const [name, value] of Object.entries(node))
     if (name !== 'id' && name !== 'type' && !obsolete.has(name)) normalized[name] = value

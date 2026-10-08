@@ -71,16 +71,46 @@ public sealed class WebRunnerSemanticActionRuntimeTests
     }
 
     [Fact]
-    public async Task Semantic_screenshot_captures_full_Microsoft_portal_content_window()
+    public async Task Semantic_screenshot_modes_preserve_full_page_visible_application_and_legacy_contracts()
     {
         await using var fixture = await BrowserFixture.CreateAsync();
         await using var session = new PlaywrightWorkflowSession(fixture.Page);
+        await fixture.Page.EvaluateAsync("document.body.style.minHeight = '2400px'");
+        var authority = Request("browser.screenshot", 5,
+            new { capture = "Visible application", captureMode = "Visible application window" });
 
-        var result = await session.ExecuteAsync(Request("browser.screenshot", 4,
-            new { capture = "Full Microsoft portal", captureMode = "Full Microsoft window" }));
+        var result = await Execute(5,
+            new { capture = "Visible application", captureMode = "Visible application window" });
 
         Assert.True(result.Succeeded, result.FailureMessage);
-        Assert.NotEmpty(Assert.Single(result.CapturedOutputs!).Content);
+        var content = Assert.Single(result.CapturedOutputs!).Content;
+        Assert.NotEmpty(content);
+        var height = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(content.AsSpan(20, 4));
+        Assert.Equal(720, height);
+
+        var fullPage = await Execute(5,
+            new { capture = "Complete document", captureMode = "Full page" });
+
+        Assert.True(fullPage.Succeeded, fullPage.FailureMessage);
+        var fullPageContent = Assert.Single(fullPage.CapturedOutputs!).Content;
+        var fullPageHeight = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(fullPageContent.AsSpan(20, 4));
+        Assert.True(fullPageHeight >= 2400);
+
+        var legacy = await Execute(4,
+            new { capture = "Published Microsoft Recipe", captureMode = "Full Microsoft window" });
+
+        Assert.True(legacy.Succeeded, legacy.FailureMessage);
+        Assert.Equal(720, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(
+            Assert.Single(legacy.CapturedOutputs!).Content.AsSpan(20, 4)));
+
+        async Task<ArtimationNativeActionResult> Execute(int version, object inputs) =>
+            await session.ExecuteAsync(authority with
+            {
+                InvocationId = Guid.NewGuid(),
+                InvocationConcurrencyToken = Guid.NewGuid(),
+                ActionVersion = version,
+                InputsJson = JsonSerializer.Serialize(inputs)
+            });
     }
 
     private static ArtimationNativeActionRequest Request(string action, int version, object inputs) => new(

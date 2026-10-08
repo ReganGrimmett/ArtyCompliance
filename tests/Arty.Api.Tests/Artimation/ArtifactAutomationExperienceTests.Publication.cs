@@ -17,7 +17,7 @@ public sealed partial class ArtifactAutomationExperienceTests
         await using var db = Db(); var target = Guid.NewGuid(); var current = PublicationContext(target);
         var artifact = Artifact(target); artifact.ArtifactType = "evidence"; db.Add(artifact); await db.SaveChangesAsync();
         await ArtifactAutomationPublicationFixture.MapObjectiveAsync(db, artifact);
-        var recipe = await ArtifactAutomationPublicationFixture.PublishRecipeAsync(db, target, current.UserId);
+        var recipe = await ArtifactAutomationPublicationFixture.PublishRecipeAsync(db, target, current.UserId, artifact.Id);
         var service = new ArtifactAutomationExperienceTenantService(db);
         var checkpoint = await service.SaveAsync(target, artifact.Id, artifact.ConcurrencyToken, null, new(recipe.ArtimationDefinitionId, 3), current);
         var token = artifact.ConcurrencyToken;
@@ -28,7 +28,7 @@ public sealed partial class ArtifactAutomationExperienceTests
         Assert.Equal(recipe.ArtimationVersionId, original.ArtimationVersionId); Assert.NotEqual(token, first.ArtifactConcurrencyToken);
         var definition = await db.ArtifactDefinitions.SingleAsync(); Assert.Equal("Published", definition.Status);
         Assert.Null(artifact.CurrentVersionId); Assert.Empty(await db.ArtimationJobs.ToArrayAsync());
-        var secondRecipe = await ArtifactAutomationPublicationFixture.PublishRecipeAsync(db, target, current.UserId, recipe.ArtimationDefinitionId);
+        var secondRecipe = await ArtifactAutomationPublicationFixture.PublishRecipeAsync(db, target, current.UserId, artifact.Id, recipe.ArtimationDefinitionId);
         var second = await service.PublishBindingAsync(target, artifact.Id, first.ArtifactConcurrencyToken, first.Checkpoint.ConcurrencyToken!.Value, secondRecipe.ArtimationVersionId, current);
         Assert.Equal(first.ArtifactDefinitionId, second.ArtifactDefinitionId); Assert.NotEqual(first.ArtifactDefinitionVersionId, second.ArtifactDefinitionVersionId);
         Assert.Equal(2, await db.ArtifactDefinitionVersions.CountAsync());
@@ -46,7 +46,7 @@ public sealed partial class ArtifactAutomationExperienceTests
         await using var db = Db(); var target = Guid.NewGuid(); var current = PublicationContext(target);
         var artifact = Artifact(target); artifact.ArtifactType = "evidence"; db.Add(artifact); await db.SaveChangesAsync();
         await ArtifactAutomationPublicationFixture.MapObjectiveAsync(db, artifact);
-        var recipe = await ArtifactAutomationPublicationFixture.PublishRecipeAsync(db, target, current.UserId);
+        var recipe = await ArtifactAutomationPublicationFixture.PublishRecipeAsync(db, target, current.UserId, artifact.Id);
         var service = new ArtifactAutomationExperienceTenantService(db);
         var checkpoint = await service.SaveAsync(target, artifact.Id, artifact.ConcurrencyToken, null, new(recipe.ArtimationDefinitionId, 3), current);
         var first = await service.PublishBindingAsync(target, artifact.Id, artifact.ConcurrencyToken,
@@ -89,12 +89,12 @@ public sealed partial class ArtifactAutomationExperienceTests
     {
         await using var db = Db(); var target = Guid.NewGuid(); var current = PublicationContext(target); var artifact = Artifact(target); artifact.ArtifactType = "evidence";
         db.Add(artifact); await db.SaveChangesAsync(); var mapping = await ArtifactAutomationPublicationFixture.MapObjectiveAsync(db, artifact);
-        var version = await ArtifactAutomationPublicationFixture.PublishRecipeAsync(db, target, current.UserId);
+        var version = await ArtifactAutomationPublicationFixture.PublishRecipeAsync(db, target, current.UserId, artifact.Id);
         var service = new ArtifactAutomationExperienceTenantService(db);
         var checkpoint = await service.SaveAsync(target, artifact.Id, artifact.ConcurrencyToken, null, new(version.ArtimationDefinitionId, 3), current);
         var recipe = await db.ArtimationDefinitions.SingleAsync();
         var requestedVersion = version.ArtimationVersionId;
-        if (cause == "foreign-recipe") requestedVersion = (await ArtifactAutomationPublicationFixture.PublishRecipeAsync(db, Guid.NewGuid(), current.UserId)).ArtimationVersionId;
+        if (cause == "foreign-recipe") requestedVersion = (await ArtifactAutomationPublicationFixture.PublishRecipeAsync(db, Guid.NewGuid(), current.UserId, Guid.NewGuid())).ArtimationVersionId;
         if (cause == "foreign-artifact") artifact.OwnerOrganizationId = Guid.NewGuid();
         if (cause == "retired") recipe.Status = "Retired";
         if (cause == "unpublished") recipe.CurrentPublishedVersionNumber = null;
@@ -109,6 +109,47 @@ public sealed partial class ArtifactAutomationExperienceTests
         else await Assert.ThrowsAsync<ArtimationPolicyException>(operation);
         Assert.Empty(await db.ArtifactDefinitions.ToArrayAsync()); Assert.Empty(await db.ArtifactDefinitionVersions.ToArrayAsync()); Assert.Null(artifact.ArtifactDefinitionId);
         Assert.Null((await db.OrganizationArtifactConfigurations.SingleAsync()).ArtimationVersionId); Assert.Empty(await db.ArtimationJobs.ToArrayAsync());
+    }
+    [Fact]
+    public async Task Artifact_activation_selects_the_owned_Recipe_current_published_version_server_side()
+    {
+        await using var db = Db(); var target = Guid.NewGuid(); var current = PublicationContext(target);
+        var artifact = Artifact(target); artifact.ArtifactType = "evidence"; db.Add(artifact); await db.SaveChangesAsync();
+        await ArtifactAutomationPublicationFixture.MapObjectiveAsync(db, artifact);
+        var recipe = await ArtifactAutomationPublicationFixture.PublishRecipeAsync(db, target, current.UserId, artifact.Id);
+        var service = new ArtifactAutomationExperienceTenantService(db);
+        var checkpoint = await service.SaveAsync(target, artifact.Id, artifact.ConcurrencyToken, null, new(recipe.ArtimationDefinitionId, 3), current);
+
+        var receipt = await service.PublishCurrentBindingAsync(target, artifact.Id, artifact.ConcurrencyToken,
+            checkpoint.ConcurrencyToken!.Value, current);
+
+        Assert.Equal(recipe.ArtimationDefinitionId, receipt.RecipeId);
+        Assert.Equal(recipe.ArtimationVersionId, receipt.RecipeVersionId);
+        Assert.Equal(recipe.ArtimationVersionId, (await db.OrganizationArtifactConfigurations.SingleAsync()).ArtimationVersionId);
+    }
+
+    [Fact]
+    public async Task Artifact_activation_refuses_to_silently_bind_an_older_version_when_the_owned_Recipe_has_a_draft()
+    {
+        await using var db = Db(); var target = Guid.NewGuid(); var current = PublicationContext(target);
+        var artifact = Artifact(target); artifact.ArtifactType = "evidence"; db.Add(artifact); await db.SaveChangesAsync();
+        await ArtifactAutomationPublicationFixture.MapObjectiveAsync(db, artifact);
+        var recipe = await ArtifactAutomationPublicationFixture.PublishRecipeAsync(db, target, current.UserId, artifact.Id);
+        var service = new ArtifactAutomationExperienceTenantService(db);
+        var checkpoint = await service.SaveAsync(target, artifact.Id, artifact.ConcurrencyToken, null, new(recipe.ArtimationDefinitionId, 3), current);
+        var root = await db.ArtimationDefinitions.SingleAsync(x => x.Id == recipe.ArtimationDefinitionId);
+        var actor = new ArtimationActorContext(current.UserId, target, target, "DirectMember", null, null);
+        await new ArtimationRecipeTenantService(db).SaveDraftAsync(new(root.Id, root.ConcurrencyToken,
+            new("Changed automation", null, 2, "Windows", "microsoft.graph",
+                """{"graphVersion":2,"entryNodeId":"root","nodes":[{"id":"root","type":"action","actionType":"windows.system-info","actionVersion":1}]}""",
+                ["Commercial"], ["graph.microsoft.com"]), actor));
+
+        var error = await Assert.ThrowsAsync<ArtimationPolicyException>(() => service.PublishCurrentBindingAsync(target, artifact.Id,
+            artifact.ConcurrencyToken, checkpoint.ConcurrencyToken!.Value, current));
+
+        Assert.Equal("artimation.artifact_binding.recipe_publication_required", error.Code);
+        Assert.Null((await db.OrganizationArtifactConfigurations.SingleAsync()).ArtimationVersionId);
+        Assert.Empty(await db.ArtifactDefinitions.ToArrayAsync());
     }
     [Fact]
     public async Task Pending_review_blocks_recipe_creation_and_checkpoint_edits()
@@ -126,7 +167,7 @@ public sealed partial class ArtifactAutomationExperienceTests
     {
         await using var db = Db(); var target = Guid.NewGuid(); var current = PublicationContext(target); var artifact = Artifact(target); artifact.ArtifactType = "evidence";
         db.Add(artifact); await db.SaveChangesAsync(); var mapping = await ArtifactAutomationPublicationFixture.MapObjectiveAsync(db, artifact);
-        var recipe = await ArtifactAutomationPublicationFixture.PublishRecipeAsync(db, target, current.UserId);
+        var recipe = await ArtifactAutomationPublicationFixture.PublishRecipeAsync(db, target, current.UserId, artifact.Id);
         var technology = new InScopeTechnologyDefinition { StableKey = "governed-scope", Name = "Governed scope", TargetOrganizationId = target, OwnerOrganizationId = target };
         db.Add(technology); await db.SaveChangesAsync();
         var actor = new Arty.Api.Data.Tenant.Definitions.DefinitionActorContext(current.UserId, target, "DirectMember", null, null);
@@ -178,11 +219,11 @@ internal static class ArtifactAutomationPublicationFixture
             FrameworkId = framework.Id, FrameworkVersionId = version.Id, FrameworkNodeId = node.Id, LogicalNodeId = node.LogicalNodeId };
         db.AddRange(framework, version, node, mapping); await db.SaveChangesAsync(ct); return mapping;
     }
-    internal static async Task<PublishedArtimationRecipeDescriptor> PublishRecipeAsync(TenantDbContext db, Guid target, Guid user, Guid? id = null)
+    internal static async Task<PublishedArtimationRecipeDescriptor> PublishRecipeAsync(TenantDbContext db, Guid target, Guid user, Guid artifactId, Guid? id = null)
     {
         var actor = new ArtimationActorContext(user, target, target, "DirectMember", null, null); var service = new ArtimationRecipeTenantService(db);
         var state = id.HasValue ? await db.ArtimationDefinitions.SingleAsync(x => x.Id == id) : null;
-        var created = state is null ? await service.CreateAsync(new("artifact.publication." + Guid.NewGuid().ToString("N"), "Organization", target, target, actor)) :
+        var created = state is null ? await service.CreateAsync(new("artifact." + artifactId.ToString("N"), "Organization", target, target, actor)) :
             new ArtimationDefinitionState(state.Id, state.Key, state.SourceType, state.OwnerOrganizationId, state.Status, state.CurrentPublishedVersionNumber, state.DraftBaseVersionNumber, state.ConcurrencyToken);
         var saved = await service.SaveDraftAsync(new(created.Id, created.ConcurrencyToken, new("Acceptance Recipe", null, 2, "Windows", "microsoft.graph",
             """{"graphVersion":2,"entryNodeId":"root","nodes":[{"id":"root","type":"action","actionType":"windows.system-info","actionVersion":1}]}""", ["Commercial"], ["graph.microsoft.com"]), actor));

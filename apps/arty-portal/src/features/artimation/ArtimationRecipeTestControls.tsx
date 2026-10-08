@@ -79,7 +79,7 @@ export default function ArtimationRecipeTestControls({ recipeId, token, recipeJs
         onClick={() => void mutation.run(async signal => {
           const identity = JSON.stringify([token, mode, selected, connection, inputs, duration])
           if (originalRequest.current?.key !== identity) originalRequest.current = { key: identity, id: crypto.randomUUID() }
-          const run = artifactId ? await queueArtifactRecipeTest(target, artifactId, { requestId: originalRequest.current.id, expectedConcurrencyToken: token, mode, nodeId: selected, initialVariables: inputs!, timeoutSeconds: duration }, signal, recipeId) : await queueRecipeTest(target, recipeId, { requestId: originalRequest.current.id, expectedConcurrencyToken: token, mode, nodeId: selected,
+          const run = artifactId ? await queueArtifactRecipeTest(target, artifactId, { requestId: originalRequest.current.id, mode, nodeId: selected, initialVariables: inputs!, timeoutSeconds: duration }, signal, recipeId) : await queueRecipeTest(target, recipeId, { requestId: originalRequest.current.id, expectedConcurrencyToken: token, mode, nodeId: selected,
             ...connection, initialVariables: inputs!, timeoutSeconds: duration }, signal)
           if (!signal.aborted) { originalRequest.current = null; setNotice(`Test request accepted: ${run.state}.`); runs.reload() }
         })}>{artifactId ? '' : 'Queue '}{modes.find(item => item.value === mode)!.label}</Button>

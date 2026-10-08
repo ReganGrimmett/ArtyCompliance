@@ -19,6 +19,18 @@ export async function createArtifactRecipe(target: string, artifact: string, art
   return scoped((await apiClient.post<ArtifactAutomationExperience>(`${path(target, artifact)}/recipe`,
     { expectedArtifactConcurrencyToken: artifactToken, expectedConcurrencyToken: token }, { signal })).data, target, artifact)
 }
+export async function copyArtifactRecipeSteps(target: string, artifact: string, artifactToken: string,
+  configurationToken: string, recipeToken: string, sourceRecipeId: string, sourceRecipeToken: string, signal: AbortSignal) {
+  const { data } = await apiClient.post<{ id: string; concurrencyToken: string }>(`${path(target, artifact)}/recipe/copy-steps`, {
+    expectedArtifactConcurrencyToken: artifactToken,
+    expectedConfigurationConcurrencyToken: configurationToken,
+    expectedRecipeConcurrencyToken: recipeToken,
+    sourceRecipeId,
+    expectedSourceConcurrencyToken: sourceRecipeToken,
+  }, { signal })
+  if (!data?.id || !data.concurrencyToken) throw new Error('Unexpected copied automation response.')
+  return data
+}
 export type ArtifactAutomationInventoryItem = { artifactId: string; artifactName: string; targetOrganizationId: string; recipeId: string | null; recipeVersionId: string | null; state: string; scheduleExpression: string | null; recipeName?: string | null; recipeVersionNumber?: number | null; scheduleCount?: number; activeScheduleCount?: number; nextSchedule?: ArtifactAutomationRuntime['nextSchedule']; activeRunCount?: number | null; latestRun?: { id: string; state: string; runnerType: string; attemptCount: number; queuedAtUtc: string; startedAtUtc: string | null; completedAtUtc: string | null; cancellationRequested: boolean } | null; latestEvidence?: ArtifactAutomationEvidenceSnapshot | null; evidenceFreshnessState?: string | null }
 export async function readArtifactAutomationInventory(target: string, signal: AbortSignal, skip = 0, query = '') {
   const { data } = await apiClient.get<{ items: ArtifactAutomationInventoryItem[]; totalCount: number; skip: number; take: number }>(
@@ -44,11 +56,11 @@ export async function readArtifactAuthoringContexts(target: string, reference: s
 export type ArtifactAutomationPublicationReceipt = { checkpoint: ArtifactAutomationExperience; artifactConcurrencyToken: string;
   artifactDefinitionId: string; artifactDefinitionVersionId: string; recipeId: string; recipeVersionId: string }
 export async function publishArtifactAutomationBinding(target: string, artifact: string, artifactToken: string,
-  token: string, recipeId: string, recipeVersionId: string, signal: AbortSignal) {
+  token: string, recipeId: string, signal: AbortSignal) {
   const { data } = await apiClient.post<ArtifactAutomationPublicationReceipt>(`${path(target, artifact)}/publish`,
-    { expectedArtifactConcurrencyToken: artifactToken, expectedConcurrencyToken: token, recipeVersionId }, { signal })
+    { expectedArtifactConcurrencyToken: artifactToken, expectedConcurrencyToken: token }, { signal })
   scoped(data.checkpoint, target, artifact)
-  if (data.recipeId !== recipeId || data.recipeVersionId !== recipeVersionId || data.checkpoint.draft.recipeId !== recipeId ||
+  if (data.recipeId !== recipeId || data.checkpoint.draft.recipeId !== recipeId || !data.recipeVersionId ||
     !data.artifactConcurrencyToken || !data.artifactDefinitionId || !data.artifactDefinitionVersionId) throw new Error('Unexpected Artifact automation publication receipt.')
   return data
 }

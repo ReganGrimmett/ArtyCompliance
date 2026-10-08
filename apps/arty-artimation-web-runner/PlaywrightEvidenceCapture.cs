@@ -20,7 +20,12 @@ internal static class PlaywrightEvidenceCapture
             return semanticMode.GetString() switch
             {
                 "Visible page" => await page.ScreenshotAsync(new() { Type = ScreenshotType.Png, FullPage = false }).WaitAsync(ct),
-                "Full Microsoft window" or "Full page" => await page.ScreenshotAsync(new() { Type = ScreenshotType.Png, FullPage = true }).WaitAsync(ct),
+                // Virtualized applications can continuously measure their document surface.
+                // Capture the already rendered viewport for a predictable application-window
+                // image. The older Microsoft-specific value remains executable for immutable
+                // published Recipes.
+                "Visible application window" or "Full Microsoft window" => await CaptureVisibleViewportAsync(page, ct),
+                "Full page" => await page.ScreenshotAsync(new() { Type = ScreenshotType.Png, FullPage = true }).WaitAsync(ct),
                 "Named area" => await (await PlaywrightSemanticLocator.ResolveAreaAsync(
                         frame ?? page.MainFrame, RequiredText(inputs, "area", 512), ct))
                     .ScreenshotAsync(new() { Type = ScreenshotType.Png }).WaitAsync(ct),
@@ -53,6 +58,31 @@ internal static class PlaywrightEvidenceCapture
         if (selector is null) return await page.ScreenshotAsync(new() { Type = ScreenshotType.Png, FullPage = fullPage }).WaitAsync(ct);
         var region = await UniqueVisibleAsync(frame ?? page.MainFrame, selector, ct);
         return await region.ScreenshotAsync(new() { Type = ScreenshotType.Png }).WaitAsync(ct);
+    }
+    private static async Task<byte[]> CaptureVisibleViewportAsync(IPage page, CancellationToken ct)
+    {
+        // Playwright waits for page-level readiness before taking a screenshot. Applications
+        // with continuously updated fonts or virtualized layouts can keep that readiness wait
+        // alive even when the visible UI is ready.
+        // Chromium's screenshot command captures the already-rendered viewport immediately.
+        var session = await page.Context.NewCDPSessionAsync(page).WaitAsync(ct);
+        try
+        {
+            var response = await session.SendAsync("Page.captureScreenshot", new Dictionary<string, object>
+            {
+                ["format"] = "png",
+                ["fromSurface"] = true,
+                ["captureBeyondViewport"] = false
+            }).WaitAsync(ct);
+            var encoded = response?.GetProperty("data").GetString();
+            if (string.IsNullOrWhiteSpace(encoded)) throw new WebRunnerOutputValidationException();
+            return Convert.FromBase64String(encoded);
+        }
+        finally
+        {
+            try { await session.DetachAsync().WaitAsync(TimeSpan.FromSeconds(5)); }
+            catch (Exception exception) when (exception is PlaywrightException or TimeoutException) { }
+        }
     }
     internal static async Task AssertAsync(IPage page, string action, JsonElement inputs, CancellationToken ct, IFrame? frame = null)
     {

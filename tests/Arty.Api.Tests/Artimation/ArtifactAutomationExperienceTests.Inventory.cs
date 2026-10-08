@@ -12,7 +12,7 @@ public sealed partial class ArtifactAutomationExperienceTests
     [Fact]
     public async Task Inventory_preserves_bound_recipe_version_pair_when_authoring_checkpoint_selects_another_draft()
     {
-        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var bound = Recipe(target); var pending = Recipe(target); pending.Key = "pending.draft";
+        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var bound = Recipe(target, artifact.Id); var pending = Recipe(target, Guid.NewGuid()); pending.Key = "pending.draft";
         var version = new ArtimationVersion { ArtimationDefinitionId = bound.Id, Definition = bound, VersionNumber = 2, Name = "Immutable bound recipe" };
         var config = InventoryConfig(artifact, bound, version); config.AutomationConfigurationJson = "{\"artifactAutomationUi\":{\"recipeId\":\"" + pending.Id + "\",\"wizardStep\":1}}";
         db.AddRange(artifact, bound, pending, version, config); await db.SaveChangesAsync();
@@ -24,7 +24,7 @@ public sealed partial class ArtifactAutomationExperienceTests
     public async Task Inventory_run_summary_uses_immutable_origin_and_page_scope_not_mutable_binding_or_foreign_jobs()
     {
         await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); artifact.Name = "A"; var other = Artifact(target); other.Name = "B";
-        var recipe = Recipe(target); var root = OriginRoot(artifact); var otherRoot = OriginRoot(other);
+        var recipe = Recipe(target, artifact.Id); var root = OriginRoot(artifact); var otherRoot = OriginRoot(other);
         var older = OriginJob(target, root.Id, "Succeeded"); older.QueuedAtUtc = DateTime.UtcNow.AddHours(-1); var latest = OriginJob(target, root.Id, "Running"); latest.AttemptCount = 2;
         artifact.ArtifactDefinitionId = otherRoot.Id;
         db.AddRange(artifact, other, recipe, root, otherRoot, Origin(artifact, root), Origin(other, otherRoot), InventoryConfig(artifact, recipe), InventoryConfig(other, recipe), older, latest,
@@ -38,7 +38,7 @@ public sealed partial class ArtifactAutomationExperienceTests
     [InlineData(false, false)][InlineData(false, true)][InlineData(true, false)]
     public async Task Inventory_runtime_and_evidence_never_bypass_separate_permissions(bool runs, bool evidence)
     {
-        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var recipe = Recipe(target); var root = OriginRoot(artifact); var job = OriginJob(target, root.Id, "Succeeded");
+        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var recipe = Recipe(target, artifact.Id); var root = OriginRoot(artifact); var job = OriginJob(target, root.Id, "Succeeded");
         var version = new ArtifactVersion { ArtifactId = artifact.Id, VersionNumber = 1, StorageState = "Quarantined" };
         var materialization = new ArtimationEvidenceMaterialization { JobId = job.Id, TargetOrganizationId = target, OriginArtifactId = artifact.Id, State = "Quarantined" };
         db.AddRange(artifact, recipe, root, Origin(artifact, root), InventoryConfig(artifact, recipe), job, version, materialization,
@@ -50,7 +50,7 @@ public sealed partial class ArtifactAutomationExperienceTests
     [Fact]
     public async Task Inventory_schedule_summary_uses_current_persisted_cursor_and_immutable_artifact_origin()
     {
-        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var recipe = Recipe(target); var root = OriginRoot(artifact);
+        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var recipe = Recipe(target, artifact.Id); var root = OriginRoot(artifact);
         var now = new DateTime(DateTime.UtcNow.Ticks / 10 * 10, DateTimeKind.Utc);
         var schedule = new ArtimationRunSchedule { TargetOrganizationId = target, Key = "inventory.actual", CreatedAtUtc = now, UpdatedAtUtc = now, CursorInitialized = true, CursorVersionNumber = 1, NextOccurrenceUtc = now.AddDays(1), NextEvaluationAtUtc = now.AddDays(1) };
         var historical = new ArtimationRunScheduleVersion { ScheduleId = schedule.Id, TargetOrganizationId = target, VersionNumber = 1, ArtifactDefinitionId = root.Id, Name = "Historical", TimeZoneId = "UTC", AnchorUtc = now.AddDays(1), Fingerprint = new string('a', 64) };
@@ -70,7 +70,7 @@ public sealed partial class ArtifactAutomationExperienceTests
     [Fact]
     public async Task Inventory_never_exposes_foreign_recipe_name_and_primary_evidence_version()
     {
-        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var other = Artifact(target); var recipe = Recipe(target); var foreignRecipe = Recipe(Guid.NewGuid());
+        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var other = Artifact(target); var recipe = Recipe(target, artifact.Id); var foreignRecipe = Recipe(Guid.NewGuid(), artifact.Id);
         var recipeVersion = new ArtimationVersion { ArtimationDefinitionId = foreignRecipe.Id, Definition = foreignRecipe, VersionNumber = 1, Name = "Foreign private name" };
         var config = InventoryConfig(artifact, recipe, recipeVersion); var root = OriginRoot(artifact); var job = OriginJob(target, root.Id, "Succeeded");
         var version = new ArtifactVersion { ArtifactId = artifact.Id, VersionNumber = 3, StorageState = "Quarantined", LifecycleState = "Draft", EvidenceObservedAtUtc = DateTime.UtcNow, FreshUntilUtc = DateTime.UtcNow.AddDays(1) };

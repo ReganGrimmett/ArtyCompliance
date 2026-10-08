@@ -13,6 +13,27 @@ public sealed record ArtifactAutomationPublicationReceipt(ArtifactAutomationExpe
     Guid ArtifactDefinitionId, Guid ArtifactDefinitionVersionId, Guid RecipeId, Guid RecipeVersionId);
 public sealed partial class ArtifactAutomationExperienceTenantService
 {
+    public async Task<ArtifactAutomationPublicationReceipt> PublishCurrentBindingAsync(Guid target, Guid id, Guid artifactToken,
+        Guid expectedToken, ActiveSecurityContext current, CancellationToken ct = default)
+    {
+        Require(current, target, true);
+        ArtimationAutomationWorkspaceService.RequireMutation(current, target, P.Automation.Publish);
+        var config = await db.OrganizationArtifactConfigurations.AsNoTracking()
+            .SingleOrDefaultAsync(x => x.ArtifactId == id && x.TargetOrganizationId == target, ct) ?? throw Invalid();
+        var checkpoint = ReadDraft(config.AutomationConfigurationJson);
+        if (!checkpoint.RecipeId.HasValue || !await IsArtifactRecipeAsync(target, id, checkpoint.RecipeId.Value, true, ct)) throw Invalid();
+        var root = await db.ArtimationDefinitions.AsNoTracking().SingleOrDefaultAsync(x =>
+            x.Id == checkpoint.RecipeId.Value && x.OwnerOrganizationId == target && x.SourceType == "Organization" && x.Status != "Retired", ct)
+            ?? throw Invalid();
+        if (!string.IsNullOrWhiteSpace(root.DraftRecipeJson) || !root.CurrentPublishedVersionNumber.HasValue)
+            throw new ArtimationPolicyException("artimation.artifact_binding.recipe_publication_required",
+                "Publish the saved Artifact automation before activating it.");
+        var versionId = await db.ArtimationVersions.AsNoTracking()
+            .Where(x => x.ArtimationDefinitionId == root.Id && x.VersionNumber == root.CurrentPublishedVersionNumber.Value)
+            .Select(x => x.Id).SingleOrDefaultAsync(ct);
+        if (versionId == Guid.Empty) throw Invalid();
+        return await PublishBindingAsync(target, id, artifactToken, expectedToken, versionId, current, ct);
+    }
     public async Task<ArtifactAutomationPublicationReceipt> PublishBindingAsync(Guid target, Guid id, Guid artifactToken,
         Guid expectedToken, Guid recipeVersionId, ActiveSecurityContext current, CancellationToken ct = default)
     {
@@ -25,7 +46,7 @@ public sealed partial class ArtifactAutomationExperienceTenantService
         if (artifact.PublicationState == OrganizationArtifactPublicationStates.PendingApproval) throw Conflict();
         var config = await db.OrganizationArtifactConfigurations.SingleOrDefaultAsync(x => x.ArtifactId == id && x.TargetOrganizationId == target, ct) ?? throw Invalid();
         var checkpoint = ReadDraft(config.AutomationConfigurationJson);
-        if (!checkpoint.RecipeId.HasValue) throw Invalid();
+        if (!checkpoint.RecipeId.HasValue || !await IsArtifactRecipeAsync(target, id, checkpoint.RecipeId.Value, true, ct)) throw Invalid();
         var recipe = await db.ArtimationVersions.AsNoTracking().Include(x => x.Definition).SingleOrDefaultAsync(x => x.Id == recipeVersionId &&
             x.ArtimationDefinitionId == checkpoint.RecipeId && x.Definition.OwnerOrganizationId == target && x.Definition.SourceType == "Organization" &&
             (x.Definition.Status == "Published" || x.Definition.Status == "Draft") && x.VersionNumber > 0 &&

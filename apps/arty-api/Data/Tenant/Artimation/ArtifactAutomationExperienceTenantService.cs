@@ -4,6 +4,7 @@ using Arty.Api.Data.Tenant.Entities;
 using Arty.Api.Data.Tenant.Artifacts;
 using Arty.Api.Services.Artimation;
 using Arty.Application.Artimation;
+using Arty.Application.Artimation.Workflow;
 using Arty.Application.Security;
 using Microsoft.EntityFrameworkCore;
 using P = Arty.Application.Security.ArtyPermissions.Artimation;
@@ -87,10 +88,11 @@ public sealed partial class ArtifactAutomationExperienceTenantService(TenantDbCo
         var config = await db.OrganizationArtifactConfigurations.AsNoTracking()
             .SingleOrDefaultAsync(x => x.ArtifactId == id && x.TargetOrganizationId == target, ct);
         var draft = config is null ? new(null, 0) : ReadDraft(config.AutomationConfigurationJson);
-        // Shared/Provider recipes are inspected only through their existing authorized immutable APIs.
-        if (draft.RecipeId.HasValue && !await db.ArtimationDefinitions.AsNoTracking().AnyAsync(x =>
-            x.Id == draft.RecipeId && x.OwnerOrganizationId == target && x.SourceType == "Organization", ct))
-            throw Invalid();
+        // An Artifact authoring checkpoint may reference only its own canonical Recipe.
+        // Older checkpoints that selected another Recipe are exposed as unbound so the
+        // explicit create operation can copy their saved work without sharing state.
+        if (draft.RecipeId.HasValue && !await IsArtifactRecipeAsync(target, id, draft.RecipeId.Value, false, ct))
+            draft = new(null, draft.WizardStep);
         return new(target, id, config?.ConcurrencyToken, draft);
     }
     public async Task<ArtifactAutomationExperience> SaveAsync(Guid target, Guid id, Guid artifactToken,
@@ -100,8 +102,7 @@ public sealed partial class ArtifactAutomationExperienceTenantService(TenantDbCo
         var artifact = await ArtifactAsync(target, id, ct);
         if (artifact.IsArchived || artifact.IsDeleted || artifact.PublicationState == OrganizationArtifactPublicationStates.PendingApproval || artifact.ConcurrencyToken != artifactToken) throw Conflict();
         if (draft is null || draft.WizardStep is < 0 or > 3 || draft.RecipeId == Guid.Empty) throw Invalid();
-        if (draft.RecipeId.HasValue && !await db.ArtimationDefinitions.AsNoTracking().AnyAsync(x =>
-            x.Id == draft.RecipeId && x.OwnerOrganizationId == target && x.SourceType == "Organization" && x.Status != "Retired", ct))
+        if (draft.RecipeId.HasValue && !await IsArtifactRecipeAsync(target, id, draft.RecipeId.Value, true, ct))
             throw Invalid();
         var config = await db.OrganizationArtifactConfigurations.SingleOrDefaultAsync(x => x.ArtifactId == id && x.TargetOrganizationId == target, ct);
         if (config is null)
@@ -129,24 +130,86 @@ public sealed partial class ArtifactAutomationExperienceTenantService(TenantDbCo
         Require(current, target, true);
         var artifact = await ArtifactAsync(target, id, ct);
         if (artifact.IsArchived || artifact.PublicationState == OrganizationArtifactPublicationStates.PendingApproval || artifact.ConcurrencyToken != artifactToken) throw Conflict();
-        var key = "artifact." + id.ToString("N");
-        var existing = await db.ArtimationDefinitions.AsNoTracking().SingleOrDefaultAsync(x => x.Key == key && x.OwnerOrganizationId == target, ct);
+        var key = ArtifactRecipeKey(id);
+        var config = await db.OrganizationArtifactConfigurations.AsNoTracking().SingleOrDefaultAsync(x => x.ArtifactId == id && x.TargetOrganizationId == target, ct);
+        var priorDraft = config is null ? new ArtifactAutomationUiDraft(null, 0) : ReadDraft(config.AutomationConfigurationJson);
+        var priorRecipe = priorDraft.RecipeId.HasValue && !await IsArtifactRecipeAsync(target, id, priorDraft.RecipeId.Value, false, ct)
+            ? await db.ArtimationDefinitions.AsNoTracking().SingleOrDefaultAsync(x => x.Id == priorDraft.RecipeId.Value && x.OwnerOrganizationId == target &&
+                (x.SourceType == ArtimationRecipeSourceTypes.Organization || x.SourceType == ArtimationRecipeSourceTypes.Provider) && x.Status != "Retired", ct)
+            : null;
+        var existing = await db.ArtimationDefinitions.SingleOrDefaultAsync(x => x.Key == key && x.OwnerOrganizationId == target, ct);
         if (existing is not null)
         {
+            if (existing.SourceType != ArtimationRecipeSourceTypes.Organization || existing.Status == "Retired") throw Invalid();
             var checkpoint = await ReadAsync(target, id, current, ct);
             if (checkpoint.Draft.RecipeId == existing.Id) return checkpoint;
-            throw Conflict();
+            if ((config is null && expectedToken.HasValue) || (config is not null && config.ConcurrencyToken != expectedToken)) throw Conflict();
+            return await SaveAsync(target, id, artifactToken, expectedToken, new(existing.Id, priorDraft.WizardStep), current, ct);
         }
-        var config = await db.OrganizationArtifactConfigurations.AsNoTracking().SingleOrDefaultAsync(x => x.ArtifactId == id && x.TargetOrganizationId == target, ct);
         if ((config is null && expectedToken.HasValue) || (config is not null && config.ConcurrencyToken != expectedToken)) throw Conflict();
         // Existing Artifact and authoring checkpoint are committed atomically with the lower-level Recipe.
         await using var transaction = db.Database.IsRelational() ? await db.Database.BeginTransactionAsync(ct) : null;
         var actor = ArtimationRecipeWorkspaceAuthority.RequireOwner(current, target, P.Automation.Edit);
         var recipe = await new ArtimationRecipeTenantService(db).CreateAsync(new(key, "Organization", target, target, actor), ct);
-        var result = await SaveAsync(target, id, artifactToken, expectedToken, new(recipe.Id, 0), current, ct);
+        if (priorRecipe is not null)
+            await CopyBaselineAsync(artifact, priorRecipe, recipe.Id, recipe.ConcurrencyToken, actor, ct);
+        var result = await SaveAsync(target, id, artifactToken, expectedToken, new(recipe.Id, priorDraft.WizardStep), current, ct);
         if (transaction is not null) await transaction.CommitAsync(ct);
         return result;
     }
+
+    public async Task<ArtimationDefinitionState> CopyRecipeBaselineAsync(Guid target, Guid id, Guid artifactToken,
+        Guid expectedConfigurationToken, Guid expectedRecipeToken, Guid sourceRecipeId, Guid expectedSourceToken,
+        ActiveSecurityContext current, CancellationToken ct = default)
+    {
+        Require(current, target, true);
+        var artifact = await ArtifactAsync(target, id, ct);
+        if (artifact.IsArchived || artifact.IsDeleted || artifact.PublicationState == OrganizationArtifactPublicationStates.PendingApproval ||
+            artifact.ConcurrencyToken != artifactToken || sourceRecipeId == Guid.Empty) throw Conflict();
+        var config = await db.OrganizationArtifactConfigurations.AsNoTracking().SingleOrDefaultAsync(x =>
+            x.ArtifactId == id && x.TargetOrganizationId == target, ct) ?? throw Invalid();
+        if (config.ConcurrencyToken != expectedConfigurationToken) throw Conflict();
+        var checkpoint = ReadDraft(config.AutomationConfigurationJson);
+        if (!checkpoint.RecipeId.HasValue || !await IsArtifactRecipeAsync(target, id, checkpoint.RecipeId.Value, true, ct) ||
+            checkpoint.RecipeId.Value == sourceRecipeId) throw Invalid();
+        var source = await db.ArtimationDefinitions.AsNoTracking().SingleOrDefaultAsync(x => x.Id == sourceRecipeId &&
+            x.OwnerOrganizationId == target && (x.SourceType == ArtimationRecipeSourceTypes.Organization ||
+            x.SourceType == ArtimationRecipeSourceTypes.Provider) && x.Status != "Retired", ct) ?? throw Invalid();
+        if (source.ConcurrencyToken != expectedSourceToken) throw Conflict();
+        var actor = ArtimationRecipeWorkspaceAuthority.RequireOwner(current, target, P.Automation.Edit);
+        return await CopyBaselineAsync(artifact, source, checkpoint.RecipeId.Value, expectedRecipeToken, actor, ct);
+    }
+
+    private async Task<ArtimationDefinitionState> CopyBaselineAsync(Artifact artifact, ArtimationDefinition source,
+        Guid destinationId, Guid expectedDestinationToken, ArtimationActorContext actor, CancellationToken ct)
+    {
+        var baseline = await BaselineAsync(source, ct);
+        var graph = JsonNode.Parse(baseline.RecipeJson) as JsonObject ?? throw Invalid();
+        graph.Remove("referenceImages");
+        var copied = baseline with { Name = artifact.Name, RecipeJson = graph.ToJsonString() };
+        // Copying is an authoring operation. Preserve incomplete human edits so
+        // the destination Builder can explain and repair them; validation remains
+        // mandatory before Test Run, publication, or execution.
+        return await new ArtimationRecipeTenantService(db).SaveAuthoringCheckpointAsync(
+            artifact.OwnerOrganizationId!.Value, destinationId, expectedDestinationToken, copied, actor, ct);
+    }
+
+    private async Task<ArtimationRecipeDraft> BaselineAsync(ArtimationDefinition source, CancellationToken ct)
+    {
+        if (!string.IsNullOrWhiteSpace(source.DraftRecipeJson))
+            return JsonSerializer.Deserialize<ArtimationRecipeDraft>(source.DraftRecipeJson, Json) ?? throw Invalid();
+        if (!source.CurrentPublishedVersionNumber.HasValue) throw Invalid();
+        var version = await db.ArtimationVersions.AsNoTracking().SingleOrDefaultAsync(x => x.ArtimationDefinitionId == source.Id &&
+            x.VersionNumber == source.CurrentPublishedVersionNumber.Value, ct) ?? throw Invalid();
+        return new(version.Name, version.Description, version.SchemaVersion, version.RunnerType, version.ServiceType,
+            version.RecipeJson, ArtimationGovernanceRules.DeserializeStringArray(version.SupportedCloudEnvironmentsJson),
+            ArtimationGovernanceRules.DeserializeStringArray(version.DestinationHostsJson));
+    }
+
+    private Task<bool> IsArtifactRecipeAsync(Guid target, Guid artifactId, Guid recipeId, bool writable, CancellationToken ct) =>
+        db.ArtimationDefinitions.AsNoTracking().AnyAsync(x => x.Id == recipeId && x.Key == ArtifactRecipeKey(artifactId) &&
+            x.OwnerOrganizationId == target && x.SourceType == ArtimationRecipeSourceTypes.Organization && (!writable || x.Status != "Retired"), ct);
+    private static string ArtifactRecipeKey(Guid artifactId) => "artifact." + artifactId.ToString("N");
     private async Task<Artifact> ArtifactAsync(Guid target, Guid id, CancellationToken ct) =>
         await db.Artifacts.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.OwnerOrganizationId == target &&
             x.OwnershipKind == "Organization" && !x.IsDeleted && x.CollectionMethod == "Automatic", ct)

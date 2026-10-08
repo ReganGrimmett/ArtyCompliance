@@ -15,7 +15,7 @@ public sealed partial class ArtifactAutomationExperienceTests
     public async Task Checkpoint_preserves_runtime_binding_and_configuration_and_recovers_after_new_service()
     {
         await using var db = Db(); var target = Guid.NewGuid(); var current = Context(target);
-        var artifact = Artifact(target); var recipe = Recipe(target); var definition = Guid.NewGuid(); var version = Guid.NewGuid();
+        var artifact = Artifact(target); var recipe = Recipe(target, artifact.Id); var definition = Guid.NewGuid(); var version = Guid.NewGuid();
         var config = new OrganizationArtifactConfiguration { ArtifactId = artifact.Id, TargetOrganizationId = target,
             ArtimationDefinitionId = definition, ArtimationVersionId = version, AutomationConfigurationJson = "{\"existingPolicy\":{\"timeout\":120}}" };
         db.AddRange(artifact, recipe, config); await db.SaveChangesAsync();
@@ -34,7 +34,7 @@ public sealed partial class ArtifactAutomationExperienceTests
     [Fact]
     public async Task Initial_checkpoint_creates_only_presentation_configuration_without_execution_authority()
     {
-        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var recipe = Recipe(target);
+        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var recipe = Recipe(target, artifact.Id);
         db.AddRange(artifact, recipe); await db.SaveChangesAsync(); var service = new ArtifactAutomationExperienceTenantService(db);
         var initial = await service.ReadAsync(target, artifact.Id, Context(target)); Assert.Null(initial.ConcurrencyToken); Assert.Null(initial.Draft.RecipeId);
         await service.SaveAsync(target, artifact.Id, artifact.ConcurrencyToken, null, new(recipe.Id, 0), Context(target));
@@ -46,7 +46,7 @@ public sealed partial class ArtifactAutomationExperienceTests
     [InlineData("target")][InlineData("actor")][InlineData("assessment")][InlineData("edit")][InlineData("artifact")][InlineData("view")][InlineData("grant")]
     public async Task Invalid_mutation_authority_cannot_checkpoint(string cause)
     {
-        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var recipe = Recipe(target);
+        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var recipe = Recipe(target, artifact.Id);
         db.AddRange(artifact, recipe); await db.SaveChangesAsync(); var current = Context(target);
         current = cause switch { "target" => current with { TargetOrganizationId = Guid.NewGuid() },
             "actor" => current with { ActorOrganizationId = Guid.NewGuid() }, "assessment" => current with { AssessmentId = Guid.NewGuid() },
@@ -61,7 +61,7 @@ public sealed partial class ArtifactAutomationExperienceTests
     [InlineData("foreign-artifact")][InlineData("foreign-recipe")][InlineData("retired-recipe")][InlineData("archived")][InlineData("manual")][InlineData("step")][InlineData("artifact-token")]
     public async Task Invalid_reference_or_lifecycle_fails_before_persistence(string cause)
     {
-        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var recipe = Recipe(target);
+        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var recipe = Recipe(target, artifact.Id);
         if (cause == "foreign-artifact") artifact.OwnerOrganizationId = Guid.NewGuid();
         if (cause == "foreign-recipe") recipe.OwnerOrganizationId = Guid.NewGuid();
         if (cause == "retired-recipe") recipe.Status = "Retired";
@@ -89,7 +89,7 @@ public sealed partial class ArtifactAutomationExperienceTests
     [Fact]
     public async Task Configured_inventory_and_legacy_redirects_return_only_real_current_Target_artifacts()
     {
-        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var recipe = Recipe(target);
+        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); var recipe = Recipe(target, artifact.Id);
         var foreign = Artifact(Guid.NewGuid()); var empty = Artifact(target); db.AddRange(artifact, recipe, foreign, empty); await db.SaveChangesAsync();
         var service = new ArtifactAutomationExperienceTenantService(db);
         await service.SaveAsync(target, artifact.Id, artifact.ConcurrencyToken, null, new(recipe.Id, 1), Context(target));
@@ -111,6 +111,55 @@ public sealed partial class ArtifactAutomationExperienceTests
         Assert.Empty(await db.ArtimationDefinitions.ToArrayAsync());
     }
     [Fact]
+    public async Task Legacy_cross_Artifact_checkpoint_is_hidden_and_creation_copies_its_saved_work_into_the_canonical_Recipe()
+    {
+        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target);
+        var source = new ArtimationDefinition { OwnerOrganizationId = target, SourceType = "Organization", Key = "artifact." + Guid.NewGuid().ToString("N") };
+        var sourceDraft = new ArtimationRecipeDraft("Shared source", "Keep the source unchanged", 2, "Windows", "microsoft.graph",
+            """{"graphVersion":2,"entryNodeId":"root","nodes":[{"id":"root","type":"action","actionType":"windows.system-info","actionVersion":1}]}""",
+            ["Commercial"], ["graph.microsoft.com"]);
+        source.DraftRecipeJson = System.Text.Json.JsonSerializer.Serialize(sourceDraft, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        var config = new OrganizationArtifactConfiguration { ArtifactId = artifact.Id, TargetOrganizationId = target,
+            AutomationConfigurationJson = System.Text.Json.JsonSerializer.Serialize(new { artifactAutomationUi = new { recipeId = source.Id, wizardStep = 1 } },
+                new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)) };
+        db.AddRange(artifact, source, config); await db.SaveChangesAsync(); var sourceJson = source.DraftRecipeJson;
+        var service = new ArtifactAutomationExperienceTenantService(db); var current = Context(target);
+
+        var hidden = await service.ReadAsync(target, artifact.Id, current);
+        Assert.Null(hidden.Draft.RecipeId); Assert.Equal(1, hidden.Draft.WizardStep);
+        var repaired = await service.CreateRecipeAsync(target, artifact.Id, artifact.ConcurrencyToken, config.ConcurrencyToken, current);
+
+        var destination = await db.ArtimationDefinitions.SingleAsync(x => x.Id == repaired.Draft.RecipeId);
+        Assert.Equal("artifact." + artifact.Id.ToString("N"), destination.Key);
+        var copied = System.Text.Json.JsonSerializer.Deserialize<ArtimationRecipeDraft>(destination.DraftRecipeJson!,
+            new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
+        Assert.Equal(artifact.Name, copied.Name); Assert.True(JsonNode.DeepEquals(JsonNode.Parse(sourceDraft.RecipeJson), JsonNode.Parse(copied.RecipeJson)));
+        Assert.Equal(sourceJson, source.DraftRecipeJson);
+    }
+    [Fact]
+    public async Task Builder_baseline_copy_replaces_only_the_destination_draft_and_preserves_source_Recipe()
+    {
+        await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); db.Add(artifact); await db.SaveChangesAsync();
+        var service = new ArtifactAutomationExperienceTenantService(db); var current = Context(target);
+        var checkpoint = await service.CreateRecipeAsync(target, artifact.Id, artifact.ConcurrencyToken, null, current);
+        var destination = await db.ArtimationDefinitions.SingleAsync(x => x.Id == checkpoint.Draft.RecipeId);
+        var source = new ArtimationDefinition { OwnerOrganizationId = target, SourceType = "Organization", Key = "baseline." + Guid.NewGuid().ToString("N") };
+        var sourceDraft = new ArtimationRecipeDraft("Reusable baseline", null, 2, "Windows", "microsoft.graph",
+            """{"graphVersion":2,"entryNodeId":"root","nodes":[{"id":"root","type":"action","actionType":"windows.system-info","actionVersion":1}],"referenceImages":[]}""",
+            ["Commercial"], ["graph.microsoft.com"]);
+        source.DraftRecipeJson = System.Text.Json.JsonSerializer.Serialize(sourceDraft, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        db.Add(source); await db.SaveChangesAsync(); var sourceJson = source.DraftRecipeJson;
+
+        var saved = await service.CopyRecipeBaselineAsync(target, artifact.Id, artifact.ConcurrencyToken,
+            checkpoint.ConcurrencyToken!.Value, destination.ConcurrencyToken, source.Id, source.ConcurrencyToken, current);
+
+        var copied = System.Text.Json.JsonSerializer.Deserialize<ArtimationRecipeDraft>(destination.DraftRecipeJson!,
+            new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
+        Assert.Equal(destination.Id, saved.Id); Assert.Equal(artifact.Name, copied.Name);
+        Assert.DoesNotContain("referenceImages", copied.RecipeJson); Assert.Equal(sourceJson, source.DraftRecipeJson);
+        Assert.Equal(destination.Id, (await service.ReadAsync(target, artifact.Id, current)).Draft.RecipeId);
+    }
+    [Fact]
     public async Task Null_or_unknown_nested_checkpoint_cannot_supply_runtime_authority()
     {
         await using var db = Db(); var target = Guid.NewGuid(); var artifact = Artifact(target); db.Add(artifact); await db.SaveChangesAsync();
@@ -124,5 +173,5 @@ public sealed partial class ArtifactAutomationExperienceTests
     private static ActiveSecurityContext Context(Guid target) => new(Guid.NewGuid(), target, target, null, AccessPath.DirectMember, null, null,
         new HashSet<string> { P.Automation.View, P.Automation.Edit, ArtyPermissions.Artifact.View, ArtyPermissions.Artifact.Upload });
     private static Artifact Artifact(Guid target) => new() { OwnerOrganizationId = target, CollectionMethod = "Automatic", Name = "Acceptance Artifact" };
-    private static ArtimationDefinition Recipe(Guid target) => new() { OwnerOrganizationId = target, SourceType = "Organization", Key = "acceptance.recipe" };
+    private static ArtimationDefinition Recipe(Guid target, Guid artifactId) => new() { OwnerOrganizationId = target, SourceType = "Organization", Key = "artifact." + artifactId.ToString("N") };
 }

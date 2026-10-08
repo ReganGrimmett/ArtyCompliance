@@ -99,7 +99,7 @@ public static class ArtimationWorkflowActionCatalog
     public static bool HasCanonicalEvidenceManifestAdapter(string actionType, int version) =>
         version == 1 && actionType is "script.powershell" or "browser.screenshot" or "browser.download" or "browser.extract-table" ||
         version == 2 && actionType is "browser.screenshot" or "browser.extract-table" ||
-        version is 3 or 4 && actionType == "browser.screenshot";
+        version is 3 or 4 or 5 && actionType == "browser.screenshot";
 
     public static bool IsSemanticBrowserAction(string actionType, int version) =>
         actionType switch
@@ -107,7 +107,7 @@ public static class ArtimationWorkflowActionCatalog
             "browser.navigate" or "browser.authenticate-microsoft" => version == 2,
             "browser.click" or "browser.fill" or "browser.wait" or
                 "browser.select-option" or "browser.assert-text" => version == 3,
-            "browser.screenshot" => version == 4,
+            "browser.screenshot" => version is 4 or 5,
             "browser.find" => version == 1,
             _ => false
         };
@@ -860,13 +860,24 @@ public static class ArtimationWorkflowActionCatalog
                     "Optionally name the visible area where the words must appear."),
                 SemanticFlag("exact", "Exact wording", false,
                     "Choose Yes only when the visible wording must match exactly.", "false")), NoOutputs()));
-        actions.Add(ReadySemanticBrowser("browser.screenshot", 4, "Screenshot",
+        var microsoftCapture = ReadySemanticBrowser("browser.screenshot", 4, "Screenshot",
             ArtimationWorkflowActionRiskClassifications.ReadOnly,
             Inputs(SemanticText("capture", "Evidence name (optional)", false, 260,
                     "ARTY generates an evidence name automatically. Enter one only when a clearer business name is useful."),
                 SemanticText("captureMode", "What should ARTY capture?", true, 32,
                     "Capture the visible area, the full Microsoft portal content window, or one named area.",
                     ["Visible page", "Full Microsoft window", "Named area"], "Visible page"),
+                SemanticText("area", "Named area", false, 512,
+                    "When Named area is selected, enter the visible heading or name of that area.")),
+            Outputs(Output("file", ArtimationWorkflowActionValueTypes.Screenshot, required: true)));
+        actions.Add(microsoftCapture with { IsPrimaryAuthoring = false });
+        actions.Add(ReadySemanticBrowser("browser.screenshot", 5, "Screenshot",
+            ArtimationWorkflowActionRiskClassifications.ReadOnly,
+            Inputs(SemanticText("capture", "Evidence name (optional)", false, 260,
+                    "ARTY generates an evidence name automatically. Enter one only when a clearer business name is useful."),
+                SemanticText("captureMode", "What should ARTY capture?", true, 32,
+                    "Capture the visible application window, the complete page, or one named area.",
+                    ["Visible application window", "Full page", "Named area"], "Visible application window"),
                 SemanticText("area", "Named area", false, 512,
                     "When Named area is selected, enter the visible heading or name of that area.")),
             Outputs(Output("file", ArtimationWorkflowActionValueTypes.Screenshot, required: true))));
