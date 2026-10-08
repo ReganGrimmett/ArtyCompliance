@@ -510,7 +510,8 @@ public sealed partial class OrganizationArtifactTenantService
         NormalizedArtifactConfiguration?
             configuration,
         DefinitionActorContext actor,
-        DateTime createdAtUtc)
+        DateTime createdAtUtc,
+        Guid? authenticationSourceId = null)
     {
         if (configuration is null)
         {
@@ -550,7 +551,7 @@ public sealed partial class OrganizationArtifactTenantService
                         null,
 
                     IntegrationConnectionId =
-                        null,
+                        authenticationSourceId,
 
                     ScheduleExpression =
                         null,
@@ -660,6 +661,7 @@ public sealed partial class OrganizationArtifactTenantService
             Guid artifactId,
             NormalizedArtifactConfiguration?
                 expected,
+            Guid? expectedAuthenticationSourceId,
             CancellationToken cancellationToken)
     {
         var actual =
@@ -700,12 +702,50 @@ public sealed partial class OrganizationArtifactTenantService
             !string.Equals(
                 actual.ReviewerGuidance,
                 expected.ReviewerGuidance,
-                StringComparison.Ordinal)
+                StringComparison.Ordinal) ||
+            actual.IntegrationConnectionId !=
+                expectedAuthenticationSourceId
         )
         {
             throw Conflict(
                 "artifact.library.operation_reused",
                 "Origin operation identifier was already used for a different Artifact creation intent.");
+        }
+    }
+
+    private async Task ValidateAuthenticationSourceAsync(
+        Guid targetOrganizationId,
+        Guid? authenticationSourceId,
+        CancellationToken cancellationToken)
+    {
+        if (!authenticationSourceId.HasValue)
+        {
+            return;
+        }
+
+        if (authenticationSourceId.Value == Guid.Empty)
+        {
+            throw Validation(
+                "artifact.creation.authentication_source_invalid",
+                "Choose an active Authentication Source for this Organization.");
+        }
+
+        var available =
+            await _db.ArtimationConnections
+                .AsNoTracking()
+                .AnyAsync(
+                    value =>
+                        value.Id == authenticationSourceId.Value &&
+                        value.TargetOrganizationId == targetOrganizationId &&
+                        value.Status == "Active" &&
+                        value.CurrentPublishedVersionNumber.HasValue,
+                    cancellationToken);
+
+        if (!available)
+        {
+            throw Validation(
+                "artifact.creation.authentication_source_unavailable",
+                "Choose an active, published Authentication Source for this Organization.");
         }
     }
     private async Task<

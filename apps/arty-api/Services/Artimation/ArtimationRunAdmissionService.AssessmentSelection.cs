@@ -238,8 +238,12 @@ public sealed partial class ArtimationRunAdmissionService
     public Task<ArtimationRunAdmissionResult> AdmitAssessmentArtifactAsync(TenantDbContext db, Guid target, Guid assessment, Guid artifact,
         string key, ActiveSecurityContext current, CancellationToken ct = default) => AdmitConfiguredArtifactAsync(db, target, assessment, artifact, key, current, ct);
 
+    internal Task<ArtimationRunAdmissionResult> AdmitAssessmentArtifactInSessionAsync(TenantDbContext db, Guid target, Guid assessment, Guid artifact,
+        string key, Guid collectionSessionId, ActiveSecurityContext current, CancellationToken ct = default) =>
+        AdmitConfiguredArtifactAsync(db, target, assessment, artifact, key, current, ct, collectionSessionId);
+
     public async Task<ArtimationRunAdmissionResult> AdmitConfiguredArtifactAsync(TenantDbContext db, Guid target, Guid? assessment, Guid artifact,
-        string key, ActiveSecurityContext current, CancellationToken ct = default)
+        string key, ActiveSecurityContext current, CancellationToken ct = default, Guid? collectionSessionId = null)
     {
         ArtimationRunAdmissionAuthority.Require(current, target, assessment);
         var existing = await db.ArtimationRunAdmissions.AsNoTracking().SingleOrDefaultAsync(x => x.TargetOrganizationId == target && x.IdempotencyKey == key, ct);
@@ -255,6 +259,7 @@ public sealed partial class ArtimationRunAdmissionService
                 existing.ConnectionId, existing.ConnectionVersionId, assessment, key, job.MaxAttempts, job.RetryBaseDelaySeconds, job.TimeoutSeconds), current, ct);
         }
         var command = await new AssessmentArtimationCollectionResolver(db).ResolveAsync(target, assessment, artifact, key, current, ct);
+        if (collectionSessionId.HasValue) command = command with { SelectionCollectionSessionId = collectionSessionId };
         return await AdmitManualAsync(db, target, command, current, ct);
     }
 

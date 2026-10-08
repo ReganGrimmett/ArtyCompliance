@@ -76,6 +76,8 @@ import OrganizationArtifactReviewStep from './OrganizationArtifactReviewStep'
 
 type Props = {
   organizationId: string
+  canViewAuthenticationSources: boolean
+  canCreateAuthenticationSources: boolean
   onCancel: () => void
   onCreated: (
     artifactId: string,
@@ -873,6 +875,15 @@ export default function OrganizationArtifactCreationWizard(
       case 'Collection':
         return (
           <OrganizationArtifactCollectionStep
+            organizationId={
+              props.organizationId
+            }
+            canViewAuthenticationSources={
+              props.canViewAuthenticationSources
+            }
+            canCreateAuthenticationSources={
+              props.canCreateAuthenticationSources
+            }
             draft={
               draft
             }

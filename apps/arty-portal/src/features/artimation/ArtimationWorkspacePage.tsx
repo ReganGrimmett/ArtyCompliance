@@ -27,7 +27,7 @@ export default function ArtimationWorkspacePage() {
   const metrics: [string, number | null | undefined, string][] = [['Published Artifact bindings', data.automationCount, 'automations'],
     ['Schedules', data.scheduleCount, 'schedules'], ['Active schedules', data.activeScheduleCount, 'schedules'],
     ...(canRuns ? [['Runs', data.runCount, 'runs'], ['Active runs', data.activeRunCount, 'runs'], ['Failed / timed-out runs', data.failedRunCount, 'runs'], ['Retrying runs', data.retryingRunCount, 'runs']] as [string, number | null | undefined, string][] : []),
-    ...(canConnections ? [['Connections', data.connectionCount, 'connections']] as [string, number | null | undefined, string][] : []),
+    ...(canConnections ? [['Authentication Sources', data.connectionCount, 'connections']] as [string, number | null | undefined, string][] : []),
     ...(canEvidence ? [['Evidence versions', data.evidenceCount, 'automations']] as [string, number | null | undefined, string][] : [])]
   return <Stack spacing={2}>
     <Stack direction="row" useFlexGap sx={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>

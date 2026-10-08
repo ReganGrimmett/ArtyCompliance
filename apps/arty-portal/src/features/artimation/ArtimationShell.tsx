@@ -22,7 +22,7 @@ export default function ArtimationShell() {
   const entries = [
     ...(overview ? [{ label: 'Overview', path: artimationRoot }, { label: 'Automations', path: `${artimationRoot}/automations` }] : []),
     ...(canAuthorArtimation(context, P.artimationScriptView) ? [{ label: 'Script Library', path: `${artimationRoot}/scripts` }] : []),
-    ...(context.permissions.includes(P.artimationConnectionView) ? [{ label: 'Connections', path: `${artimationRoot}/connections` }] : []),
+    ...(context.permissions.includes(P.artimationConnectionView) ? [{ label: 'Authentication Sources', path: `${artimationRoot}/connections` }] : []),
     ...(context.permissions.includes(P.artimationAuditView) ? [{ label: 'Audit Log', path: `${artimationRoot}/audit` }] : []),
     ...(context.permissions.includes(P.artimationRunsView) ? [{ label: 'Runs', path: `${artimationRoot}/runs` }] : []),
     ...(context.permissions.includes(P.artimationAutomationView) ? [{ label: 'Schedules', path: `${artimationRoot}/schedules` }] : []),

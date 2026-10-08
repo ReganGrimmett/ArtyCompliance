@@ -378,6 +378,23 @@ group.MapPost(
             return actor.Failure!;
         }
 
+        if (request.AuthenticationSourceId.HasValue)
+        {
+            var current =
+                await securityContext.GetCurrentAsync(
+                    cancellationToken);
+
+            if (
+                current is null ||
+                current.TargetOrganizationId != organizationId ||
+                !current.Permissions.Contains(
+                    ArtyPermissions.Artimation.Connection.View)
+            )
+            {
+                return Results.Forbid();
+            }
+        }
+
         await using var db =
             await resolver.CreateAsync(
                 organizationId,
@@ -408,7 +425,8 @@ group.MapPost(
                             actor.Actor,
                             request.ApplicabilitySelections,
                             request.ObjectiveMappings,
-                            request.Configuration),
+                            request.Configuration,
+                            request.AuthenticationSourceId),
 
                         cancellationToken);
 
@@ -1203,7 +1221,8 @@ public sealed record CreateOrganizationArtifactRequest(
         OrganizationArtifactObjectiveMappingInput>?
         ObjectiveMappings = null,
     OrganizationArtifactConfigurationInput?
-        Configuration = null);
+        Configuration = null,
+    Guid? AuthenticationSourceId = null);
 public sealed record
     AddOrganizationArtifactObjectiveMappingsRequest(
         Guid ExpectedConcurrencyToken,

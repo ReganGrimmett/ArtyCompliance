@@ -271,6 +271,19 @@ export default function OrganizationArtifactReviewStep(
             }
           />
 
+          {props.draft
+            .collectionMethod ===
+            'Automatic' && (
+            <Row
+              label="Authentication Source"
+              value={
+                props.draft
+                  .authenticationSourceName ||
+                'Set after Artifact creation'
+              }
+            />
+          )}
+
           <Row
             label="Source System"
             value={

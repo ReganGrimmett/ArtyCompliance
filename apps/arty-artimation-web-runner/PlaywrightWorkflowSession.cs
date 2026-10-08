@@ -47,6 +47,9 @@ public sealed class PlaywrightWorkflowSession
     private readonly bool _allowInteractiveAuthentication;
     private string? _authenticationFingerprint;
     private bool _authenticated;
+    private Guid? _collectionSessionId;
+    private string? _collectionSessionAuthorityFingerprint;
+    private int? _collectionSessionOrdinal;
     private PlaywrightDownloadCapture? _downloadCapture;
     private readonly HashSet<Guid> _downloadInvocations = new();
     private readonly SemaphoreSlim _actionGate = new(1, 1);
@@ -154,6 +157,18 @@ public sealed class PlaywrightWorkflowSession
                     exception.Message));
         }
 
+        if (request.CollectionSession is { } collectionSession)
+        {
+            try { WebBrowserCollectionSessionRules.Require(collectionSession, request); }
+            catch (WebRunnerValidationException)
+            {
+                return Failure(request, ArtimationNativeActionFailureCodes.SessionMismatch,
+                    "The Assessment collection browser session is no longer authorized.");
+            }
+        }
+        else if (_collectionSessionId.HasValue)
+            return Failure(request, ArtimationNativeActionFailureCodes.SessionMismatch,
+                "The Assessment collection browser session requires its original server admission.");
         if (request.MicrosoftAuthentication is { } authentication)
         {
             try
@@ -166,7 +181,7 @@ public sealed class PlaywrightWorkflowSession
                     ValidateAuthenticationInputs(request.ActionVersion, declared.RootElement);
                 }
                 if(_executionId.HasValue && _authenticationFingerprint is null)throw new WebRunnerValidationException("An existing noninteractive session cannot gain Microsoft authentication authority.");
-                if (_authenticationFingerprint is not null && _authenticationFingerprint != authentication.BindingFingerprint ||
+                if (_authenticationFingerprint is not null && _authenticationFingerprint != authentication.BindingFingerprint && !CanAdvanceCollectionSession(request, allowedHosts) ||
                     !_authenticated && request.ActionType != WebMicrosoftAuthenticationRules.ActionType && request.AuthoringTest is null)
                     throw new WebRunnerValidationException("Microsoft authentication must establish this exact session first.");
             }
@@ -427,57 +442,70 @@ public sealed class PlaywrightWorkflowSession
         }
     }
 
+    internal bool CanRetainCollectionSession(WebBrowserCollectionSessionBinding binding) =>
+        !_disposed && _authenticated && _collectionSessionId == binding.SessionId &&
+        _collectionSessionAuthorityFingerprint == binding.AuthorityFingerprint &&
+        _collectionSessionOrdinal == binding.Ordinal && binding.ExpiresAtUtc > DateTime.UtcNow;
+
+    internal bool CanResumeCollectionSession(WebBrowserCollectionSessionBinding binding) =>
+        !_disposed && _authenticated && _collectionSessionId == binding.SessionId &&
+        _collectionSessionAuthorityFingerprint == binding.AuthorityFingerprint &&
+        _collectionSessionOrdinal.HasValue && binding.Ordinal > _collectionSessionOrdinal.Value &&
+        _runnerInstanceId == binding.RunnerInstanceId && _targetOrganizationId == binding.TargetOrganizationId &&
+        _actorOrganizationId == binding.ActorOrganizationId && _assessmentId == binding.AssessmentId &&
+        binding.ExpiresAtUtc > DateTime.UtcNow;
+    private bool CanAdvanceCollectionSession(ArtimationNativeActionRequest request, IReadOnlySet<string> allowedHosts) =>
+        request.CollectionSession is { } binding && _authenticated &&
+        request.ActionType == WebMicrosoftAuthenticationRules.ActionType &&
+        _collectionSessionId == binding.SessionId &&
+        _collectionSessionAuthorityFingerprint == binding.AuthorityFingerprint &&
+        _collectionSessionOrdinal.HasValue && binding.Ordinal > _collectionSessionOrdinal.Value &&
+        _runnerInstanceId == request.RunnerInstanceId && _targetOrganizationId == request.TargetOrganizationId &&
+        _actorOrganizationId == request.ActorOrganizationId && _assessmentId == request.AssessmentId &&
+        _allowedHosts is not null && _allowedHosts.SetEquals(allowedHosts);
+
     private bool BindSession(
         ArtimationNativeActionRequest request,
         IReadOnlySet<string> allowedHosts)
     {
         if (!_executionId.HasValue)
         {
-            _executionId =
-                request.ExecutionId;
-
-            _attemptId =
-                request.AttemptId;
-
-            _runnerInstanceId =
-                request.RunnerInstanceId;
-
-            _targetOrganizationId =
-                request.TargetOrganizationId;
-
-            _actorOrganizationId = request.ActorOrganizationId;
-            _assessmentId = request.AssessmentId;
-            _recipeDefinitionId = request.ArtimationDefinitionId;
-            _recipeVersionId = request.ArtimationVersionId;
-            _authoringTestFingerprint = ArtimationNativePurposeRules.Fingerprint(request.AuthoringTest);
-
-            _allowedHosts =
-                new HashSet<string>(
-                    allowedHosts,
-                    StringComparer.OrdinalIgnoreCase);
-
+            BindIdentity(request, allowedHosts);
             return true;
         }
 
-        return
-            _executionId ==
-                request.ExecutionId &&
-            _attemptId ==
-                request.AttemptId &&
-            _runnerInstanceId ==
-                request.RunnerInstanceId &&
-            _targetOrganizationId ==
-                request.TargetOrganizationId &&
-            _actorOrganizationId == request.ActorOrganizationId &&
-            _assessmentId == request.AssessmentId &&
-            _recipeDefinitionId == request.ArtimationDefinitionId &&
-            _recipeVersionId == request.ArtimationVersionId &&
+        if (_executionId == request.ExecutionId && _attemptId == request.AttemptId &&
+            _runnerInstanceId == request.RunnerInstanceId && _targetOrganizationId == request.TargetOrganizationId &&
+            _actorOrganizationId == request.ActorOrganizationId && _assessmentId == request.AssessmentId &&
+            _recipeDefinitionId == request.ArtimationDefinitionId && _recipeVersionId == request.ArtimationVersionId &&
             _authoringTestFingerprint == ArtimationNativePurposeRules.Fingerprint(request.AuthoringTest) &&
-            _allowedHosts is not null &&
-            _allowedHosts.SetEquals(
-                allowedHosts);
+            _allowedHosts is not null && _allowedHosts.SetEquals(allowedHosts)) return true;
+
+        if (!CanAdvanceCollectionSession(request, allowedHosts)) return false;
+        BindIdentity(request, allowedHosts);
+        _authenticationFingerprint = null;
+        return true;
     }
 
+    private void BindIdentity(ArtimationNativeActionRequest request, IReadOnlySet<string> allowedHosts)
+    {
+        _executionId = request.ExecutionId;
+        _attemptId = request.AttemptId;
+        _runnerInstanceId = request.RunnerInstanceId;
+        _targetOrganizationId = request.TargetOrganizationId;
+        _actorOrganizationId = request.ActorOrganizationId;
+        _assessmentId = request.AssessmentId;
+        _recipeDefinitionId = request.ArtimationDefinitionId;
+        _recipeVersionId = request.ArtimationVersionId;
+        _authoringTestFingerprint = ArtimationNativePurposeRules.Fingerprint(request.AuthoringTest);
+        _allowedHosts = new HashSet<string>(allowedHosts, StringComparer.OrdinalIgnoreCase);
+        if (request.CollectionSession is { } binding)
+        {
+            _collectionSessionId = binding.SessionId;
+            _collectionSessionAuthorityFingerprint = binding.AuthorityFingerprint;
+            _collectionSessionOrdinal = binding.Ordinal;
+        }
+    }
     private async Task EnsureStartedAsync(
         IReadOnlySet<string> allowedHosts,
         CancellationToken cancellationToken, bool interactive = false)
@@ -967,6 +995,9 @@ public sealed class PlaywrightWorkflowSession
             _allowedHosts = null;
             _authenticationFingerprint = null;
             _authenticated = false;
+            _collectionSessionId = null;
+            _collectionSessionAuthorityFingerprint = null;
+            _collectionSessionOrdinal = null;
             _downloadCapture = null;
             _downloadInvocations.Clear();
         }

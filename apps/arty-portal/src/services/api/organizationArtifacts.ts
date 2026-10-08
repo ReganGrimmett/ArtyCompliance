@@ -207,6 +207,7 @@ export type CreateOrganizationArtifactRequest = {
     readonly OrganizationArtifactObjectiveMappingInput[]
   configuration?:
     OrganizationArtifactConfigurationInput | null
+  authenticationSourceId?: string | null
 }
 
 export type UpdateOrganizationArtifactRequest = {

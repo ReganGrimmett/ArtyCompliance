@@ -12,6 +12,100 @@ public sealed class
 {
     [Fact]
     public async Task
+        CreateAutomatic_PersistsOwnedActiveAuthenticationSource()
+    {
+        await using var db = CreateDb();
+        var target = Guid.NewGuid();
+        var actor = DirectActor(target);
+        var framework = await SeedFrameworkAsync(db);
+        var source = new ArtimationConnection
+        {
+            TargetOrganizationId = target,
+            Key = "Microsoft administrator sign-in",
+            ServiceType = "browser.microsoft-entra",
+            Status = "Active",
+            CurrentPublishedVersionNumber = 1
+        };
+        db.ArtimationConnections.Add(source);
+        await db.SaveChangesAsync();
+
+        var service = new OrganizationArtifactTenantService(db);
+        var created = await service.CreateAsync(
+            Command(
+                target,
+                actor,
+                framework,
+                collectionMethod: "Automatic",
+                authenticationSourceId: source.Id));
+
+        var configuration =
+            await db.OrganizationArtifactConfigurations
+                .SingleAsync(value => value.ArtifactId == created.ArtifactId);
+
+        Assert.Equal(source.Id, configuration.IntegrationConnectionId);
+    }
+
+    [Fact]
+    public async Task
+        CreateAutomatic_RejectsForeignOrInactiveAuthenticationSource()
+    {
+        await using var db = CreateDb();
+        var target = Guid.NewGuid();
+        var actor = DirectActor(target);
+        var framework = await SeedFrameworkAsync(db);
+        var source = new ArtimationConnection
+        {
+            TargetOrganizationId = Guid.NewGuid(),
+            Key = "Foreign sign-in",
+            ServiceType = "browser.microsoft-entra",
+            Status = "Disabled",
+            CurrentPublishedVersionNumber = 1
+        };
+        db.ArtimationConnections.Add(source);
+        await db.SaveChangesAsync();
+
+        var service = new OrganizationArtifactTenantService(db);
+        var exception =
+            await Assert.ThrowsAsync<OrganizationArtifactTenantException>(
+                () => service.CreateAsync(
+                    Command(
+                        target,
+                        actor,
+                        framework,
+                        collectionMethod: "Automatic",
+                        authenticationSourceId: source.Id)));
+
+        Assert.Equal(
+            "artifact.creation.authentication_source_unavailable",
+            exception.Code);
+    }
+
+    [Fact]
+    public async Task
+        CreateManual_RejectsAuthenticationSource()
+    {
+        await using var db = CreateDb();
+        var target = Guid.NewGuid();
+        var actor = DirectActor(target);
+        var framework = await SeedFrameworkAsync(db);
+        var service = new OrganizationArtifactTenantService(db);
+
+        var exception =
+            await Assert.ThrowsAsync<OrganizationArtifactTenantException>(
+                () => service.CreateAsync(
+                    Command(
+                        target,
+                        actor,
+                        framework,
+                        authenticationSourceId: Guid.NewGuid())));
+
+        Assert.Equal(
+            "artifact.creation.authentication_source_requires_automatic",
+            exception.Code);
+    }
+
+    [Fact]
+    public async Task
         Create_PersistsCanonicalObjectiveMappingAndCreationConfiguration()
     {
         await using var db =
@@ -382,15 +476,17 @@ public sealed class
             string? mappingRationale = null,
             OrganizationArtifactConfigurationInput?
                 configuration = null,
-            Guid? operationId = null)
+            Guid? operationId = null,
+            string collectionMethod = "Manual",
+            Guid? authenticationSourceId = null)
     {
         return new(
             targetOrganizationId,
             "Canonical Artifact",
             "Description",
             "evidence",
-            "Manual",
-            "Manual",
+            collectionMethod,
+            collectionMethod,
             null,
             null,
             null,
@@ -408,7 +504,8 @@ public sealed class
                     framework.Objective.LogicalNodeId,
                     mappingRationale)
             },
-            configuration);
+            configuration,
+            authenticationSourceId);
     }
 
     private static

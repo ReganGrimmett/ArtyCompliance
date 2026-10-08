@@ -21,16 +21,16 @@ export default function ArtifactCollectionConnectionPanel({ artifactId, editable
   if(!signal.aborted){saved.reload();onSaved()}
  })
  if(!allowed)return null
- return <Stack spacing={2} sx={{py:2}}><Typography variant="h6">Collection Connection</Typography><Typography color="text.secondary">Select the governed Connection used by this Artifact's Collect Now actions. ARTY pins its published version when each execution is admitted.</Typography>
+ return <Stack spacing={2} sx={{py:2}}><Typography variant="h6">Authentication Source</Typography><Typography color="text.secondary">Choose the saved sign-in context for this automated Artifact. Artifacts with the same Authentication Source can be collected together after one successful sign-in. ARTY pins the exact approved configuration for every run.</Typography>
   <AuthoringReadState {...saved}/><AuthoringReadState {...list}/>
-  <Alert severity="info">{saved.data?.connectionName ? `Saved Connection: ${saved.data.connectionName}` : 'No collection Connection is saved for this Artifact.'}</Alert>
+  <Alert severity="info">{saved.data?.connectionName ? `Saved Authentication Source: ${saved.data.connectionName}` : 'No Authentication Source is saved for this Artifact.'}</Alert>
   {editable && <>
-   <TextField label="Search collection Connections" value={query} disabled={mutation.busy} onChange={e=>{setQuery(e.target.value);setSkip(0);setSelection('')}}/>
-   <TextField select label="Default collection Connection" value={list.data?.items.some(x=>x.id===selection)?selection:''} disabled={mutation.busy || !list.data?.items.length} onChange={e=>setSelection(e.target.value)}>
-    <MenuItem value="" disabled>Select a published Connection</MenuItem>{list.data?.items.map(item=><MenuItem key={item.id} value={item.id}>{item.key} · {item.serviceType}</MenuItem>)}
+   <TextField label="Search Authentication Sources" value={query} disabled={mutation.busy} onChange={e=>{setQuery(e.target.value);setSkip(0);setSelection('')}}/>
+   <TextField select label="Authentication Source" value={list.data?.items.some(x=>x.id===selection)?selection:''} disabled={mutation.busy || !list.data?.items.length} onChange={e=>setSelection(e.target.value)}>
+    <MenuItem value="" disabled>Select an approved Authentication Source</MenuItem>{list.data?.items.map(item=><MenuItem key={item.id} value={item.id}>{item.key} · {item.serviceType}</MenuItem>)}
    </TextField>
-   <Stack direction="row" spacing={1}><Button disabled={mutation.busy || skip===0} onClick={()=>{setSkip(Math.max(0,skip-25));setSelection('')}}>Previous collection Connections</Button><Button disabled={mutation.busy || !list.data || skip+list.data.items.length>=list.data.totalCount} onClick={()=>{setSkip(skip+25);setSelection('')}}>Next collection Connections</Button></Stack>
-   <Button variant="contained" disabled={mutation.busy || !selection || !saved.data} onClick={submit}>Save collection Connection</Button>
+   <Stack direction="row" spacing={1}><Button disabled={mutation.busy || skip===0} onClick={()=>{setSkip(Math.max(0,skip-25));setSelection('')}}>Previous Authentication Sources</Button><Button disabled={mutation.busy || !list.data || skip+list.data.items.length>=list.data.totalCount} onClick={()=>{setSkip(skip+25);setSelection('')}}>Next Authentication Sources</Button></Stack>
+   <Button variant="contained" disabled={mutation.busy || !selection || !saved.data} onClick={submit}>Save Authentication Source</Button>
   </>}
   {mutation.message && <Alert severity="warning">{mutation.message}</Alert>}
  </Stack>

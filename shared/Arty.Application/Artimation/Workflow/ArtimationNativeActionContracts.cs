@@ -30,7 +30,8 @@ public sealed record ArtimationNativeActionRequest(
     IReadOnlyList<string> AllowedRegistryRoots,
     WindowsPowerShellExecutionBinding? PowerShell = null,
     WebRunnerDownloadExecutionBinding? WebDownload = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArtimationRecipeAuthoringTestBinding? AuthoringTest = null, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WebMicrosoftAuthenticationBinding? MicrosoftAuthentication = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArtimationRecipeAuthoringTestBinding? AuthoringTest = null, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WebMicrosoftAuthenticationBinding? MicrosoftAuthentication = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WebBrowserCollectionSessionBinding? CollectionSession = null);
 
 public sealed record ArtimationNativeActionResult(
     Guid InvocationId,

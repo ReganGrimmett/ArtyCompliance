@@ -181,6 +181,12 @@ describe(
         draft.collectionMethod =
           'Automatic'
 
+        draft.authenticationSourceId =
+          'authentication-source-1'
+
+        draft.authenticationSourceName =
+          'Microsoft administrator sign-in'
+
         draft.objectives = [
           {
             id:
@@ -237,6 +243,12 @@ describe(
           request.sourceType,
         ).toBe(
           'Automatic',
+        )
+
+        expect(
+          request.authenticationSourceId,
+        ).toBe(
+          'authentication-source-1',
         )
 
         expect(

@@ -226,6 +226,9 @@ public sealed partial class ArtimationDispatcherTenantService
                     await RetryChargedAttemptCountAsync(db, job.Id, cancellationToken) >= job.MaxAttempts) continue;
             }
 
+            if (!await CollectionSessionAllowsClaimAsync(db, job, runnerInstanceId, cancellationToken))
+                continue;
+
             var previousState =
                 job.State;
 

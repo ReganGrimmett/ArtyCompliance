@@ -56,5 +56,47 @@ internal static class ArtimationRunAdmissionModelConfiguration
             foreach (var property in entity.Metadata.GetProperties())
                 if (!property.IsPrimaryKey()) property.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
         });
+        modelBuilder.Entity<ArtimationAssessmentCollectionSession>(entity =>
+        {
+            entity.ToTable("artimation_assessment_collection_sessions", table =>
+            {
+                table.HasCheckConstraint("CK_artimation_assessment_collection_sessions_count", "\"ItemCount\" BETWEEN 1 AND 100");
+                table.HasCheckConstraint("CK_artimation_assessment_collection_sessions_state", "\"State\" IN ('Preparing','Ready')");
+                table.HasCheckConstraint("CK_artimation_assessment_collection_sessions_ready", "(\"State\" = 'Preparing' AND \"ReadyAtUtc\" IS NULL AND \"ReusePolicyFingerprint\" IS NULL) OR (\"State\" = 'Ready' AND \"ReadyAtUtc\" IS NOT NULL)");
+            });
+            entity.HasKey(value => value.Id);
+            entity.Property(value => value.Id).ValueGeneratedNever();
+            entity.Property(value => value.AccessPath).HasMaxLength(50).IsRequired();
+            entity.Property(value => value.Designation).HasMaxLength(50);
+            entity.Property(value => value.IdempotencyKey).HasMaxLength(128).IsRequired();
+            entity.Property(value => value.RequestFingerprint).HasMaxLength(64).IsFixedLength().IsRequired();
+            entity.Property(value => value.State).HasMaxLength(20).IsRequired();
+            entity.Property(value => value.ReusePolicyFingerprint).HasMaxLength(64).IsFixedLength();
+            entity.HasIndex(value => new { value.TargetOrganizationId, value.AssessmentId, value.IdempotencyKey }).IsUnique();
+            entity.HasIndex(value => new { value.TargetOrganizationId, value.State, value.ExpiresAtUtc });
+            entity.HasAlternateKey(value => new { value.TargetOrganizationId, value.Id });
+            entity.HasOne<Assessment>().WithMany().HasForeignKey(value => value.AssessmentId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<ArtimationAssessmentCollectionSessionItem>(entity =>
+        {
+            entity.ToTable("artimation_assessment_collection_session_items", table =>
+            {
+                table.HasCheckConstraint("CK_artimation_assessment_collection_session_items_ordinal", "\"Ordinal\" BETWEEN 0 AND 99");
+                table.HasCheckConstraint("CK_artimation_assessment_collection_session_items_outcome", "(\"AdmissionId\" IS NULL AND \"JobId\" IS NULL AND \"FailureCode\" IS NULL) OR (\"AdmissionId\" IS NOT NULL AND \"JobId\" IS NOT NULL AND \"FailureCode\" IS NULL) OR (\"AdmissionId\" IS NULL AND \"JobId\" IS NULL AND \"FailureCode\" IS NOT NULL)");
+            });
+            entity.HasKey(value => value.Id);
+            entity.Property(value => value.Id).ValueGeneratedNever();
+            entity.Property(value => value.FailureCode).HasMaxLength(160);
+            entity.HasIndex(value => new { value.SessionId, value.Ordinal }).IsUnique();
+            entity.HasIndex(value => new { value.SessionId, value.ArtifactId }).IsUnique();
+            entity.HasIndex(value => value.AdmissionId).IsUnique();
+            entity.HasIndex(value => value.JobId).IsUnique();
+            entity.HasOne(value => value.Session).WithMany(value => value.Items)
+                .HasForeignKey(value => new { value.TargetOrganizationId, value.SessionId })
+                .HasPrincipalKey(value => new { value.TargetOrganizationId, value.Id }).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Artifact>().WithMany().HasForeignKey(value => value.ArtifactId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<ArtimationRunAdmission>().WithMany().HasForeignKey(value => value.AdmissionId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<ArtimationJob>().WithMany().HasForeignKey(value => value.JobId).OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }

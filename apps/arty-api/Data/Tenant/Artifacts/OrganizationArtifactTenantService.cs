@@ -1240,6 +1240,30 @@ public sealed partial class OrganizationArtifactTenantService
             NormalizeCreationConfiguration(
                 command.Configuration);
 
+        if (
+            command.AuthenticationSourceId.HasValue &&
+            collectionMethod != "Automatic"
+        )
+        {
+            throw Validation(
+                "artifact.creation.authentication_source_requires_automatic",
+                "Authentication Sources are available only for Automatic collection.");
+        }
+
+        if (
+            command.AuthenticationSourceId.HasValue &&
+            configurationIntent is null
+        )
+        {
+            configurationIntent =
+                NormalizeCreationConfiguration(
+                    new OrganizationArtifactConfigurationInput(
+                        null,
+                        Array.Empty<string>(),
+                        null,
+                        null));
+        }
+
 
         if (command.OriginOperationId.HasValue)
         {
@@ -1286,6 +1310,7 @@ public sealed partial class OrganizationArtifactTenantService
                 await EnsureCreationConfigurationIntentMatchesAsync(
                     existing.Id,
                     configurationIntent,
+                    command.AuthenticationSourceId,
                     cancellationToken);
 
 
@@ -1294,6 +1319,11 @@ public sealed partial class OrganizationArtifactTenantService
                     cancellationToken);
             }
         }
+
+        await ValidateAuthenticationSourceAsync(
+            command.TargetOrganizationId,
+            command.AuthenticationSourceId,
+            cancellationToken);
 
         var applicabilityPlan =
             await ValidateApplicabilitySelectionsAsync(
@@ -1397,7 +1427,8 @@ public sealed partial class OrganizationArtifactTenantService
             command.TargetOrganizationId,
             configurationIntent,
             command.Actor,
-            now);
+            now,
+            command.AuthenticationSourceId);
 
 
         AddAudit(
@@ -1442,7 +1473,10 @@ public sealed partial class OrganizationArtifactTenantService
 
                             HasReviewerGuidance =
                                 configurationIntent
-                                    .ReviewerGuidance is not null
+                                    .ReviewerGuidance is not null,
+
+                            AuthenticationSourceId =
+                                command.AuthenticationSourceId
                         },
                 Applicability =
                     ToApplicabilityAuditDetails(
@@ -1509,6 +1543,7 @@ public sealed partial class OrganizationArtifactTenantService
                 await EnsureCreationConfigurationIntentMatchesAsync(
                     raced.Id,
                     configurationIntent,
+                    command.AuthenticationSourceId,
                     cancellationToken);
 
 

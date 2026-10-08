@@ -84,6 +84,10 @@ public interface IArtimationNativeAttemptExecutor : IAsyncDisposable
         CancellationToken cancellationToken = default);
 }
 
+public interface IArtimationNativeAttemptSettlement
+{
+    Task SettleAsync(bool succeeded, CancellationToken cancellationToken = default);
+}
 public interface IArtimationNativeAttemptExecutorFactory
 {
     Task<IArtimationNativeAttemptExecutor> CreateAsync(ArtimationRunnerClaimControl lease,

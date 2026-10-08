@@ -104,9 +104,10 @@ public sealed record CreateOrganizationArtifactCommand(
         ApplicabilitySelections = null,
     IReadOnlyList<
         OrganizationArtifactObjectiveMappingInput>?
-        ObjectiveMappings = null,
+            ObjectiveMappings = null,
     OrganizationArtifactConfigurationInput?
-        Configuration = null);
+        Configuration = null,
+    Guid? AuthenticationSourceId = null);
 
 public sealed record UpdateOrganizationArtifactCommand(
     Guid TargetOrganizationId,

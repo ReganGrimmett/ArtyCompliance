@@ -52,6 +52,9 @@ export type OrganizationArtifactCreationDraft = {
   collectionMethod:
     OrganizationArtifactCollectionMethod
 
+  authenticationSourceId: string
+  authenticationSourceName: string
+
   sourceSystem: string
   expectedFileNamePattern: string
   expectedFileExtensions: string
@@ -89,6 +92,11 @@ export function emptyOrganizationArtifactCreationDraft():
 
     collectionMethod:
       'Manual',
+
+    authenticationSourceId:
+      '',
+    authenticationSourceName:
+      '',
 
     sourceSystem:
       '',
@@ -465,6 +473,13 @@ export function buildOrganizationArtifactCreateRequest(
             null,
         }),
       ),
+
+    authenticationSourceId:
+      draft.collectionMethod ===
+        'Automatic' &&
+      draft.authenticationSourceId
+        ? draft.authenticationSourceId
+        : null,
 
     configuration: {
       expectedFileNamePattern:

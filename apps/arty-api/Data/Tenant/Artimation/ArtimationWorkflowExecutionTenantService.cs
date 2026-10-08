@@ -192,6 +192,8 @@ public sealed partial class ArtimationWorkflowExecutionTenantService
                     scheduled,
                     receipt);
 
+            nativeRequest = await BindCollectionSessionAsync(db, runtime, nativeRequest, cancellationToken);
+
             if (
                 string.Equals(
                     scheduled.ActionType,

@@ -35,7 +35,7 @@ public sealed partial class ArtimationRunAdmissionService
                 origin.ScheduleFingerprint is not null || origin.ScheduledForUtc.HasValue)))
             throw new InvalidOperationException("Admission origin must be established by the owning server coordinator.");
         var bindingState = await new ArtimationExecutionBindingTenantService(db, connectionAuthority).StageCreateAsync(
-            new CreateArtimationExecutionBindingCommand(Guid.NewGuid(), Guid.NewGuid(), target, command.AssessmentId,
+            new CreateArtimationExecutionBindingCommand(Guid.NewGuid(), command.SelectionCollectionSessionId ?? Guid.NewGuid(), target, command.AssessmentId,
                 artifact.ArtifactDefinitionId, artifact.Id, command.ConnectionId, command.ConnectionVersionId,
                 recipe, actor), connection, cancellationToken);
         var binding = db.ArtimationExecutionBindings.Local.Single(value => value.Id == bindingState.Id);

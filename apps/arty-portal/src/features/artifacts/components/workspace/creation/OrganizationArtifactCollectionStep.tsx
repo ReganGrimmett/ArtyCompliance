@@ -1,10 +1,28 @@
 import {
+  useEffect,
+  useState,
+} from 'react'
+
+import {
   Alert,
+  Button,
   MenuItem,
   Stack,
   TextField,
   Typography,
 } from '@mui/material'
+
+import {
+  Link,
+} from 'react-router-dom'
+
+import {
+  readTestConnections,
+} from '../../../../../services/api/artimationRecipeTests'
+
+import type {
+  TestConnection,
+} from '../../../../../services/api/artimationRecipeTests'
 
 import {
   parseExpectedFileExtensions,
@@ -16,6 +34,9 @@ import type {
 } from '../../../models/organizationArtifactCreationModel'
 
 type Props = {
+  organizationId: string
+  canViewAuthenticationSources: boolean
+  canCreateAuthenticationSources: boolean
   draft:
     OrganizationArtifactCreationDraft
   onChange: (
@@ -27,6 +48,133 @@ type Props = {
 export default function OrganizationArtifactCollectionStep(
   props: Props,
 ) {
+  const [
+    authenticationSources,
+    setAuthenticationSources,
+  ] =
+    useState<
+      TestConnection[]
+    >([])
+
+  const [
+    authenticationSourceQuery,
+    setAuthenticationSourceQuery,
+  ] =
+    useState(
+      '',
+    )
+
+  const [
+    authenticationSourcesLoading,
+    setAuthenticationSourcesLoading,
+  ] =
+    useState(
+      false,
+    )
+
+  const [
+    authenticationSourcesError,
+    setAuthenticationSourcesError,
+  ] =
+    useState<
+      string | null
+    >(
+      null,
+    )
+
+  useEffect(
+    () => {
+      if (
+        props.draft.collectionMethod !==
+          'Automatic' ||
+        !props.canViewAuthenticationSources
+      ) {
+        return
+      }
+
+      const controller =
+        new AbortController()
+
+      const timer =
+        window.setTimeout(
+          () => {
+            setAuthenticationSourcesLoading(
+              true,
+            )
+
+            setAuthenticationSourcesError(
+              null,
+            )
+
+            void readTestConnections(
+              props.organizationId,
+              controller.signal,
+              0,
+              authenticationSourceQuery.trim(),
+            )
+              .then(
+                result => {
+                  if (
+                    controller.signal.aborted
+                  ) {
+                    return
+                  }
+
+                  setAuthenticationSources(
+                    result.items.filter(
+                      item =>
+                        item.currentPublishedVersionNumber !==
+                        null,
+                    ),
+                  )
+                },
+              )
+              .catch(
+                caught => {
+                  if (
+                    controller.signal.aborted
+                  ) {
+                    return
+                  }
+
+                  setAuthenticationSourcesError(
+                    caught instanceof Error
+                      ? caught.message
+                      : 'Authentication Sources could not be loaded.',
+                  )
+                },
+              )
+              .finally(
+                () => {
+                  if (
+                    !controller.signal.aborted
+                  ) {
+                    setAuthenticationSourcesLoading(
+                      false,
+                    )
+                  }
+                },
+              )
+          },
+          250,
+        )
+
+      return () => {
+        window.clearTimeout(
+          timer,
+        )
+
+        controller.abort()
+      }
+    },
+    [
+      authenticationSourceQuery,
+      props.canViewAuthenticationSources,
+      props.draft.collectionMethod,
+      props.organizationId,
+    ],
+  )
+
   const extensions =
     parseExpectedFileExtensions(
       props.draft
@@ -86,9 +234,121 @@ export default function OrganizationArtifactCollectionStep(
       {props.draft
         .collectionMethod ===
         'Automatic' && (
-        <Alert severity="info">
-          Automatic collection will be marked as the Artifact's collection intent. After the Artifact is created, use its Automation workspace to configure the connector, immutable Artimation recipe/version, collection steps, validation, schedule, retry behavior, and execution settings.
-        </Alert>
+        <Stack spacing={1.5}>
+          <Alert severity="info">
+            Choose the saved sign-in context for this Artifact. When several Artifacts use the same Authentication Source, ARTY can collect them in order after one verified sign-in.
+          </Alert>
+
+          {props.canViewAuthenticationSources ? (
+            <>
+              <TextField
+                fullWidth
+                label="Search Authentication Sources"
+                value={
+                  authenticationSourceQuery
+                }
+                onChange={
+                  event =>
+                    setAuthenticationSourceQuery(
+                      event.target.value,
+                    )
+                }
+                helperText="Authentication Sources are reusable sign-in contexts managed by authorized administrators."
+              />
+
+              <TextField
+                select
+                fullWidth
+                label="Authentication Source"
+                value={
+                  props.draft
+                    .authenticationSourceId
+                }
+                disabled={
+                  authenticationSourcesLoading
+                }
+                onChange={
+                  event => {
+                    const selected =
+                      authenticationSources.find(
+                        item =>
+                          item.id ===
+                          event.target.value,
+                      )
+
+                    props.onChange({
+                      ...props.draft,
+                      authenticationSourceId:
+                        event.target.value,
+                      authenticationSourceName:
+                        selected?.key ??
+                        '',
+                    })
+                  }
+                }
+                helperText={
+                  authenticationSourcesLoading
+                    ? 'Loading approved Authentication Sources...'
+                    : 'Select once here or set it later in the Artifact Automation settings.'
+                }
+              >
+                <MenuItem value="">
+                  Set after Artifact creation
+                </MenuItem>
+
+                {authenticationSources.map(
+                  item => (
+                    <MenuItem
+                      key={
+                        item.id
+                      }
+                      value={
+                        item.id
+                      }
+                    >
+                      {item.key}
+                    </MenuItem>
+                  ),
+                )}
+              </TextField>
+
+              {authenticationSourcesError && (
+                <Alert severity="warning">
+                  {authenticationSourcesError}
+                </Alert>
+              )}
+
+              {!authenticationSourcesLoading &&
+                !authenticationSourcesError &&
+                authenticationSources.length ===
+                  0 && (
+                  <Alert severity="info">
+                    No active Authentication Sources match this search.
+                  </Alert>
+                )}
+            </>
+          ) : (
+            <Alert severity="info">
+              An administrator can assign the Authentication Source after creation. Your current role does not include Authentication Source viewing.
+            </Alert>
+          )}
+
+          {props.canCreateAuthenticationSources && (
+            <Button
+              component={
+                Link
+              }
+              to="/compliance/artimation/connections"
+              variant="outlined"
+              sx={{
+                alignSelf:
+                  'flex-start',
+              }}
+            >
+              Manage Authentication Sources
+            </Button>
+          )}
+        </Stack>
       )}
 
       <TextField
@@ -186,7 +446,7 @@ export default function OrganizationArtifactCollectionStep(
           props.draft
             .collectionMethod ===
           'Automatic'
-            ? 'Describe the intended evidence outcome. Automation implementation details are configured after creation.'
+            ? 'Describe the intended evidence outcome. ARTY manages the technical execution details in the Artifact Automation workspace.'
             : undefined
         }
         onChange={

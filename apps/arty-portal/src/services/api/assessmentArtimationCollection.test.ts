@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { apiClient } from './client'
-import { collectConfiguredArtifact, readArtifactCollection, readAssessmentEvidenceStatuses } from './assessmentArtimationCollection'
+import { collectAssessmentArtifacts, collectConfiguredArtifact, readArtifactCollection, readAssessmentEvidenceStatuses } from './assessmentArtimationCollection'
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -30,6 +30,25 @@ const readiness = {
   ],
 }
 
+it('accepts a sealed multi-Artifact receipt with one compatible authentication session', async () => {
+  const result = {
+    targetOrganizationId: 'target', assessmentId: 'assessment-one',
+    collectionSessionId: 'session', authenticationReuseEnabled: true,
+    sessionExpiresAtUtc: '2026-10-08T18:00:00Z',
+    items: [
+      { artifactId: 'artifact-one', admission: receipt('assessment-one'), failureCode: null },
+      { artifactId: 'artifact-two', admission: { ...receipt('assessment-one'), admissionId: 'admission-two', job: { ...receipt('assessment-one').job, id: 'job-two', executionId: 'execution-two' } }, failureCode: null },
+    ],
+  }
+  const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: result })
+  await expect(collectAssessmentArtifacts('target', 'assessment-one',
+    { idempotencyKey: 'group', artifactIds: ['artifact-one', 'artifact-two'] }, signal)).resolves.toEqual(result)
+  expect(post.mock.calls[0][1]).toEqual({ idempotencyKey: 'group', artifactIds: ['artifact-one', 'artifact-two'] })
+
+  post.mockResolvedValueOnce({ data: { ...result, collectionSessionId: null } })
+  await expect(collectAssessmentArtifacts('target', 'assessment-one',
+    { idempotencyKey: 'group', artifactIds: ['artifact-one', 'artifact-two'] }, signal)).rejects.toThrow('Unexpected collection receipt')
+})
 it('sends the selected Assessment and accepts only its exact receipt', async () => {
   const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: receipt('assessment-one') })
   await expect(collectConfiguredArtifact('target', 'artifact', 'original', 'assessment-one', signal))

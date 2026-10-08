@@ -44,6 +44,7 @@ public sealed class ArtimationRunnerLeaseLifecycle
         long knownExpiryTicks = lease.LeaseExpiresAtUtc.Ticks;
         Task? supervisor = null;
         IArtimationNativeAttemptExecutor? executor = null;
+        var attemptSucceeded = false;
         try
         {
             var registration = await _transport.SelfAsync(localAuthority.Token);
@@ -126,6 +127,7 @@ public sealed class ArtimationRunnerLeaseLifecycle
                         var finished = await ControlledAsync(token => RetryExactAsync(
                             retry => _transport.CompleteAsync(lease, retry), token));
                         RequireFinish(finished, lease, "Succeeded");
+                        attemptSucceeded = true;
                         return new("artimation.runner.host.succeeded", true);
                     }
                     case ArtimationScheduleStates.ReviewRequired:
@@ -236,7 +238,12 @@ public sealed class ArtimationRunnerLeaseLifecycle
             if (supervisor is not null) await supervisor;
             if (executor is not null)
             {
-                try { await executor.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(10)); }
+                try
+                {
+                    if (executor is IArtimationNativeAttemptSettlement settlement)
+                        await settlement.SettleAsync(attemptSucceeded, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10));
+                    await executor.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(10));
+                }
                 catch { throw Error("native_cleanup_failed"); }
             }
         }
@@ -295,6 +302,11 @@ public sealed class ArtimationRunnerLeaseLifecycle
         if (request.ActionType == "script.powershell" && request.PowerShell is null || request.PowerShell is not null && request.ActionType != "script.powershell" ||
             request.ActionType == "browser.download" && request.WebDownload is null || request.WebDownload is not null && request.ActionType != "browser.download")
             throw Error("action_binding_invalid");
+        if (request.CollectionSession is not null)
+        {
+            try { WebBrowserCollectionSessionRules.Require(request.CollectionSession, request); }
+            catch (WebRunnerValidationException) { throw Error("collection_session_binding_invalid"); }
+        }
         if (request.MicrosoftAuthentication is not null)
         {
             try { WebMicrosoftAuthenticationRules.Require(request.MicrosoftAuthentication, request); }

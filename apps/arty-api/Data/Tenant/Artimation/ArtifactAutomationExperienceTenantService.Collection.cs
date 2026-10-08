@@ -26,7 +26,7 @@ public sealed partial class ArtifactAutomationExperienceTenantService
         var config = await db.OrganizationArtifactConfigurations.SingleOrDefaultAsync(x => x.ArtifactId == artifact && x.TargetOrganizationId == target, ct) ?? throw Invalid();
         if (token == Guid.Empty || token != config.ConcurrencyToken) throw Conflict();
         var root = await db.ArtimationConnections.AsNoTracking().SingleOrDefaultAsync(x => x.Id == connection && x.TargetOrganizationId == target &&
-            x.CurrentPublishedVersionNumber.HasValue && x.Status != "Retired", ct) ?? throw new ArtimationNotFoundException("Published collection Connection was not found.");
+            x.CurrentPublishedVersionNumber.HasValue && x.Status == "Active", ct) ?? throw new ArtimationNotFoundException("Active Authentication Source was not found.");
         var version = await db.ArtimationConnectionVersions.AsNoTracking().SingleAsync(x => x.ArtimationConnectionId == root.Id && x.VersionNumber == root.CurrentPublishedVersionNumber, ct);
         await authority.RequireAsync(db, target, root.Id, version.Id, version.Fingerprint, ct);
         if (config.ArtimationVersionId.HasValue)

@@ -44,10 +44,12 @@ function Collect({ assessmentId, artifactId, onAdmitted, onSettled }: { assessme
      {!item.available && session.context!.permissions.includes(P.artimationAutomationView) && item.collectionMethod==='Automatic' && <Button component={Link} to={`/artifacts/${encodeURIComponent(item.artifactId)}?tab=automation`}>Configure {item.name}</Button>}
     </Stack>)}
     <Typography>{selected.length} Artifact(s) selected. Collection begins only after confirmation.</Typography>
+    {selected.length > 1 && <Alert severity="info">ARTY groups Artifacts that use the same Authentication Source. Complete Microsoft sign-in once, then ARTY continues the compatible collections in order.</Alert>}
    </>}
    {!receipt && session.context!.permissions.includes(P.artimationRunsView) && <FormControlLabel control={<Checkbox checked={watchAfter} disabled={mutation.busy} onChange={(_,checked)=>setWatchAfter(checked)}/>} label="Watch collection after starting"/>}
    {pending && !mutation.busy && <Alert severity="warning">The request outcome is unverified. Retry this exact selection to recover its durable receipts.</Alert>}
    {mutation.message && <Alert severity="warning">Collection could not be verified. The original selection is retained.</Alert>}
+   {receipt?.authenticationReuseEnabled && <Alert severity="success">One Microsoft sign-in is shared securely for this collection. ARTY will continue each compatible Artifact in order and close the browser session when the group finishes.</Alert>}
    {receipt && receipt.items.map(item=><Alert key={item.artifactId} severity={item.admission ? 'info' : 'warning'}>
     {read.data?.items.find(x=>x.artifactId===item.artifactId)?.name ?? 'Selected Artifact'}: {item.admission ? `Initial admission state: ${item.admission.job.state}` : 'Not queued. Review the Artifact configuration and try again.'}
     {item.admission && session.context!.permissions.includes(P.artimationRunsView) && <Button color="inherit" onClick={()=>setWatchArtifact(item.artifactId)}>Watch {read.data?.items.find(x=>x.artifactId===item.artifactId)?.name ?? 'collection'}</Button>}

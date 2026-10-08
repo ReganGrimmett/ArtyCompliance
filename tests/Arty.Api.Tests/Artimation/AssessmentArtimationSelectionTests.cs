@@ -291,6 +291,29 @@ public sealed class AssessmentArtimationSelectionTests
             await Assert.ThrowsAsync<ArtimationRunAdmissionException>(()=>f.Service.AdmitAssessmentArtifactAsync(f.Db,f.Target,s.Assessment.Id,s.Artifact.Id,"scope-denied",current));
         Assert.Empty(await f.Db.ArtimationJobs.ToArrayAsync());Assert.Empty(await f.Db.AssessmentArtifactRequirements.ToArrayAsync());Assert.Empty(await f.Db.ArtifactVersions.ToArrayAsync());
     }
+    [Fact]
+    public async Task Multi_artifact_collection_session_is_ordered_idempotent_and_actor_bound()
+    {
+        await using var f = await ArtimationManualAdmissionFixture.CreateAsync();
+        var seeded = await Seed(f);
+        var secondArtifactId = Guid.NewGuid();
+        var service = new AssessmentArtimationCollectionSessionService(f.Db);
+        var state = await service.BeginAsync(f.Target, seeded.Assessment.Id, "ordered-session",
+            [secondArtifactId, seeded.Artifact.Id], f.Current);
+        Assert.Equal("Preparing", state.State);
+        Assert.Equal(2, state.Items.Count);
+        Assert.Equal(new[] { seeded.Artifact.Id, secondArtifactId }.OrderBy(value => value),
+            state.Items.OrderBy(value => value.Ordinal).Select(value => value.ArtifactId));
+
+        var replay = await service.BeginAsync(f.Target, seeded.Assessment.Id, "ordered-session",
+            [seeded.Artifact.Id, secondArtifactId], f.Current);
+        Assert.Equal(state.Id, replay.Id);
+        await Assert.ThrowsAsync<ArtimationRunAdmissionException>(() => service.BeginAsync(f.Target,
+            seeded.Assessment.Id, "ordered-session", [seeded.Artifact.Id, Guid.NewGuid()], f.Current));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.BeginAsync(f.Target,
+            seeded.Assessment.Id, "foreign-session", [seeded.Artifact.Id, secondArtifactId],
+            f.Current with { ActorOrganizationId = Guid.NewGuid() }));
+    }
     private sealed record State(Assessment Assessment,Artifact Artifact,OrganizationArtifactConfiguration Config);
     private static async Task<State> Seed(ArtimationManualAdmissionFixture f, bool finalized = false)
     {

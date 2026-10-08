@@ -19,7 +19,8 @@ public static class AssessmentArtimationCollectionEndpoints
     public sealed record ArtifactRequest(string IdempotencyKey, Guid? AssessmentId);
     public sealed record ArtifactChoice(Guid TargetOrganizationId, AssessmentCollectionChoice Item, IReadOnlyList<ArtifactCollectionAssessmentChoice> Assessments);
     public sealed record ItemResult(Guid ArtifactId, ArtimationRunAdmissionResult? Admission, string? FailureCode);
-    public sealed record SelectionResult(Guid TargetOrganizationId, Guid AssessmentId, IReadOnlyList<ItemResult> Items);
+    public sealed record SelectionResult(Guid TargetOrganizationId, Guid AssessmentId, IReadOnlyList<ItemResult> Items,
+        Guid? CollectionSessionId = null, bool AuthenticationReuseEnabled = false, DateTime? SessionExpiresAtUtc = null);
     public static void MapAssessmentArtimationCollectionEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/organizations/{organizationId:guid}/assessments/{assessmentId:guid}/artimation-collection").EnforceTargetOrganizationBoundary();
@@ -45,20 +46,49 @@ public static class AssessmentArtimationCollectionEndpoints
                     return Results.BadRequest();
                 if (ids.Length is < 1 or > 100) return Results.BadRequest();
                 if (ids.Length > 1 && !current.HasPermission(P.Collection.BulkCollect)) throw new UnauthorizedAccessException();
+                AssessmentCollectionSessionState? session = null;
+                if (ids.Length > 1)
+                {
+                    await using var sessionDb = await resolver.CreateAsync(organizationId, ct);
+                    session = await new AssessmentArtimationCollectionSessionService(sessionDb)
+                        .BeginAsync(organizationId, assessmentId, request.IdempotencyKey, ids.OrderBy(x => x).ToArray(), current, ct);
+                }
                 var items = new List<ItemResult>();
                 foreach (var id in ids.OrderBy(x => x))
                 {
-                    // Every selected Artifact has an independent owned tenant transaction and deterministic durable receipt.
+                    // Each Artifact keeps an independent durable admission transaction. The sealed collection session
+                    // provides ordered runner affinity and bounded authentication reuse without becoming tenant authority.
                     await using var db = await resolver.CreateAsync(organizationId, ct);
                     var key = ArtimationFingerprint.ComputeObject(new { request.IdempotencyKey, artifactId = id, assessmentId, target = organizationId });
-                    try { items.Add(new(id, await admission.AdmitAssessmentArtifactAsync(db, organizationId, assessmentId, id, key, current, ct), null)); }
-                    catch (ArtimationRunAdmissionException error) { items.Add(new(id, null, error.Code)); }
-                    catch (ArtimationPolicyException error) { items.Add(new(id, null, error.Code)); }
-                    catch (ArtimationNotFoundException) { items.Add(new(id, null, "artimation.collection.source_unavailable")); }
-                    catch (UnauthorizedAccessException) { items.Add(new(id, null, "artimation.collection.permission_denied")); }
-                    catch (ArtimationConnectionAuthorityUnavailableException) { items.Add(new(id, null, "artimation.collection.authority_unavailable")); }
+                    ItemResult item;
+                    try
+                    {
+                        var admitted = session is null
+                            ? await admission.AdmitAssessmentArtifactAsync(db, organizationId, assessmentId, id, key, current, ct)
+                            : await admission.AdmitAssessmentArtifactInSessionAsync(db, organizationId, assessmentId, id, key, session.Id, current, ct);
+                        item = new(id, admitted, null);
+                    }
+                    catch (ArtimationRunAdmissionException error) { item = new(id, null, error.Code); }
+                    catch (ArtimationPolicyException error) { item = new(id, null, error.Code); }
+                    catch (ArtimationNotFoundException) { item = new(id, null, "artimation.collection.source_unavailable"); }
+                    catch (UnauthorizedAccessException) { item = new(id, null, "artimation.collection.permission_denied"); }
+                    catch (ArtimationConnectionAuthorityUnavailableException) { item = new(id, null, "artimation.collection.authority_unavailable"); }
+                    items.Add(item);
+                    if (session is not null)
+                    {
+                        await using var outcomeDb = await resolver.CreateAsync(organizationId, ct);
+                        await new AssessmentArtimationCollectionSessionService(outcomeDb)
+                            .RecordAsync(organizationId, session.Id, id, item.Admission, item.FailureCode, ct);
+                    }
                 }
-                return Results.Ok(new SelectionResult(organizationId, assessmentId, items));
+                if (session is not null)
+                {
+                    await using var sealDb = await resolver.CreateAsync(organizationId, ct);
+                    session = await new AssessmentArtimationCollectionSessionService(sealDb)
+                        .SealAsync(organizationId, session.Id, current, ct);
+                }
+                return Results.Ok(new SelectionResult(organizationId, assessmentId, items, session?.Id,
+                    session?.AuthenticationReuseEnabled ?? false, session?.ExpiresAtUtc));
             })).RequirePermission(P.Collection.Collect).RequirePermission(ArtyPermissions.Assessment.View);
         var artifactCollection = app.MapGroup("/api/organizations/{organizationId:guid}/artifacts/library/{artifactId:guid}/automation-ui/collect").EnforceTargetOrganizationBoundary();
         artifactCollection.MapGet("", async (Guid organizationId, Guid artifactId, TenantDbContextResolver resolver, ICurrentSecurityContext security, CancellationToken ct) =>

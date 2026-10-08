@@ -54,6 +54,37 @@ public sealed partial class ArtimationManualRunAdmissionPostgreSqlTests
         Assert.Single(await restart.ArtimationJobs.ToArrayAsync(ct));Assert.Empty(await restart.AssessmentArtifactRequirements.ToArrayAsync(ct));
         Assert.Empty(await restart.AssessmentRevisions.Where(x=>x.AssessmentId==assessment).ToArrayAsync(ct));Assert.Empty(await restart.ArtifactVersions.ToArrayAsync(ct));
     });
+    [Fact]
+    public Task Assessment_collection_session_PostgreSQL_persists_ordered_actor_bound_receipt_after_restart() => RunAsync(async(f,ct)=>
+    {
+        var (artifact,assessment)=await SeedAssessmentSelection(f,ct);
+        Guid secondArtifact;
+        await using(var seed=f.OpenTenant())
+        {
+            var second=new Artifact{OwnerOrganizationId=f.Target,Name="Second grouped Artifact",ArtifactType="evidence",CollectionMethod="Automatic"};
+            seed.Add(second);await seed.SaveChangesAsync(ct);secondArtifact=second.Id;
+        }
+        var current=f.Current with {Permissions=f.Current.Permissions.Append(ArtyPermissions.Assessment.View).ToHashSet()};
+        Guid sessionId;
+        await using(var db=f.OpenTenant())
+        {
+            var service=new AssessmentArtimationCollectionSessionService(db);
+            var session=await service.BeginAsync(f.Target,assessment,"assessment-session-pg",[secondArtifact,artifact],current,ct);
+            sessionId=session.Id;
+            await service.RecordAsync(f.Target,session.Id,artifact,null,"artimation.collection.not_ready",ct);
+            await service.RecordAsync(f.Target,session.Id,secondArtifact,null,"artimation.collection.not_ready",ct);
+            var sealedSession=await service.SealAsync(f.Target,session.Id,current,ct);
+            Assert.Equal(ArtimationAssessmentCollectionSessionStates.Ready,sealedSession.State);
+            Assert.False(sealedSession.AuthenticationReuseEnabled);
+        }
+        await using var restart=f.OpenTenant();
+        var recovered=await new AssessmentArtimationCollectionSessionService(restart)
+            .ReadAsync(f.Target,assessment,"assessment-session-pg",current,ct);
+        Assert.Equal(sessionId,recovered.Id);Assert.Equal(2,recovered.Items.Count);
+        Assert.Equal(new[]{artifact,secondArtifact}.OrderBy(value=>value),recovered.Items.OrderBy(value=>value.Ordinal).Select(value=>value.ArtifactId));
+        await Assert.ThrowsAsync<ArtimationRunAdmissionException>(()=>new AssessmentArtimationCollectionSessionService(restart)
+            .ReadAsync(f.Target,assessment,"assessment-session-pg",current with{ActorOrganizationId=Guid.NewGuid()},ct));
+    });
     private static async Task<(Guid Artifact,Guid Assessment)> SeedAssessmentSelection(Fixture f,CancellationToken ct)
     {
         await using var db=f.OpenTenant();var actor=ArtifactPublicationContext(f);

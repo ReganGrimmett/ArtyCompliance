@@ -11,7 +11,7 @@ import { AuthoringReadState } from './ArtimationAuthoringShared'
 function authorized(session: ReturnType<typeof useArtySession>) { return Boolean(artimationSessionStamp(session) && session.context?.permissions.includes(P.artimationConnectionView)) }
 export default function ArtimationConnectionsPage() {
   const session = useArtySession()
-  if (!authorized(session)) return <Alert severity="info">Connection viewing permission is required in the active Organization workspace.</Alert>
+  if (!authorized(session)) return <Alert severity="info">Authentication Source viewing permission is required in the active Organization workspace.</Alert>
   return <Connections key={artimationSessionStamp(session)} />
 }
 function Connections({ onOpen }: { onOpen?: (id: string) => void }) {
@@ -21,20 +21,20 @@ function Connections({ onOpen }: { onOpen?: (id: string) => void }) {
   const loader = useCallback((owner: string, signal: AbortSignal) => readConnections(owner, signal, skip, filter, status), [skip, filter, status])
   const read = useArtimationRead(loader, true); const capabilities = useArtimationRead(readConnectionCapabilities, true); const mutation = useAuthoringMutation()
   return <Stack spacing={2}>
-    <Stack direction="row" useFlexGap sx={{ gap: 2, flexWrap: 'wrap', justifyContent: 'space-between' }}><Typography variant="h6">Connections</Typography>
-      {session.context!.permissions.includes(P.artimationConnectionCreate) && <Button variant="contained" onClick={() => setOpen(true)}>Create Connection</Button>}</Stack>
+    <Stack direction="row" useFlexGap sx={{ gap: 2, flexWrap: 'wrap', justifyContent: 'space-between' }}><Typography variant="h6">Authentication Sources</Typography>
+      {session.context!.permissions.includes(P.artimationConnectionCreate) && <Button variant="contained" onClick={() => setOpen(true)}>Create Authentication Source</Button>}</Stack>
     <Stack component="form" direction={{ xs: 'column', sm: 'row' }} spacing={2} onSubmit={event => { event.preventDefault(); setSkip(0); setFilter(query.trim()) }}>
-      <TextField fullWidth label="Search Connections" value={query} onChange={event => setQuery(event.target.value)} slotProps={{ htmlInput: { maxLength: 256 } }} />
-      <TextField select label="Connection status" value={status} sx={{ minWidth: 180 }} onChange={event => { setStatus(event.target.value); setSkip(0) }}><MenuItem value="">All statuses</MenuItem>
+      <TextField fullWidth label="Search Authentication Sources" value={query} onChange={event => setQuery(event.target.value)} slotProps={{ htmlInput: { maxLength: 256 } }} />
+      <TextField select label="Authentication Source status" value={status} sx={{ minWidth: 180 }} onChange={event => { setStatus(event.target.value); setSkip(0) }}><MenuItem value="">All statuses</MenuItem>
         {capabilities.data?.statuses.map(value => <MenuItem key={value} value={value}>{value}</MenuItem>)}</TextField><Button type="submit">Search</Button><Button onClick={read.reload}>Refresh</Button></Stack>
     <AuthoringReadState {...read} /><AuthoringReadState {...capabilities} />
-    {read.data?.totalCount === 0 && <Alert severity="info">No Connections match the current workspace search.</Alert>}
+    {read.data?.totalCount === 0 && <Alert severity="info">No Authentication Sources match the current workspace search.</Alert>}
     {read.data?.items.map(item => <Card key={item.id} variant="outlined"><CardContent>{onOpen ? <Button onClick={() => onOpen(item.id)}>{item.key}</Button> : <Typography variant="h6" component={Link} to={`${artimationRoot}/connections/${item.id}`}>{item.key}</Typography>}
       <Typography>{item.serviceType} · {item.status}</Typography><Typography color="text.secondary">{item.currentPublishedVersionNumber ? `Current version ${item.currentPublishedVersionNumber}` : 'No published version'}</Typography></CardContent></Card>)}
-    {read.data && <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}><Button disabled={!skip} onClick={() => setSkip(Math.max(0, skip - 25))}>Previous</Button><Typography>{read.data.totalCount} Connections</Typography>
+    {read.data && <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}><Button disabled={!skip} onClick={() => setSkip(Math.max(0, skip - 25))}>Previous</Button><Typography>{read.data.totalCount} Authentication Sources</Typography>
       <Button disabled={skip + read.data.items.length >= read.data.totalCount} onClick={() => setSkip(skip + 25)}>Next</Button></Stack>}
-    <Dialog open={open} onClose={() => !mutation.busy && setOpen(false)} fullWidth maxWidth="sm"><DialogTitle>Create Connection</DialogTitle><DialogContent><Stack spacing={2} sx={{ pt: 1 }}>
-      <TextField label="Connection key" value={key} onChange={event => setKey(event.target.value)} slotProps={{ htmlInput: { maxLength: 128 } }} />
+    <Dialog open={open} onClose={() => !mutation.busy && setOpen(false)} fullWidth maxWidth="sm"><DialogTitle>Create Authentication Source</DialogTitle><DialogContent><Stack spacing={2} sx={{ pt: 1 }}>
+      <TextField label="Source name" value={key} onChange={event => setKey(event.target.value)} slotProps={{ htmlInput: { maxLength: 128 } }} />
       <TextField label="Service type" value={service} onChange={event => setService(event.target.value)} helperText="Use the stable service key required by the published Recipe." slotProps={{ htmlInput: { maxLength: 128 } }} />
       {mutation.message && <Alert severity="error">{mutation.message}</Alert>}</Stack></DialogContent><DialogActions><Button disabled={mutation.busy} onClick={() => setOpen(false)}>Cancel</Button>
       <Button disabled={mutation.busy || !key.trim() || !service.trim()} onClick={() => void mutation.run(async signal => { const created = await createConnection(target, { key: key.trim(), serviceType: service.trim() }, signal); if (!signal.aborted) { setOpen(false); if (onOpen) onOpen(created.id); else navigate(`${artimationRoot}/connections/${created.id}`) } })}>Create</Button></DialogActions></Dialog>
@@ -42,13 +42,13 @@ function Connections({ onOpen }: { onOpen?: (id: string) => void }) {
 }
 export function ArtimationConnectionDetailPage() {
   const session = useArtySession(); const { connectionId = '' } = useParams()
-  if (!authorized(session)) return <Alert severity="info">Connection viewing permission is required in the active Organization workspace.</Alert>
+  if (!authorized(session)) return <Alert severity="info">Authentication Source viewing permission is required in the active Organization workspace.</Alert>
   return <ConnectionDetail key={`${artimationSessionStamp(session)}:${connectionId}`} id={connectionId} />
 }
 function ConnectionDetail({ id, embedded = false }: { id: string; embedded?: boolean }) {
   const loader = useCallback((target: string, signal: AbortSignal) => readConnection(target, id, signal), [id])
   const read = useArtimationRead(loader, true); const capabilities = useArtimationRead(readConnectionCapabilities, true)
-  return <Stack spacing={2}>{!embedded && <Button component={Link} to={`${artimationRoot}/connections`}>Back to Connections</Button>}<AuthoringReadState {...read} /><AuthoringReadState {...capabilities} />
+  return <Stack spacing={2}>{!embedded && <Button component={Link} to={`${artimationRoot}/connections`}>Back to Authentication Sources</Button>}<AuthoringReadState {...read} /><AuthoringReadState {...capabilities} />
     {read.data && capabilities.data && <ConnectionBody key={read.data.concurrencyToken} connection={read.data} capabilities={capabilities.data} reload={read.reload} verified={!read.error && !capabilities.error} />}</Stack>
 }
 function ConnectionBody({ connection, capabilities, reload, verified }: { connection: Connection; capabilities: ConnectionCapabilities; reload: () => void; verified: boolean }) {
@@ -115,12 +115,12 @@ function ConnectionBody({ connection, capabilities, reload, verified }: { connec
 }
 export function ArtifactConnectionConfiguration() {
   const session = useArtySession()
-  if (!authorized(session)) return <Alert severity="info">Connection viewing permission is required in the current Artifact workspace.</Alert>
+  if (!authorized(session)) return <Alert severity="info">Authentication Source viewing permission is required in the current Artifact workspace.</Alert>
   return <ArtifactConnections key={artimationSessionStamp(session)} />
 }
 function ArtifactConnections() {
   const [selected, setSelected] = useState<string | null>(null)
-  return <Stack spacing={2}><Alert severity="info">Connections are reusable governed assets managed here by administrators. Normal Artifact tests and collection use saved approved settings automatically; Schedules retain their configured immutable versions.</Alert>
-    {selected ? <><Button onClick={() => setSelected(null)}>Back to Artifact Connections</Button><ConnectionDetail key={selected} id={selected} embedded /></> : <Connections onOpen={setSelected} />}
+  return <Stack spacing={2}><Alert severity="info">Authentication Sources are reusable sign-in contexts managed by authorized administrators. Automated Artifacts select a saved source; ARTY pins its approved version and can continue compatible collections after one verified sign-in.</Alert>
+    {selected ? <><Button onClick={() => setSelected(null)}>Back to Artifact Authentication Sources</Button><ConnectionDetail key={selected} id={selected} embedded /></> : <Connections onOpen={setSelected} />}
   </Stack>
 }

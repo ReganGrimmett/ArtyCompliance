@@ -8,7 +8,7 @@ export type AssessmentEvidenceStatuses = { targetOrganizationId: string; assessm
 export type ArtifactCollectionAssessmentChoice = { assessmentId: string; name: string; status: string; available: boolean; unavailableReason: string | null }
 export type ArtifactCollectionReadiness = { targetOrganizationId: string; item: CollectionChoice; assessments: ArtifactCollectionAssessmentChoice[] }
 export type CollectionRequest = { idempotencyKey: string; artifactIds: string[] }
-export type CollectionResult = { targetOrganizationId: string; assessmentId: string; items: { artifactId: string; admission: RunAdmission | null; failureCode: string | null }[] }
+export type CollectionResult = { targetOrganizationId: string; assessmentId: string; items: { artifactId: string; admission: RunAdmission | null; failureCode: string | null }[]; collectionSessionId: string | null; authenticationReuseEnabled: boolean; sessionExpiresAtUtc: string | null }
 export type CollectionConnection = { targetOrganizationId: string; artifactId: string; concurrencyToken: string; connectionId: string | null; connectionName: string | null }
 const root = (target: string, assessment: string) => `/api/organizations/${encodeURIComponent(target)}/assessments/${encodeURIComponent(assessment)}/artimation-collection`
 const validEvidence = (value: AssessmentCollectionEvidence | null) => value === null || Boolean(value.artifactVersionId && Number.isInteger(value.versionNumber) && value.versionNumber > 0 && value.storageState && value.fileName && value.contentType && value.collectedAtUtc && typeof value.downloadAvailable === 'boolean' && (value.downloadUnavailableReason === null || typeof value.downloadUnavailableReason === 'string'))
@@ -28,12 +28,14 @@ export async function readAssessmentEvidenceStatuses(target: string, assessment:
  if (data.targetOrganizationId !== target || data.assessmentId !== assessment || !Array.isArray(data.items) ||
      data.items.length !== body.artifactIds.length || new Set(data.items.map(x => x.artifactId)).size !== body.artifactIds.length ||
      data.items.some(x => !body.artifactIds.includes(x.artifactId) || Boolean(x.admission) === Boolean(x.failureCode) ||
-       x.admission && (!x.admission.admissionId || x.admission.job.targetOrganizationId !== target || x.admission.job.assessmentId !== assessment || !x.admission.job.id || !x.admission.job.executionId))) throw new Error('Unexpected collection receipt.')
+       x.admission && (!x.admission.admissionId || x.admission.job.targetOrganizationId !== target || x.admission.job.assessmentId !== assessment || !x.admission.job.id || !x.admission.job.executionId)) ||
+     typeof data.authenticationReuseEnabled !== 'boolean' ||
+     data.authenticationReuseEnabled && (!data.collectionSessionId || !data.sessionExpiresAtUtc)) throw new Error('Unexpected collection receipt.')
  return data
 }
 const connectionRoot = (target: string, artifact: string) => `/api/organizations/${encodeURIComponent(target)}/artifacts/library/${encodeURIComponent(artifact)}/automation-ui/collection-connection`
 function checkedConnection(data: CollectionConnection, target: string, artifact: string) {
- if (data.targetOrganizationId !== target || data.artifactId !== artifact || !data.concurrencyToken) throw new Error('Unexpected collection Connection scope.')
+ if (data.targetOrganizationId !== target || data.artifactId !== artifact || !data.concurrencyToken) throw new Error('Unexpected Authentication Source scope.')
  return data
 }
 export async function readCollectionConnection(target: string, artifact: string, signal: AbortSignal) {

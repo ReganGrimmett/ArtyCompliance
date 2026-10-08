@@ -58,6 +58,12 @@ describe(
 
         expect(
           createRequest,
+        ).toContain(
+          'authenticationSourceId?:',
+        )
+
+        expect(
+          createRequest,
         ).not.toContain(
           'assessmentAssociations',
         )
@@ -65,7 +71,7 @@ describe(
     )
 
     it(
-      'keeps automation execution binding out of creation input',
+      'keeps technical automation bindings out of the human-readable configuration input',
       () => {
         const configuration =
           typeBlock(

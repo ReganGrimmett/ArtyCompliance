@@ -8010,6 +8010,150 @@ namespace Arty.Api.Data.Tenant.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationAssessmentCollectionSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AccessGrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessPath")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("ActorOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Designation")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<int>("ItemCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ReadyAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("RequestedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ReusePolicyFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("TargetOrganizationId", "AssessmentId", "IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "State", "ExpiresAtUtc")
+                        .HasDatabaseName("IX_artimation_assessment_collection_sessions_TargetOrganizati~1");
+
+                    b.ToTable("artimation_assessment_collection_sessions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_artimation_assessment_collection_sessions_count", "\"ItemCount\" BETWEEN 1 AND 100");
+
+                            t.HasCheckConstraint("CK_artimation_assessment_collection_sessions_ready", "(\"State\" = 'Preparing' AND \"ReadyAtUtc\" IS NULL AND \"ReusePolicyFingerprint\" IS NULL) OR (\"State\" = 'Ready' AND \"ReadyAtUtc\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_artimation_assessment_collection_sessions_state", "\"State\" IN ('Preparing','Ready')");
+                        });
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationAssessmentCollectionSessionItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AdmissionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtifactId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FailureCode")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<Guid?>("JobId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetOrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdmissionId")
+                        .IsUnique();
+
+                    b.HasIndex("ArtifactId");
+
+                    b.HasIndex("JobId")
+                        .IsUnique();
+
+                    b.HasIndex("SessionId", "ArtifactId")
+                        .IsUnique();
+
+                    b.HasIndex("SessionId", "Ordinal")
+                        .IsUnique();
+
+                    b.HasIndex("TargetOrganizationId", "SessionId");
+
+                    b.ToTable("artimation_assessment_collection_session_items", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_artimation_assessment_collection_session_items_ordinal", "\"Ordinal\" BETWEEN 0 AND 99");
+
+                            t.HasCheckConstraint("CK_artimation_assessment_collection_session_items_outcome", "(\"AdmissionId\" IS NULL AND \"JobId\" IS NULL AND \"FailureCode\" IS NULL) OR (\"AdmissionId\" IS NOT NULL AND \"JobId\" IS NOT NULL AND \"FailureCode\" IS NULL) OR (\"AdmissionId\" IS NULL AND \"JobId\" IS NULL AND \"FailureCode\" IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationAuditEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -20036,6 +20180,43 @@ namespace Arty.Api.Data.Tenant.Migrations
                     b.Navigation("Job");
                 });
 
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationAssessmentCollectionSession", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationAssessmentCollectionSessionItem", b =>
+                {
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationRunAdmission", null)
+                        .WithMany()
+                        .HasForeignKey("AdmissionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.Artifact", null)
+                        .WithMany()
+                        .HasForeignKey("ArtifactId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationJob", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationAssessmentCollectionSession", "Session")
+                        .WithMany("Items")
+                        .HasForeignKey("TargetOrganizationId", "SessionId")
+                        .HasPrincipalKey("TargetOrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Session");
+                });
+
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationConnectionVersion", b =>
                 {
                     b.HasOne("Arty.Api.Data.Tenant.Entities.ArtimationConnection", "Connection")
@@ -21787,6 +21968,11 @@ namespace Arty.Api.Data.Tenant.Migrations
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtifactVersion", b =>
                 {
                     b.Navigation("Files");
+                });
+
+            modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationAssessmentCollectionSession", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("Arty.Api.Data.Tenant.Entities.ArtimationConnection", b =>

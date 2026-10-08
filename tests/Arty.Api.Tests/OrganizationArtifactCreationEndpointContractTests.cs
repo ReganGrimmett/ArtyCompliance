@@ -25,7 +25,7 @@ public sealed class
 
         Assert.Matches(
             new Regex(
-                @"request\.ObjectiveMappings\s*,\s*request\.Configuration\s*\)",
+                @"request\.ObjectiveMappings\s*,\s*request\.Configuration\s*,\s*request\.AuthenticationSourceId\s*\)",
                 RegexOptions.Singleline),
             source);
 
@@ -52,11 +52,21 @@ public sealed class
                 @"MapPost\(\s*""""\s*,\s*CreateAsync\s*\).*?ArtyPermissions\.Artifact\.Upload",
                 RegexOptions.Singleline),
             source);
+
+        Assert.Contains(
+            "request.AuthenticationSourceId.HasValue",
+            source,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "ArtyPermissions.Artimation.Connection.View",
+            source,
+            StringComparison.Ordinal);
     }
 
     [Fact]
     public void
-        CreateContractDoesNotOwnAssessmentUsageOrAutomationExecutionBinding()
+        CreateContractOwnsOptionalAuthenticationSourceButNotRecipeOrScheduleBinding()
     {
         var source =
             ReadContracts();
@@ -93,6 +103,11 @@ public sealed class
         Assert.DoesNotContain(
             "ScheduleExpression",
             configuration.Value,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "AuthenticationSourceId",
+            source,
             StringComparison.Ordinal);
     }
 

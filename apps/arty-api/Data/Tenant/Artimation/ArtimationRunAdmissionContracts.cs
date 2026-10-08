@@ -13,6 +13,7 @@ public sealed record AdmitManualArtimationRunCommand(
 {
     internal Guid? SelectionArtifactId { get; init; }
     internal Guid? SelectionConfigurationToken { get; init; }
+    internal Guid? SelectionCollectionSessionId { get; init; }
 }
 
 public sealed record RetryArtimationRunCommand(Guid ParentJobId, Guid ExpectedConcurrencyToken, string IdempotencyKey);

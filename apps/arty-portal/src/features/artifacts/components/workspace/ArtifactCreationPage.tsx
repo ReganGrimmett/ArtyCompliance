@@ -16,6 +16,10 @@ import {
 } from '../../../../auth/ArtySessionContext'
 
 import {
+  artyPermissions,
+} from '../../../../auth/permissions'
+
+import {
   buildArtifactWorkspaceRoute,
 } from '../../models/artifactWorkspaceRouteModel'
 
@@ -111,6 +115,20 @@ export default function ArtifactCreationPage() {
           <OrganizationArtifactCreationWizard
             organizationId={
               organizationId
+            }
+            canViewAuthenticationSources={
+              Boolean(
+                context?.permissions.includes(
+                  artyPermissions.artimationConnectionView,
+                ),
+              )
+            }
+            canCreateAuthenticationSources={
+              Boolean(
+                context?.permissions.includes(
+                  artyPermissions.artimationConnectionCreate,
+                ),
+              )
             }
             onCancel={() =>
               navigate(
