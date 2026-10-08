@@ -69,24 +69,35 @@ Keep updates concise and factual.
 
 ## Current Step 241 Buildout Reconciliation — 7 October 2026
 
-The latest validation checkpoint is d4053af and the latest production-source checkpoint is d52716e; both were verified on origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection, human-readable Artifact authoring and operations, target-scoped infrastructure identity classification, production runner control-plane profile and production hosted/BYOS evidence-storage binding are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
+The latest validation and production-source checkpoint is 449cea11622d6e4db63c1f9585bbbf85085a774e, verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection, human-readable Artifact authoring and operations, target-scoped infrastructure identity classification, production runner control-plane profile and production hosted/BYOS evidence-storage binding are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
 
 The validated roadmap now includes shared Artifact/Assessment catalog scope, server-controlled collection defaults, isolated Test Run downloads, human-readable semantic authoring, full Microsoft portal-content screenshot capture, administrator-controlled evidence hold, unrestricted Web Runner networking, two warm Browser slots plus one PowerShell slot, fleet-wide reviewed releases, authenticated session destruction, automatic local runner recovery and one real official Released Artifact evidence version. Those capabilities must not be reopened without an actual regression.
 
-Step 241 is not complete. J/K/L local implementation and affected-browser acceptance are complete; their authenticated deployed execution evidence remains part of M. The consolidated local M gate is complete. M remains open for authentic hosted Defender/BYOS, second-Organization routing, deployed recovery and genuine Microsoft collection acceptance.
+Step 241 is not complete. J/K/L local implementation and affected-browser acceptance are complete; their authenticated deployed execution evidence remains part of M. The consolidated local M gate is complete. M remains open for authentic hosted Defender/BYOS, second-Organization routing and deployed recovery acceptance. Genuine Microsoft collection and Assessment evidence visibility now pass.
 
 The exact ordered plan is recorded in STEP_241_ARTIMATION.md under “Reconciled Step 241 completion plan — 7 October 2026.” Immediate execution order is:
 
 1. Retain the completed local J/K/L GUI, production-control-plane, runner lifecycle, storage/recovery contract, sovereign/cross-target and consolidated Step 241M gates.
-2. When an authorized human session is available, complete the genuine Microsoft collection, authenticated second-Organization routing, hosted Defender/BYOS and deployed recovery acceptance defined in the release report.
+2. Complete authenticated second-Organization routing, hosted Defender/BYOS and deployed recovery acceptance defined in the release report; retain the passed genuine Microsoft collection result.
 3. Re-run only the affected deployed checks and regenerate release inventory if tracked source changes; then mark Step 241 complete and stop. Do not begin Step 242.
 
-While the user is unavailable, do not initiate any workflow requiring interactive Microsoft authentication. Continue all source, targeted test, synthetic/local acceptance, deployment preparation and review work that does not require that interaction. The Conditional Access Assessment-scoped production proof and any other genuinely interactive scenario remain unclaimed until an authorized human session is available.
+Interactive Microsoft authentication may proceed when required. Notify the user clearly when a sign-in prompt is ready and pause only for that human action. The validated Conditional Access Assessment-scoped production proof remains established; do not repeat it without evidence of a regression.
 
-Current blocker: None for implementation. Interactive Microsoft authentication is deferred external acceptance, not a blocker to the independent batches above.
+Current blocker: None. Continue the remaining deployed acceptance and notify the user if another interactive sign-in is required.
 
 The local J/K/L Artimation Chromium gate is established across 29/29 files and 209/209 checks at e1a82bb, including semantic Designer paths, responsive read-only behavior, stale-context protections and multiline bounded-evidence anchors. The later Runs/Run Detail source split passed 61/61 directly affected checks and the final production build. Exact next unfinished objective: complete the authenticated deployed acceptance listed below when an authorized human session is available.
 
+## Latest Step 241M Official Conditional Access Evidence Acceptance — 8 October 2026
+
+Step 241M — genuine official Conditional Access collection, exact Assessment evidence authority and released-evidence access — VALIDATED AND PUSHED. Functional commit: 449cea11622d6e4db63c1f9585bbbf85085a774e, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+Republishing the same immutable Recipe now refreshes a changed Objective-mapping snapshot instead of replaying a stale Artifact Definition version. An Organization Artifact's legacy Assessment anchor no longer excludes an explicitly selected matching Assessment. The real official browser collection succeeded through the enrolled runner, and durable recovery materialized one primary released screenshot version into the selected Assessment without repeating collection or creating duplicate evidence.
+
+Assessment evidence scope now accepts exact target-bound collection scans and immutable active version associations while retaining the legacy direct Assessment path. Canonical owner identity must match the Target Organization. QA remains a review and flagging workflow: pending QA does not withhold released evidence from authorized internal View, Open or Download actions. Quarantine, required malware clearance, deletion, expiration and explicit rejection still fail closed; external-review visibility and cross-assessment reuse retain their stronger governed-state requirements. Fresh-tab Microsoft authentication preserves and returns to the exact immutable evidence route.
+
+Validation: the interrupted publication/origin cases passed 2/2; related Artimation runtime/evidence/PostgreSQL checks passed 77/77; the exact PostgreSQL legacy-anchor materialization case passed 1/1; evidence download/governance/purge checks passed 17/17; repaired QA/status cases passed 3/3; final positive and cross-target scope checks passed 2/2. Focused frontend contracts and login-return tests passed 13/13, changed-file lint passed and the production portal build passed. Live API/Vite/Chromium acceptance showed Collected · Available, server download authorization HTTP 200 and authenticated new-tab return to the exact released version. No entity-model change or migration was required.
+
+Exact next unfinished objective: complete authenticated second-Organization routing, hosted Defender/BYOS and deployed recovery acceptance, regenerate final release inventory only if tracked source changes require it, then close Step 241M and Step 241. Do not begin Step 242.
 ## Latest Step 241M Consolidated Local Release Gate — 7 October 2026
 
 Step 241M — consolidated local build, regression, PostgreSQL/model/migration, portal and release-inventory gate — VALIDATED. Validation checkpoint: d4053af5c6d8933d195a95df4b86a9d8ed669e5a, verified identical to origin/feature/tenant-foundation. Step 241M remains open for deployed acceptance.
