@@ -117,6 +117,19 @@ When an Organization Artifact publishes a newer automation version, an Assessmen
 Validation: the affected API test project built successfully with existing warnings, and the complete focused Assessment Artimation selection suite passed 39/39, including the new newer-publication regression and existing cross-target, authority, idempotency and historical-pin rejection paths. No entity-model change or migration was required.
 
 Exact next objective: implement bounded same-Assessment Microsoft browser-session reuse for compatible multi-Artifact collection, configure the new Entra Device Settings Artifact automation, and validate a paired Conditional Access plus Entra Device Settings collection with one interactive sign-in and guaranteed session destruction. Then resume remaining Step 241M release gates. Do not begin Step 242.
+
+## Latest Step 241M Authentication Sources and Shared Assessment Collection Sessions — 8 October 2026
+
+Step 241M — administrator-managed Authentication Sources and bounded same-Assessment Microsoft browser-session reuse — VALIDATED AND PUSHED. Functional commit: 234299a929062dbb6efb720a27a61f0b61d36bce, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+The existing governed, versioned Artimation Connection remains the credential and execution authority and is now presented consistently to users as an Authentication Source. Authorized users can create and manage these reusable sign-in contexts. Automatic Artifact creation and the Artifact Automation settings can select one without exposing Connection versions, runner bindings or credentials. The server accepts only active, published sources owned by the Target Organization, requires Authentication Source viewing permission when one is selected during creation, preserves its exact version at admission and rejects manual, foreign, disabled or missing sources.
+
+Multi-Artifact collection for one Assessment now creates a durable sealed collection session. Compatible Web jobs must have the exact same Target, Assessment, actor, Microsoft directory, Authentication Source, immutable source version and fingerprint. They execute in order on one runner; a successful non-final job may retain only its in-memory authenticated Chromium context for the next admitted job. Failures, cancellation, authority mismatch, final completion or the 30-minute fail-safe expiry destroy the context. No browser authentication state or credentials are persisted.
+
+Validation: affected API and portal production builds passed. Focused Artifact creation, permission/tenant negative-path and assessment collection-session API tests passed 59/59, followed by the exact creation negative-path rerun at 11/11. Collection-session runner tests passed 172/172, the focused PostgreSQL persistence/restart/actor-boundary test passed 1/1, portal contracts/models passed 17/17 and targeted ESLint passed. Migration `20261008161541_Step241MAssessmentCollectionSessions` is additive and reversible; model drift is clean.
+
+Exact next objective: apply the migration locally, configure the Entra Device Settings Artifact with the same Authentication Source as Conditional Access, then validate a paired Assessment collection with one interactive Microsoft sign-in, two full-window screenshots, two mapped evidence versions and guaranteed final session cleanup. Then resume the remaining Step 241M deployed gates. Do not begin Step 242.
+
 ## Latest Step 241M Deployed Acceptance Reconciliation — 8 October 2026
 
 Step 241M — authenticated deployment readiness reconciliation — BLOCKED ON EXTERNAL NONPRODUCTION INFRASTRUCTURE. The prior local, GUI, security, cross-target, regression and genuine Conditional Access evidence results remain valid.
