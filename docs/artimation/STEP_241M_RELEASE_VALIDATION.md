@@ -1,7 +1,7 @@
 # Step 241M release validation
 
 Status: IN PROGRESS. Step 241 is not complete and production release is not approved.
-Branch: feature/tenant-foundation. Latest pushed functional checkpoint: `ae2e3e2a368e8da6b6e567497fb5ff80ce09cf8c`.
+Branch: feature/tenant-foundation. Latest pushed functional checkpoint: `d52716e52b5f0ed3cb5a6068271f7ab78b999f8d`.
 
 ## Local gate evidence
 
@@ -26,7 +26,7 @@ Transitive development dependency brace-expansion 5.0.9 was updated within its e
 
 The Artifact header summary now uses one column at narrow mobile widths, two at small widths, four at medium widths and the approved four-summary/two-metric layout at large widths. The responsive source contract follows the extracted implementation instead of its wrapper.
 
-The previous portal main bundle was 3,123.80 kB (821.67 kB gzip). The current production build is 2,489.94 kB (645.86 kB gzip). Vite still reports a large main chunk and an ineffective dynamic import for `ArtimationRunsPage`; performance and final navigation acceptance remain open M work.
+The original portal main bundle was 3,123.80 kB (821.67 kB gzip). The current production build is 2,487.82 kB (645.36 kB gzip). `ArtimationRunsPage` (4.95 kB) and `ArtimationRunDetail` (15.06 kB) now emit as separate lazy chunks; the prior ineffective Runs-page dynamic-import warning is gone. TypeScript, focused lint, 61 affected Chromium checks and the production build pass. Vite still reports the generic main chunk above 500 kB, so broader bundle decomposition and final navigation performance acceptance remain open M work.
 
 Generate the repository dependency inventory after restore/install with `tools/Get-ArtimationReleaseInventory.ps1`. It inventories resolved production .NET assets and the portal lock, including development dependencies. It does not attest container/OS packages, browser binaries, identity credentials, external services or complete licenses. Inventory artifacts belong to the ignored local work directory and must be regenerated from the final clean release commit and included in release evidence separately.
 

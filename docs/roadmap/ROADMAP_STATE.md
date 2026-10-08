@@ -69,7 +69,7 @@ Keep updates concise and factual.
 
 ## Current Step 241 Buildout Reconciliation — 7 October 2026
 
-The latest functional branch checkpoint is e1a82bb and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection, human-readable Artifact authoring and operations, target-scoped infrastructure identity classification, production runner control-plane profile and production hosted/BYOS evidence-storage binding are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
+The latest functional branch checkpoint is d52716e and was verified identical to origin/feature/tenant-foundation. The Assessment-targeted Artifact collection/evidence batch, published Artifact automation status correction, simplified Artifact scheduling, one-click global collection, human-readable Artifact authoring and operations, target-scoped infrastructure identity classification, production runner control-plane profile and production hosted/BYOS evidence-storage binding are validated and pushed. The working tree was clean after each functional push; only roadmap checkpoint updates followed.
 
 The validated roadmap now includes shared Artifact/Assessment catalog scope, server-controlled collection defaults, isolated Test Run downloads, human-readable semantic authoring, full Microsoft portal-content screenshot capture, administrator-controlled evidence hold, unrestricted Web Runner networking, two warm Browser slots plus one PowerShell slot, fleet-wide reviewed releases, authenticated session destruction, automatic local runner recovery and one real official Released Artifact evidence version. Those capabilities must not be reopened without an actual regression.
 
@@ -89,6 +89,15 @@ While the user is unavailable, do not initiate any workflow requiring interactiv
 Current blocker: None for implementation. Interactive Microsoft authentication is deferred external acceptance, not a blocker to the independent batches above.
 
 The local J/K/L Artimation Chromium gate is established across 29/29 files and 209/209 checks at e1a82bb, including semantic Designer paths, responsive read-only behavior, stale-context protections and multiline bounded-evidence anchors. Exact next unfinished objective: complete sovereign-profile, cross-target, dependency/support, SBOM and performance readiness that can be proven locally. Defer authentic Microsoft, hosted Defender, BYOS and live recovery/collection acceptance until an authorized human session is available.
+## Latest Step 241M Artimation Route Performance Batch — 7 October 2026
+
+Step 241M — Artimation Runs and Run Detail production code splitting — VALIDATED AND PUSHED. Functional commit: d52716e52b5f0ed3cb5a6068271f7ab78b999f8d, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
+
+The Runs inventory and Run Detail no longer form a static cycle through normal Artifact collection controls. Run Detail loads only when its direct route or an Artifact run dialog opens. The production build emits separate 4.95 kB Runs and 15.06 kB Run Detail chunks, removes the prior ineffective dynamic-import warning and reduces the main bundle from the prior 2,489.94 kB / 645.86 kB gzip checkpoint to 2,487.82 kB / 645.36 kB gzip.
+
+Validation: portal TypeScript and focused ESLint passed; eight affected Runs, live detail, collection, dashboard, evidence and watcher Chromium files passed 61/61; the production Vite build passed. The remaining generic main-chunk warning is retained honestly for broader final performance disposition. No API, entity model, migration, authentication or external infrastructure changed.
+
+Exact next unfinished objective: complete local sovereign-profile and mandatory cross-target readiness, then refresh dependency/SBOM/runtime-support evidence from a clean checkpoint. Authentic Microsoft, hosted Defender/BYOS and live recovery/collection acceptance remain deferred until an authorized human session is available. Do not begin Step 242.
 ## Latest Step 241M Local J/K/L Browser Closure — 7 October 2026
 
 Step 241J/K/L local affected-browser closure — VALIDATED AND PUSHED. Functional commit: e1a82bbc27e2edf6a04fc8c876279358a3c6d30e, verified identical to origin/feature/tenant-foundation. Step 241M remains open.
