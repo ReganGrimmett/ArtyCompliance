@@ -39,8 +39,8 @@ This plan reconciles the authoritative roadmap, validated commits through a22735
 - Steps 241A through 241D are complete.
 - Step 241E governed Script collection and Step 241F Web Runner capability infrastructure are implemented. Their authentic deployed collection scenarios remain part of the final Step 241M gate.
 - Steps 241G, 241H and 241I are complete at their affected-surface gates.
-- Step 241J, Step 241K and Step 241L have substantial server-backed production GUI implementation and multiple real-browser checkpoints, but remain open until the final Artifact-first mockup comparison and populated operational acceptance are reconciled.
-- Step 241M remains in progress. Local PostgreSQL/model, dependency, evidence policy, runner fleet, recovery and one real official evidence path have passed. Production deployment and the final consolidated release gate have not passed.
+- Step 241J, Step 241K and Step 241L are complete at their local implementation and real-browser acceptance gates. Their authenticated deployed execution evidence remains part of Step 241M.
+- Step 241M remains in progress. The refreshed consolidated local build, regression, PostgreSQL/model, dependency, browser, accessibility and clean-inventory gate passes at `95bfe0c`. Production deployment and the remaining authenticated external acceptance have not passed.
 - Assessment scope already uses the tenant-owned Artifact Settings catalogs for Service Agreements, Technologies and Device Types through multi-select Assessment Settings. The validated scope and applicability batch must not be reopened without evidence of a regression.
 - Test Run output remains isolated preview/download content. It must never become organization or Assessment evidence. Official collection alone may create an immutable Artifact Evidence Version and Assessment association.
 - The administrator evidence-hold policy is implemented: enabled waits for authenticated malware clearance; disabled makes the exact collected version available immediately while retaining nongating scan history and later malicious rejection.

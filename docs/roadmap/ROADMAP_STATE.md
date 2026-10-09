@@ -2578,3 +2578,15 @@ validated/pushed. E publication integration remains validated at 9cdc05d.
 Protected safety tags and intentional .codex/config.toml remain unchanged.
 Authorized historical cleanup commits a56d31e and eb21daf remain pushed.
 Validation outputs and live progress remain ignored in .arty-work.
+
+## Latest Step 241M Refreshed Local Release Gate — 8 October 2026
+
+Step 241M — refreshed local regression, browser, accessibility, dependency and clean-inventory gate — VALIDATED AND PUSHED. Functional commit: `95bfe0c`, verified pushed to `origin/feature/tenant-foundation`. Step 241M remains open only for the established authenticated external acceptance boundary.
+
+The complete Release solution build passed with zero errors and existing warnings. Full Application regression passed 479/479. The broad API run completed 7,022 cases with 6,983 passing and 39 failures isolated to four stale or bounded-race categories; repaired canonical evidence-projection, Artifact-owned Recipe, Assessment selection and Conditional Access render cohorts pass 110/110. The unaffected 6,983 cases remain trustworthy under the repair policy.
+
+The portal broad unit run completed 2,630 checks with 2,629 passing and one stale human-readable text contract; the repaired file passes 7/7. Full lint, focused repair lint and production TypeScript/Vite build pass. Artimation Chromium acceptance completed 215 checks with 206 passing and nine stale contract/accessibility failures; all seven affected files pass 46/46 after repair, establishing an effective 215/215 local gate. The Authentication Source inventory link now meets the browser color-contrast gate.
+
+At clean checkpoint `95bfe0c`, npm reports zero vulnerabilities across 356 dependencies and every solution project reports no known vulnerable NuGet packages. The regenerated CycloneDX 1.6 inventory contains 458 components, records `dirty=false`, and has SHA-256 `922FDFC17F9FC2D294F1110AB1696FC815872D57723472FA3BAE89BC53DEC18C`.
+
+Exact next unfinished objective: configure or provision the approved nonproduction production-control-plane, hosted storage/Defender or approved BYOS, immutable backup/recovery resources and second authorized workspace; then complete their deployed acceptance and any required interactive Microsoft collection check. No additional local regression is justified unless later tracked changes affect a passed gate. Do not begin Step 242.

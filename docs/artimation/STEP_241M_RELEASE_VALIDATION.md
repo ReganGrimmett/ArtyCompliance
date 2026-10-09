@@ -1,26 +1,26 @@
 # Step 241M release validation
 
 Status: IN PROGRESS. Step 241 is not complete and production release is not approved.
-Branch: feature/tenant-foundation. Latest pushed production-source checkpoint: `a1da807` (guided Conditional Access capture and reusable Page Zoom). The consolidated local release gate remains the clean `d4053af5c6d8933d195a95df4b86a9d8ed669e5a` checkpoint and must be regenerated after the remaining deployed gates pass.
+Branch: feature/tenant-foundation. Latest pushed production-source and consolidated local validation checkpoint: `95bfe0c` (Step 241M regression-gate hardening), verified pushed to `origin/feature/tenant-foundation`. Regenerate the clean inventory if any later tracked source changes.
 
 ## Local gate evidence
 
 | Surface | Current result |
 | --- | --- |
 | Solution/API/runner/Application compilation | Passed: 0 errors; existing warnings remain |
-| Full API regression | Final broad run completed 6,956 cases with 6,953 passing and 3 stale test-contract failures. The test-only repairs pass 8/8 exact cases and 35/35 directly related recorder, signed-runner, objective-mapping and PostgreSQL checks; a second 110-minute broad run is not required because production code did not change |
-| Full Application regression | Final pass: 451/451 |
-| Explicit real PostgreSQL Artimation acceptance | The full API run completed with zero skips and exercised the comprehensive Artimation PostgreSQL and migration cohorts; the only related repaired recorder cohort passes 35/35, including its real PostgreSQL cases |
-| Both EF model drift checks | Central and Target model-drift assertions pass within the final zero-skip API/PostgreSQL gate; the final repair changed tests only |
-| Portal TypeScript/unit/lint/production build | Final pass: 504/504 files and 2,615/2,615 tests; full lint, TypeScript and production build pass on Node 24.20.0 |
-| Full Artimation browser acceptance | Local Artimation-only Chromium gate is current across 29/29 files and 209/209 checks, plus 61/61 directly affected checks after the only later portal-source change; authenticated deployed acceptance remains pending |
-| NuGet known-vulnerability scan | Final clean-checkpoint scan at d4053af: every solution project reports no known vulnerable packages |
-| npm known-vulnerability scan | Final clean-checkpoint scan at d4053af: 0 vulnerabilities across 356 installed dependency entries |
-| Repository dependency SBOM | CycloneDX 1.6 inventory regenerated from clean checkpoint d4053af: 458 components, dirty=false, SHA-256 D49EA186E503B2F284351AEEF2901516CA7EF7FAC47EC98BB996F49F475DD678. Regenerate if any release-tracked file changes |
+| Full API regression | The broad run completed 7,022 cases with 6,983 passing and 39 bounded stale/race failures. Repairs for all four failure categories pass 110/110 exact and directly related checks. The unaffected 6,983 results remain trustworthy under the repair policy |
+| Full Application regression | Final pass: 479/479 |
+| Explicit real PostgreSQL Artimation acceptance | The zero-skip broad API run exercised the comprehensive Artimation PostgreSQL and migration cohorts; repaired Assessment selection and canonical evidence-projection cohorts are included in the 110/110 repair pass |
+| Both EF model drift checks | Central and Target model-drift assertions pass within the zero-skip API/PostgreSQL gate; the repaired production changes do not alter an entity model |
+| Portal TypeScript/unit/lint/production build | The broad unit run completed 2,630 checks with 2,629 passing and one stale text contract; the repaired file passes 7/7. Full lint, focused repair lint, TypeScript and production build pass on Node 24.20.0 |
+| Full Artimation browser acceptance | The Artimation-only Chromium run completed 31 files and 215 checks with 206 passing and nine stale contract/accessibility failures. The seven affected files pass 46/46 after repair, establishing an effective 215/215 local gate; authenticated deployed acceptance remains pending |
+| NuGet known-vulnerability scan | Final clean-checkpoint scan at 95bfe0c: every solution project reports no known vulnerable packages |
+| npm known-vulnerability scan | Final clean-checkpoint scan at 95bfe0c: 0 vulnerabilities across 356 installed dependency entries |
+| Repository dependency SBOM | CycloneDX 1.6 inventory regenerated from clean checkpoint 95bfe0c: 458 components, dirty=false, SHA-256 922FDFC17F9FC2D294F1110AB1696FC815872D57723472FA3BAE89BC53DEC18C. Regenerate if any release-tracked file changes |
 
 ## Consolidated local release gate
 
-The final local Step 241M gate passed the complete Release solution build, the full Application regression, portal unit/lint/TypeScript/production build, current browser acceptance, comprehensive zero-skip API/PostgreSQL/migration coverage, dependency scans and a clean-commit SBOM. The full API run exposed three stale test contracts: an obsolete foreign-host rejection after the approved unrestricted Web Runner change, message capitalization, and an authority fingerprint that incorrectly included the expected append-only heartbeat audit. The test-only repairs pass their exact and directly related cohorts. Under the repair policy, the 6,953 unaffected passing cases remain trustworthy and the 110-minute broad suite was not repeated.
+The refreshed local Step 241M gate at `95bfe0c` passed the complete Release solution build, full Application regression, effective full API coverage, portal unit/lint/TypeScript/production build, effective 215-check Artimation Chromium acceptance, comprehensive zero-skip PostgreSQL/model/migration coverage, dependency scans and a clean-commit SBOM. The API repair aligns extracted canonical evidence-projection contracts, canonical Artifact-owned Recipes and the bounded Conditional Access render probe. The browser repair aligns Authentication Source wording, artifact-owned creation and activation, collection-session receipts and color contrast. Under the repair policy, passed unaffected broad results were retained and only failed or directly affected cohorts were rerun.
 
 No interactive identity, IAM, cloud provisioning, tenant mutation, hosted storage operation or live Microsoft collection occurred during this gate. Local completion evidence does not satisfy the deployed acceptance boundary below.
 
@@ -32,7 +32,7 @@ Transitive development dependency brace-expansion 5.0.9 was updated within its e
 
 The Artifact header summary now uses one column at narrow mobile widths, two at small widths, four at medium widths and the approved four-summary/two-metric layout at large widths. The responsive source contract follows the extracted implementation instead of its wrapper.
 
-The original portal main bundle was 3,123.80 kB (821.67 kB gzip). The current production build is 2,487.82 kB (645.36 kB gzip). `ArtimationRunsPage` (4.95 kB) and `ArtimationRunDetail` (15.06 kB) now emit as separate lazy chunks; the prior ineffective Runs-page dynamic-import warning is gone. TypeScript, focused lint, 61 affected Chromium checks and the production build pass. Vite still reports the generic main chunk above 500 kB. The warning is retained as a known advisory; the Artimation route split is validated and no later portal-source change invalidated its navigation performance evidence.
+The original portal main bundle was 3,123.80 kB (821.67 kB gzip). The current production build is 2,495.93 kB (647.69 kB gzip). `ArtimationRunsPage` (4.95 kB) and `ArtimationRunDetail` (15.06 kB) remain separate lazy chunks. TypeScript, focused lint, effective 215-check Chromium acceptance and the production build pass. Vite still reports the generic main chunk above 500 kB. The warning is retained as a known advisory; the Artimation route split remains validated.
 
 Generate the repository dependency inventory after restore/install with `tools/Get-ArtimationReleaseInventory.ps1`. It inventories resolved production .NET assets and the portal lock, including development dependencies. It does not attest container/OS packages, browser binaries, identity credentials, external services or complete licenses. Inventory artifacts belong to the ignored local work directory and must be regenerated from the final clean release commit and included in release evidence separately.
 
@@ -56,7 +56,7 @@ The production infrastructure, certificate-token and intercepted MSAL wire suite
 
 The mandatory affected cross-target surface passes 457/457. It covers Organization A execution with Organization B Connection/version, Artifact and Assessment selection, foreign execution bindings, lease completion and settlement, output staging and materialization, storage/evidence authority, credential/runtime binding, governed downloads, retry/continuation, runner selection and Test Run target changes. These are local deterministic negative-path and integration checks; authentic two-organization deployed routing and external storage remain part of the final deployed gate.
 
-Final clean-checkpoint release inventory at `d4053af` records .NET SDK 9.0.318 with .NET/ASP.NET 9.0.20, Node 24.20.0, npm 11.19.0 and Playwright 1.61.1. npm reports zero known vulnerabilities; every solution project reports no known vulnerable NuGet packages. The CycloneDX 1.6 inventory contains 458 components, reports a clean source tree and has SHA-256 `D49EA186E503B2F284351AEEF2901516CA7EF7FAC47EC98BB996F49F475DD678`. Regenerate it if any release-tracked file changes.
+Final clean-checkpoint release inventory at `95bfe0c` records .NET SDK 9.0.318 with .NET/ASP.NET 9.0.20, Node 24.20.0, npm 11.19.0 and Playwright 1.61.1. npm reports zero known vulnerabilities; every solution project reports no known vulnerable NuGet packages. The CycloneDX 1.6 inventory contains 458 components, reports a clean source tree and has SHA-256 `922FDFC17F9FC2D294F1110AB1696FC815872D57723472FA3BAE89BC53DEC18C`. Regenerate it if any release-tracked file changes.
 
 ## Deployed acceptance boundary
 
