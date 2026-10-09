@@ -4,6 +4,7 @@ using Arty.Api.Data.Tenant.Artifacts;
 using Arty.Api.Data.Tenant.Artimation;
 using Arty.Api.Data.Tenant.Evidence;
 using Arty.Api.Data.Tenant.Entities;
+using Arty.Application.Artifacts;
 using Arty.Application.Artimation;
 using Arty.Application.Security;
 using Microsoft.EntityFrameworkCore;
@@ -177,9 +178,13 @@ public sealed class AssessmentArtimationCollectionResolver(TenantDbContext db)
             x.AssessmentId == assessment.Value && x.ArtifactDefinitionId == artifact.ArtifactDefinitionId, ct) : null;
         if (requirement?.ArtifactId is { } pinnedArtifactId && pinnedArtifactId != artifactId)
             throw Denied("The Assessment's approved Artifact selection is unavailable.");
-        var publicationId = requirement?.ArtifactDefinitionVersionId ?? artifact.ArtifactDefinitionVersionId.Value;
-        var artimationDefinitionId = requirement?.ArtimationDefinitionId ?? config.ArtimationDefinitionId;
-        var artimationVersionId = requirement?.ArtimationVersionId ?? config.ArtimationVersionId;
+        // A collection confirmation is an explicit request to use the Artifact's
+        // currently activated automation. Existing evidence remains pinned to its
+        // immutable execution binding; an open Assessment's current requirement is
+        // advanced transactionally during admission when the Artifact was republished.
+        var publicationId = artifact.ArtifactDefinitionVersionId.Value;
+        var artimationDefinitionId = config.ArtimationDefinitionId;
+        var artimationVersionId = config.ArtimationVersionId;
         var publication = await db.ArtifactDefinitionVersions.AsNoTracking().Include(x => x.Definition).SingleOrDefaultAsync(x =>
             x.Id == publicationId && x.ArtifactDefinitionId == artifact.ArtifactDefinitionId &&
             x.ArtimationDefinitionId == artimationDefinitionId && x.ArtimationVersionId == artimationVersionId &&
@@ -193,13 +198,22 @@ public sealed class AssessmentArtimationCollectionResolver(TenantDbContext db)
                 if (mapping![artifactId].Any(node => !publishedObjectives.Any(x => x.AssessmentFrameworkNodeId == node)))
                     throw Denied("Publish this Artifact automation again to include its current Objective mappings.");
             }
-            else
+            else if (requirement.ArtifactDefinitionVersionId == publication.Id &&
+                requirement.ArtimationDefinitionId == artimationDefinitionId &&
+                requirement.ArtimationVersionId == artimationVersionId)
             {
                 var pinnedObjectives = await db.Set<AssessmentArtifactRequirementControlBinding>().AsNoTracking().Where(x =>
                     x.AssessmentId == assessment.Value && x.AssessmentArtifactRequirementId == requirement.Id &&
                     x.ArtifactDefinitionVersionId == publication.Id).Select(x => x.AssessmentFrameworkNodeId).ToArrayAsync(ct);
                 if (pinnedObjectives.Length == 0 || pinnedObjectives.Any(node => !mapping![artifactId].Contains(node)))
                     throw Denied("The Assessment's approved Objective mapping is unavailable.");
+            }
+            else
+            {
+                var publishedObjectives = await new ArtifactApplicabilityTenantService(db)
+                    .GetApplicableAssessmentControlsAsync(assessment.Value, publication.Id, ct);
+                if (mapping![artifactId].Any(node => !publishedObjectives.Any(x => x.AssessmentFrameworkNodeId == node)))
+                    throw Denied("Publish this Artifact automation again to include its current Objective mappings.");
             }
         }
         var origin = await db.Set<ArtifactArtimationOrigin>().AsNoTracking().SingleOrDefaultAsync(x =>
@@ -278,9 +292,9 @@ public sealed partial class ArtimationRunAdmissionService
         if (config is null || config.ConcurrencyToken != command.SelectionConfigurationToken ||
             config.IntegrationConnectionId.HasValue && config.IntegrationConnectionId != command.ConnectionId)
             throw AssessmentArtimationCollectionResolver.Denied("Artifact configuration changed. Reload collection choices.");
-        var existing = assessmentId.HasValue ? await db.AssessmentArtifactRequirements.AsNoTracking().SingleOrDefaultAsync(x =>
+        var existing = assessmentId.HasValue ? await db.AssessmentArtifactRequirements.SingleOrDefaultAsync(x =>
             x.AssessmentId == assessmentId.Value && x.ArtifactDefinitionId == publication.ArtifactDefinitionId, ct) : null;
-        if (existing is null && (config.ArtimationDefinitionId != recipe.ArtimationDefinitionId || config.ArtimationVersionId != recipe.ArtimationVersionId))
+        if (config.ArtimationDefinitionId != recipe.ArtimationDefinitionId || config.ArtimationVersionId != recipe.ArtimationVersionId)
             throw AssessmentArtimationCollectionResolver.Denied("Artifact configuration changed. Reload collection choices.");
         var resolved = await ArtifactExecutionConnectionResolver.ResolveAsync(db, target, config.IntegrationConnectionId, recipe.ServiceType,
             recipe.SupportedCloudEnvironments, recipe.DestinationHosts, ct, exactHosts: false);
@@ -289,47 +303,72 @@ public sealed partial class ArtimationRunAdmissionService
         var origin = await ArtifactArtimationOriginAuthority.RequireAsync(db, target, publication.ArtifactDefinitionId, assessmentId, ct, true);
         if (origin != artifactId) throw AssessmentMismatch();
         var artifact = await db.Artifacts.AsNoTracking().SingleAsync(x => x.Id == artifactId, ct);
-        if (artifact.ArtifactDefinitionId != publication.ArtifactDefinitionId || existing is null && artifact.ArtifactDefinitionVersionId != publication.Id)
+        if (artifact.ArtifactDefinitionId != publication.ArtifactDefinitionId || artifact.ArtifactDefinitionVersionId != publication.Id)
             throw AssessmentMismatch();
         if (!assessmentId.HasValue) return; // Artifact collection does not mutate Assessment relationships.
         var assessment = await db.Assessments.SingleOrDefaultAsync(x => x.Id == assessmentId, ct);
         if (assessment is null || assessment.IsFinalized || assessment.WorkflowState == "Archived") throw AssessmentMismatch();
-        if (existing is not null)
+        if (existing is not null && existing.ArtifactDefinitionVersionId == publication.Id &&
+            existing.ArtimationDefinitionId == recipe.ArtimationDefinitionId &&
+            existing.ArtimationVersionId == recipe.ArtimationVersionId)
         {
-            if (existing.ArtifactDefinitionVersionId != publication.Id || existing.ArtimationDefinitionId != recipe.ArtimationDefinitionId ||
-                existing.ArtimationVersionId != recipe.ArtimationVersionId || existing.ArtifactId.HasValue && existing.ArtifactId != artifactId) throw AssessmentMismatch();
+            if (existing.ArtifactId.HasValue && existing.ArtifactId != artifactId) throw AssessmentMismatch();
             var pinnedObjectives = await db.Set<AssessmentArtifactRequirementControlBinding>().AsNoTracking().Where(x =>
                 x.AssessmentId == assessmentId.Value && x.AssessmentArtifactRequirementId == existing.Id &&
                 x.ArtifactDefinitionVersionId == publication.Id).Select(x => x.AssessmentFrameworkNodeId).Distinct().ToArrayAsync(ct);
             var validPinnedObjectives = await db.AssessmentFrameworkNodes.AsNoTracking().CountAsync(x =>
                 x.AssessmentId == assessmentId.Value && pinnedObjectives.Contains(x.Id), ct);
             if (pinnedObjectives.Length == 0 || validPinnedObjectives != pinnedObjectives.Length) throw AssessmentMismatch();
-            return; // Historical pins are executed exactly and are never repointed to newer Artifact or Recipe publications.
+            return;
         }
         var mappings = await new OrganizationArtifactTenantService(db).ResolveAssessmentArtifactMappingsAsync(target, assessmentId.Value, artifactId, ct);
         if (!mappings.TryGetValue(artifactId, out var nodeIds) || nodeIds.Length == 0) throw AssessmentMismatch();
         var publishedObjectives = await new ArtifactApplicabilityTenantService(db).GetApplicableAssessmentControlsAsync(assessmentId.Value, publication.Id, ct);
         if (nodeIds.Any(node => !publishedObjectives.Any(x => x.AssessmentFrameworkNodeId == node))) throw AssessmentMismatch();
         var nodes = await db.AssessmentFrameworkNodes.AsNoTracking().Where(x => nodeIds.Contains(x.Id) && x.AssessmentId == assessmentId).ToArrayAsync(ct);
-        var requirement = new AssessmentArtifactRequirement { AssessmentId = assessmentId.Value, ArtifactDefinitionId = publication.ArtifactDefinitionId,
-            ArtifactDefinitionVersionId = publication.Id, ArtifactId = artifactId, DefinitionKey = publication.Definition.Key,
-            Name = publication.Name, ArtifactType = publication.ArtifactType, RequirementLevel = publication.RequirementLevel,
-            CollectionMethod = publication.CollectionMethod, CollectionInstructions = publication.CollectionInstructions,
-            ExpectedEvidenceMetadataJson = publication.ExpectedEvidenceMetadataJson, CustomFieldSchemaRegistryId = publication.CustomFieldSchemaRegistryId,
-            CustomFieldSchemaVersionNumber = publication.CustomFieldSchemaVersionNumber, ArtimationDefinitionId = recipe.ArtimationDefinitionId,
-            ArtimationVersionId = recipe.ArtimationVersionId };
-        db.AssessmentArtifactRequirements.Add(requirement);
+        var requirement = existing ?? new AssessmentArtifactRequirement { AssessmentId = assessmentId.Value,
+            ArtifactDefinitionId = publication.ArtifactDefinitionId };
+        var previousPins = existing is null ? null : new
+        {
+            existing.ArtifactDefinitionVersionId,
+            existing.ArtimationDefinitionId,
+            existing.ArtimationVersionId,
+            existing.ConcurrencyToken
+        };
+        requirement.ArtifactDefinitionVersionId = publication.Id;
+        requirement.ArtifactId = artifactId;
+        requirement.DefinitionKey = publication.Definition.Key;
+        requirement.Name = publication.Name;
+        requirement.ArtifactType = publication.ArtifactType;
+        requirement.RequirementLevel = publication.RequirementLevel;
+        requirement.CollectionMethod = publication.CollectionMethod;
+        requirement.CollectionInstructions = publication.CollectionInstructions;
+        requirement.ExpectedEvidenceMetadataJson = publication.ExpectedEvidenceMetadataJson;
+        requirement.CustomFieldSchemaRegistryId = publication.CustomFieldSchemaRegistryId;
+        requirement.CustomFieldSchemaVersionNumber = publication.CustomFieldSchemaVersionNumber;
+        requirement.ArtimationDefinitionId = recipe.ArtimationDefinitionId;
+        requirement.ArtimationVersionId = recipe.ArtimationVersionId;
+        requirement.Status = AssessmentArtifactRequirementStatuses.Pending;
+        requirement.SatisfiedAtUtc = null;
+        requirement.UpdatedAtUtc = existing is null ? null : DateTime.UtcNow;
+        requirement.ConcurrencyToken = Guid.NewGuid();
+        if (existing is null)
+        {
+            requirement.MaterializedAtUtc = DateTime.UtcNow;
+            db.AssessmentArtifactRequirements.Add(requirement);
+        }
         foreach (var node in nodes) db.Set<AssessmentArtifactRequirementControlBinding>().Add(new() { AssessmentId = assessmentId.Value,
             AssessmentArtifactRequirementId = requirement.Id, AssessmentFrameworkNodeId = node.Id, ArtifactDefinitionVersionId = publication.Id,
             FrameworkVersionIdSnapshot = node.FrameworkVersionId, LogicalNodeIdSnapshot = node.LogicalNodeId, NodeKeySnapshot = node.NodeKey,
             CodeSnapshot = node.Code, TitleSnapshot = node.Title });
         assessment.VersionNumber++; assessment.ConcurrencyToken = Guid.NewGuid(); assessment.UpdatedAtUtc = DateTime.UtcNow;
         db.AssessmentRevisions.Add(new() { AssessmentId = assessmentId.Value, VersionNumber = assessment.VersionNumber,
-            EventType = "ArtifactCollectionRequirementMaterialized", ChangedByUserId = actor.UserId!.Value,
+            EventType = existing is null ? "ArtifactCollectionRequirementMaterialized" : "ArtifactCollectionRequirementAdvanced",
+            ChangedByUserId = actor.UserId!.Value,
             ActorOrganizationId = actor.ActorOrganizationId, TargetOrganizationId = target, AccessPath = actor.AccessPath,
             Designation = actor.Designation, AccessGrantId = actor.AccessGrantId, SnapshotJson = JsonSerializer.Serialize(new {
                 artifactId, requirement.Id, requirement.ArtifactDefinitionId, requirement.ArtifactDefinitionVersionId,
-                requirement.ArtimationDefinitionId, requirement.ArtimationVersionId, objectiveIds = nodeIds }) });
+                requirement.ArtimationDefinitionId, requirement.ArtimationVersionId, objectiveIds = nodeIds, previousPins }) });
         // Canonical binding reads persisted requirements. This remains inside the admission's owned transaction;
         // every subsequent binding/runtime failure rolls the entire requirement and job operation back.
         await db.SaveChangesAsync(ct);

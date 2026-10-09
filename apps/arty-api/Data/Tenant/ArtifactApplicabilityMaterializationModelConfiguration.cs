@@ -34,7 +34,8 @@ public static class
                         x => new
                         {
                             x.AssessmentArtifactRequirementId,
-                            x.AssessmentFrameworkNodeId
+                            x.AssessmentFrameworkNodeId,
+                            x.ArtifactDefinitionVersionId
                         })
                     .IsUnique();
 

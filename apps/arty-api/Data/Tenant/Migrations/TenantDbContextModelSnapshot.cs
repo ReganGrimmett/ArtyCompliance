@@ -12576,11 +12576,11 @@ namespace Arty.Api.Data.Tenant.Migrations
 
                     b.HasIndex("AssessmentFrameworkNodeId");
 
-                    b.HasIndex("AssessmentArtifactRequirementId", "AssessmentFrameworkNodeId")
-                        .IsUnique()
+                    b.HasIndex("AssessmentId", "LogicalNodeIdSnapshot")
                         .HasDatabaseName("IX_assessment_artifact_requirement_control_bindings_Assessmen~1");
 
-                    b.HasIndex("AssessmentId", "LogicalNodeIdSnapshot")
+                    b.HasIndex("AssessmentArtifactRequirementId", "AssessmentFrameworkNodeId", "ArtifactDefinitionVersionId")
+                        .IsUnique()
                         .HasDatabaseName("IX_assessment_artifact_requirement_control_bindings_Assessmen~2");
 
                     b.ToTable("assessment_artifact_requirement_control_bindings", (string)null);

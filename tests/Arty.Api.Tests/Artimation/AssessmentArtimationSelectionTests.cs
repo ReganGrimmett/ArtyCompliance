@@ -84,20 +84,29 @@ public sealed class AssessmentArtimationSelectionTests
         Assert.Empty(await f.Db.AssessmentArtifactRequirements.ToArrayAsync());Assert.Empty(await f.Db.ArtimationJobs.ToArrayAsync());
     }
     [Fact]
-    public async Task Existing_requirement_executes_its_exact_pinned_publication_after_the_Artifact_publishes_a_new_version()
+    public async Task Existing_open_requirement_advances_to_the_Artifacts_current_publication_with_an_audited_revision()
     {
         await using var f = await ArtimationManualAdmissionFixture.CreateAsync(); var s = await Seed(f);
         var first = await f.Service.AdmitAssessmentArtifactAsync(f.Db, f.Target, s.Assessment.Id, s.Artifact.Id, "pinned-publication-first", f.Current);
         var requirement = await f.Db.AssessmentArtifactRequirements.AsNoTracking().SingleAsync();
         var originalArtifactVersionId = requirement.ArtifactDefinitionVersionId;
         var originalRecipeVersionId = requirement.ArtimationVersionId;
-
-        var artifact = await f.Db.Artifacts.SingleAsync(x => x.Id == s.Artifact.Id);
-        artifact.ArtifactDefinitionVersionId = Guid.NewGuid();
-        var config = await f.Db.OrganizationArtifactConfigurations.SingleAsync(x => x.ArtifactId == s.Artifact.Id);
-        config.ArtimationVersionId = Guid.NewGuid();
-        config.ConcurrencyToken = Guid.NewGuid();
+        var satisfiedRequirement = await f.Db.AssessmentArtifactRequirements.SingleAsync();
+        satisfiedRequirement.Status = AssessmentArtifactRequirementStatuses.Satisfied;
+        satisfiedRequirement.SatisfiedAtUtc = DateTime.UtcNow;
         await f.Db.SaveChangesAsync();
+
+        var recipes = new ArtimationRecipeTenantService(f.RecipeDb);
+        var recipeRoot = await f.RecipeDb.ArtimationDefinitions.SingleAsync(x => x.Id == requirement.ArtimationDefinitionId);
+        var changedDraft = f.RecipeDraft with { Description = "Updated governed identity collection" };
+        var savedRecipe = await recipes.SaveDraftAsync(new(recipeRoot.Id, recipeRoot.ConcurrencyToken, changedDraft, f.RecipeActor));
+        var publishedRecipe = await recipes.PublishAsync(new(recipeRoot.Id, savedRecipe.ConcurrencyToken, f.RecipeActor));
+        var publisher = f.Current with { Permissions = new HashSet<string>(f.Current.Permissions.Concat(new[] { P.Automation.Edit,
+            P.Automation.Publish, ArtyPermissions.Artifact.Upload, ArtifactDefinitionPermissions.Manage, ArtifactDefinitionPermissions.Publish })) };
+        var artifact = await f.Db.Artifacts.SingleAsync(x => x.Id == s.Artifact.Id);
+        var config = await f.Db.OrganizationArtifactConfigurations.SingleAsync(x => x.ArtifactId == s.Artifact.Id);
+        var publication = await new ArtifactAutomationExperienceTenantService(f.Db).PublishBindingAsync(f.Target, artifact.Id,
+            artifact.ConcurrencyToken, config.ConcurrencyToken, publishedRecipe.ArtimationVersionId, publisher);
         f.Db.ChangeTracker.Clear();
 
         var choices = await new AssessmentArtimationCollectionResolver(f.Db).ReadAsync(f.Target, s.Assessment.Id, f.Current);
@@ -107,22 +116,27 @@ public sealed class AssessmentArtimationSelectionTests
         Assert.NotEqual(first.Job.Id, second.Job.Id);
         var admissions = await f.Db.ArtimationRunAdmissions.AsNoTracking().OrderBy(x => x.CreatedAtUtc).ToArrayAsync();
         Assert.Equal(2, admissions.Length);
-        Assert.All(admissions, admission => Assert.Equal(originalArtifactVersionId, admission.ArtifactDefinitionVersionId));
-        Assert.All(admissions, admission => Assert.Equal(originalRecipeVersionId, admission.ArtimationVersionId));
-        var unchanged = await f.Db.AssessmentArtifactRequirements.AsNoTracking().SingleAsync();
-        Assert.Equal(originalArtifactVersionId, unchanged.ArtifactDefinitionVersionId);
-        Assert.Equal(originalRecipeVersionId, unchanged.ArtimationVersionId);
+        Assert.Equal(originalArtifactVersionId, admissions[0].ArtifactDefinitionVersionId);
+        Assert.Equal(originalRecipeVersionId, admissions[0].ArtimationVersionId);
+        Assert.Equal(publication.ArtifactDefinitionVersionId, admissions[1].ArtifactDefinitionVersionId);
+        Assert.Equal(publishedRecipe.ArtimationVersionId, admissions[1].ArtimationVersionId);
+        var advanced = await f.Db.AssessmentArtifactRequirements.AsNoTracking().SingleAsync();
+        Assert.Equal(publication.ArtifactDefinitionVersionId, advanced.ArtifactDefinitionVersionId);
+        Assert.Equal(publishedRecipe.ArtimationVersionId, advanced.ArtimationVersionId);
+        Assert.Equal(AssessmentArtifactRequirementStatuses.Pending, advanced.Status);
+        Assert.Null(advanced.SatisfiedAtUtc);
+        Assert.Single(await f.Db.AssessmentRevisions.Where(x => x.EventType == "ArtifactCollectionRequirementAdvanced").ToArrayAsync());
+        Assert.Equal(2, await f.Db.Set<AssessmentArtifactRequirementControlBinding>().CountAsync());
     }
     [Fact]
-    public async Task Existing_historical_requirement_cannot_be_repointed()
+    public async Task Requirement_version_cannot_change_without_an_audited_advance_revision()
     {
         await using var f = await ArtimationManualAdmissionFixture.CreateAsync(); var s=await Seed(f);
-        f.Db.AssessmentArtifactRequirements.Add(new(){AssessmentId=s.Assessment.Id,ArtifactDefinitionId=s.Artifact.ArtifactDefinitionId!.Value,
-            ArtifactDefinitionVersionId=Guid.NewGuid(),ArtimationDefinitionId=s.Config.ArtimationDefinitionId!.Value,ArtimationVersionId=Guid.NewGuid()});
-        await f.Db.SaveChangesAsync();f.Db.ChangeTracker.Clear();var before=await f.Db.AssessmentArtifactRequirements.AsNoTracking().SingleAsync();
-        await Assert.ThrowsAsync<ArtimationRunAdmissionException>(()=>f.Service.AdmitAssessmentArtifactAsync(f.Db,f.Target,s.Assessment.Id,s.Artifact.Id,"historical",f.Current));
-        Assert.Equal(before.ArtifactDefinitionVersionId,(await f.Db.AssessmentArtifactRequirements.SingleAsync()).ArtifactDefinitionVersionId);
-        Assert.Empty(await f.Db.ArtimationJobs.ToArrayAsync());
+        await f.Service.AdmitAssessmentArtifactAsync(f.Db,f.Target,s.Assessment.Id,s.Artifact.Id,"historical",f.Current);
+        f.Db.ChangeTracker.Clear();
+        var requirement=await f.Db.AssessmentArtifactRequirements.SingleAsync();
+        requirement.ArtifactDefinitionVersionId=Guid.NewGuid();
+        await Assert.ThrowsAsync<InvalidOperationException>(()=>f.Db.SaveChangesAsync());
     }
     [Fact]
     public async Task Governed_default_selection_is_audited_and_stale_foreign_connections_are_denied()

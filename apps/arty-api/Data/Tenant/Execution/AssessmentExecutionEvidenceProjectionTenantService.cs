@@ -36,7 +36,8 @@ public sealed partial class AssessmentExecutionTenantService
                 .Select(requirement => new
                 {
                     requirement.Id,
-                    requirement.ArtifactId
+                    requirement.ArtifactId,
+                    requirement.ArtifactDefinitionVersionId
                 })
                 .ToArrayAsync(cancellationToken);
 
@@ -48,12 +49,15 @@ public sealed partial class AssessmentExecutionTenantService
         var requirementIds = requirements.Select(requirement => requirement.Id).ToArray();
         var assessmentNodeIds = assessmentNodes.Select(node => node.Id).ToHashSet();
         var bindings =
-            (await db.Set<AssessmentArtifactRequirementControlBinding>()
-                .AsNoTracking()
-                .Where(binding =>
-                    binding.AssessmentId == assessmentId &&
-                    requirementIds.Contains(binding.AssessmentArtifactRequirementId))
-                .Select(binding => new AssessmentNodeRequirementBinding(
+            (await (
+                from binding in db.Set<AssessmentArtifactRequirementControlBinding>().AsNoTracking()
+                join requirement in db.Set<AssessmentArtifactRequirement>().AsNoTracking()
+                    on binding.AssessmentArtifactRequirementId equals requirement.Id
+                where binding.AssessmentId == assessmentId &&
+                    requirement.AssessmentId == assessmentId &&
+                    requirementIds.Contains(binding.AssessmentArtifactRequirementId) &&
+                    binding.ArtifactDefinitionVersionId == requirement.ArtifactDefinitionVersionId
+                select new AssessmentNodeRequirementBinding(
                     binding.AssessmentFrameworkNodeId,
                     binding.AssessmentArtifactRequirementId))
                 .ToArrayAsync(cancellationToken))

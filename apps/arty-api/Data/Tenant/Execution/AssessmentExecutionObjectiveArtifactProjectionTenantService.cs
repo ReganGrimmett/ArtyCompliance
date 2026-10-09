@@ -59,7 +59,8 @@ public sealed partial class AssessmentExecutionTenantService
                     on binding.AssessmentArtifactRequirementId equals requirement.Id
                 where binding.AssessmentId == assessmentId &&
                     binding.AssessmentFrameworkNodeId == assessmentNodeId &&
-                    requirement.AssessmentId == assessmentId
+                    requirement.AssessmentId == assessmentId &&
+                    binding.ArtifactDefinitionVersionId == requirement.ArtifactDefinitionVersionId
                 select new ObjectiveArtifactRequirementRow(
                     binding.Id,
                     requirement.Id,

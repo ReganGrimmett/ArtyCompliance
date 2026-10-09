@@ -213,17 +213,23 @@ private void RejectPublishedArtifactDefinitionIdentityMutation()
                         x.State ==
                             EntityState.Modified))
         {
-            if (entry.Property(x => x.AssessmentId)
-                    .IsModified ||
-                entry.Property(
-                        x => x.ArtifactDefinitionId)
-                    .IsModified ||
-                entry.Property(
-                        x => x.ArtifactDefinitionVersionId)
-                    .IsModified)
+            if (entry.Property(x => x.AssessmentId).IsModified ||
+                entry.Property(x => x.ArtifactDefinitionId).IsModified)
             {
                 throw new InvalidOperationException(
-                    "Assessment Artifact Requirements cannot be moved to another assessment or definition version.");
+                    "Assessment Artifact Requirements cannot be moved to another Assessment or Artifact Definition.");
+            }
+
+            var versionChanged = entry.Property(x => x.ArtifactDefinitionVersionId).IsModified ||
+                entry.Property(x => x.ArtimationDefinitionId).IsModified ||
+                entry.Property(x => x.ArtimationVersionId).IsModified;
+            if (versionChanged && !ChangeTracker.Entries<AssessmentRevision>().Any(revision =>
+                    revision.State == EntityState.Added &&
+                    revision.Entity.AssessmentId == entry.Entity.AssessmentId &&
+                    string.Equals(revision.Entity.EventType, "ArtifactCollectionRequirementAdvanced", StringComparison.Ordinal)))
+            {
+                throw new InvalidOperationException(
+                    "Assessment Artifact Requirement version changes require an audited collection-requirement revision.");
             }
         }
     }
