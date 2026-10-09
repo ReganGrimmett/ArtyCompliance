@@ -58,8 +58,13 @@ public sealed class ArtimationRecipeTestLeaseLifecycle(IArtimationRunnerTranspor
                     while(true) {
                         await Task.Delay(TimeSpan.FromSeconds(host.HeartbeatIntervalSeconds),supervisorStop.Token);await controls.WaitAsync(supervisorStop.Token);
                         try {
-                            registration=await registry.RegistryHeartbeatAsync(registration,supervisorStop.Token);host.RequireRegistration(registration);
-                            var renewed=await transport.HeartbeatTestAsync(current,supervisorStop.Token);ArtimationRecipeTestLeaseRules.Require(renewed,host,DateTime.UtcNow);
+                            try { registration=await registry.RegistryHeartbeatAsync(registration,supervisorStop.Token); }
+                            catch(ArtimationRunnerHostException error) when(error.IsTransient)
+                            { registration=await RetryExact(token=>registry.SelfAsync(token),supervisorStop.Token); }
+                            host.RequireRegistration(registration);
+                            var renewable=current;
+                            var renewed=await RetryExact(token=>transport.HeartbeatTestAsync(renewable,token),supervisorStop.Token);
+                            ArtimationRecipeTestLeaseRules.Require(renewed,host,DateTime.UtcNow);
                             if(ArtimationRecipeTestLeaseRules.Fingerprint(renewed)!=fingerprint)throw Error();current=renewed;authority.CancelAfter(renewed.LeaseExpiresAtUtc-DateTime.UtcNow);
                             if(renewed.CancellationRequested){Volatile.Write(ref cancellation,true);native.Cancel();}
                         } finally {controls.Release();}

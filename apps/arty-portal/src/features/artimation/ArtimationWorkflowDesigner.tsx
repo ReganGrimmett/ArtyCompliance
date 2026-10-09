@@ -182,8 +182,8 @@ function ActionInputField({ input, value, disabled, onChange, onValidityChange }
 }
 
 function isReadinessAction(actionType: string) {
-  return actionType === 'browser.conditional-access.open-setting' || actionType === 'browser.wait' ||
-    actionType === 'browser.find' || actionType === 'browser.assert-text' || actionType === 'browser.assert-checked'
+  return actionType === 'browser.wait' || actionType === 'browser.find' ||
+    actionType === 'browser.assert-text' || actionType === 'browser.assert-checked'
 }
 
 function controlLabel(type: string) {

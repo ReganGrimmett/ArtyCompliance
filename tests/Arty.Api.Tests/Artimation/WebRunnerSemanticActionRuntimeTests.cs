@@ -156,31 +156,94 @@ public sealed class WebRunnerSemanticActionRuntimeTests
     }
 
     [Fact]
-    public async Task Guided_Conditional_Access_waits_for_the_requested_panel_controls_to_finish_rendering()
+    public async Task Guided_Conditional_Access_hands_panel_readiness_to_the_reusable_wait_step()
     {
         await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(
-            panelDelayMs: 750,
+            panelDelayMs: 3000,
             fluentPanelControls: true);
         await using var session = new PlaywrightWorkflowSession(fixture.Page);
+        var authority = Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Grant" });
+        using var navigationDeadline = new CancellationTokenSource(TimeSpan.FromMilliseconds(2500));
 
-        var result = await session.ExecuteAsync(Request("browser.conditional-access.open-setting", 2,
-            new { policyName = "Require MFA", section = "Grant" }));
+        var navigation = await session.ExecuteAsync(authority, navigationDeadline.Token);
 
-        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.True(navigation.Succeeded, navigation.FailureMessage);
+        Assert.Equal(string.Empty, await fixture.Page.Locator("#panel-ready").InnerTextAsync());
+
+        var wait = await session.ExecuteAsync(authority with
+        {
+            InvocationId = Guid.NewGuid(),
+            InvocationConcurrencyToken = Guid.NewGuid(),
+            ActionType = "browser.wait",
+            ActionVersion = 3,
+            InputsJson = JsonSerializer.Serialize(new
+            {
+                target = "Require multifactor authentication",
+                condition = "Visible text or control appears"
+            })
+        });
+
+        Assert.True(wait.Succeeded, wait.FailureMessage);
         Assert.Equal("ready", await fixture.Page.Locator("#panel-ready").InnerTextAsync());
         Assert.True(await fixture.Page.GetByRole(AriaRole.Dialog, new() { Name = "Grant controls" }).IsVisibleAsync());
     }
 
     [Fact]
-    public async Task Guided_Conditional_Access_uses_the_action_deadline_instead_of_an_internal_panel_timeout()
+    public async Task Guided_Conditional_Access_hands_started_navigation_to_the_reusable_wait_step()
+    {
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(
+            grantNavigationDelayMs: 3000);
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+        var authority = Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Grant" });
+        using var navigationDeadline = new CancellationTokenSource(TimeSpan.FromMilliseconds(2000));
+
+        var navigation = await session.ExecuteAsync(authority, navigationDeadline.Token);
+
+        Assert.True(navigation.Succeeded, navigation.FailureMessage);
+
+        var wait = await session.ExecuteAsync(authority with
+        {
+            InvocationId = Guid.NewGuid(),
+            InvocationConcurrencyToken = Guid.NewGuid(),
+            ActionType = "browser.wait",
+            ActionVersion = 3,
+            InputsJson = JsonSerializer.Serialize(new
+            {
+                target = "Require multifactor authentication",
+                condition = "Visible text or control appears"
+            })
+        });
+
+        Assert.True(wait.Succeeded, wait.FailureMessage);
+        Assert.True(await fixture.Page.GetByText("Require multifactor authentication", new() { Exact = true }).IsVisibleAsync());
+    }
+
+    [Fact]
+    public async Task Reusable_wait_uses_the_builder_action_deadline_for_a_delayed_Conditional_Access_panel()
     {
         await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(panelDelayMs: 5500);
         await using var session = new PlaywrightWorkflowSession(fixture.Page);
+        var authority = Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Grant" });
 
-        var result = await session.ExecuteAsync(Request("browser.conditional-access.open-setting", 2,
-            new { policyName = "Require MFA", section = "Grant" }));
+        var navigation = await session.ExecuteAsync(authority);
+        var wait = await session.ExecuteAsync(authority with
+        {
+            InvocationId = Guid.NewGuid(),
+            InvocationConcurrencyToken = Guid.NewGuid(),
+            ActionType = "browser.wait",
+            ActionVersion = 3,
+            InputsJson = JsonSerializer.Serialize(new
+            {
+                target = "Grant control",
+                condition = "Visible text or control appears"
+            })
+        });
 
-        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.True(navigation.Succeeded, navigation.FailureMessage);
+        Assert.True(wait.Succeeded, wait.FailureMessage);
         Assert.Equal("ready", await fixture.Page.Locator("#panel-ready").InnerTextAsync());
     }
 
@@ -551,7 +614,8 @@ public sealed class WebRunnerSemanticActionRuntimeTests
             bool startFromPortalHome = false,
             int settingsDelayMs = 0,
             int panelDelayMs = 0,
-            bool fluentPanelControls = false)
+            bool fluentPanelControls = false,
+            int grantNavigationDelayMs = 0)
         {
             var playwright = await Playwright.CreateAsync();
             var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
@@ -587,7 +651,9 @@ public sealed class WebRunnerSemanticActionRuntimeTests
             var editorIdentity = openMode == "portal-blade"
                 ? "<label for='policy-name'>Name</label><input id='policy-name' value='Require MFA'>"
                 : "<h1>Require MFA</h1>";
-            var grantControl = openMode == "portal-blade"
+            var grantControl = grantNavigationDelayMs > 0
+                ? "<label id='ca-grant'>Grant *</label><a role='button' aria-labelledby='ca-grant' href='https://portal.example.com/grant-panel'>1 control selected</a>"
+                : openMode == "portal-blade"
                 ? "<div class='fxc-pricing-control msportalfx-form-formelement'><label>Grant * required</label><span role='button' tabindex='0' onclick=\"showPanel('Grant')\">1 control selected</span></div>"
                 : "<label id='ca-grant'>Grant *</label><span role='button' tabindex='0' aria-labelledby='ca-grant' onclick=\"showPanel('Grant')\">Current grant</span>";
             var hidePolicyList = openMode == "portal-blade"
@@ -647,6 +713,19 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                 .Replace("__FLUENT_PANEL__", fluentPanelControls ? "true" : "false", StringComparison.Ordinal)
                 .Replace("__HIDE_POLICY_LIST__", hidePolicyList, StringComparison.Ordinal)
                 .Replace("__POLICY_OPEN__", policyOpen, StringComparison.Ordinal);
+            if (grantNavigationDelayMs > 0)
+            {
+                await page.RouteAsync("https://portal.example.com/grant-panel", async route =>
+                {
+                    await Task.Delay(grantNavigationDelayMs);
+                    await route.FulfillAsync(new()
+                    {
+                        Status = 200,
+                        ContentType = "text/html",
+                        Body = "<!doctype html><html><body><main><h1>Grant controls</h1><span>Require multifactor authentication</span></main></body></html>"
+                    });
+                });
+            }
             if (startFromPortalHome)
             {
                 await page.RouteAsync("https://portal.example.com/**", async route =>

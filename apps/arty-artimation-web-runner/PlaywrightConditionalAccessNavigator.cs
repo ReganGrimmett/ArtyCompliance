@@ -44,15 +44,15 @@ internal static class PlaywrightConditionalAccessNavigator
         var panel = intent.Section;
         if (intent.Section == "Conditions" && intent.Condition == "Locations")
         {
-            if (await TryOpenSettingAsync(page, allowedHosts, "Conditions", Sections, cancellationToken) &&
-                await TryOpenSettingAsync(page, allowedHosts, "Locations", Conditions, cancellationToken))
+            if (await TryOpenSettingAsync(page, allowedHosts, "Conditions", Sections, cancellationToken, waitForPanelReady: true) &&
+                await TryOpenSettingAsync(page, allowedHosts, "Locations", Conditions, cancellationToken, waitForPanelReady: intent.View is not null))
             {
                 panel = "Locations";
                 resolvedPath.Add("Locations");
             }
             else
             {
-                if (!await TryOpenSettingAsync(page, allowedHosts, "Network", Sections, cancellationToken))
+                if (!await TryOpenSettingAsync(page, allowedHosts, "Network", Sections, cancellationToken, waitForPanelReady: intent.View is not null))
                     throw new PlaywrightSemanticTargetException(
                         "The requested Locations view is unavailable in this Microsoft portal version.");
                 panel = "Network";
@@ -62,10 +62,12 @@ internal static class PlaywrightConditionalAccessNavigator
         }
         else
         {
-            await OpenSettingAsync(page, allowedHosts, intent.Section, Sections, cancellationToken);
+            await OpenSettingAsync(page, allowedHosts, intent.Section, Sections, cancellationToken,
+                waitForPanelReady: intent.Condition is not null || intent.View is not null);
             if (intent.Condition is not null)
             {
-                await OpenSettingAsync(page, allowedHosts, intent.Condition, Conditions, cancellationToken);
+                await OpenSettingAsync(page, allowedHosts, intent.Condition, Conditions, cancellationToken,
+                    waitForPanelReady: intent.View is not null);
                 panel = intent.Condition;
                 resolvedPath.Add(intent.Condition);
             }
@@ -78,10 +80,10 @@ internal static class PlaywrightConditionalAccessNavigator
             await tab.ClickAsync().WaitAsync(cancellationToken);
             await tab.WaitForAsync(new() { State = WaitForSelectorState.Visible }).WaitAsync(cancellationToken);
             resolvedPath.Add(intent.View);
+            await page.EvaluateAsync("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                .WaitAsync(cancellationToken);
         }
 
-        await page.EvaluateAsync("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
-            .WaitAsync(cancellationToken);
         return string.Join(" > ", resolvedPath);
     }
 
@@ -292,16 +294,48 @@ internal static class PlaywrightConditionalAccessNavigator
         IReadOnlySet<string> allowedHosts,
         string setting,
         IReadOnlySet<string> allowed,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool waitForPanelReady)
     {
+        if (!waitForPanelReady)
+        {
+            var finalControl = await PlaywrightSemanticLocator.ResolveConditionalAccessSettingAsync(
+                page, allowedHosts, setting, cancellationToken, allowed);
+
+            // The final semantic click selects the user-requested control and then yields to the
+            // reusable Builder Wait For action, which owns readiness and its configured deadline.
+            // Microsoft portal blades can keep a locator click's navigation signal open while the
+            // selected panel is already visible. Dispatch the admitted visible target through the
+            // page pointer so the following reusable Builder Wait For action owns readiness and time.
+            await ClickAndYieldAsync(page, finalControl, cancellationToken);
+            return;
+        }
+
         var framesBeforeClick = page.Frames.ToHashSet();
         var controlsBeforeClick = await CaptureVisiblePanelControlSignaturesAsync(
             page, allowedHosts, cancellationToken);
         var control = await PlaywrightSemanticLocator.ResolveConditionalAccessSettingAsync(
             page, allowedHosts, setting, cancellationToken, allowed);
-        await control.ClickAsync().WaitAsync(cancellationToken);
+        await ClickAndYieldAsync(page, control, cancellationToken);
         await WaitForPanelReadyAsync(
             page, allowedHosts, setting, framesBeforeClick, controlsBeforeClick, cancellationToken);
+    }
+
+    private static async Task ClickAndYieldAsync(
+        IPage page,
+        ILocator control,
+        CancellationToken cancellationToken)
+    {
+        await control.ScrollIntoViewIfNeededAsync().WaitAsync(cancellationToken);
+        var bounds = await control.BoundingBoxAsync().WaitAsync(cancellationToken);
+        if (bounds is null || bounds.Width <= 0 || bounds.Height <= 0)
+            throw new PlaywrightSemanticTargetException(
+                "The requested Conditional Access setting is not currently available to select.");
+
+        await page.Mouse.ClickAsync(
+                bounds.X + bounds.Width / 2,
+                bounds.Y + bounds.Height / 2)
+            .WaitAsync(cancellationToken);
     }
 
     private static async Task WaitForPanelReadyAsync(
@@ -433,13 +467,14 @@ internal static class PlaywrightConditionalAccessNavigator
         string setting,
         IReadOnlySet<string> allowed,
         CancellationToken cancellationToken,
+        bool waitForPanelReady,
         int seconds = 2)
     {
         using var probe = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         probe.CancelAfter(TimeSpan.FromSeconds(seconds));
         try
         {
-            await OpenSettingAsync(page, allowedHosts, setting, allowed, probe.Token);
+            await OpenSettingAsync(page, allowedHosts, setting, allowed, probe.Token, waitForPanelReady);
             return true;
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { return false; }
