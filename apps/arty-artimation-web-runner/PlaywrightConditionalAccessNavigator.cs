@@ -16,8 +16,9 @@ internal static class PlaywrightConditionalAccessNavigator
         ArtimationConditionalAccessNavigationIntent intent,
         CancellationToken cancellationToken)
     {
-        var editorOpen = await IsEditorOpenAsync(page, allowedHosts, intent.PolicyName, cancellationToken);
-        if (!editorOpen)
+        var policyOpen = await IsPolicyIdentityVisibleAsync(
+            page, allowedHosts, intent.PolicyName, cancellationToken);
+        if (!policyOpen)
         {
             var policy = await TryResolvePolicyAsync(page, allowedHosts, intent.PolicyName, cancellationToken);
             if (policy is null)
@@ -102,7 +103,10 @@ internal static class PlaywrightConditionalAccessNavigator
             await conditionalAccess.ClickAsync().WaitAsync(cancellationToken);
 
         var policies = await WaitForVisibleAsync(
-            page, allowedHosts, "Policies", cancellationToken, [AriaRole.Link, AriaRole.Button, AriaRole.Tab, AriaRole.Treeitem]);
+            page, allowedHosts, "Policies", cancellationToken,
+            [AriaRole.Link, AriaRole.Button, AriaRole.Tab, AriaRole.Treeitem],
+            TimeSpan.FromSeconds(10),
+            "ARTY could not open the Conditional Access policy inventory in the current Microsoft portal.");
         await policies.ClickAsync().WaitAsync(cancellationToken);
     }
 
@@ -172,21 +176,68 @@ internal static class PlaywrightConditionalAccessNavigator
         string policyName,
         CancellationToken cancellationToken)
     {
-        _ = await WaitForVisibleAsync(page, allowedHosts, policyName, cancellationToken,
-            [AriaRole.Heading, AriaRole.Dialog, AriaRole.Form]);
+        using var probe = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        probe.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            while (true)
+            {
+                probe.Token.ThrowIfCancellationRequested();
+                if (await IsPolicyIdentityVisibleAsync(page, allowedHosts, policyName, probe.Token)) return;
+                await Task.Delay(150, probe.Token);
+            }
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new PlaywrightSemanticTargetException(
+                $"ARTY opened the Conditional Access policy but could not confirm the exact policy '{Safe(policyName)}'.");
+        }
     }
 
-    private static async Task<bool> IsEditorOpenAsync(
+    private static async Task<bool> IsPolicyIdentityVisibleAsync(
         IPage page,
         IReadOnlySet<string> allowedHosts,
         string policyName,
         CancellationToken cancellationToken)
     {
-        if (await TryResolveVisibleAsync(page, allowedHosts, policyName, cancellationToken,
-                [AriaRole.Heading, AriaRole.Dialog, AriaRole.Form]) is null)
-            return false;
-        foreach (var section in ArtimationConditionalAccessNavigationRules.Sections)
-            if (await IsSectionAvailableAsync(page, allowedHosts, section, cancellationToken)) return true;
+        foreach (var frame in page.Frames.ToArray())
+        {
+            if (!await PlaywrightSemanticLocator.IsAdmittedAsync(frame, allowedHosts, cancellationToken)) continue;
+
+            var nameFields = frame.GetByRole(AriaRole.Textbox, new() { Name = "Name", Exact = true });
+            var nameFieldCount = await nameFields.CountAsync().WaitAsync(cancellationToken);
+            for (var index = 0; index < Math.Min(nameFieldCount, 20); index++)
+            {
+                var field = nameFields.Nth(index);
+                if (!await field.IsVisibleAsync().WaitAsync(cancellationToken)) continue;
+                if (string.Equals(
+                        await field.InputValueAsync().WaitAsync(cancellationToken),
+                        policyName,
+                        StringComparison.Ordinal))
+                    return true;
+            }
+
+            var headings = frame.GetByRole(AriaRole.Heading, new() { Name = policyName, Exact = true });
+            var headingCount = await headings.CountAsync().WaitAsync(cancellationToken);
+            for (var index = 0; index < Math.Min(headingCount, 20); index++)
+                if (await headings.Nth(index).IsVisibleAsync().WaitAsync(cancellationToken)) return true;
+
+            // The current Entra blade renders the selected policy title as a plain
+            // non-interactive element while leaving the policy-list button visible
+            // in a separate floated frame. Accept only the non-interactive title so
+            // the list row cannot be mistaken for an opened policy.
+            var exactText = frame.GetByText(policyName, new() { Exact = true });
+            var exactTextCount = await exactText.CountAsync().WaitAsync(cancellationToken);
+            for (var index = 0; index < Math.Min(exactTextCount, 50); index++)
+            {
+                var candidate = exactText.Nth(index);
+                if (!await candidate.IsVisibleAsync().WaitAsync(cancellationToken)) continue;
+                var interactive = await candidate.EvaluateAsync<bool>(
+                    "element => { const role=(element.getAttribute('role')||'').toLowerCase(); const tag=element.tagName.toLowerCase(); return role==='button'||role==='link'||role==='row'||tag==='button'||tag==='a'; }")
+                    .WaitAsync(cancellationToken);
+                if (!interactive) return true;
+            }
+        }
         return false;
     }
 
@@ -195,16 +246,31 @@ internal static class PlaywrightConditionalAccessNavigator
         IReadOnlySet<string> allowedHosts,
         CancellationToken cancellationToken)
     {
-        foreach (var name in new[] { "View or edit", "Edit Microsoft-managed policy", "Edit" })
+        using var probe = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        probe.CancelAfter(TimeSpan.FromSeconds(10));
+        try
         {
-            var action = await TryResolveVisibleAsync(page, allowedHosts, name, cancellationToken,
-                [AriaRole.Button, AriaRole.Link]);
-            if (action is null) continue;
-            await action.ClickAsync().WaitAsync(cancellationToken);
-            return;
+            while (true)
+            {
+                probe.Token.ThrowIfCancellationRequested();
+                foreach (var name in new[] { "View or Edit", "View or edit", "Edit Microsoft-managed policy", "Edit" })
+                {
+                    var action = await TryResolveVisibleAsync(page, allowedHosts, name, probe.Token,
+                        [AriaRole.Button, AriaRole.Link]);
+                    if (action is null && name.StartsWith("View or ", StringComparison.Ordinal))
+                        action = await TryResolveExactVisibleTextAsync(page, allowedHosts, name, probe.Token);
+                    if (action is null) continue;
+                    await action.ClickAsync().WaitAsync(probe.Token);
+                    return;
+                }
+                await Task.Delay(150, probe.Token);
+            }
         }
-        throw new PlaywrightSemanticTargetException(
-            "ARTY opened the policy but could not find its read-only configuration view.");
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new PlaywrightSemanticTargetException(
+                "ARTY opened the policy but could not find its read-only configuration view.");
+        }
     }
 
     private static async Task<bool> IsSectionAvailableAsync(
@@ -260,15 +326,51 @@ internal static class PlaywrightConditionalAccessNavigator
         IReadOnlySet<string> allowedHosts,
         string name,
         CancellationToken cancellationToken,
-        IReadOnlyList<AriaRole> roles)
+        IReadOnlyList<AriaRole> roles,
+        TimeSpan timeout,
+        string failureMessage)
     {
-        while (true)
+        using var probe = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        probe.CancelAfter(timeout);
+        try
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            var resolved = await TryResolveVisibleAsync(page, allowedHosts, name, cancellationToken, roles);
-            if (resolved is not null) return resolved;
-            await Task.Delay(150, cancellationToken);
+            while (true)
+            {
+                probe.Token.ThrowIfCancellationRequested();
+                var resolved = await TryResolveVisibleAsync(page, allowedHosts, name, probe.Token, roles);
+                if (resolved is not null) return resolved;
+                await Task.Delay(150, probe.Token);
+            }
         }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new PlaywrightSemanticTargetException(failureMessage);
+        }
+    }
+
+    private static async Task<ILocator?> TryResolveExactVisibleTextAsync(
+        IPage page,
+        IReadOnlySet<string> allowedHosts,
+        string text,
+        CancellationToken cancellationToken)
+    {
+        ILocator? match = null;
+        foreach (var frame in page.Frames.ToArray())
+        {
+            if (!await PlaywrightSemanticLocator.IsAdmittedAsync(frame, allowedHosts, cancellationToken)) continue;
+            var candidates = frame.GetByText(text, new() { Exact = true });
+            var count = await candidates.CountAsync().WaitAsync(cancellationToken);
+            for (var index = 0; index < Math.Min(count, 50); index++)
+            {
+                var candidate = candidates.Nth(index);
+                if (!await candidate.IsVisibleAsync().WaitAsync(cancellationToken)) continue;
+                if (match is not null)
+                    throw new PlaywrightSemanticTargetException(
+                        $"ARTY found more than one visible Microsoft action named '{Safe(text)}'.");
+                match = candidate;
+            }
+        }
+        return match;
     }
 
     private static async Task<ILocator?> TryResolveVisibleAsync(

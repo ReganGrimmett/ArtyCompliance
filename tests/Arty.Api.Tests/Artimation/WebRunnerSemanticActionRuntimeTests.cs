@@ -186,6 +186,21 @@ public sealed class WebRunnerSemanticActionRuntimeTests
         Assert.Equal("0", await fixture.Page.Locator("#mutations").InnerTextAsync());
     }
 
+    [Fact]
+    public async Task Guided_Conditional_Access_supports_the_current_Microsoft_floated_policy_blade()
+    {
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(openMode: "portal-blade");
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+
+        var result = await session.ExecuteAsync(Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Grant" }));
+
+        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.Equal("Grant", await fixture.Page.Locator("#current-path").InnerTextAsync());
+        Assert.Equal("0", await fixture.Page.Locator("#mutations").InnerTextAsync());
+        Assert.False(await fixture.Page.Locator("#list").IsHiddenAsync());
+    }
+
     [Theory]
     [InlineData("missing", "could not find the exact Conditional Access policy")]
     [InlineData("denied", "denied access to Conditional Access policies")]
@@ -519,15 +534,23 @@ public sealed class WebRunnerSemanticActionRuntimeTests
             {
                 "view-or-edit" => "document.querySelector('#detail').hidden=false" + revealSettings,
                 "stable-edit" => "document.querySelector('#stable-detail').hidden=false" + revealSettings,
+                "portal-blade" => "document.querySelector('#portal-detail').hidden=false" + revealSettings,
                 _ => "document.querySelector('#editor').hidden=false" + revealSettings
             };
+            var editorIdentity = openMode == "portal-blade"
+                ? "<label for='policy-name'>Name</label><input id='policy-name' value='Require MFA'>"
+                : "<h1>Require MFA</h1>";
+            var hidePolicyList = openMode == "portal-blade"
+                ? string.Empty
+                : "document.querySelector('#list').hidden=true;";
             var markup = """
                 <!doctype html><html><body>
                 <div id="list">__POLICY_LIST__</div>
                 <section id="detail" hidden><h1>Require MFA</h1><button onclick="showEditor()">View or edit</button></section>
                 <section id="stable-detail" hidden><h1>Require MFA</h1><button data-telemetryname="Edit Microsoft-managed policy" onclick="showEditor()">Edit</button><button>Edit</button></section>
+                <section id="portal-detail" hidden><div>Require MFA</div><span tabindex="0" onclick="showEditor()">View or Edit</span></section>
                 <main id="editor" __EDITOR_HIDDEN__>
-                  <h1>Require MFA</h1>
+                  __EDITOR_IDENTITY__
                   <div id="settings" __SETTINGS_HIDDEN__>
                   <label id="ca-users">Users</label><span role="button" tabindex="0" aria-labelledby="ca-users" onclick="showPanel('Users')">Current users</span>
                   <label id="ca-targets">Target resources</label><span role="button" tabindex="0" aria-labelledby="ca-targets" onclick="showPanel('Target resources')">Current resources</span>
@@ -548,8 +571,8 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                 </main>
                 <script>
                   const withViews=new Set(['Users','Target resources','Network','Device platforms','Locations']);
-                  function openPolicy(){document.querySelector('#list').hidden=true;__POLICY_OPEN__}
-                  function showEditor(){document.querySelector('#detail').hidden=true;document.querySelector('#stable-detail').hidden=true;document.querySelector('#editor').hidden=false}
+                  function openPolicy(){__HIDE_POLICY_LIST____POLICY_OPEN__}
+                  function showEditor(){document.querySelector('#detail').hidden=true;document.querySelector('#stable-detail').hidden=true;document.querySelector('#portal-detail').hidden=true;document.querySelector('#editor').hidden=false}
                   function showPanel(name){
                     document.querySelectorAll('[data-panel]').forEach(panel=>panel.hidden=true);
                     let panel=document.querySelector('[data-panel="'+name+'"]');
@@ -565,6 +588,8 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                 .Replace("__POLICY_LIST__", policyList, StringComparison.Ordinal)
                 .Replace("__EDITOR_HIDDEN__", alreadyOpen, StringComparison.Ordinal)
                 .Replace("__SETTINGS_HIDDEN__", settingsHidden, StringComparison.Ordinal)
+                .Replace("__EDITOR_IDENTITY__", editorIdentity, StringComparison.Ordinal)
+                .Replace("__HIDE_POLICY_LIST__", hidePolicyList, StringComparison.Ordinal)
                 .Replace("__POLICY_OPEN__", policyOpen, StringComparison.Ordinal);
             if (startFromPortalHome)
             {
