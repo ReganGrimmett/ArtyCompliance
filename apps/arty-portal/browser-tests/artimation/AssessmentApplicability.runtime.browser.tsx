@@ -41,6 +41,7 @@ it('shows exact Assessment evidence in-page and labels history and PNG download 
  await render(session,[artifact]);await expect.element(page.getByText('Collected · Available',{exact:true})).toBeVisible();await expect.element(page.getByText('Version 4 · conditional-access.png',{exact:true})).toBeVisible()
  await act(async()=>userEvent.click(page.getByRole('button',{name:'View',exact:true})));await expect.element(page.getByRole('dialog')).toBeVisible();await expect.element(page.getByRole('heading',{name:'Applicable uncollected Artifact · Evidence version 4'})).toBeVisible();expect(page.getByRole('img',{name:'Applicable uncollected Artifact evidence version 4'}).element().getAttribute('src')).toBe('blob:assessment-evidence')
  expect(transport.post.mock.calls.find(([url])=>String(url).endsWith('/download-authorization'))?.[2].signal).toBeInstanceOf(AbortSignal);expect(vi.mocked(fetch).mock.calls[0][1]?.headers).toEqual({'x-evidence':'authorized'})
+ const imageLink=page.getByRole('link',{name:'Open image in new tab'});expect(imageLink.element().getAttribute('href')).toBe('blob:assessment-evidence');expect(imageLink.element().getAttribute('target')).toBe('_blank')
  await act(async()=>userEvent.click(page.getByRole('button',{name:'Close view'})))
  const history=page.getByRole('link',{name:'Evidence history'});await expect.element(history).toBeVisible();expect(history.element().getAttribute('href')).toContain('versionId=version-released')
  const opened=page.getByRole('link',{name:'Open history in new tab'});await expect.element(opened).toBeVisible();expect(opened.element().getAttribute('target')).toBe('_blank')
@@ -75,4 +76,15 @@ it('does not refresh a new workspace from a late association receipt',async()=>{
  const signal=transport.post.mock.calls[0][2].signal
  await act(async()=>root!.render(tree({...session,workspaceSessionKey:'changed',context:{...session.context!,targetOrganizationId:'foreign'}})))
  await act(async()=>settle({data:{artifactId:artifact,assessmentId:assessment}}));expect(signal.aborted).toBe(true);expect(reloaded).not.toHaveBeenCalled()
+})
+
+it('aborts a late evidence authorization before downloading after an organization switch',async()=>{
+ currentCollection={...noEvidence,items:[{...noEvidence.items[0],latestEvidence:{artifactVersionId:'version-released',versionNumber:4,storageState:'Released',fileName:'conditional-access.png',contentType:'image/png',collectedAtUtc:'2026-10-07T20:00:00Z',downloadAvailable:true,downloadUnavailableReason:null}}]}
+ let settle!:(value:unknown)=>void;transport.post.mockImplementation(()=>new Promise(done=>{settle=done}));vi.stubGlobal('fetch',vi.fn())
+ await render(session,[artifact]);await expect.element(page.getByRole('button',{name:'Download PNG'})).toBeEnabled()
+ await act(async()=>userEvent.click(page.getByRole('button',{name:'Download PNG'})))
+ const signal=transport.post.mock.calls[0][2].signal as AbortSignal
+ await act(async()=>root!.render(tree({...session,workspaceSessionKey:'changed',context:{...session.context!,targetOrganizationId:'foreign'}})))
+ await act(async()=>settle({data:{downloadUri:'https://storage.example/evidence',expiresAtUtc:'2099-10-07T20:00:00Z',requiredHeaders:{},fileName:'conditional-access.png',contentType:'image/png',fileSizeBytes:1,sha256Hash:'a'.repeat(64)}}))
+ expect(signal.aborted).toBe(true);expect(fetch).not.toHaveBeenCalled()
 })

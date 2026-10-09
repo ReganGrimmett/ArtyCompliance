@@ -48,7 +48,7 @@ public sealed class WebRunnerCollectionSessionTests
         var firstCollection = Collection(first, sessionId, 0, false);
         first = first with { CollectionSession = firstCollection };
         var directory = first.MicrosoftAuthentication!.DirectoryTenantId;
-        await page.RouteAsync("**/*", route => route.FulfillAsync(new()
+        await context.RouteAsync("**/*", route => route.FulfillAsync(new()
         {
             ContentType = "text/html",
             Body = $"<section><span>Tenant ID</span><span>{directory:D}</span></section>"
@@ -64,12 +64,31 @@ public sealed class WebRunnerCollectionSessionTests
             ArtimationDefinitionId = Guid.NewGuid(), ArtimationVersionId = Guid.NewGuid()
         };
         second = second with { MicrosoftAuthentication = Authentication(second, first.MicrosoftAuthentication) };
-        var secondCollection = Collection(second, sessionId, 1, true, firstCollection);
+        var secondCollection = Collection(second, sessionId, 1, false, firstCollection);
         second = second with { CollectionSession = secondCollection };
 
+        await context.AddCookiesAsync([new() { Name = "accepted-test-session", Value = "yes", Url = "https://entra.microsoft.com/" }]);
+        await page.EvaluateAsync("() => { document.body.innerHTML='<div style=\"position:fixed;inset:0;z-index:999999\">Previous Artifact panel</div>'; document.body.style.zoom='75%'; }");
         var secondResult = await session.ExecuteAsync(second).WaitAsync(TimeSpan.FromSeconds(5));
         Assert.True(secondResult.Succeeded, secondResult.FailureMessage);
         Assert.True(session.CanRetainCollectionSession(secondCollection));
+        Assert.True(page.IsClosed);
+        var secondPage = Assert.Single(context.Pages);
+        Assert.DoesNotContain("Previous Artifact panel", await secondPage.ContentAsync());
+        Assert.Equal("", await secondPage.EvaluateAsync<string>("() => document.body.style.zoom"));
+        Assert.Contains(await context.CookiesAsync(), cookie => cookie.Name == "accepted-test-session" && cookie.Value == "yes");
+
+        var third = Request(second) with { ExecutionId = Guid.NewGuid(), AttemptId = Guid.NewGuid(), ArtimationDefinitionId = Guid.NewGuid(), ArtimationVersionId = Guid.NewGuid() };
+        third = third with { MicrosoftAuthentication = Authentication(third, second.MicrosoftAuthentication) };
+        var thirdCollection = Collection(third, sessionId, 2, true, firstCollection);
+        third = third with { CollectionSession = thirdCollection };
+        var thirdResult = await session.ExecuteAsync(third).WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.True(thirdResult.Succeeded, thirdResult.FailureMessage);
+        Assert.True(secondPage.IsClosed);
+        Assert.Single(context.Pages);
+        Assert.Contains(await context.CookiesAsync(), cookie => cookie.Name == "accepted-test-session");
+        await session.DisposeAsync();
+        Assert.Empty(context.Pages);
     }
 
     private static ArtimationNativeActionRequest Request(ArtimationNativeActionRequest? basis = null)

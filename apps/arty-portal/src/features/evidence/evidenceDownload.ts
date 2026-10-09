@@ -335,6 +335,7 @@ export async function
         signal,
       )
 
+    signal?.throwIfAborted()
     triggerBrowserDownload(
       blob,
       downloadFileName(

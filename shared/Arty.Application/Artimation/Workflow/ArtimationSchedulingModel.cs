@@ -332,7 +332,32 @@ public sealed class ArtimationSchedulingModel
         static (long Actions, long Visits) Max((long Actions, long Visits) a, (long Actions, long Visits) b) =>
             (Math.Max(a.Actions, b.Actions), Math.Max(a.Visits, b.Visits));
         var bound = Bound(plan.EntryNodeId);
-        var fingerprint = ArtimationInvocationRules.Hash(ArtimationFingerprint.CanonicalizeJson(JsonSerializer.Serialize(new
+        var fingerprint = ContractFingerprint(plan, policy, actions);
+
+        return new ArtimationSchedulingModel(plan, configuration, actions, policy,
+            new ArtimationScheduleBudget(bound.Actions, bound.Visits, fingerprint));
+    }
+
+    // Contract v1 included the palette-only IsPrimaryAuthoring flag. These two
+    // deployed catalog snapshots predate hiding Screenshot v4, then Click v3. Reconstruct only those known presentation bits;
+    // action schemas, timeouts, authority, plan and limits still match exactly.
+    internal ArtimationSchedulingModel WithHistoricalPalette(int revision)
+    {
+        if (revision is not (1 or 2)) throw new ArgumentOutOfRangeException(nameof(revision));
+        var historical = Actions.ToDictionary(pair => pair.Key, pair =>
+        {
+            var action = pair.Value;
+            var wasPrimary = action.ActionType == "browser.click" && action.Version == 3 ||
+                revision == 1 && action.ActionType == "browser.screenshot" && action.Version == 4;
+            return wasPrimary ? action with { IsPrimaryAuthoring = true } : action;
+        }, StringComparer.Ordinal);
+        return new ArtimationSchedulingModel(Plan, Configuration.ToDictionary(x => x.Key, x => x.Value, StringComparer.Ordinal), Actions.ToDictionary(x => x.Key, x => x.Value, StringComparer.Ordinal), Limits,
+            Budget with { ExecutionContractFingerprint = ContractFingerprint(Plan, Limits, historical) });
+    }
+
+    private static string ContractFingerprint(ArtimationExecutablePlan plan, ArtimationSchedulingLimits policy,
+        IReadOnlyDictionary<string, ArtimationWorkflowActionDescriptor> actions) =>
+        ArtimationInvocationRules.Hash(ArtimationFingerprint.CanonicalizeJson(JsonSerializer.Serialize(new
         {
             contract = ArtimationSchedulingContract.Version,
             plan = plan.Fingerprint,
@@ -340,10 +365,6 @@ public sealed class ArtimationSchedulingModel
             actions = actions.OrderBy(value => value.Key, StringComparer.Ordinal)
                 .Select(value => new { node = value.Key, descriptor = value.Value })
         })));
-        return new ArtimationSchedulingModel(plan, configuration, actions, policy,
-            new ArtimationScheduleBudget(bound.Actions, bound.Visits, fingerprint));
-    }
-
     internal static string Text(JsonElement c, string key, string? fallback = null)
     {
         if (!c.TryGetProperty(key, out var value))

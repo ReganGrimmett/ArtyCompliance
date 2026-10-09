@@ -55,6 +55,8 @@ public sealed class PlaywrightWorkflowSession
     private readonly SemaphoreSlim _actionGate = new(1, 1);
     private ICDPSession? _zoomSession;
     private int _pageZoomPercent = 100;
+    private bool _beginCollectionArtifact;
+    private readonly CancellationTokenSource _sessionLifetime = new();
 
     public PlaywrightWorkflowSession(
         WebRunnerNetworkPolicy? networkPolicy = null, bool allowInteractiveAuthentication = false)
@@ -269,6 +271,21 @@ public sealed class PlaywrightWorkflowSession
 
         try
         {
+            if (_beginCollectionArtifact)
+            {
+                // Retain only the authenticated context. A new Artifact must not inherit
+                // the previous page's panels, zoom, popups or pending navigation commands.
+                var previousPages = _context!.Pages.ToArray();
+                _page = await _context.NewPageAsync().WaitAsync(timeout.Token);
+                foreach (var previous in previousPages)
+                    if (!previous.IsClosed) await previous.CloseAsync().WaitAsync(timeout.Token);
+                _zoomSession = null;
+                _pageZoomPercent = 100;
+                _beginCollectionArtifact = false;
+            }
+            // The authored action deadline governs waits, including Playwright actionability.
+            _page!.SetDefaultTimeout((float)Math.Max(1, Math.Min(remaining.TotalMilliseconds, actionTimeout.TotalMilliseconds)));
+            _page.SetDefaultNavigationTimeout((float)Math.Max(1, Math.Min(remaining.TotalMilliseconds, actionTimeout.TotalMilliseconds)));
             using var scopedInputs = JsonDocument.Parse(request.InputsJson);
             if (scopedInputs.RootElement.ValueKind != JsonValueKind.Object) throw new WebRunnerValidationException("Browser inputs must be an object.");
             if (scopedInputs.RootElement.EnumerateObject().Count(value => value.Name == "frameSelector") > 1) throw new WebRunnerValidationException("Frame scope must be unique.");
@@ -406,6 +423,12 @@ public sealed class PlaywrightWorkflowSession
             return Failure(request, ArtimationNativeActionFailureCodes.ExecutionFailed,
                 "Browser interaction inputs are outside the governed action contract.");
         }
+        catch (TimeoutException)
+        {
+            await DisposeAsync();
+            return Failure(request, ArtimationNativeActionFailureCodes.DeadlineExceeded,
+                "The requested page or control did not become ready within this step's wait time.");
+        }
         catch (PlaywrightException exception)
         {
             return Failure(request, WebRunnerFailureCodes.BrowserExecutionFailed,
@@ -494,6 +517,7 @@ public sealed class PlaywrightWorkflowSession
         if (!CanAdvanceCollectionSession(request, allowedHosts)) return false;
         BindIdentity(request, allowedHosts);
         _authenticationFingerprint = null;
+        _beginCollectionArtifact = true;
         return true;
     }
 
@@ -590,7 +614,7 @@ public sealed class PlaywrightWorkflowSession
                         .IsHttpRequestAllowedAsync(
                             route.Request.Url,
                             allowedHosts,
-                            cancellationToken))
+                            _sessionLifetime.Token))
                 {
                     await route.ContinueAsync();
                 }
@@ -610,7 +634,7 @@ public sealed class PlaywrightWorkflowSession
                         .IsWebSocketAllowedWithResolution(
                             webSocket.Url,
                             allowedHosts,
-                            cancellationToken))
+                            _sessionLifetime.Token))
                 {
                     webSocket.ConnectToServer();
                     return;
@@ -1012,6 +1036,7 @@ public sealed class PlaywrightWorkflowSession
         _disposed =
             true;
 
+        _sessionLifetime.Cancel();
         Exception? cleanupFailure = null;
 
         if (_context is not null)

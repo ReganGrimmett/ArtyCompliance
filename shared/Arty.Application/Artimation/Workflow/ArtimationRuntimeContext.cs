@@ -62,6 +62,12 @@ public static class ArtimationRuntimeContextRules
                 variables,
                 selectedLimits.MaximumPayloadBytes);
 
+        return BuildContext(plan, variables, selectedLimits, model);
+    }
+
+    private static ArtimationPinnedRuntimeContext BuildContext(ArtimationExecutablePlan plan,
+        string variables, ArtimationSchedulingLimits selectedLimits, ArtimationSchedulingModel model)
+    {
         var limitsJson =
             ArtimationFingerprint.CanonicalizeJson(
                 JsonSerializer.Serialize(
@@ -176,6 +182,22 @@ public static class ArtimationRuntimeContextRules
                 "Pinned scheduling runtime context is invalid.");
         }
 
+        var model = ArtimationSchedulingModel.Create(plan, limits);
+        if (executionContractFingerprint != expected.ExecutionContractFingerprint)
+        {
+            // Historical evidence and admitted jobs must not be invalidated by
+            // removing an older action from the primary authoring palette.
+            // Never accept an arbitrary old fingerprint or relax runtime inputs.
+            foreach (var revision in new[] { 2, 1 })
+            {
+                var historical = model.WithHistoricalPalette(revision);
+                if (historical.Budget.ExecutionContractFingerprint != executionContractFingerprint) continue;
+                model = historical;
+                expected = BuildContext(plan, expected.InitialVariablesJson, limits, model);
+                break;
+            }
+        }
+
         if (
             !string.Equals(
                 ArtimationFingerprint.CanonicalizeJson(
@@ -199,8 +221,6 @@ public static class ArtimationRuntimeContextRules
         return (
             expected,
             limits,
-            ArtimationSchedulingModel.Create(
-                plan,
-                limits));
+            model);
     }
 }

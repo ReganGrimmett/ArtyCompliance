@@ -12,7 +12,25 @@ public sealed partial class ArtimationOperationalWorkspaceTests
         var b=new ArtimationExecutionBinding { ActorOrganizationId=Guid.NewGuid(),TargetOrganizationId=target,ExecutionId=Guid.NewGuid(),ArtifactDefinitionId=Guid.NewGuid(),ArtifactDefinitionVersionId=Guid.NewGuid(),ArtimationDefinitionId=Guid.NewGuid(),ArtimationVersionId=Guid.NewGuid(),ConnectionId=Guid.NewGuid(),ConnectionVersionId=Guid.NewGuid(),AccessPath="ProviderDelegated",RequestedByUserId=Guid.NewGuid(),AccessGrantId=Guid.NewGuid() };
         return new() {TargetOrganizationId=target,ExecutionBinding=b,ExecutionBindingId=b.Id,ExecutionId=b.ExecutionId,AssessmentId=assessment,IdempotencyKey=Guid.NewGuid().ToString(),RunnerType="Web",State="Running",InitialVariablesJson="private-variable-marker"};
     }
-    [Fact]
+    [Theory]
+    [InlineData("Running")]
+    [InlineData("Succeeded")]
+    [InlineData("Failed")]
+    public async Task Native_invocation_progress_overrides_untouched_admission_nodes(string state)
+    {
+        await using var db=Db();var target=Guid.NewGuid();var job=ObservedJob(target);var now=DateTime.UtcNow;
+        var attempt=new ArtimationJobAttempt{Job=job,JobId=job.Id,AttemptNumber=1,RunnerInstanceId=Guid.NewGuid()};
+        var node=new ArtimationJobNodeState{Job=job,JobId=job.Id,NodeId="authenticate",NodeType="action",State="Pending"};
+        var invocation=new ArtimationActionInvocation{Job=job,JobId=job.Id,Attempt=attempt,AttemptId=attempt.Id,NodeId=node.NodeId,State="Running",ActionType="browser.authenticate-microsoft",StartedAtUtc=now,InputsJson="private-auth-marker"};
+        db.AddRange(job,attempt,node,invocation,new ArtimationInvocationEvent{Invocation=invocation,InvocationId=invocation.Id,Attempt=attempt,AttemptId=attempt.Id,SequenceNumber=1,State="Running",OccurredAtUtc=now});await db.SaveChangesAsync();
+        if(state!="Running") { invocation.State=state;invocation.CompletedAtUtc=now.AddSeconds(1);
+            db.Add(new ArtimationInvocationEvent{Invocation=invocation,InvocationId=invocation.Id,Attempt=attempt,AttemptId=attempt.Id,SequenceNumber=2,State=state,OccurredAtUtc=now.AddSeconds(1)});await db.SaveChangesAsync(); }
+        var result=await new ArtimationOperationalWorkspaceService(db).RunStateAsync(target,job.Id,Context(target));
+        var observed=Assert.Single(result.Nodes.Items);Assert.Equal(state,observed.State);Assert.Equal(1,observed.ExecutionCount);
+        Assert.Equal(state=="Running",observed.MicrosoftAuthenticationActive);
+        Assert.Equal(state=="Running"?1:0,result.Summary.RunningNodeCount);Assert.Equal(state=="Running"?0:1,result.Summary.SettledNodeCount);
+        Assert.DoesNotContain("private-auth-marker",JsonSerializer.Serialize(result));Assert.Equal("Pending",node.State);Assert.False(db.ChangeTracker.HasChanges());
+    }    [Fact]
     public async Task Observations_preserve_immutable_actor_target_and_recorded_lease_without_private_runtime_data()
     {
         await using var db=Db();var target=Guid.NewGuid();var job=ObservedJob(target);var now=DateTime.UtcNow;

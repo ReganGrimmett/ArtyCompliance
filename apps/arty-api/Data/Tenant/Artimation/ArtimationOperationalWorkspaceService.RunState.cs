@@ -25,13 +25,36 @@ public sealed partial class ArtimationOperationalWorkspaceService
     // Failure messages, checkpoint/variable JSON, lease tokens and workload credentials never leave this observation surface.
     private static string? ObservationCode(string? code) => code is null ? null : code.Length<=128&&
         Regex.IsMatch(code,@"^artimation\.[a-z0-9_]+(?:\.[a-z0-9_]+)*$",RegexOptions.CultureInvariant) ? code : "failure.recorded";
-    private async Task<Dictionary<Guid,ArtimationRunSourceSummary>> RunSummariesAsync(Guid target,ActiveSecurityContext current,Guid[] ids,CancellationToken ct)
+    // Typed native workflows persist progress in the invocation journal. Older
+    // node rows remain admission scaffolding and cannot override that history.
+    private IQueryable<ObservedNode> ObservedNodes(Guid target, ActiveSecurityContext current) =>
+        from node in db.ArtimationJobNodeStates.AsNoTracking()
+        where ScopedRuns(target,current).Any(job=>job.Id==node.JobId)
+        let invocation = db.ArtimationActionInvocations.Where(i=>i.JobId==node.JobId && i.Attempt.JobId==node.JobId && i.NodeId==node.NodeId &&
+            (node.LastAttemptId.HasValue ? i.AttemptId==node.LastAttemptId :
+                i.AttemptId==node.Job.Attempts.OrderByDescending(a=>a.AttemptNumber).Select(a=>a.Id).FirstOrDefault()))
+            .OrderByDescending(i=>i.StartedAtUtc).ThenByDescending(i=>i.Id).FirstOrDefault()
+        let native = node.ExecutionCount==0 && (node.State=="Pending" || node.State=="Ready") && invocation!=null &&
+            (invocation.State=="Running" || invocation.State=="Succeeded" || invocation.State=="Failed" || invocation.State=="Cancelled")
+        select new ObservedNode {
+            Id=node.Id,JobId=node.JobId,NodeId=node.NodeId,NodeType=node.NodeType,State=native?invocation!.State:node.State,
+            ExecutionCount=native?1:node.ExecutionCount,RetryCount=node.RetryCount,IterationCount=node.IterationCount,
+            LastAttemptId=native?invocation!.AttemptId:node.LastAttemptId,FailureCode=native?invocation!.FailureCode:node.FailureCode,
+            UpdatedAtUtc=native?(invocation!.CompletedAtUtc??invocation.StartedAtUtc):node.UpdatedAtUtc,
+            MicrosoftAuthenticationActive=(native?invocation!.State:node.State)=="Running" && invocation!=null && invocation.State=="Running" && invocation.ActionType=="browser.authenticate-microsoft"
+        };
+    private sealed class ObservedNode {
+        public Guid Id {get;init;} public Guid JobId {get;init;} public string NodeId {get;init;}=""; public string NodeType {get;init;}="";
+        public string State {get;init;}=""; public int ExecutionCount {get;init;} public int RetryCount {get;init;} public int IterationCount {get;init;}
+        public Guid? LastAttemptId {get;init;} public string? FailureCode {get;init;} public DateTime UpdatedAtUtc {get;init;} public bool MicrosoftAuthenticationActive {get;init;}
+    }    private async Task<Dictionary<Guid,ArtimationRunSourceSummary>> RunSummariesAsync(Guid target,ActiveSecurityContext current,Guid[] ids,CancellationToken ct)
     {
         if(ids.Length==0)return new();
         var names=current.HasPermission(ArtyPermissions.Artifact.View);
         var recipeNames=names&&current.HasPermission(P.Automation.View);
         var evidenceVisible=names&&current.HasPermission(P.Evidence.View);
         var origins=db.Set<ArtifactArtimationOrigin>().AsNoTracking().Where(x=>x.TargetOrganizationId==target);
+        var observations=ObservedNodes(target,current);
         var rows=await ScopedRuns(target,current).Where(x=>ids.Contains(x.Id)).Select(job=>new {
             job.Id, Binding=new { job.ExecutionBinding.ArtifactDefinitionId, job.ExecutionBinding.ArtifactDefinitionVersionId, job.ExecutionBinding.ArtimationDefinitionId, job.ExecutionBinding.ArtimationVersionId },
             OriginId=names?origins.Where(o=>o.ArtifactDefinitionId==job.ExecutionBinding.ArtifactDefinitionId).Select(o=>(Guid?)o.ArtifactId).FirstOrDefault():null,
@@ -40,8 +63,8 @@ public sealed partial class ArtimationOperationalWorkspaceService
             Recipe=recipeNames?db.ArtimationVersions.Where(v=>v.Id==job.ExecutionBinding.ArtimationVersionId&&v.ArtimationDefinitionId==job.ExecutionBinding.ArtimationDefinitionId&&v.Definition.OwnerOrganizationId==target&&v.Definition.SourceType=="Organization")
                 .Select(v=>new {v.Name,v.VersionNumber}).FirstOrDefault():null,
             Runner=job.Attempts.OrderByDescending(a=>a.AttemptNumber).ThenBy(a=>a.Id).Select(a=>(Guid?)a.RunnerInstanceId).FirstOrDefault(),
-            Nodes=job.NodeStates.Count, Running=job.NodeStates.Count(n=>n.State=="Running"),
-            Settled=job.NodeStates.Count(n=>n.State=="Succeeded"||n.State=="Failed"||n.State=="Skipped"||n.State=="Cancelled"),
+            Nodes=job.NodeStates.Count, Running=observations.Count(n=>n.JobId==job.Id && n.State=="Running"),
+            Settled=observations.Count(n=>n.JobId==job.Id && (n.State=="Succeeded"||n.State=="Failed"||n.State=="Skipped"||n.State=="Cancelled")),
             Evidence=evidenceVisible?db.ArtimationEvidenceMaterializations.Where(m=>m.JobId==job.Id&&m.TargetOrganizationId==target)
                 .Select(m=>new {State=m.Outputs.Where(o=>o.IsPrimary&&o.ArtifactVersionId.HasValue)
                     .Select(o=>o.ArtifactVersion!.StorageState).FirstOrDefault()??m.State,m.OutputCount,m.CompletedOutputCount}).FirstOrDefault():null
@@ -57,10 +80,10 @@ public sealed partial class ArtimationOperationalWorkspaceService
         var job=await ScopedRuns(target,current).Where(x=>x.Id==jobId).Select(x=>new { x.Id,x.State,Binding=new { x.ExecutionBinding.ActorOrganizationId,x.ExecutionBinding.TargetOrganizationId,x.ExecutionBinding.RequestedByUserId,x.ExecutionBinding.AccessPath,x.ExecutionBinding.AccessGrantId } }).SingleOrDefaultAsync(ct)
             ??throw new ArtimationNotFoundException("Run observations were not found in the authorized workspace.");
         var summaries=await RunSummariesAsync(target,current,[jobId],ct);
-        var nodes=db.ArtimationJobNodeStates.AsNoTracking().Where(x=>x.JobId==job.Id);
+        var nodes=ObservedNodes(target,current).Where(x=>x.JobId==job.Id);
         var nodeCount=await nodes.CountAsync(ct);
         var nodeRows=await nodes.OrderByDescending(x=>x.State=="Running").ThenByDescending(x=>x.UpdatedAtUtc).ThenBy(x=>x.NodeId).Skip(nodeSkip).Take(100)
-            .Select(x=>new ArtimationRunNodeObservation(x.Id,x.NodeId,x.NodeType,x.State,x.ExecutionCount,x.RetryCount,x.IterationCount,x.LastAttemptId,x.FailureCode,x.UpdatedAtUtc,x.State=="Running" && x.LastAttemptId.HasValue && db.ArtimationActionInvocations.Any(i=>i.JobId==job.Id && i.AttemptId==x.LastAttemptId && i.NodeId==x.NodeId && i.State=="Running" && i.ActionType=="browser.authenticate-microsoft"))).ToArrayAsync(ct);
+            .Select(x=>new ArtimationRunNodeObservation(x.Id,x.NodeId,x.NodeType,x.State,x.ExecutionCount,x.RetryCount,x.IterationCount,x.LastAttemptId,x.FailureCode,x.UpdatedAtUtc,x.MicrosoftAuthenticationActive)).ToArrayAsync(ct);
         var attempts=db.ArtimationJobAttempts.AsNoTracking().Where(x=>x.JobId==job.Id);var attemptCount=await attempts.CountAsync(ct);
         var attemptRows=await attempts.OrderByDescending(x=>x.AttemptNumber).ThenBy(x=>x.Id).Skip(attemptSkip).Take(25)
             .Select(x=>new ArtimationRunAttemptObservation(x.Id,x.AttemptNumber,x.State,x.RunnerInstanceId,x.RunnerApplicationVersion,x.LeaseAcquiredAtUtc,x.LeaseExpiresAtUtc,x.LastHeartbeatAtUtc,x.StartedAtUtc,x.CompletedAtUtc,x.Retryable,x.FailureCode)).ToArrayAsync(ct);

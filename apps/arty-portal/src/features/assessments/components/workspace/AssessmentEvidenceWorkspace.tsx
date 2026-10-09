@@ -1846,14 +1846,14 @@ export default function AssessmentEvidenceWorkspace({
                           700,
                       }}
                     >
-                      Assessment Artifacts
+                      Artifact review status
                     </Typography>
 
                     <Typography
                       variant="body2"
                       color="text.secondary"
                     >
-                      Authorized Assessment projection of canonical evidence relationships.
+                      QA review is separate from file availability. Use View or Download in the table above to access released evidence.
                     </Typography>
                   </Box>
 
@@ -1904,7 +1904,7 @@ export default function AssessmentEvidenceWorkspace({
                       </span>
 
                       <span>
-                        {artifact.currentFinalizedVersionId ? 'Finalized evidence' : artifact.currentVersionId ? 'Evidence not finalized' : 'Not collected'}
+                        {artifact.currentFinalizedVersionId ? 'QA approved' : artifact.currentVersionId ? 'QA pending' : 'No uploaded version'}
                       </span>
                     </Button>
                   ),

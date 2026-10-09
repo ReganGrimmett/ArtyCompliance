@@ -40,6 +40,27 @@ public sealed class WebRunnerSemanticActionRuntimeTests
             });
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Blocked_click_uses_authored_deadline_and_never_escapes_as_an_unhandled_timeout(bool opens)
+    {
+        await using var fixture = await BrowserFixture.CreateAsync();
+        await fixture.Page.SetContentAsync("<button onclick=\"this.textContent='Clicked'\">Continue</button><div id='overlay' style='position:fixed;inset:0;background:white'></div>");
+        fixture.Page.SetDefaultTimeout(25);
+        if (opens) await fixture.Page.EvaluateAsync("() => setTimeout(() => document.querySelector('#overlay').remove(), 200)");
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+        var request = Request("browser.click", 3, new { target = "Continue" }) with
+            { TimeoutSeconds = 1, NotAfterUtc = DateTime.UtcNow.AddSeconds(5) };
+        var result = await session.ExecuteAsync(request);
+        Assert.Equal(opens, result.Succeeded);
+        if (opens) Assert.Equal("Clicked", await fixture.Page.GetByRole(AriaRole.Button).InnerTextAsync());
+        else
+        {
+            Assert.Equal(ArtimationNativeActionFailureCodes.DeadlineExceeded, result.FailureCode);
+            Assert.True(fixture.Page.IsClosed);
+        }
+    }
     [Fact]
     public async Task Ambiguity_fails_in_human_terms_without_exposing_locator_mechanics()
     {

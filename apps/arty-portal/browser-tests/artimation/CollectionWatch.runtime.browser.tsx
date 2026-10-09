@@ -144,3 +144,24 @@ it('starts a distinct collection only after a new review while preserving uncert
  await act(async()=>userEvent.click(page.getByRole('button',{name:'Retry original collection'})))
  await expect.element(page.getByText(/Initial admission state: Queued/)).toBeVisible();expect(transport.post.mock.calls[2][1].idempotencyKey).toBe(uncertain)
 })
+
+it('automatically follows the next Assessment Artifact after the watched collection settles',async()=>{
+ watchedAssessment=assessment;await render(session,'assessment');await act(async()=>userEvent.click(page.getByRole('button',{name:'Collect Now',exact:true})))
+ await expect.element(page.getByRole('checkbox',{name:'Conditional Access Policy'})).toBeVisible()
+ await act(async()=>userEvent.click(page.getByRole('button',{name:'Select all available Artifacts'})))
+ await act(async()=>userEvent.click(page.getByRole('checkbox',{name:'Watch collection after starting'})))
+ await act(async()=>userEvent.click(page.getByRole('button',{name:'Confirm collection'})))
+ await expect.element(page.getByRole('region',{name:'Collection progress'}).getByText('Conditional Access Policy')).toBeVisible()
+ const fallback=transport.get.getMockImplementation()!
+ transport.get.mockImplementation(async(url:string,...args:unknown[])=>{
+  const response=await fallback(url,...args)
+  if(url.includes('/job-artifact')&&!url.includes('/evidence/')){
+   response.data.state='Succeeded'
+   if(response.data.summary)response.data.summary.evidenceState='Released'
+  }
+  return response
+ })
+ await act(async()=>userEvent.click(page.getByRole('button',{name:'Refresh collection progress'})))
+ await expect.element(page.getByRole('region',{name:'Collection progress'}).getByText('Second configured Artifact')).toBeVisible()
+ expect(transport.post).toHaveBeenCalledTimes(1)
+})
