@@ -111,6 +111,16 @@ public sealed class ArtimationRecipeTestNativeHostTests
         Assert.Equal(1,t.Observations);Assert.Equal(1,t.Completions);
     }
     [Fact]
+    public async Task Blocked_action_outcome_cannot_starve_active_test_lease_renewal()
+    {
+        var host=ArtimationNativeRunnerTransportTests.Options() with{HeartbeatIntervalSeconds=5,MaximumTransportAttempts=3};
+        var lease=Lease(host) with{LeaseExpiresAtUtc=DateTime.UtcNow.AddSeconds(8)};
+        var t=new Transport(host){Fault="blocked_observation",LeaseValue=lease};var factory=new Factory();
+        var result=await new ArtimationRecipeTestLeaseLifecycle(t,t,factory,host).RunAsync(lease);
+        Assert.NotNull(result);Assert.Equal("Succeeded",result.State);Assert.Equal(1,factory.Executions);
+        Assert.True(t.TestHeartbeats>=2);Assert.Equal(1,t.Observations);Assert.Equal(1,t.Completions);
+    }
+    [Fact]
     public async Task Private_capture_is_sealed_without_production_evidence_stage_and_content_is_erased()
     {
         var host=ArtimationNativeRunnerTransportTests.Options();var lease=Lease(host);var request=Action(lease) with{ActionType="browser.screenshot"};var bytes=Encoding.UTF8.GetBytes("private-capture");var hash=Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
@@ -153,12 +163,12 @@ public sealed class ArtimationRecipeTestNativeHostTests
     private sealed class Transport(ArtimationRunnerHostOptions host):IArtimationRecipeTestRunnerTransport,IArtimationRunnerTransport
     {
         internal ArtimationRecipeTestLease? LeaseValue;internal ArtimationRecipeTestCompletion? Settlement;internal ArtimationNativeActionRequest? ActionValue;internal string? Fault;
-        internal int TestClaims,Admissions,Observations,Completions,Settlements,RegistryHeartbeats,TestHeartbeats,SelfReads;internal Guid SettlementRequest;internal List<ArtimationNativeActionResult> Results=[];
+        internal int TestClaims,Admissions,Observations,Completions,Settlements,RegistryHeartbeats,TestHeartbeats,SelfReads;internal Guid SettlementRequest;internal List<ArtimationNativeActionResult> Results=[];internal TaskCompletionSource SecondTestHeartbeat=new(TaskCreationOptions.RunContinuationsAsynchronously);
         private ArtimationScheduleDecision Decision(string state)=>new(state,[],[],"{}",null,null,new('d',64));
         public Task<ArtimationRecipeTestLease?> ClaimTestAsync(Guid target,Guid request,CancellationToken ct=default){TestClaims++;LeaseValue??=Lease(host,request);return Task.FromResult<ArtimationRecipeTestLease?>(LeaseValue);}
         public Task<ArtimationRecipeTestLease> HeartbeatTestAsync(ArtimationRecipeTestLease lease,CancellationToken ct=default)
         {
-            TestHeartbeats++;if(Fault=="transient_test_heartbeat"&&TestHeartbeats==1)throw new ArtimationRunnerHostException("artimation.runner.host.transport_unavailable");
+            TestHeartbeats++;if(TestHeartbeats>=2)SecondTestHeartbeat.TrySetResult();if(Fault=="transient_test_heartbeat"&&TestHeartbeats==1)throw new ArtimationRunnerHostException("artimation.runner.host.transport_unavailable");
             return Task.FromResult(lease with{LeaseExpiresAtUtc=DateTime.UtcNow.AddSeconds(60),CancellationRequested=Fault=="cancel",SnapshotId=Fault=="heartbeat_mismatch"?Guid.NewGuid():lease.SnapshotId});
         }
         public Task<ArtimationRecipeTestAdmission> AdmitTestAsync(ArtimationRecipeTestLease lease,CancellationToken ct=default){
@@ -170,7 +180,7 @@ public sealed class ArtimationRecipeTestNativeHostTests
             Assert.NotEmpty(result.CapturedOutputs!);
             return Task.FromResult(result with{CapturedOutputs=null,DownloadCapture=null});
         }
-        public Task<ArtimationScheduleDecision> ObserveTestAsync(ArtimationRecipeTestLease lease,ArtimationNativeActionResult result,CancellationToken ct=default){Results.Add(result);Observations++;if(Fault=="lost_observation"&&Observations==1)throw new ArtimationRunnerHostException("artimation.runner.host.transport_unavailable");return Task.FromResult(Decision("Succeeded"));}
+        public async Task<ArtimationScheduleDecision> ObserveTestAsync(ArtimationRecipeTestLease lease,ArtimationNativeActionResult result,CancellationToken ct=default){Results.Add(result);Observations++;if(Fault=="lost_observation"&&Observations==1)throw new ArtimationRunnerHostException("artimation.runner.host.transport_unavailable");if(Fault=="blocked_observation")await SecondTestHeartbeat.Task.WaitAsync(ct);return Decision("Succeeded");}
         public Task<ArtimationRecipeTestCompletion> CompleteTestAsync(ArtimationRecipeTestLease lease,CancellationToken ct=default){Completions++;return Task.FromResult(Fault=="cancel"?Receipt(lease) with{State="Cancelled",CancellationRequested=true}:Receipt(lease));}
         public Task<ArtimationRecipeTestCompletion?> ReadTestSettlementAsync(Guid target,Guid request,CancellationToken ct=default){Settlements++;SettlementRequest=request;return Task.FromResult(Settlement);}
         public Task<ArtimationRunnerDescriptor> SelfAsync(CancellationToken ct=default)

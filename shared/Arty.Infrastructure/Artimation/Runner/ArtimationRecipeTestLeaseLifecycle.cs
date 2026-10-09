@@ -56,14 +56,14 @@ public sealed class ArtimationRecipeTestLeaseLifecycle(IArtimationRunnerTranspor
             async Task SuperviseLeaseAsync() {
                 try {
                     while(true) {
-                        await Task.Delay(TimeSpan.FromSeconds(host.HeartbeatIntervalSeconds),supervisorStop.Token);await controls.WaitAsync(supervisorStop.Token);
-                        try {
-                            var renewable=current;
-                            var renewed=await RetryExact(token=>transport.HeartbeatTestAsync(renewable,token),supervisorStop.Token);
-                            ArtimationRecipeTestLeaseRules.Require(renewed,host,DateTime.UtcNow);
-                            if(ArtimationRecipeTestLeaseRules.Fingerprint(renewed)!=fingerprint)throw Error();current=renewed;authority.CancelAfter(renewed.LeaseExpiresAtUtc-DateTime.UtcNow);
-                            if(renewed.CancellationRequested){Volatile.Write(ref cancellation,true);native.Cancel();}
-                        } finally {controls.Release();}
+                        await Task.Delay(TimeSpan.FromSeconds(host.HeartbeatIntervalSeconds),supervisorStop.Token);
+                        // Lease renewal is independent of admission, outcome, staging and completion-control calls.
+                        // A slow action-side response must not consume the runner's active-test authority.
+                        var renewable=current;
+                        var renewed=await RetryExact(token=>transport.HeartbeatTestAsync(renewable,token),supervisorStop.Token);
+                        ArtimationRecipeTestLeaseRules.Require(renewed,host,DateTime.UtcNow);
+                        if(ArtimationRecipeTestLeaseRules.Fingerprint(renewed)!=fingerprint)throw Error();current=renewed;authority.CancelAfter(renewed.LeaseExpiresAtUtc-DateTime.UtcNow);
+                        if(renewed.CancellationRequested){Volatile.Write(ref cancellation,true);native.Cancel();}
                     }
                 } catch(OperationCanceledException) when(supervisorStop.IsCancellationRequested){}
                 catch {authority.Cancel();}
@@ -113,6 +113,9 @@ public sealed class ArtimationRecipeTestLeaseLifecycle(IArtimationRunnerTranspor
         }
         async Task<ArtimationRecipeTestCompletion> FinishAsync() {
             supervisorStop.Cancel();
+            // Do not race a final heartbeat with terminal completion. Renewal itself stays independent
+            // while actions run, then joins here after the configured workflow reaches its final step.
+            if(leaseSupervisor is not null)await leaseSupervisor;
             var terminal=await Controlled(token=>RetryExact(t=>transport.CompleteTestAsync(current,t),token));
             var selector=new ArtimationRunnerTargetSelector(initial.TargetOrganizationId,ArtimationRunnerSelectorRules.NativeMayHaveBegun,initial.RequestId,null,
                 initial.AttemptId,initial.ExecutionId,fingerprint,"RecipeAuthoringTest",initial.TestRunId,initial.SnapshotId);
