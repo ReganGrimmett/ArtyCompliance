@@ -694,14 +694,11 @@ public sealed class PlaywrightWorkflowSession
                 if (actionVersion == ArtimationConditionalAccessNavigationRules.GuidedVersion)
                 {
                     var intent = ArtimationConditionalAccessNavigationRules.Parse(inputs);
-                    var resolvedPath = await PlaywrightConditionalAccessNavigator.NavigateAsync(
+                    await PlaywrightConditionalAccessNavigator.NavigateAsync(
                         page, _allowedHosts!, intent, cancellationToken);
-                    return Canonical(new
-                    {
-                        policy = intent.PolicyName,
-                        requestedPath = intent.Summary,
-                        resolvedPath
-                    });
+                    // Navigation has no declared outputs in its immutable action contract.
+                    // Extra diagnostic fields would reject the outcome before the next Wait For/Screenshot.
+                    return "{}";
                 }
                 await (await PlaywrightSemanticLocator.ResolveConditionalAccessSettingAsync(
                         page, _allowedHosts!, Text(inputs, "setting"), cancellationToken))
@@ -714,8 +711,7 @@ public sealed class PlaywrightWorkflowSession
                 var zoom = await PlaywrightPageZoom.ApplyAsync(page, _zoomSession, requested, cancellationToken);
                 _zoomSession = zoom.Session;
                 _pageZoomPercent = zoom.AppliedPercent;
-                var applied = zoom.AppliedPercent;
-                return Canonical(new { requestedPercent = requested, appliedPercent = applied });
+                return "{}"; // Page Zoom also has no declared workflow outputs.
             }
 
             case "browser.fill":

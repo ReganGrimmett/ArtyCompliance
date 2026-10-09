@@ -87,6 +87,16 @@ Current blocker: approved nonproduction production-control-plane/storage infrast
 
 The local J/K/L Artimation Chromium gate is established across 29/29 files and 209/209 checks at e1a82bb, including semantic Designer paths, responsive read-only behavior, stale-context protections and multiline bounded-evidence anchors. The later Runs/Run Detail source split passed 61/61 directly affected checks and the final production build. Exact next unfinished objective: provision or configure the approved external nonproduction profiles listed below, then complete authenticated deployed acceptance.
 
+## Latest Step 241M Conditional Access Native Outcome Contract Repair — 9 October 2026
+
+Step 241M remains open. The Conditional Access browser action successfully selected Grant but returned `policy`, `requestedPath` and `resolvedPath` despite its immutable version-2 contract declaring no outputs. Backend scheduling rejected that outcome with `artimation.schedule.history.output`; the test runner then disposed its browser, stopped renewal and later surfaced lease expiry with the uncommitted action InDoubt. Page Zoom had the same mismatch for its undeclared percentage fields. The expired lease was a downstream symptom, not evidence that the user's configured wait had elapsed.
+
+Both native actions now return the empty result required by their existing contracts. No Recipe, publication, action schema, tenant data, lease duration or user wait configuration is changed. Guided Conditional Access navigates to the requested area; the following reusable Wait For and Screenshot retain their configured behavior. Other semantic browser result shapes were inspected against the catalog; screenshot/table/download remain on their declared evidence adapters.
+
+Validation: reproduced the exact backend rejection in all 19 Conditional Access/Page Zoom cases before the repair. After repair, 44/45 focused real-Chromium semantic checks passed, including the delayed Grant → Page Zoom → Wait For → screenshot chain. The remaining obsolete diagnostic-output assertion was corrected without changing production code; its focused rerun passed 1/1. All 45 affected cases are therefore green. No model change or migration is required. Existing lease/transport security gates remain unchanged.
+
+Exact next objective: deploy the reviewed Web Runner release to both idle local Browser slots; run the saved Conditional Access draft against Microsoft; verify the full-window PNG and its preview/download before claiming live resolution. Preserve the saved independent automation and other working Artifacts. Then resume the outstanding Step 241M deployed acceptance gates. Do not begin Step 242.
+
 ## Latest Step 241M Guided Conditional Access Capture Batch — 8 October 2026
 
 Step 241M — guided Conditional Access policy navigation, reusable Page Zoom and human-readable selection verification — VALIDATED AND PUSHED. Functional commit: `a1da807`, verified pushed to `origin/feature/tenant-foundation`. Step 241M remains open.

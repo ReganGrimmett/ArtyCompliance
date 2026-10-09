@@ -124,7 +124,7 @@ public sealed class WebRunnerSemanticActionRuntimeTests
         Assert.True(result.Succeeded, result.FailureMessage);
         Assert.Equal(expected, await fixture.Page.Locator("#current-path").InnerTextAsync());
         Assert.Equal("0", await fixture.Page.Locator("#mutations").InnerTextAsync());
-        Assert.Contains("resolvedPath", result.OutputsJson);
+        AssertBackendAccepts(Request("browser.conditional-access.open-setting", 2, inputs), result);
     }
 
     [Fact]
@@ -156,7 +156,7 @@ public sealed class WebRunnerSemanticActionRuntimeTests
     }
 
     [Fact]
-    public async Task Guided_Conditional_Access_hands_panel_readiness_to_the_reusable_wait_step()
+    public async Task Guided_Conditional_Access_outcomes_allow_zoom_wait_and_screenshot_to_finish()
     {
         await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(
             panelDelayMs: 3000,
@@ -170,6 +170,16 @@ public sealed class WebRunnerSemanticActionRuntimeTests
 
         Assert.True(navigation.Succeeded, navigation.FailureMessage);
         Assert.Equal(string.Empty, await fixture.Page.Locator("#panel-ready").InnerTextAsync());
+        AssertBackendAccepts(authority, navigation);
+        var zoomRequest = authority with
+        {
+            InvocationId = Guid.NewGuid(), InvocationConcurrencyToken = Guid.NewGuid(),
+            ActionType = "browser.page-zoom", ActionVersion = 1,
+            InputsJson = JsonSerializer.Serialize(new { zoomLevel = 80 })
+        };
+        var zoom = await session.ExecuteAsync(zoomRequest);
+        Assert.True(zoom.Succeeded, zoom.FailureMessage);
+        AssertBackendAccepts(zoomRequest, zoom);
 
         var wait = await session.ExecuteAsync(authority with
         {
@@ -187,6 +197,15 @@ public sealed class WebRunnerSemanticActionRuntimeTests
         Assert.True(wait.Succeeded, wait.FailureMessage);
         Assert.Equal("ready", await fixture.Page.Locator("#panel-ready").InnerTextAsync());
         Assert.True(await fixture.Page.GetByRole(AriaRole.Dialog, new() { Name = "Grant controls" }).IsVisibleAsync());
+        var capture = await session.ExecuteAsync(authority with
+        {
+            InvocationId = Guid.NewGuid(), InvocationConcurrencyToken = Guid.NewGuid(),
+            ActionType = "browser.screenshot", ActionVersion = 5,
+            InputsJson = JsonSerializer.Serialize(new { capture = "Grant controls", captureMode = "Visible application window" })
+        });
+        Assert.True(capture.Succeeded, capture.FailureMessage);
+        Assert.NotEmpty(Assert.Single(capture.CapturedOutputs!).Content);
+        Assert.False(fixture.Page.IsClosed);
     }
 
     [Fact]
@@ -258,7 +277,8 @@ public sealed class WebRunnerSemanticActionRuntimeTests
 
         Assert.True(result.Succeeded, result.FailureMessage);
         Assert.Equal("Network > Exclude", await fixture.Page.Locator("#current-path").InnerTextAsync());
-        Assert.Contains("Network (Locations compatibility)", result.OutputsJson);
+        AssertBackendAccepts(Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Conditions", condition = "Locations", view = "Exclude" }), result);
     }
 
     [Theory]
@@ -345,7 +365,7 @@ public sealed class WebRunnerSemanticActionRuntimeTests
         });
 
         Assert.True(zoom.Succeeded, zoom.FailureMessage);
-        Assert.Contains($"\"appliedPercent\":{percent}", zoom.OutputsJson);
+        AssertBackendAccepts(authority, zoom);
         Assert.True(click.Succeeded, click.FailureMessage);
         Assert.True(screenshot.Succeeded, screenshot.FailureMessage);
         Assert.NotEmpty(Assert.Single(screenshot.CapturedOutputs!).Content);
@@ -598,6 +618,32 @@ public sealed class WebRunnerSemanticActionRuntimeTests
         }
     }
 
+    private static void AssertBackendAccepts(ArtimationNativeActionRequest request, ArtimationNativeActionResult result)
+    {
+        var node = System.Text.Json.Nodes.JsonNode.Parse(request.InputsJson)!.AsObject();
+        node["id"] = "action";
+        node["type"] = "action";
+        node["actionType"] = request.ActionType;
+        node["actionVersion"] = request.ActionVersion;
+        var graph = new System.Text.Json.Nodes.JsonObject
+        {
+            ["graphVersion"] = 2,
+            ["entryNodeId"] = "action",
+            ["variables"] = new System.Text.Json.Nodes.JsonArray(),
+            ["outputs"] = new System.Text.Json.Nodes.JsonArray(),
+            ["nodes"] = new System.Text.Json.Nodes.JsonArray(node)
+        };
+        var plan = ArtimationWorkflowCompiler.Compile(2, graph.ToJsonString(), "Web", "browser.microsoft-entra").Plan;
+        var model = ArtimationSchedulingModel.Create(plan);
+        var started = DateTime.UtcNow;
+        var action = Assert.Single(ArtimationWorkflowScheduler.PlanNext(model, "{}", [], started, started).Actions);
+        var canonical = ArtimationInvocationRules.CanonicalObject(result.OutputsJson, 65536);
+        var observation = new ArtimationScheduleObservation(action.FramePath, action.NodeId,
+            action.ActionType, action.ActionVersion, action.InputFingerprint, "Succeeded", canonical,
+            ArtimationInvocationRules.OutcomeFingerprint(true, canonical, null, null), null, null, started, started);
+        // Both official collection and Recipe Test Run replay native outcomes against this immutable contract.
+        Assert.Equal("Succeeded", ArtimationWorkflowScheduler.PlanNext(model, "{}", [observation], started, started).State);
+    }
     private sealed class GuidedConditionalAccessFixture : IAsyncDisposable
     {
         private readonly IPlaywright _playwright;
