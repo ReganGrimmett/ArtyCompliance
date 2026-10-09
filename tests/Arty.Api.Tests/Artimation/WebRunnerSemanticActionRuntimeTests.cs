@@ -242,6 +242,20 @@ public sealed class WebRunnerSemanticActionRuntimeTests
         Assert.Equal("0", await fixture.Page.Locator("#mutations").InnerTextAsync());
     }
     [Fact]
+    public async Task Guided_Conditional_Access_waits_for_policy_editor_entry_to_receive_input()
+    {
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(
+            openMode: "view-or-edit", editorOverlayMs: 750, inlinePanels: true);
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+        var request = Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Conditions", condition = "Locations", view = "Include" });
+        var result = await session.ExecuteAsync(request);
+        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.Equal("Locations > Include", await fixture.Page.Locator("#current-path").InnerTextAsync());
+        Assert.Equal("0", await fixture.Page.Locator("#mutations").InnerTextAsync());
+        AssertBackendAccepts(request, result);
+    }
+    [Fact]
     public async Task Guided_Conditional_Access_opens_the_policy_inventory_from_the_current_approved_portal_origin()
     {
         await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(startFromPortalHome: true);
@@ -775,7 +789,7 @@ public sealed class WebRunnerSemanticActionRuntimeTests
             int settingsDelayMs = 0,
             int panelDelayMs = 0,
             bool fluentPanelControls = false,
-            int grantNavigationDelayMs = 0, bool inlinePanels = false)
+            int grantNavigationDelayMs = 0, bool inlinePanels = false, int editorOverlayMs = 0)
         {
             var playwright = await Playwright.CreateAsync();
             var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
@@ -808,6 +822,8 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                 "portal-blade" => "document.querySelector('#portal-detail').hidden=false" + revealSettings,
                 _ => "document.querySelector('#editor').hidden=false" + revealSettings
             };
+            if (editorOverlayMs > 0)
+                policyOpen += $";document.querySelector('#editor-overlay').hidden=false;setTimeout(()=>document.querySelector('#editor-overlay').hidden=true,{editorOverlayMs})";
             var editorIdentity = openMode == "portal-blade"
                 ? "<label for='policy-name'>Name</label><input id='policy-name' value='Require MFA'>"
                 : "<h1>Require MFA</h1>";
@@ -822,6 +838,7 @@ public sealed class WebRunnerSemanticActionRuntimeTests
             var markup = """
                 <!doctype html><html><body>
                 <div id="list">__POLICY_LIST__</div>
+                <div id="editor-overlay" style="position:fixed;inset:0;z-index:999;background:transparent" hidden></div>
                 <section id="detail" hidden><h1>Require MFA</h1><button onclick="showEditor()">View or edit</button></section>
                 <section id="stable-detail" hidden><h1>Require MFA</h1><button data-telemetryname="Edit Microsoft-managed policy" onclick="showEditor()">Edit</button><button>Edit</button></section>
                 <section id="portal-detail" hidden><div>Require MFA</div><span tabindex="0" onclick="showEditor()">View or Edit</span></section>

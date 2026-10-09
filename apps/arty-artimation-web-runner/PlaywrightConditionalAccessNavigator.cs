@@ -26,7 +26,7 @@ internal static class PlaywrightConditionalAccessNavigator
                 await OpenPoliciesAsync(page, allowedHosts, cancellationToken);
                 policy = await WaitForPolicyAsync(page, allowedHosts, intent.PolicyName, cancellationToken);
             }
-            await ClickAndYieldAsync(page, policy, cancellationToken);
+            await policy.ClickAsync().WaitAsync(cancellationToken);
             await WaitForPolicyIdentityAsync(page, allowedHosts, intent.PolicyName, cancellationToken);
         }
 
@@ -78,7 +78,7 @@ internal static class PlaywrightConditionalAccessNavigator
             page, allowedHosts, "Policies",
             [AriaRole.Link, AriaRole.Button, AriaRole.Tab, AriaRole.Treeitem],
             cancellationToken);
-        await ClickAndYieldAsync(page, policies, cancellationToken);
+        await policies.ClickAsync().WaitAsync(cancellationToken);
     }
 
     private static async Task<bool> TryOpenPoliciesRouteAsync(
@@ -210,7 +210,9 @@ internal static class PlaywrightConditionalAccessNavigator
                 if (action is null && name.StartsWith("View or ", StringComparison.Ordinal))
                     action = await TryResolveExactVisibleTextAsync(page, allowedHosts, name, cancellationToken);
                 if (action is null) continue;
-                await ClickAndYieldAsync(page, action, cancellationToken);
+                // Editor entry must wait for Microsoft's animated overlay to settle and receive input.
+                // Keep the proven actionability-aware click here; final setting clicks still yield.
+                await action.ClickAsync().WaitAsync(cancellationToken);
                 // Resolve the requested setting using the authored step deadline while the editor loads.
                 _ = await PlaywrightSemanticLocator.ResolveConditionalAccessSettingAsync(
                     page, allowedHosts, section, cancellationToken, Sections);
