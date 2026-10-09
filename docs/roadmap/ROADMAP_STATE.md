@@ -2685,3 +2685,13 @@ The reusable setting action now snapshots visible controls before opening a sett
 The focused delayed Fluent-panel and builder-deadline Chromium cases pass 2/2, and the directly related semantic Web Runner Chromium class passes 44/44. Git diff validation passed.
 
 Exact next unfinished objective: publish and deploy an immutable Browser runner release from `0151da6`, repeat the real Conditional Access Test Run, verify the full-window validation output, then run the official Assessment collection and verify released evidence/objective projection. The remaining Step 241M external deployment/storage/Defender/recovery/second-workspace acceptance boundary follows. Do not begin Step 242.
+
+## Latest Step 241M Assessment Current-Version Admission Repair — 9 October 2026
+
+Step 241M authenticated Assessment collection acceptance remains IN PROGRESS. Functional repair commit `8cf6c47` is validated and verified pushed to `origin/feature/tenant-foundation`.
+
+An explicit collection against an open Assessment now resolves the Artifact's currently activated immutable publication and Recipe. When an existing Assessment requirement references an older publication, admission advances that current requirement transactionally, resets its current collection status, records an `ArtifactCollectionRequirementAdvanced` Assessment revision with the prior pins, and creates versioned current control bindings. Historical executions, evidence and prior control-binding rows retain their original immutable publication and Recipe identifiers. Current Assessment evidence and objective projections select only the current requirement version.
+
+The migration extends requirement-control uniqueness by Artifact Definition version and includes an executable downgrade that retains the then-current binding set. Validation passed: affected API and test-project builds; 66/66 focused admission/projection tests; 5/5 affected PostgreSQL admission, restart, rollback and shared-session tests; clean EF model-drift check; and Git diff validation. No broad regression was repeated because this repair changes only the affected admission, requirement-history and projection surface.
+
+Exact next gate: deploy the updated local API/migration and repeat the three-Artifact Assessment collection using one authenticated Microsoft session. Interactive authentication and live runner acceptance are deferred at the user's request until they return. Continue all non-interactive Step 241M preparation and validation meanwhile. Do not begin Step 242.
