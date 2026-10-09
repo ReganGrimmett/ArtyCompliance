@@ -91,6 +91,16 @@ public sealed class ArtimationRecipeTestNativeHostTests
         else Assert.True(t.TestHeartbeats>=2);
     }
     [Fact]
+    public async Task Stale_registry_heartbeat_does_not_end_a_healthy_test_before_its_final_action()
+    {
+        var host=ArtimationNativeRunnerTransportTests.Options() with{HeartbeatIntervalSeconds=5,MaximumTransportAttempts=3};
+        var lease=Lease(host);var t=new Transport(host){Fault="stale_registry_heartbeat",LeaseValue=lease};
+        var factory=new Factory{ExecutionHook=async(request,ct)=>{await Task.Delay(TimeSpan.FromMilliseconds(10500),ct);return new(request.InvocationId,request.InvocationConcurrencyToken,true,"{}",null,null);}};
+        var result=await new ArtimationRecipeTestLeaseLifecycle(t,t,factory,host).RunAsync(lease);
+        Assert.NotNull(result);Assert.Equal("Succeeded",result.State);Assert.Equal(1,factory.Executions);Assert.True(t.TestHeartbeats>=2);Assert.True(t.RegistryHeartbeats>=2);
+        Assert.Equal(1,t.Observations);Assert.Equal(1,t.Completions);
+    }
+    [Fact]
     public async Task Private_capture_is_sealed_without_production_evidence_stage_and_content_is_erased()
     {
         var host=ArtimationNativeRunnerTransportTests.Options();var lease=Lease(host);var request=Action(lease) with{ActionType="browser.screenshot"};var bytes=Encoding.UTF8.GetBytes("private-capture");var hash=Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
@@ -157,6 +167,7 @@ public sealed class ArtimationRecipeTestNativeHostTests
         public Task<ArtimationRunnerDescriptor> RegistryHeartbeatAsync(ArtimationRunnerDescriptor registration,CancellationToken ct=default)
         {
             RegistryHeartbeats++;if(Fault=="transient_registry_heartbeat"&&RegistryHeartbeats==1)throw new ArtimationRunnerHostException("artimation.runner.host.transport_unavailable");
+            if(Fault=="stale_registry_heartbeat"&&RegistryHeartbeats==2)throw new ArtimationRunnerHostException("artimation.runner.registry.concurrency_conflict",409);
             return SelfAsync(ct);
         }
         public Task<ArtimationRunnerClaimControl?> ClaimAsync(Guid target,Guid request,CancellationToken ct=default)=>Task.FromResult<ArtimationRunnerClaimControl?>(null);

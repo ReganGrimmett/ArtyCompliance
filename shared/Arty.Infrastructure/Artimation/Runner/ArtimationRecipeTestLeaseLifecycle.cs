@@ -58,15 +58,19 @@ public sealed class ArtimationRecipeTestLeaseLifecycle(IArtimationRunnerTranspor
                     while(true) {
                         await Task.Delay(TimeSpan.FromSeconds(host.HeartbeatIntervalSeconds),supervisorStop.Token);await controls.WaitAsync(supervisorStop.Token);
                         try {
-                            try { registration=await registry.RegistryHeartbeatAsync(registration,supervisorStop.Token); }
-                            catch(ArtimationRunnerHostException error) when(error.IsTransient)
-                            { registration=await RetryExact(token=>registry.SelfAsync(token),supervisorStop.Token); }
-                            host.RequireRegistration(registration);
+                            // Renew the active test authority before reconciling the runner registry descriptor.
+                            // A stale registry concurrency token must never consume the test's renewable safety
+                            // window while native work is still progressing. The test heartbeat independently
+                            // verifies the authenticated runner, immutable binding and current registration.
                             var renewable=current;
                             var renewed=await RetryExact(token=>transport.HeartbeatTestAsync(renewable,token),supervisorStop.Token);
                             ArtimationRecipeTestLeaseRules.Require(renewed,host,DateTime.UtcNow);
                             if(ArtimationRecipeTestLeaseRules.Fingerprint(renewed)!=fingerprint)throw Error();current=renewed;authority.CancelAfter(renewed.LeaseExpiresAtUtc-DateTime.UtcNow);
                             if(renewed.CancellationRequested){Volatile.Write(ref cancellation,true);native.Cancel();}
+                            try { registration=await registry.RegistryHeartbeatAsync(registration,supervisorStop.Token); }
+                            catch(ArtimationRunnerHostException error) when(error.IsTransient||error.StatusCode==409)
+                            { registration=await RetryExact(token=>registry.SelfAsync(token),supervisorStop.Token); }
+                            host.RequireRegistration(registration);
                         } finally {controls.Release();}
                     }
                 } catch(OperationCanceledException) when(supervisorStop.IsCancellationRequested){}
