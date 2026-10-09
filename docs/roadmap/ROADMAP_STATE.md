@@ -2600,3 +2600,13 @@ A real saved-draft Test Run was admitted immediately to the updated Browser flee
 The repair recognizes the exact noninteractive policy title while rejecting the still-visible policy-list action, accepts the exact editor Name value, supports the current `View or Edit` text action, and bounds policy/editor discovery with human-readable failures. The focused Web Runner semantic browser suite passes 41/41, including a current floated-policy-blade fixture that preserves the visible policy list and verifies read-only Grant navigation without mutation. Git diff validation passed.
 
 Exact next unfinished objective: publish an immutable Browser runner release from `4094da5`, update both available Browser slots, repeat the authenticated Conditional Access Test Run, verify the downloaded full-window evidence, then complete the official Assessment collection and evidence/objective projection checks. The established nonproduction production-control-plane, hosted/BYOS storage, Defender, backup/recovery and second-workspace acceptance boundary remains after local live collection succeeds. Do not begin Step 242.
+
+## Latest Step 241M Entra Labeled-Section Repair — 9 October 2026
+
+Step 241M authenticated Microsoft collection acceptance remains IN PROGRESS. Functional repair commit `45a2d9d` is validated and pushed to `origin/feature/tenant-foundation`.
+
+Both Browser slots received the prior immutable release and returned fresh authenticated heartbeats. The repeated real Test Run started immediately, completed interactive Microsoft sign-in, and failed safely at the Conditional Access action with a verified completion receipt. Persisted timing proved a deterministic 12.7-second semantic failure rather than a lease or runner-capacity delay.
+
+The real Entra editor renders section labels such as `Grant * required` next to a visible value action inside a Microsoft pricing-control card, without the `aria-labelledby` relationship used by the earlier fixture. The shared semantic resolver now normalizes the required suffix and resolves the one visible text action inside the nearest labeled card while preserving ambiguity rejection and the existing accessible association path. Focused Web Runner semantic acceptance passes 41/41 with the real labeled-card shape represented in the floated-blade fixture.
+
+Exact next unfinished objective: publish and deploy the immutable `45a2d9d` Browser release, repeat the authenticated Conditional Access Test Run, verify the full-window validation output, then run the official Assessment collection and verify released evidence/objective projection. Do not begin Step 242.
