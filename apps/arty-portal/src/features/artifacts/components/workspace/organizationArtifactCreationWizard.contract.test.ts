@@ -134,7 +134,7 @@ describe(
         expect(
           collectionSource,
         ).toContain(
-          'collection steps'
+          'technical execution details'
         )
 
         expect(

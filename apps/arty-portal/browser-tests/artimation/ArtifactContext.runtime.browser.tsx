@@ -38,6 +38,11 @@ beforeEach(() => {
     throw new Error(`Unexpected test request: ${url}`)
   })
   transport.put.mockImplementation(async (_url: string, body: { draft: typeof checkpoint.draft }) => { checkpoint = { ...checkpoint, concurrencyToken: 'configuration-token', draft: body.draft }; return { data: checkpoint } })
+  transport.post.mockImplementation(async (url: string) => {
+    if (!url.endsWith('/automation-ui/recipe')) throw new Error(`Unexpected test mutation: ${url}`)
+    checkpoint = { ...checkpoint, concurrencyToken: 'configuration-token', draft: { recipeId, wizardStep: 0 } }
+    return { data: checkpoint }
+  })
 })
 afterEach(async () => { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks(); await page.viewport(1440, 900) })
 it('shows the approved Artifact setup hierarchy without fake active or successful state', async () => {
@@ -47,13 +52,13 @@ it('shows the approved Artifact setup hierarchy without fake active or successfu
   expect(document.body.textContent).not.toContain('Automation Active'); expect(document.body.textContent).not.toContain('Validation Passed')
   expect(transport.post).not.toHaveBeenCalled()
 })
-it('keeps owned Recipe selection and the four-step authoring workflow within the existing Artifact', async () => {
+it('creates an Artifact-owned Recipe and keeps the four-step authoring workflow within the existing Artifact', async () => {
   await render(); await act(async () => userEvent.click(page.getByRole('button', { name: 'Configure Automation', exact: true })))
-  await act(async () => userEvent.click(page.getByRole('combobox', { name: 'Recipe draft' })))
-  await act(async () => userEvent.click(page.getByRole('option', { name: 'Owned Recipe · Draft' })))
+  await expect.element(page.getByRole('button', { name: 'Create this Artifact automation', exact: true })).toBeVisible()
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Create this Artifact automation', exact: true })))
   await expect.element(page.getByRole('heading', { name: 'Automation Details' })).toBeVisible()
-  expect(transport.put.mock.calls[0][0]).toBe(`/api/organizations/${target}/artifacts/library/${artifactId}/automation-ui`)
-  expect(transport.put.mock.calls[0][1]).toMatchObject({ expectedArtifactConcurrencyToken: 'artifact-token', expectedConcurrencyToken: null, draft: { recipeId, wizardStep: 0 } })
+  expect(transport.post.mock.calls[0][0]).toBe(`/api/organizations/${target}/artifacts/library/${artifactId}/automation-ui/recipe`)
+  expect(transport.post.mock.calls[0][1]).toEqual({ expectedArtifactConcurrencyToken: 'artifact-token', expectedConcurrencyToken: null })
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Continue to Builder' })))
   await expect.element(page.getByRole('heading', { name: 'Available Steps' })).toBeVisible()
   await expect.element(page.getByRole('textbox', { name: 'Advanced Recipe JSON' })).not.toBeInTheDocument()
@@ -110,10 +115,10 @@ it('recovers an exact published Recipe in the Artifact review without replacing 
   await expect.element(page.getByRole('button', { name: 'Create Working Draft', exact: true })).toBeVisible()
   await expect.element(page.getByRole('button', { name: 'Publish automation', exact: true })).toBeDisabled()
   await act(async () => userEvent.click(page.getByRole('button', { name: 'Activate Automation', exact: true })))
-  await expect.element(page.getByRole('combobox', { name: 'Published Recipe version' })).toBeEnabled()
-  await act(async () => userEvent.click(page.getByRole('button', { name: 'Close activation review', exact: true })))
-  await act(async () => new Promise<void>(resolve => window.setTimeout(resolve, 250)))
-  await act(async () => userEvent.click(page.getByText('Details', { exact: true })))
-  await expect.element(page.getByRole('textbox', { name: 'Automation Name' })).toHaveValue('Preserved published workflow')
+  await expect.element(page.getByText(/pins this Artifact automation’s current immutable version automatically/)).toBeVisible()
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Activate Automation', exact: true })))
+  await expect.element(page.getByRole('heading', { name: 'Activate this Artifact automation?' })).toBeVisible()
+  await act(async () => userEvent.click(page.getByRole('button', { name: 'Cancel', exact: true })))
+  await expect.element(page.getByText('Automation: Preserved published workflow', { exact: true })).toBeVisible()
   expect(transport.post).not.toHaveBeenCalled(); expect(transport.put.mock.calls.every(call => call[0].endsWith('/automation-ui'))).toBe(true)
 })

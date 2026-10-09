@@ -35,11 +35,11 @@ beforeEach(() => {
   transport.post.mockImplementation(async (url: string) => ({ data: url.endsWith('/validate-source') ? { connectionId: connection.id, sourceId: 'source-id', sourceVersionId: 'source-version', configurationValid: true, connectivityStatus: 'NotTested', fingerprint: 'source-seal' } : { ...connection, status: 'Disabled', concurrencyToken: 'new-token' } }))
 })
 afterEach(async () => { try { if (host) await assertArtimationAccessibility(host) } finally { await act(async () => root?.unmount()); host?.remove(); host = null; root = null; vi.resetAllMocks() } })
-it('shows persisted Connection inventory and hides mutations without granular permission', async () => {
+it('shows persisted Authentication Source inventory and hides mutations without granular permission', async () => {
   await render('/connections', session([P.artimationConnectionView]))
   await expect.element(page.getByRole('link', { name: 'governed.portal' })).toBeVisible()
-  expect(document.body.textContent).toContain('1 Connections')
-  expect(document.body.textContent).not.toContain('Create Connection')
+  expect(document.body.textContent).toContain('1 Authentication Sources')
+  expect(document.body.textContent).not.toContain('Create Authentication Source')
   expect(transport.post).not.toHaveBeenCalled()
 })
 it('requires approved source validation and publishes exact source/version pins', async () => {
@@ -103,7 +103,7 @@ it('aborts a pending lifecycle mutation on workspace loss and suppresses its lat
   await act(async () => resolve({ data: { ...connection, status: 'Disabled' } }))
   expect(signal?.aborted).toBe(true)
   expect(document.body.textContent).not.toContain('governed.portal')
-  await expect.element(page.getByText(/Connection viewing permission is required/)).toBeVisible()
+  await expect.element(page.getByText(/Authentication Source viewing permission is required/)).toBeVisible()
 })
 it('does not retry a conflicting lifecycle mutation automatically', async () => {
   transport.post.mockRejectedValueOnce(Object.assign(new Error('conflict'), { isAxiosError: true, response: { status: 409 } }))

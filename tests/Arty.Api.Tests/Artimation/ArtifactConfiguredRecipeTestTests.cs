@@ -16,10 +16,16 @@ public sealed class ArtifactConfiguredRecipeTestTests
     {
         var target = f.Actor.TargetOrganizationId;
         await new ArtimationRecipeTenantService(f.Db).SaveAuthoringCheckpointAsync(target, f.Definition.Id, f.Definition.ConcurrencyToken, ArtimationRecipeTestRunTests.Draft(), f.Actor);
-        var artifact = new Artifact { OwnerOrganizationId = target, CollectionMethod = "Automatic", Name = "Configured test" };
-        f.Db.AddRange(artifact, new OrganizationArtifactConfiguration { ArtifactId = artifact.Id, TargetOrganizationId = target,
-            AutomationConfigurationJson = JsonSerializer.Serialize(new { artifactAutomationUi = new { recipeId = f.Definition.Id, wizardStep = 2 } }) });
-        await f.Db.SaveChangesAsync(); return artifact;
+        var artifact = new Artifact { OwnerOrganizationId = target, OwnershipKind = "Organization", CollectionMethod = "Automatic", Name = "Configured test" };
+        var config = new OrganizationArtifactConfiguration { ArtifactId = artifact.Id, TargetOrganizationId = target,
+            AutomationConfigurationJson = JsonSerializer.Serialize(new { artifactAutomationUi = new { recipeId = f.Definition.Id, wizardStep = 2 } }) };
+        f.Db.AddRange(artifact, config);
+        await f.Db.SaveChangesAsync();
+        var author = Context(f) with { Permissions = new HashSet<string>(Context(f).Permissions.Concat(
+            [P.Automation.Edit, ArtyPermissions.Artifact.Upload])) };
+        _ = await new ArtifactAutomationExperienceTenantService(f.Db).CreateRecipeAsync(
+            target, artifact.Id, artifact.ConcurrencyToken, config.ConcurrencyToken, author);
+        return artifact;
     }
     [Fact]
     public async Task One_click_test_resolves_exact_version_without_Connection_view_and_replays_original_pins()

@@ -33,15 +33,15 @@ public sealed class
         }
 
         var service =
-            ConnectedService();
+            ArtifactProjectionService();
 
         Assert.Contains(
-            "db.Set<Artifact>()",
+            "db.Artifacts",
             service,
             StringComparison.Ordinal);
 
         Assert.Contains(
-            "db.Set<ArtifactVersion>()",
+            "db.ArtifactVersions",
             service,
             StringComparison.Ordinal);
 
@@ -263,6 +263,16 @@ public sealed class
             "Tenant",
             "Execution",
             "AssessmentExecutionObjectiveConnectedTenantService.cs");
+
+    private static string
+        ArtifactProjectionService() =>
+        ReadRepositoryFile(
+            "apps",
+            "arty-api",
+            "Data",
+            "Tenant",
+            "Execution",
+            "AssessmentExecutionObjectiveArtifactProjectionTenantService.cs");
 
     private static string
         ConnectedContracts() =>

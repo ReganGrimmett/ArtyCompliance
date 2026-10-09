@@ -100,10 +100,10 @@ public sealed class
                 "Data",
                 "Tenant",
                 "Execution",
-                "AssessmentExecutionObjectiveConnectedTenantService.cs");
+                "AssessmentExecutionObjectiveArtifactProjectionTenantService.cs");
 
         Assert.Contains(
-            "AssessmentArtifactRelationship",
+            "AssessmentArtifactRequirementControlBinding",
             source,
             StringComparison.Ordinal);
 
@@ -114,6 +114,16 @@ public sealed class
 
         Assert.Contains(
             "requirement.ArtifactId",
+            source,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "AssessmentObjectiveArtifactAssociation",
+            source,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "association.IsActive",
             source,
             StringComparison.Ordinal);
     }

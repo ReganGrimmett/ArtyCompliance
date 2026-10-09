@@ -29,7 +29,7 @@ function Connections({ onOpen }: { onOpen?: (id: string) => void }) {
         {capabilities.data?.statuses.map(value => <MenuItem key={value} value={value}>{value}</MenuItem>)}</TextField><Button type="submit">Search</Button><Button onClick={read.reload}>Refresh</Button></Stack>
     <AuthoringReadState {...read} /><AuthoringReadState {...capabilities} />
     {read.data?.totalCount === 0 && <Alert severity="info">No Authentication Sources match the current workspace search.</Alert>}
-    {read.data?.items.map(item => <Card key={item.id} variant="outlined"><CardContent>{onOpen ? <Button onClick={() => onOpen(item.id)}>{item.key}</Button> : <Typography variant="h6" component={Link} to={`${artimationRoot}/connections/${item.id}`}>{item.key}</Typography>}
+    {read.data?.items.map(item => <Card key={item.id} variant="outlined"><CardContent>{onOpen ? <Button sx={{ color: 'primary.dark' }} onClick={() => onOpen(item.id)}>{item.key}</Button> : <Typography variant="h6" component={Link} to={`${artimationRoot}/connections/${item.id}`}>{item.key}</Typography>}
       <Typography>{item.serviceType} · {item.status}</Typography><Typography color="text.secondary">{item.currentPublishedVersionNumber ? `Current version ${item.currentPublishedVersionNumber}` : 'No published version'}</Typography></CardContent></Card>)}
     {read.data && <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}><Button disabled={!skip} onClick={() => setSkip(Math.max(0, skip - 25))}>Previous</Button><Typography>{read.data.totalCount} Authentication Sources</Typography>
       <Button disabled={skip + read.data.items.length >= read.data.totalCount} onClick={() => setSkip(skip + 25)}>Next</Button></Stack>}

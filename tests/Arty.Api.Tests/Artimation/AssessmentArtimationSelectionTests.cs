@@ -4,6 +4,7 @@ using Arty.Api.Data.Tenant.Artimation;
 using Arty.Api.Data.Tenant.Entities;
 using Arty.Api.Services.Artimation;
 using Arty.Application.Artifacts;
+using Arty.Application.Artimation;
 using Arty.Application.Security;
 using Arty.Domain.Security;
 using Microsoft.EntityFrameworkCore;
@@ -26,7 +27,7 @@ public sealed class AssessmentArtimationSelectionTests
         Assert.False(first.WasReplay); Assert.True(again.WasReplay); Assert.Equal(first.Job.Id, again.Job.Id);
         var requirement = Assert.Single(await f.Db.AssessmentArtifactRequirements.ToArrayAsync());
         Assert.Equal(s.Artifact.Id, requirement.ArtifactId); Assert.Equal(s.Artifact.ArtifactDefinitionVersionId, requirement.ArtifactDefinitionVersionId);
-        Assert.Equal(f.Recipe.ArtimationVersionId, requirement.ArtimationVersionId);
+        Assert.Equal(s.Config.ArtimationVersionId, requirement.ArtimationVersionId);
         Assert.Single(await f.Db.Set<AssessmentArtifactRequirementControlBinding>().ToArrayAsync());
         Assert.Single(await f.Db.AssessmentRevisions.Where(x => x.EventType == "ArtifactCollectionRequirementMaterialized").ToArrayAsync());
         Assert.Single(await f.Db.ArtimationJobs.ToArrayAsync()); Assert.Empty(await f.Db.ArtifactVersions.ToArrayAsync());
@@ -117,7 +118,7 @@ public sealed class AssessmentArtimationSelectionTests
     {
         await using var f = await ArtimationManualAdmissionFixture.CreateAsync(); var s=await Seed(f);
         f.Db.AssessmentArtifactRequirements.Add(new(){AssessmentId=s.Assessment.Id,ArtifactDefinitionId=s.Artifact.ArtifactDefinitionId!.Value,
-            ArtifactDefinitionVersionId=Guid.NewGuid(),ArtimationDefinitionId=f.Recipe.ArtimationDefinitionId,ArtimationVersionId=Guid.NewGuid()});
+            ArtifactDefinitionVersionId=Guid.NewGuid(),ArtimationDefinitionId=s.Config.ArtimationDefinitionId!.Value,ArtimationVersionId=Guid.NewGuid()});
         await f.Db.SaveChangesAsync();f.Db.ChangeTracker.Clear();var before=await f.Db.AssessmentArtifactRequirements.AsNoTracking().SingleAsync();
         await Assert.ThrowsAsync<ArtimationRunAdmissionException>(()=>f.Service.AdmitAssessmentArtifactAsync(f.Db,f.Target,s.Assessment.Id,s.Artifact.Id,"historical",f.Current));
         Assert.Equal(before.ArtifactDefinitionVersionId,(await f.Db.AssessmentArtifactRequirements.SingleAsync()).ArtifactDefinitionVersionId);
@@ -330,8 +331,14 @@ public sealed class AssessmentArtimationSelectionTests
         await f.Db.SaveChangesAsync();
         var publisher=f.Current with {Permissions=new HashSet<string>(f.Current.Permissions.Concat(new[]{P.Automation.Edit,P.Automation.Publish,
             ArtyPermissions.Artifact.Upload,ArtifactDefinitionPermissions.Manage,ArtifactDefinitionPermissions.Publish}))};
-        var receipt=await new ArtifactAutomationExperienceTenantService(f.Db).PublishBindingAsync(f.Target,artifact.Id,artifact.ConcurrencyToken,
-            config.ConcurrencyToken,f.Recipe.ArtimationVersionId,publisher);
+        var experienceService = new ArtifactAutomationExperienceTenantService(f.Db);
+        var checkpoint = await experienceService.CreateRecipeAsync(f.Target, artifact.Id, artifact.ConcurrencyToken,
+            config.ConcurrencyToken, publisher);
+        var root = await f.Db.ArtimationDefinitions.SingleAsync(x => x.Id == checkpoint.Draft.RecipeId!.Value);
+        var recipe = await new ArtimationRecipeTenantService(f.Db).PublishAsync(new(root.Id, root.ConcurrencyToken,
+            new ArtimationActorContext(publisher.UserId, f.Target, f.Target, "DirectMember", null, null)));
+        var receipt=await experienceService.PublishBindingAsync(f.Target,artifact.Id,artifact.ConcurrencyToken,
+            checkpoint.ConcurrencyToken!.Value,recipe.ArtimationVersionId,publisher);
         config.IntegrationConnectionId=f.Connection.ConnectionId;await f.Db.SaveChangesAsync();f.Db.ChangeTracker.Clear();
         return new(assessment,artifact,config);
     }

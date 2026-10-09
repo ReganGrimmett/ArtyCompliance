@@ -29,7 +29,12 @@ internal static class PlaywrightConditionalAccessNavigator
             await WaitForPolicyIdentityAsync(page, allowedHosts, intent.PolicyName, cancellationToken);
         }
 
-        if (!await IsSectionAvailableAsync(page, allowedHosts, intent.Section, cancellationToken))
+        if (!await IsSectionAvailableAsync(
+                page,
+                allowedHosts,
+                intent.Section,
+                cancellationToken,
+                TimeSpan.FromSeconds(2)))
             await OpenPolicyEditorAsync(page, allowedHosts, cancellationToken);
 
         await WaitForPolicyIdentityAsync(page, allowedHosts, intent.PolicyName, cancellationToken);
@@ -206,10 +211,11 @@ internal static class PlaywrightConditionalAccessNavigator
         IPage page,
         IReadOnlySet<string> allowedHosts,
         string section,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        TimeSpan? timeout = null)
     {
         using var probe = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        probe.CancelAfter(TimeSpan.FromMilliseconds(500));
+        probe.CancelAfter(timeout ?? TimeSpan.FromMilliseconds(500));
         try
         {
             _ = await PlaywrightSemanticLocator.ResolveConditionalAccessSettingAsync(

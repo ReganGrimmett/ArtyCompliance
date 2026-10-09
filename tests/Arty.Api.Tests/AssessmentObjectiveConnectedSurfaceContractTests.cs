@@ -52,7 +52,7 @@ public sealed class
         ArtifactProjection_UsesCanonicalAssessmentRelationshipGraph()
     {
         var source =
-            ReadConnectedService();
+            ReadArtifactProjectionService();
 
         Assert.Contains(
             "AssessmentArtifactRequirement",
@@ -60,17 +60,22 @@ public sealed class
             StringComparison.Ordinal);
 
         Assert.Contains(
-            "AssessmentArtifactRelationship",
+            "AssessmentArtifactRequirementControlBinding",
             source,
             StringComparison.Ordinal);
 
         Assert.Contains(
-            "relationship.LogicalNodeId",
+            "AssessmentObjectiveArtifactAssociation",
             source,
             StringComparison.Ordinal);
 
         Assert.Contains(
-            "context.Node.LogicalNodeId",
+            "association.IsActive",
+            source,
+            StringComparison.Ordinal);
+
+        Assert.Contains(
+            "association.ArtifactOwnerOrganizationId == organizationId",
             source,
             StringComparison.Ordinal);
 
@@ -299,6 +304,16 @@ public sealed class
             "Tenant",
             "Execution",
             "AssessmentExecutionObjectiveConnectedTenantService.cs");
+
+    private static string
+        ReadArtifactProjectionService() =>
+        ReadRepositoryFile(
+            "apps",
+            "arty-api",
+            "Data",
+            "Tenant",
+            "Execution",
+            "AssessmentExecutionObjectiveArtifactProjectionTenantService.cs");
 
     private static string
         ReadRepositoryFile(

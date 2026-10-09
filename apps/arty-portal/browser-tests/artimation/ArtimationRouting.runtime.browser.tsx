@@ -28,7 +28,7 @@ beforeEach(() => { transport.get.mockImplementation(async (url: string) => ({ da
 afterEach(async () => { try { if (host) await assertArtimationAccessibility(host) } finally { await act(async () => root?.unmount()); host?.remove(); root = null; host = null; vi.resetAllMocks() } })
 it('loads operational modules through the actual route registry and preserves shell navigation', async () => {
   await render('/compliance/artimation/connections')
-  await expect.element(page.getByRole('heading', { name: 'Connections', exact: true })).toBeVisible()
+  await expect.element(page.getByRole('heading', { name: 'Authentication Sources', exact: true })).toBeVisible()
   await accessibility()
   for (const name of ['Runs', 'Schedules', 'Runners', 'Settings']) {
     await act(async () => { await userEvent.click(page.getByRole('tab', { name, exact: true })); await new Promise(done => setTimeout(done, 400)) })

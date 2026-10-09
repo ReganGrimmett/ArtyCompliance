@@ -142,6 +142,20 @@ public sealed class WebRunnerSemanticActionRuntimeTests
     }
 
     [Fact]
+    public async Task Guided_Conditional_Access_waits_for_the_policy_settings_to_finish_rendering()
+    {
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(settingsDelayMs: 750);
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+
+        var result = await session.ExecuteAsync(Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Grant" }));
+
+        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.Equal("Grant", await fixture.Page.Locator("#current-path").InnerTextAsync());
+        Assert.Equal("0", await fixture.Page.Locator("#mutations").InnerTextAsync());
+    }
+
+    [Fact]
     public async Task Guided_Conditional_Access_uses_explicit_Locations_to_Network_compatibility_without_guessing_policy()
     {
         await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(includeLocations: false);
@@ -474,7 +488,8 @@ public sealed class WebRunnerSemanticActionRuntimeTests
             bool includeLocations = true,
             string openMode = "direct",
             string policyState = "available",
-            bool startFromPortalHome = false)
+            bool startFromPortalHome = false,
+            int settingsDelayMs = 0)
         {
             var playwright = await Playwright.CreateAsync();
             var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
@@ -496,11 +511,15 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                 _ => "<button id='policy' onclick=\"openPolicy()\">Require MFA</button>"
             };
             var alreadyOpen = openMode == "already-open" ? string.Empty : "hidden";
+            var settingsHidden = settingsDelayMs > 0 ? "hidden" : string.Empty;
+            var revealSettings = settingsDelayMs > 0
+                ? $";setTimeout(()=>document.querySelector('#settings').hidden=false,{settingsDelayMs})"
+                : string.Empty;
             var policyOpen = openMode switch
             {
-                "view-or-edit" => "document.querySelector('#detail').hidden=false",
-                "stable-edit" => "document.querySelector('#stable-detail').hidden=false",
-                _ => "document.querySelector('#editor').hidden=false"
+                "view-or-edit" => "document.querySelector('#detail').hidden=false" + revealSettings,
+                "stable-edit" => "document.querySelector('#stable-detail').hidden=false" + revealSettings,
+                _ => "document.querySelector('#editor').hidden=false" + revealSettings
             };
             var markup = """
                 <!doctype html><html><body>
@@ -509,6 +528,7 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                 <section id="stable-detail" hidden><h1>Require MFA</h1><button data-telemetryname="Edit Microsoft-managed policy" onclick="showEditor()">Edit</button><button>Edit</button></section>
                 <main id="editor" __EDITOR_HIDDEN__>
                   <h1>Require MFA</h1>
+                  <div id="settings" __SETTINGS_HIDDEN__>
                   <label id="ca-users">Users</label><span role="button" tabindex="0" aria-labelledby="ca-users" onclick="showPanel('Users')">Current users</span>
                   <label id="ca-targets">Target resources</label><span role="button" tabindex="0" aria-labelledby="ca-targets" onclick="showPanel('Target resources')">Current resources</span>
                   <label id="ca-network">Network</label><span role="button" tabindex="0" aria-labelledby="ca-network" onclick="showPanel('Network')">Current network</span>
@@ -524,6 +544,7 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                   </section>
                   <div id="panels"></div>
                   <output id="current-path"></output><output id="mutations">0</output>
+                  </div>
                 </main>
                 <script>
                   const withViews=new Set(['Users','Target resources','Network','Device platforms','Locations']);
@@ -543,6 +564,7 @@ public sealed class WebRunnerSemanticActionRuntimeTests
             markup = markup.Replace("__LOCATION_CONTROL__", locationControl, StringComparison.Ordinal)
                 .Replace("__POLICY_LIST__", policyList, StringComparison.Ordinal)
                 .Replace("__EDITOR_HIDDEN__", alreadyOpen, StringComparison.Ordinal)
+                .Replace("__SETTINGS_HIDDEN__", settingsHidden, StringComparison.Ordinal)
                 .Replace("__POLICY_OPEN__", policyOpen, StringComparison.Ordinal);
             if (startFromPortalHome)
             {
