@@ -2630,3 +2630,14 @@ The real Conditional Access workflow reached its Grant action before the current
 An isolated affected build and the focused delayed-panel and delayed-selection runtime tests pass 2/2. Targeted Workflow Designer lint and the affected portal TypeScript build pass. Git diff validation passed.
 
 Exact next unfinished objective: publish and deploy the immutable `340379c` Browser release, repeat the authenticated Conditional Access Test Run with its saved 90-second Grant readiness deadline, verify the full-window validation output, then run the official Assessment collection and verify released evidence/objective projection. The remaining Step 241M external deployment/storage/Defender/recovery/second-workspace acceptance boundary follows. Do not begin Step 242.
+## Latest Step 241M Fluent Panel Readiness Repair — 9 October 2026
+
+Step 241M authenticated Microsoft collection acceptance remains IN PROGRESS. Functional repair commit `0151da6` is validated and pushed to `origin/feature/tenant-foundation`.
+
+The repeated real Conditional Access Test Run completed interactive sign-in, reached the requested Grant action and then exhausted the saved readiness deadline without admitting Page Zoom, selection verification or Screenshot. No validation output was captured. This established that the runner fleet and builder deadline were active while the real Microsoft Fluent panel shape remained outside the earlier exact dialog/region/control readiness model.
+
+The reusable setting action now snapshots visible controls before opening a setting and proceeds only when the requested interaction reveals a new usable control in an admitted Microsoft frame. It recognizes focusable Fluent controls plus standard buttons, links, selection controls, switches, tabs, menus, trees, editable content and form fields. The requested section and condition no longer have a hidden five-second probe; the Recipe action deadline configured in the Builder is authoritative. No Artifact-specific delay or selector was introduced.
+
+The focused delayed Fluent-panel and builder-deadline Chromium cases pass 2/2, and the directly related semantic Web Runner Chromium class passes 44/44. Git diff validation passed.
+
+Exact next unfinished objective: publish and deploy an immutable Browser runner release from `0151da6`, repeat the real Conditional Access Test Run, verify the full-window validation output, then run the official Assessment collection and verify released evidence/objective projection. The remaining Step 241M external deployment/storage/Defender/recovery/second-workspace acceptance boundary follows. Do not begin Step 242.
