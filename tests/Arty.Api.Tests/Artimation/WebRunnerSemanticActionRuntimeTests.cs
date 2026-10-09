@@ -87,28 +87,44 @@ public sealed class WebRunnerSemanticActionRuntimeTests
     }
 
     [Theory]
-    [InlineData("Users", null, "Include", "Users > Include")]
-    [InlineData("Users", null, "Exclude", "Users > Exclude")]
-    [InlineData("Target resources", null, "Include", "Target resources > Include")]
-    [InlineData("Target resources", null, "Exclude", "Target resources > Exclude")]
-    [InlineData("Network", null, "Include", "Network > Include")]
-    [InlineData("Network", null, "Exclude", "Network > Exclude")]
-    [InlineData("Conditions", "Device platforms", "Include", "Device platforms > Include")]
-    [InlineData("Conditions", "Device platforms", "Exclude", "Device platforms > Exclude")]
-    [InlineData("Conditions", "Locations", "Include", "Locations > Include")]
-    [InlineData("Conditions", "Locations", "Exclude", "Locations > Exclude")]
-    [InlineData("Conditions", "Client apps", null, "Client apps")]
-    [InlineData("Conditions", "Filter for devices", null, "Filter for devices")]
-    [InlineData("Conditions", "Authentication flows", null, "Authentication flows")]
-    [InlineData("Grant", null, null, "Grant")]
-    [InlineData("Session", null, null, "Session")]
+    [InlineData("Users", null, "Include", "Users > Include", false)]
+    [InlineData("Users", null, "Include", "Users > Include", true)]
+    [InlineData("Users", null, "Exclude", "Users > Exclude", false)]
+    [InlineData("Users", null, "Exclude", "Users > Exclude", true)]
+    [InlineData("Target resources", null, "Include", "Target resources > Include", false)]
+    [InlineData("Target resources", null, "Include", "Target resources > Include", true)]
+    [InlineData("Target resources", null, "Exclude", "Target resources > Exclude", false)]
+    [InlineData("Target resources", null, "Exclude", "Target resources > Exclude", true)]
+    [InlineData("Network", null, "Include", "Network > Include", false)]
+    [InlineData("Network", null, "Include", "Network > Include", true)]
+    [InlineData("Network", null, "Exclude", "Network > Exclude", false)]
+    [InlineData("Network", null, "Exclude", "Network > Exclude", true)]
+    [InlineData("Conditions", "Device platforms", "Include", "Device platforms > Include", false)]
+    [InlineData("Conditions", "Device platforms", "Include", "Device platforms > Include", true)]
+    [InlineData("Conditions", "Device platforms", "Exclude", "Device platforms > Exclude", false)]
+    [InlineData("Conditions", "Device platforms", "Exclude", "Device platforms > Exclude", true)]
+    [InlineData("Conditions", "Locations", "Include", "Locations > Include", false)]
+    [InlineData("Conditions", "Locations", "Include", "Locations > Include", true)]
+    [InlineData("Conditions", "Locations", "Exclude", "Locations > Exclude", false)]
+    [InlineData("Conditions", "Locations", "Exclude", "Locations > Exclude", true)]
+    [InlineData("Conditions", "Client apps", null, "Client apps", false)]
+    [InlineData("Conditions", "Client apps", null, "Client apps", true)]
+    [InlineData("Conditions", "Filter for devices", null, "Filter for devices", false)]
+    [InlineData("Conditions", "Filter for devices", null, "Filter for devices", true)]
+    [InlineData("Conditions", "Authentication flows", null, "Authentication flows", false)]
+    [InlineData("Conditions", "Authentication flows", null, "Authentication flows", true)]
+    [InlineData("Grant", null, null, "Grant", false)]
+    [InlineData("Grant", null, null, "Grant", true)]
+    [InlineData("Session", null, null, "Session", false)]
+    [InlineData("Session", null, null, "Session", true)]
     public async Task Guided_Conditional_Access_opens_every_supported_leaf_without_changing_policy(
         string section,
         string? condition,
         string? view,
-        string expected)
+        string expected,
+        bool inlinePanels)
     {
-        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync();
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(inlinePanels: inlinePanels);
         await using var session = new PlaywrightWorkflowSession(fixture.Page);
         var inputs = new Dictionary<string, object?>
         {
@@ -127,6 +143,104 @@ public sealed class WebRunnerSemanticActionRuntimeTests
         AssertBackendAccepts(Request("browser.conditional-access.open-setting", 2, inputs), result);
     }
 
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    public async Task Guided_Conditional_Access_waits_for_delayed_nested_locations_with_the_builder_deadline(
+        bool inlinePanels, bool includeLocations)
+    {
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(
+            inlinePanels: inlinePanels, includeLocations: includeLocations, panelDelayMs: 2600);
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+        var request = Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Conditions", condition = "Locations", view = "Include" })
+            with { TimeoutSeconds = 20, NotAfterUtc = DateTime.UtcNow.AddSeconds(25) };
+
+        var result = await session.ExecuteAsync(request);
+
+        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.Equal((includeLocations ? "Locations" : "Network") + " > Include",
+            await fixture.Page.Locator("#current-path").InnerTextAsync());
+        Assert.Equal("0", await fixture.Page.Locator("#mutations").InnerTextAsync());
+        AssertBackendAccepts(request, result);
+    }
+
+    [Fact]
+    public async Task Guided_Conditional_Access_stops_at_the_authored_deadline_when_a_nested_panel_never_arrives()
+    {
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(inlinePanels: true, panelDelayMs: 10000);
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+        var request = Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Conditions", condition = "Locations", view = "Include" })
+            with { TimeoutSeconds = 1, NotAfterUtc = DateTime.UtcNow.AddSeconds(2) };
+
+        var result = await session.ExecuteAsync(request);
+
+        Assert.False(result.Succeeded);
+        Assert.Contains("deadline", result.FailureMessage, StringComparison.OrdinalIgnoreCase);
+        Assert.True(fixture.Page.IsClosed);
+    }
+
+    [Fact]
+    public async Task Guided_Conditional_Access_rejects_duplicate_views_inside_the_requested_panel()
+    {
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync();
+        await fixture.Page.EvaluateAsync("""
+            () => { const original=showPanel; showPanel=name=>{ original(name); if(name==='Users'){
+              const panel=document.querySelector('[data-panel="Users"]');panel.append(panel.querySelector('[role="tab"]').cloneNode(true));
+            }}; }
+            """);
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+        var result = await session.ExecuteAsync(Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Users", view = "Include" }));
+        Assert.False(result.Succeeded);
+        Assert.Contains("more than one visible Include", result.FailureMessage);
+        Assert.Equal("Users", await fixture.Page.Locator("#current-path").InnerTextAsync());
+    }
+
+    [Fact]
+    public async Task Guided_Conditional_Access_deduplicates_a_view_in_nested_accessible_scopes()
+    {
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync();
+        await fixture.Page.EvaluateAsync("""
+            () => { const original=showPanel; showPanel=name=>{ original(name); if(name==='Users'){
+              const panel=document.querySelector('[data-panel="Users"]');const group=document.createElement('div');
+              group.setAttribute('role','group');group.setAttribute('aria-label','Users');group.append(...panel.children);panel.append(group);
+            }}; }
+            """);
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+        var result = await session.ExecuteAsync(Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Users", view = "Exclude" }));
+        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.Equal("Users > Exclude", await fixture.Page.Locator("#current-path").InnerTextAsync());
+    }
+    [Fact]
+    public async Task Guided_Conditional_Access_reuses_the_open_Conditions_menu_between_navigation_steps()
+    {
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(inlinePanels: true);
+        await fixture.Page.EvaluateAsync("""
+            () => { const original=showPanel; showPanel=name=>{
+              const card=[...document.querySelectorAll('.fxc-pricing-control')].find(c=>c.querySelector('label')?.textContent===name);
+              if(name==='Conditions' && card.classList.contains('ext-alternate-selector-active')){
+                document.querySelector('[data-panel="Conditions"]').hidden=true;return;
+              }original(name);
+            }; }
+            """);
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+        var request = Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Conditions", condition = "Device platforms", view = "Include" });
+        Assert.True((await session.ExecuteAsync(request)).Succeeded);
+        var second = await session.ExecuteAsync(request with
+        {
+            InvocationId = Guid.NewGuid(), InvocationConcurrencyToken = Guid.NewGuid(),
+            InputsJson = JsonSerializer.Serialize(new
+            { policyName = "Require MFA", section = "Conditions", condition = "Locations", view = "Exclude" })
+        });
+        Assert.True(second.Succeeded, second.FailureMessage);
+        Assert.Equal("Locations > Exclude", await fixture.Page.Locator("#current-path").InnerTextAsync());
+        Assert.Equal("0", await fixture.Page.Locator("#mutations").InnerTextAsync());
+    }
     [Fact]
     public async Task Guided_Conditional_Access_opens_the_policy_inventory_from_the_current_approved_portal_origin()
     {
@@ -661,7 +775,7 @@ public sealed class WebRunnerSemanticActionRuntimeTests
             int settingsDelayMs = 0,
             int panelDelayMs = 0,
             bool fluentPanelControls = false,
-            int grantNavigationDelayMs = 0)
+            int grantNavigationDelayMs = 0, bool inlinePanels = false)
         {
             var playwright = await Playwright.CreateAsync();
             var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
@@ -759,6 +873,55 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                 .Replace("__FLUENT_PANEL__", fluentPanelControls ? "true" : "false", StringComparison.Ordinal)
                 .Replace("__HIDE_POLICY_LIST__", hidePolicyList, StringComparison.Ordinal)
                 .Replace("__POLICY_OPEN__", policyOpen, StringComparison.Ordinal);
+            if (inlinePanels)
+            {
+                // Entra's inline editor uses unnamed sibling panes and active setting cards.
+                var inlineMarkup = """
+                    <script>
+                    const settings=document.querySelector('#settings');
+                    for(const label of [...settings.querySelectorAll('label')]){
+                      const action=label.nextElementSibling;
+                      const card=document.createElement('div');card.className='fxc-pricing-control';
+                      label.before(card);card.append(label,action);
+                    }
+                    const conditionsPane=settings.querySelector('[data-panel="Conditions"]');
+                    conditionsPane.removeAttribute('role');conditionsPane.removeAttribute('aria-label');
+                    conditionsPane.className='ext-policyblade-pane';
+                    const group=document.createElement('div');group.className='ext-policyblade-panegroup';
+                    const rootPane=document.createElement('div');rootPane.className='ext-policyblade-pane';
+                    const cards=[...settings.children].filter(n=>n.classList.contains('fxc-pricing-control'));
+                    rootPane.append(...cards);group.append(rootPane,conditionsPane);settings.prepend(group);
+                    const unrelated=document.createElement('aside');
+                    unrelated.innerHTML='<button role="tab">Include</button><button role="tab">Exclude</button>';
+                    unrelated.onclick=()=>document.querySelector('#mutations').textContent='1';settings.append(unrelated);
+                    showPanel=function(name){
+                      const card=[...group.querySelectorAll('.fxc-pricing-control')].find(c=>c.querySelector('label')?.textContent.replace(' *','')===name);
+                      const parent=card.closest('.ext-policyblade-pane');
+                      [...parent.querySelectorAll('.fxc-pricing-control')].forEach(c=>c.classList.remove('ext-alternate-selector-active'));
+                      card.classList.add('ext-alternate-selector-active');
+                      const render=()=>{
+                        let pane=conditionsPane;
+                        if(name!=='Conditions'){
+                          pane=document.createElement('div');pane.className='ext-policyblade-pane';pane.dataset.panel=name;
+                          if(withViews.has(name)){
+                            const tabs=document.createElement('div');tabs.setAttribute('role','tablist');
+                            for(const view of ['Include','Exclude']){
+                              const tab=document.createElement('button');tab.setAttribute('role','tab');tab.textContent=view;
+                              tab.onclick=()=>{document.querySelector('#current-path').textContent=name+' > '+view;tab.setAttribute('aria-selected','true')};tabs.append(tab);
+                            }pane.append(tabs);
+                          }else{const input=document.createElement('input');input.type='checkbox';input.setAttribute('aria-label',name+' control');pane.append(input)}
+                        }
+                        for(let n=parent.nextElementSibling;n;n=n.nextElementSibling)n.hidden=true;
+                        parent.after(pane);pane.hidden=false;
+                        document.querySelector('#current-path').textContent=name;document.querySelector('#panel-ready').textContent='ready';
+                      };
+                      if(__PANEL_DELAY__>0)setTimeout(render,__PANEL_DELAY__);else render();
+                    };
+                    </script>
+                    """;
+                markup = markup.Replace("</body>", inlineMarkup.Replace("__PANEL_DELAY__",
+                    panelDelayMs.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal) + "</body>", StringComparison.Ordinal);
+            }
             if (grantNavigationDelayMs > 0)
             {
                 await page.RouteAsync("https://portal.example.com/grant-panel", async route =>

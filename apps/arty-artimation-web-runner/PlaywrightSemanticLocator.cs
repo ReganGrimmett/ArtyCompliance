@@ -59,23 +59,35 @@ internal static class PlaywrightSemanticLocator
         CancellationToken cancellationToken,
         IReadOnlySet<string>? allowedSettings = null)
     {
-        setting = NormalizeConditionalAccessSetting(setting, allowedSettings ?? ConditionalAccessSettings);
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            ILocator? match = null;
-            foreach (var frame in page.Frames.ToArray())
-            {
-                if (!await IsSearchableAsync(frame, allowedHosts, cancellationToken)) continue;
-                var resolved = await TryResolveConditionalAccessSettingAsync(frame, setting, cancellationToken);
-                if (resolved.Ambiguous || resolved.Locator is not null && match is not null)
-                    throw new PlaywrightSemanticTargetException(
-                        $"ARTY found more than one visible '{Safe(setting)}' Conditional Access setting. Close duplicate policy panels and retry.");
-                match ??= resolved.Locator;
-            }
+            var match = await TryResolveConditionalAccessSettingAsync(
+                page, allowedHosts, setting, cancellationToken, allowedSettings);
             if (match is not null) return match;
             await Task.Delay(150, cancellationToken);
         }
+    }
+
+    internal static async Task<ILocator?> TryResolveConditionalAccessSettingAsync(
+        IPage page,
+        IReadOnlySet<string> allowedHosts,
+        string setting,
+        CancellationToken cancellationToken,
+        IReadOnlySet<string>? allowedSettings = null)
+    {
+        setting = NormalizeConditionalAccessSetting(setting, allowedSettings ?? ConditionalAccessSettings);
+        ILocator? match = null;
+        foreach (var frame in page.Frames.ToArray())
+        {
+            if (!await IsSearchableAsync(frame, allowedHosts, cancellationToken)) continue;
+            var resolved = await TryResolveConditionalAccessSettingAsync(frame, setting, cancellationToken);
+            if (resolved.Ambiguous || resolved.Locator is not null && match is not null)
+                throw new PlaywrightSemanticTargetException(
+                    $"ARTY found more than one visible '{Safe(setting)}' Conditional Access setting. Close duplicate policy panels and retry.");
+            match ??= resolved.Locator;
+        }
+        return match;
     }
 
     internal static Task<ILocator> ResolveAreaAsync(
@@ -246,31 +258,42 @@ internal static class PlaywrightSemanticLocator
             foreach (var frame in page.Frames.ToArray())
             {
                 if (!await IsSearchableAsync(frame, allowedHosts, cancellationToken)) continue;
-                var scopes = new[]
+                var scopes = new List<ILocator>
                 {
                     frame.GetByRole(AriaRole.Region, new() { Name = panel, Exact = true }),
                     frame.GetByRole(AriaRole.Dialog, new() { Name = panel, Exact = true }),
                     frame.GetByRole(AriaRole.Form, new() { Name = panel, Exact = true }),
                     frame.GetByRole(AriaRole.Group, new() { Name = panel, Exact = true })
                 };
-                foreach (var scopeCandidate in scopes)
+                // Entra's inline policy editor has unnamed sibling panes. Its selected setting
+                // card identifies the immediately following pane, including nested Conditions.
+                // Do not select a page-wide Include/Exclude tab from another open assignment.
+                var setting = await TryResolveConditionalAccessSettingAsync(frame, panel, cancellationToken);
+                if (setting.Ambiguous)
+                    throw new PlaywrightSemanticTargetException(
+                        $"ARTY found more than one visible '{Safe(panel)}' Conditional Access setting. Close duplicate policy panels and retry.");
+                if (setting.Locator is not null)
                 {
-                    var scopeCount = await scopeCandidate.CountAsync().WaitAsync(cancellationToken);
-                    for (var scopeIndex = 0; scopeIndex < Math.Min(scopeCount, 20); scopeIndex++)
-                    {
-                        var scope = scopeCandidate.Nth(scopeIndex);
-                        if (!await scope.IsVisibleAsync().WaitAsync(cancellationToken)) continue;
-                        foreach (var role in new[] { AriaRole.Tab, AriaRole.Button, AriaRole.Link })
-                        {
-                            var target = scope.GetByRole(role, new() { Name = view, Exact = true });
-                            var visible = await UniqueVisibleAsync(target, cancellationToken);
-                            if (visible.Ambiguous || visible.Locator is not null && match is not null)
-                                throw new PlaywrightSemanticTargetException(
-                                    $"ARTY found more than one visible {Safe(view)} view inside {Safe(panel)}.");
-                            match ??= visible.Locator;
-                        }
-                    }
+                    scopes.Add(setting.Locator.Locator(
+                        "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' fxc-pricing-control ') and contains(concat(' ', normalize-space(@class), ' '), ' ext-alternate-selector-active ')][1]/ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' ext-policyblade-pane ')][1]/following-sibling::*[contains(concat(' ', normalize-space(@class), ' '), ' ext-policyblade-pane ')][1]"));
                 }
+                ILocator? targets = null;
+                foreach (var scope in scopes)
+                foreach (var role in new[] { AriaRole.Tab, AriaRole.Button, AriaRole.Link })
+                {
+                    var candidate = scope.GetByRole(role, new() { Name = view, Exact = true });
+                    targets = targets is null ? candidate : targets.Or(candidate);
+                }
+                // A union deduplicates the same tab inside nested accessible scopes, while
+                // genuinely separate visible matches (including other frames) remain ambiguous.
+                var visible = await UniqueVisibleAsync(targets!, cancellationToken);
+                if (visible.Ambiguous || visible.Locator is not null && match is not null)
+                    throw new PlaywrightSemanticTargetException(
+                        $"ARTY found more than one visible {Safe(view)} view inside {Safe(panel)}.");
+                if (visible.Locator is not null && !await visible.Locator.IsEnabledAsync().WaitAsync(cancellationToken))
+                    throw new PlaywrightSemanticTargetException(
+                        $"Microsoft has disabled the {Safe(view)} view for {Safe(panel)} in this policy.");
+                match ??= visible.Locator;
             }
             if (match is not null) return match;
             await Task.Delay(150, cancellationToken);
