@@ -1,7 +1,7 @@
 # Step 241M release validation
 
 Status: IN PROGRESS. Step 241 is not complete and production release is not approved.
-Branch: feature/tenant-foundation. Latest pushed production-source and consolidated local validation checkpoint: `95bfe0c` (Step 241M regression-gate hardening), verified pushed to `origin/feature/tenant-foundation`. Regenerate the clean inventory if any later tracked source changes.
+Branch: feature/tenant-foundation. Latest pushed production-source checkpoint: `f908c61` (audited Assessment current-version admission plus roadmap checkpoint), verified pushed to `origin/feature/tenant-foundation`. The consolidated broad local gate remains based at `95bfe0c`; later changed surfaces use the targeted validation recorded below.
 
 ## Local gate evidence
 
@@ -11,12 +11,12 @@ Branch: feature/tenant-foundation. Latest pushed production-source and consolida
 | Full API regression | The broad run completed 7,022 cases with 6,983 passing and 39 bounded stale/race failures. Repairs for all four failure categories pass 110/110 exact and directly related checks. The unaffected 6,983 results remain trustworthy under the repair policy |
 | Full Application regression | Final pass: 479/479 |
 | Explicit real PostgreSQL Artimation acceptance | The zero-skip broad API run exercised the comprehensive Artimation PostgreSQL and migration cohorts; repaired Assessment selection and canonical evidence-projection cohorts are included in the 110/110 repair pass |
-| Both EF model drift checks | Central and Target model-drift assertions pass within the zero-skip API/PostgreSQL gate; the repaired production changes do not alter an entity model |
+| Both EF model drift checks | Central and Target model-drift assertions pass within the zero-skip API/PostgreSQL gate. The later requirement-history index migration has a clean Target model-drift check and was applied successfully to the verified local tenant database |
 | Portal TypeScript/unit/lint/production build | The broad unit run completed 2,630 checks with 2,629 passing and one stale text contract; the repaired file passes 7/7. Full lint, focused repair lint, TypeScript and production build pass on Node 24.20.0 |
 | Full Artimation browser acceptance | The Artimation-only Chromium run completed 31 files and 215 checks with 206 passing and nine stale contract/accessibility failures. The seven affected files pass 46/46 after repair, establishing an effective 215/215 local gate; authenticated deployed acceptance remains pending |
 | NuGet known-vulnerability scan | Final clean-checkpoint scan at 95bfe0c: every solution project reports no known vulnerable packages |
 | npm known-vulnerability scan | Final clean-checkpoint scan at 95bfe0c: 0 vulnerabilities across 356 installed dependency entries |
-| Repository dependency SBOM | CycloneDX 1.6 inventory regenerated from clean checkpoint 95bfe0c: 458 components, dirty=false, SHA-256 922FDFC17F9FC2D294F1110AB1696FC815872D57723472FA3BAE89BC53DEC18C. Regenerate if any release-tracked file changes |
+| Repository dependency SBOM | CycloneDX 1.6 inventory regenerated from clean production-source checkpoint f908c61: 458 components, dirty=false, SHA-256 8168B3743EB3637E4A7366E00E624BAF5301887F914F928EB84E872E005DDD6A |
 
 ## Consolidated local release gate
 
@@ -56,7 +56,13 @@ The production infrastructure, certificate-token and intercepted MSAL wire suite
 
 The mandatory affected cross-target surface passes 457/457. It covers Organization A execution with Organization B Connection/version, Artifact and Assessment selection, foreign execution bindings, lease completion and settlement, output staging and materialization, storage/evidence authority, credential/runtime binding, governed downloads, retry/continuation, runner selection and Test Run target changes. These are local deterministic negative-path and integration checks; authentic two-organization deployed routing and external storage remain part of the final deployed gate.
 
-Final clean-checkpoint release inventory at `95bfe0c` records .NET SDK 9.0.318 with .NET/ASP.NET 9.0.20, Node 24.20.0, npm 11.19.0 and Playwright 1.61.1. npm reports zero known vulnerabilities; every solution project reports no known vulnerable NuGet packages. The CycloneDX 1.6 inventory contains 458 components, reports a clean source tree and has SHA-256 `922FDFC17F9FC2D294F1110AB1696FC815872D57723472FA3BAE89BC53DEC18C`. Regenerate it if any release-tracked file changes.
+The refreshed clean production-source inventory at `f908c61` records 458 CycloneDX 1.6 components, reports `dirty=false` and has SHA-256 `8168B3743EB3637E4A7366E00E624BAF5301887F914F928EB84E872E005DDD6A`. The dependency versions and zero-vulnerability results remain unchanged from the `95bfe0c` consolidated gate because no dependency manifests changed.
+
+## Assessment current-version admission
+
+Commit `8cf6c47` makes an explicit collection against an open Assessment use the Artifact's currently activated immutable publication and Recipe. A stale current requirement advances transactionally with an `ArtifactCollectionRequirementAdvanced` revision, resets its current collection status and gains versioned current control bindings. Prior executions, evidence and binding rows retain their original publication and Recipe pins. Current Assessment evidence and Objective projections select only the current requirement version.
+
+The affected API and test projects build, focused admission/projection checks pass 66/66, affected PostgreSQL admission/restart/rollback/shared-session checks pass 5/5, Target model drift is clean, and migration `20261009203405_Step241MAssessmentArtifactRequirementVersionHistory` applied successfully to the verified local tenant database. The rebuilt API is healthy. The three-Artifact shared-authentication collection remains a live acceptance gate and is deferred until the user is available for interactive Microsoft sign-in.
 
 ## Deployed acceptance boundary
 
