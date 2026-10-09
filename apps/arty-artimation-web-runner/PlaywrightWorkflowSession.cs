@@ -752,10 +752,8 @@ public sealed class PlaywrightWorkflowSession
                 var control = await PlaywrightSemanticLocator.ResolveFieldAsync(
                     page, _allowedHosts!, Text(inputs, "control"), OptionalText(inputs, "area"), cancellationToken);
                 var expected = !string.Equals(OptionalText(inputs, "state"), "Not selected", StringComparison.Ordinal);
-                var actual = await control.IsCheckedAsync().WaitAsync(cancellationToken);
-                if (actual != expected)
-                    throw new PlaywrightSemanticTargetException(
-                        $"'{Text(inputs, "control")}' is {(actual ? "selected" : "not selected")}; ARTY expected it to be {(expected ? "selected" : "not selected")}.");
+                await WaitForCheckedStateAsync(
+                    control, expected, cancellationToken);
                 return "{}";
             }
             case "browser.assert-text":
@@ -859,6 +857,19 @@ public sealed class PlaywrightWorkflowSession
                 throw new InvalidOperationException(
                     ArtimationNativeActionFailureCodes
                         .UnsupportedAction);
+        }
+    }
+
+    private static async Task WaitForCheckedStateAsync(
+        ILocator control,
+        bool expected,
+        CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (await control.IsCheckedAsync().WaitAsync(cancellationToken) == expected) return;
+            await Task.Delay(150, cancellationToken);
         }
     }
 

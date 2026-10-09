@@ -298,9 +298,86 @@ internal static class PlaywrightConditionalAccessNavigator
         IReadOnlySet<string> allowed,
         CancellationToken cancellationToken)
     {
+        var framesBeforeClick = page.Frames.ToHashSet();
         var control = await PlaywrightSemanticLocator.ResolveConditionalAccessSettingAsync(
             page, allowedHosts, setting, cancellationToken, allowed);
         await control.ClickAsync().WaitAsync(cancellationToken);
+        await WaitForPanelReadyAsync(
+            page, allowedHosts, setting, framesBeforeClick, cancellationToken);
+    }
+
+    private static async Task WaitForPanelReadyAsync(
+        IPage page,
+        IReadOnlySet<string> allowedHosts,
+        string panel,
+        IReadOnlySet<IFrame> framesBeforeClick,
+        CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            foreach (var frame in page.Frames.ToArray())
+            {
+                if (!await PlaywrightSemanticLocator.IsAdmittedAsync(
+                        frame, allowedHosts, cancellationToken)) continue;
+
+                if (!framesBeforeClick.Contains(frame) &&
+                    await HasVisiblePanelControlAsync(frame.Locator("body"), cancellationToken))
+                    return;
+
+                foreach (var role in new[]
+                         {
+                             AriaRole.Dialog, AriaRole.Region, AriaRole.Form, AriaRole.Group
+                         })
+                {
+                    var candidates = frame.GetByRole(
+                        role, new() { Name = panel, Exact = true });
+                    var count = await candidates.CountAsync().WaitAsync(cancellationToken);
+                    for (var index = 0; index < Math.Min(count, 20); index++)
+                    {
+                        var candidate = candidates.Nth(index);
+                        if (await candidate.IsVisibleAsync().WaitAsync(cancellationToken) &&
+                            await HasVisiblePanelControlAsync(candidate, cancellationToken))
+                            return;
+                    }
+                }
+
+                var headings = frame.GetByRole(
+                    AriaRole.Heading, new() { Name = panel, Exact = true });
+                var headingCount = await headings.CountAsync().WaitAsync(cancellationToken);
+                for (var index = 0; index < Math.Min(headingCount, 20); index++)
+                {
+                    var heading = headings.Nth(index);
+                    if (!await heading.IsVisibleAsync().WaitAsync(cancellationToken)) continue;
+                    var surface = heading.Locator(
+                        "xpath=ancestor-or-self::*[self::main or self::section or @role='dialog' or @role='region' or @role='form'][1]");
+                    if (await surface.CountAsync().WaitAsync(cancellationToken) == 1 &&
+                        await HasVisiblePanelControlAsync(surface, cancellationToken))
+                        return;
+                }
+            }
+            await Task.Delay(150, cancellationToken);
+        }
+    }
+
+    private static async Task<bool> HasVisiblePanelControlAsync(
+        ILocator surface,
+        CancellationToken cancellationToken)
+    {
+        var controls = surface.Locator(
+            "input,select,textarea,button,a,[role='button'],[role='link'],[role='checkbox'],[role='radio'],[role='tab'],[role='option'],[role='combobox'],[role='listbox']");
+        var count = await controls.CountAsync().WaitAsync(cancellationToken);
+        for (var index = 0; index < Math.Min(count, 100); index++)
+        {
+            var control = controls.Nth(index);
+            if (!await control.IsVisibleAsync().WaitAsync(cancellationToken)) continue;
+            if (string.Equals(
+                    await control.GetAttributeAsync("aria-disabled").WaitAsync(cancellationToken),
+                    "true",
+                    StringComparison.OrdinalIgnoreCase)) continue;
+            return true;
+        }
+        return false;
     }
 
     private static async Task<bool> TryOpenSettingAsync(

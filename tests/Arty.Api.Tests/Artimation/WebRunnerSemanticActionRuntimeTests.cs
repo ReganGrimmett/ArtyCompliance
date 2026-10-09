@@ -156,6 +156,20 @@ public sealed class WebRunnerSemanticActionRuntimeTests
     }
 
     [Fact]
+    public async Task Guided_Conditional_Access_waits_for_the_requested_panel_controls_to_finish_rendering()
+    {
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(panelDelayMs: 750);
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+
+        var result = await session.ExecuteAsync(Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Grant" }));
+
+        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.Equal("ready", await fixture.Page.Locator("#panel-ready").InnerTextAsync());
+        Assert.True(await fixture.Page.GetByRole(AriaRole.Region, new() { Name = "Grant" }).IsVisibleAsync());
+    }
+
+    [Fact]
     public async Task Guided_Conditional_Access_uses_explicit_Locations_to_Network_compatibility_without_guessing_policy()
     {
         await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(includeLocations: false);
@@ -297,8 +311,24 @@ public sealed class WebRunnerSemanticActionRuntimeTests
 
         Assert.True(selected.Succeeded, selected.FailureMessage);
         Assert.False(wrongState.Succeeded);
-        Assert.Contains("is selected", wrongState.FailureMessage);
+        Assert.Contains("Browser action exceeded", wrongState.FailureMessage);
         Assert.DoesNotContain("selector", selected.OutputsJson, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Verify_selection_waits_for_the_requested_state_before_the_next_action_can_run()
+    {
+        await using var fixture = await BrowserFixture.CreateAsync();
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+        await fixture.Page.GetByLabel("Require multifactor authentication").UncheckAsync();
+        await fixture.Page.EvaluateAsync(
+            "setTimeout(() => { document.querySelector('#mfa').checked = true; document.querySelector('#selection-ready').textContent = 'ready'; }, 750)");
+
+        var result = await session.ExecuteAsync(Request("browser.assert-checked", 3,
+            new { control = "Require multifactor authentication", state = "Selected", area = "Policy details" }));
+
+        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.Equal("ready", await fixture.Page.Locator("#selection-ready").InnerTextAsync());
     }
 
     [Fact]
@@ -476,7 +506,7 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                 <label for="policy-name">Policy name</label><input id="policy-name">
                 <label for="grant-control">Grant control</label>
                 <select id="grant-control"><option value="none">Not configured</option><option value="mfa">Require multifactor authentication</option></select>
-                <section role="region" aria-label="Policy details"><h2>Grant controls</h2><input id="mfa" type="checkbox" checked><label for="mfa">Require multifactor authentication</label></section>
+                <section role="region" aria-label="Policy details"><h2>Grant controls</h2><input id="mfa" type="checkbox" checked><label for="mfa">Require multifactor authentication</label><output id="selection-ready"></output></section>
                 </body></html>
                 """ + applicationFrame + (duplicateApplicationFrame ? applicationFrame : string.Empty));
             await page.Locator("iframe[title='Microsoft application']").First.WaitForAsync();
@@ -504,7 +534,8 @@ public sealed class WebRunnerSemanticActionRuntimeTests
             string openMode = "direct",
             string policyState = "available",
             bool startFromPortalHome = false,
-            int settingsDelayMs = 0)
+            int settingsDelayMs = 0,
+            int panelDelayMs = 0)
         {
             var playwright = await Playwright.CreateAsync();
             var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
@@ -568,7 +599,7 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                     <label id="ca-device-filter">Filter for devices</label><span role="button" tabindex="0" aria-labelledby="ca-device-filter" onclick="showPanel('Filter for devices')">Not configured</span>
                     <label id="ca-auth-flows">Authentication flows</label><span role="button" tabindex="0" aria-labelledby="ca-auth-flows" onclick="showPanel('Authentication flows')">Not configured</span>
                   </section>
-                  <div id="panels"></div>
+                  <div id="panels"></div><output id="panel-ready"></output>
                   <output id="current-path"></output><output id="mutations">0</output>
                   </div>
                 </main>
@@ -577,12 +608,14 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                   function openPolicy(){__HIDE_POLICY_LIST____POLICY_OPEN__}
                   function showEditor(){document.querySelector('#detail').hidden=true;document.querySelector('#stable-detail').hidden=true;document.querySelector('#portal-detail').hidden=true;document.querySelector('#editor').hidden=false}
                   function showPanel(name){
-                    document.querySelectorAll('[data-panel]').forEach(panel=>panel.hidden=true);
-                    let panel=document.querySelector('[data-panel="'+name+'"]');
-                    if(!panel){panel=document.createElement('section');panel.setAttribute('role','region');panel.setAttribute('aria-label',name);panel.dataset.panel=name;
-                      if(withViews.has(name)){for(const view of ['Include','Exclude']){const button=document.createElement('button');button.setAttribute('role','tab');button.textContent=view;button.onclick=()=>document.querySelector('#current-path').textContent=name+' > '+view;panel.append(button)}}
-                      document.querySelector('#panels').append(panel)}
-                    panel.hidden=false;document.querySelector('#current-path').textContent=name;
+                    const render=()=>{document.querySelectorAll('[data-panel]').forEach(panel=>panel.hidden=true);
+                      let panel=document.querySelector('[data-panel="'+name+'"]');
+                      if(!panel){panel=document.createElement('section');panel.setAttribute('role','region');panel.setAttribute('aria-label',name);panel.dataset.panel=name;
+                        if(withViews.has(name)){for(const view of ['Include','Exclude']){const button=document.createElement('button');button.setAttribute('role','tab');button.textContent=view;button.onclick=()=>document.querySelector('#current-path').textContent=name+' > '+view;panel.append(button)}}
+                        else {const control=document.createElement('input');control.type='checkbox';control.setAttribute('aria-label',name+' control');panel.append(control)}
+                        document.querySelector('#panels').append(panel)}
+                      panel.hidden=false;document.querySelector('#current-path').textContent=name;document.querySelector('#panel-ready').textContent='ready';};
+                    if(__PANEL_DELAY__>0)setTimeout(render,__PANEL_DELAY__);else render();
                   }
                 </script>
                 </body></html>
@@ -593,6 +626,7 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                 .Replace("__SETTINGS_HIDDEN__", settingsHidden, StringComparison.Ordinal)
                 .Replace("__EDITOR_IDENTITY__", editorIdentity, StringComparison.Ordinal)
                 .Replace("__GRANT_CONTROL__", grantControl, StringComparison.Ordinal)
+                .Replace("__PANEL_DELAY__", panelDelayMs.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
                 .Replace("__HIDE_POLICY_LIST__", hidePolicyList, StringComparison.Ordinal)
                 .Replace("__POLICY_OPEN__", policyOpen, StringComparison.Ordinal);
             if (startFromPortalHome)

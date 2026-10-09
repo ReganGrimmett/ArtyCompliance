@@ -135,8 +135,8 @@ export default function ArtimationWorkflowDesigner({ text, onChange, runnerType,
           <Accordion disableGutters sx={{ boxShadow: 'none', '&:before': { display: 'none' } }}><AccordionSummary><Typography variant="body2" sx={{ fontWeight: 650 }}>More options</Typography></AccordionSummary><AccordionDetails sx={{ p: 0 }}><Stack spacing={1.5}>
           <TextField size="small" select label="If this step fails" value={String(chosen.failureBehavior ?? '')} disabled={!editable}
             onChange={event => applyInput('failureBehavior', event.target.value)}>{capabilities.failureBehaviors.map(value => <MenuItem key={value} value={value}>{failureBehaviorLabel(value)}</MenuItem>)}</TextField>
-          {chosen.type === 'action' && inspectorAction && <TextField size="small" label="Time limit (seconds)" type="number" value={chosen.timeoutSeconds ?? ''} disabled={!editable}
-            helperText="Leave blank to use ARTY's saved default for this step."
+          {chosen.type === 'action' && inspectorAction && <TextField size="small" label={isReadinessAction(inspectorAction.actionType) ? 'Wait up to (seconds)' : 'Time limit (seconds)'} type="number" value={chosen.timeoutSeconds ?? ''} disabled={!editable}
+            helperText={isReadinessAction(inspectorAction.actionType) ? 'ARTY proceeds as soon as the requested item or state is ready. If it does not appear, this step stops after the configured time.' : "Leave blank to use ARTY's saved default for this step."}
             slotProps={{ htmlInput: { min: 1, max: inspectorAction.maximumTimeoutSeconds } }}
             onChange={event => applyInput('timeoutSeconds', event.target.value === '' ? undefined : Number(event.target.value))} />}
           <Button disabled={!editable || graph.entryNodeId === chosen.id} onClick={() => commit(() => ({ ...graph!, entryNodeId: chosen.id }))}>Start the workflow here</Button>
@@ -179,6 +179,11 @@ function ActionInputField({ input, value, disabled, onChange, onValidityChange }
         catch { setEdit({ base: serialized, text, invalid: true }); onValidityChange(false) }
       } else onChange(input.valueType === 'integer' ? (text === '' ? null : Number(text)) : text)
     }} />{help}</Box>
+}
+
+function isReadinessAction(actionType: string) {
+  return actionType === 'browser.conditional-access.open-setting' || actionType === 'browser.wait' ||
+    actionType === 'browser.find' || actionType === 'browser.assert-text' || actionType === 'browser.assert-checked'
 }
 
 function controlLabel(type: string) {
