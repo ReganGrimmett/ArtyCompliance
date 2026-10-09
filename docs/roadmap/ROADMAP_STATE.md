@@ -2620,3 +2620,13 @@ A real Conditional Access Test Run opened the secure Chromium sign-in page in th
 Interactive Browser sessions now locate only visible titled top-level windows owned by descendant Chromium processes, restore the selected window, present it while temporarily topmost, request foreground focus and immediately return it to normal stacking behavior. Unrelated desktop and browser windows are excluded by process ownership. Focused Browser runner semantic and window-selection acceptance passes 44/44 with zero failures or skips.
 
 Exact next unfinished objective: publish and deploy the immutable `ef91c05` Browser release, repeat the authenticated Conditional Access Test Run, verify that Chromium is presented visibly for sign-in and that the full-window validation output downloads, then run the official Assessment collection and verify released evidence/objective projection. The established nonproduction production-control-plane, hosted/BYOS storage, Defender, backup/recovery and second-workspace acceptance boundary remains after local live collection succeeds. Do not begin Step 242.
+
+## Latest Step 241M Builder-Governed Readiness Repair — 9 October 2026
+
+Step 241M authenticated Microsoft collection acceptance remains IN PROGRESS. Functional repair commit `340379c` is validated and pushed to `origin/feature/tenant-foundation`.
+
+The real Conditional Access workflow reached its Grant action before the current Entra side panel and selection state finished rendering. Semantic actions now wait for their requested visible panel controls or checked state using the action deadline saved in the Recipe. They proceed immediately when ready and fail at the builder-configured deadline when the requested state never appears. No Conditional Access-specific backend delay was introduced. The same readiness behavior applies to reusable Wait, Find, text verification and selection verification actions. The normal Builder labels this field `Wait up to (seconds)` and explains the proceed-when-ready behavior.
+
+An isolated affected build and the focused delayed-panel and delayed-selection runtime tests pass 2/2. Targeted Workflow Designer lint and the affected portal TypeScript build pass. Git diff validation passed.
+
+Exact next unfinished objective: publish and deploy the immutable `340379c` Browser release, repeat the authenticated Conditional Access Test Run with its saved 90-second Grant readiness deadline, verify the full-window validation output, then run the official Assessment collection and verify released evidence/objective projection. The remaining Step 241M external deployment/storage/Defender/recovery/second-workspace acceptance boundary follows. Do not begin Step 242.
