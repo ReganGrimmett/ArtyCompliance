@@ -91,14 +91,14 @@ public sealed class ArtimationRecipeTestNativeHostTests
         else Assert.True(t.TestHeartbeats>=2);
     }
     [Fact]
-    public async Task Stale_registry_heartbeat_does_not_end_a_healthy_test_before_its_final_action()
+    public async Task Unavailable_registry_control_plane_does_not_end_a_healthy_test_before_its_final_action()
     {
         var host=ArtimationNativeRunnerTransportTests.Options() with{HeartbeatIntervalSeconds=5,MaximumTransportAttempts=3};
-        var lease=Lease(host);var t=new Transport(host){Fault="stale_registry_heartbeat",LeaseValue=lease};
+        var lease=Lease(host);var t=new Transport(host){Fault="unavailable_registry_control",LeaseValue=lease};
         var factory=new Factory{ExecutionHook=async(request,ct)=>{await Task.Delay(TimeSpan.FromMilliseconds(10500),ct);return new(request.InvocationId,request.InvocationConcurrencyToken,true,"{}",null,null);}};
         var result=await new ArtimationRecipeTestLeaseLifecycle(t,t,factory,host).RunAsync(lease);
-        Assert.NotNull(result);Assert.Equal("Succeeded",result.State);Assert.Equal(1,factory.Executions);Assert.True(t.TestHeartbeats>=2);Assert.True(t.RegistryHeartbeats>=2);
-        Assert.Equal(1,t.Observations);Assert.Equal(1,t.Completions);
+        Assert.NotNull(result);Assert.Equal("Succeeded",result.State);Assert.Equal(1,factory.Executions);Assert.True(t.TestHeartbeats>=2);
+        Assert.True(t.RegistryHeartbeats>=1);Assert.True(t.SelfReads>1);Assert.Equal(1,t.Observations);Assert.Equal(1,t.Completions);
     }
     [Fact]
     public async Task Blocked_registry_heartbeat_cannot_starve_active_test_lease_renewal()
@@ -122,7 +122,7 @@ public sealed class ArtimationRecipeTestNativeHostTests
         using var output=JsonDocument.Parse(observation.OutputsJson);var file=output.RootElement.GetProperty("file");Assert.Equal(request.InvocationId,ArtimationRecipeTestCaptureRules.Require(file,request.AuthoringTest!).InvocationId);
         Assert.True(ArtimationRecipeTestCaptureRules.Matches(file,"screenshot",request.AuthoringTest!,"{}"));Assert.All(bytes,b=>Assert.Equal((byte)0,b));
     }
-    [Theory][InlineData("cancel")][InlineData("heartbeat_mismatch")]
+    [Theory][InlineData("cancel")][InlineData("heartbeat_mismatch")][InlineData("registration_mismatch")]
     public async Task Heartbeat_cancellation_or_changed_snapshot_stops_native_work_and_preserves_unknown_outcome(string change)
     {
         var host=ArtimationNativeRunnerTransportTests.Options() with{HeartbeatIntervalSeconds=5};var lease=Lease(host);var t=new Transport(host){LeaseValue=lease,Fault=change};
@@ -153,7 +153,7 @@ public sealed class ArtimationRecipeTestNativeHostTests
     private sealed class Transport(ArtimationRunnerHostOptions host):IArtimationRecipeTestRunnerTransport,IArtimationRunnerTransport
     {
         internal ArtimationRecipeTestLease? LeaseValue;internal ArtimationRecipeTestCompletion? Settlement;internal ArtimationNativeActionRequest? ActionValue;internal string? Fault;
-        internal int TestClaims,Admissions,Observations,Completions,Settlements,RegistryHeartbeats,TestHeartbeats;internal Guid SettlementRequest;internal List<ArtimationNativeActionResult> Results=[];
+        internal int TestClaims,Admissions,Observations,Completions,Settlements,RegistryHeartbeats,TestHeartbeats,SelfReads;internal Guid SettlementRequest;internal List<ArtimationNativeActionResult> Results=[];
         private ArtimationScheduleDecision Decision(string state)=>new(state,[],[],"{}",null,null,new('d',64));
         public Task<ArtimationRecipeTestLease?> ClaimTestAsync(Guid target,Guid request,CancellationToken ct=default){TestClaims++;LeaseValue??=Lease(host,request);return Task.FromResult<ArtimationRecipeTestLease?>(LeaseValue);}
         public Task<ArtimationRecipeTestLease> HeartbeatTestAsync(ArtimationRecipeTestLease lease,CancellationToken ct=default)
@@ -173,13 +173,18 @@ public sealed class ArtimationRecipeTestNativeHostTests
         public Task<ArtimationScheduleDecision> ObserveTestAsync(ArtimationRecipeTestLease lease,ArtimationNativeActionResult result,CancellationToken ct=default){Results.Add(result);Observations++;if(Fault=="lost_observation"&&Observations==1)throw new ArtimationRunnerHostException("artimation.runner.host.transport_unavailable");return Task.FromResult(Decision("Succeeded"));}
         public Task<ArtimationRecipeTestCompletion> CompleteTestAsync(ArtimationRecipeTestLease lease,CancellationToken ct=default){Completions++;return Task.FromResult(Fault=="cancel"?Receipt(lease) with{State="Cancelled",CancellationRequested=true}:Receipt(lease));}
         public Task<ArtimationRecipeTestCompletion?> ReadTestSettlementAsync(Guid target,Guid request,CancellationToken ct=default){Settlements++;SettlementRequest=request;return Task.FromResult(Settlement);}
-        public Task<ArtimationRunnerDescriptor> SelfAsync(CancellationToken ct=default)=>Task.FromResult(new ArtimationRunnerDescriptor(Guid.NewGuid(),host.RunnerInstanceId,host.RunnerType,"Organization",host.TargetOrganizationIds[0],["Commercial"],host.ApplicationVersion,host.BuildSha256,1,1,true,DateTime.UtcNow,Guid.NewGuid()));
+        public Task<ArtimationRunnerDescriptor> SelfAsync(CancellationToken ct=default)
+        {
+            SelfReads++;if(Fault=="unavailable_registry_control"&&SelfReads>1)throw new ArtimationRunnerHostException("artimation.runner.host.transport_unavailable");
+            return Task.FromResult(new ArtimationRunnerDescriptor(Guid.NewGuid(),host.RunnerInstanceId,host.RunnerType,"Organization",host.TargetOrganizationIds[0],["Commercial"],host.ApplicationVersion,host.BuildSha256,1,1,true,DateTime.UtcNow,Guid.NewGuid()));
+        }
         public async Task<ArtimationRunnerDescriptor> RegistryHeartbeatAsync(ArtimationRunnerDescriptor registration,CancellationToken ct=default)
         {
             RegistryHeartbeats++;if(Fault=="transient_registry_heartbeat"&&RegistryHeartbeats==1)throw new ArtimationRunnerHostException("artimation.runner.host.transport_unavailable");
             if(Fault=="stale_registry_heartbeat"&&RegistryHeartbeats==2)throw new ArtimationRunnerHostException("artimation.runner.registry.concurrency_conflict",403);
+            if(Fault=="unavailable_registry_control")throw new ArtimationRunnerHostException("artimation.runner.host.transport_unavailable");
             if(Fault=="blocked_registry_heartbeat")await Task.Delay(Timeout.InfiniteTimeSpan,ct);
-            return await SelfAsync(ct);
+            var self=await SelfAsync(ct);return Fault=="registration_mismatch"?self with{BuildSha256=new('b',64)}:self;
         }
         public Task<ArtimationRunnerClaimControl?> ClaimAsync(Guid target,Guid request,CancellationToken ct=default)=>Task.FromResult<ArtimationRunnerClaimControl?>(null);
         public Task<ArtimationDispatchControl> StartAsync(ArtimationRunnerClaimControl lease,CancellationToken ct=default)=>throw new InvalidOperationException();

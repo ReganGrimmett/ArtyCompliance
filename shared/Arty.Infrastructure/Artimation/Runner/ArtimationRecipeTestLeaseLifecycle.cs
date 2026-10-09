@@ -72,16 +72,25 @@ public sealed class ArtimationRecipeTestLeaseLifecycle(IArtimationRunnerTranspor
                 try {
                     while(true) {
                         await Task.Delay(TimeSpan.FromSeconds(host.HeartbeatIntervalSeconds),supervisorStop.Token);
-                        try { registration=await registry.RegistryHeartbeatAsync(registration,supervisorStop.Token); }
-                        catch(ArtimationRunnerHostException)
+                        try
                         {
-                            // Registry heartbeat responses carry a rotating concurrency token. A committed update,
-                            // an overlapping control-plane read or an interrupted response can make the local copy
-                            // stale without revoking this runner. Re-read the authenticated descriptor and verify
-                            // every immutable host field. The independent test heartbeat remains the lease authority.
-                            registration=await RetryExact(token=>registry.SelfAsync(token),supervisorStop.Token);
+                            try { registration=await registry.RegistryHeartbeatAsync(registration,supervisorStop.Token); }
+                            catch(ArtimationRunnerHostException)
+                            {
+                                // Registry heartbeat responses carry a rotating concurrency token. A committed update,
+                                // an overlapping control-plane read or an interrupted response can make the local copy
+                                // stale without revoking this runner. Re-read the authenticated descriptor and verify
+                                // every immutable host field. The independent test heartbeat remains the lease authority.
+                                registration=await RetryExact(token=>registry.SelfAsync(token),supervisorStop.Token);
+                            }
+                            host.RequireRegistration(registration);
                         }
-                        host.RequireRegistration(registration);
+                        catch(ArtimationRunnerHostException error) when(error.IsTransient&&!supervisorStop.IsCancellationRequested)
+                        {
+                            // Registry availability is supporting health telemetry, not active test authority. The
+                            // recipe-test heartbeat validates the current authenticated registration, binding, target,
+                            // capacity lease and immutable build every cycle and will fail closed if any are revoked.
+                        }
                     }
                 } catch(OperationCanceledException) when(supervisorStop.IsCancellationRequested){}
                 catch {authority.Cancel();}
