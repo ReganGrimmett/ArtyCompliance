@@ -12,10 +12,10 @@ public sealed class ArtimationRecipeTestLeaseLifecycle(IArtimationRunnerTranspor
         using var authority=CancellationTokenSource.CreateLinkedTokenSource(deadline.Token);authority.CancelAfter(initial.LeaseExpiresAtUtc-DateTime.UtcNow);
         using var native=CancellationTokenSource.CreateLinkedTokenSource(authority.Token);using var supervisorStop=CancellationTokenSource.CreateLinkedTokenSource(authority.Token);
         using var controls=new SemaphoreSlim(1,1);var current=initial;var cancellation=initial.CancellationRequested;var executed=new HashSet<Guid>();
-        IArtimationNativeAttemptExecutor? executor=null;Task? supervisor=null;string? purposeFingerprint=null;string? contract=null;
+        IArtimationNativeAttemptExecutor? executor=null;Task? leaseSupervisor=null;Task? registrationSupervisor=null;string? purposeFingerprint=null;string? contract=null;
         try {
             var registration=await registry.SelfAsync(authority.Token);host.RequireRegistration(registration);
-            supervisor=SuperviseAsync();executor=await executors.CreateTestAsync(initial,authority.Token);
+            leaseSupervisor=SuperviseLeaseAsync();registrationSupervisor=SuperviseRegistrationAsync();executor=await executors.CreateTestAsync(initial,authority.Token);
             while(true) {
                 authority.Token.ThrowIfCancellationRequested();if(Volatile.Read(ref cancellation))return await FinishAsync();
                 // A lost admission may already have created a durable invocation. Never request it again in this attempt.
@@ -53,25 +53,35 @@ public sealed class ArtimationRecipeTestLeaseLifecycle(IArtimationRunnerTranspor
                 var wait=admitted.Decision.NotBeforeUtc is DateTime notBefore&&notBefore>DateTime.UtcNow?notBefore-DateTime.UtcNow:TimeSpan.FromMilliseconds(250);
                 await Task.Delay(wait>TimeSpan.FromSeconds(5)?TimeSpan.FromSeconds(5):wait,authority.Token);
             }
-            async Task SuperviseAsync() {
+            async Task SuperviseLeaseAsync() {
                 try {
                     while(true) {
                         await Task.Delay(TimeSpan.FromSeconds(host.HeartbeatIntervalSeconds),supervisorStop.Token);await controls.WaitAsync(supervisorStop.Token);
                         try {
-                            // Renew the active test authority before reconciling the runner registry descriptor.
-                            // A stale registry concurrency token must never consume the test's renewable safety
-                            // window while native work is still progressing. The test heartbeat independently
-                            // verifies the authenticated runner, immutable binding and current registration.
                             var renewable=current;
                             var renewed=await RetryExact(token=>transport.HeartbeatTestAsync(renewable,token),supervisorStop.Token);
                             ArtimationRecipeTestLeaseRules.Require(renewed,host,DateTime.UtcNow);
                             if(ArtimationRecipeTestLeaseRules.Fingerprint(renewed)!=fingerprint)throw Error();current=renewed;authority.CancelAfter(renewed.LeaseExpiresAtUtc-DateTime.UtcNow);
                             if(renewed.CancellationRequested){Volatile.Write(ref cancellation,true);native.Cancel();}
-                            try { registration=await registry.RegistryHeartbeatAsync(registration,supervisorStop.Token); }
-                            catch(ArtimationRunnerHostException error) when(error.IsTransient||error.StatusCode==409)
-                            { registration=await RetryExact(token=>registry.SelfAsync(token),supervisorStop.Token); }
-                            host.RequireRegistration(registration);
                         } finally {controls.Release();}
+                    }
+                } catch(OperationCanceledException) when(supervisorStop.IsCancellationRequested){}
+                catch {authority.Cancel();}
+            }
+            async Task SuperviseRegistrationAsync() {
+                try {
+                    while(true) {
+                        await Task.Delay(TimeSpan.FromSeconds(host.HeartbeatIntervalSeconds),supervisorStop.Token);
+                        try { registration=await registry.RegistryHeartbeatAsync(registration,supervisorStop.Token); }
+                        catch(ArtimationRunnerHostException)
+                        {
+                            // Registry heartbeat responses carry a rotating concurrency token. A committed update,
+                            // an overlapping control-plane read or an interrupted response can make the local copy
+                            // stale without revoking this runner. Re-read the authenticated descriptor and verify
+                            // every immutable host field. The independent test heartbeat remains the lease authority.
+                            registration=await RetryExact(token=>registry.SelfAsync(token),supervisorStop.Token);
+                        }
+                        host.RequireRegistration(registration);
                     }
                 } catch(OperationCanceledException) when(supervisorStop.IsCancellationRequested){}
                 catch {authority.Cancel();}
@@ -84,7 +94,9 @@ public sealed class ArtimationRecipeTestLeaseLifecycle(IArtimationRunnerTranspor
         catch(ArtimationRunnerHostException){return null;}
         catch(ArtimationValidationException){return null;}
         finally {
-            supervisorStop.Cancel();if(supervisor is not null)await supervisor;
+            supervisorStop.Cancel();
+            if(leaseSupervisor is not null||registrationSupervisor is not null)
+                await Task.WhenAll(leaseSupervisor??Task.CompletedTask,registrationSupervisor??Task.CompletedTask);
             if(executor is not null)await executor.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(10));
         }
         async Task<T> Controlled<T>(Func<CancellationToken,Task<T>> operation) {
