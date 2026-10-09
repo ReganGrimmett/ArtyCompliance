@@ -631,6 +631,11 @@ public sealed class PlaywrightWorkflowSession
             await _context.NewPageAsync()
                 .WaitAsync(
                     cancellationToken);
+
+        if (interactive)
+        {
+            await InteractiveBrowserWindowPresenter.PresentAsync(cancellationToken);
+        }
     }
 
     private async Task<string> ExecuteActionAsync(
