@@ -66,7 +66,17 @@ public sealed class ArtimationRecipeTestLeaseLifecycle(IArtimationRunnerTranspor
                         if(renewed.CancellationRequested){Volatile.Write(ref cancellation,true);native.Cancel();}
                     }
                 } catch(OperationCanceledException) when(supervisorStop.IsCancellationRequested){}
-                catch {authority.Cancel();}
+                catch(ArtimationRunnerHostException error) {
+                    // Emit only the bounded server/transport reason code. This keeps secrets, request
+                    // details and tenant data out of runner output while making lease loss diagnosable.
+                    Console.Error.WriteLine(error.Code);authority.Cancel();
+                }
+                catch(ArtimationValidationException) {
+                    Console.Error.WriteLine("artimation.runner.host.test_heartbeat_contract_invalid");authority.Cancel();
+                }
+                catch {
+                    Console.Error.WriteLine("artimation.runner.host.test_heartbeat_failed");authority.Cancel();
+                }
             }
             async Task SuperviseRegistrationAsync() {
                 try {
