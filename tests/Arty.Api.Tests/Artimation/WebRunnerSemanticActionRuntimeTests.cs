@@ -540,6 +540,9 @@ public sealed class WebRunnerSemanticActionRuntimeTests
             var editorIdentity = openMode == "portal-blade"
                 ? "<label for='policy-name'>Name</label><input id='policy-name' value='Require MFA'>"
                 : "<h1>Require MFA</h1>";
+            var grantControl = openMode == "portal-blade"
+                ? "<div class='fxc-pricing-control msportalfx-form-formelement'><label>Grant * required</label><span role='button' tabindex='0' onclick=\"showPanel('Grant')\">1 control selected</span></div>"
+                : "<label id='ca-grant'>Grant *</label><span role='button' tabindex='0' aria-labelledby='ca-grant' onclick=\"showPanel('Grant')\">Current grant</span>";
             var hidePolicyList = openMode == "portal-blade"
                 ? string.Empty
                 : "document.querySelector('#list').hidden=true;";
@@ -556,7 +559,7 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                   <label id="ca-targets">Target resources</label><span role="button" tabindex="0" aria-labelledby="ca-targets" onclick="showPanel('Target resources')">Current resources</span>
                   <label id="ca-network">Network</label><span role="button" tabindex="0" aria-labelledby="ca-network" onclick="showPanel('Network')">Current network</span>
                   <label id="ca-conditions">Conditions</label><span role="button" tabindex="0" aria-labelledby="ca-conditions" onclick="showPanel('Conditions')">Configured conditions</span>
-                  <label id="ca-grant">Grant *</label><span role="button" tabindex="0" aria-labelledby="ca-grant" onclick="showPanel('Grant')">Current grant</span>
+                  __GRANT_CONTROL__
                   <label id="ca-session">Session *</label><span role="button" tabindex="0" aria-labelledby="ca-session" onclick="showPanel('Session')">Current session</span>
                   <section role="region" aria-label="Conditions" data-panel="Conditions" hidden>
                     <label id="ca-platforms">Device platforms</label><span role="button" tabindex="0" aria-labelledby="ca-platforms" onclick="showPanel('Device platforms')">Configured platforms</span>
@@ -589,6 +592,7 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                 .Replace("__EDITOR_HIDDEN__", alreadyOpen, StringComparison.Ordinal)
                 .Replace("__SETTINGS_HIDDEN__", settingsHidden, StringComparison.Ordinal)
                 .Replace("__EDITOR_IDENTITY__", editorIdentity, StringComparison.Ordinal)
+                .Replace("__GRANT_CONTROL__", grantControl, StringComparison.Ordinal)
                 .Replace("__HIDE_POLICY_LIST__", hidePolicyList, StringComparison.Ordinal)
                 .Replace("__POLICY_OPEN__", policyOpen, StringComparison.Ordinal);
             if (startFromPortalHome)

@@ -280,7 +280,10 @@ internal static class PlaywrightSemanticLocator
     private static string NormalizeDisplayedConditionalAccessSetting(string value)
     {
         var normalized = string.Join(" ", value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        return normalized.Trim().TrimEnd('*').Trim();
+        normalized = normalized.Trim();
+        if (normalized.EndsWith(" required", StringComparison.OrdinalIgnoreCase))
+            normalized = normalized[..^" required".Length].TrimEnd();
+        return normalized.TrimEnd('*').Trim();
     }
 
     private static async Task<bool> IsSearchableAsync(
@@ -334,27 +337,75 @@ internal static class PlaywrightSemanticLocator
             var displayed = NormalizeDisplayedConditionalAccessSetting(
                 await label.InnerTextAsync().WaitAsync(cancellationToken));
             if (!string.Equals(displayed, setting, StringComparison.OrdinalIgnoreCase)) continue;
+            ILocator? labelControl = null;
             var labelId = await label.GetAttributeAsync("id").WaitAsync(cancellationToken);
-            if (string.IsNullOrWhiteSpace(labelId)) continue;
-            var labelledBy = XPathLiteral($" {labelId.Trim()} ");
-            var candidates = frame.Locator(
-                $"xpath=//*[@aria-labelledby and contains(concat(' ', normalize-space(@aria-labelledby), ' '), {labelledBy})]");
-            var candidateCount = await candidates.CountAsync().WaitAsync(cancellationToken);
-            for (var candidateIndex = 0; candidateIndex < Math.Min(candidateCount, 50); candidateIndex++)
+            if (!string.IsNullOrWhiteSpace(labelId))
             {
-                var candidate = candidates.Nth(candidateIndex);
-                if (!await candidate.IsVisibleAsync().WaitAsync(cancellationToken)) continue;
-                if (string.Equals(await candidate.GetAttributeAsync("aria-disabled").WaitAsync(cancellationToken),
-                        "true", StringComparison.OrdinalIgnoreCase)) continue;
-                var interactive = await candidate.EvaluateAsync<bool>(
-                    "element => { const role=(element.getAttribute('role')||'').toLowerCase(); const tag=element.tagName.toLowerCase(); const tab=element.getAttribute('tabindex'); return role==='button'||role==='link'||tag==='button'||tag==='a'||(tab!==null&&Number(tab)>=0); }")
-                    .WaitAsync(cancellationToken);
-                if (!interactive) continue;
-                if (matchedControl is not null) return (null, true);
-                matchedControl = candidate;
+                var labelledBy = XPathLiteral($" {labelId.Trim()} ");
+                var candidates = frame.Locator(
+                    $"xpath=//*[@aria-labelledby and contains(concat(' ', normalize-space(@aria-labelledby), ' '), {labelledBy})]");
+                var resolved = await UniqueInteractiveAsync(candidates, requireVisibleText: false, cancellationToken);
+                if (resolved.Ambiguous) return (null, true);
+                labelControl = resolved.Locator;
             }
+
+            // Current Entra policy blades render section labels and their value
+            // actions inside one pricing-control card without aria-labelledby.
+            // Resolve the nearest such card and accept its one visible text action.
+            if (labelControl is null)
+            {
+                var nearby = await TryResolveConditionalAccessCardActionAsync(label, cancellationToken);
+                if (nearby.Ambiguous) return (null, true);
+                labelControl = nearby.Locator;
+            }
+
+            if (labelControl is null) continue;
+            if (matchedControl is not null) return (null, true);
+            matchedControl = labelControl;
         }
         return (matchedControl, false);
+    }
+
+    private static async Task<(ILocator? Locator, bool Ambiguous)> TryResolveConditionalAccessCardActionAsync(
+        ILocator label,
+        CancellationToken cancellationToken)
+    {
+        foreach (var className in new[] { "fxc-pricing-control", "msportalfx-form-formelement" })
+        {
+            var literal = XPathLiteral($" {className} ");
+            var scope = label.Locator(
+                $"xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), {literal})][1]");
+            if (await scope.CountAsync().WaitAsync(cancellationToken) != 1) continue;
+            var actions = scope.Locator("button,a,[role='button'],[role='link']");
+            var resolved = await UniqueInteractiveAsync(actions, requireVisibleText: true, cancellationToken);
+            if (resolved.Locator is not null || resolved.Ambiguous) return resolved;
+        }
+        return (null, false);
+    }
+
+    private static async Task<(ILocator? Locator, bool Ambiguous)> UniqueInteractiveAsync(
+        ILocator candidates,
+        bool requireVisibleText,
+        CancellationToken cancellationToken)
+    {
+        ILocator? match = null;
+        var count = await candidates.CountAsync().WaitAsync(cancellationToken);
+        for (var index = 0; index < Math.Min(count, 50); index++)
+        {
+            var candidate = candidates.Nth(index);
+            if (!await candidate.IsVisibleAsync().WaitAsync(cancellationToken)) continue;
+            if (string.Equals(await candidate.GetAttributeAsync("aria-disabled").WaitAsync(cancellationToken),
+                    "true", StringComparison.OrdinalIgnoreCase)) continue;
+            var interactive = await candidate.EvaluateAsync<bool>(
+                "element => { const role=(element.getAttribute('role')||'').toLowerCase(); const tag=element.tagName.toLowerCase(); const tab=element.getAttribute('tabindex'); return role==='button'||role==='link'||tag==='button'||tag==='a'||(tab!==null&&Number(tab)>=0); }")
+                .WaitAsync(cancellationToken);
+            if (!interactive) continue;
+            if (requireVisibleText && string.IsNullOrWhiteSpace(
+                    await candidate.InnerTextAsync().WaitAsync(cancellationToken))) continue;
+            if (match is not null) return (null, true);
+            match = candidate;
+        }
+        return (match, false);
     }
 
     private static async Task<ILocator> ResolveAreaInFrameAsync(IFrame frame, string area, CancellationToken cancellationToken)
