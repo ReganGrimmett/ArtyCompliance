@@ -158,7 +158,9 @@ public sealed class WebRunnerSemanticActionRuntimeTests
     [Fact]
     public async Task Guided_Conditional_Access_waits_for_the_requested_panel_controls_to_finish_rendering()
     {
-        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(panelDelayMs: 750);
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(
+            panelDelayMs: 750,
+            fluentPanelControls: true);
         await using var session = new PlaywrightWorkflowSession(fixture.Page);
 
         var result = await session.ExecuteAsync(Request("browser.conditional-access.open-setting", 2,
@@ -166,7 +168,20 @@ public sealed class WebRunnerSemanticActionRuntimeTests
 
         Assert.True(result.Succeeded, result.FailureMessage);
         Assert.Equal("ready", await fixture.Page.Locator("#panel-ready").InnerTextAsync());
-        Assert.True(await fixture.Page.GetByRole(AriaRole.Region, new() { Name = "Grant" }).IsVisibleAsync());
+        Assert.True(await fixture.Page.GetByRole(AriaRole.Dialog, new() { Name = "Grant controls" }).IsVisibleAsync());
+    }
+
+    [Fact]
+    public async Task Guided_Conditional_Access_uses_the_action_deadline_instead_of_an_internal_panel_timeout()
+    {
+        await using var fixture = await GuidedConditionalAccessFixture.CreateAsync(panelDelayMs: 5500);
+        await using var session = new PlaywrightWorkflowSession(fixture.Page);
+
+        var result = await session.ExecuteAsync(Request("browser.conditional-access.open-setting", 2,
+            new { policyName = "Require MFA", section = "Grant" }));
+
+        Assert.True(result.Succeeded, result.FailureMessage);
+        Assert.Equal("ready", await fixture.Page.Locator("#panel-ready").InnerTextAsync());
     }
 
     [Fact]
@@ -535,7 +550,8 @@ public sealed class WebRunnerSemanticActionRuntimeTests
             string policyState = "available",
             bool startFromPortalHome = false,
             int settingsDelayMs = 0,
-            int panelDelayMs = 0)
+            int panelDelayMs = 0,
+            bool fluentPanelControls = false)
         {
             var playwright = await Playwright.CreateAsync();
             var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
@@ -610,8 +626,9 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                   function showPanel(name){
                     const render=()=>{document.querySelectorAll('[data-panel]').forEach(panel=>panel.hidden=true);
                       let panel=document.querySelector('[data-panel="'+name+'"]');
-                      if(!panel){panel=document.createElement('section');panel.setAttribute('role','region');panel.setAttribute('aria-label',name);panel.dataset.panel=name;
-                        if(withViews.has(name)){for(const view of ['Include','Exclude']){const button=document.createElement('button');button.setAttribute('role','tab');button.textContent=view;button.onclick=()=>document.querySelector('#current-path').textContent=name+' > '+view;panel.append(button)}}
+                      if(!panel){panel=document.createElement(__FLUENT_PANEL__?'div':'section');panel.setAttribute('role',__FLUENT_PANEL__?'dialog':'region');panel.setAttribute('aria-label',__FLUENT_PANEL__?name+' controls':name);panel.dataset.panel=name;
+                        if(__FLUENT_PANEL__){const title=document.createElement('div');title.textContent=name+' controls';panel.append(title);const control=document.createElement('span');control.tabIndex=0;control.textContent='Require multifactor authentication';panel.append(control)}
+                        else if(withViews.has(name)){for(const view of ['Include','Exclude']){const button=document.createElement('button');button.setAttribute('role','tab');button.textContent=view;button.onclick=()=>document.querySelector('#current-path').textContent=name+' > '+view;panel.append(button)}}
                         else {const control=document.createElement('input');control.type='checkbox';control.setAttribute('aria-label',name+' control');panel.append(control)}
                         document.querySelector('#panels').append(panel)}
                       panel.hidden=false;document.querySelector('#current-path').textContent=name;document.querySelector('#panel-ready').textContent='ready';};
@@ -627,6 +644,7 @@ public sealed class WebRunnerSemanticActionRuntimeTests
                 .Replace("__EDITOR_IDENTITY__", editorIdentity, StringComparison.Ordinal)
                 .Replace("__GRANT_CONTROL__", grantControl, StringComparison.Ordinal)
                 .Replace("__PANEL_DELAY__", panelDelayMs.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
+                .Replace("__FLUENT_PANEL__", fluentPanelControls ? "true" : "false", StringComparison.Ordinal)
                 .Replace("__HIDE_POLICY_LIST__", hidePolicyList, StringComparison.Ordinal)
                 .Replace("__POLICY_OPEN__", policyOpen, StringComparison.Ordinal);
             if (startFromPortalHome)

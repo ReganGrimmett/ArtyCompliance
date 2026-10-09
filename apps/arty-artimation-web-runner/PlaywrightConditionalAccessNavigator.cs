@@ -62,14 +62,10 @@ internal static class PlaywrightConditionalAccessNavigator
         }
         else
         {
-            if (!await TryOpenSettingAsync(page, allowedHosts, intent.Section, Sections, cancellationToken, 5))
-                throw new PlaywrightSemanticTargetException(
-                    $"The requested {Safe(intent.Section)} section is unavailable for this policy.");
+            await OpenSettingAsync(page, allowedHosts, intent.Section, Sections, cancellationToken);
             if (intent.Condition is not null)
             {
-                if (!await TryOpenSettingAsync(page, allowedHosts, intent.Condition, Conditions, cancellationToken, 5))
-                    throw new PlaywrightSemanticTargetException(
-                        $"The requested {Safe(intent.Condition)} condition is unavailable for this policy.");
+                await OpenSettingAsync(page, allowedHosts, intent.Condition, Conditions, cancellationToken);
                 panel = intent.Condition;
                 resolvedPath.Add(intent.Condition);
             }
@@ -299,11 +295,13 @@ internal static class PlaywrightConditionalAccessNavigator
         CancellationToken cancellationToken)
     {
         var framesBeforeClick = page.Frames.ToHashSet();
+        var controlsBeforeClick = await CaptureVisiblePanelControlSignaturesAsync(
+            page, allowedHosts, cancellationToken);
         var control = await PlaywrightSemanticLocator.ResolveConditionalAccessSettingAsync(
             page, allowedHosts, setting, cancellationToken, allowed);
         await control.ClickAsync().WaitAsync(cancellationToken);
         await WaitForPanelReadyAsync(
-            page, allowedHosts, setting, framesBeforeClick, cancellationToken);
+            page, allowedHosts, setting, framesBeforeClick, controlsBeforeClick, cancellationToken);
     }
 
     private static async Task WaitForPanelReadyAsync(
@@ -311,6 +309,7 @@ internal static class PlaywrightConditionalAccessNavigator
         IReadOnlySet<string> allowedHosts,
         string panel,
         IReadOnlySet<IFrame> framesBeforeClick,
+        IReadOnlyDictionary<IFrame, IReadOnlySet<string>> controlsBeforeClick,
         CancellationToken cancellationToken)
     {
         while (true)
@@ -323,6 +322,13 @@ internal static class PlaywrightConditionalAccessNavigator
 
                 if (!framesBeforeClick.Contains(frame) &&
                     await HasVisiblePanelControlAsync(frame.Locator("body"), cancellationToken))
+                    return;
+
+                var visibleControls = await CaptureVisiblePanelControlSignaturesAsync(
+                    frame.Locator("body"), cancellationToken);
+                if (visibleControls.Count > 0 &&
+                    (!controlsBeforeClick.TryGetValue(frame, out var previousControls) ||
+                     visibleControls.Any(signature => !previousControls.Contains(signature))))
                     return;
 
                 foreach (var role in new[]
@@ -365,7 +371,7 @@ internal static class PlaywrightConditionalAccessNavigator
         CancellationToken cancellationToken)
     {
         var controls = surface.Locator(
-            "input,select,textarea,button,a,[role='button'],[role='link'],[role='checkbox'],[role='radio'],[role='tab'],[role='option'],[role='combobox'],[role='listbox']");
+            "input,select,textarea,button,a,[role='button'],[role='link'],[role='checkbox'],[role='radio'],[role='switch'],[role='tab'],[role='option'],[role='combobox'],[role='listbox'],[role='menuitem'],[role='treeitem'],[contenteditable='true'],[tabindex]:not([tabindex='-1'])");
         var count = await controls.CountAsync().WaitAsync(cancellationToken);
         for (var index = 0; index < Math.Min(count, 100); index++)
         {
@@ -378,6 +384,47 @@ internal static class PlaywrightConditionalAccessNavigator
             return true;
         }
         return false;
+    }
+
+    private static async Task<IReadOnlyDictionary<IFrame, IReadOnlySet<string>>>
+        CaptureVisiblePanelControlSignaturesAsync(
+            IPage page,
+            IReadOnlySet<string> allowedHosts,
+            CancellationToken cancellationToken)
+    {
+        var result = new Dictionary<IFrame, IReadOnlySet<string>>();
+        foreach (var frame in page.Frames.ToArray())
+        {
+            if (!await PlaywrightSemanticLocator.IsAdmittedAsync(
+                    frame, allowedHosts, cancellationToken)) continue;
+            result[frame] = await CaptureVisiblePanelControlSignaturesAsync(
+                frame.Locator("body"), cancellationToken);
+        }
+        return result;
+    }
+
+    private static async Task<IReadOnlySet<string>> CaptureVisiblePanelControlSignaturesAsync(
+        ILocator surface,
+        CancellationToken cancellationToken)
+    {
+        var controls = surface.Locator(
+            "input,select,textarea,button,a,[role='button'],[role='link'],[role='checkbox'],[role='radio'],[role='switch'],[role='tab'],[role='option'],[role='combobox'],[role='listbox'],[role='menuitem'],[role='treeitem'],[contenteditable='true'],[tabindex]:not([tabindex='-1'])");
+        var count = await controls.CountAsync().WaitAsync(cancellationToken);
+        var result = new HashSet<string>(StringComparer.Ordinal);
+        for (var index = 0; index < Math.Min(count, 250); index++)
+        {
+            var control = controls.Nth(index);
+            if (!await control.IsVisibleAsync().WaitAsync(cancellationToken)) continue;
+            if (string.Equals(
+                    await control.GetAttributeAsync("aria-disabled").WaitAsync(cancellationToken),
+                    "true",
+                    StringComparison.OrdinalIgnoreCase)) continue;
+            var signature = await control.EvaluateAsync<string>(
+                "element => { const path=[]; let current=element; for(let depth=0; current && depth<16; depth++, current=current.parentElement){ let position=1; for(let sibling=current.previousElementSibling; sibling; sibling=sibling.previousElementSibling) position++; path.push(current.tagName.toLowerCase()+':' + position); } return path.reverse().join('/')+'|'+element.tagName.toLowerCase()+'|'+(element.getAttribute('role')||''); }")
+                .WaitAsync(cancellationToken);
+            result.Add(signature);
+        }
+        return result;
     }
 
     private static async Task<bool> TryOpenSettingAsync(
