@@ -18,7 +18,7 @@ const noEvidence = { targetOrganizationId: target, assessmentId: assessment, ite
 const session: ArtySessionValue = { context: { organizationId: target, organizationName: 'Target', targetOrganizationId: target, targetOrganizationName: 'Target', actorOrganizationId: target, actorOrganizationName: 'Target', role: 'Owner', accessPath: 'DirectMember', accessGrantId: null, designation: null, token: 'test-only', permissions: [P.artifactView,P.assessmentView,P.artifactUpload,P.artifactDownload,P.artimationAutomationView,P.artimationConnectionView,P.artimationCollect,P.artimationBulkCollect,P.artimationRunsView] }, account: null, workspaces: [], workspaceSessionKey: 'assessment-artifacts', preferredWorkspaceKey: null, initializing: false, busy: false, error: null, signIn: async () => {}, selectWorkspace: async () => {}, chooseWorkspace: () => {}, signOut: async () => {}, clearError: () => {} }
 let root: Root | null = null; let host: HTMLDivElement | null = null; const reloaded = vi.fn(async () => {})
 let currentInventory = inventory; let currentCollection = noEvidence
-function tree(current = session, ids: string[] = []) { return <ThemeProvider theme={createArtyTheme('light')}><CssBaseline/><ArtySessionContext.Provider value={current}><MemoryRouter><AssessmentApplicableArtifacts organizationId={target} assessmentId={assessment} associatedIds={ids} onAssociated={reloaded}/></MemoryRouter></ArtySessionContext.Provider></ThemeProvider> }
+function tree(current = session, ids: string[] = [], evidenceRevision = 0) { return <ThemeProvider theme={createArtyTheme('light')}><CssBaseline/><ArtySessionContext.Provider value={current}><MemoryRouter><AssessmentApplicableArtifacts organizationId={target} assessmentId={assessment} associatedIds={ids} evidenceRevision={evidenceRevision} onAssociated={reloaded}/></MemoryRouter></ArtySessionContext.Provider></ThemeProvider> }
 async function render(current = session, ids: string[] = []) { Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true}); host=document.createElement('div');document.body.append(host);root=createRoot(host);await act(async()=>root!.render(tree(current,ids))) }
 function installReads(){transport.get.mockImplementation(async(url:string)=>url.endsWith('/artimation-collection/evidence-status')?{data:currentCollection}:{data:currentInventory})}
 beforeEach(()=>{vi.clearAllMocks();currentInventory=inventory;currentCollection=noEvidence;installReads();transport.post.mockResolvedValue({data:{artifactId:artifact,assessmentId:assessment}})})
@@ -87,4 +87,13 @@ it('aborts a late evidence authorization before downloading after an organizatio
  await act(async()=>root!.render(tree({...session,workspaceSessionKey:'changed',context:{...session.context!,targetOrganizationId:'foreign'}})))
  await act(async()=>settle({data:{downloadUri:'https://storage.example/evidence',expiresAtUtc:'2099-10-07T20:00:00Z',requiredHeaders:{},fileName:'conditional-access.png',contentType:'image/png',fileSizeBytes:1,sha256Hash:'a'.repeat(64)}}))
  expect(signal.aborted).toBe(true);expect(fetch).not.toHaveBeenCalled()
+})
+it('refreshes evidence after a parent batch settles without losing the current filters',async()=>{
+ await render(session,[artifact]);await expect.element(page.getByText('Not collected for this Assessment',{exact:true})).toBeVisible()
+ await act(async()=>userEvent.fill(page.getByRole('textbox',{name:'Search applicable Artifacts'}),'Applicable'))
+ currentCollection={...noEvidence,items:[{...noEvidence.items[0],latestEvidence:{artifactVersionId:'new-version',versionNumber:5,storageState:'Released',fileName:'new-capture.png',contentType:'image/png',collectedAtUtc:'2026-10-09T20:00:00Z',downloadAvailable:true,downloadUnavailableReason:null}}]}
+ await act(async()=>root!.render(tree(session,[artifact],1)))
+ await expect.element(page.getByText('Collected · Available',{exact:true})).toBeVisible()
+ await expect.element(page.getByText('Version 5 · new-capture.png',{exact:true})).toBeVisible()
+ await expect.element(page.getByRole('textbox',{name:'Search applicable Artifacts'})).toHaveValue('Applicable')
 })

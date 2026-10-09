@@ -713,6 +713,8 @@ export default function AssessmentEvidenceWorkspace({
       ],
     )
 
+  const [evidenceRevision, setEvidenceRevision] = useState(0)
+
   async function reloadAssessmentArtifacts() {
     const result =
       await listArtifacts(
@@ -724,6 +726,7 @@ export default function AssessmentEvidenceWorkspace({
       result ??
         [],
     )
+    setEvidenceRevision(value => value + 1)
 
     if (
       selectedArtifact
@@ -1811,7 +1814,7 @@ export default function AssessmentEvidenceWorkspace({
 <Stack
           spacing={2}
         >
-          <AssessmentApplicableArtifacts organizationId={organizationId} assessmentId={assessmentId} associatedIds={artifacts.map(item => item.id)} onAssociated={reloadAssessmentArtifacts}/>
+          <AssessmentApplicableArtifacts organizationId={organizationId} assessmentId={assessmentId} associatedIds={artifacts.map(item => item.id)} evidenceRevision={evidenceRevision} onAssociated={reloadAssessmentArtifacts}/>
           <Card
             variant="outlined"
           >

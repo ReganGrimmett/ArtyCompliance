@@ -13,7 +13,7 @@ import { useAuthoringMutation } from '../../../artimation/useAuthoringMutation'
 import { AuthoringReadState } from '../../../artimation/ArtimationAuthoringShared'
 import { executeAuthorizedDownload, fetchAuthorizedEvidenceBlob } from '../../../evidence/evidenceDownload'
 
-type Props = { organizationId: string; assessmentId: string; associatedIds: readonly string[]; onAssociated: () => Promise<void> }
+type Props = { organizationId: string; assessmentId: string; associatedIds: readonly string[]; evidenceRevision?: number; onAssociated: () => Promise<void> }
 const evidenceRoute=(artifactId:string,versionId:string)=>`/artifacts/${encodeURIComponent(artifactId)}?tab=versions&versionId=${encodeURIComponent(versionId)}`
 function errorMessage(caught:unknown){
  if(typeof caught==='object' && caught!==null && 'response' in caught){const response=(caught as {response?:{data?:{error?:string;detail?:string;title?:string}}}).response;return response?.data?.error??response?.data?.detail??response?.data?.title??'Evidence download could not be authorized.'}
@@ -32,7 +32,7 @@ export default function AssessmentApplicableArtifacts(props: Props) {
      ![P.artifactView, P.assessmentView].every(p => session.context!.permissions.includes(p))) return null
  return <Inventory key={`${stamp}:${props.assessmentId}`} {...props}/>
 }
-function Inventory({ organizationId, assessmentId, associatedIds, onAssociated }: Props) {
+function Inventory({ organizationId, assessmentId, associatedIds, evidenceRevision = 0, onAssociated }: Props) {
  const session = useArtySession(); const canLink = session.context!.permissions.includes(P.artifactUpload); const canDownload=session.context!.permissions.includes(P.artifactDownload)
  const [query,setQuery] = useState(''); const [page,setPage] = useState(1); const [method,setMethod] = useState(''); const [sort,setSort] = useState<'name' | 'lastUpdated'>('name')
  const [selected,setSelected] = useState<OrganizationArtifactLibraryItem | null>(null); const [downloading,setDownloading]=useState<string|null>(null)
@@ -45,7 +45,7 @@ function Inventory({ organizationId, assessmentId, associatedIds, onAssociated }
       inventory.items.some(item => item.ownerOrganizationId !== target || !item.artifactId || item.isArchived || item.isDeleted)) throw new Error('Unexpected Assessment Artifact scope.')
   return {inventory,collection}
  },[assessmentId,query,method,page,sort])
- const read = useArtimationRead(loader,true,JSON.stringify([assessmentId,query,method,page,sort]))
+ const read = useArtimationRead(loader,true,JSON.stringify([assessmentId,query,method,page,sort,evidenceRevision]))
  const choices=useMemo(()=>new Map(read.data?.collection.items.map(item=>[item.artifactId,item])??[]),[read.data])
  useEffect(()=>()=>{previewOperation.current?.abort();downloadOperation.current?.abort()},[])
  useEffect(()=>()=>{if(preview)URL.revokeObjectURL(preview.url)},[preview])
@@ -92,7 +92,7 @@ function Inventory({ organizationId, assessmentId, associatedIds, onAssociated }
    <AuthoringReadState {...read}/>
    {downloadNotice&&<Alert severity="success" onClose={()=>setDownloadNotice(null)}>{downloadNotice}</Alert>}{downloadError&&<Alert severity="warning" onClose={()=>setDownloadError(null)}>{downloadError}</Alert>}
    {read.data && !read.data.inventory.items.length && <Alert severity="info">No active Artifacts match the current Assessment framework mappings and applicability. Review the Artifact mappings and Assessment scope.</Alert>}
-   {read.data && read.data.inventory.items.length > 0 && <TableContainer tabIndex={0} role="region" aria-label="Applicable Assessment Artifacts" sx={{overflowX:'auto'}}><Table size="small" sx={{minWidth:1120}}>
+   {read.data && read.data.inventory.items.length > 0 && <TableContainer tabIndex={0} role="region" aria-label="Applicable Assessment Artifacts" sx={{overflowX:'auto','& .MuiButton-text.MuiButton-colorPrimary':{color:'primary.dark'}}}><Table size="small" sx={{minWidth:1120}}>
     <TableHead><TableRow><TableCell>Artifact</TableCell><TableCell>Type / collection</TableCell><TableCell>Artifact mappings</TableCell><TableCell>Assessment state</TableCell><TableCell>Evidence for this Assessment</TableCell><TableCell>Collected</TableCell><TableCell>Actions</TableCell></TableRow></TableHead>
     <TableBody>{read.data.inventory.items.map(item=>{const choice=choices.get(item.artifactId);const evidence=choice?.latestEvidence??null;const status=evidenceStatus(evidence);const route=evidence?evidenceRoute(item.artifactId,evidence.artifactVersionId):null;return <TableRow key={item.artifactId}>
      <TableCell><Button component={Link} to={`/artifacts/${encodeURIComponent(item.artifactId)}`} sx={{textAlign:'left',justifyContent:'flex-start',fontWeight:700}}>{item.name}</Button></TableCell>
